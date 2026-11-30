@@ -1,4 +1,8 @@
-# Running and backing up local HALO
+# Deployment and maintainer storage
+
+GitHub Actions builds and deploys the public Astro catalogue to [GitHub Pages](https://bioassembly.github.io/halo/). The public data comes from the pinned releases in the repository. See the [contributor guide](../CONTRIBUTING.md#github-pages) for setup.
+
+## Development server
 
 Run `make run` from the project root and open the local site. Run `make setup` to install dependencies and build assets without starting the server. Set `PORT` to change the listen port or `HALO_DB_PATH` to select a separate database.
 

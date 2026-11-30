@@ -1,8 +1,16 @@
 # Contributing to HALO
 
-Run `make test` from the repository root before opening a pull request. The tests use temporary databases and Chromium. See the [local setup guide](README.md#run-locally).
+## Development setup
+
+Use Python 3.12, Node.js 22 or later, npm and Make. Clone the repository and run `make test` before opening a pull request. The checks use temporary databases and Chromium. Set `PW_CHROME` to your Chrome or Chromium executable if it is outside `/usr/bin/google-chrome`.
+
+Use `make run` to develop against the FastAPI service at [the loopback address](http://127.0.0.1:8000/). Use `make pages` and `node frontend/pw-pages-smoke.cjs` to verify the hosted build.
 
 For changes to graph data, identify the upstream release or the cited study and preserve the reported species, study context and outcome. Put local research inputs in the [inbox](data/inbox/README.md). Use an isolated database during development with `HALO_DB_PATH=/tmp/halo-dev.db make run PORT=8001`.
+
+## Reviewing evidence
+
+On the development server, the demo curation account is `curator@halo.local` with password `curator-pass`. Existing account records take precedence. Inspect sources and study context before approving an assertion. To correct a draft, submit the corrected relation through the API and reject the earlier draft. SQLite stores research proposals and decisions in `data/halo_state.db` unless `HALO_DB_PATH` overrides it. [Storage and backup guide](docs/DEPLOY.md)
 
 ## GitHub Pages
 

@@ -12,5 +12,5 @@ import { entityPath, isPages, sitePath } from '../lib/site';
   <p><a href={entityPath("gene:foxo3")}>See the source records for FOXO3</a></p>
   <h2>What the graph covers</h2>
   <p><a href="https://genomics.senescence.info/genes/human.html">GenAge build 21</a> lists candidate genes and its reasons for including them. <a href="https://genomics.senescence.info/cells/">CellAge build 3</a> records observations in human cells. Individual studies can report different effects for the same gene.</p>
-  <p>Use <a href={sitePath("export/")}>Export</a> to download the public records with their evidence. {isPages ? <>The public graph is a read-only snapshot of the bundled releases.</> : <>Local proposals appear in the <a href={sitePath("admin/")}>curation queue</a>.</>}</p>
+  <p>Use <a href={sitePath("export/")}>Export</a> to download the public records with their evidence. {isPages ? <>The public graph is a read-only snapshot of the bundled releases.</> : <>Curators can review proposals in the <a href={sitePath("admin/")}>curation queue</a>.</>}</p>
 </BaseLayout>
