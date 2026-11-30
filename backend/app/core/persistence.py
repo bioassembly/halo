@@ -1,17 +1,22 @@
-"""SQLite persistence for auth/billing/audit/usage (Phase 7). Stdlib only.
-
-Graph stays in Neo4j (prod) / in-memory Store (dev); this module persists the
-stateful SaaS side so demo users/keys/audit survive restarts without Postgres.
-Postgres remains the prod profile — same table names transfer 1:1.
-"""
+"""Local SQLite storage for the graph and curation state."""
 from __future__ import annotations
 
 import json
+import os
+from contextlib import closing, contextmanager
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parents[3] / "data" / "halo_state.db"
+DB_PATH = Path(os.environ.get("HALO_DB_PATH", Path(__file__).resolve().parents[3] / "data/halo_state.db"))
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS graph_entities(
+  id TEXT PRIMARY KEY, data TEXT NOT NULL, listed INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS graph_relations(
+  id TEXT PRIMARY KEY, subject TEXT NOT NULL REFERENCES graph_entities(id),
+  object TEXT NOT NULL REFERENCES graph_entities(id), status TEXT NOT NULL,
+  workspace TEXT, data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS graph_subject ON graph_relations(subject);
+CREATE INDEX IF NOT EXISTS graph_object ON graph_relations(object);
 CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY, pw TEXT, role TEXT);
 CREATE TABLE IF NOT EXISTS api_keys(hash TEXT PRIMARY KEY, prefix TEXT, role TEXT);
 CREATE TABLE IF NOT EXISTS audit(at TEXT, actor TEXT, action TEXT, detail TEXT);
@@ -26,8 +31,16 @@ CREATE TABLE IF NOT EXISTS saved_items(owner TEXT, kind TEXT, name TEXT, payload
 def connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     c = sqlite3.connect(str(DB_PATH))
+    c.execute("PRAGMA foreign_keys = ON")
     c.executescript(SCHEMA)
     return c
+
+@contextmanager
+def transaction(*, write=False):
+    with closing(connect()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+        yield conn
+
 
 def save_state(users: dict, keys: dict, audit: list):
     c = connect()

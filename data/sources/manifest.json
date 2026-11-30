@@ -1,0 +1,38 @@
+{
+  "genage": {
+    "title": "GenAge human genes",
+    "publisher": "Human Ageing Genomic Resources (HAGR)",
+    "build": 21,
+    "release_date": "2023-08-28",
+    "url": "https://genomics.senescence.info/genes/human.html",
+    "archive_url": "https://genomics.senescence.info/genes/human_genes.zip",
+    "archive_sha256": "cd4b1d63c9a3fb9574da8453487ad528622b2ae70b6afcde0c8b372b08c52c7b",
+    "file": "genage_human.csv",
+    "sha256": "3515935b6c4d40cbccf35e129aa52206cc95c1fe2b426adec784c2e41927174d",
+    "rows": 307,
+    "citation": "Tacutu et al. (2018), Human Ageing Genomic Resources: new and updated databases",
+    "doi": "10.1093/nar/gkx1042",
+    "terms": "https://genomics.senescence.info/legal.html",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "hagr_citation_doi": "10.1093/nar/gkad927"
+  },
+  "cellage": {
+    "title": "CellAge",
+    "publisher": "Human Ageing Genomic Resources (HAGR)",
+    "build": 3,
+    "release_date": "2023-04-23",
+    "url": "https://genomics.senescence.info/cells/",
+    "archive_url": "https://genomics.senescence.info/cells/cellAge.zip",
+    "archive_sha256": "943506acb3715a8d507459d69bc9a64c3e7863c809c62457171de03dc0062845",
+    "file": "cellage3.tsv",
+    "sha256": "856dd87f201d8ddad363482ee1d5a374f9d8b0c1662410e60af3298721fa96f7",
+    "rows": 949,
+    "citation": "Avelar et al. (2020), A multidimensional systems biology analysis of cellular senescence in aging and disease",
+    "doi": "10.1186/s13059-020-01990-9",
+    "terms": "https://genomics.senescence.info/legal.html",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "hagr_citation_doi": "10.1093/nar/gkad927"
+  }
+}

@@ -1,0 +1,3 @@
+# Preserve the publisher's exact bytes for checksum verification.
+data/sources/*.csv -text whitespace=cr-at-eol,-blank-at-eof
+data/sources/*.tsv -text whitespace=cr-at-eol,-blank-at-eof

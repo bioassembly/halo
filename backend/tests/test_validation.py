@@ -1,5 +1,4 @@
 """FR-08 write-path validation tests."""
-import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
@@ -68,7 +67,7 @@ def test_propose_endpoint_rejects_violation():
 
 def test_propose_endpoint_accepts_valid():
     r = client.post("/api/v1/relations", json={
-        "from_id": "compound:rtxb", "to_id": "gene:mtor", "type": "INHIBITS",
+        "from_id": "compound:sirolimus", "to_id": "gene:mtor", "type": "INHIBITS",
         "confidence": 0.6, "evidence": [dict(EV[0])]})
     assert r.status_code == 200 and r.json()["status"] == "pending"
 
@@ -80,7 +79,7 @@ def test_review_approve_blocks_violation_without_override():
     # stage a violating edge directly, then attempt approval
     from backend.app.core.store import DB
     rel = DB.add_relation("gene:mtor", "compound:sirolimus", "INHIBITS", 0.5,
-                          [dict(EV[0])], "pending", "test")
+                          [{**EV[0], "pmid": "1"}], "pending", "test")
     DB.entities.setdefault("gene:mtor", {"id": "gene:mtor", "type": "Gene"})
     DB.entities.setdefault("compound:sirolimus", {"id": "compound:sirolimus", "type": "Compound"})
     h = {"Authorization": f"Bearer {tok}"}

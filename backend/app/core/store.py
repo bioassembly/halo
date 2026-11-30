@@ -1,85 +1,122 @@
-"""In-memory store with seed bootstrap (Phase 5).
-
-Production uses Neo4j (Bolt) for graph + Postgres for auth; this module is the
-testable fallback and local-dev default so the API is fully runnable without
-Docker. Interface mirrors the Neo4j repo that replaces it (same function names).
-"""
+"""SQLite graph repository shared by ingestion, curation and public reads."""
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
-from pathlib import Path
+from datetime import datetime, timezone
 
+from backend.app.core import persistence
 from backend.app.services.normalizer import resolve_entity
 
-ROOT = Path(__file__).resolve().parents[3]
+PUBLIC_STATUSES = ("approved", "source_curated")
+
+
+def record_id(source: str, record: dict) -> str:
+    content = json.dumps(record, sort_keys=True, ensure_ascii=False).encode()
+    return f"{source}-{hashlib.sha256(content).hexdigest()[:24]}"
+
+
+def put_entity(conn, label, etype, ids=None, *, listed=False, **attributes):
+    resolved = resolve_entity(label, etype)
+    canonical = resolved["canonical"]
+    eid = f"{etype}:{canonical}".lower().replace(" ", "_")
+    row = conn.execute("SELECT data FROM graph_entities WHERE id=?", (eid,)).fetchone()
+    if not listed and etype == "Gene":
+        entrez = (ids or {}).get("entrez")
+        if row and entrez and json.loads(row[0])["ids"].get("entrez") not in (None, entrez):
+            raise ValueError(f"Conflicting NCBI Gene ID for {label}")
+        if not row:
+            match = conn.execute(
+                "SELECT id FROM graph_entities e WHERE json_extract(data,'$.type')='Gene' AND "
+                "(json_extract(data,'$.ids.entrez')=? OR EXISTS "
+                "(SELECT 1 FROM json_each(e.data,'$.aliases') WHERE value=? COLLATE NOCASE))",
+                (entrez, label)).fetchone()
+            if match:
+                return match[0]
+    if row and not listed:
+        return eid
+    entity = json.loads(row[0]) if row else {"id": eid, "label": canonical, "type": etype, "ids": {}}
+    entity["ids"].update({**resolved["ids"], **(ids or {})})
+    entity.update(attributes)
+    conn.execute(
+        "INSERT INTO graph_entities VALUES (?,?,?) ON CONFLICT(id) DO UPDATE "
+        "SET data=excluded.data, listed=max(listed,excluded.listed)",
+        (eid, json.dumps(entity), int(listed)))
+    return eid
+
+
+def insert_relation(conn, rid, subject, obj, kind, confidence, evidence, status, method, workspace=None):
+    data = {"type": kind, "confidence": confidence, "evidence": evidence, "extraction_method": method}
+    result = conn.execute(
+        "INSERT INTO graph_relations(id,subject,object,status,workspace,data) VALUES (?,?,?,?,?,?) "
+        "ON CONFLICT(id) DO NOTHING", (rid, subject, obj, status, workspace, json.dumps(data)))
+    return result.rowcount == 1
+
+
+def unpack(row):
+    rid, subject, obj, status, workspace, data = row
+    return {"id": rid, "from": subject, "to": obj, "curator_status": status,
+            "tenant_id": workspace, **json.loads(data)}
+
+
+def log_event(conn, actor, action, detail):
+    conn.execute("INSERT INTO audit VALUES (?,?,?,?)",
+                 (datetime.now(timezone.utc).isoformat(), actor, action, json.dumps(detail)))
+
 
 class Store:
-    def __init__(self):
-        self.entities: dict[str, dict] = {}
-        self.relations: list[dict] = []
-        self.review_queue: list[dict] = []
-        self.users: dict[str, dict] = {}
-        self.api_keys: dict[str, dict] = {}  # hash -> meta
-        self.audit: list[dict] = []
-        self.jobs: dict[str, dict] = {}
-        self._seeded = False
-
-    def audit_emit(self, actor: str, action: str, detail: dict | None = None):
-        from datetime import datetime, timezone
-        self.audit.append({"actor": actor, "action": action,
-                           "detail": detail or {},
-                           "at": datetime.now(timezone.utc).isoformat()})
-
-    def upsert_entity(self, label: str, etype: str, ids: dict | None = None) -> dict:
-        eid = f"{etype}:{label}".lower().replace(" ", "_")
-        if eid not in self.entities:
-            res = resolve_entity(label, etype)
-            self.entities[eid] = {"id": eid, "label": res["canonical"],
-                                  "type": etype, "ids": {**(res["ids"]), **(ids or {})}}
-        return self.entities[eid]
-
-    def add_relation(self, from_id: str, to_id: str, rtype: str, confidence: float,
-                     evidence: list[dict], status: str = "approved",
-                     method: str = "manual_seed", tenant_id: str | None = None) -> dict:
-        rid = str(uuid.uuid4())[:8]
-        rel = {"id": rid, "from": from_id, "to": to_id, "type": rtype,
-               "confidence": confidence, "evidence": evidence,
-               "curator_status": status, "extraction_method": method,
-               "tenant_id": tenant_id}  # None = public curated graph
-        self.relations.append(rel)
-        return rel
-
     def seed(self):
-        if self._seeded:
-            return
-        self._seeded = True
-        try:  # restore persisted SaaS state (users/keys) when present
-            from backend.app.core.persistence import load_state
-            pu, pk = load_state()
-            self.users.update(pu)
-            self.api_keys.update(pk)
-        except Exception:  # noqa: BLE001,S110 - fresh boot with no state file is normal
-            pass
-        for h in json.loads((ROOT / "data/seed/hallmarks.json").read_text())["hallmarks"]:
-            e = self.upsert_entity(h["label"], "Hallmark", {"halo_id": h["halo_id"]})
-            e["halo_id"] = h["halo_id"]
-        for seed_file in ("data/seed/triples.json", "data/seed/triples_round2.json"):
-            path = ROOT / seed_file
-            if not path.exists():
-                continue
-            for t in json.loads(path.read_text())["triples"]:
-                f = self.upsert_entity(t["from"]["label"], t["from"]["type"])
-                to = t["to"]
-                tid = to.get("halo_id") or to.get("label", "?")
-                tt = self.upsert_entity(to.get("label", tid), to.get("type", "Mechanism"))
-                self.add_relation(f["id"], tt["id"], t["rel"], t["confidence"],
-                                  t["evidence"], "approved", t.get("extraction_method", "manual_seed"))
-        # demo curator + viewer
         from backend.app.core.security import hash_password
-        self.users["curator@halo.local"] = {"pw": hash_password("curator-pass"),
-                                            "role": "curator"}
-        self.users["admin@halo.local"] = {"pw": hash_password("admin-pass"),
-                                          "role": "admin"}
+        from backend.app.services.seed_loader import populate
+        with persistence.transaction(write=True) as conn:
+            populate(conn)
+            for role in ("curator", "admin"):
+                email = f"{role}@halo.local"
+                if not conn.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+                    conn.execute("INSERT INTO users VALUES (?,?,?)",
+                                 (email, hash_password(f"{role}-pass"), role))
+
+    def graph(self, workspace="public", *, published=True):
+        """Read entities and edges from one snapshot, including both endpoints of every edge."""
+        with persistence.transaction() as conn:
+            query = "SELECT id,subject,object,status,workspace,data FROM graph_relations"
+            args = ()
+            if published:
+                query += " WHERE status IN (?,?) AND (workspace IS NULL OR workspace=?)"
+                args = (*PUBLIC_STATUSES, None if workspace == "public" else workspace)
+            relations = [unpack(row) for row in conn.execute(query, args)]
+            endpoints = {eid for r in relations for eid in (r["from"], r["to"])}
+            entities = {eid: json.loads(data) for eid, data, listed in
+                        conn.execute("SELECT id,data,listed FROM graph_entities")
+                        if not published or listed or eid in endpoints}
+        return entities, relations
+
+    @property
+    def relations(self):
+        return self.graph(published=False)[1]
+
+    @property
+    def entities(self):
+        return self.graph(published=False)[0]
+
+    @property
+    def audit(self):
+        with persistence.transaction() as conn:
+            return [{"at": at, "actor": actor, "action": action, "detail": json.loads(detail)}
+                    for at, actor, action, detail in conn.execute("SELECT * FROM audit")]
+
+    def audit_emit(self, actor, action, detail=None):
+        with persistence.transaction(write=True) as conn:
+            log_event(conn, actor, action, detail or {})
+
+    def add_relation(self, from_id, to_id, rtype, confidence, evidence, status="pending",
+                     method="manual", tenant_id=None, actor="local"):
+        rid = str(uuid.uuid4())
+        with persistence.transaction(write=True) as conn:
+            insert_relation(conn, rid, from_id, to_id, rtype, confidence, evidence, status, method, tenant_id)
+            log_event(conn, actor, "propose_relation", {"id": rid, "workspace": tenant_id or "public"})
+        return {"id": rid, "curator_status": status}
+
 
 DB = Store()

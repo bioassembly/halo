@@ -1,0 +1,169 @@
+"""Research-facing regressions: exact coverage, source fidelity, durable review, complete exports."""
+import csv
+import io
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import parse_qs, urlsplit
+from xml.etree import ElementTree as ET
+
+from fastapi.testclient import TestClient
+
+from backend.app.core import persistence
+from backend.app.core.store import DB, Store
+from backend.app.main import app
+from backend.app.services.adapters import genage
+from backend.app.services.adapters.base import stage_candidates
+from backend.app.services.seed_loader import ROOT, SOURCES, source_manifest
+
+client = TestClient(app)
+
+
+def curator():
+    token = client.post("/api/v1/auth/login", json={"email": "curator@halo.local",
+                                                    "password": "curator-pass"}).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_releases_match_every_source_row_and_gene():
+    graph = client.post("/api/v1/export", json={"format": "json"}).json()
+    genes = {e["id"]: e for e in graph["entities"] if e["type"] == "Gene"}
+    assert len(genes) == len({g["ids"]["entrez"] for g in genes.values()}) == 1060
+    assert graph["sources"] == client.get("/api/v1/sources").json() == source_manifest()
+    with (SOURCES / "genage_human.csv").open(newline="") as f:
+        expected = {(r["entrez gene id"], r["GenAge ID"], r["why"]) for r in csv.DictReader(f)}
+    listed = [r for r in graph["relations"] if r["type"] == "LISTED_IN"]
+    assert len(listed) == len(expected) == 307
+    assert all(parse_qs(urlsplit(r["evidence"][0]["url"]).query) == {"hgnc": [genes[r["from"]]["label"]]} for r in listed)
+    assert {(genes[r["from"]]["ids"]["entrez"], genes[r["from"]]["ids"]["genage"],
+             r["evidence"][0]["inclusion_basis"]) for r in listed} == expected
+    with (SOURCES / "cellage3.tsv").open(newline="") as f:
+        expected = {(r["Entrez ID"], r["Gene symbol"], r["Reference"], r["Senescence Effect"],
+                     r["Type of senescence"], r["Cancer Cell"]) for r in csv.DictReader(f, delimiter="\t")}
+    observed = set()
+    for r in graph["relations"]:
+        assert r["curator_status"] == "source_curated" and r["confidence"] is None
+        if r["extraction_method"] == "cellage_release":
+            e = r["evidence"][0]
+            assert r["to"] == "hallmark:cellular_senescence" and r["type"] == "ASSOCIATED_WITH"
+            observed.add((genes[r["from"]]["ids"]["entrez"], e["source_symbol"], e["pmid"],
+                          e["reported_effect"], e["senescence_type"], e["cancer_cell"]))
+    assert observed == expected and len(expected) == 949
+    assert len(graph["relations"]) == 1256
+    detail = client.get("/api/v1/entities/gene:foxo3").json()
+    assert set(detail["labels"].values()) == {"FOXO3", "GenAge human genes", "Cellular senescence"}
+    assert client.get("/api/v1/entities", params={"q": "CCN2", "type": "Gene"}).json()["data"][0]["ids"]["entrez"] == "1490"
+
+
+def test_query_matches_the_record_and_model():
+    def search(text):
+        return client.post("/api/v1/search", json={"query": text}).json()
+    for q in ("MTOR", "What is known about MTOR?", "2475", "FRAP1"):
+        result = search(q)
+        assert {r["from"] for r in result["rows"]} == {"gene:mtor"}
+        assert result["total"] == 2
+    result = search("genes that inhibit cellular senescence")
+    assert result["total"] == 510
+    assert all(r["evidence"][0]["reported_effect"] == "Inhibits" for r in result["rows"])
+    assert search("compounds that inhibit cellular senescence")["total"] == 0
+    assert search("genes that inhibit cellular senescence in mice")["total"] == 0
+    assert search("genes that inhibit cellular senescence in zebrafish")["mode"] == "unsupported"
+    assert search("genes that do not inhibit cellular senescence")["mode"] == "unsupported"
+    assert search("Does MTOR extend human lifespan?")["rows"] == []
+    assert search("totally-unknown-term")["answer_card"]["bullets"] == []
+    assert client.post("/api/v1/search", json={"query": "   "}).status_code == 422
+    assert client.get("/api/v1/entities", params={"page": -1}).status_code == 422
+
+
+def test_review_survives_reseed_and_controls_all_public_reads():
+    auth = curator()
+    draft = client.get("/api/v1/admin/review", headers=auth).json()["pending"]
+    assert len(draft) == 20 and {r["curator_status"] for r in draft} == {"pending"}
+    row = next(r for r in draft if r["to"] == "organism:mus_musculus")
+    rid = row["id"]
+    def visible():
+        listing = client.get("/api/v1/relations?limit=5000").json()["data"]
+        export = client.post("/api/v1/export", json={}).json()["relations"]
+        search = client.post("/api/v1/search", json={"query": "Sirolimus"}).json()["rows"]
+        detail = client.get("/api/v1/entities/compound:sirolimus").json().get("relations", [])
+        return [rid in {r["id"] for r in rows} for rows in (listing, export, search, detail)]
+    assert visible() == [False] * 4
+    for decision, expected in (("approved", True), ("rejected", False)):
+        assert client.post(f"/api/v1/admin/review/{rid}", headers=auth, json={"decision": decision}).status_code == 200
+        fresh = Store()
+        fresh.seed()
+        assert visible() == [expected] * 4
+        assert next(r for r in fresh.relations if r["id"] == rid)["curator_status"] == decision
+    assert not any(r["id"] == rid for r in client.get("/api/v1/admin/review", headers=auth).json()["pending"])
+    assert client.post(f"/api/v1/admin/review/{rid}", headers=auth, json={"decision": "typo"}).status_code == 422
+
+
+def test_adapter_retry_created_once_and_hidden_until_review():
+    rows = genage.rows_to_candidates([{"symbol": "FixtureGene", "url": "https://example.org/records/1"}])
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: stage_candidates(rows, "fixture"), range(2)))
+    assert sorted(r["staged"] for r in results) == [0, 1]
+    assert sorted(r["duplicates"] for r in results) == [0, 1]
+    assert client.get("/api/v1/entities/gene:fixturegene").status_code == 404
+    rid = next(r["id"] for r in DB.relations if r["from"] == "gene:fixturegene")
+    assert client.post(f"/api/v1/admin/review/{rid}", headers=curator(), json={"decision":"approved"}).is_success
+    assert stage_candidates(rows, "fixture")["duplicates"] == 1
+    DB.seed()
+    assert client.get("/api/v1/entities/gene:fixturegene").json()["relations"][0]["id"] == rid
+
+
+def test_legacy_accounts_and_keys_survive_initialization(monkeypatch, tmp_path):
+    path = tmp_path / "legacy.db"
+    monkeypatch.setattr(persistence, "DB_PATH", path)
+    with sqlite3.connect(path) as conn:
+        conn.execute("CREATE TABLE users(email TEXT PRIMARY KEY, pw TEXT, role TEXT)")
+        conn.execute("INSERT INTO users VALUES ('curator@halo.local','original-hash','curator')")
+        conn.execute("CREATE TABLE api_keys(hash TEXT PRIMARY KEY, prefix TEXT, role TEXT)")
+        conn.execute("INSERT INTO api_keys VALUES ('old-hash','example','viewer')")
+    DB.seed()
+    users, keys = persistence.load_state()
+    assert users["curator@halo.local"]["pw"] == "original-hash" and keys["old-hash"]["role"] == "viewer"
+    assert next(r for r in DB.relations if r["extraction_method"] == "manual_seed")["curator_status"] == "pending"
+
+
+def test_exports_keep_assertion_identity_and_evidence():
+    graph = client.post("/api/v1/export", json={}).json()
+    rid = next(r["id"] for r in graph["relations"] if r["evidence"][0].get("pmid") == "15741276")
+    def export(fmt):
+        return client.post("/api/v1/export", json={"format": fmt}).json()
+    csv_rows = list(csv.DictReader(io.StringIO(export("csv")["content"])))
+    assert len(csv_rows) == 1256
+    assert json.loads(next(r["evidence"] for r in csv_rows if r["id"] == rid))[0]["pmid"] == "15741276"
+    ld = export("jsonld")["@graph"]
+    record = next(r for r in ld if r.get("id") == rid)
+    assert record["evidence"][0]["pmid"] == "15741276" and record["from"].endswith("gene%3Afoxo3")
+    ns = {"g": "http://graphml.graphdrawing.org/xmlns"}
+    edges = ET.fromstring(export("graphml")["content"]).findall(".//g:edge", ns)
+    assert len(edges) == 1256
+    row = next(e for e in edges if e.attrib["id"] == rid)
+    assert json.loads(row.find("g:data[@key='metadata']", ns).text)["evidence"][0]["pmid"] == "15741276"
+    for fmt in ("turtle", "cypher"):
+        line = next(line for line in export(fmt)["content"].splitlines() if rid in line)
+        assert "15741276" in line and "gene" in line
+
+
+def test_dangling_proposals_and_repeated_citations_are_rejected():
+    proposal = {"from_id": "gene:mtor", "to_id": "missing:term", "type": "ASSOCIATED_WITH",
+                "confidence": 0.4, "evidence": [{"source": "study", "pmid": "123"}]}
+    assert client.post("/api/v1/relations", json=proposal).status_code == 422
+    proposal.update(to_id="gene:tert", confidence=0.95)
+    proposal["evidence"] *= 2
+    assert client.post("/api/v1/relations", json=proposal).status_code == 422
+    proposal.update(confidence=0.4, evidence=[{"source": "example", "url": "unresolvable-text"}])
+    assert client.post("/api/v1/relations", json=proposal).status_code == 422
+
+def test_seed_validator_can_run_by_path_without_touching_local_state(tmp_path):
+    db = tmp_path / "unused.db"
+    proc = subprocess.run([sys.executable, str(ROOT / "backend/app/services/seed_loader.py")],
+                          cwd=tmp_path, env={**os.environ, "HALO_DB_PATH": str(db)},
+                          text=True, capture_output=True, check=True)
+    assert "1256 source records and 20 pending proposals" in proc.stdout
+    assert not db.exists()

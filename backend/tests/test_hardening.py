@@ -21,10 +21,13 @@ def test_billing_stub():
     with pytest.raises(ValueError):
         checkout_url("nope")
 
-def test_worker_stages_pending():
-    out = run_ingest_job("rapamycin", max_pmids=1)
-    assert out["staged"] >= 0 and "backend" in out
-    assert extract_entities_relations({"pmid": "x"})["relations"][0]["confidence"] == 0.4
+def test_worker_previews_articles_without_staging(monkeypatch):
+    from backend.app.services import worker
+    monkeypatch.setattr(worker, "esearch", lambda term, retmax: ["123"])
+    monkeypatch.setattr(worker, "efetch", lambda pmid: {"pmid": pmid, "title": "Example"})
+    out = run_ingest_job("example", max_pmids=1)
+    assert out["staged"] == 0 and out["articles"][0]["pmid"] == "123"
+    assert extract_entities_relations({"pmid": "123"})["relations"] == []
 
 def test_persistence_roundtrip(tmp_path, monkeypatch):
     import backend.app.core.persistence as p

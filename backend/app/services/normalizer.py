@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 _SYN_PATH = Path(__file__).resolve().parents[3] / "data" / "seed" / "synonyms.json"
 
+@lru_cache(maxsize=1)
 def _load_synonyms() -> list[dict]:
     try:
         return json.loads(_SYN_PATH.read_text()).get("synonyms", [])

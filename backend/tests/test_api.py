@@ -20,7 +20,8 @@ def test_entities_list_and_detail():
 
 def test_relations_filter():
     r = client.get("/api/v1/relations", params={"min_confidence": 0.7})
-    assert r.json()["total"] >= 5
+    assert r.json()["total"] == 0  # HAGR publishes no confidence scores
+    assert client.get("/api/v1/relations").json()["total"] == 1256
 
 def test_search_hero_and_refusal():
     hero = client.post("/api/v1/search", json={"query": "Show compounds that inhibit cellular senescence"}).json()
@@ -29,6 +30,7 @@ def test_search_hero_and_refusal():
     assert refused.get("refused") is True
 
 def test_nl_templates():
+    assert nl_to_filters("Which compounds target MTOR and affect senescence?")["mode"] == "mtor_senescence"
     assert nl_to_filters("genes linking mitochondrial dysfunction to chronic inflammation")["mode"] == "bridge_genes"
     assert nl_to_filters("biomarkers for epigenetic age acceleration")["mode"] == "epigenetic_biomarkers"
 
@@ -46,9 +48,19 @@ def test_auth_rbac_and_review():
         "confidence": 0.6, "evidence": [{"source": "t", "species": "Mus musculus", "study_type": "in_vivo_mouse"}]}).json()
     assert prop["status"] == "pending"
 
-def test_pubmed_mock():
-    assert len(esearch("rapamycin")) > 0  # live E-utilities or mock fallback
-    assert efetch("19587680")["study_type"] == "in_vivo_mouse"  # curated mock entry
+def test_pubmed_bibliography(monkeypatch):
+    from io import BytesIO
+    from Bio import Entrez
+    monkeypatch.setattr(Entrez, "esearch", lambda **kw: BytesIO())
+    monkeypatch.setattr(Entrez, "efetch", lambda **kw: BytesIO())
+    monkeypatch.setattr(Entrez, "read", lambda handle: {"IdList": ["19587680"]})
+    assert esearch("rapamycin") == ["19587680"]
+    monkeypatch.setattr(Entrez, "read", lambda handle: {"PubmedArticle": [
+        {"MedlineCitation": {"PMID": "19587680", "Article": {
+            "ArticleTitle": "Example title", "Abstract": {"AbstractText": ["First.", "Second."]}}}}]})
+    article = efetch("19587680")
+    assert article["title"] == "Example title" and article["abstract"] == "First.\nSecond."
+    assert article["study_type"] == "unknown"
 
 def test_apikey_flow():
     admin = client.post("/api/v1/auth/login", json={"email": "admin@halo.local", "password": "admin-pass"}).json()["access_token"]

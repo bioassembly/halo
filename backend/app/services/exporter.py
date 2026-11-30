@@ -1,53 +1,88 @@
-"""Exporters: JSON/CSV/JSON-LD/GraphML/Cypher/RDF-Turtle (Phase 5)."""
-from __future__ import annotations
-
+"""Export the same evidence-bearing graph in all supported formats."""
 import csv
 import io
 import json
+from pathlib import Path
+from urllib.parse import quote
+from xml.etree import ElementTree as ET
+
+CONTEXT = Path(__file__).resolve().parents[3] / "ontology/context.jsonld"
+NS = "https://halo.example.org/"
 
 
 def to_json(payload: dict) -> str:
     return json.dumps(payload, indent=2)
 
-def relations_to_csv(relations: list[dict]) -> str:
+
+def relations_to_csv(relations):
     buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=["id", "from", "to", "type", "confidence",
-                                        "curator_status", "pmids"])
-    w.writeheader()
+    fields = ["id", "from", "to", "type", "confidence", "curator_status", "extraction_method", "pmids", "evidence"]
+    writer = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
+    writer.writeheader()
     for r in relations:
-        w.writerow({"id": r["id"], "from": r["from"], "to": r["to"], "type": r["type"],
-                    "confidence": r["confidence"], "curator_status": r["curator_status"],
-                    "pmids": ";".join(e.get("pmid", "") for e in r["evidence"] if e.get("pmid"))})
+        writer.writerow({**r, "pmids": ";".join(str(e["pmid"]) for e in r["evidence"] if e.get("pmid")),
+                         "evidence": json.dumps(r["evidence"], ensure_ascii=False)})
     return buf.getvalue()
 
-def to_jsonld(entities: list[dict], relations: list[dict]) -> dict:
-    from pathlib import Path
-    ctx_path = Path("ontology/context.jsonld")
-    ctx: dict = {}
-    if ctx_path.exists():
-        with ctx_path.open() as fh:
-            ctx = json.load(fh)["@context"]
-    return {"@context": ctx, "@graph": [
-        {"@id": e["id"], "@type": e["type"], "label": e["label"], **e.get("ids", {})}
-        for e in entities] + [
-        {"@id": f"rel:{r['id']}", "@type": "Association", "from": r["from"],
-         "to": r["to"], "rel": r["type"], "confidence": r["confidence"]} for r in relations]}
 
-def to_graphml(entities: list[dict], relations: list[dict]) -> str:
-    nodes = "\n".join(f'<node id="{e["id"]}"><data key="label">{e["label"]}</data></node>'
-                      for e in entities)
-    edges = "\n".join(f'<edge source="{r["from"]}" target="{r["to"]}" label="{r["type"]}"/>' for r in relations)
-    return f'<?xml version="1.0"?><graphml><graph edgedefault="directed">{nodes}{edges}</graph></graphml>'
+def iri(key):
+    return NS + "id/" + quote(key, safe="")
 
-def to_cypher(entities: list[dict], relations: list[dict]) -> str:
-    lines = [f'MERGE (:{e["type"]} {{id:"{e["id"]}", label:"{e["label"]}"}})' for e in entities]
-    lines += [f'MATCH (a {{id:"{r["from"]}"}}),(b {{id:"{r["to"]}"}}) MERGE (a)-[:{r["type"]}]->(b)'
-              for r in relations]
-    return ";\n".join(lines) + ";"
 
-def to_turtle(entities: list[dict], relations: list[dict]) -> str:
-    lines = ["@prefix halo: <https://halo.example.org/id/> .",
-             "@prefix ro: <http://purl.obolibrary.org/obo/RO_> ."]
-    lines += [f'halo:{e["id"].replace(":", "_")} a halo:{e["type"]} ; rdfs:label "{e["label"]}" .'
-              for e in entities]
+def to_jsonld(entities, relations):
+    nodes = [{"@id": iri(e["id"]), "@type": e["type"], **e} for e in entities]
+    edges = [{"@id": iri("rel:" + r["id"]), "@type": "Association", **r,
+              "from": iri(r["from"]), "to": iri(r["to"]), "rel": r["type"]} for r in relations]
+    return {"@context": json.loads(CONTEXT.read_text())["@context"], "@graph": nodes + edges}
+
+
+def to_graphml(entities, relations):
+    root = ET.Element("graphml", xmlns="http://graphml.graphdrawing.org/xmlns")
+    for key, target in (("label", "node"), ("type", "all"), ("metadata", "all")):
+        ET.SubElement(root, "key", {"id": key, "for": target, "attr.name": key, "attr.type": "string"})
+    graph = ET.SubElement(root, "graph", edgedefault="directed")
+    for e in entities:
+        node = ET.SubElement(graph, "node", id=e["id"])
+        ET.SubElement(node, "data", key="label").text = e["label"]
+        ET.SubElement(node, "data", key="type").text = e["type"]
+        ET.SubElement(node, "data", key="metadata").text = json.dumps(e, ensure_ascii=False)
+    for r in relations:
+        edge = ET.SubElement(graph, "edge", id=r["id"], source=r["from"], target=r["to"])
+        ET.SubElement(edge, "data", key="type").text = r["type"]
+        ET.SubElement(edge, "data", key="metadata").text = json.dumps(r, ensure_ascii=False)
+    return ET.tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def cypher_statements(entities, relations):
+    def ident(value):
+        return "`" + value.replace("`", "``") + "`"
+
+    def metadata(item):
+        return json.dumps(json.dumps(item, ensure_ascii=False), ensure_ascii=False)
+
+    for e in entities:
+        yield (f'MERGE (n:HaloEntity {{id:{json.dumps(e["id"])}}}) '
+               f'SET n:{ident(e["type"])}, n.label={json.dumps(e["label"])}, n.metadata={metadata(e)}')
+    for r in relations:
+        yield (f'MATCH (a:HaloEntity {{id:{json.dumps(r["from"])}}}), (b:HaloEntity {{id:{json.dumps(r["to"])}}}) '
+               f'MERGE (a)-[r:{ident(r["type"])} {{id:{json.dumps(r["id"])}}}]->(b) SET r.metadata={metadata(r)}')
+
+
+def to_cypher(entities, relations):
+    return "\n".join(stmt + ";" for stmt in cypher_statements(entities, relations))
+
+
+def to_turtle(entities, relations):
+    lines = [f"@prefix halo: <{NS}schema/> .",
+             "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
+             "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> ."]
+    for e in entities:
+        literal = json.dumps(e["label"], ensure_ascii=False)
+        meta = json.dumps(json.dumps(e, ensure_ascii=False), ensure_ascii=False)
+        lines.append(f'<{iri(e["id"])}> a halo:{e["type"]} ; rdfs:label {literal} ; halo:metadata {meta}^^rdf:JSON .')
+    for r in relations:
+        source, target = iri(r["from"]), iri(r["to"])
+        meta = json.dumps(json.dumps(r, ensure_ascii=False), ensure_ascii=False)
+        lines.append(f'<{iri("rel:" + r["id"])}> a rdf:Statement ; rdf:subject <{source}> ; '
+                     f'rdf:predicate halo:{r["type"]} ; rdf:object <{target}> ; halo:metadata {meta}^^rdf:JSON .')
     return "\n".join(lines)

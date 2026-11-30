@@ -10,8 +10,9 @@ relationships: [INHIBITS, ACTIVATES, UPREGULATES, DOWNREGULATES, METHYLATES,
   MODULATES, EXTENDS_LIFESPAN_IN, IMPROVES_HEALTHSPAN_IN, ASSOCIATED_WITH, CAUSES,
   REDUCES, INCREASES, BIOMARKER_FOR, SUPPORTED_BY, CONTRADICTED_BY, CITED_IN,
   TESTED_IN, PATENTED_BY, DEVELOPED_BY, MAPPED_TO, SUBCLASS_OF, PART_OF,
-  PARTICIPATES_IN, REGULATES, HAS_EVIDENCE]
-edge_props_required: [confidence, curator_status, created_at, extraction_method]
+  PARTICIPATES_IN, REGULATES, HAS_EVIDENCE, LISTED_IN]
+edge_props_required: [curator_status, extraction_method, evidence]
+# External source records have null confidence. Local proposals carry a curator score.
 evidence_props_required: [source, species_or_model, study_type]
 rules:
   - "confidence>=0.8 requires >=2 independent PMIDs OR 1 human study + curator approval"

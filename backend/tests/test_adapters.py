@@ -1,5 +1,4 @@
 """Adapter tests — fixture-driven, no network (FR-03)."""
-import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
@@ -15,13 +14,13 @@ def test_genage_rows_to_candidates():
     cands = genage.rows_to_candidates(rows)
     assert len(cands) == 1
     c = cands[0]
-    assert (c["from_label"], c["rel"], c["confidence"]) == ("FOXO3", "ASSOCIATED_WITH", 0.45)
+    assert (c["from_label"], c["rel"], c["confidence"]) == ("FOXO3", "LISTED_IN", 0.45)
     assert "GenAge" in c["evidence"][0]["source"]
 
 
 def test_genage_run_without_inbox_reports_origin():
     r = genage.run()
-    assert r["source"] == "genage" and r["origin"] in ("inbox", "live")
+    assert r["source"] == "genage" and r["origin"] in ("inbox", "unavailable")
     assert r["rejected"] == 0 or r["errors"]
 
 
@@ -29,17 +28,18 @@ def test_drugage_compound_never_human_claim():
     rows = [{"compound": "Rapamycin", "target": "MTOR",
              "organism": "Mus musculus", "effect": "extends lifespan"}]
     cands = drugage.rows_to_candidates(rows)
-    assert len(cands) == 2
+    assert len(cands) == 1 and cands[0]["to_type"] == "Organism"
+    assert cands[0]["evidence"][0]["reported_target"] == "MTOR"
     assert all(e["species"] != "Homo sapiens"
                for c in cands for e in c["evidence"])
 
 
-def test_opengenes_senescence_routing():
+def test_opengenes_keeps_annotation_as_evidence():
     rows = [{"symbol": "CDKN2A", "function": "induces cellular senescence via p16"},
             {"symbol": "GHR", "function": "growth hormone receptor signaling"}]
     cands = opengenes.rows_to_candidates(rows)
-    assert cands[0]["to_label"] == "Cellular senescence"
-    assert cands[1]["to_label"] == "Deregulated nutrient-sensing"
+    assert all(c["rel"] == "LISTED_IN" and c["to_label"] == "Open Genes" for c in cands)
+    assert cands[0]["evidence"][0]["source_annotation"] == rows[0]["function"]
 
 
 def test_stage_validates_and_never_approves():

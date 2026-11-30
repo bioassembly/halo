@@ -16,17 +16,21 @@ def _auth():
 
 
 def test_private_triple_isolated_by_workspace():
-    r = client.post("/api/v1/relations?workspace=lab-a", json={
-        "from_id": "compound:wsx", "to_id": "gene:mtor", "type": "PARTICIPATES_IN",
-        "confidence": 0.4, "evidence": [dict(EV[0])]})
+    r = client.post("/api/v1/relations?workspace=lab-a", headers=_auth(), json={
+        "from_id": "gene:tert", "to_id": "gene:mtor", "type": "PARTICIPATES_IN",
+        "confidence": 0.4, "evidence": [{**EV[0], "pmid": "1"}]})
     assert r.status_code == 200 and r.json()["workspace"] == "lab-a"
+    rid = r.json()["id"]
+    assert client.get("/api/v1/relations?workspace=lab-a").status_code == 403
+    approved = client.post(f"/api/v1/admin/review/{rid}", headers=_auth(), json={"decision": "approved"})
+    assert approved.status_code == 200
     pub = client.get("/api/v1/relations", params={"limit": 500}).json()
     assert all(x.get("tenant_id") is None for x in pub["data"])
     scoped = client.get("/api/v1/relations",
-                        params={"limit": 500, "workspace": "lab-a"}).json()
+                        headers=_auth(), params={"limit": 5000, "workspace": "lab-a"}).json()
     assert any(x.get("tenant_id") == "lab-a" for x in scoped["data"])
     other = client.get("/api/v1/relations",
-                       params={"limit": 500, "workspace": "lab-b"}).json()
+                       headers=_auth(), params={"limit": 5000, "workspace": "lab-b"}).json()
     assert all(x.get("tenant_id") != "lab-a" for x in other["data"])
 
 

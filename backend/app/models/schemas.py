@@ -1,5 +1,8 @@
 """HALO Pydantic models v1 — API + extractor contract (Phase 3/4)."""
 from typing import Literal
+from urllib.parse import urlsplit
+
+from backend.app.services.validation import high_confidence_supported
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -14,15 +17,27 @@ REL_TYPES = {"INHIBITS","ACTIVATES","UPREGULATES","DOWNREGULATES","METHYLATES","
 "EXTENDS_LIFESPAN_IN","IMPROVES_HEALTHSPAN_IN","ASSOCIATED_WITH","CAUSES","REDUCES",
 "INCREASES","BIOMARKER_FOR","SUPPORTED_BY","CONTRADICTED_BY","CITED_IN","TESTED_IN",
 "PATENTED_BY","DEVELOPED_BY","MAPPED_TO","SUBCLASS_OF","PART_OF","PARTICIPATES_IN",
-"REGULATES","HAS_EVIDENCE"}
+"REGULATES","HAS_EVIDENCE","LISTED_IN"}
 
 class Evidence(BaseModel):
-    source: str
-    pmid: str | None = None
-    doi: str | None = None
+    source: str = Field(min_length=1)
+    url: str | None = None
+    summary: str | None = None
+    pmid: str | None = Field(default=None, pattern=r"^[1-9][0-9]*$")
+    doi: str | None = Field(default=None, pattern=r"^10\.[0-9]{4,9}/\S+$")
     quote: str | None = None
     species: str = "unknown"
-    study_type: str = "review"
+    study_type: str = "unknown"
+
+    @field_validator("url")
+    @classmethod
+    def check_url(cls, value):
+        if value:
+            parsed = urlsplit(value)
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                raise ValueError("source URL must be an HTTP or HTTPS link")
+        return value
+
 
 class RelationIn(BaseModel):
     from_id: str
@@ -42,11 +57,8 @@ class RelationIn(BaseModel):
 
     @model_validator(mode="after")
     def check_high_conf(self):
-        # >=0.8 needs >=2 evidence OR a human study (post-validation: evidence are Evidence objects).
-        ev = self.evidence or []
-        if self.confidence >= 0.8 and len(ev) < 2 and not any(
-            (e.study_type or "").startswith("human") for e in ev):
-            raise ValueError("confidence>=0.8 requires >=2 evidence or a human study")
+        if self.confidence >= 0.8 and not high_confidence_supported([e.model_dump() for e in self.evidence]):
+            raise ValueError("confidence>=0.8 requires two distinct PMIDs or a human study")
         return self
 
 class EntityIn(BaseModel):

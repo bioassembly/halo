@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     neo4j_user: str = "neo4j"
     neo4j_password: str = "changeme-32chars-min"
     redis_url: str = "redis://localhost:6379/0"
-    ncbi_email: str = "halo@example.org"
+    ncbi_email: str = ""
     ncbi_api_key: str = ""
     ncbi_tool: str = "halo-ingest"
 
