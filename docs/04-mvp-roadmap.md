@@ -18,7 +18,7 @@ P3 model → `ontology/*` + `backend/app/models/*` + Cypher in `ontology/cypher/
 P4 pipeline → `backend/app/services/ingestion/*` + prompts in `backend/app/services/extraction/prompts/`.
 P5 API → `backend/app/**` + `backend/tests/**`. P6 web → `frontend/**`.
 P7 hardening → evals `backend/tests/test_extraction_eval.py`, `test_ontology_validation.py`.
-P8 deploy → `infra/docker-compose.yml`, `infra/ci.yml`, `docs/DEPLOY.md`, `docs/legal/*`.
+P8 deploy → `infra/docker-compose.yml`, `.github/workflows/ci.yml`, `docs/DEPLOY.md`, `docs/legal/*`.
 
 ## Pricing sketch (validate in Phase 1)
 
