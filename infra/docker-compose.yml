@@ -1,25 +1,13 @@
 services:
-  neo4j:
-    image: neo4j:5.24-community
-    environment:
-      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-changeme-32chars-min}
-      NEO4J_PLUGINS: '["apoc"]'
-    ports: ['7474:7474', '7687:7687']
-    volumes: [neo4j-data:/data]
-  redis:
-    image: redis:7-alpine
-    ports: ['6379:6379']
   api:
-    build: ../backend
-    env_file: ../.env
-    ports: ['8000:8000']
-    depends_on: [neo4j, redis]
-  web:
     build:
-      context: ../frontend
-      args:
-        PUBLIC_HALO_API_URL: ${PUBLIC_HALO_API_URL:-http://localhost:8000}
-    ports: ['4321:80']
-    depends_on: [api]
+      context: ..
+      dockerfile: backend/Dockerfile
+    ports:
+      - '127.0.0.1:8000:8000'
+      - '127.0.0.1:4321:8000'
+    volumes:
+      - halo-state:/state
+      - ../data/inbox:/srv/data/inbox:ro
 volumes:
-  neo4j-data: {}
+  halo-state:
