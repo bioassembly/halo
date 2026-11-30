@@ -1,0 +1,30 @@
+{
+  "title": "How HALO works",
+  "numbered": true,
+  "views": [
+    {
+      "id": "overview",
+      "title": "From source releases to research",
+      "description": "The Pages build renders the Astro pages, then generates six downloads from an in-memory copy of the bundled graph. The browser reads the same graph for gene lookup and evidence search. The maintainer review database is outside this build.",
+      "evidence": [
+        {"label": "Pages build target", "path": "../../Makefile"},
+        {"label": "Pinned source manifest", "path": "../../data/sources/manifest.json"},
+        {"label": "Source loading and gene identity", "path": "../../backend/app/services/seed_loader.py"},
+        {"label": "Graph snapshot and exports", "path": "../../backend/app/services/pages_snapshot.py"},
+        {"label": "Browser lookup and search", "path": "../../frontend/src/lib/snapshot.ts"},
+        {"label": "Copyable citations", "path": "../../frontend/src/components/CiteHalo.astro"}
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "How GitHub Pages deploys",
+      "description": "The workflow builds and tests an artifact for a browser at /halo/. Pushes and manual runs on main can deploy it. GitHub Pages must use GitHub Actions as its publishing source for the deploy job to succeed.",
+      "evidence": [
+        {"label": "GitHub Actions workflow", "path": "../../.github/workflows/ci.yml"},
+        {"label": "Astro build path", "path": "../../frontend/astro.config.mjs"},
+        {"label": "Static browser tests", "path": "../../frontend/pw-pages-smoke.cjs"},
+        {"label": "Pages setup", "path": "../../CONTRIBUTING.md#github-pages"}
+      ]
+    }
+  ]
+}

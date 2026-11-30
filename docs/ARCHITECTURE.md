@@ -4,6 +4,19 @@ Astro builds the public catalogue for GitHub Pages. The build generates a versio
 
 FastAPI and SQLite support backend development and evidence curation. Draft review and private workspaces run in the maintainer environment.
 
+## Workflow diagrams
+
+![HALO workflow from bundled GenAge and CellAge releases to gene search and graph downloads](diagrams/overview.svg)
+
+The offline viewer links the overview to deployment details and the code behind each step. The Pages deployment requires **GitHub Actions** as the repository's publishing source. [Offline viewer](diagrams/index.html)  [Deployment diagram](diagrams/pages.svg)  [Editable overview](diagrams/overview.dot)  [Editable deployment flow](diagrams/pages.dot)
+
+With Graphviz installed, regenerate the diagrams from the repository root using the SAGE workflow-graph skill.
+
+```sh
+python3 ~/.codex/skills-catalog/workflow-graph/scripts/render.py docs/diagrams
+python3 ~/.codex/skills-catalog/workflow-graph/scripts/render.py docs/diagrams --check
+```
+
 ## From source to graph
 
 1. Startup opens a SQLite transaction, checks the bundled release files against the manifest and loads the two catalogues. Each human gene has an NCBI Gene ID. HALO resolves symbols shared across releases through that ID and keeps alternate symbols for lookup.
@@ -13,4 +26,4 @@ FastAPI and SQLite support backend development and evidence curation. Draft revi
 
 The optional PubMed endpoint retrieves bibliography when requested. It creates no biological claims. An optional Neo4j loader can project published records into an external graph. The HTTP API always reads SQLite.
 
-The diagrams in this directory describe the earlier proposed service topology. [Source files and release metadata](../data/sources/manifest.json)
+The original topology and ingestion diagrams document the earlier proposed service design. [Original topology](diagrams/topology.svg)  [Original ingestion design](diagrams/ingestion.svg)  [Source files and release metadata](../data/sources/manifest.json)

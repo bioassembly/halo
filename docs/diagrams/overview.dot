@@ -1,0 +1,26 @@
+digraph HaloOverview {
+    graph [rankdir=TB, bgcolor="#f8faf8", splines=polyline, nodesep=0.42, ranksep=0.48, pad=0.22];
+    node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=15,
+          fontcolor="#20342f", color="#487569", fillcolor="#ffffff", margin="0.18,0.12"];
+    edge [fontname="Liberation Sans", fontsize=11, color="#54736c", fontcolor="#35564e", penwidth=1.4];
+
+    build [label="1 · Build the Astro pages\nStatic HTML and browser scripts under /halo/",
+           URL="../../Makefile", tooltip="See the pages build target"];
+    load [label="2 · Check and load the bundled releases\nGenAge Human + CellAge matched by NCBI Gene ID",
+          URL="../../backend/app/services/seed_loader.py"];
+    snapshot [label="3 · Export the published graph\n1,060 human genes and 1,256 source records",
+              URL="../../backend/app/services/pages_snapshot.py"];
+    host [label="4 · Test and publish the artifact\nGitHub Actions → GitHub Pages",
+          fillcolor="#e2f0e8", URL="index.html#pages", target="_top", tooltip="See the deployment checks"];
+    browse [label="5a · Find and cite evidence\nGene lookup, graph explorer, and study links",
+            fillcolor="#e2f0e8", URL="../../frontend/src/lib/snapshot.ts"];
+    download [label="5b · Download graph records\nSix formats for analysis and AI research",
+              fillcolor="#e2f0e8", URL="../../frontend/src/components/ExportIsland.tsx"];
+
+    build -> load;
+    load -> snapshot [label=" linked records"];
+    snapshot -> host [label=" pages and data"];
+    host -> browse [label=" open the site"];
+    host -> download [label=" open Export"];
+    { rank=same; browse; download; }
+}

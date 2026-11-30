@@ -1,0 +1,102 @@
+<!-- workflow-graph source=6118db57605d40a1df330ef325125ddac8233917c044ddc193ff4dca61ba5fba svg=d953e36f450a8e1f41a285e5d6bf2aacc69ac4af3a5e7f669e1b1fe1895d1e4b -->
+<svg width="678pt" height="473pt"
+ viewBox="0.00 0.00 677.68 472.68" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 456.84)">
+<title>HaloOverview</title>
+<polygon fill="#f8faf8" stroke="transparent" points="-15.84,15.84 -15.84,-456.84 661.84,-456.84 661.84,15.84 -15.84,15.84"/>
+<!-- build -->
+<g id="node1" class="node">
+<title>build</title>
+<g id="a_node1"><a xlink:href="../../Makefile" xlink:title="See the pages build target">
+<path fill="#ffffff" stroke="#487569" d="M482.5,-441C482.5,-441 179.5,-441 179.5,-441 173.5,-441 167.5,-435 167.5,-429 167.5,-429 167.5,-401 167.5,-401 167.5,-395 173.5,-389 179.5,-389 179.5,-389 482.5,-389 482.5,-389 488.5,-389 494.5,-395 494.5,-401 494.5,-401 494.5,-429 494.5,-429 494.5,-435 488.5,-441 482.5,-441"/>
+<text text-anchor="middle" x="331" y="-420" font-family="Liberation Sans" font-size="15.00" fill="#20342f">1 · Build the Astro pages</text>
+<text text-anchor="middle" x="331" y="-403" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Static HTML and browser scripts under /halo/</text>
+</a>
+</g>
+</g>
+<!-- load -->
+<g id="node2" class="node">
+<title>load</title>
+<g id="a_node2"><a xlink:href="../../backend/app/services/seed_loader.py" xlink:title="2 · Check and load the bundled releases\nGenAge Human + CellAge matched by NCBI Gene ID">
+<path fill="#ffffff" stroke="#487569" d="M512,-352C512,-352 150,-352 150,-352 144,-352 138,-346 138,-340 138,-340 138,-312 138,-312 138,-306 144,-300 150,-300 150,-300 512,-300 512,-300 518,-300 524,-306 524,-312 524,-312 524,-340 524,-340 524,-346 518,-352 512,-352"/>
+<text text-anchor="middle" x="331" y="-331" font-family="Liberation Sans" font-size="15.00" fill="#20342f">2 · Check and load the bundled releases</text>
+<text text-anchor="middle" x="331" y="-314" font-family="Liberation Sans" font-size="15.00" fill="#20342f">GenAge Human + CellAge matched by NCBI Gene ID</text>
+</a>
+</g>
+</g>
+<!-- build&#45;&gt;load -->
+<g id="edge1" class="edge">
+<title>build&#45;&gt;load</title>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M331,-388.84C331,-380.54 331,-371.15 331,-362.25"/>
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="334.5,-362.11 331,-352.11 327.5,-362.11 334.5,-362.11"/>
+</g>
+<!-- snapshot -->
+<g id="node3" class="node">
+<title>snapshot</title>
+<g id="a_node3"><a xlink:href="../../backend/app/services/pages_snapshot.py" xlink:title="3 · Export the published graph\n1,060 human genes and 1,256 source records">
+<path fill="#ffffff" stroke="#487569" d="M486.5,-252C486.5,-252 175.5,-252 175.5,-252 169.5,-252 163.5,-246 163.5,-240 163.5,-240 163.5,-212 163.5,-212 163.5,-206 169.5,-200 175.5,-200 175.5,-200 486.5,-200 486.5,-200 492.5,-200 498.5,-206 498.5,-212 498.5,-212 498.5,-240 498.5,-240 498.5,-246 492.5,-252 486.5,-252"/>
+<text text-anchor="middle" x="331" y="-231" font-family="Liberation Sans" font-size="15.00" fill="#20342f">3 · Export the published graph</text>
+<text text-anchor="middle" x="331" y="-214" font-family="Liberation Sans" font-size="15.00" fill="#20342f">1,060 human genes and 1,256 source records</text>
+</a>
+</g>
+</g>
+<!-- load&#45;&gt;snapshot -->
+<g id="edge2" class="edge">
+<title>load&#45;&gt;snapshot</title>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M331,-299.76C331,-288.33 331,-274.62 331,-262.2"/>
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="334.5,-262.15 331,-252.15 327.5,-262.15 334.5,-262.15"/>
+<text text-anchor="middle" x="366" y="-273.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> linked records</text>
+</g>
+<!-- host -->
+<g id="node4" class="node">
+<title>host</title>
+<g id="a_node4"><a xlink:href="index.html#pages" xlink:title="See the deployment checks" target="_top">
+<path fill="#e2f0e8" stroke="#487569" d="M440,-152C440,-152 222,-152 222,-152 216,-152 210,-146 210,-140 210,-140 210,-112 210,-112 210,-106 216,-100 222,-100 222,-100 440,-100 440,-100 446,-100 452,-106 452,-112 452,-112 452,-140 452,-140 452,-146 446,-152 440,-152"/>
+<text text-anchor="middle" x="331" y="-131" font-family="Liberation Sans" font-size="15.00" fill="#20342f">4 · Test and publish the artifact</text>
+<text text-anchor="middle" x="331" y="-114" font-family="Liberation Sans" font-size="15.00" fill="#20342f">GitHub Actions → GitHub Pages</text>
+</a>
+</g>
+</g>
+<!-- snapshot&#45;&gt;host -->
+<g id="edge3" class="edge">
+<title>snapshot&#45;&gt;host</title>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M331,-199.76C331,-188.33 331,-174.62 331,-162.2"/>
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="334.5,-162.15 331,-152.15 327.5,-162.15 334.5,-162.15"/>
+<text text-anchor="middle" x="370" y="-173.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> pages and data</text>
+</g>
+<!-- browse -->
+<g id="node5" class="node">
+<title>browse</title>
+<g id="a_node5"><a xlink:href="../../frontend/src/lib/snapshot.ts" xlink:title="5a · Find and cite evidence\nGene lookup, graph explorer, and study links">
+<path fill="#e2f0e8" stroke="#487569" d="M312,-52C312,-52 12,-52 12,-52 6,-52 0,-46 0,-40 0,-40 0,-12 0,-12 0,-6 6,0 12,0 12,0 312,0 312,0 318,0 324,-6 324,-12 324,-12 324,-40 324,-40 324,-46 318,-52 312,-52"/>
+<text text-anchor="middle" x="162" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5a · Find and cite evidence</text>
+<text text-anchor="middle" x="162" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Gene lookup, graph explorer, and study links</text>
+</a>
+</g>
+</g>
+<!-- host&#45;&gt;browse -->
+<g id="edge4" class="edge">
+<title>host&#45;&gt;browse</title>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M287.48,-99.76C265.1,-86.79 237.67,-70.88 214.17,-57.25"/>
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="215.78,-54.14 205.37,-52.15 212.27,-60.2 215.78,-54.14"/>
+<text text-anchor="middle" x="289.5" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open the site</text>
+</g>
+<!-- download -->
+<g id="node6" class="node">
+<title>download</title>
+<g id="a_node6"><a xlink:href="../../frontend/src/components/ExportIsland.tsx" xlink:title="5b · Download graph records\nSix formats for analysis and AI research">
+<path fill="#e2f0e8" stroke="#487569" d="M634,-52C634,-52 366,-52 366,-52 360,-52 354,-46 354,-40 354,-40 354,-12 354,-12 354,-6 360,0 366,0 366,0 634,0 634,0 640,0 646,-6 646,-12 646,-12 646,-40 646,-40 646,-46 640,-52 634,-52"/>
+<text text-anchor="middle" x="500" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5b · Download graph records</text>
+<text text-anchor="middle" x="500" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Six formats for analysis and AI research</text>
+</a>
+</g>
+</g>
+<!-- host&#45;&gt;download -->
+<g id="edge5" class="edge">
+<title>host&#45;&gt;download</title>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M374.52,-99.76C396.9,-86.79 424.33,-70.88 447.83,-57.25"/>
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="449.73,-60.2 456.63,-52.15 446.22,-54.14 449.73,-60.2"/>
+<text text-anchor="middle" x="456" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open Export</text>
+</g>
+</g>
+</svg>

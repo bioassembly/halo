@@ -21,6 +21,10 @@ The raw releases retain the publishers' original bytes. HALO checks their SHA-25
 
 Download a machine-readable snapshot directly from GitHub Pages. The JSON includes entities, relations and the source manifest. The Export page also offers CSV, JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
 
+## How HALO works
+
+The workflow diagrams trace the pinned data releases through the graph build, GitHub Pages deployment and browser search. [Architecture and diagrams](docs/ARCHITECTURE.md#workflow-diagrams)
+
 ## Citation
 
 Cite the HALO version you used and the relevant source datasets. [Citation metadata](CITATION.cff)  [Release history](CHANGELOG.md)

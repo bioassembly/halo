@@ -1,0 +1,26 @@
+digraph HaloPages {
+    graph [rankdir=TB, bgcolor="#f8faf8", splines=polyline, nodesep=0.42, ranksep=0.50, pad=0.22];
+    node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=15,
+          fontcolor="#20342f", color="#487569", fillcolor="#ffffff", margin="0.18,0.12"];
+    edge [fontname="Liberation Sans", fontsize=11, color="#54736c", fontcolor="#35564e", penwidth=1.4];
+
+    checks [label="1 · Run HALO checks\nBackend, frontend, and citation metadata",
+            URL="../../.github/workflows/ci.yml"];
+    build [label="2 · Build and test the Pages artifact\nChromium opens static files under /halo/",
+           URL="../../frontend/pw-pages-smoke.cjs"];
+    config [label="3a · Read the Pages configuration", URL="../../.github/workflows/ci.yml"];
+    check_only [label="3b · Finish without deploying", fillcolor="#f3f5f4"];
+    upload [label="4a · Upload the static artifact", URL="../../.github/workflows/ci.yml"];
+    unavailable [label="4b · Skip the Pages deployment", fillcolor="#fff4e9", color="#bd7447"];
+    publish [label="5 · Deploy the artifact to GitHub Pages\nGitHub Actions is the publishing source",
+             fillcolor="#e2f0e8", URL="../../CONTRIBUTING.md#github-pages"];
+
+    checks -> build [label=" tests pass"];
+    build -> config [label=" test passes on main"];
+    build -> check_only [label=" test passes on a PR or tag"];
+    config -> upload [label=" configuration found"];
+    config -> unavailable [label=" configuration check fails"];
+    upload -> publish [label=" upload succeeds"];
+    { rank=same; config; check_only; }
+    { rank=same; upload; unavailable; }
+}
