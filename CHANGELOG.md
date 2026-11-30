@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (2026-12-01)
+
+- Open on a coverage map of all published entities. Render up to 12 connections in a selected neighborhood and show the complete set in a filterable evidence table.
+- Distinguish BioGRID physical associations, CellAge senescence observations, and GenAge catalogue listings with labeled line styles and evidence links.
+- Give HALO a light, publication-inspired palette and include the user research and evidence definitions behind the graph design.
+
 ## 0.6.0 (2026-11-30)
 
 - Give each selected gene a labeled neighborhood and an inspector for interaction partners and paper previews.

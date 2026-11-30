@@ -1,6 +1,6 @@
 # HALO architecture
 
-Astro builds the public catalogue for GitHub Pages. The build generates a map index, gene evidence files, a search index and complete exports from the same graph. React searches the index in the browser. Cytoscape draws the full map and lets users isolate BioGRID interactions or GenAge and CellAge connections. Multiple evidence records with the same relationship share a line and remain individually accessible on the entity page.
+Astro builds the public catalogue for GitHub Pages. The build generates a map index, gene evidence files, a search index and complete exports from the same graph. React builds an adjacency index in the browser. Cytoscape draws the coverage map without edges and receives small subsets for gene neighborhoods. The connection table uses the full adjacency index. Multiple evidence records with the same relationship share a line and remain available on the entity page. [Research and graph design](graph-design.md)
 
 FastAPI and SQLite support backend development and evidence curation. Draft review and private workspaces run in the maintainer environment.
 
