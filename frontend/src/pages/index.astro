@@ -1,4 +1,5 @@
 ---
+import CiteHalo from '../components/CiteHalo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { entityPath, isPages, sitePath } from '../lib/site';
 ---
@@ -14,4 +15,5 @@ import { entityPath, isPages, sitePath } from '../lib/site';
   <p><a href="https://genomics.senescence.info/genes/human.html">GenAge build 21</a> lists candidate genes and its reasons for including them. <a href="https://genomics.senescence.info/cells/">CellAge build 3</a> records observations in human cells. Individual studies can report different effects for the same gene.</p>
   <p><a href={sitePath("export/")}>Download the graph</a> for analysis or AI-assisted research. Each record carries the evidence needed to trace a result back to its source.</p>
   {!isPages && <p>Curators can review proposals in the <a href={sitePath("admin/")}>curation queue</a>.</p>}
+  <CiteHalo />
 </BaseLayout>

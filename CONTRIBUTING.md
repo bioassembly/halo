@@ -20,4 +20,4 @@ Set **Source** to **GitHub Actions** in the repository's Pages settings. The wor
 
 HALO uses [Semantic Versioning](https://semver.org/) and is in initial development (`0.y.z`). Update `VERSION`, `CITATION.cff` (version, release date and preferred citation), and `CHANGELOG.md` in the release commit. Update the web package and lockfile together with `npm --prefix frontend version <version> --no-git-tag-version`.
 
-Run `make test` and commit the release changes. Create an annotated tag named `v<version>` on the checked commit, then push the branch and tag. GitHub Actions runs the suite for the tag and publishes the matching changelog entry as release notes.
+Update both citation blocks in the README and check the release year in `frontend/src/components/CiteHalo.astro`. Run `make test` and commit the release changes. Create an annotated tag named `v<version>` on the checked commit, then push the branch and tag. GitHub Actions runs the suite for the tag and publishes the matching changelog entry as release notes.

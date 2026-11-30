@@ -36,6 +36,18 @@ async function serve() {
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => requests.push(request.url()));
     await page.goto(base.href);
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin: base.origin});
+    const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+    for (const [format, locator, button, status] of [
+      ['text', '#citation-apa', 'Copy citation', 'Citation copied.'],
+      ['bibtex', '#citation-bibtex', 'Copy BibTeX', 'BibTeX copied.']
+    ]) {
+      const text = await page.locator(locator).textContent();
+      assert.ok(readme.includes('```' + format + '\n' + text + '\n```'), 'Website and README citations differ');
+      await page.getByRole('button', {name:button, exact:true}).click();
+      await page.getByText(status, {exact:true}).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text);
+    }
     await page.getByLabel('Find a gene').fill('FRAP1');
     await page.getByRole('button', {name:'Explore genes'}).click();
     await page.getByRole('link', {name:/Read evidence for MTOR/}).click();

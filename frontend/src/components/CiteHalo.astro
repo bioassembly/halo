@@ -1,0 +1,55 @@
+---
+import { version } from '../../package.json';
+
+const author = 'Bioassembly';
+const year = 2026;
+const title = 'HALO: Hallmarks of Aging Linked Ontology';
+const url = `https://github.com/bioassembly/halo/tree/v${version}`;
+const apa = `${author}. (${year}). ${title} (Version ${version}) [Computer software]. ${url}`;
+const bibtex = `@software{bioassembly_halo,
+  author = {{${author}}},
+  title = {{${title}}},
+  year = {${year}},
+  version = {${version}},
+  url = {${url}}
+}`;
+---
+<section id="citation" aria-labelledby="citation-title">
+  <h2 id="citation-title">Cite HALO</h2>
+  <div class="citation-heading">
+    <h3>APA 7</h3>
+    <button type="button" data-copy-citation="citation-apa" data-copied="Citation copied.">Copy citation</button>
+  </div>
+  <pre id="citation-apa">{apa}</pre>
+  <div class="citation-heading">
+    <h3>BibTeX</h3>
+    <button type="button" data-copy-citation="citation-bibtex" data-copied="BibTeX copied.">Copy BibTeX</button>
+  </div>
+  <pre id="citation-bibtex">{bibtex}</pre>
+  <p id="citation-status" role="status"></p>
+</section>
+<style>
+  .citation-heading { display: flex; align-items: center; gap: 12px; }
+  .citation-heading h3 { margin: 0; }
+  #citation-apa { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<script>
+  const status = document.getElementById('citation-status')!;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-citation]')) {
+    const citation = document.getElementById(button.dataset.copyCitation!)!;
+    button.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(citation.textContent ?? '');
+        status.textContent = button.dataset.copied ?? 'Copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(citation);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = 'Copy the selected text.';
+      }
+    });
+  }
+</script>

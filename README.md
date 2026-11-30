@@ -23,7 +23,25 @@ Download a machine-readable snapshot directly from GitHub Pages. The JSON includ
 
 ## Citation
 
-Cite the HALO software version you used along with the source datasets relevant to your work. The software citation gives the author, release date, version and link to the exact tagged source. GitHub offers BibTeX and APA formats. [Software citation](CITATION.cff)  [Release history](CHANGELOG.md)
+Cite the HALO version you used and the relevant source datasets. [Citation metadata](CITATION.cff)  [Release history](CHANGELOG.md)
+
+**APA 7**
+
+```text
+Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.4.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.4.0
+```
+
+**BibTeX**
+
+```bibtex
+@software{bioassembly_halo,
+  author = {{Bioassembly}},
+  title = {{HALO: Hallmarks of Aging Linked Ontology}},
+  year = {2026},
+  version = {0.4.0},
+  url = {https://github.com/bioassembly/halo/tree/v0.4.0}
+}
+```
 
 ## Data attribution
 

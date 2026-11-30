@@ -63,6 +63,6 @@ const navigation = [
         return <a href={href} aria-current={Astro.url.pathname + '/' === href || Astro.url.pathname === href ? 'page' : undefined}>{label}</a>;
       })}
     </nav></header>
-    <main id="main" tabindex="-1"><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use.</footer>
+    <main id="main" tabindex="-1"><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use. <a href={sitePath("#citation")}>Cite HALO</a></footer>
   </body>
 </html>
