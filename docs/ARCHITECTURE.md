@@ -1,6 +1,6 @@
 # HALO architecture
 
-Astro builds the public catalogue for GitHub Pages. The build generates a versioned graph and exports from the bundled releases. React searches that graph in the browser and Cytoscape renders each selected gene's neighborhood.
+Astro builds the public catalogue for GitHub Pages. The build generates a versioned graph and exports from the bundled releases. React searches that graph in the browser. Cytoscape renders the full map on the homepage and individual gene neighborhoods in the explorer. The full map groups genes by which sources list them. Multiple evidence records with the same relationship share a line and remain individually accessible on the entity page.
 
 FastAPI and SQLite support backend development and evidence curation. Draft review and private workspaces run in the maintainer environment.
 

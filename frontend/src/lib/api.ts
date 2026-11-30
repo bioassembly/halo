@@ -47,6 +47,11 @@ export interface EntityDetail {
   labels: Record<string, string>;
 }
 
+export interface GraphSnapshot {
+  entities: Entity[];
+  relations: Relation[];
+}
+
 export interface SearchResponse {
   mode: string;
   rows: Relation[];
@@ -84,6 +89,7 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
 
 export const api = {
   health: () => get<{ status: string }>('/healthz'),
+  graph: () => isPages ? snapshot.loadSnapshot() : post<GraphSnapshot>('/api/v1/export', { format: 'json' }),
   entities: (q = '', type = '', page = 1, size = 100) =>
     isPages ? snapshot.entities(q, type, page, size) : get<{ data: Entity[]; total: number }>('/api/v1/entities', { q, type, page, size }),
   entity: (eid: string) =>

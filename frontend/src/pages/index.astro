@@ -1,19 +1,134 @@
 ---
 import CiteHalo from '../components/CiteHalo.astro';
+import GraphMapIsland from '../components/GraphMapIsland';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { entityPath, isPages, sitePath } from '../lib/site';
+import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout>
-  <h1>Knowledge graph for aging research</h1>
-  <p>Find the studies relevant to your aging research question. Explore connections between human genes and aging-related findings, then check what each study measured.</p>
-  <form action={sitePath("explorer/")} class="lookup">
-    <label for="gene">Find a gene</label>
-    <div><input id="gene" name="q" type="search" placeholder="Symbol, name or NCBI Gene ID" /><button>Explore genes</button></div>
-  </form>
-  <p><a href={entityPath("gene:foxo3")}>See the source records for FOXO3</a></p>
-  <h2>What the graph covers</h2>
-  <p><a href="https://genomics.senescence.info/genes/human.html">GenAge build 21</a> lists candidate genes and its reasons for including them. <a href="https://genomics.senescence.info/cells/">CellAge build 3</a> records observations in human cells. Individual studies can report different effects for the same gene.</p>
-  <p><a href={sitePath("export/")}>Download the graph</a> for analysis or AI-assisted research. Each record carries the evidence needed to trace a result back to its source.</p>
-  {!isPages && <p>Curators can review proposals in the <a href={sitePath("admin/")}>curation queue</a>.</p>}
-  <CiteHalo />
+<BaseLayout wide>
+  <div class="map-intro">
+    <h1>Aging research graph</h1>
+    <p>Explore how human genes connect to evidence on aging and cellular senescence.</p>
+  </div>
+  <div class="home-map">
+    <GraphMapIsland client:load />
+    <noscript><p>Enable JavaScript to explore the map. {isPages && <a href={sitePath('data/halo.json')}>Download graph JSON</a>}</p></noscript>
+  </div>
+  <div class="map-notes">
+    <h2>What the graph covers</h2>
+    <p>
+      <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> lists candidate human aging genes.
+      <a href="https://genomics.senescence.info/cells/">CellAge</a> links genes to cellular senescence observations.
+      Genes found in both sources sit between them.
+    </p>
+    <p><a href={sitePath('explorer/')}>Browse the gene directory</a> or <a href={sitePath('export/')}>download the graph</a> for analysis and AI research.</p>
+    {!isPages && <p>Curators can review proposals in the <a href={sitePath('admin/')}>curation queue</a>.</p>}
+    <CiteHalo />
+  </div>
 </BaseLayout>
+
+<style>
+  .map-intro { margin: 4px 0 20px; }
+  .map-intro h1 { margin: 0 0 7px; font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -.04em; }
+  .map-intro p { margin: 0; color: #485f57; }
+  .map-notes { margin: 38px auto 0; max-width: 1000px; }
+  .map-notes > p { max-width: 76ch; }
+  .home-map :global(.graph-panel) {
+    --line: #2c434f;
+    --paper: #e9f4fc;
+    --subtle: #a9bdc9;
+    overflow: hidden;
+    color: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #101e2a;
+  }
+  .home-map :global(.graph-toolbar) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .home-map :global(.map-find) { flex: 1 1 400px; min-width: 0; max-width: 510px; position: relative; z-index: 2; }
+  .home-map :global(.map-find form) { display: flex; min-width: 0; gap: 8px; }
+  .home-map :global(.map-find input) {
+    min-width: 0; flex: 1; color: var(--paper); background: #0a1620;
+    border: 1px solid #425d6a; border-radius: 7px; padding: 8px 12px;
+  }
+  .home-map :global(.map-find input::placeholder) { color: var(--subtle); font-size: .9rem; }
+  .home-map :global(button) {
+    color: var(--paper); background: #1b3443; border: 1px solid #476573;
+    border-radius: 7px; padding: 7px 11px; white-space: nowrap;
+  }
+  .home-map :global(button:hover:not(:disabled)) { background: #264b5a; }
+  .home-map :global(button:disabled) { opacity: .65; cursor: default; }
+  .home-map :global(:focus-visible) { outline-color: #83d6c2; }
+  .home-map :global(.map-matches) {
+    position: absolute; top: calc(100% + 8px); width: 100%; padding: 6px;
+    background: #132635; border: 1px solid #476573; border-radius: 8px;
+    box-shadow: 0 12px 22px #0006;
+  }
+  .home-map :global(.map-matches ul) { list-style: none; padding: 0; margin: 0; }
+  .home-map :global(.map-matches p) { margin: 7px; }
+  .home-map :global(.map-matches button) {
+    display: flex; width: 100%; flex-wrap: wrap; gap: 3px 10px;
+    border: 0; background: transparent; text-align: start; white-space: normal;
+  }
+  .home-map :global(.map-matches span) { color: var(--subtle); }
+  .home-map :global(.map-counts) {
+    display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .88rem; color: var(--subtle);
+  }
+  .home-map :global(.map-counts strong) { color: var(--paper); font-variant-numeric: tabular-nums; }
+  .home-map :global(.graph-stage) {
+    position: relative; height: clamp(420px, 66svh, 800px);
+    background: radial-gradient(ellipse at 46% 52%, #152d3b, #0a1620 75%);
+  }
+  .home-map :global(.graph-canvas) { position: absolute; inset: 0; }
+  .home-map :global(.map-placeholder) {
+    position: absolute; inset: 0; display: grid; place-items: center; color: var(--subtle);
+    padding: 12px; text-align: center;
+  }
+  .home-map :global(.map-controls) {
+    display: flex; gap: 4px; position: absolute; bottom: 12px; right: 12px;
+    background: #0b1620; border: 1px solid #34505f; border-radius: 9px; padding: 4px;
+  }
+  .home-map :global(.map-controls button) { min-width: 36px; font-size: .87rem; }
+  .home-map :global(.map-footer) {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 18px;
+    min-height: 48px; padding: 10px 18px; border-top: 1px solid var(--line);
+    font-size: .86rem; color: var(--subtle);
+  }
+  .home-map :global(.map-legend) {
+    display: flex; flex-wrap: wrap; gap: 5px 17px; align-items: center; list-style: none;
+    margin: 0; padding: 0;
+  }
+  .home-map :global(.map-legend i) {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px;
+  }
+  .home-map :global(.map-legend .cellage) { background: #64aef5; }
+  .home-map :global(.map-legend .genage) { background: #f6ba67; }
+  .home-map :global(.map-legend .both) { background: #50dfb3; }
+  .home-map :global(.map-legend .hallmark) { background: #a3b4bd; border-radius: 2px; }
+  .home-map :global(.map-inspector) {
+    position: absolute; top: 12px; left: 12px; max-width: min(360px, calc(100% - 24px));
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+    background: #0d1d28; border: 1px solid #426675; border-radius: 8px;
+  }
+  .home-map :global(.map-inspector strong), .home-map :global(.map-inspector a) {
+    display: block; overflow-wrap: anywhere;
+  }
+  .home-map :global(.map-inspector a) { font-size: .86rem; margin-top: 3px; }
+  .home-map :global(.map-inspector button) { padding: 0 7px; }
+  .home-map :global(a) { color: #91e2cd; }
+  .home-map :global(.map-sr-only) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  @media (max-width: 620px) {
+    .map-intro { margin-bottom: 12px; }
+    .home-map :global(.graph-stage) { height: clamp(355px, 52svh, 520px); }
+    .home-map :global(.graph-toolbar), .home-map :global(.map-footer) { padding-inline: 12px; }
+    .home-map :global(.map-controls) { bottom: 8px; right: 8px; }
+  }
+</style>

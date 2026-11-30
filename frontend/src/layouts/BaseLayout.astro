@@ -1,8 +1,8 @@
 ---
 import { isPages, sitePath } from "../lib/site";
 
-export interface Props { title?: string; description?: string; }
-const { title = 'HALO | Aging research knowledge graph', description = 'A knowledge graph for focused aging research and AI-accelerated discovery.' } = Astro.props;
+export interface Props { title?: string; description?: string; wide?: boolean; }
+const { title = 'HALO | Aging research knowledge graph', description = 'A knowledge graph for focused aging research and AI-accelerated discovery.', wide = false } = Astro.props;
 const navigation = [
   ['/explorer/', 'Genes'], ['/search/', 'Search evidence'], ['/dashboard/', 'Coverage'],
   ['/export/', 'Export'], ...(!isPages ? [['/admin/', 'Curation']] : [])
@@ -26,6 +26,7 @@ const navigation = [
       .skip-link:not(:focus) { clip-path: inset(50%); }
       nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
       main { margin: auto; max-width: 1080px; padding: 24px 20px 60px; }
+      main.wide { max-width: 1680px; padding-inline: clamp(12px, 3vw, 48px); }
       main > p { max-width: 76ch; }
       h1, h2, h3 { line-height: 1.2; }
       h1 { font-size: clamp(2rem, 5vw, 3rem); }
@@ -53,9 +54,14 @@ const navigation = [
       dd { margin: 0 0 4px; }
       footer { color: #485f57; margin: 0 auto; max-width: 1080px; padding: 0 20px 16px; }
       @media (max-width: 680px) { .gene-columns { grid-template-columns: 1fr; } }
+      @media (max-width: 620px) {
+        .wide-page header { padding: 10px 12px; gap: 6px 12px; }
+        .wide-page nav { gap: 4px 12px; font-size: .86rem; }
+        .wide-page main { padding-top: 16px; }
+      }
     </style>
   </head>
-  <body>
+  <body class:list={{ 'wide-page': wide }}>
     <a href="#main" class="skip-link">Skip to content</a>
     <header><a href={sitePath()} aria-label="HALO home"><strong>HALO</strong></a><nav aria-label="Main navigation">
       {navigation.map(([path, label]) => {
@@ -63,6 +69,6 @@ const navigation = [
         return <a href={href} aria-current={Astro.url.pathname + '/' === href || Astro.url.pathname === href ? 'page' : undefined}>{label}</a>;
       })}
     </nav></header>
-    <main id="main" tabindex="-1"><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use. <a href={sitePath("#citation")}>Cite HALO</a></footer>
+    <main id="main" class:list={{ wide }} tabindex="-1"><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use. <a href={sitePath("#citation")}>Cite HALO</a></footer>
   </body>
 </html>

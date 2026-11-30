@@ -1,12 +1,11 @@
-import type { Entity, Relation, SearchResponse } from './api';
+import type { Entity, GraphSnapshot, Relation, SearchResponse } from './api';
 import { sitePath } from './site';
 
-type Snapshot = { entities: Entity[]; relations: Relation[] };
-let pending: Promise<Snapshot> | undefined;
+let pending: Promise<GraphSnapshot> | undefined;
 
 export function loadSnapshot() {
   // Each island can ask for the same graph. Keep one request per page.
-  return pending ??= download('json').then(text => JSON.parse(text) as Snapshot).catch(error => {
+  return pending ??= download('json').then(text => JSON.parse(text) as GraphSnapshot).catch(error => {
     pending = undefined;
     throw error;
   });

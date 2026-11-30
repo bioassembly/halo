@@ -38,8 +38,15 @@ async function serverURL() {
     await page.getByRole('link', {name:'Skip to content'}).and(page.locator(':focus')).waitFor();
     await page.keyboard.press('Enter');
     await page.locator('main:focus').waitFor();
-    await page.getByLabel('Find a gene').fill('FOXO3');
-    await page.getByRole('button', {name:'Explore genes'}).click();
+    const map = page.getByRole('region', {name:'Full graph map'});
+    await map.getByRole('img', {name:'Graph with 1073 nodes and 1256 evidence records'}).waitFor();
+    await map.locator('canvas').first().waitFor();
+    assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await map.getByRole('button', {name:'Zoom in'}).click();
+    await map.getByRole('button', {name:'Fit map'}).click();
+    await map.getByLabel('Find a gene or graph node').fill('FOXO3');
+    await map.getByRole('button', {name:'Find on map'}).click();
     await page.locator('canvas').first().waitFor();
     await page.getByRole('link', {name: /Read evidence for FOXO3/}).click();
     await page.getByRole('link', {name:'PMID 15741276'}).waitFor();
