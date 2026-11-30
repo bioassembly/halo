@@ -1,64 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { api } from '../lib/api';
-
-// Build-time counts (best-effort; pages still render if API is down at build).
-let stats = { entities: '?', relations: '?' };
-try {
-  const [e, r] = await Promise.all([api.entities('', '', 1, 1), api.relations({ limit: 1 })]);
-  stats = { entities: String(e.total), relations: String(r.total) };
-} catch { /* static fallback */ }
 ---
-<BaseLayout title="HALO — The map of why we age">
-  <p class="ruo"><strong>Research-use-only — not medical advice.</strong></p>
-  <h1>The map of why we age.</h1>
-  <p>
-    HALO links 12 aging hallmarks → genes → compounds → trials.
-    Every edge cited and scored. Currently <strong id="stat-entities">{stats.entities}</strong> entities,
-    <strong id="stat-relations"> {stats.relations}</strong> relations in the seed graph.
-  </p>
-  <script>
-    // Progressive enhancement: refresh build-time counts with live API numbers.
-    (async () => {
-      try {
-        const base = import.meta.env.PUBLIC_HALO_API_URL ?? 'http://localhost:8000';
-        const [e, r] = await Promise.all([
-          fetch(`${base}/api/v1/entities?size=1`).then((x) => x.json()),
-          fetch(`${base}/api/v1/relations?limit=1`).then((x) => x.json())
-        ]);
-        const se = document.getElementById('stat-entities');
-        const sr = document.getElementById('stat-relations');
-        if (se && typeof e.total === 'number') se.textContent = String(e.total);
-        if (sr && typeof r.total === 'number') sr.textContent = ' ' + String(r.total);
-      } catch { /* keep build-time fallback */ }
-    })();
-  </script>
-  <div class="grid">
-    <div class="card">
-      <h3>Graph explorer</h3>
-      <p class="muted">Cytoscape.js network with confidence + text filters.</p>
-      <a href="/explorer">Open explorer →</a>
-    </div>
-    <div class="card">
-      <h3>NL search</h3>
-      <p class="muted">Hero templates: senescence inhibitors, bridge genes, biomarkers…</p>
-      <a href="/search">Ask HALO →</a>
-    </div>
-    <div class="card">
-      <h3>Machine-readable export</h3>
-      <p class="muted">JSON / CSV / JSON-LD / Turtle / GraphML / Cypher.</p>
-      <a href="/export">Export →</a>
-    </div>
-    <div class="card">
-      <h3>Curation queue</h3>
-      <p class="muted">Curator login, approve / reject pending edges.</p>
-      <a href="/admin">Open queue →</a>
-    </div>
-  </div>
-  <h2>Pricing</h2>
-  <p>Researcher $29/mo · Team $199/mo · Enterprise custom. API-metered from day one.</p>
-  <p class="muted">
-    Science anchor: López-Otín et al., <em>Hallmarks of aging: An expanding universe</em>,
-    Cell 186(2):243–278 (2023). DOI 10.1016/j.cell.2022.11.001 · PMID 36599349.
-  </p>
+<BaseLayout title="HALO | Aging gene catalogue">
+  <h1>Aging gene catalogue</h1>
+  <p>Find human genes studied in aging and cellular senescence. Each record links to its source so you can see why a gene was included and what was measured.</p>
+  <form action="/explorer/" class="lookup">
+    <label for="gene">Find a gene</label>
+    <div><input id="gene" name="q" type="search" placeholder="Symbol, name or NCBI Gene ID" /><button>Explore genes</button></div>
+  </form>
+  <p><a href="/entity/?id=gene%3Afoxo3">See the source records for FOXO3</a></p>
+  <h2>What the graph covers</h2>
+  <p><a href="https://genomics.senescence.info/genes/human.html">GenAge build 21</a> lists candidate genes and its reasons for including them. <a href="https://genomics.senescence.info/cells/">CellAge build 3</a> records observations in human cells. Individual studies can report different effects for the same gene.</p>
+  <p>Use <a href="/export/">Export</a> to download the public records with their evidence. Local proposals appear in the <a href="/admin/">curation queue</a>.</p>
 </BaseLayout>

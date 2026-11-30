@@ -1,77 +1,32 @@
 import { useState } from 'react';
-import { API_BASE } from '../lib/api';
+import { api } from '../lib/api';
 
-interface Bullet {
-  text: string;
-  edge: string;
-  pmid: string | null;
-}
-
-/** NL search island: hero-question templates, RUO refusal passthrough, answer cards with citations. */
 export default function SearchIsland() {
-  const [query, setQuery] = useState('Show compounds that inhibit cellular senescence');
-  const [result, setResult] = useState<null | {
-    mode: string;
-    bullets: Bullet[];
-    cypher: string;
-    refused?: boolean;
-    message?: string;
-  }>(null);
+  const [query, setQuery] = useState('FOXO3');
+  const [result, setResult] = useState<Awaited<ReturnType<typeof api.search>> | null>(null);
   const [error, setError] = useState('');
-
+  const [loading, setLoading] = useState(false);
   const run = async () => {
-    setError('');
-    try {
-      const r = await fetch(`${API_BASE}/api/v1/search`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query })
-      }).then((x) => {
-        if (!x.ok) throw new Error(`search ${x.status}`);
-        return x.json();
-      });
-      if (r.refused) {
-        setResult({ mode: 'refused', bullets: [], cypher: '', refused: true, message: r.message });
-      } else {
-        setResult({ mode: r.mode, bullets: r.answer_card?.bullets ?? [], cypher: r.cypher_hint ?? '' });
-      }
-    } catch (e) {
-      setError(`API offline? Start backend: uvicorn backend.app.main:app. ${String(e)}`);
-    }
+    setResult(null); setError(''); setLoading(true);
+    try { setResult(await api.search(query)); }
+    catch (e) { setError(String(e)); }
+    finally { setLoading(false); }
   };
-
-  return (
-    <div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run();
-        }}
-        style={{ display: 'flex', gap: 8, marginBottom: 12 }}
-      >
-        <input value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1, padding: 8 }} />
-        <button type="submit">Ask HALO</button>
-      </form>
-      {error && <p style={{ color: 'darkred' }}>{error}</p>}
-      {result?.refused && <p className="ruo">{result.message}</p>}
-      {result && !result.refused && (
-        <div>
-          <p className="muted">mode: <code>{result.mode}</code></p>
-          <ul>
-            {result.bullets.map((b) => (
-              <li key={b.edge}>
-                {b.text} {b.pmid && <span className="muted">[PMID:{b.pmid}]</span>}
-              </li>
-            ))}
-          </ul>
-          {result.cypher && (
-            <details>
-              <summary>Cypher hint</summary>
-              <pre>{result.cypher}</pre>
-            </details>
-          )}
-        </div>
-      )}
-    </div>
-  );
+  return <>
+    <form className="lookup" onSubmit={e => { e.preventDefault(); void run(); }}>
+      <label htmlFor="query">Gene or research question</label>
+      <div><input id="query" value={query} onChange={e => setQuery(e.target.value)} required />
+        <button disabled={loading || !query.trim()}>Search</button></div>
+    </form>
+    <p className="muted">Try a gene symbol or “genes that inhibit cellular senescence”.</p>
+    {loading && <p role="status">Searching…</p>}{error && <p role="alert">{error}</p>}
+    {result?.refused ? <p>{result.message}</p> : result && <>
+      <p role="status">{result.total ? `Showing ${result.answer_card.bullets.length} of ${result.total} matching records.` : result.mode === 'unsupported' ? 'This search supports gene lookup and positive evidence filters. Try a gene symbol.' : 'No published evidence matches this search.'}</p>
+      <ul>{result.answer_card.bullets.map(b => <li key={b.edge}><p>{b.text}</p>
+        <a href={'/entity/?id=' + encodeURIComponent(b.from_id)}>Open entity</a>{' '}
+        {b.url && /^https?:\/\//i.test(b.url) && <a href={b.url} rel="noreferrer" target="_blank">{b.source}</a>}{' '}
+        {b.pmid && <a href={'https://pubmed.ncbi.nlm.nih.gov/' + b.pmid + '/'} rel="noreferrer" target="_blank">PMID {b.pmid}</a>}
+      </li>)}</ul>
+    </>}
+  </>;
 }

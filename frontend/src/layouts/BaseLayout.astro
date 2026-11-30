@@ -1,51 +1,50 @@
 ---
-export interface Props {
-  title?: string;
-  description?: string;
-}
-const {
-  title = 'HALO — Hallmarks of Aging Linked Ontology',
-  description = 'Evidence-grounded knowledge graph of aging biology. Every edge cited, scored, queryable. Research-use-only.'
-} = Astro.props;
+export interface Props { title?: string; description?: string; }
+const { title = 'HALO | Aging gene catalogue', description = 'Search genes and trace age-related observations to their sources.' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <title>{title}</title>
-    <style>
-      :root { color-scheme: light; --border: #ddd; --muted: #555; --accent: #1a5fb4; }
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} /><title>{title}</title>
+    <style is:global>
+      :root { color-scheme: light; font: 16px/1.5 Inter, system-ui, sans-serif; color: #20342f; background: #fafbf8; }
       * { box-sizing: border-box; }
-      body { font-family: system-ui, -apple-system, sans-serif; margin: 0; color: #111; }
-      header { padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-      header a { color: var(--accent); text-decoration: none; margin-right: 12px; }
+      body { margin: 0; }
+      header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; background: #173e35; padding: 14px max(5vw,16px); color: white; }
+      header a { color: white; text-decoration: none; }
       header a:hover { text-decoration: underline; }
-      main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 64px; }
-      .ruo { background: #fff8e1; border: 1px solid #f0d060; padding: 8px 12px; border-radius: 6px; }
-      .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-      .card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-      .muted { color: var(--muted); }
-      pre { background: #f6f6f6; padding: 12px; border-radius: 6px; overflow: auto; font-size: 12px; }
+      nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+      main { margin: auto; max-width: 1080px; padding: 24px 20px 60px; }
+      main > p { max-width: 76ch; }
+      h1, h2, h3 { line-height: 1.2; }
+      h1 { font-size: clamp(2rem, 5vw, 3rem); }
+      a { color: #166151; }
+      .muted, small { color: #485f57; }
+      input, select, button { font: inherit; padding: 6px 10px; }
       button { cursor: pointer; }
+      .lookup { margin: 24px 0; }
+      .lookup > label { font-weight: 600; }
+      .lookup > div { display: flex; gap: 8px; max-width: 640px; margin-top: 4px; }
+      .lookup input { flex: 1; min-width: 0; }
+      .gene-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+      .gene-columns > section { min-width: 0; }
+      .gene-list { list-style: none; margin: 0; padding: 0; }
+      .gene-choice { width: 100%; text-align: left; border: 0; border-bottom: 1px solid #dbe2dc; background: white; }
+      .gene-choice[aria-pressed="true"] { background: #e0efe6; }
+      .card { border: 1px solid #d7e0d9; background: white; border-radius: 6px; margin: 12px 0; padding: 16px; overflow-wrap: anywhere; }
+      pre { max-height: 34rem; overflow: auto; background: #eef2ec; padding: 12px; }
+      dt { font-weight: bold; }
+      dd { margin: 0 0 4px; }
+      footer { color: #485f57; margin: 0 auto; max-width: 1080px; padding: 0 20px 16px; }
+      @media (max-width: 680px) { .gene-columns { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
-    <header>
-      <strong>HALO</strong>
-      <span class="muted">Hallmarks of Aging Linked Ontology · <em>research-use-only</em></span>
-      <nav style="margin-left:auto">
-        <a href="/">Home</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/explorer">Graph explorer</a>
-        <a href="/search">Search</a>
-        <a href="/export">Export</a>
-        <a href="/admin">Curation queue</a>
-      </nav>
-    </header>
-    <main>
-      <slot />
-    </main>
+    <header><a href="/"><strong>HALO</strong></a><nav aria-label="Main navigation">
+      <a href="/explorer/">Genes</a><a href="/search/">Search evidence</a><a href="/dashboard/">Coverage</a>
+      <a href="/export/">Export</a><a href="/admin/">Curation</a>
+    </nav></header>
+    <main><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use.</footer>
   </body>
 </html>

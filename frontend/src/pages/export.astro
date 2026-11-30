@@ -3,8 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ExportIsland from '../components/ExportIsland.tsx';
 ---
 <BaseLayout title="HALO export — machine-readable graph">
-  <p class="ruo"><strong>Research-use-only — not medical advice.</strong></p>
   <h1>Export</h1>
-  <p class="muted">JSON / CSV / JSON-LD / GraphML / Cypher / RDF-Turtle, straight from the API.</p>
+  <p class="muted">Download public records with their identifiers, evidence and review status.</p>
   <ExportIsland client:load />
 </BaseLayout>

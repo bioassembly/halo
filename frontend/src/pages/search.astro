@@ -1,13 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SearchIsland from '../components/SearchIsland.tsx';
+import SearchIsland from '../components/SearchIsland';
 ---
-<BaseLayout title="HALO search — ask the graph">
-  <p class="ruo"><strong>Research-use-only — not medical advice.</strong></p>
-  <h1>Ask HALO</h1>
-  <p class="muted">
-    Template NL → structured filters → answer cards with edge + PMID citations.
-    Medical-advice queries are refused by the API.
-  </p>
+<BaseLayout title="HALO | Search evidence">
+  <h1>Search evidence</h1>
   <SearchIsland client:load />
 </BaseLayout>

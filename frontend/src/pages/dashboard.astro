@@ -1,47 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { api } from '../lib/api';
-
-// Build-time stats (best-effort; live script refreshes in the browser).
-let stats = { entities: '?', relations: '?' };
-try {
-  const [e, r] = await Promise.all([api.entities('', '', 1, 1), api.relations({ limit: 1 })]);
-  stats = { entities: String(e.total), relations: String(r.total) };
-} catch { /* static fallback */ }
 ---
-<BaseLayout title="HALO dashboard — graph at a glance">
-  <p class="ruo"><strong>Research-use-only — not medical advice.</strong></p>
-  <h1>Dashboard</h1>
-  <div class="grid">
-    <div class="card"><h3>Entities</h3><p><strong id="dash-entities">{stats.entities}</strong></p></div>
-    <div class="card"><h3>Relations</h3><p><strong id="dash-relations">{stats.relations}</strong></p></div>
-    <div class="card"><h3>Hallmarks</h3><p><strong>12</strong> <span class="muted">(López-Otín 2023)</span></p></div>
-    <div class="card">
-      <h3>Seed → DoD</h3>
-      <p class="muted">20 seed triples → 120-edge MVP target. Curator-approved growth via <a href="/admin">review queue</a>. Full tracker: <code>docs/DOD.md</code>.</p>
-    </div>
-  </div>
-  <h2>Workflows</h2>
-  <ul>
-    <li><a href="/explorer">Graph explorer</a> — filter, inspect, open entity pages</li>
-    <li><a href="/search">Ask HALO</a> — cited answer cards for the 6 hero questions</li>
-    <li><a href="/export">Export</a> — public graph only (workspaces never leak into exports)</li>
-    <li><a href="/admin">Curation queue</a> — approve / reject / override-with-note</li>
-    <li><a href="http://localhost:8000/docs">API docs</a> — entities, relations, search, saved, ingest</li>
-  </ul>
+<BaseLayout title="HALO | Graph coverage">
+  <h1>Graph coverage</h1>
+  <p id="coverage" aria-live="polite">Loading local graph counts…</p>
+  <p>GenAge build 21 contributes 307 candidate human genes. CellAge build 3 contributes 949 observations about 866 genes. HALO joins the two releases by NCBI Gene ID.</p>
+  <a href="/explorer/">Browse genes</a>
   <script>
-    (async () => {
-      try {
-        const base = import.meta.env.PUBLIC_HALO_API_URL ?? 'http://localhost:8000';
-        const [e, r] = await Promise.all([
-          fetch(`${base}/api/v1/entities?size=1`).then((x) => x.json()),
-          fetch(`${base}/api/v1/relations?limit=1`).then((x) => x.json())
-        ]);
-        const se = document.getElementById('dash-entities');
-        const sr = document.getElementById('dash-relations');
-        if (se && typeof e.total === 'number') se.textContent = String(e.total);
-        if (sr && typeof r.total === 'number') sr.textContent = String(r.total);
-      } catch { /* keep build-time fallback */ }
-    })();
+    import { api } from '../lib/api';
+    const status = document.getElementById('coverage')!;
+    Promise.all([api.entities('', 'Gene', 1, 1), api.relations({limit: 1})])
+      .then(([e, r]) => { status.textContent = e.total + ' genes and ' + r.total + ' public relations in this graph.'; })
+      .catch(() => { status.textContent = 'The local API could not load graph counts.'; });
   </script>
 </BaseLayout>
