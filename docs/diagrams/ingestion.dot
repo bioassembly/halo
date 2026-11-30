@@ -1,0 +1,43 @@
+digraph HaloIngestion {
+    graph [rankdir=TB, splines=polyline, nodesep=0.35, ranksep=0.42, pad=0.20,
+           bgcolor="#f8fafc", fontname="Liberation Sans", fontsize=13, fontcolor="#334155"];
+    node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=15,
+          fontcolor="#0f172a", color="#64748b", fillcolor="#ffffff", margin="0.19,0.11"];
+    edge [fontname="Liberation Sans", fontsize=12, color="#475569", fontcolor="#334155", penwidth=1.5];
+
+    literature [label=<<B>PubMed</B><BR/><FONT POINT-SIZE="12">Literature records</FONT>>,
+                fillcolor="#eff6ff", color="#2563eb"];
+    adapters [label=<<B>Dataset adapters</B><BR/><FONT POINT-SIZE="12">Structured records</FONT>>,
+              fillcolor="#eff6ff", color="#2563eb"];
+    extract [label=<<B>Extract entities and relations</B><BR/><FONT POINT-SIZE="12">Schema-constrained extraction</FONT>>,
+             fillcolor="#f5f3ff", color="#7c3aed"];
+    normalize [label=<<B>Normalize and score</B><BR/><FONT POINT-SIZE="12">Resolve identifiers and attach evidence</FONT>>,
+               fillcolor="#f5f3ff", color="#7c3aed"];
+
+    subgraph cluster_review {
+        label=<<B>CURATION</B>>;
+        labeljust=l;
+        style="rounded,filled";
+        fillcolor="#f1f5f9";
+        color="#cbd5e1";
+        margin=15;
+
+        pending [label=<<B>Queue pending relations</B>>, fillcolor="#fff7ed", color="#c2410c"];
+        decision [shape=diamond, margin="0.05,0.04", label=<<B>Curator<BR/>decision</B>>,
+                  fillcolor="#fff7ed", color="#c2410c"];
+        pending -> decision;
+    }
+
+    serve [label=<<B>Approved graph</B><BR/><FONT POINT-SIZE="12">Explorer, search, and exports</FONT>>,
+           fillcolor="#f0fdf4", color="#15803d"];
+    evaluate [label=<<B>Extractor evaluation set</B><BR/><FONT POINT-SIZE="12">Retain rejected proposals for review</FONT>>,
+              fillcolor="#fef2f2", color="#b91c1c"];
+
+    literature -> extract -> normalize;
+    adapters -> normalize;
+    normalize -> pending;
+    decision -> serve [label=" Approve or merge", color="#15803d", fontcolor="#166534", weight=5];
+    decision -> evaluate [label=" Reject", color="#b91c1c", fontcolor="#991b1b"];
+    { rank=same; literature; adapters; }
+    { rank=same; serve; evaluate; }
+}

@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExplorerIsland from '../components/ExplorerIsland.tsx';
+---
+<BaseLayout title="HALO explorer — graph">
+  <p class="ruo"><strong>Research-use-only — not medical advice.</strong></p>
+  <h1>Graph explorer</h1>
+  <p class="muted">Static page shell; the interactive Cytoscape network hydrates as a React island.</p>
+  <ExplorerIsland client:load />
+  <noscript><p>Explorer needs JavaScript (Cytoscape.js island).</p></noscript>
+</BaseLayout>

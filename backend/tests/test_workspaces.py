@@ -1,0 +1,54 @@
+"""Workspace scoping + saved items tests (FR-06)."""
+from fastapi.testclient import TestClient
+
+from backend.app.core.store import DB
+from backend.app.main import app
+
+client = TestClient(app)
+EV = [{"source": "t", "species": "Mus musculus", "study_type": "in_vivo_mouse"}]
+
+
+def _auth():
+    tok = client.post("/api/v1/auth/login",
+                      json={"email": "curator@halo.local",
+                            "password": "curator-pass"}).json()["access_token"]
+    return {"Authorization": f"Bearer {tok}"}
+
+
+def test_private_triple_isolated_by_workspace():
+    r = client.post("/api/v1/relations?workspace=lab-a", json={
+        "from_id": "compound:wsx", "to_id": "gene:mtor", "type": "PARTICIPATES_IN",
+        "confidence": 0.4, "evidence": [dict(EV[0])]})
+    assert r.status_code == 200 and r.json()["workspace"] == "lab-a"
+    pub = client.get("/api/v1/relations", params={"limit": 500}).json()
+    assert all(x.get("tenant_id") is None for x in pub["data"])
+    scoped = client.get("/api/v1/relations",
+                        params={"limit": 500, "workspace": "lab-a"}).json()
+    assert any(x.get("tenant_id") == "lab-a" for x in scoped["data"])
+    other = client.get("/api/v1/relations",
+                       params={"limit": 500, "workspace": "lab-b"}).json()
+    assert all(x.get("tenant_id") != "lab-a" for x in other["data"])
+
+
+def test_seed_relations_are_public():
+    assert all(r.get("tenant_id") is None for r in DB.relations
+               if r["extraction_method"].startswith("manual_seed"))
+
+
+def test_saved_crud_requires_auth_and_roundtrips():
+    assert client.get("/api/v1/saved").status_code == 401
+    h = _auth()
+    put = client.post("/api/v1/saved", headers=h, json={
+        "kind": "search", "name": "senescence-human",
+        "payload": {"query": "senescence inhibitors human"},
+        "workspace": "public"})
+    assert put.status_code == 200
+    lst = client.get("/api/v1/saved", headers=h).json()
+    assert any(i["name"] == "senescence-human" for i in lst["data"])
+    bad = client.post("/api/v1/saved", headers=h,
+                      json={"kind": "nope", "name": "x"})
+    assert bad.status_code == 422
+    assert client.delete("/api/v1/saved/search/senescence-human",
+                         headers=h).status_code == 200
+    assert client.delete("/api/v1/saved/search/senescence-human",
+                         headers=h).status_code == 404

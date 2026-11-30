@@ -1,0 +1,16 @@
+fastapi==0.115.*
+uvicorn[standard]==0.30.*
+pydantic==2.9.*
+pydantic-settings==2.5.*
+neo4j==5.24.*
+redis==5.0.*
+celery[redis]==5.4.*
+biopython==1.83
+httpx==0.27.*
+python-jose[cryptography]==3.3.*
+passlib==1.7.*  # pbkdf2_sha256 (no bcrypt 72-char/4.x backend issue)
+slowapi==0.1.9
+structlog==24.4.*
+pytest==8.3.*
+pytest-asyncio==0.24.*
+ruff==0.7.*  # dev lint (CI)
