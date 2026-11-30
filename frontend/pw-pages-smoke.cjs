@@ -24,6 +24,17 @@ async function serve() {
   return server;
 }
 
+async function openBeforeIslandLoads(page, url, island) {
+  let allowScript;
+  const scriptReady = new Promise(resolve => { allowScript = resolve; });
+  await page.route('**/_astro/' + island + '.*.js', async route => {
+    await scriptReady;
+    await route.continue();
+  }, {times: 1});
+  await page.goto(url, {waitUntil:'domcontentloaded'});
+  return allowScript;
+}
+
 (async () => {
   const server = process.env.HALO_PAGES_URL ? null : await serve();
   const base = new URL(process.env.HALO_PAGES_URL || `http://127.0.0.1:${server.address().port}/halo/`);
@@ -55,13 +66,7 @@ async function serve() {
     assert.equal(new URL(page.url()).pathname, new URL('entity/', base).pathname);
 
     const searchUrl = await page.getByRole('link', {name:'Search evidence', exact:true}).getAttribute('href');
-    let allowSearchScript;
-    const searchScriptReady = new Promise(resolve => { allowSearchScript = resolve; });
-    await page.route(/\/_astro\/SearchIsland\.[^/]+\.js$/, async route => {
-      await searchScriptReady;
-      await route.continue();
-    }, {times: 1});
-    await page.goto(new URL(searchUrl, base).href, {waitUntil:'domcontentloaded'});
+    const allowSearchScript = await openBeforeIslandLoads(page, new URL(searchUrl, base).href, 'SearchIsland');
     const query = page.getByLabel('Gene or research question');
     assert.ok(await query.isDisabled(), 'Search accepted input before its script loaded');
     assert.ok(await page.getByRole('button', {name:'Search', exact:true}).isDisabled());
@@ -78,11 +83,16 @@ async function serve() {
 
     await page.getByRole('link', {name:'Coverage'}).click();
     await page.getByText('1060 genes and 1256 public relations in this graph.').waitFor();
-    await page.getByRole('link', {name:'Export', exact:true}).click();
-    await page.getByRole('button', {name:'Export', exact:true}).click();
-    const saving = page.waitForEvent('download');
-    await page.getByRole('link', {name:'Download halo.json'}).click();
-    const graph = JSON.parse(fs.readFileSync(await (await saving).path(), 'utf8'));
+    const exportUrl = await page.getByRole('link', {name:'Export', exact:true}).getAttribute('href');
+    const allowExportScript = await openBeforeIslandLoads(page, new URL(exportUrl, base).href, 'ExportIsland');
+    const exportButton = page.getByRole('button', {name:'Export', exact:true});
+    assert.ok(await exportButton.isDisabled(), 'Export accepted a click before its script loaded');
+    allowExportScript();
+    await exportButton.click();
+    const downloadLink = page.getByRole('link', {name:'Download halo.json'});
+    await downloadLink.waitFor();
+    const [saved] = await Promise.all([page.waitForEvent('download'), downloadLink.click()]);
+    const graph = JSON.parse(fs.readFileSync(await saved.path(), 'utf8'));
     assert.equal(graph.relations.length, 1256);
     assert.ok(graph.relations.every(r => r.curator_status === 'source_curated' && r.tenant_id == null));
     for (const extension of ['csv', 'jsonld', 'graphml', 'cypher', 'ttl']) {
