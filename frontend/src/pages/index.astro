@@ -7,7 +7,7 @@ import { isPages, sitePath } from '../lib/site';
 <BaseLayout wide>
   <div class="map-intro">
     <h1>Aging research graph</h1>
-    <p>Explore how human genes connect to evidence on aging and cellular senescence.</p>
+    <p>Find human gene interactions and the evidence behind them.</p>
   </div>
   <div class="home-map">
     <GraphMapIsland client:load />
@@ -18,7 +18,7 @@ import { isPages, sitePath } from '../lib/site';
     <p>
       <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> lists candidate human aging genes.
       <a href="https://genomics.senescence.info/cells/">CellAge</a> links genes to cellular senescence observations.
-      Genes found in both sources sit between them.
+      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> adds physical interactions between genes in those two datasets.
     </p>
     <p><a href={sitePath('explorer/')}>Browse the gene directory</a> or <a href={sitePath('export/')}>download the graph</a> for analysis and AI research.</p>
     {!isPages && <p>Curators can review proposals in the <a href={sitePath('admin/')}>curation queue</a>.</p>}
@@ -81,6 +81,10 @@ import { isPages, sitePath } from '../lib/site';
     display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .88rem; color: var(--subtle);
   }
   .home-map :global(.map-counts strong) { color: var(--paper); font-variant-numeric: tabular-nums; }
+  .home-map :global(.map-layer) { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+  .home-map :global(.map-layer select), .home-map :global(.map-partners input) {
+    color: var(--paper); background: #0a1620; border: 1px solid #425d6a; border-radius: 7px;
+  }
   .home-map :global(.graph-stage) {
     position: relative; height: clamp(420px, 66svh, 800px);
     background: radial-gradient(ellipse at 46% 52%, #152d3b, #0a1620 75%);
@@ -111,6 +115,7 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-legend .genage) { background: #f6ba67; }
   .home-map :global(.map-legend .both) { background: #50dfb3; }
   .home-map :global(.map-legend .hallmark) { background: #a3b4bd; border-radius: 2px; }
+  .home-map :global(.map-legend .interaction) { height: 2px; background: #d7a5ff; vertical-align: middle; }
   .home-map :global(.map-inspector) {
     position: absolute; top: 12px; left: 12px; max-width: min(360px, calc(100% - 24px));
     display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
@@ -121,13 +126,25 @@ import { isPages, sitePath } from '../lib/site';
   }
   .home-map :global(.map-inspector a) { font-size: .86rem; margin-top: 3px; }
   .home-map :global(.map-inspector button) { padding: 0 7px; }
+  .home-map :global(.map-partners) { border-top: 1px solid var(--line); padding: 18px; background: #132635; }
+  .home-map :global(.partner-heading) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .home-map :global(.partner-heading h2) { font-size: 1.16rem; margin: 0; }
+  .home-map :global(.partner-heading label) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .home-map :global(.map-partners ul) {
+    list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 6px 18px;
+  }
+  .home-map :global(.map-partners li) {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 4px 0;
+  }
+  .home-map :global(.map-partners li a) { font-size: .9rem; }
   .home-map :global(a) { color: #91e2cd; }
   .home-map :global(.map-sr-only) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   @media (max-width: 620px) {
     .map-intro { margin-bottom: 12px; }
-    .home-map :global(.graph-stage) { height: clamp(355px, 52svh, 520px); }
+    .home-map :global(.graph-toolbar) { gap: 8px; padding-block: 10px; }
+    .home-map :global(.graph-stage) { height: clamp(355px, 48svh, 520px); }
     .home-map :global(.graph-toolbar), .home-map :global(.map-footer) { padding-inline: 12px; }
     .home-map :global(.map-controls) { bottom: 8px; right: 8px; }
   }

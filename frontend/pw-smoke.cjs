@@ -39,7 +39,7 @@ async function serverURL() {
     await page.keyboard.press('Enter');
     await page.locator('main:focus').waitFor();
     const map = page.getByRole('region', {name:'Full graph map'});
-    await map.getByRole('img', {name:'Graph with 1073 nodes and 1256 evidence records'}).waitFor();
+    await map.getByRole('img', {name:'Graph with 1073 nodes and 33438 evidence records'}).waitFor();
     await map.locator('canvas').first().waitFor();
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -76,13 +76,13 @@ async function serverURL() {
     await page.getByRole('button', {name:'Search', exact:true}).click();
     await page.getByText('No published evidence matches this search.').waitFor();
     await page.getByRole('link', {name:'Coverage'}).click();
-    await page.getByText('1060 genes and 1256 public relations in this graph.').waitFor();
+    await page.getByText('1060 genes and 8188 public relations in this graph.').waitFor();
     await page.getByRole('link', {name:'Export', exact:true}).click();
     await page.getByRole('button', {name:'Export'}).click();
     const download = page.waitForEvent('download');
     await page.getByRole('link', {name:'Download halo.json'}).click();
     const graph = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
-    assert.equal(graph.relations.length, 1256);
+    assert.equal(graph.relations.length, 8188);
     await page.getByRole('link', {name:'Curation'}).click();
     await page.getByLabel('Password').fill('curator-pass');
     await page.getByRole('button', {name:'Open review queue'}).click();

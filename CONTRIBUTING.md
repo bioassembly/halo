@@ -8,6 +8,8 @@ Use `make run` to develop against the FastAPI service at [the loopback address](
 
 For changes to graph data, identify the upstream release or the cited study and preserve the reported species, study context and outcome. Put local research inputs in the [inbox](data/inbox/README.md). Use an isolated database during development with `HALO_DB_PATH=/tmp/halo-dev.db make run PORT=8001`.
 
+Reproduce the BioGRID slice with `python scripts/prepare_biogrid.py <release.zip> /tmp/biogrid.tsv`. Get the pinned archive from the source manifest and compare the generated checksum to `biogrid.sha256`. [Source manifest](data/sources/manifest.json)
+
 ## Reviewing evidence
 
 On the development server, the demo curation account is `curator@halo.local` with password `curator-pass`. Existing account records take precedence. Inspect sources and study context before approving an assertion. To correct a draft, submit the corrected relation through the API and reject the earlier draft. SQLite stores research proposals and decisions in `data/halo_state.db` unless `HALO_DB_PATH` overrides it. [Storage and backup guide](docs/DEPLOY.md)

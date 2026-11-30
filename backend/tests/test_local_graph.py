@@ -53,9 +53,9 @@ def test_releases_match_every_source_row_and_gene():
             observed.add((genes[r["from"]]["ids"]["entrez"], e["source_symbol"], e["pmid"],
                           e["reported_effect"], e["senescence_type"], e["cancer_cell"]))
     assert observed == expected and len(expected) == 949
-    assert len(graph["relations"]) == 1256
+    assert len(graph["relations"]) == 8188
     detail = client.get("/api/v1/entities/gene:foxo3").json()
-    assert set(detail["labels"].values()) == {"FOXO3", "GenAge human genes", "Cellular senescence"}
+    assert {"FOXO3", "GenAge human genes", "Cellular senescence"}.issubset(detail["labels"].values())
     assert client.get("/api/v1/entities", params={"q": "CCN2", "type": "Gene"}).json()["data"][0]["ids"]["entrez"] == "1490"
 
 
@@ -64,8 +64,15 @@ def test_query_matches_the_record_and_model():
         return client.post("/api/v1/search", json={"query": text}).json()
     for q in ("MTOR", "What is known about MTOR?", "2475", "FRAP1"):
         result = search(q)
-        assert {r["from"] for r in result["rows"]} == {"gene:mtor"}
-        assert result["total"] == 2
+        assert all("gene:mtor" in (r["from"], r["to"]) for r in result["rows"])
+        assert result["total"] > 2
+        assert {r["extraction_method"] for r in result["rows"]} >= {"genage_release", "cellage_release", "biogrid_release"}
+    for q in ("MTOR + RICTOR", "RICTOR + FRAP1"):
+        result = search(q)
+        assert result["total"] == 1
+        assert result["rows"][0]["id"] == "biogrid-2475-253260"
+        assert any(e["pmid"] == "15467718" for e in result["rows"][0]["evidence"])
+    assert search("MTOR + no-such-gene")["total"] == 0
     result = search("genes that inhibit cellular senescence")
     assert result["total"] == 510
     assert all(r["evidence"][0]["reported_effect"] == "Inhibits" for r in result["rows"])
@@ -88,10 +95,35 @@ def test_pages_snapshot_uses_bundled_data_in_isolation(tmp_path, monkeypatch):
 
     graph = json.loads((output / "halo.json").read_text())
     assert local_db.read_bytes() == b"private local database fixture"
-    assert {file.suffix for file in output.iterdir()} == {".json", ".csv", ".jsonld", ".graphml", ".cypher", ".ttl"}
+    assert {file.suffix for file in output.glob("halo.*")} == {".json", ".csv", ".jsonld", ".graphml", ".cypher", ".ttl"}
     assert all(r["curator_status"] == "source_curated" and r["tenant_id"] is None for r in graph["relations"])
     mtor = next(e for e in graph["entities"] if e["id"] == "gene:mtor")
     assert "FRAP1" in mtor["aliases"]
+    overview = json.loads((output / "map.json").read_text())
+    assert sum(r["records"] for r in overview["relations"]) == 33438
+    pair = next(r for r in graph["relations"] if r["id"] == "biogrid-2475-253260")
+    for suffix in ("mtor", "rictor"):
+        detail = json.loads((output / "entities" / f"gene--{suffix}.json").read_text())
+        assert pair in detail["relations"]
+    assert (output / "biogrid-license.txt").read_bytes() == (SOURCES / "biogrid-license.txt").read_bytes()
+
+
+def test_biogrid_slice_preserves_pair_identity_and_evidence():
+    graph = client.post("/api/v1/export", json={"format": "json"}).json()
+    ids = {e["id"]: e["ids"].get("entrez") for e in graph["entities"]}
+    with (SOURCES / "biogrid_4.4.244.tsv").open(newline="") as f:
+        expected = {r["id"]: (set((r["entrez_a"], r["entrez_b"])), r["publication"], r["method"], r["throughput"])
+                    for r in csv.DictReader(f, delimiter="\t")}
+    pairs = [r for r in graph["relations"] if r["extraction_method"] == "biogrid_release"]
+    assert len(pairs) == len({frozenset((r["from"], r["to"])) for r in pairs}) == 6932
+    assert len(expected) == sum(len(r["evidence"]) for r in pairs) == 32182
+    for pair in pairs:
+        assert pair["type"] == "INTERACTS_WITH" and pair["symmetric"] is True
+        assert pair["curator_status"] == "source_curated" and pair["confidence"] is None
+        for e in pair["evidence"]:
+            assert expected.pop(e["source_id"]) == ({ids[pair["from"]], ids[pair["to"]]},
+                                                     "PUBMED:" + e["pmid"], e["experimental_method"], e["throughput"])
+    assert not expected
 
 
 def test_search_paginates_rows_and_their_summaries():
@@ -117,7 +149,7 @@ def test_review_survives_reseed_and_controls_all_public_reads():
     row = next(r for r in draft if r["to"] == "organism:mus_musculus")
     rid = row["id"]
     def visible():
-        listing = client.get("/api/v1/relations?limit=5000").json()["data"]
+        listing = client.get("/api/v1/relations", params={"type": row["type"]}).json()["data"]
         export = client.post("/api/v1/export", json={}).json()["relations"]
         search = client.post("/api/v1/search", json={"query": "Sirolimus"}).json()["rows"]
         detail = client.get("/api/v1/entities/compound:sirolimus").json().get("relations", [])
@@ -167,14 +199,16 @@ def test_exports_keep_assertion_identity_and_evidence():
     def export(fmt):
         return client.post("/api/v1/export", json={"format": fmt}).json()
     csv_rows = list(csv.DictReader(io.StringIO(export("csv")["content"])))
-    assert len(csv_rows) == 1256
+    assert len(csv_rows) == 33438
+    assert len({(r["id"], r["evidence_index"]) for r in csv_rows}) == 33438
     assert json.loads(next(r["evidence"] for r in csv_rows if r["id"] == rid))[0]["pmid"] == "15741276"
     ld = export("jsonld")["@graph"]
     record = next(r for r in ld if r.get("id") == rid)
     assert record["evidence"][0]["pmid"] == "15741276" and record["from"].endswith("gene%3Afoxo3")
     ns = {"g": "http://graphml.graphdrawing.org/xmlns"}
     edges = ET.fromstring(export("graphml")["content"]).findall(".//g:edge", ns)
-    assert len(edges) == 1256
+    assert len(edges) == 8188
+    assert sum(e.get("directed") == "false" for e in edges) == 6932
     row = next(e for e in edges if e.attrib["id"] == rid)
     assert json.loads(row.find("g:data[@key='metadata']", ns).text)["evidence"][0]["pmid"] == "15741276"
     for fmt in ("turtle", "cypher"):
@@ -197,5 +231,5 @@ def test_seed_validator_can_run_by_path_without_touching_local_state(tmp_path):
     proc = subprocess.run([sys.executable, str(ROOT / "backend/app/services/seed_loader.py")],
                           cwd=tmp_path, env={**os.environ, "HALO_DB_PATH": str(db)},
                           text=True, capture_output=True, check=True)
-    assert "1256 source records and 20 pending proposals" in proc.stdout
+    assert "8188 source records and 20 pending proposals" in proc.stdout
     assert not db.exists()

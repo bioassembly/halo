@@ -6,12 +6,12 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 
 const root = path.join(__dirname, 'pages-dist');
-const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json'};
+const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml'};
 
 async function serve() {
   const server = http.createServer((request, response) => {
     const url = new URL(request.url, 'http://localhost');
-    const relative = url.pathname.slice('/halo/'.length);
+    const relative = decodeURIComponent(url.pathname.slice('/halo/'.length));
     const file = path.resolve(root, relative.endsWith('/') || !relative ? relative + 'index.html' : relative);
     if (!url.pathname.startsWith('/halo/') || !file.startsWith(root + path.sep) || !fs.existsSync(file)) {
       response.writeHead(404).end();
@@ -47,6 +47,7 @@ async function openBeforeIslandLoads(page, url, island) {
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => requests.push(request.url()));
     await page.goto(base.href);
+    await page.locator('a.brand img').evaluate(img => img.decode());
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin: base.origin});
     const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
     for (const [format, locator, button, status] of [
@@ -60,7 +61,7 @@ async function openBeforeIslandLoads(page, url, island) {
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text);
     }
     const map = page.getByRole('region', {name:'Full graph map'});
-    await map.getByRole('img', {name:'Graph with 1073 nodes and 1256 evidence records'}).waitFor();
+    await map.getByRole('img', {name:'Graph with 1073 nodes and 33438 evidence records'}).waitFor();
     await map.locator('canvas').first().waitFor();
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     const panelBounds = await map.boundingBox();
@@ -71,6 +72,20 @@ async function openBeforeIslandLoads(page, url, island) {
     await map.getByRole('button', {name:'Fit map'}).click();
     await map.getByLabel('Find a gene or graph node').fill('FRAP1');
     await map.getByRole('button', {name:'Find on map'}).click();
+    assert.equal(new URL(page.url()).searchParams.get('node'), 'gene:mtor');
+    await page.reload();
+    await page.getByRole('heading', {name:/MTOR interaction partners/}).waitFor();
+    await map.getByRole('combobox', {name:'Show'}).selectOption('interactions');
+    await map.getByLabel('Filter partners').fill('RICTOR');
+    await map.getByRole('link', {name:'Read MTOR and RICTOR interaction evidence'}).click();
+    const interaction = page.locator('#record-biogrid-2475-253260');
+    await interaction.getByRole('link', {name:'PMID 15467718'}).first().waitFor();
+    await interaction.getByLabel('Experimental method').selectOption('Affinity Capture-MS');
+    await interaction.getByRole('link', {name:'PMID 15268862'}).first().waitFor();
+    assert.ok(requests.some(url => url.endsWith('/data/map.json')));
+    assert.ok(requests.some(url => url.endsWith('/data/entities/gene--mtor.json')));
+    assert.ok(requests.every(url => !url.endsWith('/data/halo.json')), 'Map browsing fetched the full download');
+    await page.goBack();
     await page.getByRole('link', {name:/Read evidence for MTOR/}).click();
     await page.getByRole('link', {name:'PMID 31219803'}).waitFor();
     assert.equal(new URL(page.url()).pathname, new URL('entity/', base).pathname);
@@ -81,6 +96,9 @@ async function openBeforeIslandLoads(page, url, island) {
     assert.ok(await query.isDisabled(), 'Search accepted input before its script loaded');
     assert.ok(await page.getByRole('button', {name:'Search', exact:true}).isDisabled());
     allowSearchScript();
+    await query.fill('RICTOR + FRAP1');
+    await page.getByRole('button', {name:'Search', exact:true}).click();
+    await page.getByText('MTOR and RICTOR: physical interaction evidence in BioGRID', {exact:true}).waitFor();
     await query.fill('genes that inhibit cellular senescence');
     await page.getByRole('button', {name:'Search', exact:true}).click();
     await page.getByText('Showing 1–10 of 510 records.').waitFor();
@@ -92,7 +110,7 @@ async function openBeforeIslandLoads(page, url, island) {
     await record.and(page.locator(':focus')).waitFor();
 
     await page.getByRole('link', {name:'Coverage'}).click();
-    await page.getByText('1060 genes and 1256 public relations in this graph.').waitFor();
+    await page.getByText('1060 genes and 8188 public relations in this graph.').waitFor();
     const exportUrl = await page.getByRole('link', {name:'Export', exact:true}).getAttribute('href');
     const allowExportScript = await openBeforeIslandLoads(page, new URL(exportUrl, base).href, 'ExportIsland');
     const exportButton = page.getByRole('button', {name:'Export', exact:true});
@@ -103,7 +121,7 @@ async function openBeforeIslandLoads(page, url, island) {
     await downloadLink.waitFor();
     const [saved] = await Promise.all([page.waitForEvent('download'), downloadLink.click()]);
     const graph = JSON.parse(fs.readFileSync(await saved.path(), 'utf8'));
-    assert.equal(graph.relations.length, 1256);
+    assert.equal(graph.relations.length, 8188);
     assert.ok(graph.relations.every(r => r.curator_status === 'source_curated' && r.tenant_id == null));
     for (const extension of ['csv', 'jsonld', 'graphml', 'cypher', 'ttl']) {
       const response = await page.request.get(new URL('data/halo.' + extension, base).href);

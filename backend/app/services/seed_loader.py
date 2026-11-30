@@ -1,4 +1,5 @@
-"""Load the two pinned HAGR releases and the original, unreviewed HALO seed."""
+"""Load the pinned public datasets and the original, unreviewed HALO seed."""
+from collections import defaultdict
 import csv
 import hashlib
 import io
@@ -25,6 +26,27 @@ def source_manifest():
     return json.loads((SOURCES / "manifest.json").read_text())
 
 
+def load_interactions(conn, meta, genes):
+    from backend.app.core.store import insert_relation
+
+    pairs = defaultdict(list)
+    for row in source_rows(meta, "\t"):
+        a, b = sorted((row["entrez_a"], row["entrez_b"]), key=int)
+        if a == b or a not in genes or b not in genes:
+            raise ValueError(f"Unexpected BioGRID participants in record {row['id']}")
+        pairs[a, b].append({
+            "source": f"BioGRID {meta['build']}", "source_id": row["id"],
+            "pmid": row["publication"].removeprefix("PUBMED:"), "species": "Homo sapiens",
+            "study_type": "curated_db", "experimental_method": row["method"],
+            "throughput": row["throughput"], "publication_author": row["author"],
+            "source_database": row["source_database"],
+            "source_participants": [row["symbol_a"], row["symbol_b"]],
+        })
+    for (a, b), evidence in sorted(pairs.items()):
+        insert_relation(conn, f"biogrid-{a}-{b}", genes[a], genes[b], "INTERACTS_WITH", None, evidence,
+                        "source_curated", "biogrid_release", symmetric=True)
+
+
 def populate(conn):
     from backend.app.core.store import insert_relation, put_entity, record_id
     manifest = source_manifest()
@@ -35,12 +57,12 @@ def populate(conn):
 
     genage = manifest["genage"]
     catalog = put_entity(conn, GENAGE_CATALOG, "EvidenceSource", listed=True, source=genage)
-    symbols = {}
+    symbols, genes = {}, {}
     for row in source_rows(genage, ","):
         accession, symbol, entrez = row["GenAge ID"], row["symbol"], row["entrez gene id"]
         symbols[entrez] = symbol
         ids = {"entrez": entrez, "genage": accession, "uniprot_entry": row["uniprot"], "taxon": "9606"}
-        gene = put_entity(conn, symbol, "Gene", ids, listed=True, name=row["name"])
+        gene = genes[entrez] = put_entity(conn, symbol, "Gene", ids, listed=True, name=row["name"])
         evidence = {"source": f"HAGR GenAge build {genage['build']}", "study_type": "curated_db",
                     "species": "N/A (catalogue membership)", "inclusion_basis": row["why"],
                     "url": "https://genomics.senescence.info/genes/entry.php?" + urlencode({"hgnc": symbol}),
@@ -54,8 +76,8 @@ def populate(conn):
         entrez, symbol = row["Entrez ID"], row["Gene symbol"]
         label = symbols.get(entrez, symbol)
         aliases = {"aliases": [symbol]} if label != symbol else {}
-        gene = put_entity(conn, label, "Gene", {"entrez": entrez, "taxon": "9606"},
-                          listed=True, name=row["Gene name"], **aliases)
+        gene = genes[entrez] = put_entity(conn, label, "Gene", {"entrez": entrez, "taxon": "9606"},
+                                         listed=True, name=row["Gene name"], **aliases)
         evidence = {"source": f"HAGR CellAge build {cellage['build']}", "url": cellage["url"],
                     "pmid": row["Reference"], "species": "Homo sapiens", "study_type": "in_vitro",
                     "source_symbol": symbol, "reported_effect": row["Senescence Effect"],
@@ -64,6 +86,8 @@ def populate(conn):
                                f"'{row['Senescence Effect']}' in the cited human cell study."}
         insert_relation(conn, record_id(f"cellage-{cellage['build']}", row), gene, hallmark,
                         "ASSOCIATED_WITH", None, [evidence], "source_curated", "cellage_release")
+
+    load_interactions(conn, manifest["biogrid"], genes)
 
     for filename in ("triples.json", "triples_round2.json"):
         for row in json.loads((seed / filename).read_text())["triples"]:

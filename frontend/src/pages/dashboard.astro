@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { sitePath } from '../lib/site';
+import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout title="HALO | Graph coverage">
   <h1>Graph coverage</h1>
   <p id="coverage" aria-live="polite">Loading graph counts…</p>
   <p>GenAge build 21 contributes 307 candidate human genes. CellAge build 3 contributes 949 observations about 866 genes. HALO joins the two releases by NCBI Gene ID.</p>
+  <p>BioGRID 4.4.244 adds 6,932 physical interactions between genes in those releases, supported by 32,182 records from 9,387 papers. The import covers 885 of HALO's genes.</p>
+  <p>Each pair represents physical association between gene products. Check the experimental method and original paper before drawing conclusions about binding or aging. <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID selection criteria</a>{isPages && <> <a href={sitePath('data/sources.json')}>Source manifest</a> <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a></>}</p>
   <a href={sitePath("explorer/")}>Browse genes</a>
   <script>
     import { api } from '../lib/api';

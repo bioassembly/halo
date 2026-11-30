@@ -19,12 +19,14 @@ def to_json(payload: dict) -> str:
 
 def relations_to_csv(relations):
     buf = io.StringIO()
-    fields = ["id", "from", "to", "type", "confidence", "curator_status", "extraction_method", "pmids", "evidence"]
+    fields = ["id", "from", "to", "type", "confidence", "curator_status", "extraction_method", "symmetric",
+              "evidence_index", "pmids", "evidence"]
     writer = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
     for r in relations:
-        writer.writerow({**r, "pmids": ";".join(str(e["pmid"]) for e in r["evidence"] if e.get("pmid")),
-                         "evidence": json.dumps(r["evidence"], ensure_ascii=False)})
+        for index, evidence in enumerate(r["evidence"], 1):
+            writer.writerow({**r, "evidence_index": index, "pmids": evidence.get("pmid"),
+                             "evidence": json.dumps([evidence], ensure_ascii=False)})
     return buf.getvalue()
 
 
@@ -50,7 +52,8 @@ def to_graphml(entities, relations):
         ET.SubElement(node, "data", key="type").text = e["type"]
         ET.SubElement(node, "data", key="metadata").text = json.dumps(e, ensure_ascii=False)
     for r in relations:
-        edge = ET.SubElement(graph, "edge", id=r["id"], source=r["from"], target=r["to"])
+        direction = {"directed": "false"} if r.get("symmetric") else {}
+        edge = ET.SubElement(graph, "edge", id=r["id"], source=r["from"], target=r["to"], **direction)
         ET.SubElement(edge, "data", key="type").text = r["type"]
         ET.SubElement(edge, "data", key="metadata").text = json.dumps(r, ensure_ascii=False)
     return ET.tostring(root, encoding="unicode", xml_declaration=True)

@@ -1,8 +1,8 @@
-# HALO
+# <img src="frontend/public/halo.svg" width="36" height="36" alt=""> HALO
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The homepage opens on the full published graph. Find `FOXO3` on the map, or search for `genes that inhibit cellular senescence` to read individual studies and citations. Download the graph to give AI research tools structured records they can search and cite.
+The homepage opens on the full published graph. Find a gene to see its interaction partners, or search `MTOR + RICTOR` to read the evidence for a pair. Search `genes that inhibit cellular senescence` to find CellAge observations. The downloadable graph gives AI research tools structured records with citations.
 
 ## Coverage
 
@@ -10,16 +10,17 @@ The homepage opens on the full published graph. Find `FOXO3` on the map, or sear
 | --- | ---: | --- |
 | GenAge Human, build 21 | 307 | A human gene is listed in the candidate catalogue. The record retains the publisher's reasons for inclusion, which can include evidence from other species. |
 | CellAge, build 3 | 949 | A human gene is associated with cellular senescence in a cited cell study. Each record retains the reported effect, senescence type, cancer-cell flag and PMID. |
+| BioGRID Multi-Validated Physical Interactions, 4.4.244 | 32,182 | Experimental records for 6,932 pairs of human gene products. Each retains its BioGRID identifier, PMID and experimental method. |
 
-The releases contain **1,060 distinct human genes** after joining by NCBI Gene ID. There are 113 genes in both releases. Coverage is bounded by these two releases. Catalogue membership and results in cultured cells answer different research questions from a change in human lifespan. [GenAge human genes](https://genomics.senescence.info/genes/human.html)  [CellAge](https://genomics.senescence.info/cells/)
+GenAge and CellAge supply **1,060 distinct human genes**. BioGRID adds physical interactions between 885 of those genes, joined by NCBI Gene ID. Assays can report binding, co-complex membership or other forms of physical association. The individual paper establishes the experimental context and any relevance to aging. [GenAge human genes](https://genomics.senescence.info/genes/human.html)  [CellAge](https://genomics.senescence.info/cells/)  [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
 
-Bundled records have status `source_curated`. Their annotations come from the source databases and their confidence field is null. HALO keeps separate records when multiple papers study a gene. The website, search and downloads use the same published graph.
+Bundled records have status `source_curated` and a null confidence field. A BioGRID pair has one symmetric `INTERACTS_WITH` relation containing all imported records for the pair. The order of endpoints follows NCBI Gene ID. Consumers can use the `symmetric` field in JSON, CSV and the relation metadata in other exports. GraphML also marks these links as undirected.
 
-The raw releases retain the publishers' original bytes. HALO checks their SHA-256 digests and row counts before importing them. The manifest records the release dates, archive URLs, checksums, citations and reuse terms. [Source manifest](data/sources/manifest.json)
+HALO checks each bundled file's SHA-256 digest and row count before importing it. The manifest records the release dates, archive URLs, checksums, citations and reuse terms. [Source manifest](data/sources/manifest.json)
 
 ## Download the graph
 
-Download a machine-readable snapshot directly from GitHub Pages. The JSON includes entities, relations and the source manifest. The Export page also offers CSV, JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
+Download a machine-readable snapshot directly from GitHub Pages. The JSON includes entities, relations and the source manifest. CSV has one line per evidence record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
 
 ## How HALO works
 
@@ -32,7 +33,7 @@ Cite the HALO version you used and the relevant source datasets. [Citation metad
 **APA 7**
 
 ```text
-Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.4.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.4.0
+Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.5.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.5.0
 ```
 
 **BibTeX**
@@ -42,14 +43,16 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.4.0) [C
   author = {{Bioassembly}},
   title = {{HALO: Hallmarks of Aging Linked Ontology}},
   year = {2026},
-  version = {0.4.0},
-  url = {https://github.com/bioassembly/halo/tree/v0.4.0}
+  version = {0.5.0},
+  url = {https://github.com/bioassembly/halo/tree/v0.5.0}
 }
 ```
 
 ## Data attribution
 
 GenAge and CellAge are maintained by the Human Ageing Genomic Resources, Genomics of Ageing and Rejuvenation Lab. HALO maps their released tables into graph records. Cite de Magalhães et al. (2024) for HAGR and Avelar et al. (2020) for CellAge. [HAGR publication](https://doi.org/10.1093/nar/gkad927)  [CellAge publication](https://doi.org/10.1186/s13059-020-01990-9)  [HAGR terms](https://genomics.senescence.info/legal.html)  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+
+Cite Stark et al. (2006) for BioGRID and the individual publications supplied with the interaction records. [BioGRID publication](https://doi.org/10.1093/nar/gkj109)  [BioGRID data license](data/sources/biogrid-license.txt)
 
 ## Contributing and license
 

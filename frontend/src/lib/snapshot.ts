@@ -1,11 +1,23 @@
-import type { Entity, GraphSnapshot, Relation, SearchResponse } from './api';
+import type { Entity, EntityDetail, GraphSnapshot, MapSnapshot, Relation, SearchResponse } from './api';
 import { sitePath } from './site';
 
 let pending: Promise<GraphSnapshot> | undefined;
+let mapPending: Promise<MapSnapshot> | undefined;
+
+async function browseData<T>(path: string, missing = 'Unable to load graph data.') {
+  const response = await fetch(sitePath(`data/${path}`));
+  if (!response.ok) throw new Error(response.status === 404 ? missing : 'Unable to load graph data.');
+  return response.json() as Promise<T>;
+}
+
+export const map = () => mapPending ??= browseData<MapSnapshot>('map.json').catch(error => {
+  mapPending = undefined;
+  throw error;
+});
 
 export function loadSnapshot() {
   // Each island can ask for the same graph. Keep one request per page.
-  return pending ??= download('json').then(text => JSON.parse(text) as GraphSnapshot).catch(error => {
+  return pending ??= browseData<GraphSnapshot>('search.json').catch(error => {
     pending = undefined;
     throw error;
   });
@@ -24,7 +36,7 @@ function terms(entity: Entity) {
 }
 
 export async function entities(query: string, type: string, page: number, limit: number) {
-  const { entities } = await loadSnapshot();
+  const { entities } = await map();
   const q = query.trim().toLowerCase();
   const matches = entities.filter(e => (!type || e.type === type) && terms(e).some(term => term.includes(q)));
   matches.sort((a, b) => Number(b.label.toLowerCase() === q) - Number(a.label.toLowerCase() === q)
@@ -33,12 +45,9 @@ export async function entities(query: string, type: string, page: number, limit:
 }
 
 export async function entity(id: string) {
-  const graph = await loadSnapshot();
-  const entity = graph.entities.find(e => e.id === id);
-  if (!entity) throw new Error('This entity is not in the public graph.');
-  const relations = graph.relations.filter(r => r.from === id || r.to === id);
-  const labels = Object.fromEntries(graph.entities.map(e => [e.id, e.label]));
-  return { entity, relations, labels };
+  if (!/^[a-z0-9_]+:[a-z0-9_+.-]+$/.test(id)) throw new Error('This entity is not in the public graph.');
+  return browseData<EntityDetail>(`entities/${encodeURIComponent(id.replace(':', '--'))}.json`,
+    'This entity is not in the public graph.');
 }
 
 export async function search(query: string, offset: number, limit: number): Promise<SearchResponse> {
@@ -52,17 +61,25 @@ export async function search(query: string, offset: number, limit: number): Prom
     matches = relations.filter(r => r.evidence.some(e => e.reported_effect === outcome));
   } else {
     const q = phrase.replace(/^(what is known about|show records for|find evidence for|tell me about)\s+/, '');
-    const exact = entities.filter(e => terms(e).includes(q));
-    const selected = exact.length ? exact : entities.filter(e => terms(e).some(term => term.includes(q)));
-    const ids = new Set(selected.map(e => e.id));
-    matches = q ? relations.filter(r => ids.has(r.from) || ids.has(r.to)) : [];
+    const exact = (term: string) => new Set(entities.filter(e => term && terms(e).includes(term)).map(e => e.id));
+    const exactIds = exact(q);
+    const plus = q.indexOf('+');
+    if (!exactIds.size && plus >= 0) {
+      const a = exact(q.slice(0, plus).trim()), b = exact(q.slice(plus + 1).trim());
+      matches = relations.filter(r => (a.has(r.from) && b.has(r.to)) || (b.has(r.from) && a.has(r.to)));
+    } else {
+      const ids = exactIds.size ? exactIds : new Set(entities.filter(e => terms(e).some(term => term.includes(q))).map(e => e.id));
+      matches = q ? relations.filter(r => ids.has(r.from) || ids.has(r.to)) : [];
+    }
   }
 
   const rows = matches.slice(offset, offset + limit);
   const bullets = rows.map(r => {
     const source = r.evidence[0];
     return {
-      text: source.summary || `${labels.get(r.from)} ${r.type} ${labels.get(r.to)}`,
+      text: source.summary || (r.extraction_method === 'biogrid_release'
+        ? `${labels.get(r.from)} and ${labels.get(r.to)}: physical interaction evidence in BioGRID`
+        : `${labels.get(r.from)} ${r.type} ${labels.get(r.to)}`),
       edge: r.id,
       from_id: r.from,
       from_label: labels.get(r.from) ?? r.from,

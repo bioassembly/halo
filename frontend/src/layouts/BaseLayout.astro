@@ -13,12 +13,15 @@ const navigation = [
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} /><title>{title}</title>
+    <link rel="icon" href={sitePath('halo.svg')} type="image/svg+xml" />
     <style is:global>
       :root { color-scheme: light; font: 16px/1.5 Inter, system-ui, sans-serif; color: #20342f; background: #fafbf8; }
       * { box-sizing: border-box; }
       body { margin: 0; }
       header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; background: #173e35; padding: 14px max(5vw,16px); color: white; }
       header a { color: white; text-decoration: none; }
+      .brand { display: inline-flex; gap: 8px; align-items: center; letter-spacing: .09em; }
+      .brand img { display: block; }
       header a:hover, header a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
       :focus-visible { outline: 2px solid #216d5a; outline-offset: 3px; }
       header :focus-visible, .skip-link:focus { outline-color: white; }
@@ -45,6 +48,11 @@ const navigation = [
       .gene-choice[aria-pressed="true"] { background: #e0efe6; }
       .card { border: 1px solid #d7e0d9; background: white; border-radius: 6px; margin: 12px 0; padding: 16px; overflow-wrap: anywhere; }
       .card:target, .card:focus { outline: 2px solid #216d5a; scroll-margin-top: 16px; }
+      .interaction-card summary { cursor: pointer; }
+      .interaction-card small { margin-inline-start: 6px; }
+      .interaction-card ul { padding-inline-start: 22px; }
+      .interaction-card li + li { margin-top: 14px; }
+      .interaction-card li p { margin: 3px 0; }
       .search-results { list-style: none; padding: 0; }
       .search-results li { border-bottom: 1px solid #d7e0d9; padding: 12px 0; }
       .search-results p { margin: 0 0 6px; }
@@ -63,7 +71,7 @@ const navigation = [
   </head>
   <body class:list={{ 'wide-page': wide }}>
     <a href="#main" class="skip-link">Skip to content</a>
-    <header><a href={sitePath()} aria-label="HALO home"><strong>HALO</strong></a><nav aria-label="Main navigation">
+    <header><a class="brand" href={sitePath()} aria-label="HALO home"><img src={sitePath('halo.svg')} alt="" width="32" height="32" /><strong>HALO</strong></a><nav aria-label="Main navigation">
       {navigation.map(([path, label]) => {
         const href = sitePath(path);
         return <a href={href} aria-current={Astro.url.pathname + '/' === href || Astro.url.pathname === href ? 'page' : undefined}>{label}</a>;

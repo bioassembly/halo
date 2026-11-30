@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from backend.app.services.normalizer import resolve_entity
+from backend.app.services.normalizer import entity_aliases, resolve_entity
 
 
 def nl_to_filters(q: str) -> dict:
@@ -58,9 +58,18 @@ def search_rows(filters, entities, relations):
         query = re.sub(r"^(?:what is known about|show records for|find evidence for|tell me about)\s+",
                        "", filters["q"], flags=re.I).strip().rstrip("?")
         q = query.casefold()
-        matched = {eid for eid, e in entities.items() if q in
-                   {e["label"].casefold(), eid.casefold(), e.get("ids", {}).get("entrez"),
-                    *(a.casefold() for a in e.get("aliases", []))}}
+
+        def exact(term):
+            return {eid for eid, e in entities.items() if term in
+                    {e["label"].casefold(), eid.casefold(), *(str(v).casefold() for v in e.get("ids", {}).values()),
+                     *(a.casefold() for a in e.get("aliases", [])),
+                     *(a.casefold() for a in entity_aliases(e["label"], e["type"]))}}
+
+        matched = exact(q)
+        if not matched and "+" in q:
+            a, b = (exact(term.strip()) for term in q.split("+", 1))
+            return [r for r in relations if (r["from"] in a and r["to"] in b)
+                    or (r["from"] in b and r["to"] in a)]
         if not matched:
             matched = {eid for eid, e in entities.items() if matches_entity(e, query)}
         return [r for r in relations if r["from"] in matched or r["to"] in matched]
@@ -107,8 +116,11 @@ def build_answer_card(rows, entities, max_edges=5):
     bullets = []
     for r in rows[:max_edges]:
         first = r["evidence"][0]
+        a, b = entities[r["from"]]["label"], entities[r["to"]]["label"]
+        fallback = (f"{a} and {b}: physical interaction evidence in BioGRID"
+                    if r["extraction_method"] == "biogrid_release" else f"{a} {r['type']} {b}")
         bullets.append({
-            "text": first.get("summary") or f"{entities[r['from']]['label']} {r['type']} {entities[r['to']]['label']}",
+            "text": first.get("summary") or fallback,
             "edge": r["id"], "from_id": r["from"], "from_label": entities[r["from"]]["label"],
             "pmid": first.get("pmid"), "doi": first.get("doi"),
             "url": first.get("url"), "source": first["source"], "curator_status": r["curator_status"],

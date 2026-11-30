@@ -18,6 +18,10 @@ export interface Evidence {
   senescence_type?: string;
   cancer_cell?: string;
   inclusion_basis?: string;
+  source_id?: string;
+  experimental_method?: string;
+  throughput?: string;
+  publication_author?: string;
 }
 
 export interface Entity {
@@ -39,6 +43,7 @@ export interface Relation {
   evidence: Evidence[];
   curator_status: string;
   extraction_method?: string;
+  symmetric?: boolean;
 }
 
 export interface EntityDetail {
@@ -50,6 +55,16 @@ export interface EntityDetail {
 export interface GraphSnapshot {
   entities: Entity[];
   relations: Relation[];
+}
+
+export interface MapRelation extends Pick<Relation, 'id' | 'from' | 'to' | 'type' | 'extraction_method'> {
+  records: number;
+  publications: number;
+}
+
+export interface MapSnapshot {
+  entities: Entity[];
+  relations: MapRelation[];
 }
 
 export interface SearchResponse {
@@ -89,14 +104,20 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
 
 export const api = {
   health: () => get<{ status: string }>('/healthz'),
-  graph: () => isPages ? snapshot.loadSnapshot() : post<GraphSnapshot>('/api/v1/export', { format: 'json' }),
+  map: async (): Promise<MapSnapshot> => {
+    if (isPages) return snapshot.map();
+    const { entities, relations } = await post<GraphSnapshot>('/api/v1/export', { format: 'json' });
+    return { entities, relations: relations.map(({ evidence, ...edge }) => ({
+      ...edge, records: evidence.length, publications: new Set(evidence.flatMap(e => e.pmid ? [e.pmid] : [])).size
+    })) };
+  },
   entities: (q = '', type = '', page = 1, size = 100) =>
     isPages ? snapshot.entities(q, type, page, size) : get<{ data: Entity[]; total: number }>('/api/v1/entities', { q, type, page, size }),
   entity: (eid: string) =>
     isPages ? snapshot.entity(eid) : get<EntityDetail>(`/api/v1/entities/${encodeURIComponent(eid)}`),
   coverage: async () => {
     if (isPages) {
-      const graph = await snapshot.loadSnapshot();
+      const graph = await snapshot.map();
       return { genes: graph.entities.filter(e => e.type === 'Gene').length, records: graph.relations.length };
     }
     const [entities, relations] = await Promise.all([

@@ -1,11 +1,11 @@
 import type { ElementDefinition } from 'cytoscape';
-import type { Entity, GraphSnapshot } from './api';
+import type { Entity, MapSnapshot } from './api';
 
 const senescence = 'hallmark:cellular_senescence';
 const genAge = 'evidencesource:genage_human_genes';
 const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-export function mapElements(graph: GraphSnapshot, vertical: boolean) {
+export function mapElements(graph: MapSnapshot, vertical: boolean) {
   const nodes: ElementDefinition[] = [];
   const entityIds = new Set(graph.entities.map(entity => entity.id));
   const hubs = new Map(graph.entities.filter(e => e.id === senescence || e.id === genAge).map(e => [e.id, e]));
@@ -27,9 +27,11 @@ export function mapElements(graph: GraphSnapshot, vertical: boolean) {
     if (!links.has(key)) {
       links.set(key, {
         group: 'edges',
+        classes: record.extraction_method === 'biogrid_release' ? 'filtered' : '',
         data: {
-          id: 'link:' + record.id, source: record.from, target: record.to,
-          kind: record.to === senescence ? 'cellage' : record.to === genAge ? 'genage' : 'other'
+          id: 'link:' + record.id, record: record.id, source: record.from, target: record.to,
+          kind: record.extraction_method === 'biogrid_release' ? 'interaction'
+            : record.to === senescence ? 'cellage' : record.to === genAge ? 'genage' : 'other'
         }
       });
     }

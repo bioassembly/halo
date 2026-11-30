@@ -41,7 +41,7 @@ def test_entities_list_and_detail():
 def test_relations_filter():
     r = client.get("/api/v1/relations", params={"min_confidence": 0.7})
     assert r.json()["total"] == 0  # HAGR publishes no confidence scores
-    assert client.get("/api/v1/relations").json()["total"] == 1256
+    assert client.get("/api/v1/relations").json()["total"] == 8188
 
 def test_search_hero_and_refusal():
     hero = client.post("/api/v1/search", json={"query": "Show compounds that inhibit cellular senescence"}).json()

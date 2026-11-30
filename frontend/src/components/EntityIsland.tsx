@@ -1,11 +1,12 @@
 import { entityPath, sitePath } from "../lib/site";
 import { useEffect, useState } from 'react';
-import { api, type EntityDetail } from '../lib/api';
+import { api, type EntityDetail, type Relation } from '../lib/api';
 import EvidenceList from './EvidenceList';
 
 export default function EntityIsland() {
   const [detail, setDetail] = useState<EntityDetail | null>(null);
   const [error, setError] = useState('');
+  const [partner, setPartner] = useState('');
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) { setError('Select a gene in the explorer.'); return; }
@@ -19,19 +20,64 @@ export default function EntityIsland() {
   if (error) return <p role="alert">{error} <a href={sitePath("explorer/")}>Browse genes</a></p>;
   if (!detail) return <p>Loading evidence…</p>;
   const { entity, relations } = detail;
+  const aging = relations.filter(r => r.extraction_method !== 'biogrid_release');
+  const interactions = relations.filter(r => r.extraction_method === 'biogrid_release').map(r => ({
+    relation: r, other: r.from === entity.id ? r.to : r.from
+  })).sort((a, b) => detail.labels[a.other].localeCompare(detail.labels[b.other]));
+  const shown = interactions.filter(item => detail.labels[item.other].toLowerCase().includes(partner.trim().toLowerCase()));
   return <>
     <h1>{entity.label}</h1>
-    <p>{entity.name} {entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>
+    {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
+    <p><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} on the map</a>
+      {!!interactions.length && <> <span aria-hidden="true">/</span> <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a></>}
+    </p>
     <details><summary>Identifiers</summary><dl>{Object.entries({HALO: entity.id, ...entity.ids}).map(([k,v]) =>
       <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
-    <h2>Evidence ({relations.length} records)</h2>
-    {!relations.length && <p>No published relations for this entity.</p>}
-    {relations.map(r => <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card">
+    <h2>Aging evidence ({aging.length} records)</h2>
+    {!aging.length && <p>No published aging records for this entity.</p>}
+    {aging.map(r => <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card">
       <p><a href={entityPath(r.from)}>{detail.labels[r.from]}</a> <code>{r.type}</code>{' '}
         <a href={entityPath(r.to)}>{detail.labels[r.to]}</a></p>
       <p className="muted">{r.curator_status === 'source_curated' ? 'Curated by the source database' : 'Approved in HALO'}{r.confidence != null && ', curator score ' + r.confidence}</p>
       <EvidenceList evidence={r.evidence} />
       <small>Record <code>{r.id}</code></small>
     </article>)}
+    {entity.type === 'Gene' && <section id="physical-interactions">
+      <h2>Physical interactions</h2>
+      <p>BioGRID records physical associations between gene products. The experimental method determines whether an observation shows binding, co-complex membership or another form of association.</p>
+      {!!interactions.length ? <>
+        <label>Filter by partner gene <input type="search" value={partner} onChange={event => setPartner(event.target.value)} /></label>
+        {!shown.length && <p>No matching partners.</p>}
+        {shown.map(({ relation, other }) => <InteractionEvidence key={relation.id} relation={relation}
+          partner={detail.labels[other]} partnerId={other} initialOpen={location.hash === '#record-' + relation.id} />)}
+      </> : <p>No BioGRID partners in this release.</p>}
+    </section>}
   </>;
+}
+
+function InteractionEvidence({ relation, partner, partnerId, initialOpen }: {
+  relation: Relation; partner: string; partnerId: string; initialOpen: boolean;
+}) {
+  const [open, setOpen] = useState(initialOpen);
+  const [method, setMethod] = useState('');
+  const [limit, setLimit] = useState(15);
+  const papers = new Set(relation.evidence.map(record => record.pmid)).size;
+  const methods = [...new Set(relation.evidence.flatMap(record => record.experimental_method ?? []))].sort();
+  const evidence = method ? relation.evidence.filter(record => record.experimental_method === method) : relation.evidence;
+  return <details id={'record-' + relation.id} tabIndex={-1} className="card interaction-card" open={open}
+    onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary><strong>{partner}</strong> <small>{papers} {papers === 1 ? 'paper' : 'papers'}, {relation.evidence.length} records</small></summary>
+    {open && <>
+      <p><a href={entityPath(partnerId)}>Open {partner} gene page</a></p>
+      {methods.length > 1 && <label>Experimental method <select value={method} onChange={event => {
+        setMethod(event.target.value);
+        setLimit(15);
+      }}>
+        <option value="">All methods</option>
+        {methods.map(value => <option key={value}>{value}</option>)}
+      </select></label>}
+      <EvidenceList evidence={evidence.slice(0, limit)} />
+      {limit < evidence.length && <button type="button" onClick={() => setLimit(limit + 15)}>Show more records</button>}
+    </>}
+  </details>;
 }

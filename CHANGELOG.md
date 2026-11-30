@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (2026-11-30)
+
+- Add 6,932 human gene pairs from pinned BioGRID release 4.4.244, supported by 32,182 study records. Keep PubMed references, experimental methods and BioGRID record IDs.
+- Explore physical interactions on the map, filter each gene's partners, and open the studies for any pair. Search two gene symbols using `+`.
+- Serve a compact map and separate gene evidence files on GitHub Pages. Keep the complete graph available in all export formats.
+- Export one row per evidence record in CSV. Use `id` and `evidence_index` to identify a row.
+- Add the HALO logo and favicon.
+
 ## 0.4.0 (2026-11-30)
 
 - Build a static Astro catalogue for GitHub Pages. Gene lookup, cited evidence search and graph downloads run in the browser.

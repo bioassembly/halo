@@ -2,7 +2,7 @@ PYTHON ?= python3
 PORT ?= 8000
 PY := .venv/bin/python
 export ASTRO_TELEMETRY_DISABLED := 1
-WEB_SOURCES := $(shell find frontend/src -type f) frontend/astro.config.mjs frontend/tsconfig.json
+WEB_SOURCES := $(shell find frontend/src frontend/public -type f) frontend/astro.config.mjs frontend/tsconfig.json
 
 .PHONY: run setup test pages
 run: setup

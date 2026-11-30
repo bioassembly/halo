@@ -46,8 +46,10 @@ def put_entity(conn, label, etype, ids=None, *, listed=False, **attributes):
     return eid
 
 
-def insert_relation(conn, rid, subject, obj, kind, confidence, evidence, status, method, workspace=None):
+def insert_relation(conn, rid, subject, obj, kind, confidence, evidence, status, method, workspace=None, *, symmetric=False):
     data = {"type": kind, "confidence": confidence, "evidence": evidence, "extraction_method": method}
+    if symmetric:
+        data["symmetric"] = True
     result = conn.execute(
         "INSERT INTO graph_relations(id,subject,object,status,workspace,data) VALUES (?,?,?,?,?,?) "
         "ON CONFLICT(id) DO NOTHING", (rid, subject, obj, status, workspace, json.dumps(data)))

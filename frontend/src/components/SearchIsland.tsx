@@ -38,7 +38,7 @@ export default function SearchIsland() {
         maxLength={1000} disabled={!ready} required />
         <button disabled={!ready || loading || !query.trim()}>Search</button></div>
     </form>
-    <p className="muted">Try a gene symbol or “genes that inhibit cellular senescence”.</p>
+    <p className="muted">Try FOXO3, MTOR + RICTOR, or “genes that inhibit cellular senescence”.</p>
     <section aria-label="Search results" aria-busy={loading}>
       {error && <p role="alert">{error}</p>}
       {page?.refused && <p role="status">{page.message}</p>}

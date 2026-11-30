@@ -34,5 +34,24 @@
     "license": "CC BY 3.0",
     "license_url": "https://creativecommons.org/licenses/by/3.0/",
     "hagr_citation_doi": "10.1093/nar/gkad927"
+  },
+  "biogrid": {
+    "title": "BioGRID Multi-Validated Physical Interactions",
+    "publisher": "BioGRID",
+    "build": "4.4.244",
+    "release_date": "2025-04-01",
+    "url": "https://wiki.thebiogrid.org/doku.php/biogrid_mv",
+    "archive_url": "https://downloads.thebiogrid.org/Download/BioGRID/Release-Archive/BIOGRID-4.4.244/BIOGRID-MV-Physical-4.4.244.tab3.zip",
+    "archive_sha256": "30d78b747726131ce15d0d11fff4792e2f8c780804d5089422d88f71eb4fff5e",
+    "archive_member": "BIOGRID-MV-Physical-4.4.244.tab3.txt",
+    "file": "biogrid_4.4.244.tsv",
+    "sha256": "1d9b59ef4e7cd086a7010e2203c2eafe673418b58723e63135e73535876c9429",
+    "rows": 32182,
+    "citation": "Stark et al. (2006), BioGRID: a general repository for interaction datasets",
+    "doi": "10.1093/nar/gkj109",
+    "license": "MIT",
+    "license_file": "biogrid-license.txt",
+    "license_url": "https://wiki.thebiogrid.org/doku.php/terms_and_conditions",
+    "selection": "Physical interactions between two distinct human genes present in GenAge or CellAge, matched by NCBI Gene ID, with a PubMed reference."
   }
 }

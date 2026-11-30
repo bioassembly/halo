@@ -24,13 +24,13 @@ def test_private_triple_isolated_by_workspace():
     assert client.get("/api/v1/relations?workspace=lab-a").status_code == 403
     approved = client.post(f"/api/v1/admin/review/{rid}", headers=_auth(), json={"decision": "approved"})
     assert approved.status_code == 200
-    pub = client.get("/api/v1/relations", params={"limit": 500}).json()
+    pub = client.get("/api/v1/relations", params={"type": "PARTICIPATES_IN"}).json()
     assert all(x.get("tenant_id") is None for x in pub["data"])
     scoped = client.get("/api/v1/relations",
-                        headers=_auth(), params={"limit": 5000, "workspace": "lab-a"}).json()
-    assert any(x.get("tenant_id") == "lab-a" for x in scoped["data"])
+                        headers=_auth(), params={"type": "PARTICIPATES_IN", "workspace": "lab-a"}).json()
+    assert any(x["id"] == rid and x.get("tenant_id") == "lab-a" for x in scoped["data"])
     other = client.get("/api/v1/relations",
-                       headers=_auth(), params={"limit": 5000, "workspace": "lab-b"}).json()
+                       headers=_auth(), params={"type": "PARTICIPATES_IN", "workspace": "lab-b"}).json()
     assert all(x.get("tenant_id") != "lab-a" for x in other["data"])
 
 
