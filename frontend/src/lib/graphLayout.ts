@@ -1,11 +1,11 @@
-import type { ElementDefinition } from 'cytoscape';
+import type { ElementDefinition, NodeCollection } from 'cytoscape';
 import type { Entity, MapSnapshot } from './api';
 
 const senescence = 'hallmark:cellular_senescence';
 const genAge = 'evidencesource:genage_human_genes';
 const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-export function mapElements(graph: MapSnapshot, vertical: boolean) {
+export function mapElements(graph: MapSnapshot) {
   const nodes: ElementDefinition[] = [];
   const entityIds = new Set(graph.entities.map(entity => entity.id));
   const hubs = new Map(graph.entities.filter(e => e.id === senescence || e.id === genAge).map(e => [e.id, e]));
@@ -49,8 +49,8 @@ export function mapElements(graph: MapSnapshot, vertical: boolean) {
 
   const place = (entity: Entity, kind: string, x: number, y: number) => {
     nodes.push({
-      group: 'nodes', data: { id: entity.id, label: entity.label, kind, type: entity.type },
-      position: vertical ? { x: -y, y: x } : { x, y }
+      group: 'nodes', data: { id: entity.id, label: entity.label, kind, type: entity.type, overviewX: x, overviewY: y },
+      position: { x, y }
     });
   };
 
@@ -79,4 +79,32 @@ export function mapElements(graph: MapSnapshot, vertical: boolean) {
   });
 
   return [...nodes, ...links.values()];
+}
+
+export function placeOverview(nodes: NodeCollection, vertical: boolean) {
+  nodes.positions(node => {
+    const x: number = node.data('overviewX');
+    const y: number = node.data('overviewY');
+    return vertical ? { x: -y, y: x } : { x, y };
+  });
+}
+
+export function placeNeighbors(nodes: NodeCollection, center: string) {
+  const neighbors = nodes.filter(node => node.id() !== center).sort((a, b) => a.data('label').localeCompare(b.data('label')));
+  const anchor = nodes.filter(node => node.id() === center);
+  if (neighbors.length === 1) {
+    anchor.position({ x: -84, y: 0 });
+    neighbors.position({ x: 84, y: 0 });
+    return;
+  }
+  anchor.position({ x: 0, y: 0 });
+  let index = 0;
+  for (let ring = 1; index < neighbors.length; ring++) {
+    const slots = Math.min(5 + ring * 5, neighbors.length - index);
+    const radius = 123 * ring;
+    for (let slot = 0; slot < slots; slot++, index++) {
+      const angle = (slot / slots - 0.25) * 2 * Math.PI + ring * 0.16;
+      neighbors[index].position({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
+    }
+  }
 }
