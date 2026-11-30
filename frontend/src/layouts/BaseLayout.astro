@@ -1,6 +1,10 @@
 ---
 export interface Props { title?: string; description?: string; }
 const { title = 'HALO | Aging gene catalogue', description = 'Search genes and trace age-related observations to their sources.' } = Astro.props;
+const navigation = [
+  ['/explorer/', 'Genes'], ['/search/', 'Search evidence'], ['/dashboard/', 'Coverage'],
+  ['/export/', 'Export'], ['/admin/', 'Curation']
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -13,7 +17,11 @@ const { title = 'HALO | Aging gene catalogue', description = 'Search genes and t
       body { margin: 0; }
       header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; background: #173e35; padding: 14px max(5vw,16px); color: white; }
       header a { color: white; text-decoration: none; }
-      header a:hover { text-decoration: underline; }
+      header a:hover, header a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+      :focus-visible { outline: 2px solid #216d5a; outline-offset: 3px; }
+      header :focus-visible, .skip-link:focus { outline-color: white; }
+      .skip-link { position: absolute; top: 8px; left: 16px; z-index: 1; padding: 8px 12px; color: white; background: #173e35; }
+      .skip-link:not(:focus) { clip-path: inset(50%); }
       nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
       main { margin: auto; max-width: 1080px; padding: 24px 20px 60px; }
       main > p { max-width: 76ch; }
@@ -33,6 +41,11 @@ const { title = 'HALO | Aging gene catalogue', description = 'Search genes and t
       .gene-choice { width: 100%; text-align: left; border: 0; border-bottom: 1px solid #dbe2dc; background: white; }
       .gene-choice[aria-pressed="true"] { background: #e0efe6; }
       .card { border: 1px solid #d7e0d9; background: white; border-radius: 6px; margin: 12px 0; padding: 16px; overflow-wrap: anywhere; }
+      .card:target { outline: 2px solid #216d5a; scroll-margin-top: 16px; }
+      .search-results { list-style: none; padding: 0; }
+      .search-results li { border-bottom: 1px solid #d7e0d9; padding: 12px 0; }
+      .search-results p { margin: 0 0 6px; }
+      .search-results a { display: inline-block; margin-right: 12px; }
       pre { max-height: 34rem; overflow: auto; background: #eef2ec; padding: 12px; }
       dt { font-weight: bold; }
       dd { margin: 0 0 4px; }
@@ -41,10 +54,12 @@ const { title = 'HALO | Aging gene catalogue', description = 'Search genes and t
     </style>
   </head>
   <body>
-    <header><a href="/"><strong>HALO</strong></a><nav aria-label="Main navigation">
-      <a href="/explorer/">Genes</a><a href="/search/">Search evidence</a><a href="/dashboard/">Coverage</a>
-      <a href="/export/">Export</a><a href="/admin/">Curation</a>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header><a href="/" aria-label="HALO home"><strong>HALO</strong></a><nav aria-label="Main navigation">
+      {navigation.map(([href, label]) => (
+        <a href={href} aria-current={Astro.url.pathname + '/' === href || Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
+      ))}
     </nav></header>
-    <main><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use.</footer>
+    <main id="main" tabindex="-1"><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use.</footer>
   </body>
 </html>

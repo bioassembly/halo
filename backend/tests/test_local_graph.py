@@ -78,6 +78,22 @@ def test_query_matches_the_record_and_model():
     assert client.get("/api/v1/entities", params={"page": -1}).status_code == 422
 
 
+def test_search_paginates_rows_and_their_summaries():
+    query = {"query": "genes that inhibit cellular senescence"}
+    legacy = client.post("/api/v1/search", json=query).json()
+    first = client.post("/api/v1/search", json={**query, "limit": 10}).json()
+    second = client.post("/api/v1/search", json={**query, "offset": 10, "limit": 10}).json()
+    end = client.post("/api/v1/search", json={**query, "offset": 507, "limit": 10}).json()
+    assert len(legacy["answer_card"]["bullets"]) == 5
+    assert first["rows"] + second["rows"] == legacy["rows"][:20]
+    assert [len(p["rows"]) for p in (first, second, end)] == [10, 10, 3]
+    for offset, page in zip((0, 10, 507), (first, second, end)):
+        assert page["total"] == 510 and page["offset"] == offset
+        assert [r["id"] for r in page["rows"]] == page["answer_card"]["cited_edges"]
+    assert client.post("/api/v1/search", json={**query, "offset": -1}).status_code == 422
+    assert client.post("/api/v1/search", json={**query, "limit": 51}).status_code == 422
+
+
 def test_review_survives_reseed_and_controls_all_public_reads():
     auth = curator()
     draft = client.get("/api/v1/admin/review", headers=auth).json()["pending"]

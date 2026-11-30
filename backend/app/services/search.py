@@ -107,10 +107,10 @@ def build_answer_card(rows, entities, max_edges=5):
     bullets = []
     for r in rows[:max_edges]:
         first = r["evidence"][0]
-        pmid = next((e["pmid"] for e in r["evidence"] if e.get("pmid")), None)
         bullets.append({
             "text": first.get("summary") or f"{entities[r['from']]['label']} {r['type']} {entities[r['to']]['label']}",
-            "edge": r["id"], "from_id": r["from"], "pmid": pmid,
+            "edge": r["id"], "from_id": r["from"], "from_label": entities[r["from"]]["label"],
+            "pmid": first.get("pmid"), "doi": first.get("doi"),
             "url": first.get("url"), "source": first["source"], "curator_status": r["curator_status"],
             "species": sorted({e.get("species", "unknown") for e in r["evidence"]}),
         })

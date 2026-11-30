@@ -128,6 +128,8 @@ def propose_relation(rel: RelationIn, workspace: str = "public",
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=1000)
     workspace: str = "public"
+    offset: int = Field(default=0, ge=0)
+    limit: int | None = Field(default=None, ge=1, le=50)
 
 
 @search_rt.post("")
@@ -141,8 +143,9 @@ def search(body: SearchRequest, authorization: str | None = Header(None)):
     entities, relations = _graph(body.workspace, authorization)
     filters = nl_to_filters(q)
     rows = search_rows(filters, entities, relations)
+    page = rows[body.offset:body.offset + (body.limit or 50)]
     return {"mode": filters["mode"], "filters": filters, "cypher_hint": "", "total": len(rows),
-            "rows": rows[:50], "answer_card": build_answer_card(rows, entities),
+            "offset": body.offset, "rows": page, "answer_card": build_answer_card(page, entities, body.limit or 5),
             "quota": check_and_record(_prefix(authorization), "search"), "disclaimer": RUO}
 
 

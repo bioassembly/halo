@@ -80,17 +80,18 @@ export const api = {
       min_confidence: opts.min_confidence ?? 0,
       limit: opts.limit ?? 100
     }),
-  search: (query: string, token?: string) =>
+  search: (query: string, offset: number, limit: number) =>
     post<{
       mode: string;
       rows: Relation[];
       total: number;
-      answer_card: { bullets: { text: string; edge: string; from_id: string; pmid: string | null;
-        url?: string; source: string }[] };
+      offset: number;
+      answer_card: { bullets: { text: string; edge: string; from_id: string; from_label: string; pmid: string | null;
+        doi?: string; url?: string; source: string }[] };
       cypher_hint: string;
       refused?: boolean;
       message?: string;
-    }>('/api/v1/search', { query }, token),
+    }>('/api/v1/search', { query, offset, limit }),
   exportGraph: (format: string) =>
     post<{ format: string; content?: string; entities?: Entity[]; relations?: Relation[] }>(
       '/api/v1/export',

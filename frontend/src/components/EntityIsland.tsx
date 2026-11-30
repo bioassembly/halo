@@ -8,8 +8,13 @@ export default function EntityIsland() {
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) { setError('Select a gene in the explorer.'); return; }
-    api.entity(id).then(setDetail).catch(e => setError(String(e)));
+    api.entity(id).then(setDetail).catch(e => setError(e instanceof Error ? e.message : 'Unable to load evidence.'));
   }, []);
+  useEffect(() => {
+    if (detail && location.hash.startsWith('#record-')) {
+      document.getElementById(location.hash.slice(1))?.focus();
+    }
+  }, [detail]);
   if (error) return <p role="alert">{error} <a href="/explorer/">Browse genes</a></p>;
   if (!detail) return <p>Loading evidence…</p>;
   const { entity, relations } = detail;
@@ -20,7 +25,7 @@ export default function EntityIsland() {
       <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
     <h2>Evidence ({relations.length} records)</h2>
     {!relations.length && <p>No published relations for this entity.</p>}
-    {relations.map(r => <article key={r.id} className="card">
+    {relations.map(r => <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card">
       <p><a href={'/entity/?id=' + encodeURIComponent(r.from)}>{detail.labels[r.from]}</a> <code>{r.type}</code>{' '}
         <a href={'/entity/?id=' + encodeURIComponent(r.to)}>{detail.labels[r.to]}</a></p>
       <p className="muted">{r.curator_status === 'source_curated' ? 'Curated by the source database' : 'Approved in HALO'}{r.confidence != null && ', curator score ' + r.confidence}</p>

@@ -14,6 +14,16 @@ def test_answer_card_cites_edges():
     assert len(card["bullets"]) == min(3, len(rows))
     assert card["cited_edges"] and card["bullets"][0]["edge"]
 
+def test_answer_card_cites_the_evidence_it_summarizes():
+    row = {**DB.relations[0], "evidence": [
+        {"source": "Catalogue", "summary": "This gene is listed.", "url": "https://example.org/catalogue"},
+        {"source": "Paper", "pmid": "12345"},
+    ]}
+    bullet, = build_answer_card([row], DB.entities)["bullets"]
+    assert bullet["source"] == "Catalogue"
+    assert bullet["url"] == "https://example.org/catalogue"
+    assert bullet["pmid"] is None
+
 def test_search_returns_answer_card_and_quota():
     r = client.post("/api/v1/search", json={"query": "genes linking mitochondrial dysfunction to chronic inflammation"}).json()
     assert r["mode"] == "bridge_genes" and "quota" in r and "bullets" in r["answer_card"]

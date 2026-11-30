@@ -37,7 +37,7 @@ curl -fsS -H 'Content-Type: application/json' -d '{"query":"FOXO3"}' http://127.
 curl -fsS -H 'Content-Type: application/json' -d '{"format":"json"}' http://127.0.0.1:8000/api/v1/export > halo-graph.json
 ```
 
-Search supports gene lookup and a small set of structured questions, including `genes that inhibit cellular senescence`. The API returns matching records, citations and a total. The browser shows up to five evidence summaries. Use the gene page for every record on a gene, or the paginated relations endpoint to traverse the graph. JSON exports include entities, relations and the source manifest. CSV exports contain relations with structured evidence in the `evidence` column. [API schema](http://127.0.0.1:8000/openapi.json)
+Search supports gene lookup and a small set of structured questions, including `genes that inhibit cellular senescence`. The API returns matching records, citations and a total. The browser lets you page through all matching records and open each one directly. API clients can pass an `offset` and a `limit` of 1–50 to page through the same results. Use the gene page for every record on a gene, or the paginated relations endpoint to traverse the graph. JSON exports include entities, relations and the source manifest. CSV exports contain relations with structured evidence in the `evidence` column. [API schema](http://127.0.0.1:8000/openapi.json)
 
 ## Curation and storage
 

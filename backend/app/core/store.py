@@ -85,7 +85,7 @@ class Store:
             if published:
                 query += " WHERE status IN (?,?) AND (workspace IS NULL OR workspace=?)"
                 args = (*PUBLIC_STATUSES, None if workspace == "public" else workspace)
-            relations = [unpack(row) for row in conn.execute(query, args)]
+            relations = [unpack(row) for row in conn.execute(query + " ORDER BY rowid", args)]
             endpoints = {eid for r in relations for eid in (r["from"], r["to"])}
             entities = {eid: json.loads(data) for eid, data, listed in
                         conn.execute("SELECT id,data,listed FROM graph_entities")
