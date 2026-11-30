@@ -27,7 +27,8 @@ def test_release_metadata_matches_running_version():
     assert client.get("/openapi.json").json()["info"]["version"] == version
     assert package["version"] == lockfile["version"] == lockfile["packages"][""]["version"] == version
     assert citation["version"] == version
-    assert citation["url"].endswith(f"/tree/v{version}")
+    assert citation["preferred-citation"]["version"] == version
+    assert citation["preferred-citation"]["url"].endswith(f"/tree/v{version}")
     assert f"## {version} ({citation['date-released']})" in (root / "CHANGELOG.md").read_text().splitlines()
 
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (2026-11-30)
+
+- Build a static Astro catalogue for GitHub Pages. Gene lookup, cited evidence search and graph downloads run in the browser.
+- Match Bioassembly's citation format and link the preferred citation to this release.
+
 ## 0.3.0 (2026-11-30)
 
 First tagged release of HALO.

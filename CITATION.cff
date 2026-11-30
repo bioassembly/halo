@@ -1,12 +1,19 @@
 cff-version: 1.2.0
-message: "If you use HALO in your research, please cite this software and the source datasets listed in the README."
-title: "HALO: Hallmarks of Aging Linked Ontology"
+message: "If you use HALO in your work, please cite this software and the source datasets listed in the README."
 type: software
+title: "HALO: Hallmarks of Aging Linked Ontology"
 authors:
-  - name: bioassembly
-    website: https://github.com/bioassembly
-version: 0.3.0
+  - name: Bioassembly
+version: 0.4.0
 date-released: 2026-11-30
-license: MIT
 repository-code: https://github.com/bioassembly/halo
-url: https://github.com/bioassembly/halo/tree/v0.3.0
+url: https://bioassembly.github.io/halo/
+license: MIT
+preferred-citation:
+  type: software
+  title: "HALO: Hallmarks of Aging Linked Ontology"
+  authors:
+    - name: Bioassembly
+  year: 2026
+  version: 0.4.0
+  url: https://github.com/bioassembly/halo/tree/v0.4.0
