@@ -15,31 +15,31 @@ const navigation = [
     <meta name="description" content={description} /><title>{title}</title>
     <link rel="icon" href={sitePath('halo.svg')} type="image/svg+xml" />
     <style is:global>
-      :root { color-scheme: light; font: 16px/1.5 Inter, system-ui, sans-serif; color: #20342f; background: #fafbf8; }
+      :root { color-scheme: light; font: 16px/1.5 Inter, system-ui, sans-serif; color: #1a3045; background: #f5f8fa; }
       * { box-sizing: border-box; }
       body { margin: 0; }
-      header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; background: #173e35; padding: 14px max(5vw,16px); color: white; }
-      header a { color: white; text-decoration: none; }
+      header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; background: white; border-bottom: 1px solid #d7e1e8; padding: 14px max(5vw,16px); color: #1a3045; }
+      header a { color: #1a3045; text-decoration: none; }
       .brand { display: inline-flex; gap: 8px; align-items: center; letter-spacing: .09em; }
       .brand img { display: block; }
       header a:hover, header a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
-      :focus-visible { outline: 2px solid #216d5a; outline-offset: 3px; }
-      header :focus-visible, .skip-link:focus { outline-color: white; }
-      .skip-link { position: absolute; top: 8px; left: 16px; z-index: 1; padding: 8px 12px; color: white; background: #173e35; }
+      :focus-visible { outline: 2px solid #245986; outline-offset: 3px; }
+      .skip-link:focus { outline-color: #245986; }
+      .skip-link { position: absolute; top: 8px; left: 16px; z-index: 1; padding: 8px 12px; color: #1a3045; background: white; }
       .skip-link:not(:focus) { clip-path: inset(50%); }
       nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
       main { margin: auto; max-width: 1080px; padding: 24px 20px 60px; }
       main.wide { max-width: 1680px; padding-inline: clamp(12px, 3vw, 48px); }
       main > p { max-width: 76ch; }
       h1, h2, h3 { line-height: 1.2; }
-      h1 { font-size: clamp(2rem, 5vw, 3rem); }
-      a { color: #166151; }
-      .muted, small { color: #485f57; }
+      h1 { font-family: Georgia, Cambria, serif; font-weight: 600; font-size: clamp(2rem, 5vw, 3rem); }
+      a { color: #245986; }
+      .muted, small { color: #4e6275; }
       input, select, button { font: inherit; padding: 6px 10px; }
-      input, select { min-width: 0; max-width: 100%; color: #20342f; background: white; border: 1px solid #a6b8af; border-radius: 6px; }
-      button { color: #20342f; background: #f4f8f4; border: 1px solid #a6b8af; border-radius: 6px; cursor: pointer; }
+      input, select { min-width: 0; max-width: 100%; color: #1a3045; background: white; border: 1px solid #a4b5c4; border-radius: 6px; }
+      button { color: #1a3045; background: #f3f7fa; border: 1px solid #a4b5c4; border-radius: 6px; cursor: pointer; }
       button:disabled { opacity: .62; cursor: default; }
-      button:hover:not(:disabled) { background: #e4efe8; }
+      button:hover:not(:disabled) { background: #e6eef5; }
       .lookup { margin: 24px 0; }
       .lookup > label { font-weight: 600; }
       .lookup > div { display: flex; gap: 8px; max-width: 640px; margin-top: 4px; }
@@ -47,10 +47,10 @@ const navigation = [
       .gene-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
       .gene-columns > section { min-width: 0; }
       .gene-list { list-style: none; margin: 0; padding: 0; }
-      .gene-choice { width: 100%; text-align: left; border: 0; border-bottom: 1px solid #dbe2dc; background: white; }
-      .gene-choice[aria-pressed="true"] { background: #e0efe6; }
-      .card { border: 1px solid #d7e0d9; background: white; border-radius: 6px; margin: 12px 0; padding: 16px; overflow-wrap: anywhere; }
-      .card:target, .card:focus { outline: 2px solid #216d5a; scroll-margin-top: 16px; }
+      .gene-choice { width: 100%; text-align: left; border: 0; border-bottom: 1px solid #d9e2ea; background: white; }
+      .gene-choice[aria-pressed="true"] { background: #e7f0f8; }
+      .card { border: 1px solid #d7e1e8; background: white; border-radius: 6px; margin: 12px 0; padding: 16px; overflow-wrap: anywhere; }
+      .card:target, .card:focus { outline: 2px solid #245986; scroll-margin-top: 16px; }
       .gene-summary { margin-top: 0; align-self: start; }
       .gene-summary h2, .entity-heading h1 { margin: 0; }
       .entity-heading { padding: 16px 0 4px; }
@@ -63,15 +63,15 @@ const navigation = [
       .interaction-card li + li { margin-top: 14px; }
       .interaction-card li p { margin: 3px 0; }
       .search-results { list-style: none; padding: 0; }
-      .search-results li { border-bottom: 1px solid #d7e0d9; padding: 12px 0; }
+      .search-results li { border-bottom: 1px solid #d7e1e8; padding: 12px 0; }
       .search-results p { margin: 0 0 6px; }
       .search-results a { display: inline-block; margin-right: 12px; }
       .search-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: -10px 0 16px; }
       .search-examples button { font-size: .86rem; text-align: start; }
-      pre { max-height: 34rem; overflow: auto; background: #eef2ec; padding: 12px; }
+      pre { max-height: 34rem; overflow: auto; background: #eef3f7; padding: 12px; }
       dt { font-weight: bold; }
       dd { margin: 0 0 4px; }
-      footer { color: #485f57; margin: 0 auto; max-width: 1080px; padding: 0 20px 16px; }
+      footer { color: #4e6275; margin: 0 auto; max-width: 1080px; padding: 0 20px 16px; }
       @media (max-width: 680px) { .gene-columns { grid-template-columns: 1fr; } }
       @media (max-width: 620px) {
         .wide-page header { padding: 10px 12px; gap: 6px 12px; }

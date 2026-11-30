@@ -61,7 +61,7 @@ async function openBeforeIslandLoads(page, url, island) {
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text);
     }
     const map = page.getByRole('region', {name:'Full graph map'});
-    await map.getByRole('img', {name:'Graph with 1073 nodes and 33438 evidence records'}).waitFor();
+    await map.getByRole('img', {name:'Coverage map with 1073 entities'}).waitFor();
     await map.locator('canvas').first().waitFor();
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     const panelBounds = await map.boundingBox();
@@ -74,12 +74,21 @@ async function openBeforeIslandLoads(page, url, island) {
     await map.getByRole('button', {name:'Find on map'}).click();
     assert.equal(new URL(page.url()).searchParams.get('node'), 'gene:mtor');
     await page.reload();
-    await page.getByRole('heading', {name:/MTOR interaction partners/}).waitFor();
+    await page.getByRole('heading', {name:/MTOR connections/}).waitFor();
+    await map.getByText('12 of 29 connections shown', {exact:true}).waitFor();
+    await map.getByRole('combobox', {name:'Show'}).selectOption('aging');
+    const connections = map.getByRole('table', {name:'MTOR connections'});
+    await connections.getByText('Senescence observation', {exact:true}).waitFor();
+    await connections.getByText('Catalogue listing', {exact:true}).waitFor();
+    assert.equal(await connections.getByRole('row').count(), 3);
+    await connections.getByRole('button', {name:'Preview MTOR and Cellular senescence'}).click();
+    await map.getByRole('region', {name:'Selected relationship'}).getByText(/effects observed in senescence studies/).waitFor();
     await map.getByRole('combobox', {name:'Show'}).selectOption('interactions');
-    await map.getByLabel('Filter partners').fill('RICTOR');
+    await map.getByLabel('Filter connections').fill('RICTOR');
     await map.getByRole('button', {name:'Preview MTOR and RICTOR'}).click();
     const preview = map.getByRole('region', {name:'Selected interaction'});
     await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
+    await preview.getByText(/association within a complex/).waitFor();
     assert.equal(new URL(page.url()).searchParams.get('edge'), 'biogrid-2475-253260');
     await page.reload();
     await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
@@ -93,7 +102,7 @@ async function openBeforeIslandLoads(page, url, island) {
     assert.ok(requests.some(url => url.endsWith('/data/entities/gene--mtor.json')));
     assert.ok(requests.every(url => !url.endsWith('/data/halo.json')), 'Map browsing fetched the full download');
     await page.goBack();
-    await page.getByRole('link', {name:/Read evidence for MTOR/}).click();
+    await page.getByRole('link', {name:'Read evidence for MTOR', exact:true}).click();
     await page.getByRole('link', {name:'PMID 31219803'}).waitFor();
     await page.getByLabel('Filter aging evidence').selectOption('genage_release');
     assert.equal(await page.getByRole('link', {name:'PMID 31219803'}).count(), 0);

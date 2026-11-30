@@ -1,165 +1,138 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Core, StylesheetStyle } from 'cytoscape';
-import { api, type Evidence, type MapRelation, type MapSnapshot } from '../lib/api';
-import { mapElements, placeNeighbors, placeOverview } from '../lib/graphLayout';
+import { api, type Evidence } from '../lib/api';
+import { diagramLimit, indexGraph, layerConnections, relationLabel, viewElements } from '../lib/graphLayout';
+import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
 import { entityPath, sitePath } from '../lib/site';
 
 const mapStyle: StylesheetStyle[] = [
-  { selector: 'node', style: { width: 6, height: 6, 'background-color': '#a3b4bd' } },
-  { selector: 'node[kind = "cellage"]', style: { 'background-color': '#64aef5' } },
-  { selector: 'node[kind = "genage"]', style: { 'background-color': '#f6ba67' } },
-  { selector: 'node[kind = "both"]', style: { 'background-color': '#50dfb3', width: 8, height: 8 } },
-  { selector: 'node[kind = "other"][type = "Hallmark"]', style: { shape: 'round-rectangle', width: 11, height: 11 } },
-  { selector: 'node[kind $= "-hub"]', style: {
-    width: 24, height: 24, label: 'data(label)', color: '#e9f4fc',
-    'font-size': 26, 'font-weight': 'bold', 'text-valign': 'bottom', 'text-margin-y': 10,
-    'text-background-color': '#0b1723', 'text-background-opacity': 0.92, 'text-background-padding': '5px',
-    'border-color': '#b6dfff', 'border-width': 2
+  { selector: 'node', style: { width: 6, height: 6, 'background-color': '#677d90' } },
+  { selector: 'node[category = "cellage"]', style: { 'background-color': '#2c7391' } },
+  { selector: 'node[category = "genage"]', style: { 'background-color': '#ad661c' } },
+  { selector: 'node[category = "both"]', style: { 'background-color': '#247461' } },
+  { selector: 'node[type = "Hallmark"], node[type = "EvidenceSource"]', style: { shape: 'round-rectangle' } },
+  { selector: '.coverage-caption', style: {
+    width: 1, height: 1, 'background-opacity': 0, label: 'data(label)', 'text-wrap': 'wrap',
+    'font-weight': 'bold', 'font-size': 14, color: '#24394f', events: 'no'
   } },
-  { selector: 'node[kind = "cellage-hub"]', style: { 'background-color': '#64aef5' } },
-  { selector: 'node[kind = "genage-hub"]', style: { 'background-color': '#f6ba67', 'border-color': '#ffd79d' } },
-  { selector: 'edge', style: { width: 1, 'curve-style': 'straight', 'line-color': '#a3b4bd', opacity: 0.22 } },
-  { selector: 'edge[kind = "cellage"]', style: { 'line-color': '#64aef5' } },
-  { selector: 'edge[kind = "genage"]', style: { 'line-color': '#f6ba67' } },
-  { selector: 'edge[kind = "interaction"]', style: { 'line-color': '#d7a5ff', opacity: 0.27 } },
-  { selector: '.dim', style: { opacity: 0.11 } },
-  { selector: 'edge.dim[kind = "interaction"]', style: { opacity: 0.035 } },
-  { selector: 'edge.trace', style: { opacity: 0.95, width: 2 } },
-  { selector: '.filtered', style: { display: 'none' } },
-  { selector: 'node.neighbor', style: {
-    width: 12, height: 12, label: 'data(label)', color: '#e9f4fc', 'font-size': 13,
-    'min-zoomed-font-size': 9, 'text-max-width': '104px', 'text-wrap': 'wrap',
-    'text-outline-width': 3, 'text-outline-color': '#0a1620', 'text-valign': 'bottom', 'text-margin-y': 5
+  { selector: '.coverage-caption.portrait', style: { 'font-size': 16 } },
+  { selector: '.coverage-node.hover', style: {
+    label: 'data(label)', 'font-size': 13, 'font-weight': 'bold', color: '#183651', 'text-valign': 'top',
+    'text-margin-y': -5, 'text-outline-width': 4, 'text-outline-color': '#fbfcfd', 'z-index': 3
+  } },
+  { selector: 'edge', style: { width: 1.5, 'curve-style': 'bezier', 'line-color': '#72569c' } },
+  { selector: 'edge[kind = "cellage"]', style: { 'line-color': '#2c7391', 'line-style': 'dotted', width: 2 } },
+  { selector: 'edge[kind = "genage"]', style: { 'line-color': '#ad661c', 'line-style': 'dashed' } },
+  { selector: 'edge[kind = "other"]', style: { 'line-color': '#677d90' } },
+  { selector: 'node.neighbor, node.focus-node', style: {
+    width: 15, height: 15, label: 'data(label)', color: '#1c3247', 'font-size': 14,
+    'text-max-width': '100px', 'text-wrap': 'wrap', 'text-outline-width': 3, 'text-outline-color': '#fff',
+    'text-valign': 'bottom', 'text-margin-y': 5, 'border-width': 1, 'border-color': '#fff'
   } },
   { selector: 'node.focus-node', style: {
-    opacity: 1, width: 15, height: 15, label: 'data(label)', color: '#ffffff',
-    'font-size': 21, 'font-weight': 'bold', 'border-color': '#fff', 'border-width': 2,
-    'text-valign': 'top', 'text-margin-y': -10,
-    'text-background-color': '#0b1723', 'text-background-opacity': 1, 'text-background-padding': '5px',
-    'z-index': 2
+    width: 20, height: 20, 'font-size': 17, 'font-weight': 'bold', 'text-valign': 'top',
+    'text-margin-y': -6, 'border-color': '#172e44', 'border-width': 2, 'z-index': 2
   } }
 ];
 
-type Layer = 'overview' | 'interactions' | 'aging';
-
-function showGraph(cy: Core, layer: Layer, id?: string, edgeId?: string) {
-  const interactions = cy.edges('[kind = "interaction"]');
-  const node = id ? cy.getElementById(id) : cy.collection();
-  const edge = edgeId ? cy.getElementById('link:' + edgeId) : cy.collection();
-  cy.batch(() => {
-    cy.elements().removeClass('dim focus-node trace filtered neighbor');
-    if (layer === 'interactions') {
-      cy.edges().difference(interactions).addClass('filtered');
-      cy.nodes().difference(interactions.connectedNodes().union(node)).addClass('filtered');
-    }
-    if (layer === 'overview') interactions.difference(node.connectedEdges()).addClass('filtered');
-    if (layer === 'aging') interactions.addClass('filtered');
-    if (node.data('type') !== 'Gene') placeOverview(cy.nodes(), cy.width() < 620);
-    if (node.length) {
-      const nearby = edge.length ? edge : node.connectedEdges().not('.filtered');
-      const neighbors = nearby.connectedNodes().union(node);
-      const outside = cy.elements().difference(nearby.union(neighbors));
-      if (node.data('type') === 'Gene') {
-        outside.addClass('filtered');
-        placeNeighbors(neighbors.nodes(), node.id());
-        neighbors.addClass('neighbor');
-      } else outside.addClass('dim');
-      (edge.length ? neighbors : node).addClass('focus-node');
-      nearby.addClass('trace');
-    }
-  });
-  const visible = cy.elements().not('.filtered, .dim');
-  if (visible.length) {
-    cy.fit(visible, node.length ? 58 : 32);
-    if (node.data('type') === 'Gene' && cy.zoom() > 1.35) {
-      cy.zoom({ level: 1.35, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
-    }
+function fitGraph(cy: Core, focused: boolean) {
+  cy.fit(undefined, focused ? 37 : 28);
+  if (focused && cy.zoom() > 1.45) {
+    cy.zoom({ level: 1.45, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
   }
+}
+
+function drawGraph(cy: Core, index: GraphIndex, view: View) {
+  const elements = viewElements(index, view, cy.width() < 620);
+  cy.batch(() => {
+    cy.remove(cy.elements());
+    cy.add(elements);
+  });
+  fitGraph(cy, Boolean(view.id));
 }
 
 export default function GraphMapIsland() {
   const canvas = useRef<HTMLDivElement>(null);
   const graph = useRef<Core>();
-  const [data, setData] = useState<MapSnapshot | null>(null);
+  const model = useRef<GraphIndex>();
+  const [data, setData] = useState<GraphIndex>();
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [showMatches, setShowMatches] = useState(false);
-  const [selected, setSelected] = useState<string>();
-  const [selectedEdge, setSelectedEdge] = useState<string>();
-  const [layer, setLayer] = useState<Layer>('overview');
+  const [view, setView] = useState<View>({ layer: 'overview' });
   const [partnerQuery, setPartnerQuery] = useState('');
   const [partnerLimit, setPartnerLimit] = useState(10);
-  const currentView = useRef<{ layer: Layer; id?: string; edge?: string }>({ layer: 'overview' });
+  const currentView = useRef<View>({ layer: 'overview' });
   const queryInput = useRef<HTMLInputElement>(null);
 
-  const focus = (id?: string, edge?: string, save = true) => {
+  const focus = (requested: View, save = true) => {
     const cy = graph.current;
-    if (!cy) return;
-    if (id && !cy.getElementById(id).isNode()) id = undefined;
-    if (edge) {
-      const link = cy.getElementById('link:' + edge);
-      if (currentView.current.layer === 'aging' || !link.isEdge() || link.data('kind') !== 'interaction'
-        || (link.source().id() !== id && link.target().id() !== id)) edge = undefined;
-    }
-    currentView.current = { ...currentView.current, id, edge };
-    showGraph(cy, currentView.current.layer, id, edge);
-    setSelected(id);
-    setSelectedEdge(edge);
+    const index = model.current;
+    if (!cy || !index) return;
+    const id = requested.id && index.entities.has(requested.id) ? requested.id : undefined;
+    const link = requested.edge && index.byId.get(requested.edge);
+    const edge = id && link && (link.from === id || link.to === id)
+      && (requested.layer === 'overview' || (link.kind === 'interaction') === (requested.layer === 'interactions'))
+      ? link.id : undefined;
+    const next = { layer: requested.layer, id, edge };
+    currentView.current = next;
+    setView(next);
+    drawGraph(cy, index, next);
     if (!save) return;
     const url = new URL(location.href);
-    if (id) url.searchParams.set('node', id);
-    else url.searchParams.delete('node');
-    if (edge) url.searchParams.set('edge', edge);
-    else url.searchParams.delete('edge');
-    const layer = currentView.current.layer;
-    if (layer === 'overview') url.searchParams.delete('layer');
-    else url.searchParams.set('layer', layer);
+    for (const [key, value] of Object.entries({ node: id, edge, layer: next.layer === 'overview' ? undefined : next.layer })) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
     if (url.href !== location.href) history.pushState(null, '', url);
   };
 
-  useEffect(() => { setPartnerQuery(''); setPartnerLimit(10); }, [selected]);
+  useEffect(() => { setPartnerQuery(''); setPartnerLimit(10); }, [view.id, view.layer]);
 
   useEffect(() => {
     let ended = false;
     let size: ResizeObserver | undefined;
     Promise.all([api.map(), import('cytoscape')]).then(([snapshot, { default: cytoscape }]) => {
       if (ended || !canvas.current) return;
-      const mount = canvas.current;
+      const index = indexGraph(snapshot);
+      model.current = index;
       const cy = cytoscape({
-        container: mount,
-        elements: mapElements(snapshot),
-        style: mapStyle,
-        layout: { name: 'preset', padding: 32 },
+        container: canvas.current, style: mapStyle, layout: { name: 'preset', fit: false },
         minZoom: 0.04, maxZoom: 5, autoungrabify: true, boxSelectionEnabled: false,
         autounselectify: true, pixelRatio: 1, hideEdgesOnViewport: true
       });
       graph.current = cy;
-      cy.on('tap', 'node', event => focus(event.target.id()));
+      cy.on('mouseover', 'node.coverage-node', event => event.target.addClass('hover'));
+      cy.on('mouseout', 'node.coverage-node', event => event.target.removeClass('hover'));
+      cy.on('tap', 'node', event => {
+        const { layer } = currentView.current;
+        if (index.entities.has(event.target.id())) focus({ layer, id: event.target.id() });
+      });
       cy.on('tap', 'edge', event => {
         const edge = event.target;
-        if (edge.data('kind') !== 'interaction') return;
-        const id = currentView.current.id === edge.target().id() ? edge.target().id() : edge.source().id();
-        focus(id, edge.data('record'));
+        const { layer, id } = currentView.current;
+        focus({ layer, id, edge: edge.data('record') });
       });
       restore();
       window.addEventListener('popstate', restore);
+      let vertical = cy.width() < 620;
       size = new ResizeObserver(() => {
         cy.resize();
-        const { layer, id, edge } = currentView.current;
-        showGraph(cy, layer, id, edge);
+        const next = cy.width() < 620;
+        if (next !== vertical && !currentView.current.id) drawGraph(cy, index, currentView.current);
+        else fitGraph(cy, Boolean(currentView.current.id));
+        vertical = next;
       });
-      size.observe(mount);
-      setData(snapshot);
+      size.observe(canvas.current);
+      setData(index);
     }).catch(() => { if (!ended) setError('Unable to load the graph.'); });
     function restore() {
       const params = new URLSearchParams(location.search);
       const saved = params.get('layer');
       const layer = saved === 'aging' || saved === 'interactions' ? saved : 'overview';
-      currentView.current.layer = layer;
-      setLayer(layer);
-      focus(params.get('node') ?? undefined, params.get('edge') ?? undefined, false);
+      focus({ layer, id: params.get('node') ?? undefined, edge: params.get('edge') ?? undefined }, false);
       const node = currentView.current.id;
-      setQuery(node ? graph.current?.getElementById(node).data('label') ?? '' : '');
+      setQuery(node ? model.current?.entities.get(node)?.label ?? '' : '');
       setShowMatches(false);
     }
     return () => {
@@ -171,22 +144,8 @@ export default function GraphMapIsland() {
     };
   }, []);
 
-  const { labels, adjacency, recordCount } = useMemo(() => {
-    const labels = new Map(data?.entities.map(entity => [entity.id, entity]));
-    const adjacency = new Map<string, MapRelation[]>();
-    let recordCount = 0;
-    for (const relation of data?.relations ?? []) {
-      recordCount += relation.records;
-      for (const endpoint of new Set([relation.from, relation.to])) {
-        if (!adjacency.has(endpoint)) adjacency.set(endpoint, []);
-        adjacency.get(endpoint)!.push(relation);
-      }
-    }
-    return { labels, adjacency, recordCount };
-  }, [data]);
-
   const q = query.trim().toLowerCase();
-  const matches = q && data ? data.entities.flatMap(entity => {
+  const matches = q && data ? [...data.entities.values()].flatMap(entity => {
     const label = entity.label.toLowerCase();
     const terms = [entity.id, entity.name ?? '', ...(entity.aliases ?? []), ...Object.values(entity.ids ?? {})]
       .map(term => term.toLowerCase());
@@ -194,19 +153,17 @@ export default function GraphMapIsland() {
       : label.startsWith(q) ? 2 : terms.some(term => term.includes(q)) || label.includes(q) ? 3 : -1;
     return rank < 0 ? [] : [{ entity, rank }];
   }).sort((a, b) => a.rank - b.rank || a.entity.label.localeCompare(b.entity.label)).slice(0, 6) : [];
-  const active = selected ? labels.get(selected) : undefined;
-  const records = selected ? adjacency.get(selected) ?? [] : [];
-  const partners = records.filter(record => record.extraction_method === 'biogrid_release').map(record => {
-    const entity = labels.get(record.from === selected ? record.to : record.from)!;
-    return { entity, record };
-  }).sort((a, b) => b.record.publications - a.record.publications || a.entity.label.localeCompare(b.entity.label));
-  const visiblePartners = partners.filter(({ entity }) =>
-    [entity.label, entity.name, ...(entity.aliases ?? [])].some(term => term?.toLowerCase().includes(partnerQuery.trim().toLowerCase())));
-  const inspected = partners.find(({ record }) => record.id === selectedEdge);
-  const genes = data?.entities.filter(e => e.type === 'Gene').length ?? 0;
+  const { layer, id: selected, edge: selectedEdge } = view;
+  const active = selected ? data?.entities.get(selected) : undefined;
+  const connections = layerConnections(selected ? data?.connected.get(selected) ?? [] : [], layer);
+  const inspected = connections.find(({ link }) => link.id === selectedEdge);
+  const filter = partnerQuery.trim().toLowerCase();
+  const shown = connections.filter(({ entity, link }) =>
+    [entity.label, entity.name, ...(entity.aliases ?? []), relationLabel(link)].some(term => term?.toLowerCase().includes(filter)));
+  const genes = data ? [...data.entities.values()].filter(e => e.type === 'Gene').length : 0;
   const choose = (id: string) => {
-    focus(id);
-    setQuery(labels.get(id)?.label ?? '');
+    focus({ layer, id });
+    setQuery(data?.entities.get(id)?.label ?? '');
     setShowMatches(false);
   };
   const zoom = (factor: number) => {
@@ -240,25 +197,24 @@ export default function GraphMapIsland() {
       </div>
       <div className="map-counts" role="status">{data && <>
         <span><strong>{genes.toLocaleString('en-US')}</strong> genes</span>
-        <span><strong>{recordCount.toLocaleString('en-US')}</strong> evidence records</span>
+        <span><strong>{data.records.toLocaleString('en-US')}</strong> evidence records</span>
       </>}</div>
-      <label className="map-layer">Show <select value={layer} disabled={!data} onChange={event => {
-        const next = event.target.value as Layer;
-        currentView.current.layer = next;
-        setLayer(next);
-        focus(selected);
-      }}>
-        <option value="overview">Overview</option>
-        <option value="interactions">Physical interactions</option>
-        <option value="aging">GenAge and CellAge</option>
+      <label className="map-layer">Show <select value={layer} disabled={!data} onChange={event =>
+        focus({ ...view, layer: event.target.value as Layer })}>
+        <option value="overview">All evidence types</option>
+        <option value="interactions">Physical associations</option>
+        <option value="aging">Aging evidence</option>
       </select></label>
     </div>
 
     <div className={`graph-workspace${active ? ' has-selection' : ''}`}>
       <div className="graph-stage">
         <div className="graph-canvas" ref={canvas} role="img" aria-label={data
-          ? `Graph with ${data.entities.length} nodes and ${recordCount} evidence records`
+          ? active ? `${active.label} connection diagram` : `Coverage map with ${layer === 'interactions' ? data.interacting.size : data.entities.size} entities`
           : 'Aging graph map'} />
+        {data && <p className="stage-caption">{inspected ? relationLabel(inspected.link) : active
+          ? `${Math.min(diagramLimit, connections.length)} of ${connections.length} connections shown`
+          : 'Select an entity to see its connections.'}</p>}
         {!data && <div className="map-placeholder">
           {error ? <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>
             : <p role="status">Loading graph…</p>}
@@ -267,7 +223,7 @@ export default function GraphMapIsland() {
         {data && <div className="map-controls" aria-label="Map controls">
           <button type="button" aria-label="Zoom in" onClick={() => zoom(1.35)}>+</button>
           <button type="button" aria-label="Zoom out" onClick={() => zoom(1 / 1.35)}>−</button>
-          <button type="button" onClick={() => focus()}>Fit map</button>
+          <button type="button" onClick={() => { focus({ layer }); setQuery(''); }}>Fit map</button>
         </div>}
       </div>
       {active && <section className="map-inspector" id="map-selection" aria-labelledby="map-selection-title">
@@ -276,54 +232,60 @@ export default function GraphMapIsland() {
             <h2 id="map-selection-title">{active.label}</h2>
             {active.name && <p>{active.name}</p>}
           </div>
-          <button type="button" aria-label="Clear selection" onClick={() => { focus(); queryInput.current?.focus(); setShowMatches(false); }}>×</button>
+          <button type="button" aria-label="Clear selection" onClick={() => {
+            focus({ layer }); setQuery(''); queryInput.current?.focus(); setShowMatches(false);
+          }}>×</button>
         </div>
         <a className="inspector-evidence" href={entityPath(active.id)}>Read evidence for {active.label}</a>
-        {inspected && <PairPreview key={inspected.record.id} id={active.id} from={active.label}
-          to={inspected.entity.label} record={inspected.record} clear={() => focus(active.id)}
+        {inspected && <PairPreview key={inspected.link.id} id={active.id} from={active.label}
+          to={inspected.entity.label} record={inspected.link} clear={() => focus({ layer, id: active.id })}
           explore={() => choose(inspected.entity.id)} />}
-        {active.type === 'Gene' && <section className="map-partners" aria-labelledby="map-partners-title">
-          <h3 id="map-partners-title">{active.label} interaction partners <span>({partners.length})</span></h3>
-          {!!partners.length && <label className="map-sr-only" htmlFor="map-partner-query">Filter partners</label>}
-          {!!partners.length && <input id="map-partner-query" type="search" placeholder="Filter partners" value={partnerQuery} onChange={event => {
+        <section className="map-partners" aria-labelledby="map-partners-title">
+          <h3 id="map-partners-title">{active.label} connections <span>({connections.length})</span></h3>
+          {!!connections.length && <label className="map-sr-only" htmlFor="map-partner-query">Filter connections</label>}
+          {!!connections.length && <input id="map-partner-query" type="search" placeholder="Search gene or relationship" value={partnerQuery} onChange={event => {
             setPartnerQuery(event.target.value);
             setPartnerLimit(10);
           }} />}
-          {!partners.length ? <p>No BioGRID partners in this release.</p>
-            : !visiblePartners.length ? <p>No matching partners.</p>
-            : <ul>{visiblePartners.slice(0, partnerLimit).map(({ entity, record }) => <li key={record.id}>
-              <button type="button" aria-pressed={selectedEdge === record.id} onClick={() => {
-                if (layer === 'aging') { currentView.current.layer = 'overview'; setLayer('overview'); }
-                focus(active.id, record.id);
-              }} aria-label={`Preview ${active.label} and ${entity.label}`}>{entity.label}</button>
-              <a href={entityPath(active.id, record.id)} aria-label={`Read ${active.label} and ${entity.label} interaction evidence`}>
-                {record.publications} {record.publications === 1 ? 'paper' : 'papers'} ↗
-              </a>
-            </li>)}</ul>}
-          {visiblePartners.length > partnerLimit && <button type="button" onClick={() => setPartnerLimit(partnerLimit + 10)}>Show more partners</button>}
-        </section>}
+          {!connections.length ? <p>No published connections for this view.</p>
+            : !shown.length ? <p>No matching connections.</p>
+            : <table aria-label={`${active.label} connections`}>
+              <thead><tr><th scope="col">Connection</th><th scope="col">Evidence</th></tr></thead>
+              <tbody>{shown.slice(0, partnerLimit).map(({ entity, link }) => <tr key={link.id}>
+                <td><button type="button" aria-pressed={selectedEdge === link.id}
+                  onClick={() => focus({ layer, id: active.id, edge: link.id })}
+                  aria-label={`Preview ${active.label} and ${entity.label}`}>{entity.label}</button>
+                  <span><i className={`line-key ${link.kind}`} />{relationLabel(link)}</span></td>
+                <td><a href={entityPath(link.kind === 'interaction' ? active.id : link.from, link.kind === 'cellage' ? undefined : link.id)}
+                  aria-label={`Read evidence for ${active.label} and ${entity.label}`}>
+                  {link.kind === 'interaction' ? `${link.publications} ${link.publications === 1 ? 'paper' : 'papers'}`
+                    : `${link.records} ${link.records === 1 ? 'record' : 'records'}`}
+                </a></td>
+              </tr>)}</tbody>
+            </table>}
+          {shown.length > partnerLimit && <button type="button" onClick={() => setPartnerLimit(partnerLimit + 10)}>Show more connections</button>}
+        </section>
       </section>}
     </div>
 
     <div className="map-footer">
-      <ul className="map-legend" aria-label="Map legend">
-        <li><i className="cellage" />CellAge</li>
-        <li><i className="genage" />GenAge</li>
-        <li><i className="both" />GenAge and CellAge</li>
-        <li><i className="interaction" />BioGRID interaction</li>
-        <li><i className="hallmark" />Other hallmarks</li>
-      </ul>
-      <span className="map-hint">Drag to pan. Select a node to inspect its evidence.</span>
+      {active ? <ul className="map-legend" aria-label="Relationship legend">
+        <li><i className="line-key interaction" />BioGRID physical association</li>
+        <li><i className="line-key cellage" />CellAge observation</li>
+        <li><i className="line-key genage" />GenAge listing</li>
+        <li className="node-key">Gene colors <i className="dot cellage" />CellAge only <i className="dot both" />Both <i className="dot genage" />GenAge only</li>
+      </ul> : <span className="map-hint">Each mark represents one entity, grouped by source membership.</span>}
     </div>
   </section>;
 }
 
 function PairPreview({ id, from, to, record, clear, explore }: {
-  id: string; from: string; to: string; record: MapRelation; clear: () => void; explore: () => void;
+  id: string; from: string; to: string; record: MapLink; clear: () => void; explore: () => void;
 }) {
   const [papers, setPapers] = useState<Evidence[] | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
+    if (record.kind !== 'interaction') return;
     let active = true;
     api.entity(id).then(data => {
       const match = data.relations.find(relation => relation.id === record.id);
@@ -333,11 +295,22 @@ function PairPreview({ id, from, to, record, clear, explore }: {
       if (active) setPapers([...unique.values()].slice(0, 3));
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
-  }, [id, record.id]);
+  }, [id, record]);
+  if (record.kind !== 'interaction') {
+    return <section className="pair-preview" aria-label="Selected relationship">
+      <div className="inspector-header"><h3>{from} and {to}</h3>
+        <button type="button" aria-label="Clear pair preview" onClick={clear}>×</button></div>
+      <p>{relationLabel(record)} ({record.records} {record.records === 1 ? 'record' : 'records'})</p>
+      {record.kind === 'genage' && <p>GenAge lists the gene in its human aging catalogue.</p>}
+      {record.kind === 'cellage' && <p>CellAge records effects observed in senescence studies. Read the gene’s evidence for the reported outcome and cell context.</p>}
+      <a href={entityPath(record.from, record.kind === 'cellage' ? undefined : record.id)}>Read the source evidence</a>
+    </section>;
+  }
   return <section className="pair-preview" aria-label="Selected interaction">
     <div className="inspector-header"><h3>{from} and {to}</h3>
       <button type="button" aria-label="Clear pair preview" onClick={clear}>×</button></div>
-    <p>BioGRID physical interaction ({record.publications} {record.publications === 1 ? 'paper' : 'papers'})</p>
+    <p>BioGRID physical association ({record.publications} {record.publications === 1 ? 'paper' : 'papers'})</p>
+    <p>Assays can report direct binding, association within a complex, or other physical evidence. Paper counts describe the size of the evidence set.</p>
     {error ? <p role="status">Unable to load the paper preview.</p> : !papers ? <p role="status">Loading papers…</p>
       : <ul>{papers.map(paper => <li key={paper.pmid}>
         <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/`} target="_blank" rel="noreferrer">{paper.publication_author || `PMID ${paper.pmid}`}</a>

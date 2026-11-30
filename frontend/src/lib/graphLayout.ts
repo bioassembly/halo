@@ -1,110 +1,141 @@
-import type { ElementDefinition, NodeCollection } from 'cytoscape';
-import type { Entity, MapSnapshot } from './api';
+import type { ElementDefinition } from 'cytoscape';
+import type { Entity, MapRelation, MapSnapshot } from './api';
 
-const senescence = 'hallmark:cellular_senescence';
-const genAge = 'evidencesource:genage_human_genes';
-const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+export type Layer = 'overview' | 'interactions' | 'aging';
+export interface View { layer: Layer; id?: string; edge?: string; }
+type Category = 'cellage' | 'genage' | 'both' | 'other';
+type LinkKind = 'interaction' | 'cellage' | 'genage' | 'other';
+export interface MapLink extends MapRelation { kind: LinkKind; }
+export interface Connection { entity: Entity; link: MapLink; }
 
-export function mapElements(graph: MapSnapshot) {
-  const nodes: ElementDefinition[] = [];
-  const entityIds = new Set(graph.entities.map(entity => entity.id));
-  const hubs = new Map(graph.entities.filter(e => e.id === senescence || e.id === genAge).map(e => [e.id, e]));
-  const seenIn = new Map<string, Set<string>>();
-  const links = new Map<string, ElementDefinition>();
+const groups = [
+  ['cellage', 'CellAge only'], ['both', 'GenAge & CellAge'], ['genage', 'GenAge only'], ['other', 'Other entities']
+] as const;
+const portraitGroups = {
+  cellage: { x: 0, columns: 45 },
+  both: { x: 8, columns: 12 },
+  genage: { x: 160, columns: 14 },
+  other: { x: 368, columns: 4 }
+};
+export const diagramLimit = 12;
 
+function linkKind(record: MapRelation): LinkKind {
+  switch (record.extraction_method) {
+    case 'biogrid_release': return 'interaction';
+    case 'cellage_release': return 'cellage';
+    case 'genage_release': return 'genage';
+    default: return 'other';
+  }
+}
+
+export function relationLabel(link: MapLink) {
+  switch (link.kind) {
+    case 'interaction': return 'Physical association';
+    case 'cellage': return 'Senescence observation';
+    case 'genage': return 'Catalogue listing';
+    default: return link.type.toLowerCase().replaceAll('_', ' ');
+  }
+}
+
+export function indexGraph(graph: MapSnapshot) {
+  const entities = new Map(graph.entities.map(entity => [entity.id, entity]));
+  const links = new Map<string, MapLink>();
+  const memberships = new Map<string, Set<LinkKind>>();
+  const connected = new Map<string, Connection[]>();
+  const interacting = new Set<string>();
+  let records = 0;
   for (const record of graph.relations) {
-    if (!entityIds.has(record.from) || !entityIds.has(record.to)) {
+    if (!entities.has(record.from) || !entities.has(record.to)) {
       throw new Error('A graph record references a missing entity.');
     }
-    const sourceMembership = (record.to === senescence && record.extraction_method === 'cellage_release')
-      || (record.to === genAge && record.extraction_method === 'genage_release');
-    if (sourceMembership) {
-      if (!seenIn.has(record.from)) seenIn.set(record.from, new Set());
-      seenIn.get(record.from)!.add(record.to);
+    const kind = linkKind(record);
+    records += record.records;
+    if (kind === 'cellage' || kind === 'genage') {
+      if (!memberships.has(record.from)) memberships.set(record.from, new Set());
+      memberships.get(record.from)!.add(kind);
     }
-    // Several studies can support the same link. The detail page keeps every record.
-    const key = JSON.stringify([record.from, record.to, record.type]);
-    if (!links.has(key)) {
-      links.set(key, {
-        group: 'edges',
-        classes: record.extraction_method === 'biogrid_release' ? 'filtered' : '',
-        data: {
-          id: 'link:' + record.id, record: record.id, source: record.from, target: record.to,
-          kind: record.extraction_method === 'biogrid_release' ? 'interaction'
-            : record.to === senescence ? 'cellage' : record.to === genAge ? 'genage' : 'other'
-        }
-      });
+    if (kind === 'interaction') {
+      interacting.add(record.from);
+      interacting.add(record.to);
     }
+    const key = JSON.stringify([kind, record.type, record.from, record.to]);
+    const existing = links.get(key);
+    if (existing) existing.records += record.records;
+    else links.set(key, { ...record, kind });
   }
-
-  const groups = { cellage: [] as Entity[], both: [] as Entity[], genage: [] as Entity[], other: [] as Entity[] };
-  for (const entity of graph.entities) {
-    if (hubs.has(entity.id)) continue;
-    const memberships = seenIn.get(entity.id);
-    const kind = memberships?.has(senescence)
-      ? memberships.has(genAge) ? 'both' : 'cellage'
-      : memberships?.has(genAge) ? 'genage' : 'other';
-    groups[kind].push(entity);
+  const byId = new Map<string, MapLink>();
+  for (const link of links.values()) {
+    byId.set(link.id, link);
+    addConnection(link.from, link.to, link);
+    if (link.from !== link.to) addConnection(link.to, link.from, link);
   }
+  function addConnection(id: string, other: string, link: MapLink) {
+    if (!connected.has(id)) connected.set(id, []);
+    connected.get(id)!.push({ entity: entities.get(other)!, link });
+  }
+  for (const list of connected.values()) {
+    list.sort((a, b) => Number(a.link.kind === 'interaction') - Number(b.link.kind === 'interaction')
+      || b.link.publications - a.link.publications || a.entity.label.localeCompare(b.entity.label));
+  }
+  const categories = new Map<string, Category>();
+  const catalogue = new Map<Category, Entity[]>(groups.map(([key]) => [key, []]));
+  for (const entity of [...entities.values()].sort((a, b) => a.label.localeCompare(b.label))) {
+    const sources = memberships.get(entity.id);
+    const category = sources?.has('cellage') ? (sources.has('genage') ? 'both' : 'cellage')
+      : sources?.has('genage') ? 'genage' : 'other';
+    categories.set(entity.id, category);
+    catalogue.get(category)!.push(entity);
+  }
+  return { entities, byId, connected, categories, catalogue, interacting, records };
+}
+export type GraphIndex = ReturnType<typeof indexGraph>;
 
-  const place = (entity: Entity, kind: string, x: number, y: number) => {
-    nodes.push({
-      group: 'nodes', data: { id: entity.id, label: entity.label, kind, type: entity.type, overviewX: x, overviewY: y },
-      position: { x, y }
-    });
+export function layerConnections(connections: Connection[], layer: Layer) {
+  if (layer === 'overview') return connections;
+  return connections.filter(({ link }) => (link.kind === 'interaction') === (layer === 'interactions'));
+}
+
+export function viewElements(index: GraphIndex, view: View, vertical: boolean) {
+  const nodes: ElementDefinition[] = [];
+  const edges: ElementDefinition[] = [];
+  const place = (entity: Entity, x: number, y: number, classes = '') => {
+    nodes.push({ group: 'nodes', classes, data: { id: entity.id, label: entity.label,
+      category: index.categories.get(entity.id), type: entity.type }, position: { x, y } });
   };
-
-  const cellRadius = 9 * Math.sqrt(groups.cellage.length + 4) + 32;
-  const sharedRadius = 9 * Math.sqrt(groups.both.length + 4);
-  const genRadius = 9 * Math.sqrt(groups.genage.length + 4) + 32;
-  const clusters = [
-    { kind: 'cellage', nodes: groups.cellage, center: -(cellRadius + sharedRadius + 32), hub: hubs.get(senescence) },
-    { kind: 'both', nodes: groups.both, center: 0, hub: undefined },
-    { kind: 'genage', nodes: groups.genage, center: genRadius + sharedRadius + 32, hub: hubs.get(genAge) }
-  ];
-  for (const cluster of clusters) {
-    if (cluster.hub) place(cluster.hub, cluster.kind + '-hub', cluster.center, 0);
-    cluster.nodes.sort((a, b) => a.label.localeCompare(b.label)).forEach((entity, index) => {
-      const radius = 9 * Math.sqrt(index + 4) + (cluster.hub ? 32 : 0);
-      const angle = index * goldenAngle;
-      place(entity, cluster.kind, cluster.center + radius * Math.cos(angle), radius * Math.sin(angle));
-    });
-  }
-
-  const columns = Math.min(22, Math.max(1, Math.ceil(Math.sqrt(groups.other.length) * 2)));
-  groups.other.forEach((entity, index) => {
-    const x = ((index % columns) - (columns - 1) / 2) * 27;
-    const y = Math.max(cellRadius, genRadius, sharedRadius) + 40 + Math.floor(index / columns) * 27;
-    place(entity, 'other', x, y);
-  });
-
-  return [...nodes, ...links.values()];
-}
-
-export function placeOverview(nodes: NodeCollection, vertical: boolean) {
-  nodes.positions(node => {
-    const x: number = node.data('overviewX');
-    const y: number = node.data('overviewY');
-    return vertical ? { x: -y, y: x } : { x, y };
-  });
-}
-
-export function placeNeighbors(nodes: NodeCollection, center: string) {
-  const neighbors = nodes.filter(node => node.id() !== center).sort((a, b) => a.data('label').localeCompare(b.data('label')));
-  const anchor = nodes.filter(node => node.id() === center);
-  if (neighbors.length === 1) {
-    anchor.position({ x: -84, y: 0 });
-    neighbors.position({ x: 84, y: 0 });
-    return;
-  }
-  anchor.position({ x: 0, y: 0 });
-  let index = 0;
-  for (let ring = 1; index < neighbors.length; ring++) {
-    const slots = Math.min(5 + ring * 5, neighbors.length - index);
-    const radius = 123 * ring;
-    for (let slot = 0; slot < slots; slot++, index++) {
-      const angle = (slot / slots - 0.25) * 2 * Math.PI + ring * 0.16;
-      neighbors[index].position({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
+  if (!view.id) {
+    let top = 0;
+    let left = 0;
+    for (const [group, label] of groups) {
+      const entities = index.catalogue.get(group)!.filter(e => view.layer !== 'interactions' || index.interacting.has(e.id));
+      if (!entities.length) continue;
+      const columns = vertical ? Math.min(portraitGroups[group].columns, entities.length) : Math.max(2, Math.ceil(entities.length / 23));
+      const width = (columns - 1) * 10;
+      const x = vertical ? portraitGroups[group].x : left;
+      nodes.push({ group: 'nodes', classes: vertical ? 'coverage-caption portrait' : 'coverage-caption',
+        data: { id: `coverage-caption:${group}`, label: `${label}\n${entities.length}` }, position: { x: x + width / 2, y: top - 21 } });
+      entities.forEach((entity, row) => place(entity, x + (row % columns) * 10, top + Math.floor(row / columns) * 10, 'coverage-node'));
+      if (vertical && group === 'cellage') top += Math.ceil(entities.length / columns) * 10 + 55;
+      if (!vertical) left += width + 126;
     }
+    return nodes;
   }
+
+  const anchor = index.entities.get(view.id)!;
+  const available = layerConnections(index.connected.get(anchor.id) ?? [], view.layer);
+  const focused = view.edge ? available.find(({ link }) => link.id === view.edge) : undefined;
+  const shown = focused ? [focused] : available.slice(0, diagramLimit);
+  place(anchor, shown.length === 1 ? -95 : 0, 0, 'focus-node');
+  const positioned = new Set([anchor.id]);
+  shown.forEach(({ entity, link }, i) => {
+    if (!positioned.has(entity.id)) {
+      const angle = (i / shown.length - 0.25) * Math.PI * 2;
+      const radius = Math.max(112, shown.length * 17);
+      place(entity, shown.length === 1 ? 95 : Math.cos(angle) * radius,
+        shown.length === 1 ? 0 : Math.sin(angle) * radius * 0.75, 'neighbor');
+      positioned.add(entity.id);
+    }
+    edges.push({ group: 'edges', data: { id: `link:${link.id}`, source: link.from, target: link.to,
+      record: link.id, kind: link.kind } });
+  });
+  return [...nodes, ...edges];
 }

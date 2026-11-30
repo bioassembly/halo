@@ -39,7 +39,7 @@ async function serverURL() {
     await page.keyboard.press('Enter');
     await page.locator('main:focus').waitFor();
     const map = page.getByRole('region', {name:'Full graph map'});
-    await map.getByRole('img', {name:'Graph with 1073 nodes and 33438 evidence records'}).waitFor();
+    await map.getByRole('img', {name:'Coverage map with 1073 entities'}).waitFor();
     await map.locator('canvas').first().waitFor();
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -48,7 +48,7 @@ async function serverURL() {
     await map.getByLabel('Find a gene or graph node').fill('FOXO3');
     await map.getByRole('button', {name:'Find on map'}).click();
     await page.locator('canvas').first().waitFor();
-    await page.getByRole('link', {name: /Read evidence for FOXO3/}).click();
+    await page.getByRole('link', {name:'Read evidence for FOXO3', exact:true}).click();
     await page.getByRole('link', {name:'PMID 15741276'}).waitFor();
     assert.match(await page.locator('main').innerText(), /model,human_link/);
     await page.getByRole('link', {name:'Search evidence', exact:true}).click();
