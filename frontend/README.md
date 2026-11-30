@@ -1,42 +1,7 @@
-# HALO web (Astro)
+# HALO web interface
 
-Static-first explorer for the Hallmarks of Aging Linked Ontology.
-Interactive graph + curation queue ship as React islands (`client:load`);
-everything else is zero-JS static HTML.
+From the project root, run `make run` to serve the built interface and API together. The first run builds the static Astro pages and React components. Open [local HALO](http://127.0.0.1:8000/).
 
-> Research-use-only — not medical advice.
+For development, use `make setup` once, start `.venv/bin/python -m uvicorn backend.app.main:app --reload` from the root, and run `npm run --prefix frontend dev` in a second terminal. In development the frontend calls the API at port 8000. Built pages use their own origin. Set `PUBLIC_HALO_API_URL` at build time if you serve the UI and API separately.
 
-## Dev
-
-```bash
-npm install
-PUBLIC_HALO_API_URL=http://localhost:8000 npm run dev   # http://localhost:4321
-```
-
-Backend in another shell:
-
-```bash
-pip install -r ../backend/requirements.txt
-uvicorn backend.app.main:app --reload   # http://localhost:8000
-```
-
-## Build
-
-```bash
-npm run build   # -> dist/
-npm run preview
-```
-
-Docker: `docker compose up --build web` (see `infra/docker-compose.yml`).
-`PUBLIC_HALO_API_URL` build-arg points the static bundle at the API;
-runtime search/export calls go directly to that URL from the browser.
-
-## Smoke tests
-
-- `npm run smoke` — zero-dependency fetch checks (API shapes + dist routes).
-  Needs the API reachable at `PUBLIC_HALO_API_URL` (default `:8000`).
-- `npm run smoke:browser` — real headless-Chromium run (Playwright-core):
-  boots the API + a static server, drives all 6 routes, asserts island
-  hydration (Cytoscape canvas, cited search bullets, entity PMID links,
-  CSV export, curation queue). Needs system Chrome
-  (`PW_CHROME` overrides `/usr/bin/google-chrome`).
+Use `npm run --prefix frontend typecheck` for TypeScript, `npm run --prefix frontend build` for the production build and `npm run --prefix frontend smoke:browser` to exercise the built UI in Chromium. The browser check starts its own API with a temporary SQLite database. Set `PW_CHROME` to choose the Chromium executable.

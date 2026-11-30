@@ -1,5 +1,7 @@
 # HALO Launch Pack v1.0 (Phase 9) — research-use-only throughout.
 
+> Historical prototype record. Current behavior, coverage and verification are documented in the [local project guide](../README.md).
+
 ## Landing headline
 **The map of why we age.** HALO is the evidence-grounded ontology linking 12 hallmarks
 of aging → genes → compounds → trials. Every edge cited, scored, and queryable.

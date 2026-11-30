@@ -1,5 +1,7 @@
 # HALO Hardening Record v1.0 (Phase 7) — 2026-09-09
 
+> Historical prototype record. Current behavior, coverage and verification are documented in the [local project guide](../README.md).
+
 ## Tests: 21 passed (pytest backend/tests)
 15 API/ontology + 6 hardening (PHI, Neo4j dry-run, billing, worker, persistence, tiers).
 

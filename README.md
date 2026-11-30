@@ -1,55 +1,56 @@
-# HALO: Hallmarks of Aging Linked Ontology
+# HALO
 
-> Research-use-only longevity knowledge graph SaaS. Not medical advice. For research use only.
+HALO is a local knowledge graph for researching genes associated with aging. Find a gene by symbol, name, alias or NCBI Gene ID, inspect the evidence for each connection, or download the graph for use in another research tool.
 
-HALO is a linked ontology + queryable knowledge graph mapping the biology of aging:
-hallmarks → genes → proteins → pathways → mechanisms → compounds → diseases →
-biomarkers → studies → trials → tissues → cell types → interventions, all with
-evidence provenance, confidence scores, and machine-readable export.
+## Run locally
 
-## Scientific anchor
+From the project root, with Python 3.12, Node.js 22 or later, npm and Make installed, run
 
-López-Otín et al., *Hallmarks of aging: An expanding universe*, Cell 186(2):243–278 (2023).
-DOI: `10.1016/j.cell.2022.11.001` — PMID `36599349`. Expands 2013 9-hallmark set to 12
-by adding **disabled macroautophagy, chronic inflammation, dysbiosis**.
-
-Hallmark triage criteria (must satisfy all three):
-1. age-associated manifestation,
-2. acceleration of aging when experimentally accentuated,
-3. opportunity to decelerate/reverse aging by therapeutic intervention.
-
-## Quickstart (local, no credentials)
-
-```bash
-cp .env.example .env
-docker compose -f infra/docker-compose.yml up --build   # api + neo4j + redis + web (Astro)
-# without docker:
-pip install -r backend/requirements.txt
-uvicorn backend.app.main:app --reload                   # :8000
-npm install --prefix frontend && npm run --prefix frontend dev   # :4321
+```sh
+make run
 ```
 
-Seed data: `data/seed/hallmarks.json` (12 hallmarks, canonical PMIDs).
-Ontology schema: `ontology/halo-schema.yaml`.
-See the [architecture and workflow diagrams](docs/ARCHITECTURE.md), [product vision](docs/00-vision.md), and [architecture direction](docs/05-architecture-direction.md).
+Open [HALO on this computer](http://127.0.0.1:8000/). The first run installs dependencies and builds the web interface. Subsequent runs use the local installation and bundled datasets. The server listens on loopback. Stop it with Ctrl+C. Set `PORT=8001` to use another port.
 
-## Repo layout
+For a first lookup, open FOXO3. The GenAge record explains why the gene appears in its candidate catalogue. The CellAge record links to the cellular senescence study in human dermal fibroblasts. The evidence page includes the source, study context and persistent record ID. [FOXO3 in HALO](http://127.0.0.1:8000/entity/?id=gene%3Afoxo3)  [CellAge study, PMID 15741276](https://pubmed.ncbi.nlm.nih.gov/15741276/)
 
+## Coverage
+
+| Bundled source | Records in HALO | Meaning of the connection |
+| --- | ---: | --- |
+| GenAge Human, build 21 | 307 | A human gene is listed in the candidate catalogue. The record retains the publisher's reasons for inclusion, which can include evidence from other species. |
+| CellAge, build 3 | 949 | A human gene is associated with cellular senescence in a cited cell study. Each record retains the reported effect, senescence type, cancer-cell flag and PMID. |
+
+The releases contain **1,060 distinct human genes** after joining by NCBI Gene ID. There are 113 genes in both releases. Coverage is bounded by these two releases. Catalogue membership and results in cultured cells answer different research questions from a change in human lifespan. [GenAge human genes](https://genomics.senescence.info/genes/human.html)  [CellAge](https://genomics.senescence.info/cells/)
+
+Bundled records have status `source_curated`. Their annotations come from the source databases and their confidence field is null. HALO keeps separate records when multiple papers study a gene. The original 20 draft claims start in the review queue. Curator-approved additions carry the status `approved`. Public search, entity details, the explorer and exports use the same publication rule.
+
+The raw releases retain the publishers' original bytes. HALO checks their SHA-256 digests and row counts before importing them. The manifest records the release dates, archive URLs, checksums, citations and reuse terms. [Source manifest](data/sources/manifest.json)
+
+## Use the graph from code
+
+With the server running, the following commands return a gene record, a cited search result and a full JSON download.
+
+```sh
+curl -fsS http://127.0.0.1:8000/api/v1/entities/gene:foxo3
+curl -fsS -H 'Content-Type: application/json' -d '{"query":"FOXO3"}' http://127.0.0.1:8000/api/v1/search
+curl -fsS -H 'Content-Type: application/json' -d '{"format":"json"}' http://127.0.0.1:8000/api/v1/export > halo-graph.json
 ```
-docs/          Phase 0-1 product + science docs
-ontology/      schema, SHACL, JSON-LD context, Cypher constraints
-backend/       FastAPI + ingestion + extraction (Phases 4-5)
-frontend/      Astro explorer (Phase 6, static + React islands)
-data/seed/     evidence-grounded seed triples
-infra/         compose + CI/CD (Phase 8)
-```
 
-## Zero-hallucination policy
+Search supports gene lookup and a small set of structured questions, including `genes that inhibit cellular senescence`. The API returns matching records, citations and a total. The browser shows up to five evidence summaries. Use the gene page for every record on a gene, or the paginated relations endpoint to traverse the graph. JSON exports include entities, relations and the source manifest. CSV exports contain relations with structured evidence in the `evidence` column. [API schema](http://127.0.0.1:8000/openapi.json)
 
-Every biological assertion carries: entity IDs, relationship type, evidence source,
-quote/summary, confidence 0.0–1.0, citation URL/ID, species/context, study type.
-Uncertain = `HYPOTHESIS` / `LOW_CONFIDENCE` / `REQUIRES_VALIDATION`.
+## Curation and storage
 
-## License / disclaimer
+Open Curation and sign in with the local demo account `curator@halo.local` and password `curator-pass`. Existing account records take precedence over demo defaults. Inspect the evidence before approving an assertion. To correct a draft, submit the corrected relation through the API and reject the old draft. Additional local source files can be staged for review. [Inbox formats](data/inbox/README.md)
 
-Research-use-only. No diagnosis/treatment recommendations. See `docs/legal/` (Phase 8).
+SQLite stores the graph, review decisions and account state in `data/halo_state.db`. Set `HALO_DB_PATH` in the shell to use another file. HALO adds graph tables to older state databases and preserves their account, key and audit records. The prototype only recorded transient relation IDs for earlier review events, so those decisions cannot be linked back to claims. [Local run and backup instructions](docs/DEPLOY.md)
+
+## Verification
+
+`make test` builds the interface, tests the backend using isolated databases, checks TypeScript and exercises the built application in Chromium. Set `PW_CHROME` to the local Chrome or Chromium executable if it is outside `/usr/bin/google-chrome`. Tests use bundled data and fixtures. To validate the published tables and original seed in memory, run `.venv/bin/python -m backend.app.services.seed_loader`.
+
+The current implementation is described in the architecture notes. The earlier product, pricing and launch documents record the prototype's plans. [Local architecture](docs/ARCHITECTURE.md)
+
+## Data attribution
+
+GenAge and CellAge are maintained by the Human Ageing Genomic Resources, Genomics of Ageing and Rejuvenation Lab. HALO maps their released tables into graph records. Cite de Magalhães et al. (2024) for HAGR and Avelar et al. (2020) for CellAge. [HAGR publication](https://doi.org/10.1093/nar/gkad927)  [CellAge publication](https://doi.org/10.1186/s13059-020-01990-9)  [HAGR terms](https://genomics.senescence.info/legal.html)  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)

@@ -1,5 +1,7 @@
 # HALO MVP Definition-of-Done Tracker
 
+> Historical prototype record. Current behavior, coverage and verification are documented in the [local project guide](../README.md).
+
 Source of truth for exit criteria (`docs/04-mvp-roadmap.md`, PRD §7).
 Counts verified by `backend/tests/test_seed_provenance.py` + `test_phase9.py`.
 Last updated: 2026-09-12 (UTC).
