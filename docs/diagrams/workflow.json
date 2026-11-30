@@ -5,11 +5,12 @@
     {
       "id": "overview",
       "title": "From source releases to research",
-      "description": "The Pages build renders the Astro pages, then generates six downloads from an in-memory copy of the bundled graph. The browser reads the same graph for gene lookup and evidence search. The maintainer review database is outside this build.",
+      "description": "The Pages build renders the Astro pages and assembles the graph in memory from the pinned releases. It writes a map index, entity evidence files, a search index and six downloads. The maintainer review database is outside this build.",
       "evidence": [
         {"label": "Pages build target", "path": "../../Makefile"},
         {"label": "Pinned source manifest", "path": "../../data/sources/manifest.json"},
         {"label": "Source loading and gene identity", "path": "../../backend/app/services/seed_loader.py"},
+        {"label": "BioGRID archive filter", "path": "../../scripts/prepare_biogrid.py"},
         {"label": "Graph snapshot and exports", "path": "../../backend/app/services/pages_snapshot.py"},
         {"label": "Browser lookup and search", "path": "../../frontend/src/lib/snapshot.ts"},
         {"label": "Copyable citations", "path": "../../frontend/src/components/CiteHalo.astro"}

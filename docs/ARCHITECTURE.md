@@ -1,12 +1,12 @@
 # HALO architecture
 
-Astro builds the public catalogue for GitHub Pages. The build generates a versioned graph and exports from the bundled releases. React searches that graph in the browser. Cytoscape renders the full map on the homepage and individual gene neighborhoods in the explorer. The full map groups genes by which sources list them. Multiple evidence records with the same relationship share a line and remain individually accessible on the entity page.
+Astro builds the public catalogue for GitHub Pages. The build generates a map index, gene evidence files, a search index and complete exports from the same graph. React searches the index in the browser. Cytoscape draws the full map and lets users isolate BioGRID interactions or GenAge and CellAge connections. Multiple evidence records with the same relationship share a line and remain individually accessible on the entity page.
 
 FastAPI and SQLite support backend development and evidence curation. Draft review and private workspaces run in the maintainer environment.
 
 ## Workflow diagrams
 
-![HALO workflow from bundled GenAge and CellAge releases to gene search and graph downloads](diagrams/overview.svg)
+![HALO workflow from GenAge, CellAge and BioGRID releases to the interactive map and graph downloads](diagrams/overview.svg)
 
 The offline viewer links the overview to deployment details and the code behind each step. The Pages deployment requires **GitHub Actions** as the repository's publishing source. [Offline viewer](diagrams/index.html)  [Deployment diagram](diagrams/pages.svg)  [Editable overview](diagrams/overview.dot)  [Editable deployment flow](diagrams/pages.dot)
 
@@ -20,7 +20,7 @@ python3 ~/.codex/skills-catalog/workflow-graph/scripts/render.py docs/diagrams -
 ## From source to graph
 
 1. Startup opens a SQLite transaction, checks the bundled release files against the manifest and loads the two catalogues. Each human gene has an NCBI Gene ID. HALO resolves symbols shared across releases through that ID and keeps alternate symbols for lookup.
-2. GenAge contributes a `LISTED_IN` edge for each catalogue entry. CellAge contributes an `ASSOCIATED_WITH` edge to Cellular senescence for each source row. Each row retains its reported effect and study context. Source records carry the status `source_curated`.
+2. GenAge contributes a `LISTED_IN` edge for each catalogue entry. CellAge contributes an `ASSOCIATED_WITH` edge to Cellular senescence for each source row. BioGRID contributes an undirected `INTERACTS_WITH` edge for each matched pair, preserving the original records. All imported edges carry the status `source_curated`.
 3. The original seed files and additional inbox submissions enter the review queue. Source rows and seed records have deterministic IDs. Proposals submitted through the HTTP API receive UUIDs. SQLite foreign keys require both endpoints. A review decision and its audit entry commit together.
 4. The Pages build loads the bundled releases into a fresh in-memory SQLite database and exports published edges and their endpoints. The site reads those static records for lookup, search and downloads. The maintainer API reads SQLite for development and curation.
 

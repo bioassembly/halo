@@ -1,26 +1,18 @@
-# MVP → V2 Roadmap — Phase 0
+# HALO research roadmap
 
-## MVP definition of done (Phase 1–8 exit)
+HALO helps researchers find what connects an aging gene to other genes, pathways and studies. The public graph and its exports should let a reader follow each claim to its source and judge how much the evidence applies to their question.
 
-- [ ] 12 Hallmark nodes + ≥60 entities + ≥120 approved edges, all with PMID + species + study_type.
-- [ ] Neo4j constraints/indexes applied; seed via `data/seed/*.json` idempotently.
-- [ ] FastAPI: `/entities`, `/relations`, `/search` (structured), `/export`, `/admin/review`, `/auth`, `/apikeys` with tests ≥80% on services.
-- [ ] Next.js: landing, dashboard, Cytoscape.js explorer with filters + detail panel, entity page, admin queue, RUO banners.
-- [ ] Ingestion: PubMed esearch→efetch→extract(JSON schema)→normalize→review queue; rate 3/s anon, 10/s keyed; tool+email set.
-- [ ] SaaS: JWT+RBAC, API key hashing (sha256), rate limit (slowapi/redis), audit log, Stripe stub.
-- [ ] Exports: JSON/CSV/JSON-LD/GraphML/Cypher; SHACL-equivalent API validation.
-- [ ] Docker Compose up; CI green; backup + monitoring docs.
+## Published in 0.5.0
 
-## Phase exit mapping
+- GenAge and CellAge provide the initial 1,060 human genes. BioGRID adds physical interaction records for 6,932 distinct pairs among those genes.
+- Gene and pair pages link to the underlying papers and record the experimental method. The map, search and downloads use the same versioned data.
+- The source manifest records which releases and filters produced the graph. Checks verify the import, entity pages, search and exports.
 
-P1 PRD → `docs/PRD.md`. P2 arch → `docs/ARCHITECTURE.md` + this dir's `05-architecture-direction.md`.
-P3 model → `ontology/*` + `backend/app/models/*` + Cypher in `ontology/cypher/`.
-P4 pipeline → `backend/app/services/ingestion/*` + prompts in `backend/app/services/extraction/prompts/`.
-P5 API → `backend/app/**` + `backend/tests/**`. P6 web → `frontend/**`.
-P7 hardening → evals `backend/tests/test_extraction_eval.py`, `test_ontology_validation.py`.
-P8 deploy → `infra/docker-compose.yml`, `.github/workflows/ci.yml`, `docs/DEPLOY.md`, `docs/legal/*`.
+## Next research milestones
 
-## Pricing sketch (validate in Phase 1)
+1. Add pathway membership from a pinned human pathway release. Map by stable IDs, retain pathway hierarchy and distinguish membership from a direct physical or regulatory interaction. Validate the mappings against a set of known genes, including genes with multiple names.
+2. Add study context to evidence where the source supplies it. Preserve organism, tissue or cell model, intervention, outcome and reported direction. Keep disagreement visible when studies report different outcomes. Test that human, animal and cell-culture evidence can be retrieved independently.
+3. Audit coverage and evidence quality with a benchmark of real aging research questions. Record the expected genes, relationships and citations for each question. Report how often HALO finds them, and which gaps come from the source coverage or the search implementation.
+4. Track changes between releases. Report added and removed entities, changed evidence and unmapped identifiers. Keep versioned snapshots and stable record links usable from scripts, papers and research assistants.
 
-Researcher $29/mo (explorer + 1k API calls), Team $199/mo (workspaces, saved graphs, 50k calls),
-Enterprise custom (SSO, private PDFs, Aura/VPC, audit export, SLA). Metering from day one.
+Each milestone should ship with a reproducible import, a source-level validation check, and a browser test for a research question that the previous release could not answer.
