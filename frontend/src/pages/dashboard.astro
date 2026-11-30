@@ -1,16 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { sitePath } from '../lib/site';
 ---
 <BaseLayout title="HALO | Graph coverage">
   <h1>Graph coverage</h1>
   <p id="coverage" aria-live="polite">Loading local graph counts…</p>
   <p>GenAge build 21 contributes 307 candidate human genes. CellAge build 3 contributes 949 observations about 866 genes. HALO joins the two releases by NCBI Gene ID.</p>
-  <a href="/explorer/">Browse genes</a>
+  <a href={sitePath("explorer/")}>Browse genes</a>
   <script>
     import { api } from '../lib/api';
     const status = document.getElementById('coverage')!;
-    Promise.all([api.entities('', 'Gene', 1, 1), api.relations({limit: 1})])
-      .then(([e, r]) => { status.textContent = e.total + ' genes and ' + r.total + ' public relations in this graph.'; })
-      .catch(() => { status.textContent = 'The local API could not load graph counts.'; });
+    api.coverage()
+      .then(({ genes, records }) => { status.textContent = genes + ' genes and ' + records + ' public relations in this graph.'; })
+      .catch(() => { status.textContent = 'Graph counts are unavailable.'; });
   </script>
 </BaseLayout>

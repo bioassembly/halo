@@ -15,3 +15,4 @@ dist/
 *.sqlite*
 data/inbox/*
 !data/inbox/README.md
+frontend/pages-dist/

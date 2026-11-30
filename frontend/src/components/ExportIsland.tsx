@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { API_BASE } from '../lib/api';
+import { api } from '../lib/api';
 
 const formats = {json: 'json', csv: 'csv', jsonld: 'jsonld', graphml: 'graphml', cypher: 'cypher', turtle: 'ttl'};
 
@@ -12,11 +12,7 @@ export default function ExportIsland() {
   const run = async () => {
     setBusy(true); setMessage(''); setFile(null);
     try {
-      const res = await fetch(API_BASE + '/api/v1/export', {method: 'POST',
-        headers: {'Content-Type':'application/json'}, body: JSON.stringify({format})});
-      if (!res.ok) throw new Error('Export failed (HTTP ' + res.status + ')');
-      const data = await res.json();
-      const text: string = data.content ?? JSON.stringify(data, null, 2);
+      const text = await api.exportGraph(format);
       setFile({url: URL.createObjectURL(new Blob([text])), name: 'halo.' + formats[format], preview: text.slice(0, 8000)});
     } catch (e) { setMessage(String(e)); }
     finally { setBusy(false); }

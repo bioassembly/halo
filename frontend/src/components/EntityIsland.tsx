@@ -1,3 +1,4 @@
+import { entityPath, sitePath } from "../lib/site";
 import { useEffect, useState } from 'react';
 import { api, type EntityDetail } from '../lib/api';
 import EvidenceList from './EvidenceList';
@@ -15,7 +16,7 @@ export default function EntityIsland() {
       document.getElementById(location.hash.slice(1))?.focus();
     }
   }, [detail]);
-  if (error) return <p role="alert">{error} <a href="/explorer/">Browse genes</a></p>;
+  if (error) return <p role="alert">{error} <a href={sitePath("explorer/")}>Browse genes</a></p>;
   if (!detail) return <p>Loading evidence…</p>;
   const { entity, relations } = detail;
   return <>
@@ -26,8 +27,8 @@ export default function EntityIsland() {
     <h2>Evidence ({relations.length} records)</h2>
     {!relations.length && <p>No published relations for this entity.</p>}
     {relations.map(r => <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card">
-      <p><a href={'/entity/?id=' + encodeURIComponent(r.from)}>{detail.labels[r.from]}</a> <code>{r.type}</code>{' '}
-        <a href={'/entity/?id=' + encodeURIComponent(r.to)}>{detail.labels[r.to]}</a></p>
+      <p><a href={entityPath(r.from)}>{detail.labels[r.from]}</a> <code>{r.type}</code>{' '}
+        <a href={entityPath(r.to)}>{detail.labels[r.to]}</a></p>
       <p className="muted">{r.curator_status === 'source_curated' ? 'Curated by the source database' : 'Approved in HALO'}{r.confidence != null && ', curator score ' + r.confidence}</p>
       <EvidenceList evidence={r.evidence} />
       <small>Record <code>{r.id}</code></small>

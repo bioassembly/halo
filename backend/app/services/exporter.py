@@ -6,6 +6,9 @@ from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
+from backend.app.core.config import RUO
+from backend.app.services.seed_loader import source_manifest
+
 CONTEXT = Path(__file__).resolve().parents[3] / "ontology/context.jsonld"
 NS = "https://halo.example.org/"
 
@@ -86,3 +89,20 @@ def to_turtle(entities, relations):
         lines.append(f'<{iri("rel:" + r["id"])}> a rdf:Statement ; rdf:subject <{source}> ; '
                      f'rdf:predicate halo:{r["type"]} ; rdf:object <{target}> ; halo:metadata {meta}^^rdf:JSON .')
     return "\n".join(lines)
+
+
+EXPORT_FORMATS = ("json", "csv", "jsonld", "graphml", "cypher", "turtle")
+
+
+def export_graph(entities, relations, fmt):
+    nodes = list(entities.values())
+    if fmt == "json":
+        return {"format": "json", "sources": source_manifest(), "entities": nodes,
+                "relations": relations, "disclaimer": RUO}
+    if fmt == "jsonld":
+        return to_jsonld(nodes, relations)
+    exporters = {"csv": lambda: relations_to_csv(relations),
+                 "graphml": lambda: to_graphml(nodes, relations),
+                 "cypher": lambda: to_cypher(nodes, relations),
+                 "turtle": lambda: to_turtle(nodes, relations)}
+    return {"format": fmt, "content": exporters[fmt]()}

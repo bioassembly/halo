@@ -1,0 +1,38 @@
+"""Build the GitHub Pages downloads from the bundled, public seed."""
+import argparse
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+
+from backend.app.core.persistence import SCHEMA
+from backend.app.core.store import read_graph
+from backend.app.services.exporter import EXPORT_FORMATS, export_graph, to_json
+from backend.app.services.normalizer import entity_aliases
+from backend.app.services.seed_loader import populate
+
+
+def write_snapshot(output: Path) -> None:
+    # The site build should have no path to anyone's local state or review queue.
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.executescript(SCHEMA)
+        populate(conn)
+        entities, relations = read_graph(conn)
+
+    for entity in entities.values():
+        aliases = entity_aliases(entity["label"], entity["type"])
+        if aliases:
+            entity["aliases"] = sorted(set(entity.get("aliases", [])) | set(aliases))
+
+    output.mkdir(parents=True, exist_ok=True)
+    for fmt in EXPORT_FORMATS:
+        payload = export_graph(entities, relations, fmt)
+        extension = "ttl" if fmt == "turtle" else fmt
+        content = payload["content"] if "content" in payload else to_json(payload)
+        (output / f"halo.{extension}").write_text(content, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    write_snapshot(parser.parse_args().output)

@@ -16,15 +16,8 @@ from backend.app.core.security import (
 from backend.app.core import persistence
 from backend.app.core.store import DB, log_event, unpack
 from backend.app.models.schemas import Evidence, RelationIn
-from backend.app.services.exporter import (
-    relations_to_csv,
-    to_cypher,
-    to_graphml,
-    to_jsonld,
-    to_turtle,
-)
+from backend.app.services.exporter import export_graph
 from backend.app.services.pubmed import efetch, esearch
-from backend.app.services.seed_loader import source_manifest
 from backend.app.services.search import build_answer_card, matches_entity, nl_to_filters, search_rows
 
 DB.seed()
@@ -155,20 +148,8 @@ class ExportRequest(BaseModel):
 
 @export_rt.post("")
 def export(body: ExportRequest):
-    fmt = body.format
-    entities, rels = DB.graph()
-    ents = list(entities.values())
-    if fmt == "csv":
-        return {"format": "csv", "content": relations_to_csv(rels)}
-    if fmt == "jsonld":
-        return to_jsonld(ents, rels)
-    if fmt == "graphml":
-        return {"format": "graphml", "content": to_graphml(ents, rels)}
-    if fmt == "cypher":
-        return {"format": "cypher", "content": to_cypher(ents, rels)}
-    if fmt == "turtle":
-        return {"format": "turtle", "content": to_turtle(ents, rels)}
-    return {"format": "json", "sources": source_manifest(), "entities": ents, "relations": rels, "disclaimer": RUO}
+    return export_graph(*DB.graph(), body.format)
+
 
 @admin_rt.get("/review")
 def review_queue(authorization: str | None = Header(None)):

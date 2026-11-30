@@ -10,3 +10,4 @@
 **/.astro
 data/*.db*
 data/inbox/
+frontend/pages-dist/

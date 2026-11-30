@@ -17,6 +17,7 @@ from backend.app.core.store import DB, Store
 from backend.app.main import app
 from backend.app.services.adapters import genage
 from backend.app.services.adapters.base import stage_candidates
+from backend.app.services.pages_snapshot import write_snapshot
 from backend.app.services.seed_loader import ROOT, SOURCES, source_manifest
 
 client = TestClient(app)
@@ -76,6 +77,21 @@ def test_query_matches_the_record_and_model():
     assert search("totally-unknown-term")["answer_card"]["bullets"] == []
     assert client.post("/api/v1/search", json={"query": "   "}).status_code == 422
     assert client.get("/api/v1/entities", params={"page": -1}).status_code == 422
+
+
+def test_pages_snapshot_uses_bundled_data_in_isolation(tmp_path, monkeypatch):
+    local_db = tmp_path / "local.db"
+    local_db.write_bytes(b"private local database fixture")
+    monkeypatch.setattr(persistence, "DB_PATH", local_db)
+    output = tmp_path / "published"
+    write_snapshot(output)
+
+    graph = json.loads((output / "halo.json").read_text())
+    assert local_db.read_bytes() == b"private local database fixture"
+    assert {file.suffix for file in output.iterdir()} == {".json", ".csv", ".jsonld", ".graphml", ".cypher", ".ttl"}
+    assert all(r["curator_status"] == "source_curated" and r["tenant_id"] is None for r in graph["relations"])
+    mtor = next(e for e in graph["entities"] if e["id"] == "gene:mtor")
+    assert "FRAP1" in mtor["aliases"]
 
 
 def test_search_paginates_rows_and_their_summaries():

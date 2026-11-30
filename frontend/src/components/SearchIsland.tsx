@@ -1,3 +1,4 @@
+import { entityPath } from "../lib/site";
 import { useState } from 'react';
 import { api } from '../lib/api';
 
@@ -47,7 +48,7 @@ export default function SearchIsland() {
             : <p role="status">No matching records on this page.</p>}
           <ul className="search-results">{page.answer_card.bullets.map(b => <li key={b.edge}>
             <p>{b.text}</p>
-            <a href={'/entity/?id=' + encodeURIComponent(b.from_id) + '#record-' + encodeURIComponent(b.edge)}>
+            <a href={entityPath(b.from_id, b.edge)}>
               View evidence record for {b.from_label}
             </a>{' '}
             {b.url && /^https?:\/\//i.test(b.url) && <a href={b.url} rel="noreferrer" target="_blank">{b.source}</a>}{' '}

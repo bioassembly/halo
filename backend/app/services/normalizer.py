@@ -27,3 +27,10 @@ def resolve_entity(label: str, etype: str) -> dict:
             ids = {k: v for k, v in cluster.items() if k.startswith("canonical_")}
             return {"canonical": cluster["canonical"], "ids": ids, "needs_review": False}
     return {"canonical": label.strip(), "ids": {}, "needs_review": True}
+
+
+def entity_aliases(label: str, etype: str) -> list[str]:
+    for entry in _load_synonyms():
+        if entry["canonical"] == label and entry.get("type") == etype:
+            return entry.get("variants", [])
+    return []

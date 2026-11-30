@@ -65,6 +65,21 @@ def log_event(conn, actor, action, detail):
                  (datetime.now(timezone.utc).isoformat(), actor, action, json.dumps(detail)))
 
 
+def read_graph(conn, workspace="public", *, published=True):
+    """Read edges and both endpoints using the caller's SQLite snapshot."""
+    query = "SELECT id,subject,object,status,workspace,data FROM graph_relations"
+    args = ()
+    if published:
+        query += " WHERE status IN (?,?) AND (workspace IS NULL OR workspace=?)"
+        args = (*PUBLIC_STATUSES, None if workspace == "public" else workspace)
+    relations = [unpack(row) for row in conn.execute(query + " ORDER BY rowid", args)]
+    endpoints = {eid for r in relations for eid in (r["from"], r["to"])}
+    entities = {eid: json.loads(data) for eid, data, listed in
+                conn.execute("SELECT id,data,listed FROM graph_entities")
+                if not published or listed or eid in endpoints}
+    return entities, relations
+
+
 class Store:
     def seed(self):
         from backend.app.core.security import hash_password
@@ -78,19 +93,8 @@ class Store:
                                  (email, hash_password(f"{role}-pass"), role))
 
     def graph(self, workspace="public", *, published=True):
-        """Read entities and edges from one snapshot, including both endpoints of every edge."""
         with persistence.transaction() as conn:
-            query = "SELECT id,subject,object,status,workspace,data FROM graph_relations"
-            args = ()
-            if published:
-                query += " WHERE status IN (?,?) AND (workspace IS NULL OR workspace=?)"
-                args = (*PUBLIC_STATUSES, None if workspace == "public" else workspace)
-            relations = [unpack(row) for row in conn.execute(query + " ORDER BY rowid", args)]
-            endpoints = {eid for r in relations for eid in (r["from"], r["to"])}
-            entities = {eid: json.loads(data) for eid, data, listed in
-                        conn.execute("SELECT id,data,listed FROM graph_entities")
-                        if not published or listed or eid in endpoints}
-        return entities, relations
+            return read_graph(conn, workspace, published=published)
 
     @property
     def relations(self):

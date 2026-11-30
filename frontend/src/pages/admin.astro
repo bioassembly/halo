@@ -1,8 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdminIsland from '../components/AdminIsland.tsx';
+import { isPages } from '../lib/site';
 ---
 <BaseLayout title="HALO curation queue">
   <h1>Curation queue</h1>
-  <AdminIsland client:load />
+  {isPages
+    ? <p>Use the <a href="https://github.com/bioassembly/halo/issues">project issue tracker</a> to report evidence or suggest corrections.</p>
+    : <AdminIsland client:load />}
 </BaseLayout>

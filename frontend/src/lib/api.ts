@@ -1,3 +1,6 @@
+import * as snapshot from "./snapshot";
+import { isPages } from "./site";
+
 export const API_BASE: string =
   import.meta.env.PUBLIC_HALO_API_URL || (typeof window !== 'undefined' && !import.meta.env.DEV
     ? window.location.origin : 'http://127.0.0.1:8000');
@@ -44,6 +47,17 @@ export interface EntityDetail {
   labels: Record<string, string>;
 }
 
+export interface SearchResponse {
+  mode: string;
+  rows: Relation[];
+  total: number;
+  offset: number;
+  answer_card: { bullets: { text: string; edge: string; from_id: string; from_label: string; pmid: string | null;
+    doi?: string; url?: string; source: string }[] };
+  refused?: boolean;
+  message?: string;
+}
+
 async function get<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
   const url = new URL(path, API_BASE);
   for (const [k, v] of Object.entries(params)) if (v !== '' && v !== undefined) url.searchParams.set(k, String(v));
@@ -71,32 +85,28 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
 export const api = {
   health: () => get<{ status: string }>('/healthz'),
   entities: (q = '', type = '', page = 1, size = 100) =>
-    get<{ data: Entity[]; total: number }>('/api/v1/entities', { q, type, page, size }),
+    isPages ? snapshot.entities(q, type, page, size) : get<{ data: Entity[]; total: number }>('/api/v1/entities', { q, type, page, size }),
   entity: (eid: string) =>
-    get<EntityDetail>(`/api/v1/entities/${encodeURIComponent(eid)}`),
-  relations: (opts: { type?: string; min_confidence?: number; limit?: number } = {}) =>
-    get<{ data: Relation[]; total: number }>('/api/v1/relations', {
-      type: opts.type ?? '',
-      min_confidence: opts.min_confidence ?? 0,
-      limit: opts.limit ?? 100
-    }),
+    isPages ? snapshot.entity(eid) : get<EntityDetail>(`/api/v1/entities/${encodeURIComponent(eid)}`),
+  coverage: async () => {
+    if (isPages) {
+      const graph = await snapshot.loadSnapshot();
+      return { genes: graph.entities.filter(e => e.type === 'Gene').length, records: graph.relations.length };
+    }
+    const [entities, relations] = await Promise.all([
+      get<{ total: number }>('/api/v1/entities', { type: 'Gene', size: 1 }),
+      get<{ total: number }>('/api/v1/relations', { limit: 1 })
+    ]);
+    return { genes: entities.total, records: relations.total };
+  },
   search: (query: string, offset: number, limit: number) =>
-    post<{
-      mode: string;
-      rows: Relation[];
-      total: number;
-      offset: number;
-      answer_card: { bullets: { text: string; edge: string; from_id: string; from_label: string; pmid: string | null;
-        doi?: string; url?: string; source: string }[] };
-      cypher_hint: string;
-      refused?: boolean;
-      message?: string;
-    }>('/api/v1/search', { query, offset, limit }),
-  exportGraph: (format: string) =>
-    post<{ format: string; content?: string; entities?: Entity[]; relations?: Relation[] }>(
-      '/api/v1/export',
-      { format }
-    ),
+    isPages ? snapshot.search(query, offset, limit)
+      : post<SearchResponse>('/api/v1/search', { query, offset, limit }),
+  exportGraph: async (format: string) => {
+    if (isPages) return snapshot.download(format);
+    const payload = await post<{ content?: string }>('/api/v1/export', { format });
+    return payload.content ?? JSON.stringify(payload, null, 2);
+  },
   login: (email: string, password: string) =>
     post<{ access_token: string; role: string }>('/api/v1/auth/login', { email, password }),
   reviewQueue: (token: string) =>

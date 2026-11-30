@@ -4,7 +4,7 @@ PY := .venv/bin/python
 export ASTRO_TELEMETRY_DISABLED := 1
 WEB_SOURCES := $(shell find frontend/src -type f) frontend/astro.config.mjs frontend/tsconfig.json
 
-.PHONY: run setup test
+.PHONY: run setup test pages
 run: setup
 	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port $(PORT)
 
@@ -28,3 +28,7 @@ test: setup
 	$(PY) -m pytest -q backend/tests
 	npm run --prefix frontend typecheck
 	npm run --prefix frontend smoke:browser
+
+pages: .venv/.halo-ready frontend/node_modules/.halo-ready
+	PUBLIC_HALO_PAGES=true npm run --prefix frontend build -- --outDir pages-dist
+	$(PY) -m backend.app.services.pages_snapshot frontend/pages-dist/data

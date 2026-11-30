@@ -1,3 +1,4 @@
+import { entityPath } from "../lib/site";
 import { useEffect, useRef, useState } from 'react';
 import type { Core } from 'cytoscape';
 import { api, type Entity, type EntityDetail } from '../lib/api';
@@ -26,7 +27,7 @@ function Neighbors({ entity, relations: edges, labels }: EntityDetail) {
         ],
         layout: { name: 'circle', padding: 26 }
       });
-      graph.on('tap', 'node', ev => { window.location.href = '/entity/?id=' + encodeURIComponent(ev.target.id()); });
+      graph.on('tap', 'node', ev => { window.location.href = entityPath(ev.target.id()); });
     });
     return () => { disposed = true; graph?.destroy(); };
   }, [entity, edges, labels]);
@@ -83,7 +84,7 @@ export default function ExplorerIsland() {
         {detail && <section aria-label="Gene neighborhood">
           <h2>{detail.entity.label}</h2>
           <p>{detail.entity.name}</p>
-          <p><a href={'/entity/?id=' + encodeURIComponent(detail.entity.id)}>Read evidence for {detail.entity.label} ({detail.relations.length} records)</a></p>
+          <p><a href={entityPath(detail.entity.id)}>Read evidence for {detail.entity.label} ({detail.relations.length} records)</a></p>
           <Neighbors {...detail} />
         </section>}
       </div>

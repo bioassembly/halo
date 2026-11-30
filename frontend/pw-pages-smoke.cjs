@@ -1,0 +1,78 @@
+// Exercise the Pages build at /halo/ without FastAPI. Set HALO_PAGES_URL to check a deployed build.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright-core');
+
+const root = path.join(__dirname, 'pages-dist');
+const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json'};
+
+async function serve() {
+  const server = http.createServer((request, response) => {
+    const url = new URL(request.url, 'http://localhost');
+    const relative = url.pathname.slice('/halo/'.length);
+    const file = path.resolve(root, relative.endsWith('/') || !relative ? relative + 'index.html' : relative);
+    if (!url.pathname.startsWith('/halo/') || !file.startsWith(root + path.sep) || !fs.existsSync(file)) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(200, {'Content-Type': types[path.extname(file)] ?? 'application/octet-stream'});
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  return server;
+}
+
+(async () => {
+  const server = process.env.HALO_PAGES_URL ? null : await serve();
+  const base = new URL(process.env.HALO_PAGES_URL || `http://127.0.0.1:${server.address().port}/halo/`);
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath: process.env.PW_CHROME || '/usr/bin/google-chrome'});
+    const page = await browser.newPage({ viewport: {width: 390, height: 844} });
+    const errors = [];
+    const requests = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('request', request => requests.push(request.url()));
+    await page.goto(base.href);
+    await page.getByLabel('Find a gene').fill('FRAP1');
+    await page.getByRole('button', {name:'Explore genes'}).click();
+    await page.getByRole('link', {name:/Read evidence for MTOR/}).click();
+    await page.getByRole('link', {name:'PMID 31219803'}).waitFor();
+    assert.equal(new URL(page.url()).pathname, new URL('entity/', base).pathname);
+
+    await page.getByRole('link', {name:'Search evidence', exact:true}).click();
+    await page.getByLabel('Gene or research question').fill('genes that inhibit cellular senescence');
+    await page.getByRole('button', {name:'Search', exact:true}).click();
+    await page.getByText('Showing 1–10 of 510 records.').waitFor();
+    await page.getByRole('button', {name:'Next page'}).click();
+    await page.getByText('Showing 11–20 of 510 records.').waitFor();
+    await page.getByRole('link', {name:/View evidence record for/}).first().click();
+    const record = page.locator(new URL(page.url()).hash);
+    await record.locator('a[href*="pubmed.ncbi.nlm.nih.gov"]').waitFor();
+    await record.and(page.locator(':focus')).waitFor();
+
+    await page.getByRole('link', {name:'Coverage'}).click();
+    await page.getByText('1060 genes and 1256 public relations in this graph.').waitFor();
+    await page.getByRole('link', {name:'Export', exact:true}).click();
+    await page.getByRole('button', {name:'Export', exact:true}).click();
+    const saving = page.waitForEvent('download');
+    await page.getByRole('link', {name:'Download halo.json'}).click();
+    const graph = JSON.parse(fs.readFileSync(await (await saving).path(), 'utf8'));
+    assert.equal(graph.relations.length, 1256);
+    assert.ok(graph.relations.every(r => r.curator_status === 'source_curated' && r.tenant_id == null));
+    for (const extension of ['csv', 'jsonld', 'graphml', 'cypher', 'ttl']) {
+      const response = await page.request.get(new URL('data/halo.' + extension, base).href);
+      assert.equal(response.status(), 200, extension);
+      assert.ok((await response.body()).length > 1000, extension);
+    }
+    assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
+    assert.deepEqual(errors, []);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log(`Passed Pages checks in Chromium ${browser.version()} at ${base.href}`);
+  } finally {
+    await browser?.close();
+    server?.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

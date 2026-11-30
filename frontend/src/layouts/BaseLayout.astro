@@ -1,9 +1,11 @@
 ---
+import { isPages, sitePath } from "../lib/site";
+
 export interface Props { title?: string; description?: string; }
 const { title = 'HALO | Aging gene catalogue', description = 'Search genes and trace age-related observations to their sources.' } = Astro.props;
 const navigation = [
   ['/explorer/', 'Genes'], ['/search/', 'Search evidence'], ['/dashboard/', 'Coverage'],
-  ['/export/', 'Export'], ['/admin/', 'Curation']
+  ['/export/', 'Export'], ...(!isPages ? [['/admin/', 'Curation']] : [])
 ];
 ---
 <!doctype html>
@@ -41,7 +43,7 @@ const navigation = [
       .gene-choice { width: 100%; text-align: left; border: 0; border-bottom: 1px solid #dbe2dc; background: white; }
       .gene-choice[aria-pressed="true"] { background: #e0efe6; }
       .card { border: 1px solid #d7e0d9; background: white; border-radius: 6px; margin: 12px 0; padding: 16px; overflow-wrap: anywhere; }
-      .card:target { outline: 2px solid #216d5a; scroll-margin-top: 16px; }
+      .card:target, .card:focus { outline: 2px solid #216d5a; scroll-margin-top: 16px; }
       .search-results { list-style: none; padding: 0; }
       .search-results li { border-bottom: 1px solid #d7e0d9; padding: 12px 0; }
       .search-results p { margin: 0 0 6px; }
@@ -55,10 +57,11 @@ const navigation = [
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <header><a href="/" aria-label="HALO home"><strong>HALO</strong></a><nav aria-label="Main navigation">
-      {navigation.map(([href, label]) => (
-        <a href={href} aria-current={Astro.url.pathname + '/' === href || Astro.url.pathname === href ? 'page' : undefined}>{label}</a>
-      ))}
+    <header><a href={sitePath()} aria-label="HALO home"><strong>HALO</strong></a><nav aria-label="Main navigation">
+      {navigation.map(([path, label]) => {
+        const href = sitePath(path);
+        return <a href={href} aria-current={Astro.url.pathname + '/' === href || Astro.url.pathname === href ? 'page' : undefined}>{label}</a>;
+      })}
     </nav></header>
     <main id="main" tabindex="-1"><slot /></main><footer>Hallmarks of Aging Linked Ontology. For research use.</footer>
   </body>
