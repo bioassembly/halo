@@ -10,6 +10,7 @@ FROM python:3.12-slim
 WORKDIR /srv
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+COPY VERSION ./VERSION
 COPY backend/ ./backend/
 COPY data/seed/ ./data/seed/
 COPY data/sources/ ./data/sources/

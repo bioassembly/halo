@@ -19,7 +19,9 @@ from backend.app.api.routers import (
 from backend.app.services.billing import checkout_url
 from backend.app.services.seed_loader import source_manifest
 
-app = FastAPI(title="HALO API", version="1.1.0",
+ROOT = Path(__file__).resolve().parents[2]
+
+app = FastAPI(title="HALO API", version=(ROOT / "VERSION").read_text().strip(),
               description="Research-use-only aging ontology API. Not medical advice.")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://localhost:4321", "http://localhost", "http://web"],
                    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
@@ -50,6 +52,6 @@ def billing_checkout(body: dict) -> dict:
     return checkout_url(body.get("tier", "team"))
 
 # The local build serves the browser and API from one loopback address.
-dist = Path(__file__).resolve().parents[2] / "frontend/dist"
+dist = ROOT / "frontend/dist"
 if dist.is_dir():
     app.mount("/", StaticFiles(directory=dist, html=True), name="web")

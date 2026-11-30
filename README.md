@@ -4,9 +4,11 @@ HALO is a local knowledge graph for researching genes associated with aging. Fin
 
 ## Run locally
 
-From the project root, with Python 3.12, Node.js 22 or later, npm and Make installed, run
+With Python 3.12, Node.js 22 or later, npm and Make installed, clone HALO and start it.
 
 ```sh
+git clone https://github.com/bioassembly/halo.git
+cd halo
 make run
 ```
 
@@ -51,6 +53,14 @@ SQLite stores the graph, review decisions and account state in `data/halo_state.
 
 The current implementation is described in the architecture notes. The earlier product, pricing and launch documents record the prototype's plans. [Local architecture](docs/ARCHITECTURE.md)
 
+## Citation
+
+Cite the HALO software version you used along with the source datasets relevant to your work. The software citation gives the author, release date, version and link to the exact tagged source. GitHub offers BibTeX and APA formats. [Software citation](CITATION.cff)  [Release history](CHANGELOG.md)
+
 ## Data attribution
 
 GenAge and CellAge are maintained by the Human Ageing Genomic Resources, Genomics of Ageing and Rejuvenation Lab. HALO maps their released tables into graph records. Cite de Magalhães et al. (2024) for HAGR and Avelar et al. (2020) for CellAge. [HAGR publication](https://doi.org/10.1093/nar/gkad927)  [CellAge publication](https://doi.org/10.1186/s13059-020-01990-9)  [HAGR terms](https://genomics.senescence.info/legal.html)  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+
+## Contributing and license
+
+The source code is MIT-licensed. Bundled HAGR data uses the terms in the source manifest. The contribution guide covers tests, evidence submissions and releases. [MIT license](LICENSE)  [Contribution guide](CONTRIBUTING.md)  [Dataset terms](data/sources/manifest.json)

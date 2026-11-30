@@ -1,4 +1,8 @@
 """API + service tests (Phase 5/7). Runnable: pytest backend/tests -v."""
+import json
+from pathlib import Path
+
+import yaml
 from fastapi.testclient import TestClient
 
 from backend.app.core.store import DB
@@ -11,6 +15,21 @@ client = TestClient(app)
 
 def test_healthz():
     assert client.get("/healthz").json()["status"] == "ok"
+
+
+def test_release_metadata_matches_running_version():
+    root = Path(__file__).resolve().parents[2]
+    version = (root / "VERSION").read_text().strip()
+    package = json.loads((root / "frontend/package.json").read_text())
+    lockfile = json.loads((root / "frontend/package-lock.json").read_text())
+    citation = yaml.safe_load((root / "CITATION.cff").read_text())
+
+    assert client.get("/openapi.json").json()["info"]["version"] == version
+    assert package["version"] == lockfile["version"] == lockfile["packages"][""]["version"] == version
+    assert citation["version"] == version
+    assert citation["url"].endswith(f"/tree/v{version}")
+    assert f"## {version} ({citation['date-released']})" in (root / "CHANGELOG.md").read_text().splitlines()
+
 
 def test_entities_list_and_detail():
     r = client.get("/api/v1/entities", params={"q": "MTOR"})
