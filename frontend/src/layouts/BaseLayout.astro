@@ -2,7 +2,7 @@
 import { isPages, sitePath } from "../lib/site";
 
 export interface Props { title?: string; description?: string; }
-const { title = 'HALO | Aging gene catalogue', description = 'Search genes and trace age-related observations to their sources.' } = Astro.props;
+const { title = 'HALO | Aging research knowledge graph', description = 'A knowledge graph for focused aging research and AI-accelerated discovery.' } = Astro.props;
 const navigation = [
   ['/explorer/', 'Genes'], ['/search/', 'Search evidence'], ['/dashboard/', 'Coverage'],
   ['/export/', 'Export'], ...(!isPages ? [['/admin/', 'Curation']] : [])

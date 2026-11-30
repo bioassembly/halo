@@ -1,8 +1,8 @@
 # HALO
 
-HALO is a source-backed knowledge graph of human aging genes and cellular senescence. Look up a gene by symbol, name, alias or NCBI Gene ID, inspect the evidence, or download the graph. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
+HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The hosted Astro site runs in the browser. It searches the bundled public graph and links each result to the underlying record. Try `FOXO3` or `genes that inhibit cellular senescence`.
+Try `FOXO3` or `genes that inhibit cellular senescence`. Open a result to see the study context and citation. Download the graph to give AI research tools structured records they can search and cite.
 
 ## Coverage
 
