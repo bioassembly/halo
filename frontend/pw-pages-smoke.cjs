@@ -54,8 +54,19 @@ async function serve() {
     await page.getByRole('link', {name:'PMID 31219803'}).waitFor();
     assert.equal(new URL(page.url()).pathname, new URL('entity/', base).pathname);
 
-    await page.getByRole('link', {name:'Search evidence', exact:true}).click();
-    await page.getByLabel('Gene or research question').fill('genes that inhibit cellular senescence');
+    const searchUrl = await page.getByRole('link', {name:'Search evidence', exact:true}).getAttribute('href');
+    let allowSearchScript;
+    const searchScriptReady = new Promise(resolve => { allowSearchScript = resolve; });
+    await page.route(/\/_astro\/SearchIsland\.[^/]+\.js$/, async route => {
+      await searchScriptReady;
+      await route.continue();
+    }, {times: 1});
+    await page.goto(new URL(searchUrl, base).href, {waitUntil:'domcontentloaded'});
+    const query = page.getByLabel('Gene or research question');
+    assert.ok(await query.isDisabled(), 'Search accepted input before its script loaded');
+    assert.ok(await page.getByRole('button', {name:'Search', exact:true}).isDisabled());
+    allowSearchScript();
+    await query.fill('genes that inhibit cellular senescence');
     await page.getByRole('button', {name:'Search', exact:true}).click();
     await page.getByText('Showing 1–10 of 510 records.').waitFor();
     await page.getByRole('button', {name:'Next page'}).click();

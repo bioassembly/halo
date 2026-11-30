@@ -1,5 +1,5 @@
 import { entityPath } from "../lib/site";
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 
 const pageSize = 10;
@@ -12,6 +12,8 @@ export default function SearchIsland() {
   } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   const run = async (term: string, offset = 0) => {
     setError('');
@@ -29,11 +31,12 @@ export default function SearchIsland() {
   return <>
     <form className="lookup" onSubmit={event => {
       event.preventDefault();
-      if (query.trim() && !loading) void run(query.trim());
+      if (ready && query.trim() && !loading) void run(query.trim());
     }}>
       <label htmlFor="query">Gene or research question</label>
-      <div><input id="query" type="search" value={query} onChange={e => setQuery(e.target.value)} maxLength={1000} required />
-        <button disabled={loading || !query.trim()}>Search</button></div>
+      <div><input id="query" type="search" value={query} onChange={e => setQuery(e.target.value)}
+        maxLength={1000} disabled={!ready} required />
+        <button disabled={!ready || loading || !query.trim()}>Search</button></div>
     </form>
     <p className="muted">Try a gene symbol or “genes that inhibit cellular senescence”.</p>
     <section aria-label="Search results" aria-busy={loading}>
@@ -64,6 +67,7 @@ export default function SearchIsland() {
         </> : <p role="status">No published evidence matches this search.</p>
       )}
     </section>
+    {!ready && <p role="status">Loading search…</p>}
     {loading && <p role="status">Searching…</p>}
   </>;
 }
