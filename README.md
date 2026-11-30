@@ -2,7 +2,7 @@
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The homepage opens on the full published graph. Find a gene to see its interaction partners, or search `MTOR + RICTOR` to read the evidence for a pair. Search `genes that inhibit cellular senescence` to find CellAge observations. The downloadable graph gives AI research tools structured records with citations.
+The homepage opens on the full published graph. Select a gene to see its neighborhood, then select a partner to preview the cited papers. The address records your selection so you can share it. Search `MTOR + RICTOR` for a specific pair or `genes that inhibit cellular senescence` for CellAge observations. The downloadable graph gives AI research tools structured records with citations.
 
 ## Coverage
 
@@ -33,7 +33,7 @@ Cite the HALO version you used and the relevant source datasets. [Citation metad
 **APA 7**
 
 ```text
-Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.5.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.5.0
+Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.6.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.6.0
 ```
 
 **BibTeX**
@@ -43,8 +43,8 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.5.0) [C
   author = {{Bioassembly}},
   title = {{HALO: Hallmarks of Aging Linked Ontology}},
   year = {2026},
-  version = {0.5.0},
-  url = {https://github.com/bioassembly/halo/tree/v0.5.0}
+  version = {0.6.0},
+  url = {https://github.com/bioassembly/halo/tree/v0.6.0}
 }
 ```
 

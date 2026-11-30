@@ -1,38 +1,8 @@
-import { entityPath } from "../lib/site";
-import { useEffect, useRef, useState } from 'react';
-import type { Core } from 'cytoscape';
+import { entityPath, sitePath } from "../lib/site";
+import { useEffect, useState } from 'react';
 import { api, type Entity, type EntityDetail } from '../lib/api';
 
 const size = 20;
-
-function Neighbors({ entity, relations: edges, labels }: EntityDetail) {
-  const container = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let disposed = false;
-    let graph: Core | undefined;
-    void import('cytoscape').then(({ default: cytoscape }) => {
-      if (disposed || !container.current) return;
-      const ids = new Set([entity.id, ...edges.flatMap(r => [r.from, r.to])]);
-      // Several studies can supply the same link. Its evidence page retains each record.
-      const links = new Map(edges.map(r => [JSON.stringify([r.from, r.type, r.to]), r]));
-      graph = cytoscape({
-        container: container.current,
-        elements: [
-          ...[...ids].map(id => ({ data: { id, label: labels[id] } })),
-          ...[...links.values()].map(r => ({ data: { source: r.from, target: r.to, label: r.type } }))
-        ],
-        style: [
-          { selector: 'node', style: { label: 'data(label)', 'font-size': 16, 'background-color': '#236454', 'text-margin-y': -6 } },
-          { selector: 'edge', style: { label: 'data(label)', 'font-size': 10, 'text-rotation': 'autorotate', 'text-margin-y': -4, 'line-color': '#80968e', 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'text-background-color': '#fff', 'text-background-opacity': 1 } }
-        ],
-        layout: { name: 'circle', padding: 26 }
-      });
-      graph.on('tap', 'node', ev => { window.location.href = entityPath(ev.target.id()); });
-    });
-    return () => { disposed = true; graph?.destroy(); };
-  }, [entity, edges, labels]);
-  return <div ref={container} style={{ height: 250, border: '1px solid #dae1de' }} aria-label={'Graph for ' + entity.label} />;
-}
 
 export default function ExplorerIsland() {
   const [input, setInput] = useState('');
@@ -62,6 +32,7 @@ export default function ExplorerIsland() {
       .catch(e => { if (current) setError(String(e)); });
     return () => { current = false; };
   }, [selected]);
+  const partners = detail?.relations.filter(r => r.extraction_method === 'biogrid_release').length ?? 0;
   return <>
     <form className="lookup" onSubmit={e => { e.preventDefault(); setQuery(input.trim()); setPage(1); }}>
       <label htmlFor="lookup">Gene symbol, name or NCBI Gene ID</label>
@@ -81,11 +52,17 @@ export default function ExplorerIsland() {
           {result.total > size && <p><button disabled={page === 1} onClick={() => setPage(p => p-1)}>Previous</button>{' '}
             <button disabled={page*size >= result.total} onClick={() => setPage(p => p+1)}>Next</button></p>}
         </section>
-        {detail && <section aria-label="Gene neighborhood">
+        {detail && <section className="card gene-summary" aria-label="Gene summary">
           <h2>{detail.entity.label}</h2>
-          <p>{detail.entity.name}</p>
-          <p><a href={entityPath(detail.entity.id)}>Read evidence for {detail.entity.label} ({detail.relations.length} records)</a></p>
-          <Neighbors {...detail} />
+          {detail.entity.name && <p>{detail.entity.name}</p>}
+          <dl>
+            {!!detail.entity.aliases?.length && <><dt>Aliases</dt><dd>{detail.entity.aliases.join(', ')}</dd></>}
+            {detail.entity.ids?.entrez && <><dt>NCBI Gene ID</dt><dd><a href={`https://www.ncbi.nlm.nih.gov/gene/${encodeURIComponent(detail.entity.ids.entrez)}`}>{detail.entity.ids.entrez}</a></dd></>}
+            <dt>Physical interaction partners</dt><dd>{partners}</dd>
+            <dt>Aging records</dt><dd>{detail.relations.length - partners}</dd>
+          </dl>
+          <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(detail.entity.id))}>Explore {detail.entity.label} on the map</a>
+            <a href={entityPath(detail.entity.id)}>Read evidence for {detail.entity.label}</a></p>
         </section>}
       </div>
     </>}

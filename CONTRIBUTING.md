@@ -18,6 +18,8 @@ On the development server, the demo curation account is `curator@halo.local` wit
 
 Set **Source** to **GitHub Actions** in the repository's Pages settings. The workflow builds the static Astro site under `/halo/`, generates downloads from the pinned source releases, and tests the site without FastAPI before deployment. Run `make pages` and `node frontend/pw-pages-smoke.cjs` to exercise the same artifact locally.
 
+If a push runs both **HALO checks** and a separate **pages build and deployment** job that uses Jekyll, check the Pages source setting. GitHub uses Jekyll for branch publishing by default and tries to parse the Astro page files as YAML.
+
 ## Releasing
 
 HALO uses [Semantic Versioning](https://semver.org/) and is in initial development (`0.y.z`). Update `VERSION`, `CITATION.cff` (version, release date and preferred citation), and `CHANGELOG.md` in the release commit. Update the web package and lockfile together with `npm --prefix frontend version <version> --no-git-tag-version`.

@@ -1,11 +1,12 @@
 import { entityPath } from "../lib/site";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 
 const pageSize = 10;
+const examples = ['FOXO3', 'MTOR + RICTOR', 'genes that inhibit cellular senescence'];
 
 export default function SearchIsland() {
-  const [query, setQuery] = useState('FOXO3');
+  const [query, setQuery] = useState('');
   const [result, setResult] = useState<{
     query: string;
     page: Awaited<ReturnType<typeof api.search>>;
@@ -13,19 +14,51 @@ export default function SearchIsland() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const request = useRef(0);
 
-  const run = async (term: string, offset = 0) => {
+  const run = async (term: string, offset = 0, save = true) => {
+    const id = ++request.current;
     setError('');
     setLoading(true);
+    if (save) {
+      const url = new URL(location.href);
+      url.searchParams.set('q', term);
+      if (offset) url.searchParams.set('offset', String(offset));
+      else url.searchParams.delete('offset');
+      if (url.href !== location.href) history.pushState(null, '', url);
+    }
     try {
-      setResult({ query: term, page: await api.search(term, offset, pageSize) });
+      const page = await api.search(term, offset, pageSize);
+      if (id === request.current) setResult({ query: term, page });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Search failed. Try again.');
+      if (id === request.current) {
+        setResult(null);
+        setError(e instanceof Error ? e.message : 'Search failed. Try again.');
+      }
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const restore = () => {
+      const params = new URLSearchParams(location.search);
+      const term = (params.get('q') ?? '').trim().slice(0, 1000);
+      const offset = Number(params.get('offset'));
+      setQuery(term);
+      if (term) void run(term, Number.isSafeInteger(offset) && offset > 0 ? offset : 0, false);
+      else {
+        request.current++;
+        setResult(null);
+        setError('');
+        setLoading(false);
+      }
+    };
+    setReady(true);
+    restore();
+    window.addEventListener('popstate', restore);
+    return () => { request.current++; window.removeEventListener('popstate', restore); };
+  }, []);
 
   const page = result?.page;
   return <>
@@ -34,11 +67,16 @@ export default function SearchIsland() {
       if (ready && query.trim() && !loading) void run(query.trim());
     }}>
       <label htmlFor="query">Gene or research question</label>
-      <div><input id="query" type="search" value={query} onChange={e => setQuery(e.target.value)}
+      <div><input id="query" type="search" value={query} placeholder="Gene symbol, gene pair or question" onChange={e => setQuery(e.target.value)}
         maxLength={1000} disabled={!ready} required />
         <button disabled={!ready || loading || !query.trim()}>Search</button></div>
     </form>
-    <p className="muted">Try FOXO3, MTOR + RICTOR, or “genes that inhibit cellular senescence”.</p>
+    <div className="search-examples" aria-label="Example searches">
+      {examples.map(example => <button type="button" key={example} disabled={!ready || loading} onClick={() => {
+        setQuery(example);
+        void run(example);
+      }}>{example}</button>)}
+    </div>
     <section aria-label="Search results" aria-busy={loading}>
       {error && <p role="alert">{error}</p>}
       {page?.refused && <p role="status">{page.message}</p>}
@@ -57,6 +95,7 @@ export default function SearchIsland() {
             {b.url && /^https?:\/\//i.test(b.url) && <a href={b.url} rel="noreferrer" target="_blank">{b.source}</a>}{' '}
             {b.pmid && <a href={'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(b.pmid) + '/'} rel="noreferrer" target="_blank">PMID {b.pmid}</a>}
             {b.doi && <a href={'https://doi.org/' + encodeURI(b.doi)} rel="noreferrer" target="_blank">DOI {b.doi}</a>}
+            {b.source && !b.url && <small>{b.source}</small>}
           </li>)}</ul>
           {(page.offset > 0 || page.total > pageSize) && <nav aria-label="Search result pages">
             <button type="button" disabled={loading || page.offset === 0}

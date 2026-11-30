@@ -7,6 +7,7 @@ export default function EntityIsland() {
   const [detail, setDetail] = useState<EntityDetail | null>(null);
   const [error, setError] = useState('');
   const [partner, setPartner] = useState('');
+  const [agingFilter, setAgingFilter] = useState('');
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) { setError('Select a gene in the explorer.'); return; }
@@ -21,22 +22,31 @@ export default function EntityIsland() {
   if (!detail) return <p>Loading evidence…</p>;
   const { entity, relations } = detail;
   const aging = relations.filter(r => r.extraction_method !== 'biogrid_release');
+  const effects = [...new Set(aging.flatMap(r => r.evidence.flatMap(e => e.reported_effect ?? [])))].sort();
+  const agingShown = aging.filter(r => !agingFilter || (agingFilter === 'genage_release'
+    ? r.extraction_method === agingFilter : r.evidence.some(e => e.reported_effect === agingFilter)));
   const interactions = relations.filter(r => r.extraction_method === 'biogrid_release').map(r => ({
     relation: r, other: r.from === entity.id ? r.to : r.from
   })).sort((a, b) => detail.labels[a.other].localeCompare(detail.labels[b.other]));
   const shown = interactions.filter(item => detail.labels[item.other].toLowerCase().includes(partner.trim().toLowerCase()));
   return <>
-    <h1>{entity.label}</h1>
+    <div className="entity-heading"><h1>{entity.label}</h1>
     {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
-    <p><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} on the map</a>
-      {!!interactions.length && <> <span aria-hidden="true">/</span> <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a></>}
+    <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} on the map</a>
+      {!!interactions.length && <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a>}
     </p>
+    </div>
     <details><summary>Identifiers</summary><dl>{Object.entries({HALO: entity.id, ...entity.ids}).map(([k,v]) =>
       <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
     <h2>Aging evidence ({aging.length} records)</h2>
+    {!!effects.length && <label className="evidence-filter">Filter aging evidence <select value={agingFilter} onChange={event => setAgingFilter(event.target.value)}>
+      <option value="">All aging records</option>
+      {aging.some(r => r.extraction_method === 'genage_release') && <option value="genage_release">GenAge catalogue</option>}
+      {effects.map(effect => <option key={effect} value={effect}>{effect === 'Unclear' ? 'Unclear effect' : `${effect} senescence`}</option>)}
+    </select></label>}
     {!aging.length && <p>No published aging records for this entity.</p>}
-    {aging.map(r => <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card">
-      <p><a href={entityPath(r.from)}>{detail.labels[r.from]}</a> <code>{r.type}</code>{' '}
+    {agingShown.map(r => <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card aging-card">
+      <p><a href={entityPath(r.from)}>{detail.labels[r.from]}</a> {r.type.toLowerCase().replaceAll('_', ' ')}{' '}
         <a href={entityPath(r.to)}>{detail.labels[r.to]}</a></p>
       <p className="muted">{r.curator_status === 'source_curated' ? 'Curated by the source database' : 'Approved in HALO'}{r.confidence != null && ', curator score ' + r.confidence}</p>
       <EvidenceList evidence={r.evidence} />
@@ -46,7 +56,7 @@ export default function EntityIsland() {
       <h2>Physical interactions</h2>
       <p>BioGRID records physical associations between gene products. The experimental method determines whether an observation shows binding, co-complex membership or another form of association.</p>
       {!!interactions.length ? <>
-        <label>Filter by partner gene <input type="search" value={partner} onChange={event => setPartner(event.target.value)} /></label>
+        <label className="evidence-filter">Filter by partner gene <input type="search" value={partner} onChange={event => setPartner(event.target.value)} /></label>
         {!shown.length && <p>No matching partners.</p>}
         {shown.map(({ relation, other }) => <InteractionEvidence key={relation.id} relation={relation}
           partner={detail.labels[other]} partnerId={other} initialOpen={location.hash === '#record-' + relation.id} />)}

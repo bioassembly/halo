@@ -36,7 +36,10 @@ const navigation = [
       a { color: #166151; }
       .muted, small { color: #485f57; }
       input, select, button { font: inherit; padding: 6px 10px; }
-      button { cursor: pointer; }
+      input, select { min-width: 0; max-width: 100%; color: #20342f; background: white; border: 1px solid #a6b8af; border-radius: 6px; }
+      button { color: #20342f; background: #f4f8f4; border: 1px solid #a6b8af; border-radius: 6px; cursor: pointer; }
+      button:disabled { opacity: .62; cursor: default; }
+      button:hover:not(:disabled) { background: #e4efe8; }
       .lookup { margin: 24px 0; }
       .lookup > label { font-weight: 600; }
       .lookup > div { display: flex; gap: 8px; max-width: 640px; margin-top: 4px; }
@@ -48,6 +51,12 @@ const navigation = [
       .gene-choice[aria-pressed="true"] { background: #e0efe6; }
       .card { border: 1px solid #d7e0d9; background: white; border-radius: 6px; margin: 12px 0; padding: 16px; overflow-wrap: anywhere; }
       .card:target, .card:focus { outline: 2px solid #216d5a; scroll-margin-top: 16px; }
+      .gene-summary { margin-top: 0; align-self: start; }
+      .gene-summary h2, .entity-heading h1 { margin: 0; }
+      .entity-heading { padding: 16px 0 4px; }
+      .entity-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+      .evidence-filter { display: flex; flex-wrap: wrap; gap: 7px 12px; align-items: center; }
+      .aging-card > p:first-child { margin-top: 0; }
       .interaction-card summary { cursor: pointer; }
       .interaction-card small { margin-inline-start: 6px; }
       .interaction-card ul { padding-inline-start: 22px; }
@@ -57,6 +66,8 @@ const navigation = [
       .search-results li { border-bottom: 1px solid #d7e0d9; padding: 12px 0; }
       .search-results p { margin: 0 0 6px; }
       .search-results a { display: inline-block; margin-right: 12px; }
+      .search-examples { display: flex; flex-wrap: wrap; gap: 6px; margin: -10px 0 16px; }
+      .search-examples button { font-size: .86rem; text-align: start; }
       pre { max-height: 34rem; overflow: auto; background: #eef2ec; padding: 12px; }
       dt { font-weight: bold; }
       dd { margin: 0 0 4px; }

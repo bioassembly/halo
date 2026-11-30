@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-11-30)
+
+- Give each selected gene a labeled neighborhood and an inspector for interaction partners and paper previews.
+- Keep the selected gene, pair and map layer in the URL. Share and restore evidence searches, including the result page.
+- Filter CellAge evidence by reported effect on each gene page.
+- Download all six formats directly from GitHub Pages with links to the source manifest, license and citation.
+
 ## 0.5.0 (2026-11-30)
 
 - Add 6,932 human gene pairs from pinned BioGRID release 4.4.244, supported by 32,182 study records. Keep PubMed references, experimental methods and BioGRID record IDs.

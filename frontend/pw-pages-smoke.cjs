@@ -77,7 +77,14 @@ async function openBeforeIslandLoads(page, url, island) {
     await page.getByRole('heading', {name:/MTOR interaction partners/}).waitFor();
     await map.getByRole('combobox', {name:'Show'}).selectOption('interactions');
     await map.getByLabel('Filter partners').fill('RICTOR');
-    await map.getByRole('link', {name:'Read MTOR and RICTOR interaction evidence'}).click();
+    await map.getByRole('button', {name:'Preview MTOR and RICTOR'}).click();
+    const preview = map.getByRole('region', {name:'Selected interaction'});
+    await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('edge'), 'biogrid-2475-253260');
+    await page.reload();
+    await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
+    assert.equal(await map.getByRole('combobox', {name:'Show'}).inputValue(), 'interactions');
+    await preview.getByRole('link', {name:'View all 85 records'}).click();
     const interaction = page.locator('#record-biogrid-2475-253260');
     await interaction.getByRole('link', {name:'PMID 15467718'}).first().waitFor();
     await interaction.getByLabel('Experimental method').selectOption('Affinity Capture-MS');
@@ -88,6 +95,8 @@ async function openBeforeIslandLoads(page, url, island) {
     await page.goBack();
     await page.getByRole('link', {name:/Read evidence for MTOR/}).click();
     await page.getByRole('link', {name:'PMID 31219803'}).waitFor();
+    await page.getByLabel('Filter aging evidence').selectOption('genage_release');
+    assert.equal(await page.getByRole('link', {name:'PMID 31219803'}).count(), 0);
     assert.equal(new URL(page.url()).pathname, new URL('entity/', base).pathname);
 
     const searchUrl = await page.getByRole('link', {name:'Search evidence', exact:true}).getAttribute('href');
@@ -104,6 +113,9 @@ async function openBeforeIslandLoads(page, url, island) {
     await page.getByText('Showing 1–10 of 510 records.').waitFor();
     await page.getByRole('button', {name:'Next page'}).click();
     await page.getByText('Showing 11–20 of 510 records.').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('offset'), '10');
+    await page.reload();
+    await page.getByText('Showing 11–20 of 510 records.').waitFor();
     await page.getByRole('link', {name:/View evidence record for/}).first().click();
     const record = page.locator(new URL(page.url()).hash);
     await record.locator('a[href*="pubmed.ncbi.nlm.nih.gov"]').waitFor();
@@ -111,14 +123,11 @@ async function openBeforeIslandLoads(page, url, island) {
 
     await page.getByRole('link', {name:'Coverage'}).click();
     await page.getByText('1060 genes and 8188 public relations in this graph.').waitFor();
-    const exportUrl = await page.getByRole('link', {name:'Export', exact:true}).getAttribute('href');
-    const allowExportScript = await openBeforeIslandLoads(page, new URL(exportUrl, base).href, 'ExportIsland');
-    const exportButton = page.getByRole('button', {name:'Export', exact:true});
-    assert.ok(await exportButton.isDisabled(), 'Export accepted a click before its script loaded');
-    allowExportScript();
-    await exportButton.click();
-    const downloadLink = page.getByRole('link', {name:'Download halo.json'});
+    await page.getByRole('link', {name:'Export', exact:true}).click();
+    const downloadLink = page.getByRole('link', {name:'Download halo.json', exact:true});
     await downloadLink.waitFor();
+    assert.equal(new URL(await downloadLink.getAttribute('href'), base).href, new URL('data/halo.json', base).href);
+    assert.ok(requests.every(url => !url.endsWith('/data/halo.json')), 'Export prefetched the full graph');
     const [saved] = await Promise.all([page.waitForEvent('download'), downloadLink.click()]);
     const graph = JSON.parse(fs.readFileSync(await saved.path(), 'utf8'));
     assert.equal(graph.relations.length, 8188);
