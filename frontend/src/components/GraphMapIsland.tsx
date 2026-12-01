@@ -1,59 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Core, StylesheetStyle } from 'cytoscape';
 import { api, type Evidence } from '../lib/api';
-import { diagramLimit, indexGraph, layerConnections, relationLabel, viewElements } from '../lib/graphLayout';
+import { atlasFigure, diagramLimit, indexGraph, layerConnections, relationLabel } from '../lib/graphLayout';
 import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
 import { entityPath, sitePath } from '../lib/site';
-
-const mapStyle: StylesheetStyle[] = [
-  { selector: 'node', style: { width: 6, height: 6, 'background-color': '#677d90' } },
-  { selector: 'node[category = "cellage"]', style: { 'background-color': '#2c7391' } },
-  { selector: 'node[category = "genage"]', style: { 'background-color': '#ad661c' } },
-  { selector: 'node[category = "both"]', style: { 'background-color': '#247461' } },
-  { selector: 'node[type = "Hallmark"], node[type = "EvidenceSource"]', style: { shape: 'round-rectangle' } },
-  { selector: '.coverage-caption', style: {
-    width: 1, height: 1, 'background-opacity': 0, label: 'data(label)', 'text-wrap': 'wrap',
-    'font-weight': 'bold', 'font-size': 14, color: '#24394f', events: 'no'
-  } },
-  { selector: '.coverage-caption.portrait', style: { 'font-size': 16 } },
-  { selector: '.coverage-node.hover', style: {
-    label: 'data(label)', 'font-size': 13, 'font-weight': 'bold', color: '#183651', 'text-valign': 'top',
-    'text-margin-y': -5, 'text-outline-width': 4, 'text-outline-color': '#fbfcfd', 'z-index': 3
-  } },
-  { selector: 'edge', style: { width: 1.5, 'curve-style': 'bezier', 'line-color': '#72569c' } },
-  { selector: 'edge[kind = "cellage"]', style: { 'line-color': '#2c7391', 'line-style': 'dotted', width: 2 } },
-  { selector: 'edge[kind = "genage"]', style: { 'line-color': '#ad661c', 'line-style': 'dashed' } },
-  { selector: 'edge[kind = "other"]', style: { 'line-color': '#677d90' } },
-  { selector: 'node.neighbor, node.focus-node', style: {
-    width: 15, height: 15, label: 'data(label)', color: '#1c3247', 'font-size': 14,
-    'text-max-width': '100px', 'text-wrap': 'wrap', 'text-outline-width': 3, 'text-outline-color': '#fff',
-    'text-valign': 'bottom', 'text-margin-y': 5, 'border-width': 1, 'border-color': '#fff'
-  } },
-  { selector: 'node.focus-node', style: {
-    width: 20, height: 20, 'font-size': 17, 'font-weight': 'bold', 'text-valign': 'top',
-    'text-margin-y': -6, 'border-color': '#172e44', 'border-width': 2, 'z-index': 2
-  } }
-];
-
-function fitGraph(cy: Core, focused: boolean) {
-  cy.fit(undefined, focused ? 37 : 28);
-  if (focused && cy.zoom() > 1.45) {
-    cy.zoom({ level: 1.45, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
-  }
-}
-
-function drawGraph(cy: Core, index: GraphIndex, view: View) {
-  const elements = viewElements(index, view, cy.width() < 620);
-  cy.batch(() => {
-    cy.remove(cy.elements());
-    cy.add(elements);
-  });
-  fitGraph(cy, Boolean(view.id));
-}
+import pathways from '../data/pathways.json';
+import AtlasOverview from './AtlasOverview';
+import PathwayFigure from './PathwayFigure';
 
 export default function GraphMapIsland() {
-  const canvas = useRef<HTMLDivElement>(null);
-  const graph = useRef<Core>();
   const model = useRef<GraphIndex>();
   const [data, setData] = useState<GraphIndex>();
   const [error, setError] = useState('');
@@ -66,9 +20,8 @@ export default function GraphMapIsland() {
   const queryInput = useRef<HTMLInputElement>(null);
 
   const focus = (requested: View, save = true) => {
-    const cy = graph.current;
     const index = model.current;
-    if (!cy || !index) return;
+    if (!index) return;
     const id = requested.id && index.entities.has(requested.id) ? requested.id : undefined;
     const link = requested.edge && index.byId.get(requested.edge);
     const edge = id && link && (link.from === id || link.to === id)
@@ -77,9 +30,9 @@ export default function GraphMapIsland() {
     const next = { layer: requested.layer, id, edge };
     currentView.current = next;
     setView(next);
-    drawGraph(cy, index, next);
     if (!save) return;
     const url = new URL(location.href);
+    url.searchParams.set('view', 'atlas');
     for (const [key, value] of Object.entries({ node: id, edge, layer: next.layer === 'overview' ? undefined : next.layer })) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
@@ -91,39 +44,12 @@ export default function GraphMapIsland() {
 
   useEffect(() => {
     let ended = false;
-    let size: ResizeObserver | undefined;
-    Promise.all([api.map(), import('cytoscape')]).then(([snapshot, { default: cytoscape }]) => {
-      if (ended || !canvas.current) return;
+    api.map().then(snapshot => {
+      if (ended) return;
       const index = indexGraph(snapshot);
       model.current = index;
-      const cy = cytoscape({
-        container: canvas.current, style: mapStyle, layout: { name: 'preset', fit: false },
-        minZoom: 0.04, maxZoom: 5, autoungrabify: true, boxSelectionEnabled: false,
-        autounselectify: true, pixelRatio: 1, hideEdgesOnViewport: true
-      });
-      graph.current = cy;
-      cy.on('mouseover', 'node.coverage-node', event => event.target.addClass('hover'));
-      cy.on('mouseout', 'node.coverage-node', event => event.target.removeClass('hover'));
-      cy.on('tap', 'node', event => {
-        const { layer } = currentView.current;
-        if (index.entities.has(event.target.id())) focus({ layer, id: event.target.id() });
-      });
-      cy.on('tap', 'edge', event => {
-        const edge = event.target;
-        const { layer, id } = currentView.current;
-        focus({ layer, id, edge: edge.data('record') });
-      });
       restore();
       window.addEventListener('popstate', restore);
-      let vertical = cy.width() < 620;
-      size = new ResizeObserver(() => {
-        cy.resize();
-        const next = cy.width() < 620;
-        if (next !== vertical && !currentView.current.id) drawGraph(cy, index, currentView.current);
-        else fitGraph(cy, Boolean(currentView.current.id));
-        vertical = next;
-      });
-      size.observe(canvas.current);
       setData(index);
     }).catch(() => { if (!ended) setError('Unable to load the graph.'); });
     function restore() {
@@ -138,9 +64,6 @@ export default function GraphMapIsland() {
     return () => {
       ended = true;
       window.removeEventListener('popstate', restore);
-      size?.disconnect();
-      graph.current?.destroy();
-      graph.current = undefined;
     };
   }, []);
 
@@ -166,13 +89,13 @@ export default function GraphMapIsland() {
     setQuery(data?.entities.get(id)?.label ?? '');
     setShowMatches(false);
   };
-  const zoom = (factor: number) => {
-    const cy = graph.current;
-    if (!cy) return;
-    cy.zoom({ level: cy.zoom() * factor, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
-  };
+  const figure = active && atlasFigure(active, connections, inspected);
+  const pathwayLinks = active ? pathways.pathways.flatMap(pathway => {
+    const node = pathway.nodes.find(node => node.gene === active.id);
+    return node ? [{ id: pathway.id, title: pathway.title, node: node.id }] : [];
+  }) : [];
 
-  return <section className="graph-panel" aria-label="Full graph map">
+  return <section className="graph-panel" aria-label="Gene atlas">
     <div className="graph-toolbar">
       <div className="map-find">
         <form onSubmit={event => {
@@ -185,7 +108,7 @@ export default function GraphMapIsland() {
             onChange={event => { setQuery(event.target.value); setShowMatches(true); }}
             onFocus={() => setShowMatches(true)}
             onKeyDown={event => { if (event.key === 'Escape') setShowMatches(false); }} />
-          <button disabled={!matches.length}>Find on map</button>
+          <button disabled={!matches.length}>Find</button>
         </form>
         {showMatches && q && <div className="map-matches" aria-label="Matching graph nodes">
           {matches.length ? <ul>{matches.map(({ entity }) => <li key={entity.id}>
@@ -199,32 +122,33 @@ export default function GraphMapIsland() {
         <span><strong>{genes.toLocaleString('en-US')}</strong> genes</span>
         <span><strong>{data.records.toLocaleString('en-US')}</strong> source records</span>
       </>}</div>
-      <label className="map-layer">Show <select value={layer} disabled={!data} onChange={event =>
+      {active && <label className="map-layer">Show <select value={layer} onChange={event =>
         focus({ ...view, layer: event.target.value as Layer })}>
         <option value="overview">All relationship types</option>
         <option value="interactions">Physical associations</option>
         <option value="aging">Aging records</option>
-      </select></label>
+      </select></label>}
     </div>
 
     <div className={`graph-workspace${active ? ' has-selection' : ''}`}>
       <div className="graph-stage">
-        <div className="graph-canvas" ref={canvas} role="img" aria-label={data
-          ? active ? `${active.label} connection diagram` : `Coverage map with ${layer === 'interactions' ? data.interacting.size : data.entities.size} entities`
-          : 'Aging graph map'} />
-        {data && <p className="stage-caption">{inspected ? relationLabel(inspected.link) : active
-          ? `${Math.min(diagramLimit, connections.length)} of ${connections.length} connections shown`
-          : 'Select an entity to see its connections.'}</p>}
-        {!data && <div className="map-placeholder">
-          {error ? <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>
-            : <p role="status">Loading graph…</p>}
-        </div>}
-        {active && <a className="map-jump" href="#map-selection">{active.label} details ↓</a>}
-        {data && <div className="map-controls" aria-label="Map controls">
-          <button type="button" aria-label="Zoom in" onClick={() => zoom(1.35)}>+</button>
-          <button type="button" aria-label="Zoom out" onClick={() => zoom(1 / 1.35)}>−</button>
-          <button type="button" onClick={() => { focus({ layer }); setQuery(''); }}>Fit map</button>
-        </div>}
+        {active && figure ? <>
+          <div className="stage-caption">
+            <button type="button" onClick={() => { focus({ layer }); setQuery(''); }}>Pathway overview</button>
+            <p>{inspected ? relationLabel(inspected.link)
+              : `${Math.min(diagramLimit, connections.length)} of ${connections.length} connections shown`}</p>
+          </div>
+          <PathwayFigure title={`${active.label} connections`} source="HALO gene atlas"
+            nodes={figure.nodes} edges={figure.edges} active={selectedEdge ?? active.id} wide
+            onNode={id => { const partner = figure.partners.get(id); if (partner) choose(partner); }}
+            onEdge={edge => focus({ layer, id: active.id, edge })} />
+          <a className="map-jump" href="#map-selection">{active.label} details ↓</a>
+        </> : <>
+          <AtlasOverview />
+          <p className="stage-note">Select a node or reaction to open its pathway and sources.</p>
+          {!data && (error ? <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>
+            : <p role="status">Loading genes…</p>)}
+        </>}
       </div>
       {active && <section className="map-inspector" id="map-selection" aria-labelledby="map-selection-title">
         <div className="inspector-header">
@@ -237,6 +161,9 @@ export default function GraphMapIsland() {
           }}>×</button>
         </div>
         <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
+        {!!pathwayLinks.length && <ul className="atlas-pathway-links">{pathwayLinks.map(path => <li key={path.id}>
+          <a href={sitePath(`?pathway=${path.id}&molecule=${path.node}`)}>{path.title}</a>
+        </li>)}</ul>}
         {inspected && <PairPreview key={inspected.link.id} id={active.id} from={active.label}
           to={inspected.entity.label} record={inspected.link} clear={() => focus({ layer, id: active.id })}
           explore={() => choose(inspected.entity.id)} />}
@@ -268,14 +195,6 @@ export default function GraphMapIsland() {
       </section>}
     </div>
 
-    <div className="map-footer">
-      {active ? <ul className="map-legend" aria-label="Relationship legend">
-        <li><i className="line-key interaction" />BioGRID physical association</li>
-        <li><i className="line-key cellage" />CellAge observation</li>
-        <li><i className="line-key genage" />GenAge listing</li>
-        <li className="node-key">Gene colors <i className="dot cellage" />CellAge only <i className="dot both" />Both <i className="dot genage" />GenAge only</li>
-      </ul> : <span className="map-hint">Each mark represents one entity, grouped by source membership.</span>}
-    </div>
   </section>;
 }
 

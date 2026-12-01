@@ -16,8 +16,8 @@ export default function ResearchGraphIsland() {
   }, []);
   return <>
     <nav className="graph-views" aria-label="Graph views">
-      <a href={sitePath()} aria-current={atlas ? undefined : 'page'}>Pathway graph</a>
-      <a href={sitePath('?view=atlas')} aria-current={atlas ? 'page' : undefined}>Full gene atlas</a>
+      <a href={sitePath()} aria-current={atlas ? undefined : 'page'}>Pathways</a>
+      <a href={sitePath('?view=atlas')} aria-current={atlas ? 'page' : undefined}>Gene atlas</a>
     </nav>
     {atlas ? <GraphMapIsland /> : <PathwayIsland />}
   </>;

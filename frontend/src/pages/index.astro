@@ -5,57 +5,54 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout wide>
-  <div class="map-intro">
-    <h1>Aging research graph</h1>
-    <p>Trace human pathways from molecules to reactions and the studies behind each link.</p>
-  </div>
+  <h1>Aging pathways</h1>
   <div class="home-map">
     <ResearchGraphIsland client:load />
     <noscript><p>Enable JavaScript to explore the map. {isPages && <a href={sitePath('data/halo.json')}>Download graph JSON</a>}</p></noscript>
   </div>
   <div class="map-notes">
-    <h2>How to read the graph</h2>
-    <p>
-      <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> lists candidate human aging genes.
-      <a href="https://genomics.senescence.info/cells/">CellAge</a> links genes to cellular senescence observations.
-      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> adds records of physical associations between gene products in these datasets. Open a gene pair to see how its association was measured.
+    <h2>Data sources</h2>
+    <p><a href="https://reactome.org/">Reactome</a> supplies pathway reactions.
+      The gene atlas uses <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> catalogue entries,
+      <a href="https://genomics.senescence.info/cells/">CellAge</a> senescence studies and
+      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> physical associations.
+      <a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Graph methods</a>
     </p>
-    <p><a href={sitePath('explorer/')}>Browse the gene directory</a> or <a href={sitePath('export/')}>download the graph</a> for analysis. <a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Research and graph design</a></p>
     {!isPages && <p>Curators can review proposals in the <a href={sitePath('admin/')}>curation queue</a>.</p>}
     <CiteHalo />
   </div>
 </BaseLayout>
 
 <style>
-  .map-intro { margin: 4px 0 18px; }
-  .map-intro h1 { margin: 0 0 7px; font-size: clamp(2rem, 4vw, 3rem); }
-  .map-intro p { margin: 0; color: #506477; }
-  .map-notes { margin: 36px auto 0; max-width: 1000px; }
+  .map-notes { border-top: 1px solid var(--line); margin: 24px 0 0; max-width: 960px; }
   .map-notes > p { max-width: 76ch; }
-  .home-map :global(.graph-views) { gap: 0 22px; border-bottom: 1px solid #d7e1e8; margin-bottom: 15px; }
+  .home-map :global(.graph-views) { gap: 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 15px; }
   .home-map :global(.graph-views a) { padding: 7px 2px; color: #4e6275; text-decoration: none; border-bottom: 2px solid transparent; }
   .home-map :global(.graph-views a[aria-current="page"]) { color: #224b70; border-color: #224b70; font-weight: 650; }
-  .home-map :global(.pathway-panel) { border: 1px solid #d7e1e8; border-radius: 10px; overflow: hidden; background: white; }
-  .home-map :global(.pathway-toolbar) { display: flex; align-items: center; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid #d7e1e8; }
-  .home-map :global(.pathway-toolbar h2) { margin: 0 0 5px; font-size: 1.3rem; }
+  .home-map :global(.pathway-panel) { border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: white; }
+  .home-map :global(.pathway-toolbar) { display: flex; align-items: center; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .home-map :global(.pathway-toolbar h2) { margin: 0 0 5px; font-size: 1.2rem; }
   .home-map :global(.pathway-toolbar p) { margin: 0; color: #4e6275; font-size: .9rem; }
   .home-map :global(.pathway-toolbar > :first-child) { flex: 1 1 280px; }
   .home-map :global(.pathway-picker) { display: flex; align-items: center; gap: 8px; font-size: .9rem; min-width: 0; }
   .home-map :global(.pathway-workspace) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 28%, 380px); }
-  .home-map :global(.pathway-figure) { min-width: 0; position: relative; background: #fbfcfd; }
-  .home-map :global(.pathway-canvas) { height: clamp(380px, 54svh, 620px); }
-  .home-map :global(.spatial-canvas) { display: block; width: 100%; touch-action: pan-y; cursor: grab; }
-  .home-map :global(.spatial-canvas:active) { cursor: grabbing; }
-  .home-map :global(.spatial-controls) { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; padding: 0 8px 10px; color: #4e6275; font-size: .8rem; }
-  .home-map :global(.spatial-controls span) { margin-right: 4px; }
-  .home-map :global(.spatial-controls button) { min-width: 32px; min-height: 32px; padding: 4px 8px; }
-  .home-map :global(.pathway-legend) { list-style: none; display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 0; padding: 9px 16px; border-top: 1px solid #d7e1e8; color: #4e6275; font-size: .85rem; }
-  .home-map :global(.pathway-legend i) { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; }
-  .home-map :global(.reaction-line) { border-top: 2px solid #315f85; }
-  .home-map :global(.component-line) { border-top: 2px dashed #627889; }
-  .home-map :global(.complex-key) { height: 11px; border: 2px solid #477e6e; background: #e6f1ec; border-radius: 3px; }
+  .home-map :global(.pathway-figure) { min-width: 0; background: white; }
+  .home-map :global(.research-figure) { margin: 0; padding: 8px 0 12px; min-width: 0; }
+  .home-map :global(.research-figure-plot) { overflow: auto; }
+  .home-map :global(.figure-scroll) { padding: 0 14px 4px; color: var(--subtle); font-size: .84rem; }
+  .home-map :global(.research-figure-svg) { display: block; height: auto; max-width: 100%; margin: 0 auto; }
+  .home-map :global(.figure-title-export) { visibility: hidden; }
+  .home-map :global(.figure-action) { cursor: pointer; }
+  .home-map :global(.figure-action:hover .figure-mark), .home-map :global(.figure-action:focus-visible .figure-mark) {
+    stroke: #0b5486;
+    stroke-width: 3;
+  }
+  .home-map :global(.figure-download) { margin: 0 16px; font-size: .86rem; }
+  @media (max-width: 620px) {
+    .home-map :global(.research-figure-wide .research-figure-svg) { max-width: none; }
+  }
   .home-map :global(.pathway-jump) { display: none; }
-  .home-map :global(.pathway-inspector) { min-width: 0; border-left: 1px solid #d7e1e8; background: #f5f8fa; padding: 18px; }
+  .home-map :global(.pathway-inspector) { min-width: 0; border-left: 1px solid var(--line); background: var(--wash); padding: 14px; }
   .home-map :global(.pathway-inspector h3) { margin: 0 0 14px; font-size: 1.1rem; }
   .home-map :global(.pathway-inspector label) { display: block; margin-bottom: 4px; font-size: .85rem; }
   .home-map :global(.pathway-inspector select) { width: 100%; }
@@ -64,22 +61,17 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.pathway-record p) { margin: 0 0 8px; color: #4e6275; font-size: .9rem; }
   .home-map :global(.pathway-record ul), .home-map :global(.pathway-genes) { margin: 6px 0; padding-left: 18px; font-size: .88rem; }
   .home-map :global(.pathway-genes:empty) { display: none; }
-  .home-map :global(.pathway-source) { padding-top: 10px; border-top: 1px solid #d7e1e8; font-size: .85rem; }
+  .home-map :global(.pathway-source) { padding-top: 10px; border-top: 1px solid var(--line); font-size: .85rem; }
   @media (max-width: 850px) {
     .home-map :global(.pathway-workspace) { grid-template-columns: minmax(0, 1fr); }
-    .home-map :global(.pathway-inspector) { border-left: 0; border-top: 1px solid #d7e1e8; }
-    .home-map :global(.pathway-canvas) { height: clamp(345px, 46svh, 530px); }
+    .home-map :global(.pathway-inspector) { border-left: 0; border-top: 1px solid var(--line); }
     .home-map :global(.pathway-jump) { display: inline-block; margin: 0 14px 9px; font-size: .84rem; }
   }
   .home-map :global(.graph-panel) {
-    --ink: #1a3045;
-    --line: #d7e1e8;
-    --subtle: #4e6275;
-    --link: #245986;
     overflow: hidden;
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 3px;
     background: white;
   }
   .home-map :global(.graph-toolbar) {
@@ -91,12 +83,12 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-find input) { min-width: 0; flex: 1; padding: 8px 11px; }
   .home-map :global(.map-find input::placeholder), .home-map :global(.map-partners input::placeholder) { color: var(--subtle); font-size: .88rem; }
   .home-map :global(.map-find form button) {
-    color: white; background: #224b70; border-color: #224b70; border-radius: 6px; font-weight: 600; white-space: nowrap;
+    color: white; background: #224b70; border-color: #224b70; border-radius: 3px; font-weight: 600; white-space: nowrap;
   }
   .home-map :global(.map-find form button:hover:not(:disabled)) { background: #183651; }
   .home-map :global(.map-matches) {
     position: absolute; top: calc(100% + 6px); width: 100%; padding: 6px;
-    background: white; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 7px 20px #19394e22;
+    background: white; border: 1px solid var(--line); border-radius: 3px;
   }
   .home-map :global(.map-matches ul) { list-style: none; padding: 0; margin: 0; }
   .home-map :global(.map-matches p) { margin: 7px; }
@@ -108,37 +100,24 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-counts) { display: flex; flex-wrap: wrap; gap: 4px 17px; font-size: .87rem; color: var(--subtle); }
   .home-map :global(.map-counts strong) { color: var(--ink); font-variant-numeric: tabular-nums; }
   .home-map :global(.map-layer) { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
-  .home-map :global(.graph-workspace) { --stage-height: clamp(425px, 63svh, 700px); }
-  .home-map :global(.graph-stage) { position: relative; height: var(--stage-height); min-width: 0; background: #fbfcfd; }
-  .home-map :global(.graph-canvas) { position: absolute; inset: 39px 0 43px; }
-  .home-map :global(.stage-caption) { position: absolute; top: 10px; left: 14px; right: 14px; margin: 0; color: var(--subtle); font-size: .82rem; }
-  .home-map :global(.map-placeholder) {
-    position: absolute; inset: 0; display: grid; place-items: center; color: var(--subtle); padding: 12px; text-align: center;
-  }
-  .home-map :global(.map-controls) {
-    display: flex; gap: 4px; position: absolute; bottom: 9px; right: 12px;
-    background: white; border: 1px solid var(--line); border-radius: 7px; padding: 3px;
-  }
-  .home-map :global(.map-controls button) { min-width: 34px; padding-block: 4px; font-size: .86rem; }
-  .home-map :global(.map-footer) { padding: 10px 16px; border-top: 1px solid var(--line); color: var(--subtle); font-size: .84rem; }
-  .home-map :global(.map-legend) { display: flex; flex-wrap: wrap; gap: 5px 18px; list-style: none; margin: 0; padding: 0; }
+  .home-map :global(.graph-stage) { min-width: 0; background: white; }
+  .home-map :global(.stage-caption) { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 14px; padding: 12px 16px 0; }
+  .home-map :global(.stage-caption p), .home-map :global(.stage-note) { margin: 0; color: var(--subtle); font-size: .86rem; }
+  .home-map :global(.stage-note), .home-map :global(.graph-stage > p:not(.stage-caption)) { padding: 0 16px 12px; }
+  .home-map :global(.atlas-pathway-links) { padding-left: 18px; margin: 8px 0 0; font-size: .86rem; }
   .home-map :global(.line-key) { display: inline-block; width: 18px; margin-right: 5px; vertical-align: middle; border-top: 2px solid #677d90; }
   .home-map :global(.line-key.cellage) { border-top: 2px dotted #2c7391; }
   .home-map :global(.line-key.genage) { border-top: 2px dashed #ad661c; }
   .home-map :global(.line-key.interaction) { border-color: #72569c; }
-  .home-map :global(.node-key .dot) { display: inline-block; width: 8px; height: 8px; margin: 0 3px 0 7px; border-radius: 50%; }
-  .home-map :global(.dot.cellage) { background: #2c7391; }
-  .home-map :global(.dot.both) { background: #247461; }
-  .home-map :global(.dot.genage) { background: #ad661c; }
-  .home-map :global(.map-jump) { position: absolute; bottom: 12px; left: 12px; font-size: .83rem; }
-  .home-map :global(.map-inspector) { padding: 18px; background: #f5f8fa; border-top: 1px solid var(--line); min-width: 0; }
+  .home-map :global(.map-jump) { display: inline-block; margin: 0 16px 14px; font-size: .85rem; }
+  .home-map :global(.map-inspector) { padding: 14px; background: var(--wash); border-top: 1px solid var(--line); min-width: 0; }
   .home-map :global(.inspector-header) { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-  .home-map :global(.inspector-header h2) { font-size: 1.45rem; margin: 0; overflow-wrap: anywhere; }
+  .home-map :global(.inspector-header h2) { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
   .home-map :global(.inspector-header button) { padding: 0 8px; }
   .home-map :global(.map-inspector h3) { font-size: 1rem; margin: 0; }
   .home-map :global(.map-inspector p) { color: var(--subtle); font-size: .88rem; margin: 4px 0 8px; }
   .home-map :global(.inspector-evidence) { display: inline-block; margin-top: 4px; font-size: .9rem; }
-  .home-map :global(.pair-preview) { padding: 12px; margin-top: 14px; background: white; border: 1px solid var(--line); border-radius: 7px; }
+  .home-map :global(.pair-preview) { padding: 12px; margin-top: 14px; background: white; border: 1px solid var(--line); border-radius: 3px; }
   .home-map :global(.pair-preview ul) { list-style: none; padding: 0; margin: 8px 0 12px; }
   .home-map :global(.pair-preview li) { margin-bottom: 7px; }
   .home-map :global(.pair-preview span) { display: block; color: var(--subtle); font-size: .81rem; }
@@ -148,6 +127,7 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-partners input) { width: 100%; margin: 10px 0 0; }
   .home-map :global(.map-partners table) { width: 100%; border-collapse: collapse; margin: 8px 0 14px; text-align: left; font-size: .85rem; }
   .home-map :global(.map-partners th), .home-map :global(.map-partners td) { border-bottom: 1px solid var(--line); padding: 6px 4px; }
+  .home-map :global(.map-partners thead th) { background: #e9edf0; }
   .home-map :global(.map-partners th:last-child), .home-map :global(.map-partners td:last-child) { text-align: right; white-space: nowrap; }
   .home-map :global(.map-partners td span) { display: block; color: var(--subtle); font-size: .8rem; }
   .home-map :global(.map-partners td button) { padding: 2px 4px; margin-left: -4px; color: var(--link); font-weight: 600; border-color: transparent; background: transparent; }
@@ -156,15 +136,11 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-sr-only) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (min-width: 900px) {
     .home-map :global(.graph-workspace.has-selection) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(305px, 29vw, 388px); }
-    .home-map :global(.map-inspector) { border-top: 0; border-left: 1px solid var(--line); height: var(--stage-height); overflow: auto; }
+    .home-map :global(.map-inspector) { border-top: 0; border-left: 1px solid var(--line); max-height: 750px; overflow: auto; }
     .home-map :global(.map-jump) { display: none; }
   }
   @media (max-width: 620px) {
-    .map-intro { margin-bottom: 10px; }
     .home-map :global(.graph-toolbar) { gap: 8px; padding-block: 10px; }
-    .home-map :global(.graph-workspace) { --stage-height: clamp(395px, 47svh, 530px); }
-    .home-map :global(.graph-toolbar), .home-map :global(.map-footer) { padding-inline: 12px; }
-    .home-map :global(.graph-canvas) { top: 47px; }
-    .home-map :global(.map-controls) { bottom: 8px; right: 8px; }
+    .home-map :global(.graph-toolbar) { padding-inline: 12px; }
   }
 </style>

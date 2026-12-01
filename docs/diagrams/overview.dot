@@ -12,9 +12,9 @@ digraph HaloOverview {
               URL="../../backend/app/services/pages_snapshot.py"];
     host [label="4 · Test and publish the artifact\nGitHub Actions → GitHub Pages",
           fillcolor="#e2f0e8", URL="index.html#pages", target="_top", tooltip="See the deployment checks"];
-    pathways [label="5a · Explore human pathways\n3D and 2D reactions and citations",
+    pathways [label="5a · Explore human pathways\n2D reaction figures, citations and SVGs",
               fillcolor="#e2f0e8", URL="../../frontend/src/components/PathwayIsland.tsx"];
-    browse [label="5b · Search the gene atlas\nInteraction partners and study links",
+    browse [label="5b · Search the gene atlas\nPathway overview, partners and study links",
             fillcolor="#e2f0e8", URL="../../frontend/src/lib/snapshot.ts"];
     download [label="5c · Download graph records\nPathway JSON and six atlas formats",
               fillcolor="#e2f0e8", URL="../../frontend/src/components/ExportIsland.tsx"];

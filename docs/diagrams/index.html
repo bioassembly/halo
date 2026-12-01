@@ -10,17 +10,17 @@ section:target{outline:2px solid #237969}section p{max-width:70ch}
 :focus-visible{outline:3px solid #b14d11;outline-offset:3px}
 @media print{body{background:white}nav,footer{display:none}section{break-inside:avoid}.figure svg{min-width:0}}
 </style><main><h1>How HALO works</h1><p>Start at step 1 in each view. Letters share a stage. Follow the arrow labels to choose a branch.</p><nav aria-label="Workflow views"><a href="#overview">View 1 · From source releases to research</a> <a href="#pages">View 2 · How GitHub Pages deploys</a></nav>
-<section id="overview" tabindex="-1"><h2>View 1 · From source releases to research</h2><p>Astro builds the pathway viewer and serves the selected Reactome records as JSON. The Pages snapshot step assembles the full gene atlas from pinned releases and writes a map index, gene records, a search index and six formats for download.</p><div class="figure"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="876pt" height="473pt" viewBox="0.00 0.00 876.18 472.68" aria-label="Astro builds the pathway viewer and serves the selected Reactome records as JSON. The Pages snapshot step assembles the full gene atlas from pinned releases and writes a map index, gene records, a search index and six formats for download." role="group">
+<section id="overview" tabindex="-1"><h2>View 1 · From source releases to research</h2><p>Astro builds the 2D pathway and atlas views and serves the selected Reactome records as JSON. The Pages snapshot step assembles the full gene atlas from pinned releases and writes a map index, gene records, a search index and six formats for download.</p><div class="figure"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="967pt" height="473pt" viewBox="0.00 0.00 966.68 472.68" aria-label="Astro builds the 2D pathway and atlas views and serves the selected Reactome records as JSON. The Pages snapshot step assembles the full gene atlas from pinned releases and writes a map index, gene records, a search index and six formats for download." role="group">
 <g id="overview--graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.84 456.84)">
 <title>HaloOverview</title>
-<polygon fill="#f8faf8" stroke="transparent" points="-15.84,15.84 -15.84,-456.84 860.34,-456.84 860.34,15.84 -15.84,15.84" />
+<polygon fill="#f8faf8" stroke="transparent" points="-15.84,15.84 -15.84,-456.84 950.84,-456.84 950.84,15.84 -15.84,15.84" />
 
 <g id="overview--node1" class="node">
 <title>build</title>
 <g id="overview--a_node1"><a xlink:href="../../Makefile" xlink:title="See the pages build target">
-<path fill="#ffffff" stroke="#487569" d="M614,-441C614,-441 212,-441 212,-441 206,-441 200,-435 200,-429 200,-429 200,-401 200,-401 200,-395 206,-389 212,-389 212,-389 614,-389 614,-389 620,-389 626,-395 626,-401 626,-401 626,-429 626,-429 626,-435 620,-441 614,-441" />
-<text text-anchor="middle" x="413" y="-420" font-family="Liberation Sans" font-size="15.00" fill="#20342f">1 · Build the Astro pages</text>
-<text text-anchor="middle" x="413" y="-403" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Static HTML, browser scripts and Reactome pathway JSON</text>
+<path fill="#ffffff" stroke="#487569" d="M677.5,-441C677.5,-441 275.5,-441 275.5,-441 269.5,-441 263.5,-435 263.5,-429 263.5,-429 263.5,-401 263.5,-401 263.5,-395 269.5,-389 275.5,-389 275.5,-389 677.5,-389 677.5,-389 683.5,-389 689.5,-395 689.5,-401 689.5,-401 689.5,-429 689.5,-429 689.5,-435 683.5,-441 677.5,-441" />
+<text text-anchor="middle" x="476.5" y="-420" font-family="Liberation Sans" font-size="15.00" fill="#20342f">1 · Build the Astro pages</text>
+<text text-anchor="middle" x="476.5" y="-403" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Static HTML, browser scripts and Reactome pathway JSON</text>
 </a>
 </g>
 </g>
@@ -28,102 +28,102 @@ section:target{outline:2px solid #237969}section p{max-width:70ch}
 <g id="overview--node2" class="node">
 <title>load</title>
 <g id="overview--a_node2"><a xlink:href="../../backend/app/services/seed_loader.py" xlink:title="2 · Check and load the bundled releases\nGenAge Human, CellAge and BioGRID joined by NCBI Gene ID">
-<path fill="#ffffff" stroke="#487569" d="M626,-352C626,-352 200,-352 200,-352 194,-352 188,-346 188,-340 188,-340 188,-312 188,-312 188,-306 194,-300 200,-300 200,-300 626,-300 626,-300 632,-300 638,-306 638,-312 638,-312 638,-340 638,-340 638,-346 632,-352 626,-352" />
-<text text-anchor="middle" x="413" y="-331" font-family="Liberation Sans" font-size="15.00" fill="#20342f">2 · Check and load the bundled releases</text>
-<text text-anchor="middle" x="413" y="-314" font-family="Liberation Sans" font-size="15.00" fill="#20342f">GenAge Human, CellAge and BioGRID joined by NCBI Gene ID</text>
+<path fill="#ffffff" stroke="#487569" d="M689.5,-352C689.5,-352 263.5,-352 263.5,-352 257.5,-352 251.5,-346 251.5,-340 251.5,-340 251.5,-312 251.5,-312 251.5,-306 257.5,-300 263.5,-300 263.5,-300 689.5,-300 689.5,-300 695.5,-300 701.5,-306 701.5,-312 701.5,-312 701.5,-340 701.5,-340 701.5,-346 695.5,-352 689.5,-352" />
+<text text-anchor="middle" x="476.5" y="-331" font-family="Liberation Sans" font-size="15.00" fill="#20342f">2 · Check and load the bundled releases</text>
+<text text-anchor="middle" x="476.5" y="-314" font-family="Liberation Sans" font-size="15.00" fill="#20342f">GenAge Human, CellAge and BioGRID joined by NCBI Gene ID</text>
 </a>
 </g>
 </g>
 
 <g id="overview--edge1" class="edge">
 <title>build-&gt;load</title>
-<path fill="none" stroke="#54736c" stroke-width="1.4" d="M413,-388.84C413,-380.54 413,-371.15 413,-362.25" />
-<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="416.5,-362.11 413,-352.11 409.5,-362.11 416.5,-362.11" />
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M476.5,-388.84C476.5,-380.54 476.5,-371.15 476.5,-362.25" />
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="480,-362.11 476.5,-352.11 473,-362.11 480,-362.11" />
 </g>
 
 <g id="overview--node3" class="node">
 <title>snapshot</title>
 <g id="overview--a_node3"><a xlink:href="../../backend/app/services/pages_snapshot.py" xlink:title="3 · Build the gene atlas files\nMap index, gene records, search index and exports">
-<path fill="#ffffff" stroke="#487569" d="M585.5,-252C585.5,-252 240.5,-252 240.5,-252 234.5,-252 228.5,-246 228.5,-240 228.5,-240 228.5,-212 228.5,-212 228.5,-206 234.5,-200 240.5,-200 240.5,-200 585.5,-200 585.5,-200 591.5,-200 597.5,-206 597.5,-212 597.5,-212 597.5,-240 597.5,-240 597.5,-246 591.5,-252 585.5,-252" />
-<text text-anchor="middle" x="413" y="-231" font-family="Liberation Sans" font-size="15.00" fill="#20342f">3 · Build the gene atlas files</text>
-<text text-anchor="middle" x="413" y="-214" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Map index, gene records, search index and exports</text>
+<path fill="#ffffff" stroke="#487569" d="M649,-252C649,-252 304,-252 304,-252 298,-252 292,-246 292,-240 292,-240 292,-212 292,-212 292,-206 298,-200 304,-200 304,-200 649,-200 649,-200 655,-200 661,-206 661,-212 661,-212 661,-240 661,-240 661,-246 655,-252 649,-252" />
+<text text-anchor="middle" x="476.5" y="-231" font-family="Liberation Sans" font-size="15.00" fill="#20342f">3 · Build the gene atlas files</text>
+<text text-anchor="middle" x="476.5" y="-214" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Map index, gene records, search index and exports</text>
 </a>
 </g>
 </g>
 
 <g id="overview--edge2" class="edge">
 <title>load-&gt;snapshot</title>
-<path fill="none" stroke="#54736c" stroke-width="1.4" d="M413,-299.76C413,-288.33 413,-274.62 413,-262.2" />
-<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="416.5,-262.15 413,-252.15 409.5,-262.15 416.5,-262.15" />
-<text text-anchor="middle" x="448" y="-273.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> linked records</text>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M476.5,-299.76C476.5,-288.33 476.5,-274.62 476.5,-262.2" />
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="480,-262.15 476.5,-252.15 473,-262.15 480,-262.15" />
+<text text-anchor="middle" x="511.5" y="-273.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> linked records</text>
 </g>
 
 <g id="overview--node4" class="node">
 <title>host</title>
 <g id="overview--a_node4"><a xlink:href="#pages" xlink:title="See the deployment checks" target="_top">
-<path fill="#e2f0e8" stroke="#487569" d="M522,-152C522,-152 304,-152 304,-152 298,-152 292,-146 292,-140 292,-140 292,-112 292,-112 292,-106 298,-100 304,-100 304,-100 522,-100 522,-100 528,-100 534,-106 534,-112 534,-112 534,-140 534,-140 534,-146 528,-152 522,-152" />
-<text text-anchor="middle" x="413" y="-131" font-family="Liberation Sans" font-size="15.00" fill="#20342f">4 · Test and publish the artifact</text>
-<text text-anchor="middle" x="413" y="-114" font-family="Liberation Sans" font-size="15.00" fill="#20342f">GitHub Actions → GitHub Pages</text>
+<path fill="#e2f0e8" stroke="#487569" d="M585.5,-152C585.5,-152 367.5,-152 367.5,-152 361.5,-152 355.5,-146 355.5,-140 355.5,-140 355.5,-112 355.5,-112 355.5,-106 361.5,-100 367.5,-100 367.5,-100 585.5,-100 585.5,-100 591.5,-100 597.5,-106 597.5,-112 597.5,-112 597.5,-140 597.5,-140 597.5,-146 591.5,-152 585.5,-152" />
+<text text-anchor="middle" x="476.5" y="-131" font-family="Liberation Sans" font-size="15.00" fill="#20342f">4 · Test and publish the artifact</text>
+<text text-anchor="middle" x="476.5" y="-114" font-family="Liberation Sans" font-size="15.00" fill="#20342f">GitHub Actions → GitHub Pages</text>
 </a>
 </g>
 </g>
 
 <g id="overview--edge3" class="edge">
 <title>snapshot-&gt;host</title>
-<path fill="none" stroke="#54736c" stroke-width="1.4" d="M413,-199.76C413,-188.33 413,-174.62 413,-162.2" />
-<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="416.5,-162.15 413,-152.15 409.5,-162.15 416.5,-162.15" />
-<text text-anchor="middle" x="452" y="-173.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> pages and data</text>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M476.5,-199.76C476.5,-188.33 476.5,-174.62 476.5,-162.2" />
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="480,-162.15 476.5,-152.15 473,-162.15 480,-162.15" />
+<text text-anchor="middle" x="515.5" y="-173.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> pages and data</text>
 </g>
 
 <g id="overview--node5" class="node">
 <title>pathways</title>
-<g id="overview--a_node5"><a xlink:href="../../frontend/src/components/PathwayIsland.tsx" xlink:title="5a · Explore human pathways\n3D and 2D reactions and citations">
-<path fill="#e2f0e8" stroke="#487569" d="M240,-52C240,-52 12,-52 12,-52 6,-52 0,-46 0,-40 0,-40 0,-12 0,-12 0,-6 6,0 12,0 12,0 240,0 240,0 246,0 252,-6 252,-12 252,-12 252,-40 252,-40 252,-46 246,-52 240,-52" />
-<text text-anchor="middle" x="126" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5a · Explore human pathways</text>
-<text text-anchor="middle" x="126" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">3D and 2D reactions and citations</text>
+<g id="overview--a_node5"><a xlink:href="../../frontend/src/components/PathwayIsland.tsx" xlink:title="5a · Explore human pathways\n2D reaction figures, citations and SVGs">
+<path fill="#e2f0e8" stroke="#487569" d="M277,-52C277,-52 12,-52 12,-52 6,-52 0,-46 0,-40 0,-40 0,-12 0,-12 0,-6 6,0 12,0 12,0 277,0 277,0 283,0 289,-6 289,-12 289,-12 289,-40 289,-40 289,-46 283,-52 277,-52" />
+<text text-anchor="middle" x="144.5" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5a · Explore human pathways</text>
+<text text-anchor="middle" x="144.5" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">2D reaction figures, citations and SVGs</text>
 </a>
 </g>
 </g>
 
 <g id="overview--edge4" class="edge">
 <title>host-&gt;pathways</title>
-<path fill="none" stroke="#54736c" stroke-width="1.4" d="M339.46,-99.89C299.56,-86.26 250.09,-69.37 208.83,-55.28" />
-<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="209.94,-51.96 199.35,-52.04 207.68,-58.59 209.94,-51.96" />
-<text text-anchor="middle" x="319.5" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open the site</text>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M391.43,-99.89C344.88,-86.15 287.08,-69.09 239.11,-54.93" />
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="239.93,-51.52 229.35,-52.04 237.95,-58.23 239.93,-51.52" />
+<text text-anchor="middle" x="363" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open the site</text>
 </g>
 
 <g id="overview--node6" class="node">
 <title>browse</title>
-<g id="overview--a_node6"><a xlink:href="../../frontend/src/lib/snapshot.ts" xlink:title="5b · Search the gene atlas\nInteraction partners and study links">
-<path fill="#e2f0e8" stroke="#487569" d="M531.5,-52C531.5,-52 294.5,-52 294.5,-52 288.5,-52 282.5,-46 282.5,-40 282.5,-40 282.5,-12 282.5,-12 282.5,-6 288.5,0 294.5,0 294.5,0 531.5,0 531.5,0 537.5,0 543.5,-6 543.5,-12 543.5,-12 543.5,-40 543.5,-40 543.5,-46 537.5,-52 531.5,-52" />
-<text text-anchor="middle" x="413" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5b · Search the gene atlas</text>
-<text text-anchor="middle" x="413" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Interaction partners and study links</text>
+<g id="overview--a_node6"><a xlink:href="../../frontend/src/lib/snapshot.ts" xlink:title="5b · Search the gene atlas\nPathway overview, partners and study links">
+<path fill="#e2f0e8" stroke="#487569" d="M621.5,-52C621.5,-52 331.5,-52 331.5,-52 325.5,-52 319.5,-46 319.5,-40 319.5,-40 319.5,-12 319.5,-12 319.5,-6 325.5,0 331.5,0 331.5,0 621.5,0 621.5,0 627.5,0 633.5,-6 633.5,-12 633.5,-12 633.5,-40 633.5,-40 633.5,-46 627.5,-52 621.5,-52" />
+<text text-anchor="middle" x="476.5" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5b · Search the gene atlas</text>
+<text text-anchor="middle" x="476.5" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Pathway overview, partners and study links</text>
 </a>
 </g>
 </g>
 
 <g id="overview--edge5" class="edge">
 <title>host-&gt;browse</title>
-<path fill="none" stroke="#54736c" stroke-width="1.4" d="M413,-99.76C413,-88.33 413,-74.62 413,-62.2" />
-<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="416.5,-62.15 413,-52.15 409.5,-62.15 416.5,-62.15" />
-<text text-anchor="middle" x="448.5" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open the atlas</text>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M476.5,-99.76C476.5,-88.33 476.5,-74.62 476.5,-62.2" />
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="480,-62.15 476.5,-52.15 473,-62.15 480,-62.15" />
+<text text-anchor="middle" x="512" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open the atlas</text>
 </g>
 
 <g id="overview--node7" class="node">
 <title>download</title>
 <g id="overview--a_node7"><a xlink:href="../../frontend/src/components/ExportIsland.tsx" xlink:title="5c · Download graph records\nPathway JSON and six atlas formats">
-<path fill="#e2f0e8" stroke="#487569" d="M832.5,-52C832.5,-52 585.5,-52 585.5,-52 579.5,-52 573.5,-46 573.5,-40 573.5,-40 573.5,-12 573.5,-12 573.5,-6 579.5,0 585.5,0 585.5,0 832.5,0 832.5,0 838.5,0 844.5,-6 844.5,-12 844.5,-12 844.5,-40 844.5,-40 844.5,-46 838.5,-52 832.5,-52" />
-<text text-anchor="middle" x="709" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5c · Download graph records</text>
-<text text-anchor="middle" x="709" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Pathway JSON and six atlas formats</text>
+<path fill="#e2f0e8" stroke="#487569" d="M923,-52C923,-52 676,-52 676,-52 670,-52 664,-46 664,-40 664,-40 664,-12 664,-12 664,-6 670,0 676,0 676,0 923,0 923,0 929,0 935,-6 935,-12 935,-12 935,-40 935,-40 935,-46 929,-52 923,-52" />
+<text text-anchor="middle" x="799.5" y="-31" font-family="Liberation Sans" font-size="15.00" fill="#20342f">5c · Download graph records</text>
+<text text-anchor="middle" x="799.5" y="-14" font-family="Liberation Sans" font-size="15.00" fill="#20342f">Pathway JSON and six atlas formats</text>
 </a>
 </g>
 </g>
 
 <g id="overview--edge6" class="edge">
 <title>host-&gt;download</title>
-<path fill="none" stroke="#54736c" stroke-width="1.4" d="M488.84,-99.89C530.09,-86.23 581.23,-69.3 623.84,-55.19" />
-<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="624.96,-58.51 633.35,-52.04 622.76,-51.87 624.96,-58.51" />
-<text text-anchor="middle" x="610" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open Export</text>
+<path fill="none" stroke="#54736c" stroke-width="1.4" d="M559.26,-99.89C604.46,-86.18 660.55,-69.16 707.16,-55.02" />
+<polygon fill="#54736c" stroke="#54736c" stroke-width="1.4" points="708.4,-58.3 716.95,-52.04 706.37,-51.6 708.4,-58.3" />
+<text text-anchor="middle" x="688.5" y="-73.2" font-family="Liberation Sans" font-size="11.00" fill="#35564e"> open Export</text>
 </g>
 </g>
 </svg></div><footer><a href="overview.dot">Editable DOT</a> <a href="overview.svg">Full-size SVG</a> <a href="../../Makefile">Pages build target</a> <a href="../../data/sources/manifest.json">Pinned source manifest</a> <a href="../../backend/app/services/seed_loader.py">Source loading and gene identity</a> <a href="../../scripts/prepare_biogrid.py">BioGRID archive filter</a> <a href="../../backend/app/services/pages_snapshot.py">Graph snapshot and exports</a> <a href="../../frontend/src/data/pathways.json">Pathway data</a> <a href="../../frontend/src/components/PathwayIsland.tsx">Pathway viewer</a> <a href="../../frontend/src/lib/snapshot.ts">Browser lookup and search</a> <a href="../../frontend/src/components/CiteHalo.astro">Copyable citations</a></footer></section>

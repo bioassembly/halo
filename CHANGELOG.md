@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-- Open on a rotatable 3D pathway graph with a 2D view. Explore three human Reactome excerpts covering mTOR signaling, autophagy initiation and the DNA damage response.
+- Open on a 2D pathway figure. Explore three human Reactome excerpts covering mTOR signaling, autophagy initiation and the DNA damage response.
 - Label directional reactions and complex membership separately. Open a relationship to see the Reactome record, cited papers and HALO gene pages.
-- Keep the full gene atlas accessible from the homepage and make pathway relationships downloadable as JSON.
-- Use study, source and record labels across the atlas and search.
+- Open the atlas on a connected pathway overview, with a figure and a filterable connection table for each gene. Download pathway data as JSON and figures as editable SVG.
+- Use study, source and record labels across the atlas and search. Unify type and controls across the site and present coverage and downloads as tables.
 
 ## 0.7.0 (2026-12-01)
 

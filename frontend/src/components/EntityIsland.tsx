@@ -37,7 +37,7 @@ export default function EntityIsland() {
   return <>
     <div className="entity-heading"><h1>{entity.label}</h1>
     {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
-    <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} on the map</a>
+    <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
       {!!interactions.length && <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a>}
       {pathwayLinks.map(link => <a key={link.url} href={link.url}>View in {link.label}</a>)}
     </p>

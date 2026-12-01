@@ -5,7 +5,7 @@
     {
       "id": "overview",
       "title": "From source releases to research",
-      "description": "Astro builds the pathway viewer and serves the selected Reactome records as JSON. The Pages snapshot step assembles the full gene atlas from pinned releases and writes a map index, gene records, a search index and six formats for download.",
+      "description": "Astro builds the 2D pathway and atlas views and serves the selected Reactome records as JSON. The Pages snapshot step assembles the full gene atlas from pinned releases and writes a map index, gene records, a search index and six formats for download.",
       "evidence": [
         {"label": "Pages build target", "path": "../../Makefile"},
         {"label": "Pinned source manifest", "path": "../../data/sources/manifest.json"},

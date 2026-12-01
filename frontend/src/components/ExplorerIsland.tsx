@@ -61,7 +61,7 @@ export default function ExplorerIsland() {
             <dt>Physical interaction partners</dt><dd>{partners}</dd>
             <dt>Aging records</dt><dd>{detail.relations.length - partners}</dd>
           </dl>
-          <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(detail.entity.id))}>Explore {detail.entity.label} on the map</a>
+          <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(detail.entity.id))}>Explore {detail.entity.label} in the atlas</a>
             <a href={entityPath(detail.entity.id)}>Open records for {detail.entity.label}</a></p>
         </section>}
       </div>
