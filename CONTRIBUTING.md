@@ -10,7 +10,7 @@ For changes to graph data, identify the upstream release or the cited study and 
 
 Reproduce the BioGRID slice with `python scripts/prepare_biogrid.py <release.zip> /tmp/biogrid.tsv`. Get the pinned archive from the source manifest and compare the generated checksum to `biogrid.sha256`. [Source manifest](data/sources/manifest.json)
 
-## Reviewing evidence
+## Reviewing studies and sources
 
 On the development server, the demo curation account is `curator@halo.local` with password `curator-pass`. Existing account records take precedence. Inspect sources and study context before approving an assertion. To correct a draft, submit the corrected relation through the API and reject the earlier draft. SQLite stores research proposals and decisions in `data/halo_state.db` unless `HALO_DB_PATH` overrides it. [Storage and backup guide](docs/DEPLOY.md)
 
@@ -22,6 +22,6 @@ If a push runs both **HALO checks** and a separate **pages build and deployment*
 
 ## Releasing
 
-HALO uses [Semantic Versioning](https://semver.org/) and is in initial development (`0.y.z`). Update `VERSION`, `CITATION.cff` (version, release date and preferred citation), and `CHANGELOG.md` in the release commit. Update the web package and lockfile together with `npm --prefix frontend version <version> --no-git-tag-version`.
+HALO uses [Semantic Versioning](https://semver.org/) and is in initial development (`0.y.z`). Keep incremental work under **Unreleased** in the changelog. Bundle changes into a release when they deliver a meaningful research capability, a substantial data update or an important fix. In the release commit, update `VERSION`, `CITATION.cff` (version, release date and preferred citation), and `CHANGELOG.md`. Update the web package and lockfile together with `npm --prefix frontend version <version> --no-git-tag-version`.
 
-Update both citation blocks in the README and check the release year in `frontend/src/components/CiteHalo.astro`. Run `make test` and commit the release changes. Create an annotated tag named `v<version>` on the checked commit, then push the branch and tag. GitHub Actions runs the suite for the tag and publishes the matching changelog entry as release notes.
+Update both citation blocks in the README and check the release year in `frontend/src/components/CiteHalo.astro`. Run `make test` and commit the release changes. Create an annotated tag named `v<version>` on the checked commit, then push the branch and tag. Only a pushed version tag triggers publication of a GitHub Release after its checks pass.
