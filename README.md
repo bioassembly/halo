@@ -2,7 +2,7 @@
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The published gene atlas provides catalogue entries, study records and connection tables. Search `MTOR + RICTOR` for physical association records or `genes that inhibit cellular senescence` for CellAge observations. The next update brings 2D diagrams to the pathways and gene atlas, with editable SVG downloads. The atlas opens on mTOR signaling, autophagy initiation and the DNA damage response. [Research and graph design](docs/graph-design.md)
+The published gene atlas provides catalogue entries, study records and connection tables. Search `MTOR + RICTOR` for physical association records or `genes that inhibit cellular senescence` for CellAge observations. The pathways and gene atlas use 2D diagrams with editable SVG downloads. The atlas opens on mTOR signaling, autophagy initiation and the DNA damage response. [Research and graph design](docs/graph-design.md)
 
 ## Coverage
 
@@ -33,7 +33,7 @@ Cite the HALO version you used and the relevant source datasets. [Citation metad
 **APA 7**
 
 ```text
-Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.7.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.7.0
+Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.8.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.8.0
 ```
 
 **BibTeX**
@@ -43,8 +43,8 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.7.0) [C
   author = {{Bioassembly}},
   title = {{HALO: Hallmarks of Aging Linked Ontology}},
   year = {2026},
-  version = {0.7.0},
-  url = {https://github.com/bioassembly/halo/tree/v0.7.0}
+  version = {0.8.0},
+  url = {https://github.com/bioassembly/halo/tree/v0.8.0}
 }
 ```
 
