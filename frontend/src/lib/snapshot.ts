@@ -78,7 +78,7 @@ export async function search(query: string, offset: number, limit: number): Prom
     const source = r.evidence[0];
     return {
       text: source.summary || (r.extraction_method === 'biogrid_release'
-        ? `${labels.get(r.from)} and ${labels.get(r.to)}: physical interaction evidence in BioGRID`
+        ? `BioGRID physical association between ${labels.get(r.from)} and ${labels.get(r.to)}`
         : `${labels.get(r.from)} ${r.type} ${labels.get(r.to)}`),
       edge: r.id,
       from_id: r.from,

@@ -1,0 +1,73 @@
+{
+  "source": {
+    "name": "Reactome",
+    "release": 98,
+    "organism": "Homo sapiens",
+    "taxonomyId": 9606,
+    "license": "CC0-1.0",
+    "licenseUrl": "https://reactome.org/license/",
+    "selection": "HALO excerpts of human Reactome events. Nodes summarize molecular entities and states. Arrows link selected participants through the stated relation. Co-substrates, intermediates and other components are omitted from the layout."
+  },
+  "pathways": [
+    {
+      "id": "mtor",
+      "title": "mTOR signaling",
+      "reactome": "R-HSA-165159",
+      "summary": "Selected components and phosphorylation targets of human mTOR complexes.",
+      "nodes": [
+        { "id": "rptor", "label": "RPTOR", "kind": "protein", "gene": "gene:rptor", "column": 0, "row": 0 },
+        { "id": "mtor", "label": "mTOR", "kind": "protein", "gene": "gene:mtor", "column": 0, "row": 1 },
+        { "id": "rictor", "label": "RICTOR", "kind": "protein", "gene": "gene:rictor", "column": 0, "row": 2 },
+        { "id": "mtorc1", "label": "mTORC1", "kind": "complex", "gene": null, "column": 1, "row": 0.4 },
+        { "id": "mtorc2", "label": "mTORC2", "kind": "complex", "gene": null, "column": 1, "row": 1.65 },
+        { "id": "eif4ebp1", "label": "4E-BP1", "kind": "protein", "gene": "gene:eif4ebp1", "column": 2, "row": 0 },
+        { "id": "rps6kb1", "label": "S6K1", "kind": "protein", "gene": "gene:rps6kb1", "column": 2, "row": 1 },
+        { "id": "akt1", "label": "AKT1", "kind": "protein", "gene": "gene:akt1", "column": 2, "row": 2 }
+      ],
+      "edges": [
+        { "id": "rptor-c1", "from": "rptor", "to": "mtorc1", "kind": "component", "label": "component of", "reactome": "R-HSA-377400", "pmids": [], "summary": "RPTOR is a component of the mTORC1 complex, along with MTOR and MLST8." },
+        { "id": "mtor-c1", "from": "mtor", "to": "mtorc1", "kind": "component", "label": "component of", "reactome": "R-HSA-377400", "pmids": [], "summary": "MTOR is the catalytic kinase subunit of mTORC1." },
+        { "id": "mtor-c2", "from": "mtor", "to": "mtorc2", "kind": "component", "label": "component of", "reactome": "R-HSA-198626", "pmids": [], "summary": "MTOR is the catalytic kinase subunit of mTORC2." },
+        { "id": "rictor-c2", "from": "rictor", "to": "mtorc2", "kind": "component", "label": "component of", "reactome": "R-HSA-198626", "pmids": [], "summary": "RICTOR is a component of the mTORC2 complex." },
+        { "id": "c1-4ebp1", "from": "mtorc1", "to": "eif4ebp1", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-165692", "pmids": ["15809305", "12150926"], "summary": "Activated mTORC1 phosphorylates 4E-BP1 when it is bound to eIF4E. This reduces 4E-BP1-mediated inhibition of translation initiation." },
+        { "id": "c1-s6k1", "from": "mtorc1", "to": "rps6kb1", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-165718", "pmids": ["15809305", "21602892"], "summary": "Activated mTORC1 phosphorylates S6K1 at Thr389 or the corresponding Thr412, depending on the RPS6KB1 isoform." },
+        { "id": "c2-akt1", "from": "mtorc2", "to": "akt1", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-9860800", "pmids": ["15718470"], "summary": "In this Reactome event for endothelial shear stress, membrane-associated mTORC2 phosphorylates AKT1 at Ser473." }
+      ]
+    },
+    {
+      "id": "autophagy",
+      "title": "Autophagy initiation",
+      "reactome": "R-HSA-1632852",
+      "summary": "mTORC1 and AMPK phosphorylate ULK1 at different sites under different nutrient conditions.",
+      "nodes": [
+        { "id": "mtorc1", "label": "mTORC1", "kind": "complex", "gene": null, "column": 0, "row": 0 },
+        { "id": "ampk", "label": "AMPK", "kind": "complex", "gene": null, "column": 0, "row": 1 },
+        { "id": "ulk1-s758", "label": "ULK1 (Ser758)", "kind": "protein", "gene": null, "column": 1, "row": 0 },
+        { "id": "ulk1-complex", "label": "ULK1 complex", "kind": "complex", "gene": null, "column": 1, "row": 1 },
+        { "id": "becn1", "label": "Beclin-1", "kind": "protein", "gene": "gene:becn1", "column": 2, "row": 1 }
+      ],
+      "edges": [
+        { "id": "c1-ulk1", "from": "mtorc1", "to": "ulk1-s758", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-5672010", "pmids": ["21258367", "21460621"], "summary": "When nutrients are abundant, mTORC1 phosphorylates ULK1 at human Ser758 in the ULK1 complex. This reduces the interaction between AMPK and ULK1." },
+        { "id": "ampk-ulk1", "from": "ampk", "to": "ulk1-complex", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-5665868", "pmids": ["21258367"], "summary": "In response to energy stress, AMPK phosphorylates ULK1 at activating sites distinct from the mTORC1 target site." },
+        { "id": "ulk1-becn1", "from": "ulk1-complex", "to": "becn1", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-5679205", "pmids": ["23685627"], "summary": "After amino-acid starvation or mTOR inhibition, active ULK1 phosphorylates Beclin-1 at Ser15, increasing PIK3C3 activity in the Beclin-1 complex." }
+      ]
+    },
+    {
+      "id": "dna-damage",
+      "title": "DNA damage and p53",
+      "reactome": "R-HSA-2559586",
+      "summary": "A route from DNA double-strand breaks to CDKN1A transcription in the human DNA damage response.",
+      "nodes": [
+        { "id": "dsb", "label": "DNA double-strand break", "kind": "event", "gene": null, "column": 0, "row": 1 },
+        { "id": "atm", "label": "ATM", "kind": "protein", "gene": "gene:atm", "column": 1, "row": 1 },
+        { "id": "tp53", "label": "p53", "kind": "protein", "gene": "gene:tp53", "column": 2, "row": 1 },
+        { "id": "cdkn1a", "label": "CDKN1A mRNA", "kind": "transcript", "gene": "gene:cdkn1a", "column": 3, "row": 1 }
+      ],
+      "edges": [
+        { "id": "dsb-atm", "from": "dsb", "to": "atm", "kind": "regulation", "label": "activates", "reactome": "R-HSA-2559586", "pmids": [], "summary": "The MRN complex binds the DNA break, recruits ATM and promotes ATM activation. The arrow summarizes this intermediate step." },
+        { "id": "atm-tp53", "from": "atm", "to": "tp53", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-5693609", "pmids": ["9733514"], "summary": "After DNA double-strand breaks, activated ATM phosphorylates p53 at Ser15, which contributes to p53 stabilization." },
+        { "id": "tp53-cdkn1a", "from": "tp53", "to": "cdkn1a", "kind": "regulation", "label": "induces", "reactome": "R-HSA-6803388", "pmids": ["8242752"], "summary": "p53 binds response elements in the CDKN1A promoter and stimulates transcription of the gene encoding p21." }
+      ]
+    }
+  ]
+}

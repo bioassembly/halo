@@ -2,13 +2,13 @@
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The homepage opens on a coverage map of all published entities. Select a gene to see a readable neighborhood and filter its full connection table. Select a partner to preview cited papers and share the selection. Search `MTOR + RICTOR` for a specific pair or `genes that inhibit cellular senescence` for CellAge observations. The downloadable graph gives research tools structured records with citations. [Research and graph design](docs/graph-design.md)
+The published gene atlas provides catalogue entries, study records and connection tables. Search `MTOR + RICTOR` for physical association records or `genes that inhibit cellular senescence` for CellAge observations. The next update adds a rotatable pathway view of mTOR signaling, autophagy initiation and the DNA damage response. [Research and graph design](docs/graph-design.md)
 
 ## Coverage
 
 | Bundled source | Records in HALO | Meaning of the connection |
 | --- | ---: | --- |
-| GenAge Human, build 21 | 307 | A human gene is listed in the candidate catalogue. The record retains the publisher's reasons for inclusion, which can include evidence from other species. |
+| GenAge Human, build 21 | 307 | A human gene is listed in the candidate catalogue. The record retains the publisher's reasons for inclusion, which can include findings from other species. |
 | CellAge, build 3 | 949 | A human gene is associated with cellular senescence in a cited cell study. Each record retains the reported effect, senescence type, cancer-cell flag and PMID. |
 | BioGRID Multi-Validated Physical Interactions, 4.4.244 | 32,182 | Experimental records for 6,932 pairs of human gene products. Each retains its BioGRID identifier, PMID and experimental method. |
 
@@ -20,7 +20,7 @@ HALO checks each bundled file's SHA-256 digest and row count before importing it
 
 ## Download the graph
 
-Download a machine-readable snapshot directly from GitHub Pages. The JSON includes entities, relations and the source manifest. CSV has one line per evidence record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
+Download a machine-readable snapshot directly from GitHub Pages. The JSON includes entities, relations and the source manifest. CSV has one line per source record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
 
 ## How HALO works
 
@@ -56,4 +56,4 @@ Cite Stark et al. (2006) for BioGRID and the individual publications supplied wi
 
 ## Contributing and license
 
-The source code is MIT-licensed. Bundled HAGR data uses the terms in the source manifest. Use GitHub Issues to report a source error, propose evidence, or request a feature. The contribution guide covers development and releases. [Issues](https://github.com/bioassembly/halo/issues)  [MIT license](LICENSE)  [Contribution guide](CONTRIBUTING.md)  [Dataset terms](data/sources/manifest.json)
+The source code is MIT-licensed. Bundled HAGR data uses the terms in the source manifest. Use GitHub Issues to report a source error, suggest a study, or request a feature. The contribution guide covers development and releases. [Issues](https://github.com/bioassembly/halo/issues)  [MIT license](LICENSE)  [Contribution guide](CONTRIBUTING.md)  [Dataset terms](data/sources/manifest.json)

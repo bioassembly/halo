@@ -90,7 +90,7 @@ export default function SearchIsland() {
           <ul className="search-results">{page.answer_card.bullets.map(b => <li key={b.edge}>
             <p>{b.text}</p>
             <a href={entityPath(b.from_id, b.edge)}>
-              View evidence record for {b.from_label}
+              Open record for {b.from_label}
             </a>{' '}
             {b.url && /^https?:\/\//i.test(b.url) && <a href={b.url} rel="noreferrer" target="_blank">{b.source}</a>}{' '}
             {b.pmid && <a href={'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(b.pmid) + '/'} rel="noreferrer" target="_blank">PMID {b.pmid}</a>}
@@ -103,7 +103,7 @@ export default function SearchIsland() {
             <button type="button" disabled={loading || page.offset + pageSize >= page.total}
               onClick={() => void run(result.query, page.offset + pageSize)}>Next page</button>
           </nav>}
-        </> : <p role="status">No published evidence matches this search.</p>
+        </> : <p role="status">No records match this search.</p>
       )}
     </section>
     {!ready && <p role="status">Loading search…</p>}

@@ -1,16 +1,16 @@
 ---
 import CiteHalo from '../components/CiteHalo.astro';
-import GraphMapIsland from '../components/GraphMapIsland';
+import ResearchGraphIsland from '../components/ResearchGraphIsland';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout wide>
   <div class="map-intro">
     <h1>Aging research graph</h1>
-    <p>Explore human genes, cellular senescence studies, and physical interaction evidence.</p>
+    <p>Trace human pathways from molecules to reactions and the studies behind each link.</p>
   </div>
   <div class="home-map">
-    <GraphMapIsland client:load />
+    <ResearchGraphIsland client:load />
     <noscript><p>Enable JavaScript to explore the map. {isPages && <a href={sitePath('data/halo.json')}>Download graph JSON</a>}</p></noscript>
   </div>
   <div class="map-notes">
@@ -18,7 +18,7 @@ import { isPages, sitePath } from '../lib/site';
     <p>
       <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> lists candidate human aging genes.
       <a href="https://genomics.senescence.info/cells/">CellAge</a> links genes to cellular senescence observations.
-      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> adds assay evidence for physical associations between products of genes in these datasets. Assay details are available on each pair’s evidence page.
+      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> adds records of physical associations between gene products in these datasets. Open a gene pair to see how its association was measured.
     </p>
     <p><a href={sitePath('explorer/')}>Browse the gene directory</a> or <a href={sitePath('export/')}>download the graph</a> for analysis. <a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Research and graph design</a></p>
     {!isPages && <p>Curators can review proposals in the <a href={sitePath('admin/')}>curation queue</a>.</p>}
@@ -32,6 +32,45 @@ import { isPages, sitePath } from '../lib/site';
   .map-intro p { margin: 0; color: #506477; }
   .map-notes { margin: 36px auto 0; max-width: 1000px; }
   .map-notes > p { max-width: 76ch; }
+  .home-map :global(.graph-views) { gap: 0 22px; border-bottom: 1px solid #d7e1e8; margin-bottom: 15px; }
+  .home-map :global(.graph-views a) { padding: 7px 2px; color: #4e6275; text-decoration: none; border-bottom: 2px solid transparent; }
+  .home-map :global(.graph-views a[aria-current="page"]) { color: #224b70; border-color: #224b70; font-weight: 650; }
+  .home-map :global(.pathway-panel) { border: 1px solid #d7e1e8; border-radius: 10px; overflow: hidden; background: white; }
+  .home-map :global(.pathway-toolbar) { display: flex; align-items: center; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid #d7e1e8; }
+  .home-map :global(.pathway-toolbar h2) { margin: 0 0 5px; font-size: 1.3rem; }
+  .home-map :global(.pathway-toolbar p) { margin: 0; color: #4e6275; font-size: .9rem; }
+  .home-map :global(.pathway-toolbar > :first-child) { flex: 1 1 280px; }
+  .home-map :global(.pathway-picker) { display: flex; align-items: center; gap: 8px; font-size: .9rem; min-width: 0; }
+  .home-map :global(.pathway-workspace) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 28%, 380px); }
+  .home-map :global(.pathway-figure) { min-width: 0; position: relative; background: #fbfcfd; }
+  .home-map :global(.pathway-canvas) { height: clamp(380px, 54svh, 620px); }
+  .home-map :global(.spatial-canvas) { display: block; width: 100%; touch-action: pan-y; cursor: grab; }
+  .home-map :global(.spatial-canvas:active) { cursor: grabbing; }
+  .home-map :global(.spatial-controls) { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; padding: 0 8px 10px; color: #4e6275; font-size: .8rem; }
+  .home-map :global(.spatial-controls span) { margin-right: 4px; }
+  .home-map :global(.spatial-controls button) { min-width: 32px; min-height: 32px; padding: 4px 8px; }
+  .home-map :global(.pathway-legend) { list-style: none; display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 0; padding: 9px 16px; border-top: 1px solid #d7e1e8; color: #4e6275; font-size: .85rem; }
+  .home-map :global(.pathway-legend i) { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; }
+  .home-map :global(.reaction-line) { border-top: 2px solid #315f85; }
+  .home-map :global(.component-line) { border-top: 2px dashed #627889; }
+  .home-map :global(.complex-key) { height: 11px; border: 2px solid #477e6e; background: #e6f1ec; border-radius: 3px; }
+  .home-map :global(.pathway-jump) { display: none; }
+  .home-map :global(.pathway-inspector) { min-width: 0; border-left: 1px solid #d7e1e8; background: #f5f8fa; padding: 18px; }
+  .home-map :global(.pathway-inspector h3) { margin: 0 0 14px; font-size: 1.1rem; }
+  .home-map :global(.pathway-inspector label) { display: block; margin-bottom: 4px; font-size: .85rem; }
+  .home-map :global(.pathway-inspector select) { width: 100%; }
+  .home-map :global(.pathway-record) { line-height: 1.5; margin: 12px 0; }
+  .home-map :global(.pathway-record h4) { margin: 0 0 7px; }
+  .home-map :global(.pathway-record p) { margin: 0 0 8px; color: #4e6275; font-size: .9rem; }
+  .home-map :global(.pathway-record ul), .home-map :global(.pathway-genes) { margin: 6px 0; padding-left: 18px; font-size: .88rem; }
+  .home-map :global(.pathway-genes:empty) { display: none; }
+  .home-map :global(.pathway-source) { padding-top: 10px; border-top: 1px solid #d7e1e8; font-size: .85rem; }
+  @media (max-width: 850px) {
+    .home-map :global(.pathway-workspace) { grid-template-columns: minmax(0, 1fr); }
+    .home-map :global(.pathway-inspector) { border-left: 0; border-top: 1px solid #d7e1e8; }
+    .home-map :global(.pathway-canvas) { height: clamp(345px, 46svh, 530px); }
+    .home-map :global(.pathway-jump) { display: inline-block; margin: 0 14px 9px; font-size: .84rem; }
+  }
   .home-map :global(.graph-panel) {
     --ink: #1a3045;
     --line: #d7e1e8;

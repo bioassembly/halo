@@ -1,6 +1,7 @@
 import { entityPath, sitePath } from "../lib/site";
 import { useEffect, useState } from 'react';
 import { api, type EntityDetail, type Relation } from '../lib/api';
+import pathways from '../data/pathways.json';
 import EvidenceList from './EvidenceList';
 
 export default function EntityIsland() {
@@ -11,7 +12,7 @@ export default function EntityIsland() {
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) { setError('Select a gene in the explorer.'); return; }
-    api.entity(id).then(setDetail).catch(e => setError(e instanceof Error ? e.message : 'Unable to load evidence.'));
+    api.entity(id).then(setDetail).catch(e => setError(e instanceof Error ? e.message : 'Unable to load gene records.'));
   }, []);
   useEffect(() => {
     if (detail && location.hash.startsWith('#record-')) {
@@ -19,8 +20,12 @@ export default function EntityIsland() {
     }
   }, [detail]);
   if (error) return <p role="alert">{error} <a href={sitePath("explorer/")}>Browse genes</a></p>;
-  if (!detail) return <p>Loading evidence…</p>;
+  if (!detail) return <p>Loading gene records…</p>;
   const { entity, relations } = detail;
+  const pathwayLinks = pathways.pathways.flatMap(pathway => {
+    const molecule = pathway.nodes.find(node => node.gene === entity.id);
+    return molecule ? [{ label: pathway.title, url: sitePath(`?pathway=${pathway.id}&molecule=${molecule.id}`) }] : [];
+  });
   const aging = relations.filter(r => r.extraction_method !== 'biogrid_release');
   const effects = [...new Set(aging.flatMap(r => r.evidence.flatMap(e => e.reported_effect ?? [])))].sort();
   const agingShown = aging.filter(r => !agingFilter || (agingFilter === 'genage_release'
@@ -34,12 +39,13 @@ export default function EntityIsland() {
     {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
     <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} on the map</a>
       {!!interactions.length && <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a>}
+      {pathwayLinks.map(link => <a key={link.url} href={link.url}>View in {link.label}</a>)}
     </p>
     </div>
     <details><summary>Identifiers</summary><dl>{Object.entries({HALO: entity.id, ...entity.ids}).map(([k,v]) =>
       <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
-    <h2>Aging evidence ({aging.length} records)</h2>
-    {!!effects.length && <label className="evidence-filter">Filter aging evidence <select value={agingFilter} onChange={event => setAgingFilter(event.target.value)}>
+    <h2>Aging records ({aging.length})</h2>
+    {!!effects.length && <label className="evidence-filter">Filter aging records <select value={agingFilter} onChange={event => setAgingFilter(event.target.value)}>
       <option value="">All aging records</option>
       {aging.some(r => r.extraction_method === 'genage_release') && <option value="genage_release">GenAge catalogue</option>}
       {effects.map(effect => <option key={effect} value={effect}>{effect === 'Unclear' ? 'Unclear effect' : `${effect} senescence`}</option>)}

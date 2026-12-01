@@ -4,23 +4,26 @@ digraph HaloOverview {
           fontcolor="#20342f", color="#487569", fillcolor="#ffffff", margin="0.18,0.12"];
     edge [fontname="Liberation Sans", fontsize=11, color="#54736c", fontcolor="#35564e", penwidth=1.4];
 
-    build [label="1 · Build the Astro pages\nStatic HTML and browser scripts under /halo/",
+    build [label="1 · Build the Astro pages\nStatic HTML, browser scripts and Reactome pathway JSON",
            URL="../../Makefile", tooltip="See the pages build target"];
     load [label="2 · Check and load the bundled releases\nGenAge Human, CellAge and BioGRID joined by NCBI Gene ID",
           URL="../../backend/app/services/seed_loader.py"];
-    snapshot [label="3 · Build the graph files\nMap index, entity evidence, search index and exports",
+    snapshot [label="3 · Build the gene atlas files\nMap index, gene records, search index and exports",
               URL="../../backend/app/services/pages_snapshot.py"];
     host [label="4 · Test and publish the artifact\nGitHub Actions → GitHub Pages",
           fillcolor="#e2f0e8", URL="index.html#pages", target="_top", tooltip="See the deployment checks"];
-    browse [label="5a · Find and cite evidence\nMap, interaction partners and study links",
+    pathways [label="5a · Explore human pathways\n3D and 2D reactions and citations",
+              fillcolor="#e2f0e8", URL="../../frontend/src/components/PathwayIsland.tsx"];
+    browse [label="5b · Search the gene atlas\nInteraction partners and study links",
             fillcolor="#e2f0e8", URL="../../frontend/src/lib/snapshot.ts"];
-    download [label="5b · Download graph records\nSix formats for analysis and AI research",
+    download [label="5c · Download graph records\nPathway JSON and six atlas formats",
               fillcolor="#e2f0e8", URL="../../frontend/src/components/ExportIsland.tsx"];
 
     build -> load;
     load -> snapshot [label=" linked records"];
     snapshot -> host [label=" pages and data"];
-    host -> browse [label=" open the site"];
+    host -> pathways [label=" open the site"];
+    host -> browse [label=" open the atlas"];
     host -> download [label=" open Export"];
-    { rank=same; browse; download; }
+    { rank=same; pathways; browse; download; }
 }

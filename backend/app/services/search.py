@@ -117,7 +117,7 @@ def build_answer_card(rows, entities, max_edges=5):
     for r in rows[:max_edges]:
         first = r["evidence"][0]
         a, b = entities[r["from"]]["label"], entities[r["to"]]["label"]
-        fallback = (f"{a} and {b}: physical interaction evidence in BioGRID"
+        fallback = (f"BioGRID physical association between {a} and {b}"
                     if r["extraction_method"] == "biogrid_release" else f"{a} {r['type']} {b}")
         bullets.append({
             "text": first.get("summary") or fallback,

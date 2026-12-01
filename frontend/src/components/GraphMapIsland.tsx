@@ -197,13 +197,13 @@ export default function GraphMapIsland() {
       </div>
       <div className="map-counts" role="status">{data && <>
         <span><strong>{genes.toLocaleString('en-US')}</strong> genes</span>
-        <span><strong>{data.records.toLocaleString('en-US')}</strong> evidence records</span>
+        <span><strong>{data.records.toLocaleString('en-US')}</strong> source records</span>
       </>}</div>
       <label className="map-layer">Show <select value={layer} disabled={!data} onChange={event =>
         focus({ ...view, layer: event.target.value as Layer })}>
-        <option value="overview">All evidence types</option>
+        <option value="overview">All relationship types</option>
         <option value="interactions">Physical associations</option>
-        <option value="aging">Aging evidence</option>
+        <option value="aging">Aging records</option>
       </select></label>
     </div>
 
@@ -236,7 +236,7 @@ export default function GraphMapIsland() {
             focus({ layer }); setQuery(''); queryInput.current?.focus(); setShowMatches(false);
           }}>×</button>
         </div>
-        <a className="inspector-evidence" href={entityPath(active.id)}>Read evidence for {active.label}</a>
+        <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
         {inspected && <PairPreview key={inspected.link.id} id={active.id} from={active.label}
           to={inspected.entity.label} record={inspected.link} clear={() => focus({ layer, id: active.id })}
           explore={() => choose(inspected.entity.id)} />}
@@ -250,14 +250,14 @@ export default function GraphMapIsland() {
           {!connections.length ? <p>No published connections for this view.</p>
             : !shown.length ? <p>No matching connections.</p>
             : <table aria-label={`${active.label} connections`}>
-              <thead><tr><th scope="col">Connection</th><th scope="col">Evidence</th></tr></thead>
+              <thead><tr><th scope="col">Connection</th><th scope="col">Records</th></tr></thead>
               <tbody>{shown.slice(0, partnerLimit).map(({ entity, link }) => <tr key={link.id}>
                 <td><button type="button" aria-pressed={selectedEdge === link.id}
                   onClick={() => focus({ layer, id: active.id, edge: link.id })}
                   aria-label={`Preview ${active.label} and ${entity.label}`}>{entity.label}</button>
                   <span><i className={`line-key ${link.kind}`} />{relationLabel(link)}</span></td>
                 <td><a href={entityPath(link.kind === 'interaction' ? active.id : link.from, link.kind === 'cellage' ? undefined : link.id)}
-                  aria-label={`Read evidence for ${active.label} and ${entity.label}`}>
+                  aria-label={`Open records for ${active.label} and ${entity.label}`}>
                   {link.kind === 'interaction' ? `${link.publications} ${link.publications === 1 ? 'paper' : 'papers'}`
                     : `${link.records} ${link.records === 1 ? 'record' : 'records'}`}
                 </a></td>
@@ -289,7 +289,7 @@ function PairPreview({ id, from, to, record, clear, explore }: {
     let active = true;
     api.entity(id).then(data => {
       const match = data.relations.find(relation => relation.id === record.id);
-      if (!match) throw new Error('Pair evidence is unavailable.');
+      if (!match) throw new Error('Records for this pair are unavailable.');
       const unique = new Map<string, Evidence>();
       for (const item of match.evidence) if (item.pmid && !unique.has(item.pmid)) unique.set(item.pmid, item);
       if (active) setPapers([...unique.values()].slice(0, 3));
@@ -302,15 +302,15 @@ function PairPreview({ id, from, to, record, clear, explore }: {
         <button type="button" aria-label="Clear pair preview" onClick={clear}>×</button></div>
       <p>{relationLabel(record)} ({record.records} {record.records === 1 ? 'record' : 'records'})</p>
       {record.kind === 'genage' && <p>GenAge lists the gene in its human aging catalogue.</p>}
-      {record.kind === 'cellage' && <p>CellAge records effects observed in senescence studies. Read the gene’s evidence for the reported outcome and cell context.</p>}
-      <a href={entityPath(record.from, record.kind === 'cellage' ? undefined : record.id)}>Read the source evidence</a>
+      {record.kind === 'cellage' && <p>CellAge records effects observed in senescence studies. Open the gene’s records for the reported outcome and cell context.</p>}
+      <a href={entityPath(record.from, record.kind === 'cellage' ? undefined : record.id)}>Open source records</a>
     </section>;
   }
   return <section className="pair-preview" aria-label="Selected interaction">
     <div className="inspector-header"><h3>{from} and {to}</h3>
       <button type="button" aria-label="Clear pair preview" onClick={clear}>×</button></div>
     <p>BioGRID physical association ({record.publications} {record.publications === 1 ? 'paper' : 'papers'})</p>
-    <p>Assays can report direct binding, association within a complex, or other physical evidence. Paper counts describe the size of the evidence set.</p>
+    <p>Assays can report direct binding or association within a complex. The paper count shows how many studies are listed.</p>
     {error ? <p role="status">Unable to load the paper preview.</p> : !papers ? <p role="status">Loading papers…</p>
       : <ul>{papers.map(paper => <li key={paper.pmid}>
         <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/`} target="_blank" rel="noreferrer">{paper.publication_author || `PMID ${paper.pmid}`}</a>
