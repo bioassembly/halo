@@ -15,12 +15,14 @@ const formats = [
 <BaseLayout title="HALO | Download data">
   <h1>Download the graph</h1>
   {isPages ? <>
-    <ul class="formats">
-      {formats.map(([label, extension, description]) => <li>
-        <h2>{label}</h2><p>{description}</p>
-        <a href={sitePath('data/halo.' + extension)} download={'halo.' + extension}>Download halo.{extension}</a>
-      </li>)}
-    </ul>
+    <table class="data-table" aria-label="Graph downloads">
+      <thead><tr><th scope="col">Format</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
+      <tbody>{formats.map(([label, extension, description]) => <tr>
+        <th scope="row">{label}</th><td>{description}</td>
+        <td><a href={sitePath('data/halo.' + extension)} download={'halo.' + extension}
+          aria-label={'Download halo.' + extension}>halo.{extension}</a></td>
+      </tr>)}</tbody>
+    </table>
     <p class="export-meta"><a href={sitePath('data/sources.json')} download="sources.json">Source manifest</a>
       <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a>
       <a href={sitePath('#citation')}>Cite HALO</a></p>
@@ -29,10 +31,5 @@ const formats = [
 </BaseLayout>
 
 <style>
-  .formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 14px; list-style: none; padding: 0; }
-  .formats li { display: flex; flex-direction: column; align-items: start; background: white; border: 1px solid #d7e0d9; border-radius: 10px; padding: 18px; }
-  .formats h2 { margin: 0; font-size: 1.15rem; }
-  .formats p { color: #485f57; margin: 8px 0 15px; }
-  .formats a { margin-top: auto; padding: 7px 10px; border: 1px solid #a6c4b7; border-radius: 6px; font-weight: 600; }
   .export-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 </style>
