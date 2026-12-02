@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Filter a gene's diagram and connection table together. Shared atlas links retain the filter and selected relationship.
+- Return from the atlas to the same gene, query and result page in the gene explorer.
+- Read the full relationship label on narrow screens and identify the selected pathway step with a screen reader.
+
 ## 0.8.0 (2026-12-01)
 
 - Explore 2D figures for mTOR signaling, autophagy initiation and the DNA damage response. Select a relationship to see its Reactome record, cited papers and linked HALO genes.

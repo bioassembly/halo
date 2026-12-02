@@ -43,10 +43,10 @@ const edgeNames: Record<string, string> = {
   other: 'Other recorded relationship'
 };
 
-function action(label: string, onClick: (() => void) | undefined, href: string | undefined, child: ReactNode) {
+function action(label: string, onClick: (() => void) | undefined, href: string | undefined, child: ReactNode, current: boolean) {
   if (href) return <a href={href} aria-label={label} className="figure-action">{child}</a>;
   if (!onClick) return child;
-  return <g role="button" tabIndex={0} aria-label={label} className="figure-action" onClick={onClick}
+  return <g role="button" tabIndex={0} aria-label={label} aria-current={current || undefined} className="figure-action" onClick={onClick}
     onKeyDown={event => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -69,16 +69,17 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const root = useRef<HTMLElement>(null);
-  const [narrow, setNarrow] = useState(false);
+  const [plotWidth, setPlotWidth] = useState(0);
   const id = useId();
   useEffect(() => {
     const element = root.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 650));
+    const observer = new ResizeObserver(([entry]) => setPlotWidth(entry.contentRect.width));
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
+  const narrow = plotWidth > 0 && plotWidth < 650;
   const transpose = flow && narrow;
   const nodeWidth = narrow ? 98 : 138;
   const nodeHeight = narrow ? 40 : 44;
@@ -92,6 +93,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
     y: ((transpose ? node.column : node.row) - firstRow) * rowGap + nodeHeight / 2 + 22
   }]));
   const width = Math.max(280, ...[...points.values()].map(point => point.x + nodeWidth / 2 + 22));
+  const scrollable = wide && narrow && width > plotWidth;
   const height = Math.max(100, ...[...points.values()].map(point => point.y + nodeHeight / 2 + 22));
   const selected = edges.find(edge => edge.id === active);
   const legend = [...new Set(edges.map(edge => edge.kind))];
@@ -113,8 +115,8 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
   };
 
   return <figure ref={root} className="research-figure">
-    {wide && narrow && <figcaption className="figure-scroll">Scroll across to see the full figure.</figcaption>}
-    <div className={`research-figure-plot${wide ? ' research-figure-wide' : ''}`}>
+    {scrollable && <figcaption className="figure-scroll">Scroll across to see the full figure.</figcaption>}
+    <div className={`research-figure-plot${scrollable ? ' research-figure-wide' : ''}`}>
       <svg ref={svg} className="research-figure-svg" width={width} height={figureHeight}
         viewBox={`0 0 ${width} ${figureHeight}`}
         aria-labelledby={`${id}-title ${id}-source`} role="group" fontFamily="Arial, sans-serif" fill="#18334b">
@@ -135,6 +137,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
             const dy = b.y - a.y;
             const cx = (a.x + b.x) / 2;
             const cy = (a.y + b.y) / 2;
+            const labelY = dx === 0 ? cy + 4 : cy - (nodes.length === 2 && dy === 0 ? nodeHeight / 2 + 7 : 6);
             const trim = Math.min((nodeWidth / 2 + 2) / Math.abs(dx), (nodeHeight / 2 + 2) / Math.abs(dy));
             const x = b.x - dx * trim;
             const y = b.y - dy * trim;
@@ -146,13 +149,13 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
               <path className="figure-mark" d={path} fill="none" stroke={color} strokeWidth={current ? 3.2 : 1.7}
                 strokeLinecap="round" strokeDasharray={dash} />
               {arrow && <path d="M 0 0 L -9 -4.5 L -9 4.5 Z" fill={color} transform={`translate(${x} ${y}) rotate(${angle})`} />}
-              {label && <text x={cx + (dx === 0 ? 8 : 0)} y={cy + (dx === 0 ? 4 : -6)}
+              {label && <text x={cx + (dx === 0 ? 8 : 0)} y={labelY}
                 textAnchor={dx === 0 ? 'start' : 'middle'} fontSize={narrow ? 10 : 12}
                 stroke="#fff" strokeWidth={3} paintOrder="stroke" fill={color}>{label}</text>}
             </g>;
             return <g key={edge.id} data-relationship={edge.id} data-reactome={edge.reactome}>{action(
-              edge.label ? `${a.label} ${edge.label} ${b.label}` : `${edgeNames[edge.kind]} between ${a.label} and ${b.label}`,
-              onEdge && (() => onEdge(edge.id)), edge.href, line
+              arrow || edge.kind === 'component' ? `${a.label} ${edge.label} ${b.label}` : `${edgeNames[edge.kind]} between ${a.label} and ${b.label}`,
+              onEdge && (() => onEdge(edge.id)), edge.href, line, current
             )}</g>;
           })}
           {[...points.values()].map(node => {
@@ -178,7 +181,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
               </text>
             </g>;
             return <g key={node.id} data-molecule={node.id}>{action(
-              node.label, onNode && node.kind !== 'focus' ? () => onNode(node.id) : undefined, node.href, shape
+              node.label, onNode && node.kind !== 'focus' ? () => onNode(node.id) : undefined, node.href, shape, node.id === active
             )}</g>;
           })}
         </g>

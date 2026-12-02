@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Evidence } from '../lib/api';
-import { atlasFigure, diagramLimit, indexGraph, layerConnections, relationLabel } from '../lib/graphLayout';
+import { atlasFigure, diagramLimit, indexGraph, layerConnections, matchesConnection, relationLabel } from '../lib/graphLayout';
 import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
 import { entityPath, sitePath } from '../lib/site';
 import pathways from '../data/pathways.json';
@@ -14,33 +14,36 @@ export default function GraphMapIsland() {
   const [query, setQuery] = useState('');
   const [showMatches, setShowMatches] = useState(false);
   const [view, setView] = useState<View>({ layer: 'overview' });
-  const [partnerQuery, setPartnerQuery] = useState('');
   const [partnerLimit, setPartnerLimit] = useState(10);
   const currentView = useRef<View>({ layer: 'overview' });
   const queryInput = useRef<HTMLInputElement>(null);
 
-  const focus = (requested: View, save = true) => {
+  const focus = (requested: View, mode: 'push' | 'replace' | 'restore' = 'push') => {
     const index = model.current;
     if (!index) return;
     const id = requested.id && index.entities.has(requested.id) ? requested.id : undefined;
-    const link = requested.edge && index.byId.get(requested.edge);
-    const edge = id && link && (link.from === id || link.to === id)
-      && (requested.layer === 'overview' || (link.kind === 'interaction') === (requested.layer === 'interactions'))
-      ? link.id : undefined;
-    const next = { layer: requested.layer, id, edge };
+    const filter = id ? requested.filter || undefined : undefined;
+    const selected = id && requested.edge
+      ? layerConnections(index.connected.get(id) ?? [], requested.layer).find(({ link }) => link.id === requested.edge)
+      : undefined;
+    const edge = selected && matchesConnection(selected, filter ?? '') ? selected.link.id : undefined;
+    const next = { layer: requested.layer, id, edge, filter };
     currentView.current = next;
     setView(next);
-    if (!save) return;
+    if (mode === 'restore') return;
     const url = new URL(location.href);
     url.searchParams.set('view', 'atlas');
-    for (const [key, value] of Object.entries({ node: id, edge, layer: next.layer === 'overview' ? undefined : next.layer })) {
+    for (const [key, value] of Object.entries({ node: id, edge, filter, layer: next.layer === 'overview' ? undefined : next.layer })) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
-    if (url.href !== location.href) history.pushState(null, '', url);
+    if (url.href !== location.href) {
+      if (mode === 'replace') history.replaceState(null, '', url);
+      else history.pushState(null, '', url);
+    }
   };
 
-  useEffect(() => { setPartnerQuery(''); setPartnerLimit(10); }, [view.id, view.layer]);
+  useEffect(() => { setPartnerLimit(10); }, [view.id, view.layer, view.filter]);
 
   useEffect(() => {
     let ended = false;
@@ -56,7 +59,8 @@ export default function GraphMapIsland() {
       const params = new URLSearchParams(location.search);
       const saved = params.get('layer');
       const layer = saved === 'aging' || saved === 'interactions' ? saved : 'overview';
-      focus({ layer, id: params.get('node') ?? undefined, edge: params.get('edge') ?? undefined }, false);
+      focus({ layer, id: params.get('node') ?? undefined, edge: params.get('edge') ?? undefined,
+        filter: params.get('filter') ?? undefined }, 'restore');
       const node = currentView.current.id;
       setQuery(node ? model.current?.entities.get(node)?.label ?? '' : '');
       setShowMatches(false);
@@ -68,28 +72,28 @@ export default function GraphMapIsland() {
   }, []);
 
   const q = query.trim().toLowerCase();
-  const matches = q && data ? [...data.entities.values()].flatMap(entity => {
+  const matches = useMemo(() => q && data ? [...data.entities.values()].flatMap(entity => {
     const label = entity.label.toLowerCase();
     const terms = [entity.id, entity.name ?? '', ...(entity.aliases ?? []), ...Object.values(entity.ids ?? {})]
       .map(term => term.toLowerCase());
     const rank = label === q ? 0 : terms.includes(q) ? 1
       : label.startsWith(q) ? 2 : terms.some(term => term.includes(q)) || label.includes(q) ? 3 : -1;
     return rank < 0 ? [] : [{ entity, rank }];
-  }).sort((a, b) => a.rank - b.rank || a.entity.label.localeCompare(b.entity.label)).slice(0, 6) : [];
+  }).sort((a, b) => a.rank - b.rank || a.entity.label.localeCompare(b.entity.label)).slice(0, 6) : [], [q, data]);
   const { layer, id: selected, edge: selectedEdge } = view;
   const active = selected ? data?.entities.get(selected) : undefined;
   const connections = layerConnections(selected ? data?.connected.get(selected) ?? [] : [], layer);
   const inspected = connections.find(({ link }) => link.id === selectedEdge);
-  const filter = partnerQuery.trim().toLowerCase();
-  const shown = connections.filter(({ entity, link }) =>
-    [entity.label, entity.name, ...(entity.aliases ?? []), relationLabel(link)].some(term => term?.toLowerCase().includes(filter)));
-  const genes = data ? [...data.entities.values()].filter(e => e.type === 'Gene').length : 0;
+  const filter = view.filter ?? '';
+  const shown = filter ? connections.filter(connection => matchesConnection(connection, filter)) : connections;
+  const figureCount = shown.length === 1 ? '1 connection shown'
+    : `${Math.min(diagramLimit, shown.length)} of ${shown.length} connections shown`;
   const choose = (id: string) => {
     focus({ layer, id });
     setQuery(data?.entities.get(id)?.label ?? '');
     setShowMatches(false);
   };
-  const figure = active && atlasFigure(active, connections, inspected);
+  const figure = active && atlasFigure(active, shown, inspected);
   const pathwayLinks = active ? pathways.pathways.flatMap(pathway => {
     const node = pathway.nodes.find(node => node.gene === active.id);
     return node ? [{ id: pathway.id, title: pathway.title, node: node.id }] : [];
@@ -119,11 +123,11 @@ export default function GraphMapIsland() {
         </div>}
       </div>
       <div className="map-counts" role="status">{data && <>
-        <span><strong>{genes.toLocaleString('en-US')}</strong> genes</span>
+        <span><strong>{data.genes.toLocaleString('en-US')}</strong> genes</span>
         <span><strong>{data.records.toLocaleString('en-US')}</strong> source records</span>
       </>}</div>
       {active && <label className="map-layer">Show <select value={layer} onChange={event =>
-        focus({ ...view, layer: event.target.value as Layer })}>
+        focus({ ...view, filter: undefined, layer: event.target.value as Layer })}>
         <option value="overview">All relationship types</option>
         <option value="interactions">Physical associations</option>
         <option value="aging">Aging records</option>
@@ -135,13 +139,21 @@ export default function GraphMapIsland() {
         {active && figure ? <>
           <div className="stage-caption">
             <button type="button" onClick={() => { focus({ layer }); setQuery(''); }}>Pathway overview</button>
-            <p>{inspected ? relationLabel(inspected.link)
-              : `${Math.min(diagramLimit, connections.length)} of ${connections.length} connections shown`}</p>
+            {!!connections.length && <label className="connection-filter">Filter connections
+              <input type="search" placeholder="Gene or relationship" value={filter}
+                onChange={event => focus({ ...view, filter: event.target.value }, 'replace')} />
+            </label>}
           </div>
-          <PathwayFigure title={`${active.label} connections`} source="HALO gene atlas"
-            nodes={figure.nodes} edges={figure.edges} active={selectedEdge ?? active.id} wide
-            onNode={id => { const partner = figure.partners.get(id); if (partner) choose(partner); }}
-            onEdge={edge => focus({ layer, id: active.id, edge })} />
+          {filter && !shown.length ? <p className="filter-empty" role="status">
+            No connections match “{filter}” for {active.label}.{' '}
+            <button type="button" onClick={() => focus({ ...view, filter: undefined }, 'replace')}>Clear filter</button>
+          </p> : <>
+            {!inspected && <p className="figure-count" role="status">{figureCount}</p>}
+            <PathwayFigure title={`${active.label} connections`} source="HALO gene atlas"
+              nodes={figure.nodes} edges={figure.edges} active={selectedEdge ?? active.id} wide
+              onNode={id => { const partner = figure.partners.get(id); if (partner) choose(partner); }}
+              onEdge={edge => focus({ ...view, edge })} />
+          </>}
           <a className="map-jump" href="#map-selection">{active.label} details ↓</a>
         </> : <>
           <AtlasOverview />
@@ -165,22 +177,16 @@ export default function GraphMapIsland() {
           <a href={sitePath(`?pathway=${path.id}&molecule=${path.node}`)}>{path.title}</a>
         </li>)}</ul>}
         {inspected && <PairPreview key={inspected.link.id} id={active.id} from={active.label}
-          to={inspected.entity.label} record={inspected.link} clear={() => focus({ layer, id: active.id })}
+          to={inspected.entity.label} record={inspected.link} clear={() => focus({ ...view, edge: undefined })}
           explore={() => choose(inspected.entity.id)} />}
         <section className="map-partners" aria-labelledby="map-partners-title">
-          <h3 id="map-partners-title">{active.label} connections <span>({connections.length})</span></h3>
-          {!!connections.length && <label className="map-sr-only" htmlFor="map-partner-query">Filter connections</label>}
-          {!!connections.length && <input id="map-partner-query" type="search" placeholder="Search gene or relationship" value={partnerQuery} onChange={event => {
-            setPartnerQuery(event.target.value);
-            setPartnerLimit(10);
-          }} />}
+          <h3 id="map-partners-title">{active.label} connections <span>({filter.trim() ? `${shown.length} of ${connections.length}` : connections.length})</span></h3>
           {!connections.length ? <p>No published connections for this view.</p>
-            : !shown.length ? <p>No matching connections.</p>
-            : <table aria-label={`${active.label} connections`}>
+            : shown.length > 0 && <table aria-label={`${active.label} connections`}>
               <thead><tr><th scope="col">Connection</th><th scope="col">Records</th></tr></thead>
               <tbody>{shown.slice(0, partnerLimit).map(({ entity, link }) => <tr key={link.id}>
                 <td><button type="button" aria-pressed={selectedEdge === link.id}
-                  onClick={() => focus({ layer, id: active.id, edge: link.id })}
+                  onClick={() => focus({ ...view, edge: link.id })}
                   aria-label={`Preview ${active.label} and ${entity.label}`}>{entity.label}</button>
                   <span><i className={`line-key ${link.kind}`} />{relationLabel(link)}</span></td>
                 <td><a href={entityPath(link.kind === 'interaction' ? active.id : link.from, link.kind === 'cellage' ? undefined : link.id)}
@@ -229,7 +235,7 @@ function PairPreview({ id, from, to, record, clear, explore }: {
     <div className="inspector-header"><h3>{from} and {to}</h3>
       <button type="button" aria-label="Clear pair preview" onClick={clear}>×</button></div>
     <p>BioGRID physical association ({record.publications} {record.publications === 1 ? 'paper' : 'papers'})</p>
-    <p>Assays can report direct binding or association within a complex. The paper count shows how many studies are listed.</p>
+    <p>These assays can detect direct binding or association within a complex.</p>
     {error ? <p role="status">Unable to load the paper preview.</p> : !papers ? <p role="status">Loading papers…</p>
       : <ul>{papers.map(paper => <li key={paper.pmid}>
         <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/`} target="_blank" rel="noreferrer">{paper.publication_author || `PMID ${paper.pmid}`}</a>

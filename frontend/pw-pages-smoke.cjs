@@ -35,6 +35,45 @@ async function openBeforeIslandLoads(page, url, island) {
   return allowScript;
 }
 
+async function inspectLayouts(page, base) {
+  const directory = process.env.HALO_POLISH_IMAGES;
+  if (directory) fs.mkdirSync(directory, {recursive:true});
+  for (const [size, width, height] of [['desktop', 1440, 960], ['phone', 390, 844]]) {
+    await page.setViewportSize({width, height});
+    for (const [name, query] of [
+      ['pathway', '?pathway=mtor&step=c1-4ebp1'],
+      ['atlas', '?view=atlas'],
+      ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260']
+    ]) {
+      await page.goto(new URL(query, base).href);
+      if (name === 'pathway') await page.getByRole('link', {name:'PubMed 12150926'}).waitFor();
+      if (name === 'atlas') await page.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
+      if (name === 'pair') await page.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
+      const figure = page.locator('.research-figure-plot');
+      // Wait for the SVG to take its desktop or phone layout after hydration.
+      await page.waitForFunction(narrow => {
+        const label = document.querySelector('.research-figure-svg [data-molecule] text');
+        return label?.getAttribute('font-size') === (narrow ? '11' : '14');
+      }, size === 'phone');
+      const scrolls = await figure.evaluate(el => el.scrollWidth > el.clientWidth);
+      assert.equal(await page.locator('.figure-scroll').count(), Number(scrolls), `${name} scroll hint on ${size}`);
+      if (name === 'pair') {
+        const labelClear = await figure.evaluate(el => {
+          const text = el.querySelector('[data-relationship] text').getBoundingClientRect();
+          return [...el.querySelectorAll('[data-molecule] .figure-mark')].every(node => {
+            const box = node.getBoundingClientRect();
+            return text.bottom <= box.top || text.top >= box.bottom || text.right <= box.left || text.left >= box.right;
+          });
+        });
+        assert.ok(labelClear, `A gene box covers the relationship label on ${size}`);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} overflows on ${size}`);
+      if (directory) await page.locator(name === 'pathway' ? '.pathway-panel' : '.graph-panel')
+        .screenshot({path:path.join(directory, size + '-' + name + '.png')});
+    }
+  }
+}
+
 (async () => {
   const server = process.env.HALO_PAGES_URL ? null : await serve();
   const base = new URL(process.env.HALO_PAGES_URL || `http://127.0.0.1:${server.address().port}/halo/`);
@@ -81,13 +120,30 @@ async function openBeforeIslandLoads(page, url, island) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const pathwayData = await page.request.get(new URL('data/pathways.json', base).href);
     assert.equal(pathwayData.status(), 200);
-    assert.equal((await pathwayData.json()).pathways.length, 3);
+    const { pathways } = await pathwayData.json();
+    for (const excerpt of pathways) {
+      await pathway.getByLabel('Pathway', {exact:true}).selectOption(excerpt.id);
+      const labels = new Map(excerpt.nodes.map(node => [node.id, node.label]));
+      for (const edge of excerpt.edges) {
+        const title = [labels.get(edge.from), edge.label, labels.get(edge.to)].join(' ');
+        const step = figure.getByRole('button', {name:title, exact:true});
+        await step.press('Enter');
+        assert.equal(await pathway.getByLabel('Relationship').inputValue(), edge.id);
+        assert.equal(await step.getAttribute('aria-current'), 'true', title);
+        const source = pathway.getByRole('link', {name:'Reactome ' + edge.reactome, exact:true});
+        assert.equal(await source.getAttribute('href'), 'https://reactome.org/content/detail/' + edge.reactome);
+        for (const pmid of edge.pmids) {
+          assert.equal(await pathway.getByRole('link', {name:'PubMed ' + pmid}).getAttribute('href'),
+            'https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/');
+        }
+      }
+    }
     await page.getByRole('link', {name:'Gene atlas', exact:true}).click();
     const map = page.getByRole('region', {name:'Gene atlas'});
     const atlas = map.locator('svg.research-figure-svg');
     await atlas.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
     assert.equal(await atlas.locator('[data-molecule="mtorc1"]').count(), 1);
-    assert.equal(await atlas.locator('[data-relationship]').count(), 13);
+    assert.equal(await atlas.locator('[data-relationship]').count(), pathways.reduce((n, p) => n + p.edges.length, 0));
     const figureDownload = page.waitForEvent('download');
     await map.getByRole('button', {name:'Download figure (SVG)'}).click();
     const downloadedFigure = fs.readFileSync(await (await figureDownload).path(), 'utf8');
@@ -126,13 +182,26 @@ async function openBeforeIslandLoads(page, url, island) {
     await connections.getByRole('button', {name:'Preview MTOR and Cellular senescence'}).click();
     await map.getByRole('region', {name:'Selected relationship'}).getByText(/effects observed in senescence studies/).waitFor();
     await map.getByRole('combobox', {name:'Show'}).selectOption('interactions');
-    await map.getByLabel('Filter connections').fill('RICTOR');
-    await map.getByRole('button', {name:'Preview MTOR and RICTOR'}).click();
+    const filter = map.getByLabel('Filter connections');
+    await filter.fill('RICTOR');
+    assert.equal(await atlas.locator('[data-relationship]').count(), 1, 'The diagram must follow the connection filter');
+    assert.equal(await connections.getByRole('row').count(), 2);
+    await atlas.getByRole('button', {name:/Physical association.*RICTOR/i}).press('Enter');
     const preview = map.getByRole('region', {name:'Selected interaction'});
     await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
     await preview.getByText(/association within a complex/).waitFor();
     assert.equal(new URL(page.url()).searchParams.get('edge'), 'biogrid-2475-253260');
     await page.reload();
+    await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
+    assert.equal(await filter.inputValue(), 'RICTOR');
+    await filter.fill('no-such-partner');
+    assert.equal(await preview.count(), 0, 'An excluded pair still has an open preview');
+    assert.equal(await atlas.locator('[data-relationship]').count(), 0);
+    assert.equal(await connections.count(), 0);
+    await map.getByRole('button', {name:'Clear filter', exact:true}).click();
+    assert.equal(await atlas.locator('[data-relationship]').count(), 12);
+    await filter.fill('RICTOR');
+    await connections.getByRole('button', {name:'Preview MTOR and RICTOR'}).click();
     await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
     assert.equal(await map.getByRole('combobox', {name:'Show'}).inputValue(), 'interactions');
     await preview.getByRole('link', {name:'View all 85 records'}).click();
@@ -151,6 +220,29 @@ async function openBeforeIslandLoads(page, url, island) {
     await page.getByLabel('Filter aging records').selectOption('genage_release');
     assert.equal(await page.getByRole('link', {name:'PMID 31219803'}).count(), 0);
     assert.equal(new URL(page.url()).pathname, new URL('entity/', base).pathname);
+
+    await page.goto(new URL('explorer/', base).href);
+    const lookup = page.getByLabel('Gene symbol, name or NCBI Gene ID');
+    const summary = page.getByRole('region', {name:'Gene summary'});
+    await lookup.fill('FOXO');
+    await page.getByRole('button', {name:'Find genes'}).click();
+    await page.getByRole('button', {name:/^FOXO3\b/}).click();
+    await summary.getByRole('heading', {name:'FOXO3', exact:true}).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'FOXO');
+    await summary.getByRole('link', {name:'Explore FOXO3 in the atlas'}).click();
+    await map.getByRole('heading', {name:'FOXO3', exact:true}).waitFor();
+    await page.goBack();
+    await page.reload();
+    await summary.getByRole('heading', {name:'FOXO3', exact:true}).waitFor();
+    assert.equal(await lookup.inputValue(), 'FOXO');
+    await lookup.fill('');
+    await page.getByRole('button', {name:'Find genes'}).click();
+    await page.getByRole('button', {name:'Next', exact:true}).click();
+    await page.getByText(/Showing 21–40 of/).waitFor();
+    await page.reload();
+    await page.getByText(/Showing 21–40 of/).waitFor();
+    await page.goBack();
+    await page.getByText(/Showing 1–20 of/).waitFor();
 
     const searchUrl = await page.getByRole('link', {name:'Search records', exact:true}).getAttribute('href');
     const allowSearchScript = await openBeforeIslandLoads(page, new URL(searchUrl, base).href, 'SearchIsland');
@@ -190,6 +282,7 @@ async function openBeforeIslandLoads(page, url, island) {
       assert.equal(response.status(), 200, extension);
       assert.ok((await response.body()).length > 1000, extension);
     }
+    await inspectLayouts(page, base);
     assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
     assert.deepEqual(errors, []);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

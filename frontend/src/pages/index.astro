@@ -48,9 +48,7 @@ import { isPages, sitePath } from '../lib/site';
     stroke-width: 3;
   }
   .home-map :global(.figure-download) { margin: 0 16px; font-size: .86rem; }
-  @media (max-width: 620px) {
-    .home-map :global(.research-figure-wide .research-figure-svg) { max-width: none; }
-  }
+  .home-map :global(.research-figure-wide .research-figure-svg) { max-width: none; }
   .home-map :global(.pathway-jump) { display: none; }
   .home-map :global(.pathway-inspector) { min-width: 0; border-left: 1px solid var(--line); background: var(--wash); padding: 14px; }
   .home-map :global(.pathway-inspector h3) { margin: 0 0 14px; font-size: 1.1rem; }
@@ -81,7 +79,7 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-find) { flex: 1 1 370px; min-width: 0; max-width: 490px; position: relative; z-index: 2; }
   .home-map :global(.map-find form) { display: flex; min-width: 0; gap: 8px; }
   .home-map :global(.map-find input) { min-width: 0; flex: 1; padding: 8px 11px; }
-  .home-map :global(.map-find input::placeholder), .home-map :global(.map-partners input::placeholder) { color: var(--subtle); font-size: .88rem; }
+  .home-map :global(.map-find input::placeholder), .home-map :global(.connection-filter input::placeholder) { color: var(--subtle); font-size: .88rem; }
   .home-map :global(.map-find form button) {
     color: white; background: #224b70; border-color: #224b70; border-radius: 3px; font-weight: 600; white-space: nowrap;
   }
@@ -102,8 +100,11 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-layer) { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
   .home-map :global(.graph-stage) { min-width: 0; background: white; }
   .home-map :global(.stage-caption) { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 14px; padding: 12px 16px 0; }
-  .home-map :global(.stage-caption p), .home-map :global(.stage-note) { margin: 0; color: var(--subtle); font-size: .86rem; }
-  .home-map :global(.stage-note), .home-map :global(.graph-stage > p:not(.stage-caption)) { padding: 0 16px 12px; }
+  .home-map :global(.connection-filter) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: .88rem; }
+  .home-map :global(.connection-filter input) { width: 12rem; max-width: 100%; }
+  .home-map :global(.figure-count), .home-map :global(.stage-note) { margin: 0; color: var(--subtle); font-size: .86rem; }
+  .home-map :global(.graph-stage > p) { padding: 8px 16px; }
+  .home-map :global(.filter-empty) { overflow-wrap: anywhere; }
   .home-map :global(.atlas-pathway-links) { padding-left: 18px; margin: 8px 0 0; font-size: .86rem; }
   .home-map :global(.line-key) { display: inline-block; width: 18px; margin-right: 5px; vertical-align: middle; border-top: 2px solid #677d90; }
   .home-map :global(.line-key.cellage) { border-top: 2px dotted #2c7391; }
@@ -124,7 +125,6 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.pair-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .86rem; }
   .home-map :global(.map-partners) { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
   .home-map :global(.map-partners h3 span) { color: var(--subtle); font-weight: normal; }
-  .home-map :global(.map-partners input) { width: 100%; margin: 10px 0 0; }
   .home-map :global(.map-partners table) { width: 100%; border-collapse: collapse; margin: 8px 0 14px; text-align: left; font-size: .85rem; }
   .home-map :global(.map-partners th), .home-map :global(.map-partners td) { border-bottom: 1px solid var(--line); padding: 6px 4px; }
   .home-map :global(.map-partners thead th) { background: #e9edf0; }

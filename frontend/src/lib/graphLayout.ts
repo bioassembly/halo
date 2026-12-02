@@ -2,7 +2,7 @@ import type { Entity, MapRelation, MapSnapshot } from './api';
 import type { FigureEdge, FigureNode } from '../components/PathwayFigure';
 
 export type Layer = 'overview' | 'interactions' | 'aging';
-export interface View { layer: Layer; id?: string; edge?: string; }
+export interface View { layer: Layer; id?: string; edge?: string; filter?: string; }
 type LinkKind = 'interaction' | 'cellage' | 'genage' | 'other';
 export interface MapLink extends MapRelation { kind: LinkKind; }
 export interface Connection { entity: Entity; link: MapLink; }
@@ -27,6 +27,12 @@ export function relationLabel(link: MapLink) {
   }
 }
 
+export function matchesConnection({ entity, link }: Connection, filter: string) {
+  const term = filter.trim().toLowerCase();
+  return !term || [entity.label, entity.name, ...(entity.aliases ?? []), relationLabel(link)]
+    .some(value => value?.toLowerCase().includes(term));
+}
+
 export function indexGraph(graph: MapSnapshot) {
   const entities = new Map(graph.entities.map(entity => [entity.id, entity]));
   const links = new Map<string, MapLink>();
@@ -43,9 +49,7 @@ export function indexGraph(graph: MapSnapshot) {
     if (existing) existing.records += record.records;
     else links.set(key, { ...record, kind });
   }
-  const byId = new Map<string, MapLink>();
   for (const link of links.values()) {
-    byId.set(link.id, link);
     addConnection(link.from, link.to, link);
     if (link.from !== link.to) addConnection(link.to, link.from, link);
   }
@@ -57,7 +61,8 @@ export function indexGraph(graph: MapSnapshot) {
     list.sort((a, b) => Number(a.link.kind === 'interaction') - Number(b.link.kind === 'interaction')
       || b.link.publications - a.link.publications || a.entity.label.localeCompare(b.entity.label));
   }
-  return { entities, byId, connected, records };
+  const genes = graph.entities.filter(entity => entity.type === 'Gene').length;
+  return { entities, connected, records, genes };
 }
 export type GraphIndex = ReturnType<typeof indexGraph>;
 
