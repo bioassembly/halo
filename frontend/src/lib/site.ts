@@ -5,7 +5,9 @@ export function sitePath(path = '') {
   return base + path.replace(/^\/+/, '');
 }
 
-export function entityPath(id: string, edge?: string) {
+export function entityPath(id: string, edge?: string, pmid?: string) {
   const fragment = edge ? '#record-' + encodeURIComponent(edge) : '';
-  return sitePath('entity/?id=' + encodeURIComponent(id) + fragment);
+  const params = new URLSearchParams({ id });
+  if (pmid) params.set('pmid', pmid);
+  return sitePath('entity/?' + params + fragment);
 }

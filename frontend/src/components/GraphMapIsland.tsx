@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Evidence } from '../lib/api';
+import { assayMethods, assaysByPaper, countLabel } from '../lib/assays';
 import { atlasFigure, diagramLimit, indexGraph, layerConnections, matchesConnection, relationLabel } from '../lib/graphLayout';
 import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
 import { entityPath, sitePath } from '../lib/site';
@@ -208,7 +209,7 @@ export default function GraphMapIsland() {
 function PairPreview({ id, from, to, record, clear, explore }: {
   id: string; from: string; to: string; record: MapLink; clear: () => void; explore: () => void;
 }) {
-  const [papers, setPapers] = useState<Evidence[] | null>(null);
+  const [papers, setPapers] = useState<[string, Evidence[]][] | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     if (record.kind !== 'interaction') return;
@@ -216,9 +217,7 @@ function PairPreview({ id, from, to, record, clear, explore }: {
     api.entity(id).then(data => {
       const match = data.relations.find(relation => relation.id === record.id);
       if (!match) throw new Error('Records for this pair are unavailable.');
-      const unique = new Map<string, Evidence>();
-      for (const item of match.evidence) if (item.pmid && !unique.has(item.pmid)) unique.set(item.pmid, item);
-      if (active) setPapers([...unique.values()].slice(0, 3));
+      if (active) setPapers([...assaysByPaper(match.evidence)].slice(0, 3));
     }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
   }, [id, record]);
@@ -238,9 +237,10 @@ function PairPreview({ id, from, to, record, clear, explore }: {
     <p>BioGRID physical association ({record.publications} {record.publications === 1 ? 'paper' : 'papers'})</p>
     <p>These assays can detect direct binding or association within a complex.</p>
     {error ? <p role="status">Unable to load the paper preview.</p> : !papers ? <p role="status">Loading papers…</p>
-      : <ul>{papers.map(paper => <li key={paper.pmid}>
-        <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/`} target="_blank" rel="noreferrer">{paper.publication_author || `PMID ${paper.pmid}`}</a>
-        <span>{paper.experimental_method}</span>
+      : <ul>{papers.map(([pmid, assays]) => <li key={pmid}>
+        <a href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}/`} target="_blank" rel="noreferrer">{assays[0].publication_author || `PMID ${pmid}`}</a>
+        <span><a href={entityPath(id, record.id, pmid)} aria-label={`View ${countLabel(assays.length, 'assay')} for PMID ${pmid}`}>
+          {countLabel(assays.length, 'assay')}</a>{assayMethods(assays).map(method => ' · ' + method).join('')}</span>
       </li>)}</ul>}
     <div className="pair-actions"><a href={entityPath(id, record.id)}>View all {record.records} records</a>
       <button type="button" onClick={explore}>Explore {to}</button></div>

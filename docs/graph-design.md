@@ -32,5 +32,6 @@ Each figure exports as a standalone SVG with editable text, a legend and its sou
 
 - Search `FRAP1`, select `MTOR`, and switch to Aging records. The two connections show a GenAge listing and a CellAge observation, each with a link to its source.
 - Switch to physical associations and filter for `RICTOR`. The pair preview shows 55 papers and links to 85 BioGRID assay records. Selecting `Affinity Capture-MS` narrows the table and its TSV download to 10 records from eight papers.
+- In the same preview, open the three assays for Sarbassov et al. (2004). Filtering that paper to `Affinity Capture-Western` returns BioGRID records 251020 and 251021. The paper and method are preserved in the shared URL. [Sarbassov et al.](https://pubmed.ncbi.nlm.nih.gov/15268862/)
 - Select the CellAge connection for `ATF6`. Six observations come from two papers. Each observation links to its reported senescence type and cancer-cell context on the gene page.
 - Open the whole graph export for analysis across multiple genes. The atlas figures and connection tables serve as entry points to the same published records.

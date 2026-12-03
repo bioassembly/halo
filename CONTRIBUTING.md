@@ -18,7 +18,7 @@ Each review answers four questions.
 
 - **Desktop.** Can a reader distinguish genes, complexes, regulatory arrows and physical associations, and identify the selected relationship?
 - **Phone.** Can a reader reach the same source, read the labels and use the filters? Wide figures may scroll within their own panel.
-- **Relationships.** Does selecting a pathway step open its Reactome record and listed papers? Do the pair diagram, table, shared URL and downloaded assays agree? Does a linked-data identifier open the same record? Can a reader return to the same gene and result page afterward?
+- **Relationships.** Does selecting a pathway step open its Reactome record and listed papers? Do the assay counts and methods for each cited paper agree with the gene pair, shared URL and downloaded rows? Does a linked-data identifier open the same record? Can a reader return to the same gene and result page afterward?
 - **Copy.** Do labels name the relationship, source, assay or action precisely? Remove filler, repeated instructions and claims beyond the published data.
 
 When a check fails or a review identifies a defect, the loop attempts a focused repair and verifies the edited tree. A passing build and a completed review close the candidate. An interrupted run resumes with the same command. A repair that leaves the files unchanged or cycles back to an earlier candidate stops for inspection. Publication follows the separate release steps below.

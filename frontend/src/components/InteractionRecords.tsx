@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { Evidence, Relation } from '../lib/api';
+import { assayMethods, assaysByPaper, countLabel } from '../lib/assays';
 import { downloadText } from '../lib/download';
 import { entityPath } from '../lib/site';
 
 const pageSize = 15;
-const countLabel = (n: number, singular: string) => `${n} ${singular}${n === 1 ? '' : 's'}`;
 const paperCount = (rows: Evidence[]) => new Set(rows.flatMap(row => row.pmid ? [row.pmid] : [])).size;
+type Filters = { method: string; pmid: string };
 
-function downloadAssays(relation: Relation, rows: Evidence[], pair: string[], method: string) {
+function downloadAssays(relation: Relation, rows: Evidence[], pair: string[], { method, pmid }: Filters) {
   const header = ['relation_id', 'entity_a', 'entity_b', 'biogrid_id', 'pmid', 'publication_author',
     'experimental_method', 'throughput', 'species', 'source_a', 'source_b', 'source_database', 'source_release'];
   const data = rows.map(row => [relation.id, relation.from, relation.to, row.source_id, row.pmid,
@@ -17,7 +18,7 @@ function downloadAssays(relation: Relation, rows: Evidence[], pair: string[], me
     const text = value ?? '';
     return /[\t\n\r"]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
   }).join('\t'));
-  const slug = ['halo', ...pair, method].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slug = ['halo', ...pair, pmid && 'pmid-' + pmid, method].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   downloadText(lines.join('\n') + '\n', 'text/tab-separated-values;charset=utf-8', slug + '.tsv');
 }
 
@@ -27,40 +28,62 @@ export default function InteractionRecords({ relation, partnerId, labels, initia
   const [open, setOpen] = useState(initialOpen);
   const [limit, setLimit] = useState(pageSize);
   const all = relation.evidence;
-  const [method, setMethod] = useState(() => {
-    const saved = initialOpen ? new URLSearchParams(location.search).get('method') : '';
-    return saved && all.some(row => row.experimental_method === saved) ? saved : '';
+  const [filters, setFilters] = useState<Filters>(() => {
+    const saved = new URLSearchParams(initialOpen ? location.search : '');
+    const method = saved.get('method') ?? '', pmid = saved.get('pmid') ?? '';
+    return { method: all.some(row => row.experimental_method === method) ? method : '',
+      pmid: /^[1-9]\d*$/.test(pmid) ? pmid : '' };
   });
+  const { method, pmid } = filters;
   const pair = [labels[relation.from], labels[relation.to]];
   const anchor = 'record-' + relation.id;
   const partner = labels[partnerId];
-  const methods = open ? [...new Set(all.flatMap(row => row.experimental_method ?? []))].sort() : [];
-  const rows = method ? all.filter(row => row.experimental_method === method) : all;
-  const sources = open ? [...new Set(rows.flatMap(row => row.source ?? []))] : [];
+  const methods = open ? assayMethods(all) : [];
+  const papers = open ? [...assaysByPaper(all)].map(([id, assays]) => ({
+    id, author: assays[0].publication_author ?? ''
+  })).sort((a, b) => a.author.localeCompare(b.author) || a.id.localeCompare(b.id)) : [];
+  const rows = method || pmid ? all.filter(row =>
+    (!method || row.experimental_method === method) && (!pmid || row.pmid === pmid)) : all;
+  const sources = open ? [...new Set(all.flatMap(row => row.source ?? []))] : [];
+  const changeFilters = (next: Filters) => {
+    setFilters(next);
+    setLimit(pageSize);
+    const url = new URL(location.href);
+    url.hash = anchor;
+    for (const [key, value] of Object.entries(next)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history.replaceState(null, '', url);
+  };
   return <details id={anchor} tabIndex={-1} className="card interaction-card" open={open}
     onToggle={event => setOpen(event.currentTarget.open)}>
     <summary><strong>{partner}</strong> <small>{countLabel(paperCount(all), 'paper')}, {countLabel(all.length, 'record')} total</small></summary>
     {open && <>
       <p className="entity-links"><a href={entityPath(partnerId)}>Open {partner} gene page</a>
         <span>{sources.join(', ')}</span></p>
-      {methods.length > 1 && <label className="evidence-filter">Experimental method <select value={method} onChange={event => {
-        const next = event.target.value;
-        setMethod(next);
-        setLimit(pageSize);
-        const url = new URL(location.href);
-        url.hash = anchor;
-        if (next) url.searchParams.set('method', next);
-        else url.searchParams.delete('method');
-        history.replaceState(null, '', url);
-      }}>
-        <option value="">All methods</option>
-        {methods.map(value => <option key={value}>{value}</option>)}
-      </select></label>}
-      <div className="assay-tools">
-        <p role="status">{countLabel(rows.length, 'assay record')} from {countLabel(paperCount(rows), 'paper')}.</p>
-        <button type="button" onClick={() => downloadAssays(relation, rows, pair, method)}>Download assays (TSV)</button>
+      <div className="assay-filters">
+        {(papers.length > 0 || pmid) && <div className="evidence-filter">
+          <label htmlFor={anchor + '-pmid'}>Paper</label>
+          <select id={anchor + '-pmid'} value={pmid} onChange={event => changeFilters({ method, pmid: event.target.value })}>
+            <option value="">All papers</option>
+            {pmid && !papers.some(paper => paper.id === pmid) && <option value={pmid}>PMID {pmid}</option>}
+            {papers.map(paper => <option key={paper.id} value={paper.id}>
+              PMID {paper.id}{paper.author && ' · ' + paper.author}</option>)}
+          </select></div>}
+        {methods.length > 1 && <div className="evidence-filter">
+          <label htmlFor={anchor + '-method'}>Experimental method</label>
+          <select id={anchor + '-method'} value={method} onChange={event => changeFilters({ method: event.target.value, pmid })}>
+            <option value="">All methods</option>
+            {methods.map(value => <option key={value}>{value}</option>)}
+          </select></div>}
       </div>
-      <table className="data-table assay-table" aria-label={pair.join(' and ') + ' assay records'}>
+      <div className="assay-tools">
+        <p role="status">{rows.length ? `${countLabel(rows.length, 'assay record')} from ${countLabel(paperCount(rows), 'paper')}.` : 'No assays match these filters.'}</p>
+        {!rows.length && (method || pmid) && <button type="button" onClick={() => changeFilters({ method: '', pmid: '' })}>Clear filters</button>}
+        <button type="button" disabled={!rows.length} onClick={() => downloadAssays(relation, rows, pair, filters)}>Download assays (TSV)</button>
+      </div>
+      {!!rows.length && <table className="data-table assay-table" aria-label={pair.join(' and ') + ' assay records'}>
         <thead><tr><th scope="col">Study</th><th scope="col">Experimental method</th><th scope="col">BioGRID ID</th></tr></thead>
         <tbody>{rows.slice(0, limit).map((row, index) => <tr key={row.source_id ?? index}>
           <td>{row.publication_author && <span>{row.publication_author}</span>}
@@ -73,7 +96,7 @@ export default function InteractionRecords({ relation, partnerId, labels, initia
             <span className="muted">{[row.throughput, row.species].filter(Boolean).join(', ')}</span></td>
           <td>{row.source_id ?? 'Unspecified'}</td>
         </tr>)}</tbody>
-      </table>
+      </table>}
       {limit < rows.length && <button type="button" onClick={() => setLimit(limit + pageSize)}>Show more records</button>}
     </>}
   </details>;

@@ -74,13 +74,13 @@ async function inspectLayouts(page, base) {
       ['telomerase', '?pathway=telomere-extension&step=telomere-elongation'],
       ['atlas', '?view=atlas'],
       ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260'],
-      ['assays', 'entity/?id=gene%3Amtor&method=Affinity+Capture-MS#record-biogrid-2475-253260'],
+      ['assays', 'entity/?id=gene%3Amtor&pmid=15268862&method=Affinity+Capture-Western#record-biogrid-2475-253260'],
       ['senescence', '?node=gene%3Aatf6&layer=aging']
     ]) {
       await page.goto(new URL(query, base).href);
       if (name === 'assays') {
         const card = page.locator('#record-biogrid-2475-253260');
-        await card.getByText('10 assay records from 8 papers.', {exact:true}).waitFor();
+        await card.getByText('2 assay records from 1 paper.', {exact:true}).waitFor();
         assert.ok(await card.locator('td:last-child').evaluateAll(cells => cells.every(cell => {
           const digits = document.createRange();
           digits.selectNodeContents(cell);
@@ -285,8 +285,32 @@ async function inspectLayouts(page, base) {
     await connections.getByRole('button', {name:'Preview MTOR and RICTOR'}).click();
     await preview.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
     assert.equal(await map.getByRole('combobox', {name:'Show'}).inputValue(), 'interactions');
-    await preview.getByRole('link', {name:'View all 85 records'}).click();
+    const paper = preview.getByRole('listitem').filter({hasText:'Sarbassov DD (2004)'});
+    assert.match(await paper.innerText(), /Affinity Capture-Western/, 'A second method from the same paper was omitted');
+    await paper.getByRole('link', {name:'View 3 assays for PMID 15268862'}).click();
     const interaction = page.locator('#record-biogrid-2475-253260');
+    const assays = interaction.getByRole('table', {name:'MTOR and RICTOR assay records'});
+    await interaction.getByText('3 assay records from 1 paper.', {exact:true}).waitFor();
+    assert.equal(await interaction.getByLabel('Paper', {exact:true}).inputValue(), '15268862');
+    assert.match(await interaction.getByLabel('Paper', {exact:true}).locator('option:checked').textContent(), /^PMID 15268862/);
+    await interaction.getByLabel('Experimental method').selectOption('Affinity Capture-Western');
+    await page.reload();
+    await interaction.getByText('2 assay records from 1 paper.', {exact:true}).waitFor();
+    assert.deepEqual(await assays.locator('tbody tr td:last-child').allTextContents(), ['251020', '251021']);
+    const [paperTsv] = await Promise.all([
+      page.waitForEvent('download'), interaction.getByRole('button', {name:'Download assays (TSV)'}).click()
+    ]);
+    assert.equal(paperTsv.suggestedFilename(), 'halo-mtor-rictor-pmid-15268862-affinity-capture-western.tsv');
+    const studyRows = fs.readFileSync(await paperTsv.path(), 'utf8').trimEnd().split('\n').slice(1);
+    assert.deepEqual(studyRows.map(row => row.split('\t').slice(3, 5)), [['251020', '15268862'], ['251021', '15268862']]);
+    await interaction.getByLabel('Experimental method').selectOption('Two-hybrid');
+    await interaction.getByText('No assays match these filters.', {exact:true}).waitFor();
+    assert.ok(await interaction.getByRole('button', {name:'Download assays (TSV)'}).isDisabled());
+    await interaction.getByRole('button', {name:'Clear filters'}).click();
+    assert.equal(await interaction.getByRole('status').textContent(), '85 assay records from 55 papers.');
+    assert.ok(!new URL(page.url()).searchParams.has('pmid'));
+    await page.goBack();
+    await preview.getByRole('link', {name:'View all 85 records'}).click();
     await interaction.getByRole('link', {name:'PMID 15467718'}).first().waitFor();
     await interaction.getByLabel('Experimental method').selectOption('Affinity Capture-MS');
     await interaction.getByRole('link', {name:'PMID 15268862'}).first().waitFor();
@@ -294,7 +318,6 @@ async function inspectLayouts(page, base) {
     await interaction.getByRole('link', {name:'PMID 15268862'}).first().waitFor();
     assert.equal(await interaction.getByLabel('Experimental method').inputValue(), 'Affinity Capture-MS');
     assert.equal(await interaction.getByRole('status').textContent(), '10 assay records from 8 papers.');
-    const assays = interaction.getByRole('table', {name:'MTOR and RICTOR assay records'});
     assert.equal(await assays.locator('tbody tr').count(), 10);
     const [tsv] = await Promise.all([
       page.waitForEvent('download'), interaction.getByRole('button', {name:'Download assays (TSV)'}).click()

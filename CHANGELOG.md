@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Follow human telomerase from complex assembly through chromosome-end extension in a fourth Reactome pathway, with linked TERT, TERC and DKC1 gene records.
-- Inspect BioGRID assays by method and download the matching records with their study, source release, participant symbols and BioGRID identifiers.
+- Follow a paper in the atlas to all its assays for a gene pair. Filter by paper, method or both and download the matching records with their source release, participant symbols and BioGRID identifiers.
 - Select a CellAge connection to see the reported effect and cell context for each observation, grouped by paper.
 - Open HALO gene and relationship URLs from JSON-LD and Turtle. The downloadable vocabulary defines the HALO terms used in the snapshot.
 - Filter a gene's diagram and connection table together. Shared atlas links retain the filter and selected relationship.

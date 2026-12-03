@@ -22,7 +22,7 @@ HALO checks each bundled file's SHA-256 digest and row count before importing it
 
 Download a machine-readable snapshot directly from GitHub Pages. The JSON includes entities, relations and the source manifest. CSV has one line per source record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
 
-For a single gene pair, open its BioGRID records and select an experimental method. **Download assays (TSV)** includes every matching assay, its PMID, BioGRID ID, source release and the participant symbols in the order reported. In JSON-LD and Turtle, each public gene and relationship has a URL that opens its HALO record. [MTOR and RICTOR assays](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor#record-biogrid-2475-253260)
+For a single gene pair, follow a paper’s assay count in the atlas or filter the pair's records by paper and experimental method. **Download assays (TSV)** includes every matching assay, its PMID, BioGRID ID, source release and the participant symbols in the order reported. In JSON-LD and Turtle, each public gene and relationship has a URL that opens its HALO record. [MTOR and RICTOR assays](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor#record-biogrid-2475-253260)
 
 ## How HALO works
 
