@@ -10,6 +10,23 @@ For changes to graph data, identify the upstream release or the cited study and 
 
 Reproduce the BioGRID slice with `python scripts/prepare_biogrid.py <release.zip> /tmp/biogrid.tsv`. Get the pinned archive from the source manifest and compare the generated checksum to `biogrid.sha256`. [Source manifest](data/sources/manifest.json)
 
+## Release polish
+
+Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the pathway, atlas overview and selected gene pair at desktop and phone widths.
+
+Each review answers four questions.
+
+- **Desktop.** Can a reader distinguish genes, complexes, regulatory arrows and physical associations, and identify the selected relationship?
+- **Phone.** Can a reader reach the same source, read the labels and use the filters? Wide figures may scroll within their own panel.
+- **Relationships.** Does selecting a pathway step open its Reactome record and listed papers? Does filtering an atlas pair keep the figure, table, shared URL and assay records in agreement? Can a reader return to the same gene and result page afterward?
+- **Copy.** Do labels name the relationship, source, assay or action precisely? Remove filler, repeated instructions and claims beyond the published data.
+
+When a check fails or a review identifies a defect, the loop attempts a focused repair and verifies the edited tree. A passing build and a completed review close the candidate. An interrupted run resumes with the same command. A repair that leaves the files unchanged or cycles back to an earlier candidate stops for inspection. Publication follows the separate release steps below.
+
+`make polish-status` shows the state of the current files and whether a run is active. The check log, six PNG figures and review for each candidate are in `.state/polish/<candidate>/`. A change to the working files opens a new candidate. Committing identical files preserves their review. Running `make polish-check` again captures fresh figures and requests a new review.
+
+For an attended pass, run `make polish-check`, inspect the figures and check log, and save a JSON object with the full `candidate` from `make polish-status` and string fields `desktop`, `phone`, `relationships`, `copy` and `finding`. Record what you observed in each area. Use an empty `finding` when the checks above pass, or give the route and reproducible problem. Save the file under `.state/` and run `python3 scripts/polish.py --review .state/my-review.json`.
+
 ## Reviewing studies and sources
 
 On the development server, the demo curation account is `curator@halo.local` with password `curator-pass`. Existing account records take precedence. Inspect sources and study context before approving an assertion. To correct a draft, submit the corrected relation through the API and reject the earlier draft. SQLite stores research proposals and decisions in `data/halo_state.db` unless `HALO_DB_PATH` overrides it. [Storage and backup guide](docs/DEPLOY.md)
