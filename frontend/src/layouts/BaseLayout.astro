@@ -31,7 +31,7 @@ const navigation = [
       .site-header { background: var(--wash); border-bottom: 1px solid var(--line); }
       .site-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; max-width: 1420px; margin: auto; padding: 9px 20px; }
       .site-header a { color: var(--ink); text-decoration: none; }
-      .brand { display: inline-flex; gap: 7px; align-items: center; font-size: 1.08rem; }
+      .brand { display: inline-flex; gap: 7px; align-items: center; font-size: 1.16rem; letter-spacing: .045em; }
       .brand img { display: block; }
       .site-header a:hover, .site-header a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
       :focus-visible { outline: 2px solid #245986; outline-offset: 3px; }
@@ -105,7 +105,7 @@ const navigation = [
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
-    <header class="site-header"><div class="site-bar"><a class="brand" href={sitePath()} aria-label="HALO home"><img src={sitePath('halo.svg')} alt="" width="26" height="26" /><strong>HALO</strong></a><nav aria-label="Main navigation">
+    <header class="site-header"><div class="site-bar"><a class="brand" href={sitePath()} aria-label="HALO home"><img src={sitePath('halo.svg')} alt="" width="28" height="28" /><strong>HALO</strong></a><nav aria-label="Main navigation">
       {navigation.map(([path, label]) => {
         const href = sitePath(path);
         return <a href={href} aria-current={Astro.url.pathname + '/' === href || Astro.url.pathname === href ? 'page' : undefined}>{label}</a>;

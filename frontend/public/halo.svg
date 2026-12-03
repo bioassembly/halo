@@ -1,7 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="11" fill="#224b70"/>
-  <path d="M35 13a16 16 0 1 0 3 21" fill="none" stroke="#b5d3e3" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="m18 15 0 18m12-18v18M18 24h12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="36" cy="13" r="3" fill="#b5d3e3"/>
-  <circle cx="38" cy="34" r="2" fill="#b5d3e3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">HALO</title>
+  <style>
+    .contours { stroke: #153f4b }
+    .rim { stroke: #307970 }
+    @media (prefers-color-scheme: dark) {
+      .contours { stroke: #d1e7e6 }
+      .rim { stroke: #83c8b8 }
+    }
+  </style>
+  <g transform="rotate(-33 24 24)" fill="none" stroke-width="6.5">
+    <path class="contours" d="M8 27v-4a16 16 0 0 1 32 0v4 M17 27v-4a7 7 0 0 1 14 0v4"/>
+    <path class="rim" d="M8 32a17 17 0 0 0 32 0"/>
+  </g>
 </svg>
