@@ -110,6 +110,25 @@ def test_pages_snapshot_uses_bundled_data_in_isolation(tmp_path, monkeypatch):
     assert (output / "biogrid-license.txt").read_bytes() == (SOURCES / "biogrid-license.txt").read_bytes()
 
 
+def test_curated_pathways_share_molecule_ids_and_resolve_gene_links():
+    pathways = json.loads((ROOT / "frontend/src/data/pathways.json").read_text())["pathways"]
+    assert len({path["id"] for path in pathways}) == len(pathways)
+    genes = {eid for eid, entity in DB.entities.items() if entity["type"] == "Gene"}
+    molecules = {}
+    edge_ids = set()
+    for path in pathways:
+        nodes = {node["id"] for node in path["nodes"]}
+        assert len(nodes) == len(path["nodes"]), path["id"]
+        for node in path["nodes"]:
+            identity = (node["label"], node["kind"], node["gene"])
+            assert molecules.setdefault(node["id"], identity) == identity, node["id"]
+            assert node["gene"] is None or node["gene"] in genes, node["id"]
+        for edge in path["edges"]:
+            assert {edge["from"], edge["to"]} <= nodes, edge["id"]
+            assert edge["id"] not in edge_ids, edge["id"]
+            edge_ids.add(edge["id"])
+
+
 def test_biogrid_slice_preserves_pair_identity_and_evidence():
     graph = client.post("/api/v1/export", json={"format": "json"}).json()
     ids = {e["id"]: e["ids"].get("entrez") for e in graph["entities"]}

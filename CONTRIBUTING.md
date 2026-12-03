@@ -12,7 +12,7 @@ Reproduce the BioGRID slice with `python scripts/prepare_biogrid.py <release.zip
 
 ## Release polish
 
-Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the pathway, atlas overview, selected gene pair, assay table and CellAge observations at desktop and phone widths.
+Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the mTOR and telomerase pathways, atlas overview, selected gene pair, assay table and CellAge observations at desktop and phone widths.
 
 Each review answers four questions.
 

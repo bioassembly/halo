@@ -7,6 +7,7 @@ export interface FigureNode {
   kind: string;
   column: number;
   row: number;
+  sectionTitle?: string;
   href?: string;
 }
 
@@ -16,6 +17,7 @@ export interface FigureEdge {
   to: string;
   kind: string;
   label: string;
+  title?: string;
   href?: string;
   reactome?: string;
 }
@@ -24,11 +26,13 @@ const nodeStyles: Record<string, [string, string]> = {
   complex: ['#e6f1ed', '#396b5c'],
   event: ['#f8f0e2', '#805d36'],
   transcript: ['#f8f0e2', '#805d36'],
+  dna: ['#f8f0e2', '#805d36'],
   focus: ['#e7eff7', '#1e4d71'],
   record: ['#f3f1ec', '#776344']
 };
 const edgeStyles: Record<string, [string, string?]> = {
   regulation: ['#244d70'],
+  reaction: ['#326453'],
   component: ['#58697b', '6 4'],
   interaction: ['#654985'],
   cellage: ['#23617a', '2 4'],
@@ -37,6 +41,7 @@ const edgeStyles: Record<string, [string, string?]> = {
 };
 const edgeNames: Record<string, string> = {
   regulation: 'Regulatory step',
+  reaction: 'Reaction step',
   component: 'Component of a complex',
   interaction: 'BioGRID physical association',
   cellage: 'CellAge senescence observation',
@@ -81,24 +86,48 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
   }, []);
 
   const narrow = plotWidth > 0 && plotWidth < 650;
-  const transpose = flow && narrow;
-  const nodeWidth = narrow ? 98 : 138;
+  const columns = nodes.map(node => node.column);
+  const rows = nodes.map(node => node.row);
+  const columnSpan = Math.max(...columns) - Math.min(...columns);
+  const rowSpan = Math.max(...rows) - Math.min(...rows);
+  const sideMargins = 44;
+  const desktopNodeWidth = 138;
+  const minimumGap = 220;
+  const minFlowWidth = desktopNodeWidth + sideMargins + columnSpan * minimumGap;
+  // Rotate long pathways before scaling makes their relationship labels hard to read.
+  const transpose = flow && plotWidth > 0 && (narrow || plotWidth < minFlowWidth * .9);
+  const phoneNodeWidth = transpose ? (plotWidth - sideMargins - rowSpan * 14) / (rowSpan + 1) : 98;
+  const nodeWidth = narrow ? Math.max(78, Math.min(98, phoneNodeWidth)) : desktopNodeWidth;
   const nodeHeight = narrow ? 40 : 44;
-  const columnGap = narrow ? transpose ? 112 : 165 : 248;
+  const fittedGap = (plotWidth - nodeWidth - sideMargins) / (columnSpan || 1);
+  const desktopGap = flow && !transpose && plotWidth ? Math.max(minimumGap, Math.min(248, fittedGap)) : 248;
+  const columnGap = narrow ? transpose ? nodeWidth + 14 : 165 : desktopGap;
   const rowGap = narrow ? transpose ? 104 : 72 : 92;
-  const firstColumn = Math.min(...nodes.map(node => transpose ? node.row : node.column));
-  const firstRow = Math.min(...nodes.map(node => transpose ? node.column : node.row));
+  const firstColumn = Math.min(...(transpose ? rows : columns));
+  const firstRow = Math.min(...(transpose ? columns : rows));
   const points = new Map(nodes.map(node => [node.id, {
     ...node,
     x: ((transpose ? node.row : node.column) - firstColumn) * columnGap + nodeWidth / 2 + 22,
     y: ((transpose ? node.column : node.row) - firstRow) * rowGap + nodeHeight / 2 + 22
   }]));
   const width = Math.max(280, ...[...points.values()].map(point => point.x + nodeWidth / 2 + 22));
-  const scrollable = wide && narrow && width > plotWidth;
+  const scrollable = wide && plotWidth > 0 && width > plotWidth && (narrow || plotWidth / width < 10 / 12);
   const height = Math.max(100, ...[...points.values()].map(point => point.y + nodeHeight / 2 + 22));
   const selected = edges.find(edge => edge.id === active);
   const legend = [...new Set(edges.map(edge => edge.kind))];
   const abbreviate = transpose && edges.some(edge => edge.label === 'phosphorylates');
+  const componentCaptions = new Map<string, FigureEdge>();
+  if (transpose) {
+    const distanceFromCenter = (edge: FigureEdge) => Math.abs(points.get(edge.from)!.x - width / 2);
+    for (const edge of edges) {
+      if (edge.kind !== 'component') continue;
+      // Place one caption on the outside of each converging set of dashed lines.
+      const previous = componentCaptions.get(edge.to);
+      if (!previous || distanceFromCenter(edge) > distanceFromCenter(previous)) {
+        componentCaptions.set(edge.to, edge);
+      }
+    }
+  }
   const figureHeight = height + 56 + (legend.length + Number(abbreviate)) * 18;
   const fontSize = narrow ? 11 : 14;
   const save = () => {
@@ -121,19 +150,25 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
         <rect width="100%" height="100%" fill="#fff" />
         <text className={titleOnPage ? undefined : 'figure-title-export'} x={22} y={24} fontSize={fontSize} fontWeight={700}>{title}</text>
         <g transform="translate(0 30)">
+          {[...points.values()].filter(node => node.sectionTitle).map(node =>
+            <text key={node.id} x={22} y={node.y - nodeHeight / 2 - 11} fontSize={narrow ? 11 : 13}
+              fill="#425a6b" fontWeight={600}>{node.sectionTitle}</text>
+          )}
           {edges.map(edge => {
             const a = points.get(edge.from)!;
             const b = points.get(edge.to)!;
             const [color, dash] = edgeStyles[edge.kind] ?? edgeStyles.other;
-            const arrow = edge.kind === 'regulation';
-            const label = transpose && edge.label === 'component of' ? 'subunit of'
+            const arrow = edge.kind === 'regulation' || edge.kind === 'reaction';
+            const compactComponent = transpose && edge.kind === 'component';
+            const label = compactComponent ? (componentCaptions.get(edge.to)?.id === edge.id ? edge.label : '')
               : abbreviate && edge.label === 'phosphorylates' ? 'phosph.' : edge.label;
             const current = edge.id === active;
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const cx = (a.x + b.x) / 2;
             const cy = (a.y + b.y) / 2;
-            const labelY = dx === 0 ? cy + 4 : cy - (nodes.length === 2 && dy === 0 ? nodeHeight / 2 + 7 : 6);
+            const labelOffset = dx === 0 ? 8 : compactComponent ? -8 * Math.sign(dx) : 0;
+            const labelY = dx === 0 || compactComponent ? cy + 4 : cy - (nodes.length === 2 && dy === 0 ? nodeHeight / 2 + 7 : 6);
             const trim = Math.min((nodeWidth / 2 + 2) / Math.abs(dx), (nodeHeight / 2 + 2) / Math.abs(dy));
             const x = b.x - dx * trim;
             const y = b.y - dy * trim;
@@ -145,12 +180,12 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
               <path className="figure-mark" d={path} fill="none" stroke={color} strokeWidth={current ? 3.2 : 1.7}
                 strokeLinecap="round" strokeDasharray={dash} />
               {arrow && <path d="M 0 0 L -9 -4.5 L -9 4.5 Z" fill={color} transform={`translate(${x} ${y}) rotate(${angle})`} />}
-              {label && <text x={cx + (dx === 0 ? 8 : 0)} y={labelY}
-                textAnchor={dx === 0 ? 'start' : 'middle'} fontSize={narrow ? 10 : 12}
+              {label && <text x={cx + labelOffset} y={labelY}
+                textAnchor={labelOffset < 0 ? 'end' : labelOffset > 0 ? 'start' : 'middle'} fontSize={narrow ? (flow ? 11 : 10) : 12}
                 stroke="#fff" strokeWidth={3} paintOrder="stroke" fill={color}>{label}</text>}
             </g>;
             return <g key={edge.id} data-relationship={edge.id} data-reactome={edge.reactome}>{action(
-              arrow || edge.kind === 'component' ? `${a.label} ${edge.label} ${b.label}` : `${edgeNames[edge.kind]} between ${a.label} and ${b.label}`,
+              edge.title ?? (arrow || edge.kind === 'component' ? `${a.label} ${edge.label} ${b.label}` : `${edgeNames[edge.kind]} between ${a.label} and ${b.label}`),
               onEdge && (() => onEdge(edge.id)), edge.href, line, current
             )}</g>;
           })}
@@ -187,7 +222,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
           const y = height + 57 + i * 18;
           return <g key={kind}>
             <line x1={22} x2={47} y1={y} y2={y} stroke={color} strokeWidth={1.7} strokeDasharray={dash} />
-            {kind === 'regulation' && <path d={`M 47 ${y} l -8 -4 v 8 Z`} fill={color} />}
+            {(kind === 'regulation' || kind === 'reaction') && <path d={`M 47 ${y} l -8 -4 v 8 Z`} fill={color} />}
             <text x={55} y={y + 4} fontSize={narrow ? 10 : 12}>{edgeNames[kind]}</text>
           </g>;
         })}

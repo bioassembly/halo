@@ -16,7 +16,8 @@ CHECKS = [
     ["make", "pages"],
     ["node", "frontend/pw-pages-smoke.cjs"],
 ]
-IMAGES = [f"{size}-{view}.png" for size in ("desktop", "phone") for view in ("pathway", "atlas", "pair", "assays", "senescence")]
+IMAGES = [f"{size}-{view}.png" for size in ("desktop", "phone")
+          for view in ("pathway", "telomerase", "atlas", "pair", "assays", "senescence")]
 FIELDS = ("candidate", "desktop", "phone", "relationships", "copy", "finding")
 
 
@@ -86,7 +87,7 @@ def review(key, folder):
         options.extend(["-i", str(folder / "images" / image)])
     codex(folder, "review", f"""Review HALO candidate {key} for its next release.
 Read the release polish section of CONTRIBUTING.md and {folder}/checks.log.
-Inspect the attached desktop and phone views (pathway, atlas, pair, filtered assays and senescence observations).
+Inspect the desktop and phone views (mTOR, telomerase, atlas, pair, filtered assays and senescence observations).
 Trace a graph selection to its cited record using the tested routes and the code.
 In desktop, phone, relationships and copy, record concrete observations about this candidate.
 In finding, give the most consequential reproducible remaining defect, its route and expected behavior.

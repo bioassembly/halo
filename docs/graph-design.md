@@ -8,9 +8,11 @@ A controlled visualization study found that matrices supported many adjacency an
 
 ## Reading a connection
 
-The pathway view uses flat, labeled diagrams for three human excerpts from Reactome release 98. Solid arrows show regulatory steps and dashed lines show complex membership. Double borders mark protein complexes. Select a relationship for its Reactome identifier, experimental context and cited papers. The mTORC1 node links mTOR signaling to autophagy initiation. The downloadable JSON contains the same nodes, relationships and identifiers. [mTOR signaling](https://reactome.org/content/detail/R-HSA-165159) · [Macroautophagy](https://reactome.org/content/detail/R-HSA-1632852) · [DNA damage response](https://reactome.org/content/detail/R-HSA-2559586) · [Reactome data license](https://reactome.org/license/) · [Pathway JSON](../frontend/src/data/pathways.json)
+The pathway view contains four human excerpts from Reactome release 98. Arrows mark regulatory or reaction steps. Dashed lines indicate complex membership, and double borders mark molecular complexes. Each relationship links to its Reactome record and selected papers. The downloadable JSON preserves the same participants and identifiers. [mTOR signaling](https://reactome.org/content/detail/R-HSA-165159), [macroautophagy](https://reactome.org/content/detail/R-HSA-1632852), [DNA damage response](https://reactome.org/content/detail/R-HSA-2559586), [telomere extension](https://reactome.org/content/detail/R-HSA-171319), [pathway JSON](../frontend/src/data/pathways.json)
 
-Cite the Reactome pathway along with release 98 and its DOI or stable identifier. The relationship panel also links to papers for individual reactions. [Reactome citation guide](https://reactome.org/cite) · [The Reactome Knowledgebase 2026](https://doi.org/10.1093/nar/gkaf1223)
+The telomere excerpt follows the human telomerase complex from recruitment through RNA-template alignment and G-strand extension. Its three displayed components are TERT, TERC RNA and dyskerin. The assembly record lists additional subunits. [Reactome assembly record](https://reactome.org/content/detail/R-HSA-164616), [human telomerase structure](https://pubmed.ncbi.nlm.nih.gov/29695869/), [DNA-bound human telomerase structure](https://pubmed.ncbi.nlm.nih.gov/33883742/)
+
+Cite the Reactome pathway along with release 98 and its DOI or stable identifier. The relationship panel also links to papers for individual reactions. [Reactome citation guide](https://reactome.org/cite) · [The Reactome Knowledgebase 2026](https://doi.org/10.1093/nar/gkaf1223) · [Reactome data license](https://reactome.org/license/)
 
 The full gene atlas has its own legend for physical associations and catalogue entries.
 
@@ -22,7 +24,7 @@ The full gene atlas has its own legend for physical associations and catalogue e
 
 BioGRID includes assays that can capture direct binding or association within a larger complex. HALO shows these as undirected relationships, with interpretation grounded in the experimental methods. The publication count measures how many distinct articles appear in the imported slice. [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
 
-The atlas overview combines the three excerpts around the shared mTORC1 node. The DNA damage response is drawn on a separate row. Search the atlas to open a figure with up to 12 connections for any gene. Aging-related connections appear first, with physical associations ordered by the number of distinct cited papers. Use the table for the full list and apply the relationship type or text filter to find a specific connection.
+The overview joins mTOR signaling and autophagy at the shared mTORC1 node. The DNA damage response and telomere extension occupy separate labeled rows. Search the atlas to open a figure with up to 12 connections for any gene. Aging-related connections appear first, with physical associations ordered by distinct cited papers. The connection table covers all partners, and its filters also apply to the figure.
 
 Each figure exports as a standalone SVG with editable text, a legend and its source. HALO uses simplified relationship diagrams whose symbols are defined in the legend. [Systems Biology Graphical Notation specifications](https://sbgn.github.io/specifications)
 

@@ -44,7 +44,8 @@ export default function PathwayIsland() {
   const nodes = new Map(pathway.nodes.map(node => [node.id, node]));
   const step = pathway.edges.find(edge => edge.id === selection.step);
   const molecule = selection.molecule ? nodes.get(selection.molecule) : undefined;
-  const stepTitle = (edge: Pathway['edges'][number]) => `${nodes.get(edge.from)?.label} ${edge.label} ${nodes.get(edge.to)?.label}`;
+  const stepTitle = (edge: Pathway['edges'][number]) => ('title' in edge && edge.title)
+    || `${nodes.get(edge.from)?.label} ${edge.label} ${nodes.get(edge.to)?.label}`;
   const relatedGenes = step ? [nodes.get(step.from), nodes.get(step.to)] : [molecule];
   return <section className="pathway-panel" aria-label="Pathway knowledge graph">
     <div className="pathway-toolbar">

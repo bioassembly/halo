@@ -54,7 +54,7 @@ if mode == "workspace-write":
     assert "Fix this HALO" in prompt
     product.write_text("unclear" if product.read_text() == "broken" else "fixed")
 else:
-    assert mode == "read-only" and args.count("-i") == 10
+    assert mode == "read-only" and args.count("-i") == 12
     out = Path(args[args.index("-o") + 1])
     assert out.parent.name in prompt
     schema = json.loads(Path(args[args.index("--output-schema") + 1]).read_text())

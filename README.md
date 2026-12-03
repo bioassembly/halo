@@ -2,7 +2,7 @@
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The published gene atlas provides catalogue entries, study records and connection tables. Search `MTOR + RICTOR` for physical association records or `genes that inhibit cellular senescence` for CellAge observations. The pathways and gene atlas use 2D diagrams with editable SVG downloads. The atlas opens on mTOR signaling, autophagy initiation and the DNA damage response. [Research and graph design](docs/graph-design.md)
+The published gene atlas provides catalogue entries, study records and connection tables. Search `MTOR + RICTOR` for physical association records or `genes that inhibit cellular senescence` for CellAge observations. The 2D pathway diagrams cover mTOR signaling, autophagy initiation, the DNA damage response and telomere extension. Each diagram can be downloaded as an editable SVG. [Research and graph design](docs/graph-design.md)
 
 ## Coverage
 

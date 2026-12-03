@@ -68,6 +68,29 @@
         { "id": "atm-tp53", "from": "atm", "to": "tp53", "kind": "regulation", "label": "phosphorylates", "reactome": "R-HSA-5693609", "pmids": ["9733514"], "summary": "After DNA double-strand breaks, activated ATM phosphorylates p53 at Ser15, which contributes to p53 stabilization." },
         { "id": "tp53-cdkn1a", "from": "tp53", "to": "cdkn1a", "kind": "regulation", "label": "induces", "reactome": "R-HSA-6803388", "pmids": ["8242752"], "summary": "p53 binds response elements in the CDKN1A promoter and stimulates transcription of the gene encoding p21." }
       ]
+    },
+    {
+      "id": "telomere-extension",
+      "title": "Telomere extension",
+      "reactome": "R-HSA-171319",
+      "summary": "The human telomerase ribonucleoprotein (RNP) assembles, binds a chromosome end and extends the telomeric G strand.",
+      "nodes": [
+        { "id": "tert", "label": "TERT", "kind": "protein", "gene": "gene:tert", "column": 0, "row": 0 },
+        { "id": "terc", "label": "TERC RNA", "kind": "transcript", "gene": "gene:terc", "column": 0, "row": 1 },
+        { "id": "dkc1", "label": "Dyskerin", "kind": "protein", "gene": "gene:dkc1", "column": 0, "row": 2 },
+        { "id": "telomerase-rnp", "label": "Telomerase RNP", "kind": "complex", "gene": null, "column": 1, "row": 1 },
+        { "id": "telomere-bound", "label": "Telomere-bound RNP", "kind": "complex", "gene": null, "column": 2, "row": 1 },
+        { "id": "template-aligned", "label": "Template-aligned RNP", "kind": "complex", "gene": null, "column": 3, "row": 1 },
+        { "id": "extended-end", "label": "Extended telomere end", "kind": "dna", "gene": null, "column": 4, "row": 1 }
+      ],
+      "edges": [
+        { "id": "tert-telomerase", "from": "tert", "to": "telomerase-rnp", "kind": "component", "label": "component of", "reactome": "R-HSA-164616", "pmids": ["29695869", "17395830"], "summary": "TERT is the catalytic protein in the human telomerase ribonucleoprotein (RNP)." },
+        { "id": "terc-telomerase", "from": "terc", "to": "telomerase-rnp", "kind": "component", "label": "component of", "reactome": "R-HSA-164616", "pmids": ["29695869", "9398860"], "summary": "TERC is the RNA component of human telomerase. Part of this RNA provides the template for telomeric DNA synthesis." },
+        { "id": "dkc1-telomerase", "from": "dkc1", "to": "telomerase-rnp", "kind": "component", "label": "component of", "reactome": "R-HSA-164616", "pmids": ["29695869"], "summary": "Dyskerin, encoded by DKC1, associates with the H/ACA region of TERC in the human telomerase complex." },
+        { "id": "telomerase-recruitment", "from": "telomerase-rnp", "to": "telomere-bound", "kind": "reaction", "label": "recruitment", "title": "Telomerase recruitment to a chromosome end", "reactome": "R-HSA-163096", "pmids": ["20404094", "23103865"], "summary": "The shelterin protein TPP1 helps recruit telomerase to the single-stranded end of a human telomere." },
+        { "id": "telomerase-alignment", "from": "telomere-bound", "to": "template-aligned", "kind": "reaction", "label": "alignment", "title": "The TERC template pairs with telomeric DNA", "reactome": "R-HSA-163099", "pmids": ["33883742"], "summary": "Base pairing between the TERC template and telomeric DNA positions the DNA end in the TERT active site." },
+        { "id": "telomere-elongation", "from": "template-aligned", "to": "extended-end", "kind": "reaction", "label": "extension", "title": "Telomerase extends the telomeric G strand", "reactome": "R-HSA-163090", "pmids": ["2805070", "33883742"], "summary": "TERT uses the RNA template to add DNA to the G-rich 3′ end of the chromosome. Telomerase remains bound to the extended end in this reaction." }
+      ]
     }
   ]
 }

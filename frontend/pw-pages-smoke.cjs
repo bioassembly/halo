@@ -35,6 +35,35 @@ async function openBeforeIslandLoads(page, url, island) {
   return allowScript;
 }
 
+async function checkPathwayLabels(page) {
+  const figure = page.locator('.research-figure-svg');
+  const problems = await figure.evaluate(svg => {
+    const labels = [...svg.querySelectorAll('[data-relationship] text')];
+    const plot = svg.getBoundingClientRect();
+    const boxes = [...svg.querySelectorAll('[data-molecule] .figure-mark')].map(node => node.getBoundingClientRect());
+    const lines = [...svg.querySelectorAll('[data-relationship] path.figure-mark')];
+    const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const crossesLabel = (line, label) => {
+      if (line.closest('[data-relationship]') === label.closest('[data-relationship]')) return false;
+      const box = label.getBBox();
+      const length = line.getTotalLength();
+      for (let distance = 0; distance < length; distance += 2) {
+        const {x, y} = line.getPointAtLength(distance);
+        if (x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height) return true;
+      }
+      return false;
+    };
+    return labels.filter((label, i) => {
+      const box = label.getBoundingClientRect();
+      const pixels = label.getScreenCTM().a * Number(label.getAttribute('font-size'));
+      return pixels < 10 || box.left < plot.left || box.right > plot.right ||
+        boxes.some(node => hits(box, node)) || lines.some(line => crossesLabel(line, label)) ||
+        labels.slice(i + 1).some(other => hits(box, other.getBoundingClientRect()));
+    }).map(label => label.textContent);
+  });
+  assert.deepEqual(problems, [], 'Small or obscured labels at ' + page.viewportSize().width + ' px on ' + page.url());
+}
+
 async function inspectLayouts(page, base) {
   const directory = process.env.HALO_POLISH_IMAGES;
   if (directory) fs.mkdirSync(directory, {recursive:true});
@@ -42,6 +71,7 @@ async function inspectLayouts(page, base) {
     await page.setViewportSize({width, height});
     for (const [name, query] of [
       ['pathway', '?pathway=mtor&step=c1-4ebp1'],
+      ['telomerase', '?pathway=telomere-extension&step=telomere-elongation'],
       ['atlas', '?view=atlas'],
       ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260'],
       ['assays', 'entity/?id=gene%3Amtor&method=Affinity+Capture-MS#record-biogrid-2475-253260'],
@@ -69,6 +99,7 @@ async function inspectLayouts(page, base) {
         continue;
       }
       if (name === 'pathway') await page.getByRole('link', {name:'PubMed 12150926'}).waitFor();
+      if (name === 'telomerase') await page.getByRole('link', {name:'PubMed 2805070'}).waitFor();
       if (name === 'atlas') {
         await page.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
         await page.locator('#map-query:enabled').waitFor();
@@ -82,6 +113,7 @@ async function inspectLayouts(page, base) {
       }, size === 'phone');
       const scrolls = await figure.evaluate(el => el.scrollWidth > el.clientWidth);
       assert.equal(await page.locator('.figure-scroll').count(), Number(scrolls), `${name} scroll hint on ${size}`);
+      if (name === 'pathway' || name === 'telomerase') await checkPathwayLabels(page);
       if (name === 'pair') {
         const labelClear = await figure.evaluate(el => {
           const text = el.querySelector('[data-relationship] text').getBoundingClientRect();
@@ -93,9 +125,20 @@ async function inspectLayouts(page, base) {
         assert.ok(labelClear, `A gene box covers the relationship label on ${size}`);
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} overflows on ${size}`);
-      if (directory) await page.locator(name === 'pathway' ? '.pathway-panel' : '.graph-panel')
+      if (directory) await page.locator(name === 'pathway' || name === 'telomerase' ? '.pathway-panel' : '.graph-panel')
         .screenshot({path:path.join(directory, size + '-' + name + '.png')});
     }
+  }
+  for (const width of [320, 768, 1024]) {
+    await page.setViewportSize({width, height:900});
+    await page.goto(new URL('?pathway=telomere-extension&step=telomere-elongation', base).href);
+    await page.getByRole('link', {name:'PubMed 2805070'}).waitFor();
+    await page.waitForFunction(() => {
+      const input = document.querySelector('[data-molecule="terc"] .figure-mark');
+      const complex = document.querySelector('[data-molecule="telomerase-rnp"] .figure-mark');
+      return input && complex && input.getBoundingClientRect().bottom < complex.getBoundingClientRect().top;
+    });
+    await checkPathwayLabels(page);
   }
 }
 
@@ -150,7 +193,7 @@ async function inspectLayouts(page, base) {
       await pathway.getByLabel('Pathway', {exact:true}).selectOption(excerpt.id);
       const labels = new Map(excerpt.nodes.map(node => [node.id, node.label]));
       for (const edge of excerpt.edges) {
-        const title = [labels.get(edge.from), edge.label, labels.get(edge.to)].join(' ');
+        const title = edge.title ?? [labels.get(edge.from), edge.label, labels.get(edge.to)].join(' ');
         const step = figure.getByRole('button', {name:title, exact:true});
         await step.press('Enter');
         assert.equal(await pathway.getByLabel('Relationship').inputValue(), edge.id);
@@ -175,11 +218,24 @@ async function inspectLayouts(page, base) {
     assert.match(downloadedFigure, /<svg[^>]+xmlns="http:\/\/www.w3.org\/2000\/svg"/);
     assert.match(downloadedFigure, /Reactome 98/);
     assert.match(downloadedFigure, /data-reactome="R-HSA-5672010"/);
+    for (const title of ['mTOR signaling and autophagy initiation', 'DNA damage response', 'Telomere extension']) {
+      await atlas.getByText(title, {exact:true}).waitFor();
+      assert.ok(downloadedFigure.includes('>' + title + '</text>'), 'Missing SVG heading for ' + title);
+    }
     assert.match(downloadedFigure, /stroke-dasharray="6 4"/);
     assert.doesNotMatch(downloadedFigure, /<a\s/);
     await atlas.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).press('Enter');
     await pathway.getByRole('link', {name:'Reactome R-HSA-5672010'}).waitFor();
     await page.goBack();
+    await atlas.waitFor();
+    await atlas.getByRole('link', {name:'Telomerase extends the telomeric G strand'}).press('Enter');
+    await pathway.getByRole('link', {name:'Reactome R-HSA-163090'}).waitFor();
+    await figure.getByRole('button', {name:'TERT', exact:true}).press('Enter');
+    await pathway.getByRole('link', {name:'Gene page for TERT'}).click();
+    const telomereLink = page.getByRole('link', {name:'View in Telomere extension'});
+    assert.equal(new URL(await telomereLink.getAttribute('href'), base).href,
+      new URL('?pathway=telomere-extension&molecule=tert', base).href);
+    await page.goto(new URL('?view=atlas', base).href);
     await atlas.waitFor();
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     const panelBounds = await map.boundingBox();
