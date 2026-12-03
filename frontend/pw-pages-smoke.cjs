@@ -43,11 +43,36 @@ async function inspectLayouts(page, base) {
     for (const [name, query] of [
       ['pathway', '?pathway=mtor&step=c1-4ebp1'],
       ['atlas', '?view=atlas'],
-      ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260']
+      ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260'],
+      ['assays', 'entity/?id=gene%3Amtor&method=Affinity+Capture-MS#record-biogrid-2475-253260'],
+      ['senescence', '?node=gene%3Aatf6&layer=aging']
     ]) {
       await page.goto(new URL(query, base).href);
+      if (name === 'assays') {
+        const card = page.locator('#record-biogrid-2475-253260');
+        await card.getByText('10 assay records from 8 papers.', {exact:true}).waitFor();
+        assert.ok(await card.locator('td:last-child').evaluateAll(cells => cells.every(cell => {
+          const digits = document.createRange();
+          digits.selectNodeContents(cell);
+          return digits.getClientRects().length === 1;
+        })), `A BioGRID ID breaks across lines on ${size}`);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Assay table overflows on ${size}`);
+        if (directory) await card.screenshot({path:path.join(directory, size + '-assays.png')});
+        continue;
+      }
+      if (name === 'senescence') {
+        await page.getByRole('button', {name:'Preview ATF6 and Cellular senescence'}).click();
+        const card = page.getByRole('region', {name:'Selected relationship'});
+        await card.getByText('6 observations from 2 papers.', {exact:true}).waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `CellAge table overflows on ${size}`);
+        if (directory) await card.screenshot({path:path.join(directory, size + '-senescence.png')});
+        continue;
+      }
       if (name === 'pathway') await page.getByRole('link', {name:'PubMed 12150926'}).waitFor();
-      if (name === 'atlas') await page.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
+      if (name === 'atlas') {
+        await page.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
+        await page.locator('#map-query:enabled').waitFor();
+      }
       if (name === 'pair') await page.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
       const figure = page.locator('.research-figure-plot');
       // Wait for the SVG to take its desktop or phone layout after hydration.
@@ -180,7 +205,7 @@ async function inspectLayouts(page, base) {
     await connections.getByText('Catalogue listing', {exact:true}).waitFor();
     assert.equal(await connections.getByRole('row').count(), 3);
     await connections.getByRole('button', {name:'Preview MTOR and Cellular senescence'}).click();
-    await map.getByRole('region', {name:'Selected relationship'}).getByText(/effects observed in senescence studies/).waitFor();
+    await map.getByRole('region', {name:'Selected relationship'}).getByRole('link', {name:'PMID 31219803'}).waitFor();
     await map.getByRole('combobox', {name:'Show'}).selectOption('interactions');
     const filter = map.getByLabel('Filter connections');
     await filter.fill('RICTOR');
@@ -209,6 +234,32 @@ async function inspectLayouts(page, base) {
     await interaction.getByRole('link', {name:'PMID 15467718'}).first().waitFor();
     await interaction.getByLabel('Experimental method').selectOption('Affinity Capture-MS');
     await interaction.getByRole('link', {name:'PMID 15268862'}).first().waitFor();
+    await page.reload();
+    await interaction.getByRole('link', {name:'PMID 15268862'}).first().waitFor();
+    assert.equal(await interaction.getByLabel('Experimental method').inputValue(), 'Affinity Capture-MS');
+    assert.equal(await interaction.getByRole('status').textContent(), '10 assay records from 8 papers.');
+    const assays = interaction.getByRole('table', {name:'MTOR and RICTOR assay records'});
+    assert.equal(await assays.locator('tbody tr').count(), 10);
+    const [tsv] = await Promise.all([
+      page.waitForEvent('download'), interaction.getByRole('button', {name:'Download assays (TSV)'}).click()
+    ]);
+    assert.equal(tsv.suggestedFilename(), 'halo-mtor-rictor-affinity-capture-ms.tsv');
+    const raw = fs.readFileSync(await tsv.path(), 'utf8').trimEnd().split('\n');
+    const fields = raw.shift().split('\t');
+    const records = raw.map(line => Object.fromEntries(line.split('\t').map((value, i) => [fields[i], value])));
+    const detail = await (await page.request.get(new URL('data/entities/gene--mtor.json', base).href)).json();
+    const pair = detail.relations.find(r => r.id === 'biogrid-2475-253260');
+    const expected = pair.evidence.filter(record => record.experimental_method === 'Affinity Capture-MS');
+    assert.deepEqual(records.map(r => [r.biogrid_id, r.pmid, r.source_a, r.source_b, r.source_release]),
+      expected.map(r => [r.source_id, r.pmid, ...r.source_participants, r.source]));
+    await interaction.getByLabel('Experimental method').selectOption('');
+    assert.equal(await interaction.getByRole('status').textContent(), '85 assay records from 55 papers.');
+    assert.equal(await assays.locator('tbody tr').count(), 15);
+    const [allAssays] = await Promise.all([
+      page.waitForEvent('download'), interaction.getByRole('button', {name:'Download assays (TSV)'}).click()
+    ]);
+    assert.equal(fs.readFileSync(await allAssays.path(), 'utf8').trimEnd().split('\n').length, 86);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.ok(requests.some(url => url.endsWith('/data/map.json')));
     assert.ok(requests.some(url => url.endsWith('/data/entities/gene--mtor.json')));
     assert.ok(requests.every(url => !url.endsWith('/data/halo.json')), 'Map browsing fetched the full download');
@@ -281,7 +332,34 @@ async function inspectLayouts(page, base) {
       const response = await page.request.get(new URL('data/halo.' + extension, base).href);
       assert.equal(response.status(), 200, extension);
       assert.ok((await response.body()).length > 1000, extension);
+      if (extension === 'jsonld') {
+        const linked = await response.json();
+        const publicSite = new URL('https://bioassembly.github.io/halo/');
+        const pair = linked['@graph'].find(row => row.id === 'biogrid-2475-253260');
+        const record = new URL(pair['@id']);
+        assert.equal(record.href, new URL('entity/?id=gene%3Amtor#record-biogrid-2475-253260', publicSite).href);
+        const context = await page.request.get(new URL('data/context.jsonld', base).href);
+        assert.deepEqual((await context.json())['@context'], linked['@context']);
+        const vocab = await page.request.get(new URL('data/vocabulary.jsonld', base).href);
+        assert.ok((await vocab.json())['@graph'].some(term => term['@id'] === linked['@context']['@vocab'] + pair.rel));
+        await page.goto(new URL(record.pathname + record.search + record.hash, base).href);
+        await page.locator(record.hash).getByRole('link', {name:'PMID 15467718'}).first().waitFor();
+      }
     }
+    await page.goto(new URL('?node=gene%3Aatf6&layer=aging', base).href);
+    await map.getByRole('button', {name:'Preview ATF6 and Cellular senescence'}).click();
+    const senescence = map.getByRole('region', {name:'Selected relationship'});
+    await senescence.getByText('6 observations from 2 papers.', {exact:true}).waitFor();
+    const studies = senescence.getByRole('table', {name:'CellAge observations'});
+    assert.equal(await studies.locator('tbody tr').count(), 6);
+    assert.equal(await studies.getByRole('link', {name:/PMID/}).count(), 2);
+    await studies.getByRole('link', {name:'PMID 28803844'}).waitFor();
+    const observation = studies.locator('tbody').filter({has:page.getByRole('link', {name:'PMID 28803844'})})
+      .getByRole('link', {name:'Replicative', exact:true});
+    await observation.click();
+    const cellageRecord = page.locator(new URL(page.url()).hash);
+    await cellageRecord.getByRole('link', {name:'PMID 28803844'}).waitFor();
+    await cellageRecord.and(page.locator(':focus')).waitFor();
     await inspectLayouts(page, base);
     assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
     assert.deepEqual(errors, []);

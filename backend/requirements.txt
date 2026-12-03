@@ -10,3 +10,4 @@ passlib==1.7.*  # pbkdf2_sha256 (no bcrypt 72-char/4.x backend issue)
 slowapi==0.1.9
 pytest==8.3.*
 ruff==0.7.*  # dev lint (CI)
+rdflib==7.6.0  # parse linked-data exports in release tests

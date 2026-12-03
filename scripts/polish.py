@@ -16,7 +16,7 @@ CHECKS = [
     ["make", "pages"],
     ["node", "frontend/pw-pages-smoke.cjs"],
 ]
-IMAGES = [f"{size}-{view}.png" for size in ("desktop", "phone") for view in ("pathway", "atlas", "pair")]
+IMAGES = [f"{size}-{view}.png" for size in ("desktop", "phone") for view in ("pathway", "atlas", "pair", "assays", "senescence")]
 FIELDS = ("candidate", "desktop", "phone", "relationships", "copy", "finding")
 
 
@@ -60,7 +60,7 @@ def checks(folder):
             if subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT).returncode:
                 return f"{name} failed. See {folder / 'checks.log'}."
     if not all((folder / "images" / name).is_file() for name in IMAGES):
-        return f"The browser check did not capture all six figures in {folder / 'images'}."
+        return f"The browser check did not capture all review images in {folder / 'images'}."
     return None
 
 
@@ -86,7 +86,7 @@ def review(key, folder):
         options.extend(["-i", str(folder / "images" / image)])
     codex(folder, "review", f"""Review HALO candidate {key} for its next release.
 Read the release polish section of CONTRIBUTING.md and {folder}/checks.log.
-Inspect all six attached figures, in desktop then phone order (pathway, atlas, pair).
+Inspect the attached desktop and phone views (pathway, atlas, pair, filtered assays and senescence observations).
 Trace a graph selection to its cited record using the tested routes and the code.
 In desktop, phone, relationships and copy, record concrete observations about this candidate.
 In finding, give the most consequential reproducible remaining defect, its route and expected behavior.

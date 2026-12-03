@@ -72,9 +72,13 @@ const navigation = [
       .aging-card > p:first-child { margin-top: 0; }
       .interaction-card summary { cursor: pointer; }
       .interaction-card small { margin-inline-start: 6px; }
-      .interaction-card ul { padding-inline-start: 22px; }
-      .interaction-card li + li { margin-top: 14px; }
-      .interaction-card li p { margin: 3px 0; }
+      .assay-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 12px 0 8px; }
+      .assay-tools p { margin: 0; }
+      .assay-table { font-size: .88rem; }
+      .assay-table td > span, .assay-table td > a { display: block; }
+      .assay-table td:last-child { font-variant-numeric: tabular-nums; }
+      .assay-table :is(th, td):last-child { white-space: nowrap; }
+      .assay-table + button { margin-top: 10px; }
       .search-results { list-style: none; padding: 0; }
       .search-results li { border-bottom: 1px solid #d7e1e8; padding: 12px 0; }
       .search-results p { margin: 0 0 6px; }
@@ -90,6 +94,7 @@ const navigation = [
       .site-footer { border-top: 1px solid var(--line); color: var(--subtle); margin: auto; max-width: 1420px; padding: 12px 20px; font-size: .87rem; }
       @media (max-width: 680px) { .gene-columns { grid-template-columns: 1fr; } }
       @media (max-width: 620px) {
+        .data-table.assay-table :is(th, td) { padding-inline: 5px; }
         .site-bar, .site-footer { padding-inline: 12px; }
         .site-header nav { gap: 5px 12px; font-size: .9rem; }
         main, main.wide { padding-inline: 12px; }

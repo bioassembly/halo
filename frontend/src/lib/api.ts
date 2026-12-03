@@ -22,6 +22,8 @@ export interface Evidence {
   experimental_method?: string;
   throughput?: string;
   publication_author?: string;
+  source_database?: string;
+  source_participants?: string[];
 }
 
 export interface Entity {

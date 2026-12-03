@@ -10,7 +10,7 @@ import sqlite3
 
 from backend.app.core.persistence import SCHEMA
 from backend.app.core.store import read_graph
-from backend.app.services.exporter import EXPORT_FORMATS, export_graph, to_json
+from backend.app.services.exporter import EXPORT_FORMATS, export_graph, rdf_context, to_json, vocabulary
 from backend.app.services.normalizer import entity_aliases
 from backend.app.services.seed_loader import SOURCES, populate, source_manifest
 
@@ -66,6 +66,8 @@ def write_snapshot(output: Path) -> None:
     write_browse_files(output, entities, relations)
     manifest = source_manifest()
     write_json(output / "sources.json", manifest)
+    write_json(output / "context.jsonld", {"@context": rdf_context()})
+    write_json(output / "vocabulary.jsonld", vocabulary(entities.values(), relations))
     notice = manifest["biogrid"]["license_file"]
     shutil.copyfile(SOURCES / notice, output / notice)
     for fmt in EXPORT_FORMATS:

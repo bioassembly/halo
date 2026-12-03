@@ -5,6 +5,7 @@ import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
 import { entityPath, sitePath } from '../lib/site';
 import pathways from '../data/pathways.json';
 import AtlasOverview from './AtlasOverview';
+import CellAgeObservations from './CellAgeObservations';
 import PathwayFigure from './PathwayFigure';
 
 export default function GraphMapIsland() {
@@ -225,9 +226,9 @@ function PairPreview({ id, from, to, record, clear, explore }: {
     return <section className="pair-preview" aria-label="Selected relationship">
       <div className="inspector-header"><h3>{from} and {to}</h3>
         <button type="button" aria-label="Clear pair preview" onClick={clear}>×</button></div>
-      <p>{relationLabel(record)} ({record.records} {record.records === 1 ? 'record' : 'records'})</p>
+      {record.kind === 'cellage' ? <CellAgeObservations record={record} />
+        : <p>{relationLabel(record)} ({record.records} {record.records === 1 ? 'record' : 'records'})</p>}
       {record.kind === 'genage' && <p>GenAge lists the gene in its human aging catalogue.</p>}
-      {record.kind === 'cellage' && <p>CellAge records effects observed in senescence studies. Open the gene’s records for the reported outcome and cell context.</p>}
       <a href={entityPath(record.from, record.kind === 'cellage' ? undefined : record.id)}>Open source records</a>
     </section>;
   }

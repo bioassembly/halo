@@ -24,6 +24,8 @@ const formats = [
       </tr>)}</tbody>
     </table>
     <p class="export-meta"><a href={sitePath('data/sources.json')} download="sources.json">Source manifest</a>
+      <a href={sitePath('data/context.jsonld')}>JSON-LD context</a>
+      <a href={sitePath('data/vocabulary.jsonld')}>RDF vocabulary</a>
       <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a>
       <a href={sitePath('#citation')}>Cite HALO</a></p>
   </> : <ExportIsland client:load />}

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { downloadText } from '../lib/download';
 
 export interface FigureNode {
   id: string;
@@ -105,13 +106,8 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
     const figure = svg.current.cloneNode(true) as SVGSVGElement;
     for (const link of figure.querySelectorAll('a')) link.replaceWith(...link.childNodes);
     for (const control of figure.querySelectorAll('[tabindex]')) control.removeAttribute('tabindex');
-    const blob = new Blob([new XMLSerializer().serializeToString(figure)], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'halo-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') + '.svg';
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const filename = 'halo-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') + '.svg';
+    downloadText(new XMLSerializer().serializeToString(figure), 'image/svg+xml;charset=utf-8', filename);
   };
 
   return <figure ref={root} className="research-figure">

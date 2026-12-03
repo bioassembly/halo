@@ -11,12 +11,14 @@ from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree as ET
 
 from fastapi.testclient import TestClient
+from rdflib import Graph, Literal, RDF, URIRef
 
 from backend.app.core import persistence
 from backend.app.core.store import DB, Store
 from backend.app.main import app
 from backend.app.services.adapters import genage
 from backend.app.services.adapters.base import stage_candidates
+from backend.app.services.exporter import to_jsonld, to_turtle, vocabulary
 from backend.app.services.pages_snapshot import write_snapshot
 from backend.app.services.seed_loader import ROOT, SOURCES, source_manifest
 
@@ -204,7 +206,11 @@ def test_exports_keep_assertion_identity_and_evidence():
     assert json.loads(next(r["evidence"] for r in csv_rows if r["id"] == rid))[0]["pmid"] == "15741276"
     ld = export("jsonld")["@graph"]
     record = next(r for r in ld if r.get("id") == rid)
-    assert record["evidence"][0]["pmid"] == "15741276" and record["from"].endswith("gene%3Afoxo3")
+    gene_url = "https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3"
+    assert record["evidence"][0]["pmid"] == "15741276"
+    assert record["from"] == gene_url
+    assert record["@id"] == f"{gene_url}#record-{rid}"
+    assert next(e["@id"] for e in ld if e["id"] == "gene:foxo3") == gene_url
     ns = {"g": "http://graphml.graphdrawing.org/xmlns"}
     edges = ET.fromstring(export("graphml")["content"]).findall(".//g:edge", ns)
     assert len(edges) == 8188
@@ -214,6 +220,30 @@ def test_exports_keep_assertion_identity_and_evidence():
     for fmt in ("turtle", "cypher"):
         line = next(line for line in export(fmt)["content"].splitlines() if rid in line)
         assert "15741276" in line and "gene" in line
+        if fmt == "turtle":
+            assert f'<{record["@id"]}>' in line and f'<{gene_url}>' in line
+
+
+def test_rdf_readers_resolve_entities_predicates_and_source_order():
+    a, b = "gene:a+b", "gene:b"
+    nodes = [{"id": a, "type": "Gene", "label": "A+B"}, {"id": b, "type": "Gene", "label": "B"}]
+    relations = [{"id": "pair-1", "type": "INHIBITS", "from": a, "to": b,
+                  "evidence": [{"pmid": "123", "source_participants": ["B", "A+B"]}]}]
+    data = to_jsonld(nodes, relations)
+    context = data["@context"]
+    source = URIRef("https://bioassembly.github.io/halo/entity/?id=gene%3Aa%2Bb")
+    target = URIRef("https://bioassembly.github.io/halo/entity/?id=gene%3Ab")
+    record = URIRef(str(source) + "#record-pair-1")
+    linked = Graph().parse(data=json.dumps(data), format="json-ld")
+    turtle = Graph().parse(data=to_turtle(nodes, relations), format="turtle")
+    for graph in (linked, turtle):
+        assert (source, RDF.type, URIRef(context["Gene"])) in graph
+        assert (record, RDF.subject, source) in graph and (record, RDF.object, target) in graph
+        assert (record, RDF.predicate, URIRef(context["INHIBITS"])) in graph
+    participants = next(linked.objects(None, URIRef(context["@vocab"] + "source_participants")))
+    assert list(linked.items(participants)) == [Literal("B"), Literal("A+B")]
+    terms = Graph().parse(data=json.dumps(vocabulary(nodes, relations)), format="json-ld")
+    assert (URIRef(context["@vocab"] + "INTERACTS_WITH"), RDF.type, RDF.Property) in terms
 
 
 def test_dangling_proposals_and_repeated_citations_are_rejected():

@@ -1,20 +1,19 @@
 {
   "@context": {
-    "Association": "https://halo.example.org/schema/Association",
-    "BIOMARKER_FOR": "https://halo.example.org/rel/biomarker_for",
-    "Compound": "https://halo.example.org/schema/Compound",
     "Gene": "http://purl.obolibrary.org/obo/SO_0000704",
-    "HALO": "https://halo.example.org/id/",
+    "HALO": {
+      "@id": "https://bioassembly.github.io/halo/entity/?id=",
+      "@prefix": true
+    },
     "INHIBITS": "http://purl.obolibrary.org/obo/RO_0002448",
     "MONDO": "http://purl.obolibrary.org/obo/MONDO_",
     "PARTICIPATES_IN": "http://purl.obolibrary.org/obo/RO_0000056",
     "UBERON": "http://purl.obolibrary.org/obo/UBERON_",
-    "confidence": "https://halo.example.org/schema/confidence",
     "evidence": "http://www.w3.org/ns/prov#wasDerivedFrom",
     "prov": "http://www.w3.org/ns/prov#",
     "ro": "http://purl.obolibrary.org/obo/RO_",
     "skos": "http://www.w3.org/2004/02/skos/core#",
-    "@vocab": "https://halo.example.org/schema/",
+    "@vocab": "https://bioassembly.github.io/halo/data/vocabulary.jsonld#",
     "from": {
       "@id": "rdf:subject",
       "@type": "@id"
@@ -26,6 +25,9 @@
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "ids": {
       "@type": "@json"
+    },
+    "source_participants": {
+      "@container": "@list"
     },
     "label": "http://www.w3.org/2000/01/rdf-schema#label",
     "rel": {

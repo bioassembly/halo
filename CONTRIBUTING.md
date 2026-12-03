@@ -12,18 +12,18 @@ Reproduce the BioGRID slice with `python scripts/prepare_biogrid.py <release.zip
 
 ## Release polish
 
-Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the pathway, atlas overview and selected gene pair at desktop and phone widths.
+Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the pathway, atlas overview, selected gene pair, assay table and CellAge observations at desktop and phone widths.
 
 Each review answers four questions.
 
 - **Desktop.** Can a reader distinguish genes, complexes, regulatory arrows and physical associations, and identify the selected relationship?
 - **Phone.** Can a reader reach the same source, read the labels and use the filters? Wide figures may scroll within their own panel.
-- **Relationships.** Does selecting a pathway step open its Reactome record and listed papers? Does filtering an atlas pair keep the figure, table, shared URL and assay records in agreement? Can a reader return to the same gene and result page afterward?
+- **Relationships.** Does selecting a pathway step open its Reactome record and listed papers? Do the pair diagram, table, shared URL and downloaded assays agree? Does a linked-data identifier open the same record? Can a reader return to the same gene and result page afterward?
 - **Copy.** Do labels name the relationship, source, assay or action precisely? Remove filler, repeated instructions and claims beyond the published data.
 
 When a check fails or a review identifies a defect, the loop attempts a focused repair and verifies the edited tree. A passing build and a completed review close the candidate. An interrupted run resumes with the same command. A repair that leaves the files unchanged or cycles back to an earlier candidate stops for inspection. Publication follows the separate release steps below.
 
-`make polish-status` shows the state of the current files and whether a run is active. The check log, six PNG figures and review for each candidate are in `.state/polish/<candidate>/`. A change to the working files opens a new candidate. Committing identical files preserves their review. Running `make polish-check` again captures fresh figures and requests a new review.
+`make polish-status` shows the state of the current files and whether a run is active. The check log, screenshots and review for each candidate are in `.state/polish/<candidate>/`. A change to the working files opens a new candidate. Committing identical files preserves their review. Running `make polish-check` again captures fresh screenshots and requests a new review.
 
 For an attended pass, run `make polish-check`, inspect the figures and check log, and save a JSON object with the full `candidate` from `make polish-status` and string fields `desktop`, `phone`, `relationships`, `copy` and `finding`. Record what you observed in each area. Use an empty `finding` when the checks above pass, or give the route and reproducible problem. Save the file under `.state/` and run `python3 scripts/polish.py --review .state/my-review.json`.
 

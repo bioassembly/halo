@@ -7,10 +7,10 @@ from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
 from backend.app.core.config import RUO
+from backend.app.models.schemas import REL_TYPES
 from backend.app.services.seed_loader import source_manifest
 
 CONTEXT = Path(__file__).resolve().parents[3] / "ontology/context.jsonld"
-NS = "https://halo.example.org/"
 
 
 def to_json(payload: dict) -> str:
@@ -30,15 +30,63 @@ def relations_to_csv(relations):
     return buf.getvalue()
 
 
-def iri(key):
-    return NS + "id/" + quote(key, safe="")
+def rdf_context():
+    return json.loads(CONTEXT.read_text(encoding="utf-8"))["@context"]
+
+
+def entity_iri(eid, context):
+    return context["HALO"]["@id"] + quote(eid, safe="")
+
+
+def record_iri(relation, context):
+    return entity_iri(relation["from"], context) + "#record-" + quote(relation["id"], safe="")
+
+
+def term_iri(name, context):
+    value = context.get(name)
+    return value if isinstance(value, str) else context["@vocab"] + quote(name, safe="")
 
 
 def to_jsonld(entities, relations):
-    nodes = [{"@id": iri(e["id"]), "@type": e["type"], **e} for e in entities]
-    edges = [{"@id": iri("rel:" + r["id"]), "@type": "Association", **r,
-              "from": iri(r["from"]), "to": iri(r["to"]), "rel": r["type"]} for r in relations]
-    return {"@context": json.loads(CONTEXT.read_text())["@context"], "@graph": nodes + edges}
+    context = rdf_context()
+    nodes = [{"@id": entity_iri(e["id"], context), "@type": e["type"], **e} for e in entities]
+    edges = [{"@id": record_iri(r, context), "@type": "Association", **r,
+              "from": entity_iri(r["from"], context), "to": entity_iri(r["to"], context), "rel": r["type"]} for r in relations]
+    return {"@context": context, "@graph": nodes + edges}
+
+
+def vocabulary(entities, relations):
+    context = rdf_context()
+    classes = {"Association", "Compound"}
+    properties = REL_TYPES | {"metadata", "confidence"}
+    for entity in entities:
+        classes.add(entity["type"])
+        properties.update(entity)
+    for relation in relations:
+        properties.update(relation)
+        for row in relation["evidence"]:
+            properties.update(row)
+    descriptions = {
+        "Association": "A HALO relationship record with identified participants and source records.",
+        "INTERACTS_WITH": "A physical association between gene products in the published BioGRID dataset.",
+        "LISTED_IN": "Membership in the named catalogue.",
+        "ASSOCIATED_WITH": "A recorded association. The source record describes the study context and reported effect.",
+        "source_participants": "Participant symbols in the order supplied by the source record.",
+    }
+    terms = []
+    for kind, names in (("rdfs:Class", classes), ("rdf:Property", properties)):
+        for name in sorted(names):
+            mapping = context.get(name)
+            if isinstance(mapping, dict) and "@id" in mapping:
+                continue
+            uri = term_iri(name, context)
+            if uri.startswith(context["@vocab"]):
+                term = {"@id": uri, "@type": kind, "label": name}
+                if name in descriptions:
+                    term["rdfs:comment"] = descriptions[name]
+                terms.append(term)
+    return {"@context": {"rdf": context["rdf"], "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+                         "label": context["label"]}, "@graph": terms}
 
 
 def to_graphml(entities, relations):
@@ -79,18 +127,20 @@ def to_cypher(entities, relations):
 
 
 def to_turtle(entities, relations):
-    lines = [f"@prefix halo: <{NS}schema/> .",
+    context = rdf_context()
+    lines = [f'@prefix halo: <{context["@vocab"]}> .',
              "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
              "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> ."]
     for e in entities:
         literal = json.dumps(e["label"], ensure_ascii=False)
         meta = json.dumps(json.dumps(e, ensure_ascii=False), ensure_ascii=False)
-        lines.append(f'<{iri(e["id"])}> a halo:{e["type"]} ; rdfs:label {literal} ; halo:metadata {meta}^^rdf:JSON .')
+        lines.append(f'<{entity_iri(e["id"], context)}> a <{term_iri(e["type"], context)}> ; '
+                     f'rdfs:label {literal} ; halo:metadata {meta}^^rdf:JSON .')
     for r in relations:
-        source, target = iri(r["from"]), iri(r["to"])
+        source, target = entity_iri(r["from"], context), entity_iri(r["to"], context)
         meta = json.dumps(json.dumps(r, ensure_ascii=False), ensure_ascii=False)
-        lines.append(f'<{iri("rel:" + r["id"])}> a rdf:Statement ; rdf:subject <{source}> ; '
-                     f'rdf:predicate halo:{r["type"]} ; rdf:object <{target}> ; halo:metadata {meta}^^rdf:JSON .')
+        lines.append(f'<{record_iri(r, context)}> a rdf:Statement, halo:Association ; rdf:subject <{source}> ; '
+                     f'rdf:predicate <{term_iri(r["type"], context)}> ; rdf:object <{target}> ; halo:metadata {meta}^^rdf:JSON .')
     return "\n".join(lines)
 
 

@@ -1,8 +1,9 @@
 import { entityPath, sitePath } from "../lib/site";
 import { useEffect, useState } from 'react';
-import { api, type EntityDetail, type Relation } from '../lib/api';
+import { api, type EntityDetail } from '../lib/api';
 import pathways from '../data/pathways.json';
 import EvidenceList from './EvidenceList';
+import InteractionRecords from './InteractionRecords';
 
 export default function EntityIsland() {
   const [detail, setDetail] = useState<EntityDetail | null>(null);
@@ -64,36 +65,9 @@ export default function EntityIsland() {
       {!!interactions.length ? <>
         <label className="evidence-filter">Filter by partner gene <input type="search" value={partner} onChange={event => setPartner(event.target.value)} /></label>
         {!shown.length && <p>No matching partners.</p>}
-        {shown.map(({ relation, other }) => <InteractionEvidence key={relation.id} relation={relation}
-          partner={detail.labels[other]} partnerId={other} initialOpen={location.hash === '#record-' + relation.id} />)}
+        {shown.map(({ relation, other }) => <InteractionRecords key={relation.id} relation={relation}
+          labels={detail.labels} partnerId={other} initialOpen={location.hash === '#record-' + relation.id} />)}
       </> : <p>No BioGRID partners in this release.</p>}
     </section>}
   </>;
-}
-
-function InteractionEvidence({ relation, partner, partnerId, initialOpen }: {
-  relation: Relation; partner: string; partnerId: string; initialOpen: boolean;
-}) {
-  const [open, setOpen] = useState(initialOpen);
-  const [method, setMethod] = useState('');
-  const [limit, setLimit] = useState(15);
-  const papers = new Set(relation.evidence.map(record => record.pmid)).size;
-  const methods = [...new Set(relation.evidence.flatMap(record => record.experimental_method ?? []))].sort();
-  const evidence = method ? relation.evidence.filter(record => record.experimental_method === method) : relation.evidence;
-  return <details id={'record-' + relation.id} tabIndex={-1} className="card interaction-card" open={open}
-    onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary><strong>{partner}</strong> <small>{papers} {papers === 1 ? 'paper' : 'papers'}, {relation.evidence.length} records</small></summary>
-    {open && <>
-      <p><a href={entityPath(partnerId)}>Open {partner} gene page</a></p>
-      {methods.length > 1 && <label>Experimental method <select value={method} onChange={event => {
-        setMethod(event.target.value);
-        setLimit(15);
-      }}>
-        <option value="">All methods</option>
-        {methods.map(value => <option key={value}>{value}</option>)}
-      </select></label>}
-      <EvidenceList evidence={evidence.slice(0, limit)} />
-      {limit < evidence.length && <button type="button" onClick={() => setLimit(limit + 15)}>Show more records</button>}
-    </>}
-  </details>;
 }
