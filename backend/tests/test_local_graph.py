@@ -134,8 +134,8 @@ def test_pathway_assignments_and_positions_join_to_the_imported_genes():
     paired = {genes[r[end]] for r in relations if r["extraction_method"] == "biogrid_release" for end in ("from", "to")}
     positions = json.loads((atlas / "gene-positions.json").read_text())
     assert len(paired) == 885 and positions.keys() == paired
-    assert len({tuple(point) for point in positions.values()}) == len(paired)
-    assert all(0 < x < 1000 and 0 < y < 540 for x, y in positions.values())
+    assert len({tuple(point[:2]) for point in positions.values()}) == len(paired)
+    assert all(0 < x < 1000 and 0 < y < 540 and group >= 0 for x, y, group in positions.values())
 
 
 def test_curated_pathways_share_molecule_ids_and_resolve_gene_links():
