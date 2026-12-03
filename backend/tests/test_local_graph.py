@@ -110,6 +110,34 @@ def test_pages_snapshot_uses_bundled_data_in_isolation(tmp_path, monkeypatch):
     assert (output / "biogrid-license.txt").read_bytes() == (SOURCES / "biogrid-license.txt").read_bytes()
 
 
+def test_pathway_assignments_and_positions_join_to_the_imported_genes():
+    atlas = ROOT / "frontend/src/data"
+    data = json.loads((atlas / "reactome-pathways.json").read_text())
+    assert (data["release"], data["organism"], data["identifier"]) == (98, "Homo sapiens", "NCBI Gene")
+    paths = {path["id"]: path for path in data["pathways"]}
+    assert len(paths) == len(data["pathways"]) == 178
+    roots = set(data["topics"])
+    assert len(roots) == 14 and roots <= paths.keys()
+    assert all(path["topics"] and set(path["topics"]) <= roots and path["genes"] for path in paths.values())
+    assert all(set(codes) <= {"TAS", "IEA"} and codes for path in paths.values() for codes in path["genes"].values())
+    annotated = set().union(*(path["genes"] for path in paths.values()))
+    assert len(annotated) == 328
+    assert sum(len(path["genes"]) for path in paths.values()) == 2064
+    assert paths["R-HSA-171319"]["genes"]["7015"] == ["TAS"]  # TERT, Telomere Extension By Telomerase
+    assert len(paths["R-HSA-73894"]["genes"]) == 83  # DNA Repair
+    excerpts = json.loads((atlas / "pathways.json").read_text())["pathways"]
+    assert all(excerpt["reactome"] in paths for excerpt in excerpts)
+    entities, relations = DB.graph()
+    genes = {eid: entity["ids"]["entrez"] for eid, entity in entities.items()
+             if entity["type"] == "Gene" and "entrez" in entity["ids"]}
+    assert annotated <= set(genes.values())
+    paired = {genes[r[end]] for r in relations if r["extraction_method"] == "biogrid_release" for end in ("from", "to")}
+    positions = json.loads((atlas / "gene-positions.json").read_text())
+    assert len(paired) == 885 and positions.keys() == paired
+    assert len({tuple(point) for point in positions.values()}) == len(paired)
+    assert all(0 < x < 1000 and 0 < y < 540 for x, y in positions.values())
+
+
 def test_curated_pathways_share_molecule_ids_and_resolve_gene_links():
     pathways = json.loads((ROOT / "frontend/src/data/pathways.json").read_text())["pathways"]
     assert len({path["id"] for path in pathways}) == len(pathways)

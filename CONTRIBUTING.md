@@ -10,6 +10,10 @@ For changes to graph data, identify the upstream release or the cited study and 
 
 Reproduce the BioGRID slice with `python scripts/prepare_biogrid.py <release.zip> /tmp/biogrid.tsv`. Get the pinned archive from the source manifest and compare the generated checksum to `biogrid.sha256`. [Source manifest](data/sources/manifest.json)
 
+Rebuild gene-to-pathway assignments with Python 3.12 and `python scripts/prepare_reactome.py <directory>`. Place `ReactomePathways.txt`, `ReactomePathwaysRelation.txt` and `NCBI2Reactome_All_Levels.txt` from release 98 in that directory. The script verifies each checksum and matches human NCBI Gene IDs under the 14 selected processes. The prepared index includes each Reactome mapping code. [Reactome release 98 files](https://reactome.org/download/98/)
+
+Regenerate plot coordinates with `OPENBLAS_NUM_THREADS=1 uv run --python 3.12 scripts/prepare_network_layout.py`. The script pins its layout dependencies and reads the bundled BioGRID pairs. Both generated JSON files live in `frontend/src/data/`.
+
 ## Release polish
 
 Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the mTOR and telomerase pathways, atlas overview, selected gene pair, assay table and CellAge observations at desktop and phone widths.
