@@ -32,7 +32,7 @@ export default function PathwayDirectory() {
     && [pathway.name, pathway.id].some(value => value.toLowerCase().includes(term)));
   return <section className="pathway-panel pathway-directory" aria-labelledby="pathway-index-title">
     <div className="pathway-toolbar"><div><h2 id="pathway-index-title">Reactome pathway directory</h2>
-      <p>Release {release} · {assignedGenes.size} atlas genes assigned across {pathwayFamilies.length} selected human processes</p>
+      <p>Release {release} covers {assignedGenes.size} atlas genes across {pathwayFamilies.length} selected human processes. <a href={sitePath('reactions/')}>Search pathway reactions</a></p>
     </div></div>
     <div className="directory-controls">
       <div><label htmlFor="directory-query">Find a pathway</label><input id="directory-query" type="search" value={query} onChange={e => filter(e.target.value, family)} placeholder="Name or Reactome ID" /></div>

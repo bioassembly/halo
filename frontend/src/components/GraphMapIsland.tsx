@@ -8,6 +8,7 @@ import pathways from '../data/pathways.json';
 import { pathwayById } from '../lib/atlasPathways';
 import GeneNetwork from './GeneNetwork';
 import PathwayMemberships from './PathwayMemberships';
+import GeneReactionLink from './GeneReactionLink';
 import CellAgeObservations from './CellAgeObservations';
 import PathwayFigure from './PathwayFigure';
 
@@ -205,7 +206,7 @@ export default function GraphMapIsland() {
         {!!pathwayLinks.length && <ul className="atlas-pathway-links">{pathwayLinks.map(path => <li key={path.id}>
           <a href={sitePath(`?pathway=${path.id}&molecule=${path.node}`)}>{path.title}</a>
         </li>)}</ul>}
-        {active.type === 'Gene' && <PathwayMemberships entrez={active.ids?.entrez} />}
+        {active.type === 'Gene' && <><GeneReactionLink entrez={active.ids?.entrez} /><PathwayMemberships entrez={active.ids?.entrez} /></>}
         {inspected && <PairPreview key={inspected.link.id} id={active.id} from={active.label}
           to={inspected.entity.label} record={inspected.link} clear={() => focus({ ...view, edge: undefined })}
           explore={() => choose(inspected.entity.id)} />}

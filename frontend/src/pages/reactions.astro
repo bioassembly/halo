@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReactionSearch from '../components/ReactionSearch';
+import { sitePath } from '../lib/site';
+import { figures, release } from '../data/reactome-figures.json';
+---
+<BaseLayout title="Pathway reactions | HALO" description="Search human pathway reactions by molecular participant, reaction identifier or atlas gene.">
+  <h1>Pathway reactions</h1>
+  <p>Search {Object.keys(figures).length} human pathway diagrams from Reactome release {release}. Each result opens the reaction in its diagram record.</p>
+  <ReactionSearch client:load />
+  <noscript><p>The interactive search requires JavaScript. Browse the source diagrams or download the reaction index below.</p></noscript>
+  <p class="reaction-files"><a href={sitePath('?view=pathways')}>Pathway directory</a>
+    <a href={sitePath('data/reaction-index.json')} download="reaction-index.json">Reaction index (JSON)</a>
+    <a href={sitePath('data/reaction-assignments.tsv')} download="reaction-assignments.tsv">Gene assignments (TSV)</a></p>
+</BaseLayout>
+<style is:global>
+  .search-modes { display: flex; gap: 16px; border-bottom: 1px solid var(--line); }
+  .search-modes button { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 0; }
+  .search-modes button[aria-pressed="true"] { color: var(--link); border-color: var(--link); font-weight: 600; }
+  .reaction-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 16px 0 10px; }
+  .reaction-form label { display: grid; gap: 3px; font-weight: 600; }
+  .reaction-form label:first-child { flex: 0 1 390px; }
+  .reaction-form input, .reaction-form select { width: 100%; font-weight: 400; }
+  .search-note, .result-diagram, .result-match { font-size: .91rem; color: var(--subtle); }
+  .reaction-count { margin: 16px 0 4px; font-weight: 600; }
+  .reaction-results { list-style: none; padding: 0; margin: 0; }
+  .reaction-results > li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 4px 20px; padding: 9px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .result-name a, .result-name small { display: block; }
+  .result-diagram details ul { padding-left: 18px; margin: 4px 0; }
+  .result-diagram summary { cursor: pointer; }
+  .result-match { margin: 0; grid-column: 1 / -1; }
+  .result-pages, .reaction-files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; }
+  .reaction-files { border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 560px) {
+    .reaction-form label:first-child { flex-basis: 100%; }
+    .reaction-results > li { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

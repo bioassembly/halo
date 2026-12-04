@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import pathways from '../data/pathways.json';
 import { figures } from '../lib/reactomeFigures';
+import { geneIndex, events } from '../data/reactome-gene-events.json';
 import { assignedGenes, assignmentCount, pathwayFamilies, pathways as assignments } from '../lib/atlasPathways';
 import { isPages, sitePath } from '../lib/site';
 ---
@@ -15,6 +16,7 @@ import { isPages, sitePath } from '../lib/site';
       <tr><th scope="row">CellAge</th><td>3</td><td>949 senescence observations about 866 genes</td></tr>
       <tr><th scope="row">BioGRID</th><td>4.4.244</td><td>32,182 assay records from 9,387 papers, covering 6,932 pairs across 885 genes</td></tr>
       <tr><th scope="row">Reactome pathway assignments</th><td>{pathways.source.release}</td><td>{assignmentCount.toLocaleString('en-US')} gene-to-pathway assignments for {assignedGenes.size} genes in {assignments.length} pathways across {pathwayFamilies.length} selected processes</td></tr>
+      <tr><th scope="row">Reactome reaction assignments</th><td>{pathways.source.release}</td><td>{Object.values(geneIndex).reduce((n, gene) => n + gene.count, 0).toLocaleString('en-US')} assignments linking {Object.values(geneIndex).filter(gene => gene.count).length} atlas genes to <a href={sitePath('reactions/')}>{Object.keys(events).length} reactions</a> in the selected diagrams</td></tr>
       <tr><th scope="row">HALO reaction excerpts</th><td>{pathways.source.release}</td><td>{pathways.pathways.reduce((sum, pathway) => sum + pathway.edges.length, 0)} relationships across {pathways.pathways.length} human pathway excerpts</td></tr>
       <tr><th scope="row">Reactome source diagrams</th><td>{pathways.source.release}</td><td>{Object.keys(figures).length} original diagrams with {Object.values(figures).reduce((sum, figure) => sum + figure.steps, 0).toLocaleString('en-US')} reaction entries. Subpathways can share a parent diagram.</td></tr>
     </tbody>

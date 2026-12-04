@@ -1,34 +1,53 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pathwayById, pathways, pathwayUrl, reactionUrl, release } from '../../lib/atlasPathways';
-import { children, diagramsFor, figures, reactions } from '../../lib/reactomeFigures';
+import { children, diagramsFor, figures, reactions, type Reaction } from '../../lib/reactomeFigures';
+import { events } from '../../data/reactome-gene-events.json';
+import { reactionGenes } from '../../lib/reactionGenes';
 import { sitePath } from '../../lib/site';
 import excerpts from '../../data/pathways.json';
 
-export const getStaticPaths = () => pathways.map(pathway => ({ params: { id: pathway.id } }));
-const pathway = pathwayById.get(Astro.params.id!)!;
-const diagrams = diagramsFor[pathway.id];
-const excerpt = excerpts.pathways.find(item => item.reactome === pathway.id);
+export const getStaticPaths = () => [...new Set([...pathways.map(pathway => pathway.id), ...Object.keys(figures)])]
+  .map(id => ({ params: { id } }));
+const pathwayId = Astro.params.id!;
+const pathway = pathwayById.get(pathwayId);
+const name = pathway?.name ?? figures[pathwayId].name;
+const diagrams = diagramsFor[pathwayId] ?? [pathwayId];
+const excerpt = excerpts.pathways.find(item => item.reactome === pathwayId);
+const eventGenes: Record<string, Record<string, string[]>> = events;
 const roles = [['inputs', 'Inputs'], ['outputs', 'Outputs'], ['catalysts', 'Catalysts'],
   ['stimulators', 'Stimulators'], ['inhibitors', 'Inhibitors']] as const;
+function inputConnections(rows: Reaction[]) {
+  const sources = new Map<string, NonNullable<Reaction['productUses']>>();
+  for (const row of rows) {
+    for (const link of row.productUses ?? []) {
+      const prior = sources.get(link.reactionGlyph) ?? [];
+      prior.push({ ...link, reactionGlyph: row.glyph });
+      sources.set(link.reactionGlyph, prior);
+    }
+  }
+  return sources;
+}
 ---
-<BaseLayout title={pathway.name + ' | HALO'} description={'Reactome pathway diagrams and molecular reactions for ' + pathway.name} wide>
+<BaseLayout title={name + ' | HALO'} description={'Reactome pathway diagrams and molecular reactions for ' + name} wide>
   <a class="back" href={sitePath('?view=pathways')}>Pathway directory</a>
-  <h1>{pathway.name}</h1>
-  <p class="path-meta">{pathway.id} · Homo sapiens · Reactome {release}</p>
+  <h1>{name}</h1>
+  <p class="path-meta">{pathwayId}, Homo sapiens, Reactome {release}</p>
   <nav class="path-links" aria-label="Pathway records">
-    <a href={pathwayUrl(pathway.id)}>Explore {Object.keys(pathway.genes).length} atlas genes</a>
-    <a href={'https://reactome.org/content/detail/' + pathway.id}>Reactome pathway record</a>
+    {pathway && <a href={pathwayUrl(pathwayId)}>Explore {Object.keys(pathway.genes).length} atlas genes</a>}
+    <a href={'https://reactome.org/content/detail/' + pathwayId}>Reactome pathway record</a>
     {excerpt && <a href={sitePath('?pathway=' + excerpt.id)}>HALO reaction excerpt</a>}
   </nav>
   {diagrams.map(id => {
     const figure = figures[id];
     const prefix = sitePath('reactome/' + release + '/' + id);
-    const parent = id !== pathway.id;
+    const parent = id !== pathwayId;
+    const byGlyph = new Map(reactions[id].map(row => [row.glyph, row]));
+    const inputSources = inputConnections(reactions[id]);
     return <section class="source-figure" aria-label={'Diagram for ' + figure.name}>
       <div class="figure-head">
         <div><h2>{parent ? 'Parent diagram' : 'Pathway diagram'}</h2>
-          <p>{figure.name} · <a href={'https://reactome.org/PathwayBrowser/#/' + id}>{id}</a></p>
+          <p>{figure.name} (<a href={'https://reactome.org/PathwayBrowser/#/' + id}>{id}</a>)</p>
         </div>
         <button type="button" class="zoom" aria-pressed="false" hidden>Actual size</button>
       </div>
@@ -37,14 +56,14 @@ const roles = [['inputs', 'Inputs'], ['outputs', 'Outputs'], ['catalysts', 'Cata
           alt={'Reactome diagram of ' + figure.name + (figure.steps ? '. Reaction names, inputs and outputs follow below.' : '. This overview shows subpathways.')} />
       </div>
       <div class="source-foot">
-        <span>Diagram by Reactome · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+        <span>Diagram by Reactome, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
         <a href={prefix + '.svg'} download={id + '.svg'}>Download SVG</a>
         <a href={prefix + '.sbgn'} download={id + '.sbgn'}>Download SBGN-ML</a>
         <a href={sitePath('data/reactions/' + id + '.json')} download={id + '.json'}>Download reaction JSON</a>
       </div>
-      {!!children[pathway.id]?.length && <details class="subpathways" open={!figure.steps}>
-        <summary>Subpathways ({children[pathway.id].length})</summary>
-        <ul>{children[pathway.id].map(child => <li><a href={reactionUrl(child)}>{pathwayById.get(child)!.name}</a></li>)}</ul>
+      {!!children[pathwayId]?.length && <details class="subpathways" open={!figure.steps}>
+        <summary>Subpathways ({children[pathwayId].length})</summary>
+        <ul>{children[pathwayId].map(child => <li><a href={reactionUrl(child)}>{pathwayById.get(child)!.name}</a></li>)}</ul>
       </details>}
       {figure.steps > 0 && <div class="events">
         <h2>Reactions in {figure.name}</h2>
@@ -53,17 +72,32 @@ const roles = [['inputs', 'Inputs'], ['outputs', 'Outputs'], ['catalysts', 'Cata
           <input type="search" id={'find-' + id} />
         </div>
         <p class="event-count" aria-live="polite" data-total={figure.steps}>{figure.steps} reactions in this diagram</p>
-        {reactions[id].map(row => <details class="reaction" id={row.glyph}>
+        {reactions[id].map(row => {
+          const genes = Object.entries(eventGenes[row.reactome ?? ''] ?? {})
+            .sort(([a], [b]) => reactionGenes[a].symbol.localeCompare(reactionGenes[b].symbol));
+          const connections = [
+            { label: 'Reactions producing an input', verb: 'produces', links: inputSources.get(row.glyph) ?? [] },
+            { label: 'Reactions using a product', verb: 'uses', links: row.productUses ?? [] }
+          ];
+          return <details class="reaction" id={row.glyph} tabindex="-1">
           <summary>{row.name}</summary>
           <dl>
             <dt>Process type</dt><dd>{row.type}</dd>
-            {roles.flatMap(([key, name]) => row[key]?.length ? [<><dt>{name}</dt><dd>{row[key]!.join(' · ')}</dd></>] : [])}
+            {roles.map(([key, label]) => row[key]?.length && <><dt>{label}</dt><dd>{row[key]!.join(', ')}</dd></>)}
           </dl>
+          {connections.map(({ label, verb, links }) => links.length > 0 && <details class="linked-records" open={links.length <= 3}>
+            <summary>{label} ({links.length})</summary>
+            <ul>{links.map(link => <li><a href={'#' + link.reactionGlyph}>{byGlyph.get(link.reactionGlyph)!.name}</a> {verb} {link.participant}</li>)}</ul>
+          </details>)}
+          {genes.length > 0 && <details class="linked-records event-genes">
+            <summary>Atlas genes assigned to this reaction ({genes.length})</summary>
+            <ul>{genes.map(([gene, codes]) => <li><a href={sitePath('explorer/?q=' + gene)}>{reactionGenes[gene].symbol}</a> ({codes.join(', ')})</li>)}</ul>
+          </details>}
           <div class="reaction-links">
-            {row.reactome && <a href={'https://reactome.org/content/detail/' + row.reactome}>Reactome {row.reactome}</a>}
+            {row.reactome && <a class="source-event" href={'https://reactome.org/content/detail/' + row.reactome}>Reactome {row.reactome}</a>}
             <a href={'#' + row.glyph} aria-label={'Link to ' + row.name}>Link to reaction</a>
           </div>
-        </details>)}
+        </details>})}
       </div>}
     </section>;
   })}
@@ -84,7 +118,10 @@ const roles = [['inputs', 'Inputs'], ['outputs', 'Outputs'], ['catalysts', 'Cata
     if (!filter) continue;
     const input = filter.querySelector('input')!;
     const count = section.querySelector<HTMLElement>('.event-count')!;
-    const rows = [...section.querySelectorAll<HTMLDetailsElement>('.reaction')].map(el => ({ el, text: el.textContent!.toLowerCase() }));
+    const rows = [...section.querySelectorAll<HTMLDetailsElement>('.reaction')].map(el => ({
+      el, text: [...el.querySelectorAll(':scope > summary, :scope > dl dd, .source-event')]
+        .map(item => item.textContent).join(' ').toLowerCase()
+    }));
     filter.hidden = false;
     const update = () => {
       const term = input.value.trim().toLowerCase();
@@ -101,6 +138,7 @@ const roles = [['inputs', 'Inputs'], ['outputs', 'Outputs'], ['catalysts', 'Cata
       if (record instanceof HTMLDetailsElement && section.contains(record)) {
         if (record.hidden) { input.value = ''; update(); }
         record.open = true;
+        record.querySelector('summary')?.focus({ preventScroll: true });
         record.scrollIntoView({ block: 'nearest' });
       }
     };
@@ -138,6 +176,10 @@ const roles = [['inputs', 'Inputs'], ['outputs', 'Outputs'], ['catalysts', 'Cata
   .reaction summary { cursor: pointer; }
   .reaction dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 15px; margin: 9px 0; }
   .reaction-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .reaction:target { scroll-margin-block: 16px; border-left: 3px solid var(--link); padding-left: 10px; }
+  .linked-records { margin: 7px 0; }
+  .linked-records ul { margin: 4px 0 6px; padding-left: 22px; }
+  .event-genes ul { display: flex; flex-wrap: wrap; gap: 3px 16px; padding-left: 0; list-style: none; }
   .reaction dt { font-weight: 600; }
   .reaction dd { margin: 0; }
 </style>

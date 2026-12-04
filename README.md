@@ -12,10 +12,13 @@ The atlas opens on all 1,060 genes. Select a gene for its aging studies and phys
 | CellAge, build 3 | 949 | A human gene is associated with cellular senescence in a cited cell study. Each record retains the reported effect, senescence type, cancer-cell flag and PMID. |
 | BioGRID Multi-Validated Physical Interactions, 4.4.244 | 32,182 | Experimental records for 6,932 pairs of human gene products. Each retains its BioGRID identifier, PMID and experimental method. |
 | Reactome, release 98 | 2,064 | Gene assignments to 178 pathways across 14 selected human processes. The pathway index retains the Reactome identifier and assignment code. |
+| Reactome reaction assignments, release 98 | 3,031 | Links between 332 atlas genes and 903 reactions in the selected human diagrams. |
 
 GenAge and CellAge supply **1,060 distinct human genes**. BioGRID adds physical interactions between 885 of those genes, joined by NCBI Gene ID. Assays can report binding, co-complex membership or other forms of physical association. The individual paper establishes the experimental context and any relevance to aging. [GenAge human genes](https://genomics.senescence.info/genes/human.html)  [CellAge](https://genomics.senescence.info/cells/)  [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
 
 Of the 1,060 genes, 328 have assignments in these selected Reactome pathways. A gene can occur in several pathways and in both a parent process and its subpathways. The remaining 732 are also accessible in the network and gene explorer. Each pathway record identifies its own diagram or the nearest one in its Reactome ancestry. Across the 57 diagrams, 1,248 reaction entries are searchable by reaction name or participant. [Reactome downloads](https://reactome.org/download-data)
+
+Open **Reactions** to search across all diagrams by event ID, name, molecular role or atlas gene. For example, TERT has seven reaction assignments. Open “Biogenesis and assembly of the telomerase RNP” to see its inputs, then follow the assembled complex to its recruitment at the chromosome end. The links between steps use the same molecular participant drawn in the original diagram. [Reactome telomerase assembly record](https://reactome.org/content/detail/R-HSA-164616)
 
 Bundled records have status `source_curated` and a null confidence field. A BioGRID pair has one symmetric `INTERACTS_WITH` relation containing all imported records for the pair. The order of endpoints follows NCBI Gene ID. Consumers can use the `symmetric` field in JSON, CSV and the relation metadata in other exports. GraphML also marks these links as undirected.
 
@@ -26,6 +29,8 @@ HALO checks each bundled file's SHA-256 digest and row count before importing it
 Download a machine-readable snapshot directly from GitHub Pages. The graph JSON includes the GenAge, CellAge and BioGRID entities, relations and source manifest. CSV has one line per source record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
 
 The pathway assignments are also available as a flat TSV with one row per NCBI Gene ID and Reactome pathway ID. Join `ncbi_gene_id` to the gene’s `ids.entrez` field in the graph JSON. Each pathway record offers the source SBGN-ML and a reaction JSON download with typed participant roles. [Pathway assignments (TSV)](https://bioassembly.github.io/halo/data/pathway-memberships.tsv)
+
+The Export page also offers the complete reaction index and gene-to-reaction assignments in JSON and TSV. Each reaction occurrence carries its source diagram ID and reaction glyph. In the per-diagram JSON, `productUses` identifies the downstream reaction glyph and the participant glyph connecting the two steps.
 
 For a single gene pair, follow a paper’s assay count in the atlas or filter the pair's records by paper and experimental method. **Download assays (TSV)** includes every matching assay, its PMID, BioGRID ID, source release and the participant symbols in the order reported. In JSON-LD and Turtle, each public gene and relationship has a URL that opens its HALO record. [MTOR and RICTOR assays](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor#record-biogrid-2475-253260)
 

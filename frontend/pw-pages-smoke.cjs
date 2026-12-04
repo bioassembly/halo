@@ -255,12 +255,12 @@ async function inspectLayouts(page, base) {
     assert.ok(await chart.locator('.source-plot').evaluate(plot => plot.scrollWidth > plot.clientWidth));
     await chart.getByRole('button', {name:'Fit diagram'}).click();
     await chart.getByLabel('Find a reaction or participant').fill('RUVBL2');
-    const named = chart.locator('details.reaction').filter({hasText:'Biogenesis and assembly of the telomerase RNP'});
-    await named.locator('summary').click();
+    const named = chart.locator('#reactionVertex_164616_26');
+    await named.locator(':scope > summary').click();
     await named.getByText('Stimulators', {exact:true}).waitFor();
     assert.equal(await named.getByRole('link', {name:'Reactome R-HSA-164616'}).getAttribute('href'),
       'https://reactome.org/content/detail/R-HSA-164616');
-    await named.getByText('RUVBL2 · RUVBL1', {exact:true}).waitFor();
+    await named.getByText('RUVBL2, RUVBL1', {exact:true}).waitFor();
     const href = await named.getByRole('link', {name:/Link to/}).getAttribute('href');
     await named.getByRole('link', {name:/Link to/}).click();
     await page.reload();
@@ -593,6 +593,7 @@ async function inspectLayouts(page, base) {
     const cellageRecord = page.locator(new URL(page.url()).hash);
     await cellageRecord.getByRole('link', {name:'PMID 28803844'}).waitFor();
     await cellageRecord.and(page.locator(':focus')).waitFor();
+    await require('./check-reactions.cjs')(page, base);
     await inspectLayouts(page, base);
     assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
     assert.deepEqual(errors, []);

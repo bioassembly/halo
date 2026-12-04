@@ -19,6 +19,7 @@ export interface Reaction {
   catalysts?: string[];
   stimulators?: string[];
   inhibitors?: string[];
+  productUses?: { participantGlyph: string; participant: string; reactionGlyph: string }[];
 }
 
 export const figures: Record<string, Figure> = metadata.figures;

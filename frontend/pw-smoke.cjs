@@ -97,6 +97,7 @@ async function serverURL() {
     await page.goto('/explorer/?q=TERT');
     await page.getByRole('link', {name:/Open records for TERT/}).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await require('./check-reactions.cjs')(page, base);
     assert.deepEqual(errors, []);
     console.log(`Passed browser smoke checks in Chromium ${browser.version()}`);
   } finally {

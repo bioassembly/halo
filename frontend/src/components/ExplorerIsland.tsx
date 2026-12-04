@@ -1,6 +1,7 @@
 import { entityPath, sitePath } from "../lib/site";
 import { useEffect, useState } from 'react';
 import { api, type Entity, type EntityDetail } from '../lib/api';
+import GeneReactionLink from './GeneReactionLink';
 
 const size = 20;
 type Browse = { query: string; page: number; gene?: string };
@@ -98,6 +99,7 @@ export default function ExplorerIsland() {
             <dt>Aging records</dt><dd>{detail.relations.length - partners}</dd>
           </dl>
           <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(detail.entity.id))}>Explore {detail.entity.label} in the atlas</a>
+            <GeneReactionLink entrez={detail.entity.ids?.entrez} />
             <a href={entityPath(detail.entity.id)}>Open records for {detail.entity.label}</a></p>
         </section>}
       </div>

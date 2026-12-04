@@ -4,7 +4,7 @@ import { isPages, sitePath } from "../lib/site";
 export interface Props { title?: string; description?: string; wide?: boolean; }
 const { title = 'HALO | Aging research knowledge graph', description = 'A knowledge graph for focused aging research and AI-accelerated discovery.', wide = false } = Astro.props;
 const navigation = [
-  ['/explorer/', 'Genes'], ['/search/', 'Search records'], ['/dashboard/', 'Coverage'],
+  ['/explorer/', 'Genes'], ['/reactions/', 'Reactions'], ['/search/', 'Search records'], ['/dashboard/', 'Coverage'],
   ['/export/', 'Export'], ...(!isPages ? [['/admin/', 'Curation']] : [])
 ];
 ---
