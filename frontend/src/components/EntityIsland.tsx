@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, type EntityDetail } from '../lib/api';
 import pathways from '../data/pathways.json';
 import EvidenceList from './EvidenceList';
+import PathwayMemberships from './PathwayMemberships';
 import InteractionRecords from './InteractionRecords';
 
 export default function EntityIsland() {
@@ -45,6 +46,7 @@ export default function EntityIsland() {
     </div>
     <details><summary>Identifiers</summary><dl>{Object.entries({HALO: entity.id, ...entity.ids}).map(([k,v]) =>
       <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
+    {entity.type === 'Gene' && <PathwayMemberships entrez={entity.ids?.entrez} />}
     <h2>Aging records ({aging.length})</h2>
     {!!effects.length && <label className="evidence-filter">Filter aging records <select value={agingFilter} onChange={event => setAgingFilter(event.target.value)}>
       <option value="">All aging records</option>

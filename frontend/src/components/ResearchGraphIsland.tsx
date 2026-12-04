@@ -1,14 +1,21 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { sitePath } from '../lib/site';
-import GraphMapIsland from './GraphMapIsland';
+import AtlasOverview from './AtlasOverview';
 import PathwayIsland from './PathwayIsland';
 
-export default function ResearchGraphIsland() {
-  const [atlas, setAtlas] = useState(false);
+const GraphMapIsland = lazy(() => import('./GraphMapIsland'));
+const PathwayDirectory = lazy(() => import('./PathwayDirectory'));
+type Tab = 'atlas' | 'pathways' | 'diagrams' | 'pathway';
+
+export default function ResearchGraphIsland({ pathwayCount, diagramCount }: { pathwayCount: number; diagramCount: number }) {
+  const [tab, setTab] = useState<Tab>();
   useEffect(() => {
     const select = () => {
       const params = new URLSearchParams(location.search);
-      setAtlas(params.get('view') === 'atlas' || params.has('node') || params.has('layer'));
+      if (params.has('pathway') || params.has('step') || params.has('molecule')) setTab('pathway');
+      else if (params.get('view') === 'pathways') setTab('pathways');
+      else if (params.get('view') === 'diagrams') setTab('diagrams');
+      else setTab('atlas');
     };
     select();
     window.addEventListener('popstate', select);
@@ -16,9 +23,13 @@ export default function ResearchGraphIsland() {
   }, []);
   return <>
     <nav className="graph-views" aria-label="Graph views">
-      <a href={sitePath()} aria-current={atlas ? undefined : 'page'}>Pathways</a>
-      <a href={sitePath('?view=atlas')} aria-current={atlas ? 'page' : undefined}>Gene atlas</a>
+      <a href={sitePath('?view=atlas')} aria-current={tab === 'atlas' ? 'page' : undefined}>Gene atlas</a>
+      <a href={sitePath('?view=pathways')} aria-current={tab === 'pathways' ? 'page' : undefined}>Pathways ({pathwayCount})</a>
+      <a href={sitePath('?view=diagrams')} aria-current={tab === 'pathway' || tab === 'diagrams' ? 'page' : undefined}>Reaction diagrams ({diagramCount})</a>
     </nav>
-    {atlas ? <GraphMapIsland /> : <PathwayIsland />}
+    {tab === 'pathways' && <Suspense fallback={<p role="status">Loading pathways…</p>}><PathwayDirectory /></Suspense>}
+    {tab === 'pathway' && <PathwayIsland />}
+    {tab === 'diagrams' && <AtlasOverview />}
+    {tab === 'atlas' && <Suspense fallback={<p role="status">Loading gene atlas…</p>}><GraphMapIsland /></Suspense>}
   </>;
 }

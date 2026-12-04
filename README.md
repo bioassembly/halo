@@ -2,7 +2,7 @@
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The published gene atlas provides catalogue entries, study records and connection tables. Search `MTOR + RICTOR` for physical association records or `genes that inhibit cellular senescence` for CellAge observations. The 2D pathway diagrams cover mTOR signaling, autophagy initiation, the DNA damage response and telomere extension. Each diagram can be downloaded as an editable SVG. [Research and graph design](docs/graph-design.md)
+The atlas opens on all 1,060 genes. Select a gene for its aging studies and physical partners, or choose a Reactome pathway to see its members and their reported associations. Four curated diagrams trace individual reactions in mTOR signaling, autophagy initiation, the DNA damage response and telomere extension. Figures can be downloaded as editable SVG. [Research and graph design](docs/graph-design.md)
 
 ## Coverage
 
@@ -11,8 +11,11 @@ The published gene atlas provides catalogue entries, study records and connectio
 | GenAge Human, build 21 | 307 | A human gene is listed in the candidate catalogue. The record retains the publisher's reasons for inclusion, which can include findings from other species. |
 | CellAge, build 3 | 949 | A human gene is associated with cellular senescence in a cited cell study. Each record retains the reported effect, senescence type, cancer-cell flag and PMID. |
 | BioGRID Multi-Validated Physical Interactions, 4.4.244 | 32,182 | Experimental records for 6,932 pairs of human gene products. Each retains its BioGRID identifier, PMID and experimental method. |
+| Reactome, release 98 | 2,064 | Gene assignments to 178 pathways across 14 selected human processes. The pathway index retains the Reactome identifier and assignment code. |
 
 GenAge and CellAge supply **1,060 distinct human genes**. BioGRID adds physical interactions between 885 of those genes, joined by NCBI Gene ID. Assays can report binding, co-complex membership or other forms of physical association. The individual paper establishes the experimental context and any relevance to aging. [GenAge human genes](https://genomics.senescence.info/genes/human.html)  [CellAge](https://genomics.senescence.info/cells/)  [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
+
+Of the 1,060 genes, 328 have assignments in these selected Reactome pathways. A gene can occur in several pathways and in both a parent process and its subpathways. The remaining 732 are also accessible in the network and gene explorer. Each pathway links to its complete Reactome diagram. [Reactome downloads](https://reactome.org/download-data)
 
 Bundled records have status `source_curated` and a null confidence field. A BioGRID pair has one symmetric `INTERACTS_WITH` relation containing all imported records for the pair. The order of endpoints follows NCBI Gene ID. Consumers can use the `symmetric` field in JSON, CSV and the relation metadata in other exports. GraphML also marks these links as undirected.
 

@@ -5,7 +5,9 @@ import { atlasFigure, diagramLimit, indexGraph, layerConnections, matchesConnect
 import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
 import { entityPath, sitePath } from '../lib/site';
 import pathways from '../data/pathways.json';
-import AtlasOverview from './AtlasOverview';
+import { pathwayById } from '../lib/atlasPathways';
+import GeneNetwork from './GeneNetwork';
+import PathwayMemberships from './PathwayMemberships';
 import CellAgeObservations from './CellAgeObservations';
 import PathwayFigure from './PathwayFigure';
 
@@ -29,13 +31,15 @@ export default function GraphMapIsland() {
       ? layerConnections(index.connected.get(id) ?? [], requested.layer).find(({ link }) => link.id === requested.edge)
       : undefined;
     const edge = selected && matchesConnection(selected, filter ?? '') ? selected.link.id : undefined;
-    const next = { layer: requested.layer, id, edge, filter };
+    const reactome = requested.reactome && (requested.reactome === 'unassigned' || pathwayById.has(requested.reactome))
+      ? requested.reactome : undefined;
+    const next = { layer: requested.layer, id, edge, filter, reactome };
     currentView.current = next;
     setView(next);
     if (mode === 'restore') return;
     const url = new URL(location.href);
     url.searchParams.set('view', 'atlas');
-    for (const [key, value] of Object.entries({ node: id, edge, filter, layer: next.layer === 'overview' ? undefined : next.layer })) {
+    for (const [key, value] of Object.entries({ node: id, edge, filter, reactome, layer: next.layer === 'overview' ? undefined : next.layer })) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
@@ -62,7 +66,7 @@ export default function GraphMapIsland() {
       const saved = params.get('layer');
       const layer = saved === 'aging' || saved === 'interactions' ? saved : 'overview';
       focus({ layer, id: params.get('node') ?? undefined, edge: params.get('edge') ?? undefined,
-        filter: params.get('filter') ?? undefined }, 'restore');
+        filter: params.get('filter') ?? undefined, reactome: params.get('reactome') ?? undefined }, 'restore');
       const node = currentView.current.id;
       setQuery(node ? model.current?.entities.get(node)?.label ?? '' : '');
       setShowMatches(false);
@@ -91,7 +95,7 @@ export default function GraphMapIsland() {
   const figureCount = shown.length === 1 ? '1 connection shown'
     : `${Math.min(diagramLimit, shown.length)} of ${shown.length} connections shown`;
   const choose = (id: string) => {
-    focus({ layer, id });
+    focus({ layer, id, reactome: view.reactome });
     setQuery(data?.entities.get(id)?.label ?? '');
     setShowMatches(false);
   };
@@ -140,7 +144,7 @@ export default function GraphMapIsland() {
       <div className="graph-stage">
         {active && figure ? <>
           <div className="stage-caption">
-            <button type="button" onClick={() => { focus({ layer }); setQuery(''); }}>Pathway overview</button>
+            <button type="button" onClick={() => { focus({ layer: 'overview', reactome: view.reactome }); setQuery(''); }}>Back to gene network</button>
             {!!connections.length && <label className="connection-filter">Filter connections
               <input type="search" placeholder="Gene or relationship" value={filter}
                 onChange={event => focus({ ...view, filter: event.target.value }, 'replace')} />
@@ -157,12 +161,10 @@ export default function GraphMapIsland() {
               onEdge={edge => focus({ ...view, edge })} />
           </>}
           <a className="map-jump" href="#map-selection">{active.label} details ↓</a>
-        </> : <>
-          <AtlasOverview />
-          <p className="stage-note">Select a node or reaction to open its pathway and sources.</p>
-          {!data && (error ? <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>
-            : <p role="status">Loading genes…</p>)}
-        </>}
+        </> : data ? <GeneNetwork graph={data} filter={view.reactome} onGene={choose}
+          onPathway={reactome => { focus({ layer: 'overview', reactome }); setQuery(''); setShowMatches(false); }} />
+          : error ? <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>
+            : <p role="status">Loading genes…</p>}
       </div>
       {active && <section className="map-inspector" id="map-selection" aria-labelledby="map-selection-title">
         <div className="inspector-header">
@@ -171,13 +173,14 @@ export default function GraphMapIsland() {
             {active.name && <p>{active.name}</p>}
           </div>
           <button type="button" aria-label="Clear selection" onClick={() => {
-            focus({ layer }); setQuery(''); queryInput.current?.focus(); setShowMatches(false);
+            focus({ layer: 'overview', reactome: view.reactome }); setQuery(''); queryInput.current?.focus(); setShowMatches(false);
           }}>×</button>
         </div>
         <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
         {!!pathwayLinks.length && <ul className="atlas-pathway-links">{pathwayLinks.map(path => <li key={path.id}>
           <a href={sitePath(`?pathway=${path.id}&molecule=${path.node}`)}>{path.title}</a>
         </li>)}</ul>}
+        {active.type === 'Gene' && <PathwayMemberships entrez={active.ids?.entrez} />}
         {inspected && <PairPreview key={inspected.link.id} id={active.id} from={active.label}
           to={inspected.entity.label} record={inspected.link} clear={() => focus({ ...view, edge: undefined })}
           explore={() => choose(inspected.entity.id)} />}

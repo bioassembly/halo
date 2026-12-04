@@ -1,18 +1,20 @@
 ---
+import pathways from '../data/reactome-pathways.json';
+import diagrams from '../data/pathways.json';
 import CiteHalo from '../components/CiteHalo.astro';
 import ResearchGraphIsland from '../components/ResearchGraphIsland';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout wide>
-  <h1>Aging pathways</h1>
+  <h1>Aging genes and pathways</h1>
   <div class="home-map">
-    <ResearchGraphIsland client:load />
+    <ResearchGraphIsland pathwayCount={pathways.pathways.length} diagramCount={diagrams.pathways.length} client:load />
     <noscript><p>Enable JavaScript to explore the map. {isPages && <a href={sitePath('data/halo.json')}>Download graph JSON</a>}</p></noscript>
   </div>
   <div class="map-notes">
     <h2>Data sources</h2>
-    <p><a href="https://reactome.org/">Reactome</a> supplies pathway reactions.
+    <p><a href="https://reactome.org/">Reactome</a> supplies pathway assignments and reactions.
       The gene atlas uses <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> catalogue entries,
       <a href="https://genomics.senescence.info/cells/">CellAge</a> senescence studies and
       <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> physical associations.
@@ -29,6 +31,22 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.graph-views) { gap: 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 15px; }
   .home-map :global(.graph-views a) { padding: 7px 2px; color: #4e6275; text-decoration: none; border-bottom: 2px solid transparent; }
   .home-map :global(.graph-views a[aria-current="page"]) { color: #224b70; border-color: #224b70; font-weight: 650; }
+  .home-map :global(.directory-controls) { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 20px; padding: 12px 14px; background: var(--wash); }
+  .home-map :global(.directory-controls > div) { display: grid; gap: 3px; max-width: 100%; }
+  .home-map :global(.directory-controls label) { font-size: .88rem; font-weight: 600; }
+  .home-map :global(.directory-controls select), .home-map :global(.directory-controls input) { min-width: 0; width: 100%; }
+  .home-map :global(.directory-controls span) { color: var(--subtle); font-size: .85rem; }
+  .home-map :global(.pathway-directory table) { width: 100%; margin: 0; }
+  .home-map :global(.pathway-directory tbody th) { font-weight: 500; }
+  .home-map :global(.pathway-directory small) { display: block; color: var(--subtle); }
+  .home-map :global(.pathway-directory td a) { display: block; }
+  .home-map :global(.pathway-directory td:nth-child(2)) { font-variant-numeric: tabular-nums; }
+  @media (max-width: 620px) {
+    .home-map :global(.graph-views) { gap: 0 10px; font-size: .88rem; }
+    .home-map :global(.pathway-directory .data-table) { font-size: .83rem; min-width: 0; }
+    .home-map :global(.pathway-directory th), .home-map :global(.pathway-directory td) { padding: 5px; overflow-wrap: anywhere; }
+  }
+  .home-map :global(.diagram-links) { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 10px 14px; font-size: .92rem; }
   .home-map :global(.pathway-panel) { border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: white; }
   .home-map :global(.pathway-toolbar) { display: flex; align-items: center; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .home-map :global(.pathway-toolbar h2) { margin: 0 0 5px; font-size: 1.2rem; }

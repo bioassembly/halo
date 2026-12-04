@@ -4,9 +4,15 @@
 
 Alzahrani and Fernstad surveyed 98 users of complex biological network tools and interviewed five. Respondents ranked filtering as the most important general feature. Interviewees wanted to isolate relevant data and described difficulty working with large networks. The study covers biological network tool users across backgrounds. HALO applies those findings to aging research. [Alzahrani and Fernstad, 2023](https://journals.sagepub.com/doi/10.1177/14738716231181545)
 
-A controlled visualization study found that matrices supported many adjacency and comparison tasks in denser graphs. Biological network figure guidance recommends choosing a representation for the specific question and labeling what the marks mean. HALO opens the atlas on a curated pathway overview and uses a focused figure and a searchable table for each gene’s connections. [Ghoniem et al., 2005](https://journals.sagepub.com/doi/abs/10.1057/palgrave.ivs.9500092) · [Marai et al., 2019](https://doi.org/10.1371/journal.pcbi.1007244)
+A controlled visualization study found that matrices supported many adjacency and comparison tasks in denser graphs. Biological network figure guidance recommends choosing a representation for the specific question and labeling what the marks mean. HALO opens the atlas on the complete gene network. Pathway filters and one-gene figures let readers inspect a smaller set of associations and open the corresponding studies. [Ghoniem et al., 2005](https://journals.sagepub.com/doi/abs/10.1057/palgrave.ivs.9500092) · [Marai et al., 2019](https://doi.org/10.1371/journal.pcbi.1007244)
 
 ## Reading a connection
+
+The gene network shows all 1,060 catalogue genes. A line joins two gene products with a physical association in the imported BioGRID release. Genes with no partner in the current view appear below the connected genes. Labels identify selected hubs by their number of partners. Point size also follows the number of partners. Hover over a gene or use the arrow keys to highlight its neighbors. Select the gene to inspect its records.
+
+The pathway selector covers 14 human processes in Reactome release 98 and their descendants. These include DNA repair, autophagy, cell cycle checkpoints, telomere maintenance and mitochondrial biogenesis. HALO matches NCBI Gene IDs in GenAge and CellAge to Reactome’s all-levels assignments. The 178 pathways include 328 catalogue genes, with 2,064 memberships. Parent processes inherit members from their subpathways. A membership describes participation in that process. Filtering retains observed BioGRID pairs for which both genes belong to the selection. Each pathway links to Reactome’s full reaction diagram. [Reactome release 98 gene assignments](https://reactome.org/download/98/NCBI2Reactome_All_Levels.txt) · [Reactome downloads](https://reactome.org/download-data)
+
+The overview groups genes by connectivity using seeded Louvain community detection on the BioGRID pairs. Each group uses a precomputed force-directed layout. Lines between groups are drawn more lightly so local connections remain visible. Radial spreading and point separation make each gene easier to select. Small selections are laid out by connected component. Distances and orientation are drawing choices.
 
 The pathway view contains four human excerpts from Reactome release 98. Arrows mark regulatory or reaction steps. Dashed lines indicate complex membership, and double borders mark molecular complexes. Each relationship links to its Reactome record and selected papers. The downloadable JSON preserves the same participants and identifiers. [mTOR signaling](https://reactome.org/content/detail/R-HSA-165159), [macroautophagy](https://reactome.org/content/detail/R-HSA-1632852), [DNA damage response](https://reactome.org/content/detail/R-HSA-2559586), [telomere extension](https://reactome.org/content/detail/R-HSA-171319), [pathway JSON](../frontend/src/data/pathways.json)
 
@@ -14,7 +20,7 @@ The telomere excerpt follows the human telomerase complex from recruitment throu
 
 Cite the Reactome pathway along with release 98 and its DOI or stable identifier. The relationship panel also links to papers for individual reactions. [Reactome citation guide](https://reactome.org/cite) · [The Reactome Knowledgebase 2026](https://doi.org/10.1093/nar/gkaf1223) · [Reactome data license](https://reactome.org/license/)
 
-The full gene atlas has its own legend for physical associations and catalogue entries.
+Selecting a gene opens a figure with three relationship types.
 
 | Line | Meaning | What to inspect |
 | --- | --- | --- |
@@ -24,7 +30,7 @@ The full gene atlas has its own legend for physical associations and catalogue e
 
 BioGRID includes assays that can capture direct binding or association within a larger complex. HALO shows these as undirected relationships, with interpretation grounded in the experimental methods. The publication count measures how many distinct articles appear in the imported slice. [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
 
-The overview joins mTOR signaling and autophagy at the shared mTORC1 node. The DNA damage response and telomere extension occupy separate labeled rows. Search the atlas to open a figure with up to 12 connections for any gene. Aging-related connections appear first, with physical associations ordered by distinct cited papers. The connection table covers all partners, and its filters also apply to the figure.
+The curated diagram overview joins mTOR signaling and autophagy at the shared mTORC1 node. The DNA damage response and telomere extension occupy separate labeled rows. Search the atlas to open a figure with up to 12 connections for any gene. Aging-related connections appear first, with physical associations ordered by distinct cited papers. The connection table covers all partners, and its filters also apply to the figure.
 
 Each figure exports as a standalone SVG with editable text, a legend and its source. HALO uses simplified relationship diagrams whose symbols are defined in the legend. [Systems Biology Graphical Notation specifications](https://sbgn.github.io/specifications)
 

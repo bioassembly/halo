@@ -73,6 +73,7 @@ async function inspectLayouts(page, base) {
       ['pathway', '?pathway=mtor&step=c1-4ebp1'],
       ['telomerase', '?pathway=telomere-extension&step=telomere-elongation'],
       ['atlas', '?view=atlas'],
+      ['members', '?view=atlas&reactome=R-HSA-171319'],
       ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260'],
       ['assays', 'entity/?id=gene%3Amtor&pmid=15268862&method=Affinity+Capture-Western#record-biogrid-2475-253260'],
       ['senescence', '?node=gene%3Aatf6&layer=aging']
@@ -100,9 +101,17 @@ async function inspectLayouts(page, base) {
       }
       if (name === 'pathway') await page.getByRole('link', {name:'PubMed 12150926'}).waitFor();
       if (name === 'telomerase') await page.getByRole('link', {name:'PubMed 2805070'}).waitFor();
-      if (name === 'atlas') {
-        await page.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
-        await page.locator('#map-query:enabled').waitFor();
+      if (name === 'atlas' || name === 'members') {
+        const svg = page.locator('.gene-network-svg');
+        await svg.waitFor();
+        await page.waitForFunction(() => {
+          const plot = document.querySelector('.network-viewport');
+          return Math.abs(plot.clientWidth - plot.firstElementChild.getBoundingClientRect().width) < 2;
+        });
+        assert.equal(await svg.locator('[data-gene]').count(), name === 'atlas' ? 1060 : 8);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} overflows on ${size}`);
+        if (directory) await page.locator('.graph-panel').screenshot({path:path.join(directory, size + '-' + name + '.png')});
+        continue;
       }
       if (name === 'pair') await page.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
       const figure = page.locator('.research-figure-plot');
@@ -153,7 +162,7 @@ async function inspectLayouts(page, base) {
     const requests = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => requests.push(request.url()));
-    await page.goto(base.href);
+    await page.goto(new URL('?pathway=mtor', base).href);
     await page.locator('a.brand img').evaluate(img => img.decode());
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin: base.origin});
     const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
@@ -206,37 +215,121 @@ async function inspectLayouts(page, base) {
         }
       }
     }
-    await page.getByRole('link', {name:'Gene atlas', exact:true}).click();
-    const map = page.getByRole('region', {name:'Gene atlas'});
-    const atlas = map.locator('svg.research-figure-svg');
-    await atlas.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
-    assert.equal(await atlas.locator('[data-molecule="mtorc1"]').count(), 1);
-    assert.equal(await atlas.locator('[data-relationship]').count(), pathways.reduce((n, p) => n + p.edges.length, 0));
+    await page.getByRole('link', {name:'Pathways (178)', exact:true}).click();
+    const directory = page.getByRole('region', {name:'Reactome pathway directory'});
+    await directory.getByText('178 of 178 pathways').waitFor();
+    assert.equal(await directory.locator('tbody tr').count(), 178);
+    await directory.getByLabel('Process', {exact:true}).selectOption('R-HSA-157579');
+    await directory.getByLabel('Find a pathway').fill('R-HSA-171319');
+    assert.equal(await directory.locator('tbody tr').count(), 1);
+    await directory.getByRole('link', {name:'Telomere Extension By Telomerase', exact:true}).waitFor();
+    assert.equal(await directory.getByRole('link', {name:/Reactome diagram for/}).getAttribute('href'),
+      'https://reactome.org/PathwayBrowser/#/R-HSA-171319');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Pathway directory overflows');
+    await directory.getByRole('link', {name:'Telomere Extension By Telomerase', exact:true}).click();
+    await page.locator('.gene-network-svg [data-pairs="6"]').waitFor();
+    await page.goBack();
+    await directory.getByText('1 of 178 pathways').waitFor();
+    assert.equal(await directory.getByLabel('Process', {exact:true}).inputValue(), 'R-HSA-157579');
+    await page.getByRole('link', {name:'Reaction diagrams (4)', exact:true}).click();
+    const diagrams = page.getByRole('region', {name:'Curated pathway diagrams'});
+    const overview = diagrams.locator('svg.research-figure-svg');
+    await overview.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
+    assert.equal(await overview.locator('[data-molecule="mtorc1"]').count(), 1);
+    assert.equal(await overview.locator('[data-relationship]').count(), pathways.reduce((n, p) => n + p.edges.length, 0));
     const figureDownload = page.waitForEvent('download');
-    await map.getByRole('button', {name:'Download figure (SVG)'}).click();
+    await diagrams.getByRole('button', {name:'Download figure (SVG)'}).click();
     const downloadedFigure = fs.readFileSync(await (await figureDownload).path(), 'utf8');
     assert.match(downloadedFigure, /<svg[^>]+xmlns="http:\/\/www.w3.org\/2000\/svg"/);
     assert.match(downloadedFigure, /Reactome 98/);
     assert.match(downloadedFigure, /data-reactome="R-HSA-5672010"/);
     for (const title of ['mTOR signaling and autophagy initiation', 'DNA damage response', 'Telomere extension']) {
-      await atlas.getByText(title, {exact:true}).waitFor();
+      await overview.getByText(title, {exact:true}).waitFor();
       assert.ok(downloadedFigure.includes('>' + title + '</text>'), 'Missing SVG heading for ' + title);
     }
     assert.match(downloadedFigure, /stroke-dasharray="6 4"/);
     assert.doesNotMatch(downloadedFigure, /<a\s/);
-    await atlas.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).press('Enter');
+    await overview.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).press('Enter');
     await pathway.getByRole('link', {name:'Reactome R-HSA-5672010'}).waitFor();
     await page.goBack();
-    await atlas.waitFor();
-    await atlas.getByRole('link', {name:'Telomerase extends the telomeric G strand'}).press('Enter');
+    await overview.waitFor();
+    await overview.getByRole('link', {name:'Telomerase extends the telomeric G strand'}).press('Enter');
     await pathway.getByRole('link', {name:'Reactome R-HSA-163090'}).waitFor();
     await figure.getByRole('button', {name:'TERT', exact:true}).press('Enter');
     await pathway.getByRole('link', {name:'Gene page for TERT'}).click();
     const telomereLink = page.getByRole('link', {name:'View in Telomere extension'});
     assert.equal(new URL(await telomereLink.getAttribute('href'), base).href,
       new URL('?pathway=telomere-extension&molecule=tert', base).href);
+    await page.locator('.pathway-memberships summary').click();
+    await page.getByRole('link', {name:'Telomere Extension By Telomerase', exact:true}).waitFor();
+    await page.goto(base.href);
+    const map = page.getByRole('region', {name:'Gene atlas'});
+    const atlas = map.locator('svg.research-figure-svg');
+    const network = map.locator('svg.gene-network-svg');
+    await network.waitFor();
+    const snapshot = await (await page.request.get(new URL('data/map.json', base).href)).json();
+    const assignments = await (await page.request.get(new URL('data/reactome-pathways.json', base).href)).json();
+    const catalog = snapshot.entities.filter(gene => gene.type === 'Gene');
+    const pairs = snapshot.relations.filter(link => link.extraction_method === 'biogrid_release');
+    const expectedIds = list => list.map(gene => gene.id).sort();
+    const shownIds = () => network.locator('[data-gene]').evaluateAll(nodes => nodes.map(n => n.dataset.gene).sort());
+    assert.deepEqual(await shownIds(), expectedIds(catalog));
+    assert.equal(await network.locator('[data-degree="0"]').count(), 175);
+    assert.equal(await network.locator('path[data-pairs]').getAttribute('data-pairs'), '6932');
+    const pick = map.getByRole('combobox', {name:'Reactome pathway', exact:true});
+    assert.equal(await pick.locator('optgroup').count(), 14);
+    assert.equal(await pick.locator('optgroup option').count(), assignments.pathways.length);
+    assert.equal(assignments.pathways.length, 178);
+    const first = network.locator('[data-gene][tabindex="0"]');
+    await first.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await first.getAttribute('aria-label'), catalog.map(g => g.label).sort((a,b) => a.localeCompare(b))[1]);
+    await map.getByRole('button', {name:'Zoom in'}).click();
+    assert.ok(await map.locator('.network-viewport').evaluate(el => el.scrollWidth > el.clientWidth));
+    await map.getByRole('button', {name:'Zoom out'}).click();
+    const solo = network.locator('[data-degree="0"]').first();
+    const single = await solo.getAttribute('data-gene');
+    await solo.press('Enter');
+    assert.equal(new URL(page.url()).searchParams.get('node'), single);
+    await page.goBack();
+    await network.waitFor();
+    await pick.selectOption('unassigned');
+    assert.equal((await shownIds()).length, 732);
+    await pick.selectOption('R-HSA-73894');
+    assert.equal((await shownIds()).length, 83);
+    await pick.selectOption('R-HSA-171319');
+    const members = assignments.pathways.find(pathway => pathway.id === 'R-HSA-171319').genes;
+    const selectedGenes = catalog.filter(gene => Object.hasOwn(members, gene.ids.entrez));
+    assert.deepEqual(await shownIds(), expectedIds(selectedGenes));
+    const memberIds = new Set(expectedIds(selectedGenes));
+    const selectedPairs = pairs.filter(edge => memberIds.has(edge.from) && memberIds.has(edge.to));
+    const geometry = await network.evaluate(svg => ({
+      positions:Object.fromEntries([...svg.querySelectorAll('[data-gene]')].map(link => {
+        const node = link.querySelector('circle');
+        return [link.dataset.gene, node.getAttribute('cx') + ' ' + node.getAttribute('cy')];
+      })),
+      lines:svg.querySelector('path[data-pairs]').getAttribute('d').split('M').filter(Boolean).sort()
+    }));
+    assert.deepEqual(geometry.lines, selectedPairs.map(p => geometry.positions[p.from] + 'L' + geometry.positions[p.to]).sort());
+    assert.equal(selectedPairs.length, 6);
+    await page.reload();
+    await map.getByRole('heading', {name:'Telomere Extension By Telomerase', exact:true}).waitFor();
+    const networkDownload = page.waitForEvent('download');
+    await map.getByRole('button', {name:'Download figure (SVG)'}).click();
+    const vector = fs.readFileSync(await (await networkDownload).path(), 'utf8');
+    assert.match(vector, /BioGRID 4.4.244/);
+    assert.match(vector, /R-HSA-171319/);
+    assert.match(vector, /data-pairs="6"/);
+    assert.doesNotMatch(vector, /<a\s/);
+    await map.locator('.network-directory summary').click();
+    assert.equal(await map.locator('.network-directory li').count(), 8);
+    await map.locator('.network-directory').getByRole('link', {name:'TERT', exact:true}).click();
+    await map.getByRole('button', {name:'Back to gene network'}).click();
+    assert.equal(await pick.inputValue(), 'R-HSA-171319');
+    await map.getByRole('link', {name:'HALO reaction excerpt'}).click();
+    await pathway.getByRole('heading', {name:'Telomere extension', exact:true}).waitFor();
     await page.goto(new URL('?view=atlas', base).href);
-    await atlas.waitFor();
+    await network.waitFor();
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     const panelBounds = await map.boundingBox();
     const findBounds = await map.getByRole('button', {name:'Find'}).boundingBox();
@@ -250,8 +343,8 @@ async function inspectLayouts(page, base) {
     await map.getByText('12 of 29 connections shown', {exact:true}).waitFor();
     await atlas.getByText('BioGRID physical association', {exact:true}).waitFor();
     assert.equal(await atlas.locator('[data-relationship] path[transform]').count(), 0, 'Atlas associations acquired directional arrowheads');
-    await map.getByRole('button', {name:'Pathway overview'}).click();
-    await atlas.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
+    await map.getByRole('button', {name:'Back to gene network'}).click();
+    await network.waitFor();
     assert.equal(new URL(page.url()).searchParams.get('view'), 'atlas');
     await page.goBack();
     await map.getByText('12 of 29 connections shown', {exact:true}).waitFor();

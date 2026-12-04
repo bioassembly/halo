@@ -2,7 +2,7 @@ import type { Entity, MapRelation, MapSnapshot } from './api';
 import type { FigureEdge, FigureNode } from '../components/PathwayFigure';
 
 export type Layer = 'overview' | 'interactions' | 'aging';
-export interface View { layer: Layer; id?: string; edge?: string; filter?: string; }
+export interface View { layer: Layer; id?: string; edge?: string; filter?: string; reactome?: string; }
 type LinkKind = 'interaction' | 'cellage' | 'genage' | 'other';
 export interface MapLink extends MapRelation { kind: LinkKind; }
 export interface Connection { entity: Entity; link: MapLink; }
@@ -61,8 +61,10 @@ export function indexGraph(graph: MapSnapshot) {
     list.sort((a, b) => Number(a.link.kind === 'interaction') - Number(b.link.kind === 'interaction')
       || b.link.publications - a.link.publications || a.entity.label.localeCompare(b.entity.label));
   }
+  const pairs = [...links.values()].filter(link => link.kind === 'interaction'
+    && entities.get(link.from)?.type === 'Gene' && entities.get(link.to)?.type === 'Gene');
   const genes = graph.entities.filter(entity => entity.type === 'Gene').length;
-  return { entities, connected, records, genes };
+  return { entities, connected, records, genes, pairs };
 }
 export type GraphIndex = ReturnType<typeof indexGraph>;
 

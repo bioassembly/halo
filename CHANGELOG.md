@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Open the gene atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.
+- Use the same HALO mark in the site header, browser tab and README.
+
 - Follow human telomerase from complex assembly through chromosome-end extension in a fourth Reactome pathway, with linked TERT, TERC and DKC1 gene records.
 - Follow a paper in the atlas to all its assays for a gene pair. Filter by paper, method or both and download the matching records with their source release, participant symbols and BioGRID identifiers.
 - Select a CellAge connection to see the reported effect and cell context for each observation, grouped by paper.
