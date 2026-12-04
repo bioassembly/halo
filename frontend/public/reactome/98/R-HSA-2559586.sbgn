@@ -1,0 +1,798 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sbgn xmlns="http://sbgn.org/libsbgn/0.2">
+    <map language="process description">
+        <glyph class="compartment" id="compartmentVertex_70101_12" compartmentOrder="10.0">
+            <label text="cytosol">
+                <bbox w="56.0" h="24.0" x="40.0" y="722.0"/>
+            </label>
+            <bbox w="1735.0" h="786.0" x="0.0" y="0.0"/>
+        </glyph>
+        <glyph class="compartment" id="compartmentVertex_7660_13" compartmentOrder="10.0">
+            <label text="nucleoplasm">
+                <bbox w="97.0" h="24.0" x="161.0" y="661.0"/>
+            </label>
+            <bbox w="1635.0" h="622.0" x="50.0" y="100.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_4647605_699">
+            <label text="EP400:p-S15-TP53 Tetramer:CDKN1A Gene"/>
+            <bbox w="117.0" h="50.0" x="1391.0" y="593.0"/>
+        </glyph>
+        <glyph class="unspecified entity" id="entityVertex_75165_40">
+            <label text="DNA double-strand break ends"/>
+            <bbox w="140.0" h="39.0" x="295.0" y="156.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_69620_838">
+            <label text="Cell Cycle Checkpoints"/>
+            <bbox w="120.0" h="57.0" x="1473.0" y="227.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_5693606_1222">
+            <label text="DNA Double Strand Break Response"/>
+            <bbox w="105.0" h="75.0" x="1478.0" y="132.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_113582_1102">
+            <label text="ADP"/>
+            <bbox w="42.0" h="29.0" x="1146.0" y="195.0"/>
+        </glyph>
+        <glyph class="unspecified entity" id="entityVertex_5649637_1063">
+            <label text="dsDNA"/>
+            <bbox w="49.0" h="22.0" x="175.0" y="163.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_349474_226">
+            <label text="p-S15-TP53 Tetramer"/>
+            <bbox w="100.0" h="34.0" x="1303.0" y="391.0"/>
+        </glyph>
+        <glyph class="process" id="reactionVertex_6792712_9999526">
+            <label text="KAT5 acetylates ATM at shortened telomeres"/>
+            <bbox w="12.0" h="12.0" x="918.0" y="306.0"/>
+            <port id="reactionVertex_6792712.1" x="914.0" y="310.0"/>
+            <port id="reactionVertex_6792712.2" x="934.0" y="315.0"/>
+        </glyph>
+        <glyph class="unspecified entity" id="entityVertex_211243_604">
+            <label text="Histone H1"/>
+            <bbox w="78.0" h="22.0" x="623.0" y="412.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_3209194_223">
+            <label text="TP53 Tetramer"/>
+            <bbox w="101.0" h="22.0" x="1303.0" y="270.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_2559585_291">
+            <label text="Oncogene Induced Senescence"/>
+            <bbox w="153.0" h="49.0" x="500.0" y="24.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_264867_617">
+            <label text="LMNB1"/>
+            <bbox w="49.0" h="22.0" x="494.0" y="596.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_174890_1234">
+            <label text="POT1"/>
+            <bbox w="41.0" h="22.0" x="393.0" y="359.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_4647594_9999524">
+            <label text="SAHF formation"/>
+            <bbox w="10.0" h="10.0" x="518.0" y="460.0"/>
+            <port id="reactionVertex_4647594.1" x="522.0" y="473.33334"/>
+            <port id="reactionVertex_4647594.2" x="522.0" y="456.66666"/>
+        </glyph>
+        <glyph class="unspecified entity" id="entityVertex_182558_270">
+            <label text="CDKN1A,CDKN1B"/>
+            <bbox w="82.0" h="28.0" x="1053.0" y="565.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_75164_119">
+            <label text="MRN"/>
+            <bbox w="61.0" h="23.0" x="499.0" y="203.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_9999521_9999521">
+            <label text="ORF72:CDKN1B"/>
+            <bbox w="79.0" h="25.0" x="867.0" y="556.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_2559582_573">
+            <label text="Senescence-Associated Secretory Phenotype (SASP)"/>
+            <bbox w="230.0" h="62.0" x="717.0" y="412.0"/>
+        </glyph>
+        <glyph class="omitted process" id="reactionVertex_4647613_9999536">
+            <label text="Transcriptional activation of CDKN1A by TP53 is inhibited by EP400"/>
+            <bbox w="12.0" h="12.0" x="1312.0" y="507.0"/>
+            <port id="reactionVertex_4647613.1" x="1316.0" y="523.0"/>
+            <port id="reactionVertex_4647613.2" x="1318.0" y="503.0"/>
+        </glyph>
+        <glyph class="omitted process" id="reactionVertex_3785704_9999528">
+            <label text="DSB inducing agents induce double strand DNA breaks"/>
+            <bbox w="12.0" h="12.0" x="254.0" y="168.0"/>
+            <port id="reactionVertex_3785704.1" x="250.0" y="174.0"/>
+            <port id="reactionVertex_3785704.2" x="270.0" y="174.0"/>
+        </glyph>
+        <glyph class="unspecified entity" id="entityVertex_6783909_1061">
+            <label text="DSB inducing agents"/>
+            <bbox w="125.0" h="36.0" x="181.0" y="211.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_6802957_1224">
+            <label text="Oncogenic MAPK signaling"/>
+            <bbox w="150.0" h="53.0" x="280.0" y="24.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_187926_272">
+            <label text="Cyclin A:Cdk2:p21/p27 complex"/>
+            <bbox w="116.0" h="35.0" x="773.0" y="503.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_6792710_1174">
+            <label text="Shortened telomere:MRN:Ac-K3016-ATM dimer:KAT5"/>
+            <bbox w="126.0" h="64.0" x="965.0" y="292.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_113582_1118">
+            <label text="ADP"/>
+            <bbox w="43.0" h="25.0" x="1392.0" y="351.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_4647600_603">
+            <label text="SAHF"/>
+            <bbox w="51.0" h="25.0" x="638.0" y="451.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_68376_275">
+            <label text="Cyclin E:CDK2:CDKN1A,CDKN1B"/>
+            <bbox w="115.0" h="36.0" x="770.0" y="592.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_182585_19">
+            <label text="CDKN1A"/>
+            <bbox w="71.0" h="21.0" x="1282.0" y="543.0"/>
+        </glyph>
+        <glyph class="process" id="reactionVertex_5682026_9999538">
+            <label text="MRN bound to shortened telomeres activates ATM"/>
+            <bbox w="12.0" h="12.0" x="1162.0" y="300.0"/>
+            <port id="reactionVertex_5682026.1" x="1158.0" y="302.0"/>
+            <port id="reactionVertex_5682026.2" x="1178.0" y="276.0"/>
+        </glyph>
+        <glyph class="process" id="reactionVertex_5693540_9999530">
+            <label text="MRN activates ATM"/>
+            <bbox w="12.0" h="12.0" x="1128.0" y="148.0"/>
+            <port id="reactionVertex_5693540.1" x="1124.0" y="155.0"/>
+            <port id="reactionVertex_5693540.2" x="1144.0" y="154.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_68374_274">
+            <label text="CCNE:CDK2"/>
+            <bbox w="87.0" h="35.0" x="1050.0" y="618.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_5682037_1089">
+            <label text="ATM dimer:KAT5"/>
+            <bbox w="116.0" h="23.0" x="650.0" y="212.0"/>
+        </glyph>
+        <glyph class="process" id="reactionVertex_69562_9999535">
+            <label text="Inactivation of Cyclin E:Cdk2 complexes by p27/p21"/>
+            <bbox w="12.0" h="12.0" x="940.0" y="604.0"/>
+            <port id="reactionVertex_69562.1" x="936.0" y="610.0"/>
+            <port id="reactionVertex_69562.2" x="956.0" y="610.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_5682022_866">
+            <label text="Shortened telomere:MRN"/>
+            <bbox w="127.0" h="34.0" x="519.0" y="294.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_109606_310">
+            <label text="Intrinsic Pathway for Apoptosis"/>
+            <bbox w="144.0" h="55.0" x="1429.0" y="383.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_2485002_1092">
+            <label text="CoA-SH"/>
+            <bbox w="58.0" h="30.0" x="922.0" y="200.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_5682035_1093">
+            <label text="DNA DSBs:MRN:Ac-K3016-ATM dimer:KAT5"/>
+            <bbox w="124.0" h="50.0" x="968.0" y="132.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_29358_1117">
+            <label text="ATP"/>
+            <bbox w="41.0" h="25.0" x="1384.0" y="306.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_3785763_120">
+            <label text="DNA DSBs:MRN"/>
+            <bbox w="75.0" h="39.0" x="594.0" y="152.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_182751_62">
+            <label text="Extended And Processed Telomere End and Associated DNA Binding and Packaging Protein Complex Folded Into Higher Order Structure"/>
+            <bbox w="184.0" h="92.0" x="204.0" y="275.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_5693527_1103">
+            <label text="p-S1981,Ac-K3016-ATM"/>
+            <bbox w="100.0" h="41.0" x="1297.0" y="186.0"/>
+            <glyph class="unit of information" id="entityVertex_75144_1_mt">
+                <label text="P"/>
+                <bbox w="10.0" h="16.0" x="1307.0" y="181.0"/>
+            </glyph>
+            <glyph class="unit of information" id="entityVertex_5682047_2_mt">
+                <label text="Ac"/>
+                <bbox w="20.0" h="16.0" x="1324.0" y="181.0"/>
+            </glyph>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_3878125_583">
+            <label text="CABIN1"/>
+            <bbox w="53.0" h="22.0" x="242.0" y="565.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_1629831_602">
+            <label text="HMGA2"/>
+            <bbox w="53.0" h="24.0" x="481.0" y="383.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_5693612_9999534">
+            <label text="MRN complex bound to DNA ends recruits ATM"/>
+            <bbox w="10.0" h="10.0" x="691.0" y="160.0"/>
+            <port id="reactionVertex_5693612.1" x="687.6667" y="167.0"/>
+            <port id="reactionVertex_5693612.2" x="704.3333" y="164.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_174898_64">
+            <label text="Shelterin complex"/>
+            <bbox w="122.0" h="23.0" x="447.0" y="340.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_113560_1091">
+            <label text="Ac-CoA"/>
+            <bbox w="62.0" h="32.0" x="835.0" y="198.0"/>
+        </glyph>
+        <glyph class="omitted process" id="reactionVertex_3785711_9999533">
+            <label text="Telomere shortening during replicative exhaustion"/>
+            <bbox w="12.0" h="12.0" x="403.0" y="313.0"/>
+            <port id="reactionVertex_3785711.1" x="399.0" y="319.0"/>
+            <port id="reactionVertex_3785711.2" x="419.0" y="328.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_453279_313">
+            <label text="Mitotic G1 phase and G1/S transition"/>
+            <bbox w="132.0" h="51.0" x="596.0" y="532.0"/>
+        </glyph>
+        <glyph class="process" id="reactionVertex_5682044_9999522">
+            <label text="KAT5 acetylates ATM at DNA DSBs"/>
+            <bbox w="12.0" h="12.0" x="911.0" y="154.0"/>
+            <port id="reactionVertex_5682044.1" x="907.0" y="161.0"/>
+            <port id="reactionVertex_5682044.2" x="927.0" y="161.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_3785768_9999529">
+            <label text="MRN complex binds DNA double strand breaks"/>
+            <bbox w="10.0" h="10.0" x="487.0" y="160.0"/>
+            <port id="reactionVertex_3785768.1" x="483.66666" y="165.0"/>
+            <port id="reactionVertex_3785768.2" x="500.33334" y="170.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_5682020_9999531">
+            <label text="MRN complex binds shortened telomeres"/>
+            <bbox w="10.0" h="10.0" x="548.0" y="272.0"/>
+            <port id="reactionVertex_5682020.1" x="544.6667" y="264.0"/>
+            <port id="reactionVertex_5682020.2" x="561.3333" y="291.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_211238_601">
+            <label text="Histone H1 bound chromatin DNA"/>
+            <bbox w="75.0" h="62.0" x="365.0" y="431.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_3786257_251">
+            <label text="p-S15-TP53 Tetramer:CDKN1A Gene"/>
+            <bbox w="149.0" h="36.0" x="1385.0" y="487.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_5682021_898">
+            <label text="Shortened telomere:MRN:ATM dimer:KAT5"/>
+            <bbox w="141.0" h="35.0" x="730.0" y="288.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_5682055_1101">
+            <label text="DNA DSBs:MRN:p-S1981,Ac-K3016-ATM:KAT5"/>
+            <bbox w="257.0" h="35.0" x="1195.0" y="129.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_417169_585">
+            <label text="ASF1A"/>
+            <bbox w="52.0" h="23.0" x="271.0" y="431.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_68642_833">
+            <label text="RB1"/>
+            <bbox w="32.0" h="22.0" x="581.0" y="483.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_3786258_9999523">
+            <label text="TP53 binds the CDKN1A promoter"/>
+            <bbox w="10.0" h="10.0" x="1345.0" y="449.0"/>
+            <port id="reactionVertex_3786258.1" x="1341.6666" y="452.0"/>
+            <port id="reactionVertex_3786258.2" x="1358.3334" y="484.0"/>
+        </glyph>
+        <glyph class="submap" id="entityVertex_2559580_289">
+            <label text="Oxidative Stress Induced Senescence"/>
+            <bbox w="146.0" h="60.0" x="15.0" y="247.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_113582_1235">
+            <label text="ADP"/>
+            <bbox w="41.0" h="30.0" x="1249.0" y="275.0"/>
+        </glyph>
+        <glyph class="unspecified entity" id="entityVertex_3785706_63">
+            <label text="Shortened telomere"/>
+            <bbox w="125.0" h="36.0" x="388.0" y="244.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_4647593_9999525">
+            <label text="EP400 binds CDKN1A promoter"/>
+            <bbox w="10.0" h="10.0" x="1446.0" y="554.0"/>
+            <port id="reactionVertex_4647593.1" x="1453.0" y="567.3333"/>
+            <port id="reactionVertex_4647593.2" x="1450.0" y="550.6667"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_2532791_582">
+            <label text="UBN1"/>
+            <bbox w="49.0" h="22.0" x="224.0" y="516.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_3004623_630">
+            <label text="HMGA1"/>
+            <bbox w="53.0" h="22.0" x="417.0" y="393.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_3321987_649">
+            <label text="EP400"/>
+            <bbox w="49.0" h="22.0" x="1504.0" y="544.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_3878123_9999527">
+            <label text="Initiation of SAHF formation"/>
+            <bbox w="10.0" h="10.0" x="358.0" y="529.0"/>
+            <port id="reactionVertex_3878123.1" x="354.66666" y="533.0"/>
+            <port id="reactionVertex_3878123.2" x="371.33334" y="535.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_3878132_586">
+            <label text="HIRA:ASF1A:UBN1:CABIN1"/>
+            <bbox w="97.0" h="34.0" x="389.0" y="521.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_29358_1194">
+            <label text="ATP"/>
+            <bbox w="43.0" h="25.0" x="1089.0" y="346.0"/>
+        </glyph>
+        <glyph class="association" id="reactionVertex_5682018_9999532">
+            <label text="MRN complex bound to shortened telomeres recruits ATM"/>
+            <bbox w="10.0" h="10.0" x="696.0" y="299.0"/>
+            <port id="reactionVertex_5682018.1" x="692.6667" y="304.0"/>
+            <port id="reactionVertex_5682018.2" x="709.3333" y="304.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_141608_269">
+            <label text="CCNA:CDK2"/>
+            <bbox w="91.0" h="33.0" x="1054.0" y="495.0"/>
+        </glyph>
+        <glyph class="unspecified entity" id="entityVertex_3786256_737">
+            <label text="CDKN1A gene"/>
+            <bbox w="93.0" h="51.0" x="1214.0" y="448.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_3785779_163">
+            <label text="DNA DSBs:MRN:ATM dimer:KAT5"/>
+            <bbox w="117.0" h="40.0" x="736.0" y="144.0"/>
+        </glyph>
+        <glyph class="macromolecule" id="entityVertex_2532790_584">
+            <label text="HIRA"/>
+            <bbox w="42.0" h="23.0" x="233.0" y="465.0"/>
+        </glyph>
+        <glyph class="complex" id="entityVertex_9006829_1236">
+            <label text="Shortened telomere:MRN:KAT5:p-S1981,Ac-K3016-ATM"/>
+            <bbox w="132.0" h="50.0" x="1161.0" y="330.0"/>
+        </glyph>
+        <glyph class="process" id="reactionVertex_187934_9999537">
+            <label text="Inactivation of Cyclin A:Cdk2 complexes by p27/p21"/>
+            <bbox w="12.0" h="12.0" x="939.0" y="528.0"/>
+            <port id="reactionVertex_187934.1" x="935.0" y="518.0"/>
+            <port id="reactionVertex_187934.2" x="955.0" y="527.0"/>
+        </glyph>
+        <glyph class="simple chemical" id="entityVertex_29358_1100">
+            <label text="ATP"/>
+            <bbox w="48.0" h="28.0" x="1071.0" y="197.0"/>
+        </glyph>
+        <glyph class="process" id="reactionVertex_5693609_9999539">
+            <label text="ATM phosphorylates TP53 at S15"/>
+            <bbox w="12.0" h="12.0" x="1347.0" y="338.0"/>
+            <port id="reactionVertex_5693609.1" x="1353.0" y="354.0"/>
+            <port id="reactionVertex_5693609.2" x="1352.0" y="334.0"/>
+        </glyph>
+        <arc class="inhibition" id="arc_699_inhibitor_9999536" source="entityVertex_4647605_699" target="reactionVertex_4647613_9999536">
+            <start x="1418.0" y="590.0"/>
+            <next x="1325.0" y="518.0"/>
+            <end x="1325.0" y="518.0"/>
+        </arc>
+        <arc class="consumption" id="arc_586_input_9999524" source="entityVertex_3878132_586" target="reactionVertex_4647594.1">
+            <start x="457.0" y="518.0"/>
+            <end x="522.0" y="465.0"/>
+        </arc>
+        <arc class="inhibition" id="arc_699_inhibitor_9999524" source="entityVertex_4647605_699" target="reactionVertex_4647594_9999524">
+            <start x="1388.0" y="629.0"/>
+            <next x="1236.0" y="661.0"/>
+            <next x="622.0" y="659.0"/>
+            <next x="527.0" y="473.0"/>
+            <end x="527.0" y="473.0"/>
+        </arc>
+        <arc class="consumption" id="arc_223_input_9999539" source="entityVertex_3209194_223" target="reactionVertex_5693609.1">
+            <start x="1353.0" y="295.0"/>
+            <next x="1353.0" y="320.0"/>
+            <end x="1353.0" y="320.0"/>
+        </arc>
+        <arc class="production" id="arc_1092_output_9999522" source="reactionVertex_5682044.2" target="entityVertex_2485002_1092">
+            <glyph class="stoichiometry" id="Stoichiometry_2485002_OUTPUT_5682044">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="935.0" y="173.0"/>
+            </glyph>
+            <start x="946.0" y="197.0"/>
+            <next x="936.0" y="161.0"/>
+            <end x="936.0" y="161.0"/>
+        </arc>
+        <arc class="catalysis" id="arc_270_catalyst_9999537" source="entityVertex_182558_270" target="reactionVertex_187934_9999537">
+            <start x="1047.0" y="572.0"/>
+            <next x="989.0" y="563.0"/>
+            <next x="958.0" y="543.0"/>
+            <end x="958.0" y="543.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1063_input_9999528" source="entityVertex_5649637_1063" target="reactionVertex_3785704.1">
+            <start x="227.0" y="174.0"/>
+            <next x="245.0" y="174.0"/>
+            <end x="245.0" y="174.0"/>
+        </arc>
+        <arc class="consumption" id="arc_119_input_9999531" source="entityVertex_75164_119" target="reactionVertex_5682020.1">
+            <start x="532.0" y="229.0"/>
+            <next x="539.0" y="264.0"/>
+            <end x="539.0" y="264.0"/>
+        </arc>
+        <arc class="production" id="arc_866_output_9999531" source="reactionVertex_5682020.2" target="entityVertex_5682022_866">
+            <start x="553.0" y="277.0"/>
+            <end x="553.0" y="277.0"/>
+        </arc>
+        <arc class="consumption" id="arc_602_input_9999524" source="entityVertex_1629831_602" target="reactionVertex_4647594.1">
+            <start x="510.0" y="410.0"/>
+            <end x="522.0" y="465.0"/>
+        </arc>
+        <arc class="catalysis" id="arc_270_catalyst_9999535" source="entityVertex_182558_270" target="reactionVertex_69562_9999535">
+            <start x="1047.0" y="580.0"/>
+            <next x="989.0" y="582.0"/>
+            <next x="959.0" y="601.0"/>
+            <end x="959.0" y="601.0"/>
+        </arc>
+        <arc class="catalysis" id="arc_163_catalyst_9999522" source="entityVertex_3785779_163" target="reactionVertex_5682044_9999522">
+            <start x="856.0" y="144.0"/>
+            <next x="888.0" y="133.0"/>
+            <next x="905.0" y="149.0"/>
+            <end x="905.0" y="149.0"/>
+        </arc>
+        <arc class="consumption" id="arc_866_input_9999532" source="entityVertex_5682022_866" target="reactionVertex_5682018.1">
+            <start x="649.0" y="307.0"/>
+            <end x="702.0" y="304.0"/>
+        </arc>
+        <arc class="production" id="arc_586_output_9999527" source="reactionVertex_3878123.2" target="entityVertex_3878132_586">
+            <start x="363.0" y="534.0"/>
+            <end x="363.0" y="534.0"/>
+        </arc>
+        <arc class="consumption" id="arc_226_input_9999523" source="entityVertex_349474_226" target="reactionVertex_3786258.1">
+            <start x="1345.0" y="428.0"/>
+            <next x="1334.0" y="452.0"/>
+            <end x="1334.0" y="452.0"/>
+        </arc>
+        <arc class="consumption" id="arc_270_input_9999535" source="entityVertex_182558_270" target="reactionVertex_69562.1">
+            <start x="1047.0" y="592.0"/>
+            <next x="998.0" y="610.0"/>
+            <end x="998.0" y="610.0"/>
+        </arc>
+        <arc class="production" id="arc_1102_output_9999530" source="reactionVertex_5693540.2" target="entityVertex_113582_1102">
+            <glyph class="stoichiometry" id="Stoichiometry_113582_OUTPUT_5693540">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="1154.0" y="167.0"/>
+            </glyph>
+            <start x="1164.0" y="192.0"/>
+            <next x="1157.0" y="154.0"/>
+            <end x="1157.0" y="154.0"/>
+        </arc>
+        <arc class="production" id="arc_275_output_9999535" source="reactionVertex_69562.2" target="entityVertex_68376_275">
+            <start x="946.0" y="610.0"/>
+            <end x="946.0" y="610.0"/>
+        </arc>
+        <arc class="catalysis" id="arc_1093_catalyst_9999530" source="entityVertex_5682035_1093" target="reactionVertex_5693540_9999530">
+            <start x="1080.0" y="129.0"/>
+            <next x="1105.0" y="120.0"/>
+            <next x="1124.0" y="142.0"/>
+            <end x="1124.0" y="142.0"/>
+        </arc>
+        <arc class="production" id="arc_1093_output_9999522" source="reactionVertex_5682044.2" target="entityVertex_5682035_1093">
+            <start x="965.0" y="159.0"/>
+            <next x="936.0" y="161.0"/>
+            <end x="936.0" y="161.0"/>
+        </arc>
+        <arc class="inhibition" id="arc_9999521_inhibitor_9999535" source="entityVertex_9999521_9999521" target="reactionVertex_69562_9999535">
+            <start x="917.0" y="584.0"/>
+            <next x="939.0" y="604.0"/>
+            <end x="939.0" y="604.0"/>
+        </arc>
+        <arc class="production" id="arc_1234_output_9999533" source="reactionVertex_3785711.2" target="entityVertex_174890_1234">
+            <start x="420.0" y="356.0"/>
+            <next x="439.0" y="328.0"/>
+            <end x="439.0" y="328.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1174_input_9999538" source="entityVertex_6792710_1174" target="reactionVertex_5682026.1">
+            <start x="1094.0" y="309.0"/>
+            <next x="1126.0" y="302.0"/>
+            <end x="1126.0" y="302.0"/>
+        </arc>
+        <arc class="stimulation" id="arc_251_activator_9999536" source="entityVertex_3786257_251" target="reactionVertex_4647613_9999536">
+            <start x="1382.0" y="509.0"/>
+            <next x="1327.0" y="512.0"/>
+            <end x="1327.0" y="512.0"/>
+        </arc>
+        <arc class="consumption" id="arc_270_input_9999537" source="entityVertex_182558_270" target="reactionVertex_187934.1">
+            <start x="1074.0" y="559.0"/>
+            <next x="1007.0" y="518.0"/>
+            <end x="1007.0" y="518.0"/>
+        </arc>
+        <arc class="production" id="arc_251_output_9999523" source="reactionVertex_3786258.2" target="entityVertex_3786257_251">
+            <start x="1350.0" y="454.0"/>
+            <end x="1350.0" y="454.0"/>
+        </arc>
+        <arc class="production" id="arc_163_output_9999534" source="reactionVertex_5693612.2" target="entityVertex_3785779_163">
+            <start x="696.0" y="165.0"/>
+            <end x="696.0" y="165.0"/>
+        </arc>
+        <arc class="stimulation" id="arc_226_activator_9999524" source="entityVertex_349474_226" target="reactionVertex_4647594_9999524">
+            <start x="1300.0" y="406.0"/>
+            <next x="625.0" y="380.0"/>
+            <next x="530.0" y="459.0"/>
+            <end x="530.0" y="459.0"/>
+        </arc>
+        <arc class="inhibition" id="arc_617_inhibitor_9999524" source="entityVertex_264867_617" target="reactionVertex_4647594_9999524">
+            <start x="519.0" y="593.0"/>
+            <next x="523.0" y="474.0"/>
+            <end x="523.0" y="474.0"/>
+        </arc>
+        <arc class="consumption" id="arc_119_input_9999529" source="entityVertex_75164_119" target="reactionVertex_3785768.1">
+            <start x="521.0" y="200.0"/>
+            <end x="491.0" y="165.0"/>
+        </arc>
+        <arc class="consumption" id="arc_120_input_9999534" source="entityVertex_3785763_120" target="reactionVertex_5693612.1">
+            <start x="672.0" y="169.0"/>
+            <end x="696.0" y="167.0"/>
+        </arc>
+        <arc class="consumption" id="arc_737_input_9999536" source="entityVertex_3786256_737" target="reactionVertex_4647613.1">
+            <start x="1316.0" y="450.0"/>
+            <end x="1318.0" y="513.0"/>
+        </arc>
+        <arc class="production" id="arc_226_output_9999539" source="reactionVertex_5693609.2" target="entityVertex_349474_226">
+            <start x="1352.0" y="388.0"/>
+            <next x="1352.0" y="363.0"/>
+            <end x="1352.0" y="363.0"/>
+        </arc>
+        <arc class="production" id="arc_898_output_9999532" source="reactionVertex_5682018.2" target="entityVertex_5682021_898">
+            <start x="701.0" y="304.0"/>
+            <end x="701.0" y="304.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1089_input_9999532" source="entityVertex_5682037_1089" target="reactionVertex_5682018.1">
+            <start x="707.0" y="238.0"/>
+            <end x="702.0" y="304.0"/>
+        </arc>
+        <arc class="consumption" id="arc_274_input_9999535" source="entityVertex_68374_274" target="reactionVertex_69562.1">
+            <start x="1047.0" y="624.0"/>
+            <next x="998.0" y="610.0"/>
+            <end x="998.0" y="610.0"/>
+        </arc>
+        <arc class="production" id="arc_1092_output_9999526" source="reactionVertex_6792712.2" target="entityVertex_2485002_1092">
+            <glyph class="stoichiometry" id="Stoichiometry_2485002_OUTPUT_6792712">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="944.0" y="268.0"/>
+            </glyph>
+            <start x="950.0" y="233.0"/>
+            <next x="950.0" y="315.0"/>
+            <end x="950.0" y="315.0"/>
+        </arc>
+        <arc class="production" id="arc_1235_output_9999538" source="reactionVertex_5682026.2" target="entityVertex_113582_1235">
+            <glyph class="stoichiometry" id="Stoichiometry_113582_OUTPUT_5682026">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="1220.0" y="274.0"/>
+            </glyph>
+            <start x="1246.0" y="285.0"/>
+            <next x="1207.0" y="276.0"/>
+            <end x="1207.0" y="276.0"/>
+        </arc>
+        <arc class="consumption" id="arc_898_input_9999526" source="entityVertex_5682021_898" target="reactionVertex_6792712.1">
+            <start x="874.0" y="308.0"/>
+            <next x="900.0" y="310.0"/>
+            <end x="900.0" y="310.0"/>
+        </arc>
+        <arc class="production" id="arc_64_output_9999533" source="reactionVertex_3785711.2" target="entityVertex_174898_64">
+            <start x="474.0" y="337.0"/>
+            <next x="439.0" y="328.0"/>
+            <end x="439.0" y="328.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1194_input_9999538" source="entityVertex_29358_1194" target="reactionVertex_5682026.1">
+            <glyph class="stoichiometry" id="Stoichiometry_29358_INPUT_5682026">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="1114.0" y="316.0"/>
+            </glyph>
+            <start x="1114.0" y="343.0"/>
+            <next x="1126.0" y="302.0"/>
+            <end x="1126.0" y="302.0"/>
+        </arc>
+        <arc class="stimulation" id="arc_833_activator_9999524" source="entityVertex_68642_833" target="reactionVertex_4647594_9999524">
+            <start x="578.0" y="487.0"/>
+            <next x="531.0" y="468.0"/>
+            <end x="531.0" y="468.0"/>
+        </arc>
+        <arc class="production" id="arc_1118_output_9999539" source="reactionVertex_5693609.2" target="entityVertex_113582_1118">
+            <glyph class="stoichiometry" id="Stoichiometry_113582_OUTPUT_5693609">
+                <label text="4"/>
+                <bbox w="12.0" h="12.0" x="1364.0" y="357.0"/>
+            </glyph>
+            <start x="1389.0" y="363.0"/>
+            <next x="1352.0" y="363.0"/>
+            <end x="1352.0" y="363.0"/>
+        </arc>
+        <arc class="production" id="arc_1103_output_9999538" source="reactionVertex_5682026.2" target="entityVertex_5693527_1103">
+            <start x="1305.0" y="230.0"/>
+            <next x="1207.0" y="276.0"/>
+            <end x="1207.0" y="276.0"/>
+        </arc>
+        <arc class="consumption" id="arc_737_input_9999523" source="entityVertex_3786256_737" target="reactionVertex_3786258.1">
+            <start x="1316.0" y="450.0"/>
+            <next x="1334.0" y="452.0"/>
+            <end x="1334.0" y="452.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1089_input_9999534" source="entityVertex_5682037_1089" target="reactionVertex_5693612.1">
+            <start x="705.0" y="209.0"/>
+            <end x="696.0" y="167.0"/>
+        </arc>
+        <arc class="consumption" id="arc_601_input_9999524" source="entityVertex_211238_601" target="reactionVertex_4647594.1">
+            <start x="443.0" y="462.0"/>
+            <end x="522.0" y="465.0"/>
+        </arc>
+        <arc class="inhibition" id="arc_9999521_inhibitor_9999537" source="entityVertex_9999521_9999521" target="reactionVertex_187934_9999537">
+            <start x="920.0" y="553.0"/>
+            <next x="938.0" y="539.0"/>
+            <end x="938.0" y="539.0"/>
+        </arc>
+        <arc class="consumption" id="arc_583_input_9999527" source="entityVertex_3878125_583" target="reactionVertex_3878123.1">
+            <start x="286.0" y="562.0"/>
+            <next x="339.0" y="533.0"/>
+            <end x="339.0" y="533.0"/>
+        </arc>
+        <arc class="consumption" id="arc_585_input_9999527" source="entityVertex_417169_585" target="reactionVertex_3878123.1">
+            <start x="302.0" y="457.0"/>
+            <next x="339.0" y="533.0"/>
+            <end x="339.0" y="533.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1100_input_9999530" source="entityVertex_29358_1100" target="reactionVertex_5693540.1">
+            <glyph class="stoichiometry" id="Stoichiometry_29358_INPUT_5693540">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="1100.0" y="168.0"/>
+            </glyph>
+            <start x="1099.0" y="194.0"/>
+            <next x="1114.0" y="155.0"/>
+            <end x="1114.0" y="155.0"/>
+        </arc>
+        <arc class="production" id="arc_604_output_9999524" source="reactionVertex_4647594.2" target="entityVertex_211243_604">
+            <start x="627.0" y="440.0"/>
+            <end x="522.0" y="467.0"/>
+        </arc>
+        <arc class="production" id="arc_63_output_9999533" source="reactionVertex_3785711.2" target="entityVertex_3785706_63">
+            <start x="447.0" y="283.0"/>
+            <next x="439.0" y="328.0"/>
+            <end x="439.0" y="328.0"/>
+        </arc>
+        <arc class="consumption" id="arc_630_input_9999524" source="entityVertex_3004623_630" target="reactionVertex_4647594.1">
+            <start x="458.0" y="418.0"/>
+            <end x="522.0" y="465.0"/>
+        </arc>
+        <arc class="catalysis" id="arc_1174_catalyst_9999538" source="entityVertex_6792710_1174" target="reactionVertex_5682026_9999538">
+            <start x="1084.0" y="289.0"/>
+            <next x="1118.0" y="273.0"/>
+            <next x="1155.0" y="297.0"/>
+            <end x="1155.0" y="297.0"/>
+        </arc>
+        <arc class="consumption" id="arc_63_input_9999531" source="entityVertex_3785706_63" target="reactionVertex_5682020.1">
+            <start x="516.0" y="263.0"/>
+            <next x="539.0" y="264.0"/>
+            <end x="539.0" y="264.0"/>
+        </arc>
+        <arc class="consumption" id="arc_163_input_9999522" source="entityVertex_3785779_163" target="reactionVertex_5682044.1">
+            <start x="856.0" y="162.0"/>
+            <next x="886.0" y="161.0"/>
+            <end x="886.0" y="161.0"/>
+        </arc>
+        <arc class="production" id="arc_1103_output_9999530" source="reactionVertex_5693540.2" target="entityVertex_5693527_1103">
+            <start x="1294.0" y="193.0"/>
+            <next x="1157.0" y="154.0"/>
+            <end x="1157.0" y="154.0"/>
+        </arc>
+        <arc class="production" id="arc_699_output_9999525" source="reactionVertex_4647593.2" target="entityVertex_4647605_699">
+            <start x="1451.0" y="559.0"/>
+            <end x="1451.0" y="559.0"/>
+        </arc>
+        <arc class="production" id="arc_1236_output_9999538" source="reactionVertex_5682026.2" target="entityVertex_9006829_1236">
+            <start x="1220.0" y="327.0"/>
+            <next x="1207.0" y="276.0"/>
+            <end x="1207.0" y="276.0"/>
+        </arc>
+        <arc class="consumption" id="arc_251_input_9999525" source="entityVertex_3786257_251" target="reactionVertex_4647593.1">
+            <start x="1457.0" y="526.0"/>
+            <end x="1453.0" y="559.0"/>
+        </arc>
+        <arc class="consumption" id="arc_649_input_9999525" source="entityVertex_3321987_649" target="reactionVertex_4647593.1">
+            <start x="1501.0" y="556.0"/>
+            <end x="1453.0" y="559.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1117_input_9999539" source="entityVertex_29358_1117" target="reactionVertex_5693609.1">
+            <glyph class="stoichiometry" id="Stoichiometry_29358_INPUT_5693609">
+                <label text="4"/>
+                <bbox w="12.0" h="12.0" x="1361.0" y="313.0"/>
+            </glyph>
+            <start x="1381.0" y="319.0"/>
+            <next x="1353.0" y="320.0"/>
+            <end x="1353.0" y="320.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1061_input_9999528" source="entityVertex_6783909_1061" target="reactionVertex_3785704.1">
+            <start x="244.0" y="205.0"/>
+            <next x="245.0" y="174.0"/>
+            <end x="245.0" y="174.0"/>
+        </arc>
+        <arc class="consumption" id="arc_62_input_9999533" source="entityVertex_182751_62" target="reactionVertex_3785711.1">
+            <start x="409.0" y="319.0"/>
+            <end x="439.0" y="328.0"/>
+        </arc>
+        <arc class="consumption" id="arc_269_input_9999537" source="entityVertex_141608_269" target="reactionVertex_187934.1">
+            <start x="1051.0" y="514.0"/>
+            <next x="1007.0" y="518.0"/>
+            <end x="1007.0" y="518.0"/>
+        </arc>
+        <arc class="consumption" id="arc_40_input_9999529" source="entityVertex_75165_40" target="reactionVertex_3785768.1">
+            <start x="438.0" y="169.0"/>
+            <end x="491.0" y="165.0"/>
+        </arc>
+        <arc class="consumption" id="arc_582_input_9999527" source="entityVertex_2532791_582" target="reactionVertex_3878123.1">
+            <start x="276.0" y="528.0"/>
+            <next x="339.0" y="533.0"/>
+            <end x="339.0" y="533.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1091_input_9999526" source="entityVertex_113560_1091" target="reactionVertex_6792712.1">
+            <glyph class="stoichiometry" id="Stoichiometry_113560_INPUT_6792712">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="879.0" y="265.0"/>
+            </glyph>
+            <start x="871.0" y="233.0"/>
+            <next x="900.0" y="310.0"/>
+            <end x="900.0" y="310.0"/>
+        </arc>
+        <arc class="production" id="arc_120_output_9999529" source="reactionVertex_3785768.2" target="entityVertex_3785763_120">
+            <start x="492.0" y="165.0"/>
+            <end x="492.0" y="165.0"/>
+        </arc>
+        <arc class="catalysis" id="arc_898_catalyst_9999526" source="entityVertex_5682021_898" target="reactionVertex_6792712_9999526">
+            <start x="848.0" y="326.0"/>
+            <next x="894.0" y="340.0"/>
+            <next x="912.0" y="323.0"/>
+            <end x="912.0" y="323.0"/>
+        </arc>
+        <arc class="production" id="arc_40_output_9999528" source="reactionVertex_3785704.2" target="entityVertex_75165_40">
+            <start x="260.0" y="174.0"/>
+            <end x="260.0" y="174.0"/>
+        </arc>
+        <arc class="consumption" id="arc_584_input_9999527" source="entityVertex_2532790_584" target="reactionVertex_3878123.1">
+            <start x="271.0" y="491.0"/>
+            <next x="339.0" y="533.0"/>
+            <end x="339.0" y="533.0"/>
+        </arc>
+        <arc class="production" id="arc_1101_output_9999530" source="reactionVertex_5693540.2" target="entityVertex_5682055_1101">
+            <start x="1192.0" y="152.0"/>
+            <next x="1157.0" y="154.0"/>
+            <end x="1157.0" y="154.0"/>
+        </arc>
+        <arc class="production" id="arc_272_output_9999537" source="reactionVertex_187934.2" target="entityVertex_187926_272">
+            <start x="945.0" y="534.0"/>
+            <end x="945.0" y="534.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1093_input_9999530" source="entityVertex_5682035_1093" target="reactionVertex_5693540.1">
+            <start x="1095.0" y="155.0"/>
+            <next x="1114.0" y="155.0"/>
+            <end x="1114.0" y="155.0"/>
+        </arc>
+        <arc class="production" id="arc_19_output_9999536" source="reactionVertex_4647613.2" target="entityVertex_182585_19">
+            <start x="1318.0" y="513.0"/>
+            <end x="1318.0" y="513.0"/>
+        </arc>
+        <arc class="production" id="arc_1174_output_9999526" source="reactionVertex_6792712.2" target="entityVertex_6792710_1174">
+            <start x="962.0" y="316.0"/>
+            <next x="950.0" y="315.0"/>
+            <end x="950.0" y="315.0"/>
+        </arc>
+        <arc class="consumption" id="arc_1091_input_9999522" source="entityVertex_113560_1091" target="reactionVertex_5682044.1">
+            <glyph class="stoichiometry" id="Stoichiometry_113560_INPUT_5682044">
+                <label text="2"/>
+                <bbox w="12.0" h="12.0" x="873.0" y="172.0"/>
+            </glyph>
+            <start x="872.0" y="195.0"/>
+            <next x="886.0" y="161.0"/>
+            <end x="886.0" y="161.0"/>
+        </arc>
+        <arc class="catalysis" id="arc_1103_catalyst_9999539" source="entityVertex_5693527_1103" target="reactionVertex_5693609_9999539">
+            <start x="1387.0" y="230.0"/>
+            <next x="1446.0" y="257.0"/>
+            <next x="1445.0" y="342.0"/>
+            <next x="1369.0" y="344.0"/>
+            <end x="1369.0" y="344.0"/>
+        </arc>
+        <arc class="production" id="arc_603_output_9999524" source="reactionVertex_4647594.2" target="entityVertex_4647600_603">
+            <start x="635.0" y="464.0"/>
+            <end x="522.0" y="467.0"/>
+        </arc>
+    </map>
+</sbgn>

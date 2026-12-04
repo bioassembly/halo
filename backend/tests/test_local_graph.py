@@ -1,5 +1,6 @@
 """Research-facing regressions: exact coverage, source fidelity, durable review, complete exports."""
 import csv
+import hashlib
 import io
 import json
 import os
@@ -136,6 +137,40 @@ def test_pathway_assignments_and_positions_join_to_the_imported_genes():
     assert len(paired) == 885 and positions.keys() == paired
     assert len({tuple(point[:2]) for point in positions.values()}) == len(paired)
     assert all(0 < x < 1000 and 0 < y < 540 and group >= 0 for x, y, group in positions.values())
+
+
+def test_source_diagrams_and_reactions_resolve_to_release_files():
+    data = ROOT / "frontend/src/data"
+    assets = ROOT / "frontend/public/reactome/98"
+    index = json.loads((data / "reactome-figures.json").read_text())
+    reactions = json.loads((data / "reactome-reactions.json").read_text())
+    pathways = {row["id"] for row in json.loads((data / "reactome-pathways.json").read_text())["pathways"]}
+    assert set(index["pathways"]) == pathways
+    figures = index["figures"]
+    assert len(figures) == 57
+    assert set(figures) == set(reactions) == {pid for ids in index["pathways"].values() for pid in ids}
+    assert all(ids for ids in index["pathways"].values())
+    assert sum(pid in ids for pid, ids in index["pathways"].items()) == 56
+    assert index["pathways"]["R-HSA-171319"] == ["R-HSA-157579"]
+    assert index["pathways"]["R-HSA-74751"] == ["R-HSA-74752"]
+    assert all(set(ids) <= pathways for ids in index["children"].values())
+    assert sum(row["steps"] for row in figures.values()) == 1248
+    for pid, info in figures.items():
+        assert info["steps"] == len(reactions[pid])
+        assert info["width"] > 0 and info["height"] > 0
+        for ext in ("svg", "sbgn"):
+            raw = (assets / f"{pid}.{ext}").read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == info[ext + "Sha256"]
+        diagram = ET.fromstring(raw).find("{*}map")
+        records = [glyph for glyph in diagram.findall("{*}glyph") if glyph.get("id").startswith("reactionVertex_")]
+        assert {r["glyph"]: r["name"] for r in reactions[pid]} == {
+            g.attrib["id"]: g.find("{*}label").get("text") for g in records}
+    assembly = next(row for row in reactions["R-HSA-157579"] if row["glyph"] == "reactionVertex_164616_26")
+    assert assembly["reactome"] == "R-HSA-164616"
+    assert sum("reactome" in row for rows in reactions.values() for row in rows) == 1217
+    assert "TERT" in assembly["inputs"]
+    assert set(assembly["stimulators"]) == {"RUVBL1", "RUVBL2"}
+    assert assembly["outputs"] == ["Telomerase RNP"]
 
 
 def test_curated_pathways_share_molecule_ids_and_resolve_gene_links():

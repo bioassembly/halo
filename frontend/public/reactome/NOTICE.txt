@@ -1,0 +1,11 @@
+The pathway diagrams in 98/ are unmodified SVG artwork from the Reactome Knowledgebase, release 98. Reactome licenses its pathway illustrations under CC BY 4.0. The SBGN-ML files contain the corresponding Reactome data under CC0.
+
+Source and release archives
+https://reactome.org/download-data
+https://download.reactome.org/98/diagrams.svg.tgz
+https://download.reactome.org/98/homo_sapiens.sbgn.tar.gz
+
+Attribution and license terms
+https://reactome.org/license/
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/publicdomain/zero/1.0/

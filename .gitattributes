@@ -1,3 +1,5 @@
 # Preserve the publisher's exact bytes for checksum verification.
 data/sources/*.csv -text whitespace=cr-at-eol,-blank-at-eof
 data/sources/*.tsv -text whitespace=cr-at-eol,-blank-at-eof
+frontend/public/reactome/98/*.svg -text -diff linguist-generated=true
+frontend/public/reactome/98/*.sbgn -text -diff linguist-generated=true
