@@ -145,6 +145,20 @@ async function inspectLayouts(page, base) {
         .screenshot({path:path.join(directory, size + '-' + name + '.png')});
     }
   }
+  for (const width of [320, 1200]) {
+    await page.setViewportSize({width, height:900});
+    await page.goto(new URL('?view=atlas&reactome=R-HSA-5696395', base).href);
+    const svg = page.locator('.gene-network-svg');
+    await svg.waitFor();
+    await page.waitForFunction(() => document.querySelector('.network-viewport').clientWidth === document.querySelector('.gene-network-svg').clientWidth);
+    const clear = await svg.evaluate(drawing => {
+      const boxes = [...drawing.querySelectorAll('[data-label-for] text')].map(label => label.getBBox());
+      return boxes.length === 23 && boxes.every((a, i) =>
+        a.x >= 0 && a.x + a.width <= drawing.viewBox.baseVal.width &&
+        boxes.slice(i + 1).every(b => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y));
+    });
+    assert.ok(clear, 'Dense pathway gene labels overlap or fall outside the figure at ' + width + 'px');
+  }
   for (const width of [320, 768, 1024]) {
     await page.setViewportSize({width, height:900});
     await page.goto(new URL('?pathway=telomere-extension&step=telomere-elongation', base).href);
@@ -325,9 +339,10 @@ async function inspectLayouts(page, base) {
     const solo = network.locator('[data-degree="0"]').first();
     const single = await solo.getAttribute('data-gene');
     await solo.press('Enter');
+    await map.locator('#map-selection-title:focus').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('node'), single);
     await page.goBack();
-    await network.waitFor();
+    await solo.and(page.locator(':focus')).waitFor();
     await pick.selectOption('unassigned');
     assert.equal((await shownIds()).length, 732);
     await pick.selectOption('R-HSA-73894');
@@ -358,9 +373,14 @@ async function inspectLayouts(page, base) {
     assert.doesNotMatch(vector, /<a\s/);
     await map.locator('.network-directory summary').click();
     assert.equal(await map.locator('.network-directory li').count(), 8);
-    await map.locator('.network-directory').getByRole('link', {name:'TERT', exact:true}).click();
-    await map.getByRole('button', {name:'Back to gene network'}).click();
+    await map.getByRole('button', {name:'Zoom in'}).click();
+    const entry = map.locator('.network-directory').getByRole('link', {name:'TERT', exact:true});
+    await entry.press('Enter');
+    await map.locator('#map-selection-title:focus').waitFor();
+    await map.getByRole('button', {name:'Back to gene network'}).press('Enter');
+    await entry.and(page.locator(':focus')).waitFor();
     assert.equal(await pick.inputValue(), 'R-HSA-171319');
+    assert.ok(await map.locator('.network-viewport').evaluate(el => el.scrollWidth > el.clientWidth));
     await map.getByRole('link', {name:'HALO reaction excerpt'}).click();
     await pathway.getByRole('heading', {name:'Telomere extension', exact:true}).waitFor();
     await page.goto(new URL('?view=atlas', base).href);

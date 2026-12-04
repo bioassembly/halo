@@ -21,6 +21,10 @@ export default function GraphMapIsland() {
   const [partnerLimit, setPartnerLimit] = useState(10);
   const currentView = useRef<View>({ layer: 'overview' });
   const queryInput = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returnTarget = useRef<HTMLElement | SVGElement | null>(null);
+  const nextFocus = useRef<'gene' | 'network'>();
+  const [networkOpened, setNetworkOpened] = useState(false);
 
   const focus = (requested: View, mode: 'push' | 'replace' | 'restore' = 'push') => {
     const index = model.current;
@@ -34,6 +38,10 @@ export default function GraphMapIsland() {
     const reactome = requested.reactome && (requested.reactome === 'unassigned' || pathwayById.has(requested.reactome))
       ? requested.reactome : undefined;
     const next = { layer: requested.layer, id, edge, filter, reactome };
+    if (!id) setNetworkOpened(true);
+    if (mode === 'restore' && currentView.current.id !== id && returnTarget.current) {
+      nextFocus.current = id ? 'gene' : 'network';
+    }
     currentView.current = next;
     setView(next);
     if (mode === 'restore') return;
@@ -48,6 +56,15 @@ export default function GraphMapIsland() {
       else history.pushState(null, '', url);
     }
   };
+
+  useEffect(() => {
+    if (nextFocus.current === 'gene') heading.current?.focus();
+    if (nextFocus.current === 'network') {
+      const origin = returnTarget.current;
+      (origin?.isConnected && !origin.closest('[hidden]') ? origin : queryInput.current)?.focus();
+    }
+    nextFocus.current = undefined;
+  }, [view]);
 
   useEffect(() => { setPartnerLimit(10); }, [view.id, view.layer, view.filter]);
 
@@ -94,7 +111,9 @@ export default function GraphMapIsland() {
   const shown = filter ? connections.filter(connection => matchesConnection(connection, filter)) : connections;
   const figureCount = shown.length === 1 ? '1 connection shown'
     : `${Math.min(diagramLimit, shown.length)} of ${shown.length} connections shown`;
-  const choose = (id: string) => {
+  const choose = (id: string, origin?: HTMLAnchorElement | SVGAElement, keyboard = false) => {
+    if (!view.id) returnTarget.current = origin ?? queryInput.current;
+    if (keyboard) nextFocus.current = 'gene';
     focus({ layer, id, reactome: view.reactome });
     setQuery(data?.entities.get(id)?.label ?? '');
     setShowMatches(false);
@@ -142,9 +161,16 @@ export default function GraphMapIsland() {
 
     <div className={`graph-workspace${active ? ' has-selection' : ''}`}>
       <div className="graph-stage">
-        {active && figure ? <>
+        {networkOpened && data && <div hidden={!!active}>
+          <GeneNetwork graph={data} filter={view.reactome} onGene={choose}
+            onPathway={reactome => { focus({ layer: 'overview', reactome }); setQuery(''); setShowMatches(false); }} />
+        </div>}
+        {active && figure && <>
           <div className="stage-caption">
-            <button type="button" onClick={() => { focus({ layer: 'overview', reactome: view.reactome }); setQuery(''); }}>Back to gene network</button>
+            <button type="button" onClick={() => {
+              nextFocus.current = 'network';
+              focus({ layer: 'overview', reactome: view.reactome }); setQuery('');
+            }}>Back to gene network</button>
             {!!connections.length && <label className="connection-filter">Filter connections
               <input type="search" placeholder="Gene or relationship" value={filter}
                 onChange={event => focus({ ...view, filter: event.target.value }, 'replace')} />
@@ -161,15 +187,14 @@ export default function GraphMapIsland() {
               onEdge={edge => focus({ ...view, edge })} />
           </>}
           <a className="map-jump" href="#map-selection">{active.label} details ↓</a>
-        </> : data ? <GeneNetwork graph={data} filter={view.reactome} onGene={choose}
-          onPathway={reactome => { focus({ layer: 'overview', reactome }); setQuery(''); setShowMatches(false); }} />
-          : error ? <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>
-            : <p role="status">Loading genes…</p>}
+        </>}
+        {!data && (error ? <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>
+          : <p role="status">Loading genes…</p>)}
       </div>
       {active && <section className="map-inspector" id="map-selection" aria-labelledby="map-selection-title">
         <div className="inspector-header">
           <div>
-            <h2 id="map-selection-title">{active.label}</h2>
+            <h2 id="map-selection-title" ref={heading} tabIndex={-1}>{active.label}</h2>
             {active.name && <p>{active.name}</p>}
           </div>
           <button type="button" aria-label="Clear selection" onClick={() => {

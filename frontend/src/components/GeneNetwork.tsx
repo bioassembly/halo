@@ -14,14 +14,19 @@ function geneUrl(id: string, filter: string) {
   return sitePath('?' + new URLSearchParams({ view: 'atlas', ...(filter ? { reactome: filter } : {}), node: id }));
 }
 
-function openGene(event: MouseEvent<SVGAElement | HTMLAnchorElement>, id: string, onGene: (id: string) => void) {
+type OpenGene = (id: string, origin: HTMLAnchorElement | SVGAElement, keyboard: boolean) => void;
+
+function openGene(event: MouseEvent<SVGAElement | HTMLAnchorElement>, id: string, onGene: OpenGene) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  onGene(id);
+  const link = event.currentTarget;
+  const origin = link.hasAttribute('data-label-for')
+    ? link.closest('svg')?.querySelector<SVGAElement>('[data-gene="' + CSS.escape(id) + '"]') ?? link : link;
+  onGene(id, origin, event.detail === 0);
 }
 
 export default function GeneNetwork({ graph, filter = '', onPathway, onGene }: {
-  graph: GraphIndex; filter?: string; onPathway: (id: string) => void; onGene: (id: string) => void;
+  graph: GraphIndex; filter?: string; onPathway: (id: string) => void; onGene: OpenGene;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const drawing = useRef<SVGSVGElement>(null);
@@ -43,7 +48,7 @@ export default function GeneNetwork({ graph, filter = '', onPathway, onGene }: {
 
   useEffect(() => {
     const el = viewport.current!;
-    const resize = () => setWidth(Math.max(240, el.clientWidth));
+    const resize = () => { if (el.clientWidth) setWidth(Math.max(240, el.clientWidth)); };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(el);
@@ -173,7 +178,7 @@ export default function GeneNetwork({ graph, filter = '', onPathway, onGene }: {
 
 // Keep the thousand gene marks stable while the pointer moves between neighborhoods.
 const GeneMarks = memo(function GeneMarks({ nodes, small, filter, onGene }: {
-  nodes: NetworkNode[]; small: boolean; filter: string; onGene: (id: string) => void;
+  nodes: NetworkNode[]; small: boolean; filter: string; onGene: OpenGene;
 }) {
   return <g>{nodes.map(({ gene, x, y, degree }, i) => <a key={gene.id} data-gene={gene.id} data-degree={degree}
     href={geneUrl(gene.id, filter)} aria-label={gene.label} tabIndex={i === 0 ? 0 : -1}
