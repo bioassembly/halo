@@ -13,6 +13,16 @@ from backend.app.services.seed_loader import source_manifest
 CONTEXT = Path(__file__).resolve().parents[3] / "ontology/context.jsonld"
 
 
+def map_snapshot(entities, relations):
+    """Return endpoints and study counts for the public gene network."""
+    links = []
+    for relation in relations:
+        records = relation["evidence"]
+        links.append({**{key: relation[key] for key in ("id", "from", "to", "type", "extraction_method")},
+                      "records": len(records), "publications": len({row["pmid"] for row in records if row.get("pmid")})})
+    return {"entities": list(entities.values()), "relations": links}
+
+
 def to_json(payload: dict) -> str:
     return json.dumps(payload, indent=2)
 

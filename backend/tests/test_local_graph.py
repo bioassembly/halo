@@ -200,15 +200,16 @@ def test_review_survives_reseed_and_controls_all_public_reads():
     def visible():
         listing = client.get("/api/v1/relations", params={"type": row["type"]}).json()["data"]
         export = client.post("/api/v1/export", json={}).json()["relations"]
+        overview = client.get("/api/v1/export/map").json()["relations"]
         search = client.post("/api/v1/search", json={"query": "Sirolimus"}).json()["rows"]
         detail = client.get("/api/v1/entities/compound:sirolimus").json().get("relations", [])
-        return [rid in {r["id"] for r in rows} for rows in (listing, export, search, detail)]
-    assert visible() == [False] * 4
+        return [rid in {r["id"] for r in rows} for rows in (listing, export, overview, search, detail)]
+    assert visible() == [False] * 5
     for decision, expected in (("approved", True), ("rejected", False)):
         assert client.post(f"/api/v1/admin/review/{rid}", headers=auth, json={"decision": decision}).status_code == 200
         fresh = Store()
         fresh.seed()
-        assert visible() == [expected] * 4
+        assert visible() == [expected] * 5
         assert next(r for r in fresh.relations if r["id"] == rid)["curator_status"] == decision
     assert not any(r["id"] == rid for r in client.get("/api/v1/admin/review", headers=auth).json()["pending"])
     assert client.post(f"/api/v1/admin/review/{rid}", headers=auth, json={"decision": "typo"}).status_code == 422

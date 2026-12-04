@@ -16,7 +16,8 @@ from backend.app.core.security import (
 from backend.app.core import persistence
 from backend.app.core.store import DB, log_event, unpack
 from backend.app.models.schemas import Evidence, RelationIn
-from backend.app.services.exporter import export_graph
+from backend.app.services.exporter import export_graph, map_snapshot
+from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.pubmed import efetch, esearch
 from backend.app.services.search import build_answer_card, matches_entity, nl_to_filters, search_rows
 
@@ -144,6 +145,13 @@ def search(body: SearchRequest, authorization: str | None = Header(None)):
 
 class ExportRequest(BaseModel):
     format: Literal["json", "csv", "jsonld", "graphml", "cypher", "turtle"] = "json"
+
+
+@export_rt.get("/map")
+def export_map():
+    entities, relations = DB.graph()
+    add_entity_aliases(entities)
+    return map_snapshot(entities, relations)
 
 
 @export_rt.post("")

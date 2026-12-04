@@ -106,13 +106,7 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
 
 export const api = {
   health: () => get<{ status: string }>('/healthz'),
-  map: async (): Promise<MapSnapshot> => {
-    if (isPages) return snapshot.map();
-    const { entities, relations } = await post<GraphSnapshot>('/api/v1/export', { format: 'json' });
-    return { entities, relations: relations.map(({ evidence, ...edge }) => ({
-      ...edge, records: evidence.length, publications: new Set(evidence.flatMap(e => e.pmid ? [e.pmid] : [])).size
-    })) };
-  },
+  map: (): Promise<MapSnapshot> => isPages ? snapshot.map() : get<MapSnapshot>('/api/v1/export/map'),
   entities: (q = '', type = '', page = 1, size = 100) =>
     isPages ? snapshot.entities(q, type, page, size) : get<{ data: Entity[]; total: number }>('/api/v1/entities', { q, type, page, size }),
   entity: (eid: string) =>

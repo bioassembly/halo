@@ -34,3 +34,10 @@ def entity_aliases(label: str, etype: str) -> list[str]:
         if entry["canonical"] == label and entry.get("type") == etype:
             return entry.get("variants", [])
     return []
+
+
+def add_entity_aliases(entities):
+    for entity in entities.values():
+        aliases = entity_aliases(entity["label"], entity["type"])
+        if aliases:
+            entity["aliases"] = sorted(set(entity.get("aliases", [])) | set(aliases))
