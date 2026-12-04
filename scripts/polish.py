@@ -17,7 +17,7 @@ CHECKS = [
     ["node", "frontend/pw-pages-smoke.cjs"],
 ]
 IMAGES = [f"{size}-{view}.png" for size in ("desktop", "phone")
-          for view in ("pathway", "telomerase", "atlas", "members", "pair", "assays", "senescence")]
+          for view in ("pathway", "telomerase", "atlas", "members", "reactome", "pair", "assays", "senescence")]
 FIELDS = ("candidate", "desktop", "phone", "relationships", "copy", "finding")
 
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { assignedGenes, pathwayFamilies, pathways, pathwayUrl, release } from '../lib/atlasPathways';
+import { assignedGenes, pathwayFamilies, pathways, pathwayUrl, reactionUrl, release } from '../lib/atlasPathways';
 import diagrams from '../data/pathways.json';
 import { sitePath } from '../lib/site';
 
@@ -43,10 +43,10 @@ export default function PathwayDirectory() {
       <span role="status">{filtered.length} of {pathways.length} pathways</span>
     </div>
     {filtered.length ? <table className="data-table" aria-label="Reactome pathways">
-      <thead><tr><th scope="col">Pathway</th><th scope="col">Atlas genes</th><th scope="col">Reactions</th></tr></thead>
+      <thead><tr><th scope="col">Pathway</th><th scope="col">Atlas genes</th><th scope="col">Source</th></tr></thead>
       <tbody>{filtered.map(pathway => <tr key={pathway.id}>
-        <th scope="row"><a href={pathwayUrl(pathway.id)}>{pathway.name}</a><small>{pathway.id}</small></th>
-        <td>{Object.keys(pathway.genes).length}</td>
+        <th scope="row"><a href={reactionUrl(pathway.id)}>{pathway.name}</a><small>{pathway.id}</small></th>
+        <td><a href={pathwayUrl(pathway.id)} aria-label={'Explore ' + pathway.name + ' genes'}>{Object.keys(pathway.genes).length}</a></td>
         <td><a href={'https://reactome.org/PathwayBrowser/#/' + pathway.id} aria-label={'Reactome diagram for ' + pathway.name}>Reactome diagram</a>
           {excerpts.has(pathway.id) && <a href={sitePath('?pathway=' + excerpts.get(pathway.id))}>HALO excerpt</a>}</td>
       </tr>)}</tbody>

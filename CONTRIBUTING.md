@@ -14,9 +14,11 @@ Rebuild gene-to-pathway assignments with Python 3.12 and `python scripts/prepare
 
 Regenerate plot coordinates with `OPENBLAS_NUM_THREADS=1 uv run --python 3.12 scripts/prepare_network_layout.py`. The script pins its layout dependencies and reads the bundled BioGRID pairs. Both generated JSON files live in `frontend/src/data/`.
 
+To rebuild the original diagrams, add `diagrams.svg.tgz`, `homo_sapiens.sbgn.tar.gz` and `NCBI2ReactomeReactions.txt` from the same release to the Reactome directory. Run `python scripts/prepare_reactome_figures.py <directory>`. HALO checks both archives and the pathway hierarchy, copies the selected SVG and SBGN files, and rebuilds the reaction index from the SBGN arcs. The public diagram index records checksums for individual source files. [Reactome downloads](https://reactome.org/download-data)
+
 ## Release polish
 
-Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the mTOR and telomerase pathways, full gene network, filtered telomerase gene network, selected gene pair, assay table and CellAge observations at desktop and phone widths.
+Run `make polish` from the checkout to start or resume work on the next release. It uses the signed-in Codex CLI for review and repair. The loop runs the backend tests, TypeScript checks, Ruff and the browser journeys against both the API and the static Pages build. It captures the mTOR and telomerase pathways, full gene network, filtered telomerase gene network, original Reactome telomere diagram, selected gene pair, assay table and CellAge observations at desktop and phone widths.
 
 Each review answers four questions.
 

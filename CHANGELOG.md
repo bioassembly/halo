@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open the original Reactome diagram for each of the 178 pathways, including the named parent diagram where applicable. Search 1,248 diagram entries by reaction or molecular participant and download source SVG, SBGN-ML or reaction JSON.
+
 - Open the gene atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.
 - Use the same HALO mark in the site header, browser tab and README.
 

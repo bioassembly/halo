@@ -1,7 +1,7 @@
 import './geneNetwork.css';
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import diagrams from '../data/pathways.json';
-import { assignedGenes, pathwayById, pathwayFamilies, pathways, release } from '../lib/atlasPathways';
+import { assignedGenes, pathwayById, pathwayFamilies, pathways, reactionUrl, release } from '../lib/atlasPathways';
 import { downloadText } from '../lib/download';
 import type { GraphIndex } from '../lib/graphLayout';
 import { networkFigure, segment, type NetworkNode } from '../lib/networkFigure';
@@ -113,7 +113,7 @@ export default function GeneNetwork({ graph, filter = '', onPathway, onGene }: {
       </div>
     </div>
     {selected && <p className="network-sources"><a href={'https://reactome.org/content/detail/' + selected.id}>{selected.id} at Reactome</a>
-      <a href={'https://reactome.org/PathwayBrowser/#/' + selected.id}>Reactome pathway diagram</a>
+      <a href={reactionUrl(selected.id)}>Pathway diagram and reactions</a>
       {matchingDiagram && <a href={sitePath('?pathway=' + matchingDiagram.id)}>HALO reaction excerpt</a>}</p>}
     <div className="network-viewport" ref={viewport} style={{maxHeight: figure.height + 2}} aria-label="Gene network figure">
       <svg ref={drawing} className="gene-network-svg" role="group" aria-labelledby="network-title" aria-describedby="network-description"

@@ -74,11 +74,18 @@ async function inspectLayouts(page, base) {
       ['telomerase', '?pathway=telomere-extension&step=telomere-elongation'],
       ['atlas', '?view=atlas'],
       ['members', '?view=atlas&reactome=R-HSA-171319'],
+      ['reactome', 'pathway/R-HSA-171319/'],
       ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260'],
       ['assays', 'entity/?id=gene%3Amtor&pmid=15268862&method=Affinity+Capture-Western#record-biogrid-2475-253260'],
       ['senescence', '?node=gene%3Aatf6&layer=aging']
     ]) {
       await page.goto(new URL(query, base).href);
+      if (name === 'reactome') {
+        await page.locator('.source-plot img').evaluate(image => image.decode());
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Source diagram overflows on ' + size);
+        if (directory) await page.locator('.source-plot').screenshot({path:path.join(directory, size + '-reactome.png')});
+        continue;
+      }
       if (name === 'assays') {
         const card = page.locator('#record-biogrid-2475-253260');
         await card.getByText('2 assay records from 1 paper.', {exact:true}).waitFor();
@@ -227,11 +234,39 @@ async function inspectLayouts(page, base) {
       'https://reactome.org/PathwayBrowser/#/R-HSA-171319');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Pathway directory overflows');
     await directory.getByRole('link', {name:'Telomere Extension By Telomerase', exact:true}).click();
+    await page.getByRole('heading', {name:'Parent diagram', exact:true}).waitFor();
+    const chart = page.getByRole('region', {name:'Diagram for Telomere Maintenance', exact:true});
+    await chart.getByRole('img').evaluate(image => image.decode());
+    await chart.getByRole('button', {name:'Actual size'}).click();
+    assert.ok(await chart.locator('.source-plot').evaluate(plot => plot.scrollWidth > plot.clientWidth));
+    await chart.getByRole('button', {name:'Fit diagram'}).click();
+    await chart.getByLabel('Find a reaction or participant').fill('RUVBL2');
+    const named = chart.locator('details.reaction').filter({hasText:'Biogenesis and assembly of the telomerase RNP'});
+    await named.locator('summary').click();
+    await named.getByText('Stimulators', {exact:true}).waitFor();
+    assert.equal(await named.getByRole('link', {name:'Reactome R-HSA-164616'}).getAttribute('href'),
+      'https://reactome.org/content/detail/R-HSA-164616');
+    await named.getByText('RUVBL2 · RUVBL1', {exact:true}).waitFor();
+    const href = await named.getByRole('link', {name:/Link to/}).getAttribute('href');
+    await named.getByRole('link', {name:/Link to/}).click();
+    await page.reload();
+    assert.ok(await page.locator(href).evaluate(details => details.open));
+    const reactionsHref = await chart.getByRole('link', {name:'Download reaction JSON'}).getAttribute('href');
+    const reactionData = await (await page.request.get(new URL(reactionsHref, base).href)).json();
+    assert.equal(reactionData.diagram, 'R-HSA-157579');
+    assert.deepEqual(reactionData.reactions.find(row => '#' + row.glyph === href).outputs, ['Telomerase RNP']);
+    await page.goto(new URL('pathway/R-HSA-73894/', base).href);
+    await page.getByRole('heading', {name:'Pathway diagram', exact:true}).waitFor();
+    assert.ok(await page.locator('details.subpathways').evaluate(details => details.open));
+    assert.equal(await page.getByLabel('Find a reaction or participant').count(), 0);
+    await page.goto(new URL('?view=pathways&q=R-HSA-171319&process=R-HSA-157579', base).href);
+    await directory.getByText('1 of 178 pathways').waitFor();
+    await directory.getByRole('link', {name:'Explore Telomere Extension By Telomerase genes', exact:true}).click();
     await page.locator('.gene-network-svg [data-pairs="6"]').waitFor();
     await page.goBack();
     await directory.getByText('1 of 178 pathways').waitFor();
     assert.equal(await directory.getByLabel('Process', {exact:true}).inputValue(), 'R-HSA-157579');
-    await page.getByRole('link', {name:'Reaction diagrams (4)', exact:true}).click();
+    await page.getByRole('link', {name:'HALO excerpts (4)', exact:true}).click();
     const diagrams = page.getByRole('region', {name:'Curated pathway diagrams'});
     const overview = diagrams.locator('svg.research-figure-svg');
     await overview.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
@@ -492,6 +527,12 @@ async function inspectLayouts(page, base) {
     await page.getByRole('link', {name:'Coverage'}).click();
     await page.getByText('1060 genes and 8188 public relations in this graph.').waitFor();
     await page.getByRole('link', {name:'Export', exact:true}).click();
+    const tsvHref = await page.getByRole('link', {name:'Download gene-to-pathway assignments (TSV)'}).getAttribute('href');
+    const exported = await (await page.request.get(new URL(tsvHref, base).href)).text();
+    const [tsvHeader, ...memberships] = exported.trimEnd().split('\n');
+    assert.equal(tsvHeader.split('\t')[0], 'ncbi_gene_id');
+    assert.equal(memberships.length, 2064);
+    assert.ok(memberships.some(row => row === '7015\tR-HSA-171319\tTelomere Extension By Telomerase\tTAS\tR-HSA-157579\t98'));
     const downloadLink = page.getByRole('link', {name:'Download halo.json', exact:true});
     await downloadLink.waitFor();
     assert.equal(new URL(await downloadLink.getAttribute('href'), base).href, new URL('data/halo.json', base).href);

@@ -2,7 +2,7 @@
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
-The atlas opens on all 1,060 genes. Select a gene for its aging studies and physical partners, or choose a Reactome pathway to see its members and their reported associations. Four curated diagrams trace individual reactions in mTOR signaling, autophagy initiation, the DNA damage response and telomere extension. Figures can be downloaded as editable SVG. [Research and graph design](docs/graph-design.md)
+The atlas opens on all 1,060 genes. Select a gene for its aging studies and physical partners, or choose a Reactome pathway to see its members and their reported associations. The pathway directory includes 57 original Reactome diagrams with searchable molecular inputs, outputs and regulators. Four HALO excerpts trace individual reactions in mTOR signaling, autophagy initiation, the DNA damage response and telomere extension. The original diagrams can be downloaded as SVG and SBGN-ML. [Research and graph design](docs/graph-design.md)
 
 ## Coverage
 
@@ -15,7 +15,7 @@ The atlas opens on all 1,060 genes. Select a gene for its aging studies and phys
 
 GenAge and CellAge supply **1,060 distinct human genes**. BioGRID adds physical interactions between 885 of those genes, joined by NCBI Gene ID. Assays can report binding, co-complex membership or other forms of physical association. The individual paper establishes the experimental context and any relevance to aging. [GenAge human genes](https://genomics.senescence.info/genes/human.html)  [CellAge](https://genomics.senescence.info/cells/)  [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
 
-Of the 1,060 genes, 328 have assignments in these selected Reactome pathways. A gene can occur in several pathways and in both a parent process and its subpathways. The remaining 732 are also accessible in the network and gene explorer. Each pathway links to its complete Reactome diagram. [Reactome downloads](https://reactome.org/download-data)
+Of the 1,060 genes, 328 have assignments in these selected Reactome pathways. A gene can occur in several pathways and in both a parent process and its subpathways. The remaining 732 are also accessible in the network and gene explorer. Each pathway record identifies its own diagram or the nearest one in its Reactome ancestry. Across the 57 diagrams, 1,248 reaction entries are searchable by reaction name or participant. [Reactome downloads](https://reactome.org/download-data)
 
 Bundled records have status `source_curated` and a null confidence field. A BioGRID pair has one symmetric `INTERACTS_WITH` relation containing all imported records for the pair. The order of endpoints follows NCBI Gene ID. Consumers can use the `symmetric` field in JSON, CSV and the relation metadata in other exports. GraphML also marks these links as undirected.
 
@@ -23,7 +23,9 @@ HALO checks each bundled file's SHA-256 digest and row count before importing it
 
 ## Download the graph
 
-Download a machine-readable snapshot directly from GitHub Pages. The JSON includes entities, relations and the source manifest. CSV has one line per source record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
+Download a machine-readable snapshot directly from GitHub Pages. The graph JSON includes the GenAge, CellAge and BioGRID entities, relations and source manifest. CSV has one line per source record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
+
+The pathway assignments are also available as a flat TSV with one row per NCBI Gene ID and Reactome pathway ID. Join `ncbi_gene_id` to the gene’s `ids.entrez` field in the graph JSON. Each pathway record offers the source SBGN-ML and a reaction JSON download with typed participant roles. [Pathway assignments (TSV)](https://bioassembly.github.io/halo/data/pathway-memberships.tsv)
 
 For a single gene pair, follow a paper’s assay count in the atlas or filter the pair's records by paper and experimental method. **Download assays (TSV)** includes every matching assay, its PMID, BioGRID ID, source release and the participant symbols in the order reported. In JSON-LD and Turtle, each public gene and relationship has a URL that opens its HALO record. [MTOR and RICTOR assays](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor#record-biogrid-2475-253260)
 

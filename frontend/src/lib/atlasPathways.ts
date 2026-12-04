@@ -18,3 +18,4 @@ export const assignedGenes = new Set(pathways.flatMap(pathway => Object.keys(pat
 export const assignmentCount = pathways.reduce((sum, pathway) => sum + Object.keys(pathway.genes).length, 0);
 export const release = dataset.release;
 export const pathwayUrl = (id: string) => sitePath('?view=atlas&reactome=' + encodeURIComponent(id));
+export const reactionUrl = (id: string) => sitePath('pathway/' + encodeURIComponent(id) + '/');

@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pathwayById, pathways, pathwayUrl, reactionUrl, release } from '../../lib/atlasPathways';
+import { children, diagramsFor, figures, reactions } from '../../lib/reactomeFigures';
+import { sitePath } from '../../lib/site';
+import excerpts from '../../data/pathways.json';
+
+export const getStaticPaths = () => pathways.map(pathway => ({ params: { id: pathway.id } }));
+const pathway = pathwayById.get(Astro.params.id!)!;
+const diagrams = diagramsFor[pathway.id];
+const excerpt = excerpts.pathways.find(item => item.reactome === pathway.id);
+const roles = [['inputs', 'Inputs'], ['outputs', 'Outputs'], ['catalysts', 'Catalysts'],
+  ['stimulators', 'Stimulators'], ['inhibitors', 'Inhibitors']] as const;
+---
+<BaseLayout title={pathway.name + ' | HALO'} description={'Reactome pathway diagrams and molecular reactions for ' + pathway.name} wide>
+  <a class="back" href={sitePath('?view=pathways')}>Pathway directory</a>
+  <h1>{pathway.name}</h1>
+  <p class="path-meta">{pathway.id} · Homo sapiens · Reactome {release}</p>
+  <nav class="path-links" aria-label="Pathway records">
+    <a href={pathwayUrl(pathway.id)}>Explore {Object.keys(pathway.genes).length} atlas genes</a>
+    <a href={'https://reactome.org/content/detail/' + pathway.id}>Reactome pathway record</a>
+    {excerpt && <a href={sitePath('?pathway=' + excerpt.id)}>HALO reaction excerpt</a>}
+  </nav>
+  {diagrams.map(id => {
+    const figure = figures[id];
+    const prefix = sitePath('reactome/' + release + '/' + id);
+    const parent = id !== pathway.id;
+    return <section class="source-figure" aria-label={'Diagram for ' + figure.name}>
+      <div class="figure-head">
+        <div><h2>{parent ? 'Parent diagram' : 'Pathway diagram'}</h2>
+          <p>{figure.name} · <a href={'https://reactome.org/PathwayBrowser/#/' + id}>{id}</a></p>
+        </div>
+        <button type="button" class="zoom" aria-pressed="false" hidden>Actual size</button>
+      </div>
+      <div class="source-plot" style={{ '--natural-width': figure.width + 'px' }} tabindex="0" role="region" aria-label={'Scrollable diagram of ' + figure.name}>
+        <img src={prefix + '.svg'} width={Math.ceil(figure.width)} height={Math.ceil(figure.height)}
+          alt={'Reactome diagram of ' + figure.name + (figure.steps ? '. Reaction names, inputs and outputs follow below.' : '. This overview shows subpathways.')} />
+      </div>
+      <div class="source-foot">
+        <span>Diagram by Reactome · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+        <a href={prefix + '.svg'} download={id + '.svg'}>Download SVG</a>
+        <a href={prefix + '.sbgn'} download={id + '.sbgn'}>Download SBGN-ML</a>
+        <a href={sitePath('data/reactions/' + id + '.json')} download={id + '.json'}>Download reaction JSON</a>
+      </div>
+      {!!children[pathway.id]?.length && <details class="subpathways" open={!figure.steps}>
+        <summary>Subpathways ({children[pathway.id].length})</summary>
+        <ul>{children[pathway.id].map(child => <li><a href={reactionUrl(child)}>{pathwayById.get(child)!.name}</a></li>)}</ul>
+      </details>}
+      {figure.steps > 0 && <div class="events">
+        <h2>Reactions in {figure.name}</h2>
+        <div class="event-filter" hidden>
+          <label for={'find-' + id}>Find a reaction or participant</label>
+          <input type="search" id={'find-' + id} />
+        </div>
+        <p class="event-count" aria-live="polite" data-total={figure.steps}>{figure.steps} reactions in this diagram</p>
+        {reactions[id].map(row => <details class="reaction" id={row.glyph}>
+          <summary>{row.name}</summary>
+          <dl>
+            <dt>Process type</dt><dd>{row.type}</dd>
+            {roles.flatMap(([key, name]) => row[key]?.length ? [<><dt>{name}</dt><dd>{row[key]!.join(' · ')}</dd></>] : [])}
+          </dl>
+          <div class="reaction-links">
+            {row.reactome && <a href={'https://reactome.org/content/detail/' + row.reactome}>Reactome {row.reactome}</a>}
+            <a href={'#' + row.glyph} aria-label={'Link to ' + row.name}>Link to reaction</a>
+          </div>
+        </details>)}
+      </div>}
+    </section>;
+  })}
+</BaseLayout>
+
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('.source-figure')) {
+    const zoom = section.querySelector<HTMLButtonElement>('.zoom')!;
+    const plot = section.querySelector<HTMLElement>('.source-plot')!;
+    zoom.hidden = false;
+    zoom.addEventListener('click', () => {
+      const natural = plot.classList.toggle('natural');
+      zoom.setAttribute('aria-pressed', String(natural));
+      zoom.textContent = natural ? 'Fit diagram' : 'Actual size';
+      if (!natural) plot.scrollTo(0, 0);
+    });
+    const filter = section.querySelector<HTMLElement>('.event-filter');
+    if (!filter) continue;
+    const input = filter.querySelector('input')!;
+    const count = section.querySelector<HTMLElement>('.event-count')!;
+    const rows = [...section.querySelectorAll<HTMLDetailsElement>('.reaction')].map(el => ({ el, text: el.textContent!.toLowerCase() }));
+    filter.hidden = false;
+    const update = () => {
+      const term = input.value.trim().toLowerCase();
+      let shown = 0;
+      for (const row of rows) {
+        row.el.hidden = !row.text.includes(term);
+        if (!row.el.hidden) shown++;
+      }
+      count.textContent = term ? shown + ' of ' + rows.length + ' reactions' : rows.length + ' reactions in this diagram';
+    };
+    input.addEventListener('input', update);
+    const restore = () => {
+      const record = document.getElementById(location.hash.slice(1));
+      if (record instanceof HTMLDetailsElement && section.contains(record)) {
+        if (record.hidden) { input.value = ''; update(); }
+        record.open = true;
+        record.scrollIntoView({ block: 'nearest' });
+      }
+    };
+    restore();
+    window.addEventListener('hashchange', restore);
+  }
+</script>
+
+<style>
+  .back, .path-meta, .path-links, .source-foot, .event-count { font-size: .9rem; }
+  .back { display: inline-block; margin: 0 0 6px; }
+  h1 { margin-bottom: 3px; }
+  .path-meta { margin: 0; color: var(--subtle); }
+  .path-links, .source-foot, .figure-head, .event-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 22px; }
+  .path-links { margin: 8px 0 15px; }
+  .source-figure { border: 1px solid var(--line); border-radius: 3px; }
+  .figure-head, .source-foot, .events { padding: 11px 15px; }
+  .figure-head { justify-content: space-between; background: var(--wash); border-bottom: 1px solid var(--line); }
+  .source-figure h2 { font-size: 1.12rem; margin: 0 0 3px; }
+  .figure-head p, .event-count { margin: 0; color: var(--subtle); }
+  .source-plot { overflow: auto; max-height: 64vh; overscroll-behavior: contain; }
+  .source-plot img { display: block; margin: 0 auto; max-width: 100%; max-height: 62vh; width: var(--natural-width); height: auto; object-fit: contain; }
+  .source-plot.natural img { width: var(--natural-width); height: auto; max-width: none; max-height: none; }
+  .source-foot, .events { border-top: 1px solid var(--line); }
+  .source-foot span { margin-right: auto; }
+  .subpathways { padding: 8px 15px; border-top: 1px solid var(--line); }
+  .subpathways summary { cursor: pointer; }
+  .subpathways ul { padding-left: 20px; margin: 6px 0; }
+  .events { max-width: 100%; }
+  .event-filter { margin: 8px 0 4px; font-size: .9rem; gap: 5px 10px; }
+  .event-filter[hidden], .reaction[hidden] { display: none; }
+  .event-filter input { min-width: 0; max-width: 100%; }
+  .event-count { margin-bottom: 8px; }
+  .reaction { padding: 7px 0; border-top: 1px solid var(--line); font-size: .93rem; overflow-wrap: anywhere; }
+  .reaction summary { cursor: pointer; }
+  .reaction dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 15px; margin: 9px 0; }
+  .reaction-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .reaction dt { font-weight: 600; }
+  .reaction dd { margin: 0; }
+</style>
