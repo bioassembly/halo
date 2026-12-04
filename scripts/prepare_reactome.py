@@ -20,6 +20,16 @@ TOPICS = (
 )
 
 
+def catalogue_genes():
+    genes = {}
+    for file, key, symbol, delim in (("genage_human.csv", "entrez gene id", "symbol", ","),
+                                      ("cellage3.tsv", "Entrez ID", "Gene symbol", "\t")):
+        with (ROOT / "data/sources" / file).open(encoding="utf-8-sig", newline="") as source:
+            for row in csv.DictReader(source, delimiter=delim):
+                genes.setdefault(row[key], row[symbol])
+    return genes
+
+
 def prepare(directory):
     for name, checksum in FILES.items():
         with (directory / name).open("rb") as source:
@@ -42,10 +52,7 @@ def prepare(directory):
                 topics[pid].add(root)
                 pending.extend(children[pid])
 
-    genes = set()
-    for file, key, delim in (("genage_human.csv", "entrez gene id", ","), ("cellage3.tsv", "Entrez ID", "\t")):
-        with (ROOT / "data/sources" / file).open(encoding="utf-8-sig", newline="") as source:
-            genes.update(row[key] for row in csv.DictReader(source, delimiter=delim))
+    genes = catalogue_genes()
     members = defaultdict(lambda: defaultdict(set))
     with (directory / "NCBI2Reactome_All_Levels.txt").open() as source:
         for gene, pid, _, _, code, species in csv.reader(source, delimiter="\t"):

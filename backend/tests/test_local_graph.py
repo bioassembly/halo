@@ -7,6 +7,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree as ET
@@ -171,6 +172,53 @@ def test_source_diagrams_and_reactions_resolve_to_release_files():
     assert "TERT" in assembly["inputs"]
     assert set(assembly["stimulators"]) == {"RUVBL1", "RUVBL2"}
     assert assembly["outputs"] == ["Telomerase RNP"]
+
+
+def test_product_links_use_the_same_participant_glyph_in_the_original_diagram():
+    data = json.loads((ROOT / "frontend/src/data/reactome-reactions.json").read_text())
+    total = 0
+    for pid, rows in data.items():
+        diagram = ET.parse(ROOT / f"frontend/public/reactome/98/{pid}.sbgn").find("{*}map")
+        glyphs = {g.attrib["id"]: g for g in diagram.findall("{*}glyph")}
+        ports = {p.attrib["id"]: gid for gid, g in glyphs.items() for p in g.findall("{*}port")}
+        produced, consumed = defaultdict(set), defaultdict(set)
+        for arc in diagram.findall("{*}arc"):
+            a, b = (ports.get(arc.attrib[k], arc.attrib[k]) for k in ("source", "target"))
+            if arc.get("class") == "production":
+                produced[b].add(a)
+            if arc.get("class") == "consumption":
+                consumed[a].add(b)
+        expected = {(a, g, b) for g in produced for a in produced[g] for b in consumed[g] if a != b}
+        by_id = {row["glyph"]: row for row in rows}
+        actual = []
+        for row in rows:
+            for link in row.get("productUses", []):
+                gid, name, target = link["participantGlyph"], link["participant"], link["reactionGlyph"]
+                assert name == glyphs[gid].find("{*}label").attrib["text"]
+                assert name in row["outputs"] and name in by_id[target]["inputs"]
+                actual.append((row["glyph"], gid, target))
+        assert len(actual) == len(set(actual)) and set(actual) == expected
+        total += len(actual)
+    assert total == 1062
+
+
+def test_reactome_event_assignments_join_by_ncbi_id_and_verified_event():
+    data = ROOT / "frontend/src/data"
+    source = json.loads((data / "reactome-gene-events.json").read_text())
+    catalog, events = source["geneIndex"], source["events"]
+    assert source["release"] == 98 and source["source"].endswith("/98/NCBI2ReactomeReactions.txt")
+    assert {gene: row["symbol"] for gene, row in catalog.items()} == {
+        entity["ids"]["entrez"]: entity["label"] for entity in DB.entities.values() if entity["type"] == "Gene"}
+    diagrams = json.loads((data / "reactome-reactions.json").read_text())
+    assert events.keys() <= {r["reactome"] for rows in diagrams.values() for r in rows if "reactome" in r}
+    counts = Counter(gene for assigned in events.values() for gene in assigned)
+    assert all(row["count"] == counts[gene] for gene, row in catalog.items())
+    assert (len(counts), len(events), counts.total()) == (332, 903, 3031)
+    assert counts.keys() <= catalog.keys()
+    assert all(codes and set(codes) <= {"TAS", "IEA"} for assigned in events.values() for codes in assigned.values())
+    assert events["R-HSA-164616"]["7015"] == ["TAS"] and counts["7015"] == 7
+    assert events["R-HSA-164616"]["10856"] == ["TAS"]
+    assert events["R-HSA-3321975"]["10856"] == ["IEA"]
 
 
 def test_curated_pathways_share_molecule_ids_and_resolve_gene_links():

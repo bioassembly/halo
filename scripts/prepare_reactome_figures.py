@@ -8,7 +8,7 @@ from pathlib import Path
 import tarfile
 from xml.etree import ElementTree as ET
 
-from prepare_reactome import FILES, ROOT
+from prepare_reactome import FILES, ROOT, catalogue_genes
 
 SVG = "diagrams.svg.tgz"
 SBGN = "homo_sapiens.sbgn.tar.gz"
@@ -43,6 +43,7 @@ def reactions(raw, event_ids):
             event = event_ids.get((gid.split("_")[1], name))
             if event:
                 records[gid]["reactome"] = event
+    producers, consumers = defaultdict(set), defaultdict(set)
     for arc in diagram.findall("{*}arc"):
         kind = arc.attrib["class"]
         left, right = (endpoints[arc.attrib[key]] for key in ("source", "target"))
@@ -50,7 +51,17 @@ def reactions(raw, event_ids):
         if reaction not in records or participant in records:
             raise ValueError(f"Unexpected endpoints for {kind} arc {arc.get('id')}")
         label = glyphs[participant].find("{*}label")
-        records[reaction].setdefault(ROLES[kind], []).append(label.attrib["text"] if label is not None else glyphs[participant].attrib["class"])
+        name = label.attrib["text"] if label is not None else glyphs[participant].attrib["class"]
+        records[reaction].setdefault(ROLES[kind], []).append(name)
+        if kind == "production":
+            producers[(participant, name)].add(reaction)
+        elif kind == "consumption":
+            consumers[(participant, name)].add(reaction)
+    for (glyph, name), made_by in sorted(producers.items()):
+        for producer in sorted(made_by):
+            for consumer in sorted(consumers[(glyph, name)] - {producer}):
+                records[producer].setdefault("productUses", []).append({
+                    "participantGlyph": glyph, "participant": name, "reactionGlyph": consumer})
     return sorted(records.values(), key=lambda record: (record["name"].casefold(), record["glyph"]))
 
 
@@ -77,11 +88,15 @@ def prepare(directory, assets, data):
                 parents[child].add(parent)
     assets.mkdir(parents=True, exist_ok=True)
     data.mkdir(parents=True, exist_ok=True)
+    catalog = catalogue_genes()
     event_ids = {}
+    assignments = defaultdict(lambda: defaultdict(set))
     with (directory / EVENTS).open() as source:
-        for _, stable_id, _, name, _, species in csv.reader(source, delimiter="	"):
+        for gene, stable_id, _, name, code, species in csv.reader(source, delimiter="\t"):
             if species == "Homo sapiens" and stable_id.startswith("R-HSA-"):
                 event_ids[(stable_id.removeprefix("R-HSA-"), name.strip())] = stable_id
+                if gene in catalog:
+                    assignments[stable_id][gene].add(code)
     figures, rows = {}, {}
     with tarfile.open(directory / SBGN) as archive:
         files = {Path(f.name).stem: f for f in archive if f.isfile() and f.name.endswith(".sbgn")}
@@ -114,7 +129,18 @@ def prepare(directory, assets, data):
             children[parent].append(path["id"])
     index = {"release": 98, "sources": {name: "https://download.reactome.org/98/" + name for name in (SVG, SBGN, EVENTS)},
              "license": "https://reactome.org/license/", "pathways": mapped, "children": dict(sorted(children.items())), "figures": figures}
-    for filename, content in (("reactome-figures", index), ("reactome-reactions", rows)):
+    drawn = {row["reactome"] for diagram in rows.values() for row in diagram if "reactome" in row}
+    events = {event: {gene: sorted(codes) for gene, codes in sorted(assignments[event].items(), key=lambda pair: int(pair[0]))}
+              for event in sorted(drawn & assignments.keys())}
+    counts = defaultdict(int)
+    for genes in events.values():
+        for gene in genes:
+            counts[gene] += 1
+    gene_events = {"release": 98, "organism": "Homo sapiens", "source": index["sources"][EVENTS],
+                   "geneIndex": {gene: {"symbol": symbol, "count": counts[gene]}
+                                 for gene, symbol in sorted(catalog.items(), key=lambda pair: int(pair[0]))},
+                   "events": events}
+    for filename, content in (("reactome-figures", index), ("reactome-reactions", rows), ("reactome-gene-events", gene_events)):
         (data / (filename + ".json")).write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
