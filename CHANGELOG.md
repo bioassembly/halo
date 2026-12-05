@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.9.0 (2026-12-05)
+## 0.9.1 (2026-12-05)
 
 - Open the atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.
 - Browse 57 original Reactome diagrams from the pathway directory. Each pathway links to its own diagram or the nearest parent diagram. Select a reaction symbol to open its record, or use **Locate in diagram** to center the symbol at the drawing’s original scale. Download the source SVG, SBGN-ML or reaction JSON.
@@ -15,6 +15,7 @@
 - Restore the selected gene, zoom and open gene index after inspecting a network node. Return from the atlas to the same query and result page in the gene explorer. Keyboard selection moves focus to the gene record.
 - Read the full relationship label on narrow screens and identify the selected pathway step with a screen reader.
 - Use the new book-and-path logo in the site header, browser tab and README. Site panels and graph colors are lighter.
+- Wait for the gene index to render before counting its rows in the Pages browser test.
 
 ## 0.8.0 (2026-12-01)
 

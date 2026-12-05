@@ -411,9 +411,10 @@ async function inspectLayouts(page, base) {
     assert.match(vector, /data-pairs="6"/);
     assert.doesNotMatch(vector, /<a\s/);
     await map.locator('.network-directory summary').click();
+    const entry = map.locator('.network-directory').getByRole('link', {name:'TERT', exact:true});
+    await entry.waitFor();
     assert.equal(await map.locator('.network-directory li').count(), 8);
     await map.getByRole('button', {name:'Zoom in'}).click();
-    const entry = map.locator('.network-directory').getByRole('link', {name:'TERT', exact:true});
     await entry.press('Enter');
     await map.locator('#map-selection-title:focus').waitFor();
     await map.getByRole('button', {name:'Back to gene network'}).press('Enter');

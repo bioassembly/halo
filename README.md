@@ -45,7 +45,7 @@ Cite the HALO version you used and the relevant source datasets. [Citation metad
 **APA 7**
 
 ```text
-Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.9.0) [Computer software]. https://github.com/bioassembly/halo/tree/v0.9.0
+Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.9.1) [Computer software]. https://github.com/bioassembly/halo/tree/v0.9.1
 ```
 
 **BibTeX**
@@ -55,8 +55,8 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.9.0) [C
   author = {{Bioassembly}},
   title = {{HALO: Hallmarks of Aging Linked Ontology}},
   year = {2026},
-  version = {0.9.0},
-  url = {https://github.com/bioassembly/halo/tree/v0.9.0}
+  version = {0.9.1},
+  url = {https://github.com/bioassembly/halo/tree/v0.9.1}
 }
 ```
 
