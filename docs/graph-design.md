@@ -40,7 +40,7 @@ Selecting a gene opens a figure with three relationship types.
 
 BioGRID includes assays that can capture direct binding or association within a larger complex. HALO shows these as undirected relationships, with interpretation grounded in the experimental methods. The publication count measures how many distinct articles appear in the imported slice. [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
 
-The curated diagram overview joins mTOR signaling and autophagy at the shared mTORC1 node. The DNA damage response and telomere extension occupy separate labeled rows. Search the atlas to open a figure with up to 12 connections for any gene. Aging-related connections appear first, with physical associations ordered by distinct cited papers. The connection table covers all partners, and its filters also apply to the figure.
+The curated diagram overview joins mTOR signaling and autophagy at the shared mTORC1 node. The DNA damage response and telomere extension occupy separate labeled rows. Search the atlas to open a gene's complete set of connections. Aging-related connections appear first, with physical associations ordered by distinct cited papers. The figure and table share the same filters and scroll within their panels.
 
 Each figure exports as a standalone SVG with editable text, a legend and its source. HALO uses simplified relationship diagrams whose symbols are defined in the legend. [Systems Biology Graphical Notation specifications](https://sbgn.github.io/specifications)
 

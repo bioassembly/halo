@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Evidence } from '../lib/api';
 import { assayMethods, assaysByPaper, countLabel } from '../lib/assays';
-import { atlasFigure, diagramLimit, indexGraph, layerConnections, matchesConnection, relationLabel } from '../lib/graphLayout';
+import { atlasFigure, indexGraph, layerConnections, matchesConnection, relationLabel } from '../lib/graphLayout';
 import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
 import { entityPath, sitePath } from '../lib/site';
 import pathways from '../data/pathways.json';
@@ -19,7 +19,6 @@ export default function GraphMapIsland() {
   const [query, setQuery] = useState('');
   const [showMatches, setShowMatches] = useState(false);
   const [view, setView] = useState<View>({ layer: 'overview' });
-  const [partnerLimit, setPartnerLimit] = useState(10);
   const currentView = useRef<View>({ layer: 'overview' });
   const queryInput = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -67,8 +66,6 @@ export default function GraphMapIsland() {
     nextFocus.current = undefined;
   }, [view]);
 
-  useEffect(() => { setPartnerLimit(10); }, [view.id, view.layer, view.filter]);
-
   useEffect(() => {
     let ended = false;
     api.map().then(snapshot => {
@@ -110,8 +107,7 @@ export default function GraphMapIsland() {
   const inspected = connections.find(({ link }) => link.id === selectedEdge);
   const filter = view.filter ?? '';
   const shown = filter ? connections.filter(connection => matchesConnection(connection, filter)) : connections;
-  const figureCount = shown.length === 1 ? '1 connection shown'
-    : `${Math.min(diagramLimit, shown.length)} of ${shown.length} connections shown`;
+  const figureCount = `${countLabel(shown.length, 'connection')} shown`;
   const choose = (id: string, origin?: HTMLAnchorElement | SVGAElement, keyboard = false) => {
     if (!view.id) returnTarget.current = origin ?? queryInput.current;
     if (keyboard) nextFocus.current = 'gene';
@@ -213,9 +209,10 @@ export default function GraphMapIsland() {
         <section className="map-partners" aria-labelledby="map-partners-title">
           <h3 id="map-partners-title">{active.label} connections <span>({filter.trim() ? `${shown.length} of ${connections.length}` : connections.length})</span></h3>
           {!connections.length ? <p>No published connections for this view.</p>
-            : shown.length > 0 && <table aria-label={`${active.label} connections`}>
+            : shown.length > 0 && <div className="map-partner-table">
+            <table aria-label={`${active.label} connections`}>
               <thead><tr><th scope="col">Connection</th><th scope="col">Records</th></tr></thead>
-              <tbody>{shown.slice(0, partnerLimit).map(({ entity, link }) => <tr key={link.id}>
+              <tbody>{shown.map(({ entity, link }) => <tr key={link.id}>
                 <td><button type="button" aria-pressed={selectedEdge === link.id}
                   onClick={() => focus({ ...view, edge: link.id })}
                   aria-label={`Preview ${active.label} and ${entity.label}`}>{entity.label}</button>
@@ -226,8 +223,8 @@ export default function GraphMapIsland() {
                     : `${link.records} ${link.records === 1 ? 'record' : 'records'}`}
                 </a></td>
               </tr>)}</tbody>
-            </table>}
-          {shown.length > partnerLimit && <button type="button" onClick={() => setPartnerLimit(partnerLimit + 10)}>Show more connections</button>}
+            </table>
+          </div>}
         </section>
       </section>}
     </div>

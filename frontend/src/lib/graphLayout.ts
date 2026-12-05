@@ -7,8 +7,6 @@ type LinkKind = 'interaction' | 'cellage' | 'genage' | 'other';
 export interface MapLink extends MapRelation { kind: LinkKind; }
 export interface Connection { entity: Entity; link: MapLink; }
 
-export const diagramLimit = 12;
-
 function linkKind(record: MapRelation): LinkKind {
   switch (record.extraction_method) {
     case 'biogrid_release': return 'interaction';
@@ -74,7 +72,7 @@ export function layerConnections(connections: Connection[], layer: Layer) {
 }
 
 export function atlasFigure(anchor: Entity, connections: Connection[], selected?: Connection) {
-  const shown = selected ? [selected] : connections.slice(0, diagramLimit);
+  const shown = selected ? [selected] : connections;
   const rows = Math.ceil(shown.length / 2);
   const nodes: FigureNode[] = [{
     id: anchor.id, label: anchor.label, kind: 'focus', column: shown.length > 1 ? 1 : 0, row: Math.max(0, (rows - 1) / 2)
