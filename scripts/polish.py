@@ -22,10 +22,12 @@ IMAGES = [f"{size}-{view}.png" for size in ("desktop", "phone")
 FIELDS = ("candidate", "desktop", "phone", "relationships", "copy", "finding")
 
 
-def candidate():
+def candidate(brief=""):
     """Hash working files, so a commit of reviewed bytes preserves the result."""
     names = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"]).split(b"\0")
     digest = hashlib.sha256()
+    if brief:
+        digest.update(b"brief\0" + hashlib.sha256(brief.encode()).digest())
     for name in sorted(set(names) - {b""}):
         path = Path(os.fsdecode(name))
         if path.is_symlink():
@@ -77,7 +79,7 @@ def codex(folder, mode, prompt, options=()):
         raise ValueError(f"Codex {mode} exited with {result.returncode}. See {log}. Resume with make polish.")
 
 
-def review(key, folder):
+def review(key, folder, brief=""):
     schema = {"type": "object", "additionalProperties": False, "required": list(FIELDS),
               "properties": {field: {"type": "string"} for field in FIELDS}}
     schema_path, output = folder / "schema.json", folder / "review-output.json"
@@ -94,7 +96,8 @@ In desktop, phone, relationships and copy, record concrete observations about th
 In finding, give the most consequential reproducible remaining defect, its route and expected behavior.
 Use an empty string for finding when the stated criteria pass. A wording change must resolve
 a specific ambiguity or a needless instruction. Include the exact candidate.
-Use local reads only. Do not edit files or contact external services.""", options)
+Use local reads only. Do not edit files or contact external services.
+{brief_instructions(brief)}""", options)
     return json.loads(output.read_text(encoding="utf-8"))
 
 
@@ -108,10 +111,21 @@ def finding(report, key):
     return report["finding"].strip()
 
 
-def run(check_only=False, review_file=None):
+def brief_instructions(brief):
+    if not brief:
+        return ""
+    return f"""Use the following brief as the definition of done for this run.
+Verify the acceptance criteria in the current code and applicable browser checks.
+If an outcome is missing, record the first unmet criterion and a concrete next change
+in finding. Passing existing checks alone does not complete the brief.
+
+{brief}"""
+
+
+def run(check_only=False, review_file=None, brief=""):
     seen = set()
     while True:
-        key = candidate()
+        key = candidate(brief)
         if key in seen:
             status(key, "needs repair", finding="A repair returned to a candidate already checked in this run.")
             raise ValueError("A repair returned to an already checked candidate. Inspect the latest repair log.")
@@ -129,7 +143,7 @@ def run(check_only=False, review_file=None):
             if report_path.exists():
                 report_path.replace(folder / "previous-review.json")
             issue = checks(folder)
-            if candidate() != key:
+            if candidate(brief) != key:
                 raise ValueError("Files changed during checks. Resume with make polish to check the current tree.")
             if not issue:
                 passed.touch()
@@ -147,9 +161,9 @@ def run(check_only=False, review_file=None):
                 status(key, "awaiting review")
                 if check_only:
                     return 0
-                report = review(key, folder)
+                report = review(key, folder, brief)
             issue = finding(report, key)
-            if candidate() != key:
+            if candidate(brief) != key:
                 raise ValueError("Files changed during review. Resume with make polish to check the current tree.")
             if review_file or not report_path.exists():
                 write_json(report_path, report)
@@ -165,8 +179,11 @@ Read CONTRIBUTING.md and the relevant checks in {folder}. Reproduce the problem,
 make the smallest useful change and verify it. Preserve existing user edits,
 source attribution, scientific meaning and test coverage. Leave Git history,
 release versions and publication to the maintainer. Work locally.
-The parent process rebuilds and reviews the result. Do not invoke the polish loop.""")
-        if candidate() == key:
+The parent process rebuilds and reviews the result. Do not invoke the polish loop.
+Use the brief below to constrain the change. Keep its acceptance criteria intact.
+
+{brief}""")
+        if candidate(brief) == key:
             status(key, "needs repair", finding=issue)
             raise ValueError(f"Repair made no change to the candidate. See {folder / 'repair.log'}.")
 
@@ -177,10 +194,14 @@ def main():
     mode.add_argument("--check-only", action="store_true", help="run checks and capture figures")
     mode.add_argument("--status", action="store_true", help="show the state of the current working tree")
     mode.add_argument("--review", type=Path, help="record an attended review for a checked candidate")
+    parser.add_argument("--brief", type=Path, help="use a project brief to guide review and repair")
     args = parser.parse_args()
+    brief = args.brief.read_text(encoding="utf-8").strip() if args.brief else ""
+    if args.brief and not brief:
+        parser.error("--brief must contain the desired outcomes and acceptance criteria")
     if args.status:
         state = json.loads(STATUS.read_text()) if STATUS.exists() else {}
-        if state.get("candidate") != (key := candidate()):
+        if state.get("candidate") != (key := candidate(brief)):
             state = {"candidate": key, "phase": "unchecked"}
         state["running"] = False
         if (STATE / "lock").is_file():
@@ -199,7 +220,7 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise ValueError("A polish run is already active in this checkout.") from None
-        return run(args.check_only, args.review)
+        return run(args.check_only, args.review, brief)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ PY := .venv/bin/python
 export ASTRO_TELEMETRY_DISABLED := 1
 WEB_SOURCES := $(shell find frontend/src frontend/public -type f) frontend/astro.config.mjs frontend/tsconfig.json
 
-.PHONY: run setup test pages polish polish-check polish-status
+.PHONY: run setup test pages polish polish-check polish-status atlas-polish atlas-polish-status
 run: setup
 	$(PY) -m uvicorn backend.app.main:app --host 127.0.0.1 --port $(PORT)
 
@@ -41,3 +41,9 @@ polish-check:
 
 polish-status:
 	@$(PYTHON) scripts/polish.py --status
+
+atlas-polish:
+	$(PYTHON) scripts/polish.py --brief docs/atlas-improvements.md
+
+atlas-polish-status:
+	@$(PYTHON) scripts/polish.py --brief docs/atlas-improvements.md --status

@@ -33,6 +33,8 @@ When a check fails or a review identifies a defect, the loop attempts a focused 
 
 For an attended pass, run `make polish-check`, inspect the figures and check log, and save a JSON object with the full `candidate` from `make polish-status` and string fields `desktop`, `phone`, `relationships`, `copy` and `finding`. Record what you observed in each area. Use an empty `finding` when the checks above pass, or give the route and reproducible problem. Save the file under `.state/` and run `python3 scripts/polish.py --review .state/my-review.json`.
 
+Run `make atlas-polish` to work through the [gene network goals](docs/atlas-improvements.md) with the same review and repair loop. Use a separate worktree when you will also be editing HALO. Run `make atlas-polish-status` in that worktree to check progress. The loop records each reviewed set of files and resumes from the latest edits when rerun. Stop the process to pause it. Publication follows the release steps below.
+
 ## Reviewing studies and sources
 
 On the development server, the demo curation account is `curator@halo.local` with password `curator-pass`. Existing account records take precedence. Inspect sources and study context before approving an assertion. To correct a draft, submit the corrected relation through the API and reject the earlier draft. SQLite stores research proposals and decisions in `data/halo_state.db` unless `HALO_DB_PATH` overrides it. [Storage and backup guide](docs/DEPLOY.md)

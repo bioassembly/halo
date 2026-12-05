@@ -113,7 +113,7 @@ def test_interrupted_review_resumes_and_no_change_stops(checkout, monkeypatch):
         polish.run()
     assert json.loads(polish.STATUS.read_text())["phase"] == "awaiting review"
     monkeypatch.setattr(polish, "checks", lambda folder: pytest.fail("Repeated successful checks"))
-    monkeypatch.setattr(polish, "review", lambda key, folder: report(key, "Ambiguous label"))
+    monkeypatch.setattr(polish, "review", lambda key, folder, brief: report(key, "Ambiguous label"))
     monkeypatch.setattr(polish, "codex", lambda *args: None)
     with pytest.raises(ValueError, match="no change"):
         polish.run()
@@ -125,7 +125,7 @@ def test_cycle_and_concurrent_runs_stop(checkout, monkeypatch):
         checkout.write_text("unclear" if checkout.read_text() == "broken" else "broken")
 
     monkeypatch.setattr(polish, "codex", alternate)
-    monkeypatch.setattr(polish, "review", lambda key, folder: report(key, "Ambiguous label"))
+    monkeypatch.setattr(polish, "review", lambda key, folder, brief: report(key, "Ambiguous label"))
     with pytest.raises(ValueError, match="already checked"):
         polish.run()
     assert json.loads(polish.STATUS.read_text())["phase"] == "needs repair"
@@ -134,3 +134,28 @@ def test_cycle_and_concurrent_runs_stop(checkout, monkeypatch):
         fcntl.flock(lock, fcntl.LOCK_EX)
         with pytest.raises(ValueError, match="already active"):
             polish.main()
+
+
+def test_focused_run_checks_goals_even_after_general_review(checkout, monkeypatch):
+    checkout.write_text("fixed")
+    brief = "All connection rows are visible."
+    review_keys = []
+    repairs = []
+
+    def codex(folder, mode, prompt, options=()):
+        if mode == "review":
+            review_keys.append(folder.name)
+            goal_missing = brief in prompt and checkout.read_text() != "complete"
+            issue = "Show all connections" if goal_missing else ""
+            Path(options[options.index("-o") + 1]).write_text(json.dumps(report(folder.name, issue)))
+        else:
+            repairs.append(prompt)
+            checkout.write_text("complete")
+
+    monkeypatch.setattr(polish, "codex", codex)
+    assert polish.run() == 0
+    assert polish.run(brief=brief) == 0
+    assert polish.run(brief=brief) == 0
+    assert len(set(review_keys)) == 3
+    assert len(repairs) == 1
+    assert brief in repairs[0] and "Show all connections" in repairs[0]
