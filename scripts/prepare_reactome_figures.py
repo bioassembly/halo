@@ -140,8 +140,8 @@ def prepare(directory, assets, data):
         for gene in genes:
             counts[gene] += 1
     gene_events = {"release": 98, "organism": "Homo sapiens", "source": index["sources"][EVENTS],
-                   "geneIndex": {gene: {"symbol": symbol, "count": counts[gene]}
-                                 for gene, symbol in sorted(catalog.items(), key=lambda pair: int(pair[0]))},
+                   "geneIndex": {gene: {**record, "count": counts[gene]}
+                                 for gene, record in sorted(catalog.items(), key=lambda pair: int(pair[0]))},
                    "events": events}
     for filename, content in (("reactome-figures", index), ("reactome-reactions", rows), ("reactome-gene-events", gene_events)):
         (data / (filename + ".json")).write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")) + "\n")

@@ -7,7 +7,7 @@ module.exports = async function checkReactions(page, base) {
   await browse('explorer/?q=7015');
   await page.getByRole('link', {name:'Pathway reactions for TERT (7)'}).click();
   await page.getByText('7 reactions assigned to TERT', {exact:true}).waitFor();
-  assert.equal(await page.getByLabel('Gene symbol or NCBI Gene ID', {exact:true}).inputValue(), 'TERT');
+  assert.equal(await page.getByLabel('Gene symbol, alias or NCBI Gene ID', {exact:true}).inputValue(), 'TERT');
   const results = page.getByRole('list', {name:'Matching reactions'});
   assert.equal(await results.locator(':scope > li').count(), 7);
   await results.getByRole('link', {name:assemblyName, exact:true}).click();
@@ -59,6 +59,8 @@ module.exports = async function checkReactions(page, base) {
   assert.equal(await results.getByRole('link').count(), 3);
   await browse('reactions/?gene=2');
   await page.getByText('No reaction assignments for A2M in these diagrams.').waitFor();
+  await browse('reactions/?gene=FRAP1');
+  await page.getByText('15 reactions assigned to MTOR', {exact:true}).waitFor();
   await browse('reactions/?gene=unknown-symbol');
   await page.getByText('No atlas gene matches “unknown-symbol”.').waitFor();
   await browse('reactions/');

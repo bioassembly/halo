@@ -6,8 +6,22 @@ import { sitePath } from '../lib/site';
 type View = { gene: boolean; term: string; role: Role | ''; page: number };
 const first: View = { gene: false, term: '', role: '', page: 1 };
 const pageSize = 20;
-const byTerm = new Map(Object.entries(reactionGenes).flatMap(([id, gene]) =>
-  [[gene.symbol.toLowerCase(), id], [id, id]] as [string, string][]));
+const byTerm = new Map<string, string | undefined>();
+const geneNames = new Set<string>();
+for (const [id, gene] of Object.entries(reactionGenes)) {
+  geneNames.add(gene.symbol);
+  for (const name of gene.aliases ?? []) {
+    const key = name.toLowerCase();
+    geneNames.add(name);
+    if (!byTerm.has(key)) byTerm.set(key, id);
+    else if (byTerm.get(key) !== id) byTerm.set(key, undefined);
+  }
+}
+for (const [id, gene] of Object.entries(reactionGenes)) {
+  byTerm.set(id, id);
+  byTerm.set(gene.symbol.toLowerCase(), id);
+}
+const suggestions = [...geneNames].filter(name => byTerm.get(name.toLowerCase())).sort((a, b) => a.localeCompare(b, 'en'));
 
 function readView(): View {
   const params = new URLSearchParams(location.search);
@@ -80,14 +94,14 @@ export default function ReactionSearch() {
     resultCount.current?.focus();
   };
   const switchMode = (gene: boolean) => navigate({ ...first, gene, term: draft.trim() });
-  const hints = view.gene && draft.trim() ? Object.values(reactionGenes)
-    .filter(item => item.symbol.toLowerCase().startsWith(draft.trim().toLowerCase())).slice(0, 15) : [];
+  const hints = view.gene && draft.trim() ? suggestions
+    .filter(name => name.toLowerCase().startsWith(draft.trim().toLowerCase())).slice(0, 15) : [];
   let status = 'Loading reactions…';
   if (index) {
     if (matches.length) status = (matches.length > pageSize ? (offset + 1) + '–' + Math.min(offset + pageSize, matches.length) + ' of ' : '')
       + matches.length.toLocaleString('en-US') + (matches.length === 1 ? ' reaction' : ' reactions') + (view.gene && gene ? ' assigned to ' + gene.symbol : '');
     else if (!view.gene) status = 'No reactions match this search.';
-    else if (!view.term) status = 'Enter an atlas gene symbol or NCBI Gene ID.';
+    else if (!view.term) status = 'Enter a gene symbol, alias or NCBI Gene ID.';
     else status = gene ? 'No reaction assignments for ' + gene.symbol + ' in these diagrams.' : 'No atlas gene matches “' + view.term + '”.';
   }
   return <section className="reaction-search" aria-label="Reaction search">
@@ -96,10 +110,10 @@ export default function ReactionSearch() {
       <button type="button" aria-pressed={view.gene} onClick={() => switchMode(true)}>Atlas gene</button>
     </div>
     <form className="reaction-form" onSubmit={e => { e.preventDefault(); navigate({ ...view, term: draft.trim(), role, page: 1 }); }}>
-      <label htmlFor="reaction-query">{view.gene ? 'Gene symbol or NCBI Gene ID' : 'Reaction name, participant or Reactome ID'}
+      <label htmlFor="reaction-query">{view.gene ? 'Gene symbol, alias or NCBI Gene ID' : 'Reaction name, participant or Reactome ID'}
         <input id="reaction-query" type="search" value={draft} onChange={e => setDraft(e.target.value)}
           list={view.gene ? 'gene-suggestions' : undefined} autoComplete="off" /></label>
-      {view.gene ? <datalist id="gene-suggestions">{hints.map(item => <option key={item.symbol} value={item.symbol} />)}</datalist>
+      {view.gene ? <datalist id="gene-suggestions">{hints.map(name => <option key={name} value={name} />)}</datalist>
         : <label htmlFor="reaction-role">Match text in
           <select id="reaction-role" value={role} onChange={e => setRole(e.target.value as Role | '')}>
             <option value="">Any field</option>{roles.map(key => <option value={key} key={key}>{roleNames[key]}</option>)}

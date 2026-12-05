@@ -21,12 +21,23 @@ TOPICS = (
 
 
 def catalogue_genes():
-    genes = {}
+    symbols = defaultdict(list)
     for file, key, symbol, delim in (("genage_human.csv", "entrez gene id", "symbol", ","),
                                       ("cellage3.tsv", "Entrez ID", "Gene symbol", "\t")):
         with (ROOT / "data/sources" / file).open(encoding="utf-8-sig", newline="") as source:
             for row in csv.DictReader(source, delimiter=delim):
-                genes.setdefault(row[key], row[symbol])
+                names = symbols[row[key]]
+                if row[symbol] not in names:
+                    names.append(row[symbol])
+    synonyms = json.loads((ROOT / "data/seed/synonyms.json").read_text())["synonyms"]
+    variants = {entry["canonical"]: entry["variants"] for entry in synonyms if entry["type"] == "Gene"}
+    genes = {}
+    for gene, names in symbols.items():
+        canonical = names[0]
+        aliases = (set(names[1:]) | set(variants.get(canonical, []))) - {canonical}
+        genes[gene] = {"symbol": canonical}
+        if aliases:
+            genes[gene]["aliases"] = sorted(aliases)
     return genes
 
 

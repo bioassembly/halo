@@ -236,6 +236,9 @@ def test_reactome_event_assignments_join_by_ncbi_id_and_verified_event():
     assert source["release"] == 98 and source["source"].endswith("/98/NCBI2ReactomeReactions.txt")
     assert {gene: row["symbol"] for gene, row in catalog.items()} == {
         entity["ids"]["entrez"]: entity["label"] for entity in DB.entities.values() if entity["type"] == "Gene"}
+    public_genes = client.get("/api/v1/export/map").json()["entities"]
+    assert {gene: set(row["aliases"]) for gene, row in catalog.items() if row.get("aliases")} == {
+        entity["ids"]["entrez"]: set(entity["aliases"]) for entity in public_genes if entity["type"] == "Gene" and entity.get("aliases")}
     diagrams = json.loads((data / "reactome-reactions.json").read_text())
     assert events.keys() <= {r["reactome"] for rows in diagrams.values() for r in rows if "reactome" in r}
     counts = Counter(gene for assigned in events.values() for gene in assigned)
