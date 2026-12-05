@@ -23,12 +23,12 @@ export interface FigureEdge {
 }
 
 const nodeStyles: Record<string, [string, string]> = {
-  complex: ['#e6f1ed', '#396b5c'],
-  event: ['#f8f0e2', '#805d36'],
-  transcript: ['#f8f0e2', '#805d36'],
-  dna: ['#f8f0e2', '#805d36'],
-  focus: ['#e7eff7', '#1e4d71'],
-  record: ['#f3f1ec', '#776344']
+  complex: ['#f1f8f4', '#49776a'],
+  event: ['#fdf8ef', '#805d36'],
+  transcript: ['#fdf8ef', '#805d36'],
+  dna: ['#fdf8ef', '#805d36'],
+  focus: ['#eff7fa', '#36657b'],
+  record: ['#faf8f3', '#776344']
 };
 const edgeStyles: Record<string, [string, string?]> = {
   regulation: ['#244d70'],
@@ -190,7 +190,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
             )}</g>;
           })}
           {[...points.values()].map(node => {
-            const [fill, stroke] = nodeStyles[node.kind] ?? ['#edf3f8', '#536d84'];
+            const [fill, stroke] = nodeStyles[node.kind] ?? ['#f5f9fb', '#5e798a'];
             const current = node.id === active || selected?.from === node.id || selected?.to === node.id;
             const words = node.label.split(' ');
             const split = words.length > 1 && node.label.length > (narrow ? 14 : 18);
@@ -199,7 +199,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
             const shape = <g>
               <rect className="figure-mark" x={node.x - nodeWidth / 2} y={node.y - nodeHeight / 2}
                 width={nodeWidth} height={nodeHeight} rx={node.kind === 'event' ? 16 : node.kind === 'record' ? 1 : 6}
-                fill={fill} stroke={current ? '#173f63' : stroke} strokeWidth={current ? 3 : 1.4} />
+                fill={fill} stroke={current ? '#366e82' : stroke} strokeWidth={current ? 3 : 1.4} />
               {node.kind === 'complex' && <rect x={node.x - nodeWidth / 2 + 3} y={node.y - nodeHeight / 2 + 3}
                 width={nodeWidth - 6} height={nodeHeight - 6} rx={4} fill="none" stroke={stroke} />}
               <clipPath id={clip}><rect x={node.x - nodeWidth / 2 + 4} y={node.y - nodeHeight / 2}

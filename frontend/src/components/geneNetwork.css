@@ -1,5 +1,5 @@
 .network-tools, .network-heading, .network-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 11px 16px; }
-.network-tools { background: #f5f7f7; border-bottom: 1px solid var(--line); }
+.network-tools { background: var(--wash); border-bottom: 1px solid var(--line); }
 .network-tools > div { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; min-width: 0; max-width: 100%; }
 .network-tools label { font-weight: 600; font-size: .88rem; }
 .network-tools select { width: 332px; max-width: 100%; text-overflow: ellipsis; }
@@ -17,8 +17,8 @@
 .network-footer { border-top: 1px solid var(--line); justify-content: flex-start; font-size: .84rem; }
 .network-footer button { margin-left: auto; }
 .network-legend { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-.network-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22635f; }
-.network-legend i.association { margin-left: 9px; width: 18px; height: 2px; border-radius: 0; background: #806a94; }
+.network-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #658e9f; }
+.network-legend i.association { margin-left: 9px; width: 18px; height: 2px; border-radius: 0; background: #788d99; }
 .network-context { color: var(--subtle); }
 .network-directory { padding: 10px 16px; border-top: 1px solid var(--line); }
 .network-directory summary, .pathway-memberships summary { cursor: pointer; }

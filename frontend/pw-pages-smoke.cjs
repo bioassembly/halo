@@ -210,7 +210,20 @@ async function inspectLayouts(page, base) {
     page.on('pageerror', error => errors.push(error.message));
     page.on('request', request => requests.push(request.url()));
     await page.goto(new URL('?pathway=mtor', base).href);
-    await page.locator('a.brand img').evaluate(img => img.decode());
+    const brand = await page.locator('a.brand img').evaluate(async img => {
+      await img.decode();
+      return img.currentSrc;
+    });
+    const tabIcon = await page.locator('link[rel="icon"]').evaluate(link => link.href);
+    assert.equal(tabIcon, brand, 'The favicon must use the header mark');
+    assert.ok(tabIcon.startsWith(new URL('_astro/', base).href), 'The favicon must use the fingerprinted Pages asset');
+    const iconFile = await page.request.get(tabIcon);
+    assert.ok(iconFile.ok());
+    assert.match(iconFile.headers()['content-type'], /^image\/svg\+xml/);
+    assert.deepEqual(await iconFile.body(), fs.readFileSync(path.join(__dirname, 'src/assets/halo.svg')));
+    const bookmarkedMark = await page.request.get(new URL('halo.svg', base).href);
+    assert.ok(bookmarkedMark.ok());
+    assert.deepEqual(await bookmarkedMark.body(), await iconFile.body());
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin: base.origin});
     const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
     for (const [format, locator, button, status] of [

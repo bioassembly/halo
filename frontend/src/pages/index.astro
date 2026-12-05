@@ -29,8 +29,8 @@ import { isPages, sitePath } from '../lib/site';
   .map-notes { border-top: 1px solid var(--line); margin: 24px 0 0; max-width: 960px; }
   .map-notes > p { max-width: 76ch; }
   .home-map :global(.graph-views) { gap: 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 15px; }
-  .home-map :global(.graph-views a) { padding: 7px 2px; color: #4e6275; text-decoration: none; border-bottom: 2px solid transparent; }
-  .home-map :global(.graph-views a[aria-current="page"]) { color: #224b70; border-color: #224b70; font-weight: 650; }
+  .home-map :global(.graph-views a) { padding: 7px 2px; color: var(--subtle); text-decoration: none; border-bottom: 2px solid transparent; }
+  .home-map :global(.graph-views a[aria-current="page"]) { color: var(--link); border-color: currentColor; font-weight: 600; }
   .home-map :global(.directory-controls) { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 20px; padding: 12px 14px; background: var(--wash); }
   .home-map :global(.directory-controls > div) { display: grid; gap: 3px; max-width: 100%; }
   .home-map :global(.directory-controls label) { font-size: .88rem; font-weight: 600; }
@@ -50,7 +50,7 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.pathway-panel) { border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: white; }
   .home-map :global(.pathway-toolbar) { display: flex; align-items: center; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .home-map :global(.pathway-toolbar h2) { margin: 0 0 5px; font-size: 1.2rem; }
-  .home-map :global(.pathway-toolbar p) { margin: 0; color: #4e6275; font-size: .9rem; }
+  .home-map :global(.pathway-toolbar p) { margin: 0; color: var(--subtle); font-size: .9rem; }
   .home-map :global(.pathway-toolbar > :first-child) { flex: 1 1 280px; }
   .home-map :global(.pathway-picker) { display: flex; align-items: center; gap: 8px; font-size: .9rem; min-width: 0; }
   .home-map :global(.pathway-workspace) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 28%, 380px); }
@@ -62,7 +62,7 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.figure-title-export) { visibility: hidden; }
   .home-map :global(.figure-action) { cursor: pointer; }
   .home-map :global(.figure-action:hover .figure-mark), .home-map :global(.figure-action:focus-visible .figure-mark) {
-    stroke: #0b5486;
+    stroke: var(--focus);
     stroke-width: 3;
   }
   .home-map :global(.figure-download) { margin: 0 16px; font-size: .86rem; }
@@ -74,7 +74,7 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.pathway-inspector select) { width: 100%; }
   .home-map :global(.pathway-record) { line-height: 1.5; margin: 12px 0; }
   .home-map :global(.pathway-record h4) { margin: 0 0 7px; }
-  .home-map :global(.pathway-record p) { margin: 0 0 8px; color: #4e6275; font-size: .9rem; }
+  .home-map :global(.pathway-record p) { margin: 0 0 8px; color: var(--subtle); font-size: .9rem; }
   .home-map :global(.pathway-record ul), .home-map :global(.pathway-genes) { margin: 6px 0; padding-left: 18px; font-size: .88rem; }
   .home-map :global(.pathway-genes:empty) { display: none; }
   .home-map :global(.pathway-source) { padding-top: 10px; border-top: 1px solid var(--line); font-size: .85rem; }
@@ -99,9 +99,9 @@ import { isPages, sitePath } from '../lib/site';
   .home-map :global(.map-find input) { min-width: 0; flex: 1; padding: 8px 11px; }
   .home-map :global(.map-find input::placeholder), .home-map :global(.connection-filter input::placeholder) { color: var(--subtle); font-size: .88rem; }
   .home-map :global(.map-find form button) {
-    color: white; background: #224b70; border-color: #224b70; border-radius: 3px; font-weight: 600; white-space: nowrap;
+    color: var(--link); background: var(--selection); font-weight: 600; white-space: nowrap;
   }
-  .home-map :global(.map-find form button:hover:not(:disabled)) { background: #183651; }
+  .home-map :global(.map-find form button:hover:not(:disabled)) { border-color: var(--focus); }
   .home-map :global(.map-matches) {
     position: absolute; top: calc(100% + 6px); width: 100%; padding: 6px;
     background: white; border: 1px solid var(--line); border-radius: 3px;

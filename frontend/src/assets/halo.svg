@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <title>HALO</title>
+  <circle cx="20" cy="20" r="19" fill="#e4f2f3"/>
+  <path fill="#426e80" d="M9.5 9.5h8v1.6l-2.1.7v7.1c3.4-2 6-2 9.2 0v-7.1l-2.1-.7V9.5h8v1.6l-2.2.7v16.4l2.2.7v1.6h-8v-1.6l2.1-.7v-6.5c-3.2-2-5.8-2-9.2 0v6.5l2.1.7v1.6h-8v-1.6l2.2-.7V11.8l-2.2-.7z"/>
+</svg>

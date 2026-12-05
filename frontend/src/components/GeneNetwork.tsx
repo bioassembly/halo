@@ -147,17 +147,17 @@ export default function GeneNetwork({ graph, filter = '', onPathway, onGene }: {
         <title>{title}</title>
         <desc id="network-description">Each circle is one gene. Each line is a physical association reported by BioGRID. Arrow keys move between genes alphabetically. Enter opens a gene.</desc>
         <rect width="100%" height="100%" fill="white" />
-        <path data-pairs={pairs.length} d={figure.edges} fill="none" stroke={figure.small ? '#806a94' : '#8d829e'}
-          strokeWidth={figure.small ? 1.7 : .65} opacity={figure.small ? .84 : (figure.within ? .12 : .52)} />
-        {figure.within && <path d={figure.within} fill="none" stroke="#82718e" strokeWidth=".68" opacity=".49" />}
+        <path data-pairs={pairs.length} d={figure.edges} fill="none" stroke={figure.small ? '#788d99' : '#9babb5'}
+          strokeWidth={figure.small ? 1.7 : .65} opacity={figure.small ? 1 : (figure.within ? .1 : .49)} />
+        {figure.within && <path d={figure.within} fill="none" stroke="#90a3af" strokeWidth=".68" opacity=".39" />}
         {!!figure.isolated && <g>
           <line x1="12" x2={width - 12} y1={figure.split + 2} y2={figure.split + 2} stroke="#d6dfe3" />
           <text x="16" y={figure.split + 24} fontSize="12" fill="#455965">{count(figure.isolated, 'gene')} without a BioGRID pair in this view</text>
         </g>}
-        {neighbors && <path data-focus="" fill="none" stroke="#744f90" strokeWidth="1.6" pointerEvents="none"
+        {neighbors && <path data-focus="" fill="none" stroke="#366e82" strokeWidth="1.6" pointerEvents="none"
           d={[...neighbors].map(id => segment(figure.points.get(hovered)!, figure.points.get(id)!)).join('')} />}
         <GeneMarks key={filter} nodes={figure.nodes} small={figure.small} filter={filter} onGene={onGene} />
-        {neighbors && <g data-focus="" pointerEvents="none" fill="none" stroke="#784e88">
+        {neighbors && <g data-focus="" pointerEvents="none" fill="none" stroke="#366e82">
           {[...neighbors].map(id => { const p = figure.points.get(id)!; return <circle key={id} cx={p.x} cy={p.y} r="4.8" />; })}
           <circle cx={figure.points.get(hovered)!.x} cy={figure.points.get(hovered)!.y} r="6.2" strokeWidth="2" />
         </g>}
@@ -186,7 +186,7 @@ const GeneMarks = memo(function GeneMarks({ nodes, small, filter, onGene }: {
     <title>{gene.label} · {count(degree, 'partner')} in this view</title>
     <circle cx={x} cy={y} r={small ? 9 : 4.5} fill="transparent" />
     <circle cx={x} cy={y} r={small ? 4.5 : degree ? Math.min(4.7, 1.8 + Math.sqrt(degree) * .20) : 2.7}
-      fill={degree ? '#22635f' : 'white'} stroke={degree ? '#154845' : '#607784'} strokeWidth={degree ? .6 : 1.2} />
+      fill={degree ? '#658e9f' : 'white'} stroke={degree ? '#557c8c' : '#718a97'} strokeWidth={degree ? .6 : 1.2} />
 
   </a>)}
     {nodes.filter(node => node.label).map(({ gene, x, y, labelSide }) => <a key={gene.id} href={geneUrl(gene.id, filter)}

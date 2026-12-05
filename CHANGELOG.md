@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use a serif HALO mark in the header and browser tab. Lighten the site panels and graph colors.
+
 - Search reactions across 57 human pathway diagrams by atlas gene, event ID or molecular participant. Follow a product to the next reaction or trace an input to its producer. The reaction index and 3,031 gene assignments are available for download.
 - Select a reaction symbol in an original Reactome drawing to open its record. Use **Locate in diagram** on a reaction to center its symbol at the drawing’s original scale.
 

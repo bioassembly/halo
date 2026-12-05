@@ -1,4 +1,4 @@
-# <img src="frontend/public/halo.svg" width="36" height="36" alt=""> HALO
+# <img src="frontend/src/assets/halo.svg" width="36" height="36" alt=""> HALO
 
 HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
 
