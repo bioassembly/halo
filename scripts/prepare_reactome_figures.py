@@ -37,7 +37,9 @@ def reactions(raw, event_ids):
             endpoints[port_id] = gid
         if glyph.attrib["class"] in PROCESS:
             name = glyph.find("{*}label").attrib["text"]
-            records[gid] = {"glyph": gid, "name": name, "type": glyph.attrib["class"]}
+            box = glyph.find("{*}bbox").attrib
+            center = [float(box["x"]) + float(box["w"]) / 2, float(box["y"]) + float(box["h"]) / 2]
+            records[gid] = {"glyph": gid, "name": name, "type": glyph.attrib["class"], "center": center}
             # The SBGN reaction vertex includes the database ID. Verify the exact
             # event name against the same release before linking a source record.
             event = event_ids.get((gid.split("_")[1], name))
@@ -120,7 +122,8 @@ def prepare(directory, assets, data):
                 _, _, width, height = map(float, svg.attrib["viewBox"].replace(",", " ").split())
             else:
                 width, height = (float(svg.attrib[k].removesuffix("px")) for k in ("width", "height"))
-            figures[file.stem].update(width=width, height=height, svgSha256=hashlib.sha256(raw).hexdigest())
+            figures[file.stem].update(width=width, height=height, viewBox=svg.get("viewBox", f"0 0 {width:g} {height:g}"),
+                                      svgSha256=hashlib.sha256(raw).hexdigest())
     if any("svgSha256" not in f for f in figures.values()):
         raise ValueError("A diagram is missing its source SVG")
     children = defaultdict(list)

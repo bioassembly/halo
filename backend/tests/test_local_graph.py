@@ -202,6 +202,33 @@ def test_product_links_use_the_same_participant_glyph_in_the_original_diagram():
     assert total == 1062
 
 
+def test_all_reaction_targets_land_on_their_original_svg_symbols():
+    directory = ROOT / "frontend/public/reactome/98"
+    data = ROOT / "frontend/src/data"
+    figures = json.loads((data / "reactome-figures.json").read_text())["figures"]
+    rows = json.loads((data / "reactome-reactions.json").read_text())
+    matched = 0
+    for pid, reactions in rows.items():
+        if not reactions:
+            continue
+        svg = ET.parse(directory / f"{pid}.svg").getroot()
+        assert figures[pid]["viewBox"] == svg.attrib["viewBox"]
+        assert all("transform" not in group.attrib for group in svg.iterfind(".//{*}g"))
+        squares = {(float(r.get("x")) + 6, float(r.get("y")) + 6) for r in svg.iterfind(".//{*}rect")
+                   if float(r.get("width")) == float(r.get("height")) == 12}
+        circles = {(float(c.get("cx")), float(c.get("cy")), float(c.get("r"))) for c in svg.iterfind(".//{*}circle")}
+        for row in reactions:
+            x, y = row["center"]
+            if row["type"] == "association":
+                assert (x, y, 5) in circles
+            elif row["type"] == "dissociation":
+                assert (x, y, 3) in circles
+            else:
+                assert (x, y) in squares
+            matched += 1
+    assert matched == 1248
+
+
 def test_reactome_event_assignments_join_by_ncbi_id_and_verified_event():
     data = ROOT / "frontend/src/data"
     source = json.loads((data / "reactome-gene-events.json").read_text())

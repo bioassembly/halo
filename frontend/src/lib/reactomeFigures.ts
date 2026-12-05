@@ -5,6 +5,7 @@ interface Figure {
   name: string;
   width: number;
   height: number;
+  viewBox: string;
   steps: number;
   svgSha256: string;
   sbgnSha256: string;
@@ -14,6 +15,7 @@ export interface Reaction {
   reactome?: string;
   name: string;
   type: string;
+  center: number[];
   inputs?: string[];
   outputs?: string[];
   catalysts?: string[];

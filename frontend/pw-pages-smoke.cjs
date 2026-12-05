@@ -75,11 +75,28 @@ async function inspectLayouts(page, base) {
       ['atlas', '?view=atlas'],
       ['members', '?view=atlas&reactome=R-HSA-171319'],
       ['reactome', 'pathway/R-HSA-171319/'],
+      ['reaction-search', 'reactions/?gene=7015'],
+      ['reaction-location', 'pathway/R-HSA-157579/#reactionVertex_164616_26'],
       ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260'],
       ['assays', 'entity/?id=gene%3Amtor&pmid=15268862&method=Affinity+Capture-Western#record-biogrid-2475-253260'],
       ['senescence', '?node=gene%3Aatf6&layer=aging']
     ]) {
       await page.goto(new URL(query, base).href);
+      if (name === 'reaction-search') {
+        await page.getByText('7 reactions assigned to TERT', {exact:true}).waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Reaction search overflows on ' + size);
+        if (directory) await page.locator('main').screenshot({path:path.join(directory, size + '-' + name + '.png')});
+        continue;
+      }
+      if (name === 'reaction-location') {
+        await page.locator('#reactionVertex_164616_26').getByRole('button', {name:'Locate in diagram'}).click();
+        const plot = page.locator('.source-plot');
+        await plot.locator('img').evaluate(image => image.decode());
+        assert.equal(await plot.locator('[data-selected]').getAttribute('data-glyph'), 'reactionVertex_164616_26');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Located reaction overflows on ' + size);
+        if (directory) await plot.screenshot({path:path.join(directory, size + '-' + name + '.png')});
+        continue;
+      }
       if (name === 'reactome') {
         await page.locator('.source-plot img').evaluate(image => image.decode());
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Source diagram overflows on ' + size);
@@ -147,6 +164,15 @@ async function inspectLayouts(page, base) {
   }
   for (const width of [320, 1200]) {
     await page.setViewportSize({width, height:900});
+    await page.goto(new URL('pathway/R-HSA-1632852/', base).href);
+    const targets = page.locator('.reaction-targets');
+    await targets.scrollIntoViewIfNeeded();
+    const missed = await targets.evaluate(svg => [...svg.querySelectorAll('a')].filter(anchor => {
+      const circle = anchor.querySelector('circle');
+      const center = new DOMPoint(circle.cx.baseVal.value, circle.cy.baseVal.value).matrixTransform(svg.getScreenCTM());
+      return document.elementFromPoint(center.x, center.y)?.closest('[data-glyph]') !== anchor;
+    }).map(anchor => anchor.dataset.glyph));
+    assert.deepEqual(missed, [], 'A neighboring reaction captures the center of a macroautophagy symbol at ' + width);
     await page.goto(new URL('?view=atlas&reactome=R-HSA-5696395', base).href);
     const svg = page.locator('.gene-network-svg');
     await svg.waitFor();

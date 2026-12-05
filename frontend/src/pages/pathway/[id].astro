@@ -49,12 +49,24 @@ function inputConnections(rows: Reaction[]) {
         <div><h2>{parent ? 'Parent diagram' : 'Pathway diagram'}</h2>
           <p>{figure.name} (<a href={'https://reactome.org/PathwayBrowser/#/' + id}>{id}</a>)</p>
         </div>
-        <button type="button" class="zoom" aria-pressed="false" hidden>Actual size</button>
+        <div class="figure-tools">
+          {figure.steps > 0 && <a href={'#reactions-' + id}>Browse {figure.steps} reactions</a>}
+          <button type="button" class="zoom" aria-pressed="false" hidden>Actual size</button>
+        </div>
       </div>
-      <div class="source-plot" style={{ '--natural-width': figure.width + 'px' }} tabindex="0" role="region" aria-label={'Scrollable diagram of ' + figure.name}>
-        <img src={prefix + '.svg'} width={Math.ceil(figure.width)} height={Math.ceil(figure.height)}
-          alt={'Reactome diagram of ' + figure.name + (figure.steps ? '. Reaction names, inputs and outputs follow below.' : '. This overview shows subpathways.')} />
+      <div class="source-plot" style={{ '--natural-width': figure.width + 'px', '--source-ratio': figure.width / figure.height }}
+        tabindex="0" role="region" aria-label={'Scrollable diagram of ' + figure.name}>
+        <div class="source-drawing">
+          <img src={prefix + '.svg'} width={Math.ceil(figure.width)} height={Math.ceil(figure.height)}
+            alt={'Reactome diagram of ' + figure.name + (figure.steps ? '. Reaction names, inputs and outputs follow below.' : '. This overview shows subpathways.')} />
+          {figure.steps > 0 && <svg class="reaction-targets" viewBox={figure.viewBox} aria-hidden="true">
+            {reactions[id].map(row => <a href={'#' + row.glyph} tabindex="-1" data-glyph={row.glyph}>
+              <title>{row.name}</title><circle cx={row.center[0]} cy={row.center[1]} r="12" />
+            </a>)}
+          </svg>}
+        </div>
       </div>
+      {figure.steps > 0 && <p class="diagram-selection" id={'selection-' + id} hidden>Selected reaction <a></a></p>}
       <div class="source-foot">
         <span>Diagram by Reactome, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
         <a href={prefix + '.svg'} download={id + '.svg'}>Download SVG</a>
@@ -66,7 +78,7 @@ function inputConnections(rows: Reaction[]) {
         <ul>{children[pathwayId].map(child => <li><a href={reactionUrl(child)}>{pathwayById.get(child)!.name}</a></li>)}</ul>
       </details>}
       {figure.steps > 0 && <div class="events">
-        <h2>Reactions in {figure.name}</h2>
+        <h2 id={'reactions-' + id} tabindex="-1">Reactions in {figure.name}</h2>
         <div class="event-filter" hidden>
           <label for={'find-' + id}>Find a reaction or participant</label>
           <input type="search" id={'find-' + id} />
@@ -94,6 +106,7 @@ function inputConnections(rows: Reaction[]) {
             <ul>{genes.map(([gene, codes]) => <li><a href={sitePath('explorer/?q=' + gene)}>{reactionGenes[gene].symbol}</a> ({codes.join(', ')})</li>)}</ul>
           </details>}
           <div class="reaction-links">
+            <button type="button" class="locate">Locate in diagram</button>
             {row.reactome && <a class="source-event" href={'https://reactome.org/content/detail/' + row.reactome}>Reactome {row.reactome}</a>}
             <a href={'#' + row.glyph} aria-label={'Link to ' + row.name}>Link to reaction</a>
           </div>
@@ -108,12 +121,13 @@ function inputConnections(rows: Reaction[]) {
     const zoom = section.querySelector<HTMLButtonElement>('.zoom')!;
     const plot = section.querySelector<HTMLElement>('.source-plot')!;
     zoom.hidden = false;
-    zoom.addEventListener('click', () => {
-      const natural = plot.classList.toggle('natural');
+    const setNatural = (natural: boolean) => {
+      plot.classList.toggle('natural', natural);
       zoom.setAttribute('aria-pressed', String(natural));
       zoom.textContent = natural ? 'Fit diagram' : 'Actual size';
       if (!natural) plot.scrollTo(0, 0);
-    });
+    };
+    zoom.addEventListener('click', () => setNatural(!plot.classList.contains('natural')));
     const filter = section.querySelector<HTMLElement>('.event-filter');
     if (!filter) continue;
     const input = filter.querySelector('input')!;
@@ -122,6 +136,22 @@ function inputConnections(rows: Reaction[]) {
       el, text: [...el.querySelectorAll(':scope > summary, :scope > dl dd, .source-event')]
         .map(item => item.textContent).join(' ').toLowerCase()
     }));
+    const markers = new Map([...plot.querySelectorAll<SVGElement>('[data-glyph]')].map(marker => [marker.dataset.glyph!, marker]));
+    const caption = section.querySelector<HTMLElement>('.diagram-selection')!;
+    const selectedLink = caption.querySelector('a')!;
+    let selected: SVGElement | undefined;
+    const mark = (record?: HTMLDetailsElement) => {
+      selected?.removeAttribute('data-selected');
+      selected = record && markers.get(record.id);
+      caption.hidden = !selected;
+      if (record && selected) {
+        plot.setAttribute('aria-describedby', caption.id);
+        selected.setAttribute('data-selected', '');
+        selectedLink.href = '#' + record.id;
+        selectedLink.textContent = record.querySelector('summary')!.textContent;
+      } else plot.removeAttribute('aria-describedby');
+    };
+    section.classList.add('interactive');
     filter.hidden = false;
     const update = () => {
       const term = input.value.trim().toLowerCase();
@@ -138,10 +168,28 @@ function inputConnections(rows: Reaction[]) {
       if (record instanceof HTMLDetailsElement && section.contains(record)) {
         if (record.hidden) { input.value = ''; update(); }
         record.open = true;
-        record.querySelector('summary')?.focus({ preventScroll: true });
-        record.scrollIntoView({ block: 'nearest' });
-      }
+        mark(record);
+        const summary = record.querySelector('summary')!;
+        summary.focus({ preventScroll: true });
+        summary.scrollIntoView({ block: 'nearest' });
+      } else mark();
     };
+    section.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a');
+      if (link && link.getAttribute('href') === location.hash) restore();
+      const record = event.target.closest('.locate')?.closest<HTMLDetailsElement>('.reaction');
+      if (!record) return;
+      if (location.hash.slice(1) !== record.id) history.pushState(null, '', '#' + record.id);
+      mark(record);
+      setNatural(true);
+      const dot = selected!.getBoundingClientRect();
+      const box = plot.getBoundingClientRect();
+      plot.scrollBy(dot.left + dot.width / 2 - box.left - plot.clientWidth / 2,
+        dot.top + dot.height / 2 - box.top - plot.clientHeight / 2);
+      plot.focus({ preventScroll: true });
+      plot.scrollIntoView({ block: 'center' });
+    });
     restore();
     window.addEventListener('hashchange', restore);
   }
@@ -160,8 +208,18 @@ function inputConnections(rows: Reaction[]) {
   .source-figure h2 { font-size: 1.12rem; margin: 0 0 3px; }
   .figure-head p, .event-count { margin: 0; color: var(--subtle); }
   .source-plot { overflow: auto; max-height: 64vh; overscroll-behavior: contain; }
-  .source-plot img { display: block; margin: 0 auto; max-width: 100%; max-height: 62vh; width: var(--natural-width); height: auto; object-fit: contain; }
-  .source-plot.natural img { width: var(--natural-width); height: auto; max-width: none; max-height: none; }
+  .source-drawing { position: relative; margin: 0 auto; width: min(100%, var(--natural-width), calc(62vh * var(--source-ratio))); }
+  .source-plot.natural .source-drawing { width: var(--natural-width); }
+  .source-drawing img { display: block; width: 100%; height: auto; }
+  .reaction-targets { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .reaction-targets circle { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: fill; }
+  .reaction-targets a:hover circle, .reaction-targets [data-selected] circle { fill: rgb(18 90 148 / 12%); stroke: #125a94; }
+  .reaction-targets [data-selected] circle { filter: drop-shadow(0 0 1px white); }
+  .figure-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; }
+  .diagram-selection { margin: 0; padding: 6px 15px; color: var(--subtle); border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .diagram-selection a { margin-left: 5px; }
+  .locate { display: none; font-size: .88rem; padding: 2px 8px; }
+  .interactive .locate { display: inline-block; }
   .source-foot, .events { border-top: 1px solid var(--line); }
   .source-foot span { margin-right: auto; }
   .subpathways { padding: 8px 15px; border-top: 1px solid var(--line); }
@@ -175,7 +233,7 @@ function inputConnections(rows: Reaction[]) {
   .reaction { padding: 7px 0; border-top: 1px solid var(--line); font-size: .93rem; overflow-wrap: anywhere; }
   .reaction summary { cursor: pointer; }
   .reaction dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 15px; margin: 9px 0; }
-  .reaction-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .reaction-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
   .reaction:target { scroll-margin-block: 16px; border-left: 3px solid var(--link); padding-left: 10px; }
   .linked-records { margin: 7px 0; }
   .linked-records ul { margin: 4px 0 6px; padding-left: 22px; }

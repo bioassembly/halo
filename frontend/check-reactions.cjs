@@ -14,11 +14,28 @@ module.exports = async function checkReactions(page, base) {
   const assembly = page.locator('#reactionVertex_164616_26');
   await assembly.and(page.locator(':focus-within')).waitFor();
   assert.ok(await assembly.evaluate(row => row.open));
+  await assembly.getByRole('button', {name:'Locate in diagram'}).click();
+  const plot = page.getByRole('region', {name:'Scrollable diagram of Telomere Maintenance'});
+  await plot.and(page.locator(':focus')).waitFor();
+  const selected = plot.locator('[data-selected]');
+  assert.equal(await selected.getAttribute('data-glyph'), 'reactionVertex_164616_26');
+  assert.ok((await plot.getAttribute('aria-describedby')).includes('R-HSA-157579'));
+  assert.ok(await selected.evaluate(marker => {
+    const rect = marker.getBoundingClientRect(), viewport = marker.closest('.source-plot').getBoundingClientRect();
+    return rect.left >= viewport.left && rect.right <= viewport.right && rect.top >= viewport.top && rect.bottom <= viewport.bottom;
+  }));
+  await selected.click();
+  await assembly.and(page.locator(':focus-within')).waitFor();
   await assembly.getByText('Atlas genes assigned to this reaction', {exact:false}).click();
   assert.equal(await assembly.getByRole('link', {name:'TERT', exact:true}).getAttribute('href'), new URL('explorer/?q=7015', base).pathname + '?q=7015');
+  const localFilter = page.getByLabel('Find a reaction or participant');
+  await localFilter.fill('RUVBL2');
+  assert.ok(await page.locator('#reactionVertex_163096_25').isHidden());
   await assembly.getByRole('link', {name:recruitmentName, exact:true}).click();
   const recruitment = page.locator('#reactionVertex_163096_25');
   await recruitment.and(page.locator(':focus-within')).waitFor();
+  assert.equal(await localFilter.inputValue(), '');
+  assert.equal(await selected.getAttribute('data-glyph'), 'reactionVertex_163096_25');
   await recruitment.getByText('Reactions producing an input (4)', {exact:true}).click();
   await recruitment.getByRole('link', {name:assemblyName, exact:true}).waitFor();
   await page.goBack();
