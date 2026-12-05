@@ -2,25 +2,19 @@
 
 ## Unreleased
 
-- Use a serif HALO mark in the header and browser tab. Lighten the site panels and graph colors.
+## 0.9.0 (2026-12-05)
 
-- Search reactions across 57 human pathway diagrams by atlas gene, event ID or molecular participant. Follow a product to the next reaction or trace an input to its producer. The reaction index and 3,031 gene assignments are available for download.
-- Select a reaction symbol in an original Reactome drawing to open its record. Use **Locate in diagram** on a reaction to center its symbol at the drawing’s original scale.
-
-- Return to the same gene, zoom and open gene index after inspecting a network node. Keyboard selection moves focus to the gene record.
-
-- Open the original Reactome diagram for each of the 178 pathways, including the named parent diagram where applicable. Search 1,248 diagram entries by reaction or molecular participant and download source SVG, SBGN-ML or reaction JSON.
-
-- Open the gene atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.
-- Use the same HALO mark in the site header, browser tab and README.
-
-- Follow human telomerase from complex assembly through chromosome-end extension in a fourth Reactome pathway, with linked TERT, TERC and DKC1 gene records.
+- Open the atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.
+- Browse 57 original Reactome diagrams from the pathway directory. Each pathway links to its own diagram or the nearest parent diagram. Select a reaction symbol to open its record, or use **Locate in diagram** to center the symbol at the drawing’s original scale. Download the source SVG, SBGN-ML or reaction JSON.
+- Search 1,248 diagram entries by atlas gene, event ID, reaction name or molecular participant. Follow a product to the next reaction or trace an input to its producer. Download the reaction index and 3,031 gene-to-reaction assignments.
+- Follow human telomerase from complex assembly through chromosome-end extension in a new pathway excerpt, with links to the TERT, TERC and DKC1 gene records.
 - Follow a paper in the atlas to all its assays for a gene pair. Filter by paper, method or both and download the matching records with their source release, participant symbols and BioGRID identifiers.
 - Select a CellAge connection to see the reported effect and cell context for each observation, grouped by paper.
 - Open HALO gene and relationship URLs from JSON-LD and Turtle. The downloadable vocabulary defines the HALO terms used in the snapshot.
 - Filter a gene's diagram and connection table together. Shared atlas links retain the filter and selected relationship.
-- Return from the atlas to the same gene, query and result page in the gene explorer.
+- Restore the selected gene, zoom and open gene index after inspecting a network node. Return from the atlas to the same query and result page in the gene explorer. Keyboard selection moves focus to the gene record.
 - Read the full relationship label on narrow screens and identify the selected pathway step with a screen reader.
+- Use the new book-and-path logo in the site header, browser tab and README. Site panels and graph colors are lighter.
 
 ## 0.8.0 (2026-12-01)
 
