@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import dataset from '../data/pathways.json';
-import type { Reaction } from '../lib/reactomeFigures';
+import type { ExcerptReactions, Reaction } from '../lib/reactomeFigures';
 import { entityPath, sitePath } from '../lib/site';
 import PathwayFigure, { type FigureEdge, type FigureNode } from './PathwayFigure';
 
@@ -9,11 +9,6 @@ type Selection = { step?: string; molecule?: string };
 const reactome = (id: string) => `https://reactome.org/content/detail/${id}`;
 
 function reactionFigure(reaction: Reaction, href: string) {
-  const nodes: FigureNode[] = [{
-    id: reaction.glyph, label: '4E-BP1 phosphorylation', title: reaction.name,
-    kind: 'event', column: 2, row: 1, href
-  }];
-  const edges: FigureEdge[] = [];
   const groups = [
     { column: 0, participants: (reaction.inputs ?? []).map(label => ({ label, kind: 'input', role: 'Input' })) },
     { column: .65, participants: (reaction.catalysts ?? []).map(label => ({ label, kind: 'catalysis', role: 'Catalysis' })) },
@@ -23,10 +18,16 @@ function reactionFigure(reaction: Reaction, href: string) {
     ] },
     { column: 3, participants: (reaction.outputs ?? []).map(label => ({ label, kind: 'output', role: 'Output' })) }
   ];
+  const rows = Math.max(1, ...groups.map(group => group.participants.length));
+  const nodes: FigureNode[] = [{
+    id: reaction.glyph, label: reaction.reactome ?? 'Reaction', title: reaction.name,
+    kind: 'event', column: 2, row: (rows - 1) / 2, href
+  }];
+  const edges: FigureEdge[] = [];
   for (const { column, participants } of groups) {
     participants.forEach(({ label, kind, role }, index) => {
       const id = `${kind}-${index}`;
-      const row = participants.length === 1 ? 1 : 2 * index / (participants.length - 1);
+      const row = index + (rows - participants.length) / 2;
       nodes.push({ id, label, kind: 'participant', column, row });
       edges.push({
         id, kind, label: '', title: `${role} (${label})`, reactome: reaction.reactome,
@@ -38,7 +39,7 @@ function reactionFigure(reaction: Reaction, href: string) {
   return { nodes, edges };
 }
 
-export default function PathwayIsland({ phosphorylation }: { phosphorylation?: Reaction }) {
+export default function PathwayIsland({ excerptReactions }: { excerptReactions: ExcerptReactions }) {
   const [pathway, setPathway] = useState<Pathway>(dataset.pathways[0]);
   const [selection, setSelection] = useState<Selection>({});
   const [role, setRole] = useState<string>();
@@ -77,8 +78,9 @@ export default function PathwayIsland({ phosphorylation }: { phosphorylation?: R
 
   const nodes = new Map(pathway.nodes.map(node => [node.id, node]));
   const step = pathway.edges.find(edge => edge.id === selection.step);
-  const reaction = step?.id === 'c1-4ebp1' && step.reactome === phosphorylation?.reactome ? phosphorylation : undefined;
-  const reactionHref = reaction && sitePath(`pathway/${pathway.reactome}/#${reaction.glyph}`);
+  const source = step && excerptReactions[step.id];
+  const reaction = source?.reaction;
+  const reactionHref = source && sitePath(`pathway/${source.diagram}/#${source.reaction.glyph}`);
   const figure = reaction && reactionHref ? reactionFigure(reaction, reactionHref) : undefined;
   const inspectedRole = figure?.edges.find(edge => edge.id === role);
   const molecule = selection.molecule ? nodes.get(selection.molecule) : undefined;

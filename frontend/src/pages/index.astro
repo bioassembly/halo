@@ -4,16 +4,29 @@ import diagrams from '../data/pathways.json';
 import CiteHalo from '../components/CiteHalo.astro';
 import ResearchGraphIsland from '../components/ResearchGraphIsland';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { reactions } from '../lib/reactomeFigures';
+import { diagramsFor, reactions, type ExcerptReactions } from '../lib/reactomeFigures';
 import { isPages, sitePath } from '../lib/site';
 
-const phosphorylation = reactions['R-HSA-165159'].find(row => row.glyph === 'reactionVertex_165692_102');
+const excerptReactions: ExcerptReactions = {};
+for (const pathway of diagrams.pathways) {
+  const sourceDiagrams = new Set([...(diagramsFor[pathway.reactome] ?? []), ...Object.keys(reactions)]);
+  for (const step of pathway.edges) {
+    if (step.kind === 'component') continue;
+    for (const diagram of sourceDiagrams) {
+      const reaction = reactions[diagram]?.find(row => row.reactome === step.reactome);
+      if (reaction) {
+        excerptReactions[step.id] = { diagram, reaction };
+        break;
+      }
+    }
+  }
+}
 ---
 <BaseLayout wide>
   <h1>Aging genes and pathways</h1>
   <div class="home-map">
     <ResearchGraphIsland pathwayCount={pathways.pathways.length} diagramCount={diagrams.pathways.length}
-      phosphorylation={phosphorylation} client:load />
+      excerptReactions={excerptReactions} client:load />
     <noscript><p>Enable JavaScript to explore the map. {isPages && <a href={sitePath('data/halo.json')}>Download graph JSON</a>}</p></noscript>
   </div>
   <div class="map-notes">

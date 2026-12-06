@@ -23,6 +23,7 @@ export interface Reaction {
   inhibitors?: string[];
   productUses?: { participantGlyph: string; participant: string; reactionGlyph: string }[];
 }
+export type ExcerptReactions = Record<string, { diagram: string; reaction: Reaction }>;
 
 export const figures: Record<string, Figure> = metadata.figures;
 export const diagramsFor: Record<string, string[]> = metadata.pathways;

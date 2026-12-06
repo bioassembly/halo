@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import type { Reaction } from '../lib/reactomeFigures';
+import type { ExcerptReactions } from '../lib/reactomeFigures';
 import { sitePath } from '../lib/site';
 import AtlasOverview from './AtlasOverview';
 import PathwayIsland from './PathwayIsland';
@@ -8,10 +8,10 @@ const GraphMapIsland = lazy(() => import('./GraphMapIsland'));
 const PathwayDirectory = lazy(() => import('./PathwayDirectory'));
 type Tab = 'atlas' | 'pathways' | 'diagrams' | 'pathway';
 
-export default function ResearchGraphIsland({ pathwayCount, diagramCount, phosphorylation }: {
+export default function ResearchGraphIsland({ pathwayCount, diagramCount, excerptReactions }: {
   pathwayCount: number;
   diagramCount: number;
-  phosphorylation?: Reaction;
+  excerptReactions: ExcerptReactions;
 }) {
   const [tab, setTab] = useState<Tab>();
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function ResearchGraphIsland({ pathwayCount, diagramCount, phosph
       <a href={sitePath('?view=diagrams')} aria-current={tab === 'pathway' || tab === 'diagrams' ? 'page' : undefined}>HALO excerpts ({diagramCount})</a>
     </nav>
     {tab === 'pathways' && <Suspense fallback={<p role="status">Loading pathways…</p>}><PathwayDirectory /></Suspense>}
-    {tab === 'pathway' && <PathwayIsland phosphorylation={phosphorylation} />}
+    {tab === 'pathway' && <PathwayIsland excerptReactions={excerptReactions} />}
     {tab === 'diagrams' && <AtlasOverview />}
     {tab === 'atlas' && <Suspense fallback={<p role="status">Loading gene atlas…</p>}><GraphMapIsland /></Suspense>}
   </>;

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Drag and zoom the gene network, then return to the same view after inspecting a gene. Highlight several genes, hide or restore them, and switch between overview and all gene labels.
+- Browse all connections for the selected gene in the figure and table.
+- Inspect directed participant roles for ten excerpt steps linked to their original Reactome reaction diagrams.
+
 ## 0.9.1 (2026-12-05)
 
 - Open the atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.

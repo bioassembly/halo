@@ -477,14 +477,30 @@ async function inspectLayouts(page, base) {
   }
   for (const width of [320, 768, 1024]) {
     await page.setViewportSize({width, height:900});
-    await page.goto(new URL('?pathway=telomere-extension&step=telomere-elongation', base).href);
-    await page.getByRole('link', {name:'PubMed 2805070'}).waitFor();
+    await page.goto(new URL('?pathway=telomere-extension', base).href);
     await page.waitForFunction(() => {
       const input = document.querySelector('[data-molecule="terc"] .figure-mark');
       const complex = document.querySelector('[data-molecule="telomerase-rnp"] .figure-mark');
       return input && complex && input.getBoundingClientRect().bottom < complex.getBoundingClientRect().top;
     });
     await checkPathwayLabels(page);
+    await page.getByLabel('Relationship').selectOption('telomere-elongation');
+    await page.getByRole('link', {name:'PubMed 2805070'}).waitFor();
+    const roleFigure = page.locator('.research-figure-svg');
+    assert.equal(await roleFigure.locator('[data-relationship]').count(), 7);
+    assert.ok(await roleFigure.evaluate(plot => {
+      const boxes = [...plot.querySelectorAll('[data-molecule] rect.figure-mark')].map(node => node.getBBox());
+      return boxes.every((a, i) => boxes.slice(i + 1).every(b =>
+        a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+      ));
+    }), 'Telomere elongation participant boxes overlap at ' + width + ' px');
+    await page.getByLabel('Relationship').selectOption('telomerase-recruitment');
+    const stimulator = roleFigure.getByRole('button', {name:/^Stimulation \(/});
+    await stimulator.press('Enter');
+    await page.locator('.pathway-role').getByText(/^Stimulation \(/).waitFor();
+    assert.equal(await roleFigure.locator('[aria-current="true"] path[transform]').count(), 1);
+    assert.equal(await page.getByRole('link', {name:'Reaction in the source diagram'}).getAttribute('href'),
+      new URL('pathway/R-HSA-157579/#reactionVertex_163096_25', base).pathname + '#reactionVertex_163096_25');
   }
 }
 
@@ -548,6 +564,18 @@ async function inspectLayouts(page, base) {
     const pathwayData = await page.request.get(new URL('data/pathways.json', base).href);
     assert.equal(pathwayData.status(), 200);
     const { pathways } = await pathwayData.json();
+    const reactionSources = {
+      'c1-4ebp1': ['R-HSA-165159', 'reactionVertex_165692_102'],
+      'c1-s6k1': ['R-HSA-165159', 'reactionVertex_165718_68'],
+      'c1-ulk1': ['R-HSA-1632852', 'reactionVertex_5672010_10'],
+      'ampk-ulk1': ['R-HSA-1632852', 'reactionVertex_5665868_14'],
+      'ulk1-becn1': ['R-HSA-1632852', 'reactionVertex_5679205_12220'],
+      'atm-tp53': ['R-HSA-2559586', 'reactionVertex_5693609_9999539'],
+      'tp53-cdkn1a': ['R-HSA-69620', 'reactionVertex_6803388_9999552'],
+      'telomerase-recruitment': ['R-HSA-157579', 'reactionVertex_163096_25'],
+      'telomerase-alignment': ['R-HSA-157579', 'reactionVertex_163099_27'],
+      'telomere-elongation': ['R-HSA-157579', 'reactionVertex_163090_21']
+    };
     for (const excerpt of pathways) {
       await pathway.getByLabel('Pathway', {exact:true}).selectOption(excerpt.id);
       const labels = new Map(excerpt.nodes.map(node => [node.id, node.label]));
@@ -556,17 +584,24 @@ async function inspectLayouts(page, base) {
         const step = figure.getByRole('button', {name:title, exact:true});
         await step.press('Enter');
         assert.equal(await pathway.getByLabel('Relationship').inputValue(), edge.id);
-        const selected = edge.id === 'c1-4ebp1'
-          ? figure.getByRole('link', {name:'Phosphorylation of 4E-BP1 by activated mTORC1', exact:true})
+        const reactionSource = reactionSources[edge.id];
+        const selected = reactionSource
+          ? figure.locator('[data-molecule="' + reactionSource[1] + '"] a')
           : step;
         assert.equal(await selected.getAttribute('aria-current'), 'true', title);
+        if (reactionSource) {
+          const [diagram, glyph] = reactionSource;
+          const href = new URL('pathway/' + diagram + '/#' + glyph, base);
+          assert.equal(await selected.getAttribute('href'), href.pathname + href.hash);
+          await figure.locator('[data-relationship][data-reactome="' + edge.reactome + '"]').first().waitFor();
+        }
         const source = pathway.getByRole('link', {name:'Reactome ' + edge.reactome, exact:true});
         assert.equal(await source.getAttribute('href'), 'https://reactome.org/content/detail/' + edge.reactome);
         for (const pmid of edge.pmids) {
           assert.equal(await pathway.getByRole('link', {name:'PubMed ' + pmid}).getAttribute('href'),
             'https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/');
         }
-        if (edge.id === 'c1-4ebp1') await pathway.getByRole('button', {name:'Show pathway overview'}).click();
+        if (reactionSource) await pathway.getByRole('button', {name:'Show pathway overview'}).click();
       }
     }
     await page.getByRole('link', {name:'Pathways (178)', exact:true}).click();
@@ -637,6 +672,7 @@ async function inspectLayouts(page, base) {
     await overview.waitFor();
     await overview.getByRole('link', {name:'Telomerase extends the telomeric G strand'}).press('Enter');
     await pathway.getByRole('link', {name:'Reactome R-HSA-163090'}).waitFor();
+    await pathway.getByRole('button', {name:'Show pathway overview'}).click();
     await figure.getByRole('button', {name:'TERT', exact:true}).press('Enter');
     await pathway.getByRole('link', {name:'Gene page for TERT'}).click();
     const telomereLink = page.getByRole('link', {name:'View in Telomere extension'});
