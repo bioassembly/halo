@@ -4,6 +4,7 @@ import { downloadText } from '../lib/download';
 export interface FigureNode {
   id: string;
   label: string;
+  title?: string;
   kind: string;
   column: number;
   row: number;
@@ -33,6 +34,11 @@ const nodeStyles: Record<string, [string, string]> = {
 const edgeStyles: Record<string, [string, string?]> = {
   regulation: ['#244d70'],
   reaction: ['#326453'],
+  input: ['#244d70'],
+  output: ['#326453', '7 3'],
+  catalysis: ['#61518d'],
+  stimulation: ['#297785', '2 3'],
+  inhibition: ['#a23743', '5 3'],
   component: ['#58697b', '6 4'],
   interaction: ['#654985'],
   cellage: ['#23617a', '2 4'],
@@ -42,6 +48,11 @@ const edgeStyles: Record<string, [string, string?]> = {
 const edgeNames: Record<string, string> = {
   regulation: 'Regulatory step',
   reaction: 'Reaction step',
+  input: 'Input',
+  output: 'Output',
+  catalysis: 'Catalysis',
+  stimulation: 'Stimulation',
+  inhibition: 'Inhibition',
   component: 'Component of a complex',
   interaction: 'BioGRID physical association',
   cellage: 'CellAge senescence observation',
@@ -49,8 +60,24 @@ const edgeNames: Record<string, string> = {
   other: 'Other recorded relationship'
 };
 
+const arrowhead = 'M 0 0 L -9 -4.5 L -9 4.5 Z';
+const edgeTips: Record<string, string> = {
+  regulation: arrowhead,
+  reaction: arrowhead,
+  input: arrowhead,
+  output: arrowhead,
+  catalysis: 'M 0 0 a 4 4 0 1 1 -8 0 a 4 4 0 1 1 8 0 Z',
+  stimulation: arrowhead,
+  inhibition: 'M 0 -5 V 5'
+};
+
+function edgeTip(kind: string, color: string, transform: string) {
+  return edgeTips[kind] && <path d={edgeTips[kind]} transform={transform} stroke={color}
+    fill={kind === 'catalysis' || kind === 'stimulation' ? '#fff' : color} />;
+}
+
 function action(label: string, onClick: (() => void) | undefined, href: string | undefined, child: ReactNode, current: boolean) {
-  if (href) return <a href={href} aria-label={label} className="figure-action">{child}</a>;
+  if (href) return <a href={href} aria-label={label} aria-current={current || undefined} className="figure-action">{child}</a>;
   if (!onClick) return child;
   return <g role="button" tabIndex={0} aria-label={label} aria-current={current || undefined} className="figure-action" onClick={onClick}
     onKeyDown={event => {
@@ -97,7 +124,8 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
   // Rotate long pathways before scaling makes their relationship labels hard to read.
   const transpose = flow && plotWidth > 0 && (narrow || plotWidth < minFlowWidth * .9);
   const phoneNodeWidth = transpose ? (plotWidth - sideMargins - rowSpan * 14) / (rowSpan + 1) : 98;
-  const nodeWidth = narrow ? Math.max(78, Math.min(98, phoneNodeWidth)) : desktopNodeWidth;
+  const minNodeWidth = flow && wide ? 94 : 78;
+  const nodeWidth = narrow ? Math.max(minNodeWidth, Math.min(98, phoneNodeWidth)) : desktopNodeWidth;
   const nodeHeight = narrow ? 40 : 44;
   const fittedGap = (plotWidth - nodeWidth - sideMargins) / (columnSpan || 1);
   const desktopGap = flow && !transpose && plotWidth ? Math.max(minimumGap, Math.min(248, fittedGap)) : 248;
@@ -158,7 +186,6 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
             const a = points.get(edge.from)!;
             const b = points.get(edge.to)!;
             const [color, dash] = edgeStyles[edge.kind] ?? edgeStyles.other;
-            const arrow = edge.kind === 'regulation' || edge.kind === 'reaction';
             const compactComponent = transpose && edge.kind === 'component';
             const label = compactComponent ? (componentCaptions.get(edge.to)?.id === edge.id ? edge.label : '')
               : abbreviate && edge.label === 'phosphorylates' ? 'phosph.' : edge.label;
@@ -176,25 +203,28 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
             const path = dx || dy ? `M ${a.x + dx * trim} ${a.y + dy * trim} L ${x} ${y}`
               : `M ${a.x - 19} ${a.y - nodeHeight / 2} C ${a.x - 40} ${a.y - 55} ${a.x + 40} ${a.y - 55} ${a.x + 19} ${a.y - nodeHeight / 2}`;
             const line = <g>
+              {edge.title && <title>{edge.title}</title>}
               <path d={path} fill="none" stroke="transparent" strokeWidth={18} />
               <path className="figure-mark" d={path} fill="none" stroke={color} strokeWidth={current ? 3.2 : 1.7}
                 strokeLinecap="round" strokeDasharray={dash} />
-              {arrow && <path d="M 0 0 L -9 -4.5 L -9 4.5 Z" fill={color} transform={`translate(${x} ${y}) rotate(${angle})`} />}
+              {edgeTip(edge.kind, color, `translate(${x} ${y}) rotate(${angle})`)}
               {label && <text x={cx + labelOffset} y={labelY}
                 textAnchor={labelOffset < 0 ? 'end' : labelOffset > 0 ? 'start' : 'middle'} fontSize={narrow ? (flow ? 11 : 10) : 12}
                 stroke="#fff" strokeWidth={3} paintOrder="stroke" fill={color}>{label}</text>}
             </g>;
             return <g key={edge.id} data-relationship={edge.id} data-reactome={edge.reactome}>{action(
-              edge.title ?? (arrow || edge.kind === 'component' ? `${a.label} ${edge.label} ${b.label}` : `${edgeNames[edge.kind]} between ${a.label} and ${b.label}`),
+              edge.title ?? (edgeTips[edge.kind] || edge.kind === 'component' ? `${a.label} ${edge.label} ${b.label}` : `${edgeNames[edge.kind]} between ${a.label} and ${b.label}`),
               onEdge && (() => onEdge(edge.id)), edge.href, line, current
             )}</g>;
           })}
           {[...points.values()].map(node => {
             const [fill, stroke] = nodeStyles[node.kind] ?? ['#f5f9fb', '#5e798a'];
             const current = node.id === active || selected?.from === node.id || selected?.to === node.id;
-            const words = node.label.split(' ');
-            const split = words.length > 1 && node.label.length > (narrow ? 14 : 18);
-            const lines = split ? [words.slice(0, -1).join(' '), words.at(-1)!] : [node.label];
+            const space = node.label.lastIndexOf(' ');
+            const colon = node.label.lastIndexOf(':', Math.ceil(node.label.length / 2));
+            const split = node.label.length > (narrow ? 14 : 18) && Math.max(space, colon) >= 0;
+            const breakAt = (space >= 0 ? space : colon) + 1;
+            const lines = split ? [node.label.slice(0, breakAt).trimEnd(), node.label.slice(breakAt)] : [node.label];
             const clip = `${id}-${node.id.replace(/[^\w-]/g, '-')}`;
             const shape = <g>
               <rect className="figure-mark" x={node.x - nodeWidth / 2} y={node.y - nodeHeight / 2}
@@ -212,7 +242,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
               </text>
             </g>;
             return <g key={node.id} data-molecule={node.id}>{action(
-              node.label, onNode && node.kind !== 'focus' ? () => onNode(node.id) : undefined, node.href, shape, node.id === active
+              node.title ?? node.label, onNode && node.kind !== 'focus' ? () => onNode(node.id) : undefined, node.href, shape, node.id === active
             )}</g>;
           })}
         </g>
@@ -222,7 +252,7 @@ export default function PathwayFigure({ title, source, nodes, edges, active, onN
           const y = height + 57 + i * 18;
           return <g key={kind}>
             <line x1={22} x2={47} y1={y} y2={y} stroke={color} strokeWidth={1.7} strokeDasharray={dash} />
-            {(kind === 'regulation' || kind === 'reaction') && <path d={`M 47 ${y} l -8 -4 v 8 Z`} fill={color} />}
+            {edgeTip(kind, color, `translate(47 ${y})`)}
             <text x={55} y={y + 4} fontSize={narrow ? 10 : 12}>{edgeNames[kind]}</text>
           </g>;
         })}

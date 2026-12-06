@@ -1,20 +1,53 @@
 import { useEffect, useState } from 'react';
 import dataset from '../data/pathways.json';
+import type { Reaction } from '../lib/reactomeFigures';
 import { entityPath, sitePath } from '../lib/site';
-import PathwayFigure from './PathwayFigure';
+import PathwayFigure, { type FigureEdge, type FigureNode } from './PathwayFigure';
 
 type Pathway = (typeof dataset.pathways)[number];
 type Selection = { step?: string; molecule?: string };
 const reactome = (id: string) => `https://reactome.org/content/detail/${id}`;
 
-export default function PathwayIsland() {
+function reactionFigure(reaction: Reaction, href: string) {
+  const nodes: FigureNode[] = [{
+    id: reaction.glyph, label: '4E-BP1 phosphorylation', title: reaction.name,
+    kind: 'event', column: 2, row: 1, href
+  }];
+  const edges: FigureEdge[] = [];
+  const groups = [
+    { column: 0, participants: (reaction.inputs ?? []).map(label => ({ label, kind: 'input', role: 'Input' })) },
+    { column: .65, participants: (reaction.catalysts ?? []).map(label => ({ label, kind: 'catalysis', role: 'Catalysis' })) },
+    { column: 1.25, participants: [
+      ...(reaction.stimulators ?? []).map(label => ({ label, kind: 'stimulation', role: 'Stimulation' })),
+      ...(reaction.inhibitors ?? []).map(label => ({ label, kind: 'inhibition', role: 'Inhibition' }))
+    ] },
+    { column: 3, participants: (reaction.outputs ?? []).map(label => ({ label, kind: 'output', role: 'Output' })) }
+  ];
+  for (const { column, participants } of groups) {
+    participants.forEach(({ label, kind, role }, index) => {
+      const id = `${kind}-${index}`;
+      const row = participants.length === 1 ? 1 : 2 * index / (participants.length - 1);
+      nodes.push({ id, label, kind: 'participant', column, row });
+      edges.push({
+        id, kind, label: '', title: `${role} (${label})`, reactome: reaction.reactome,
+        from: kind === 'output' ? reaction.glyph : id,
+        to: kind === 'output' ? id : reaction.glyph
+      });
+    });
+  }
+  return { nodes, edges };
+}
+
+export default function PathwayIsland({ phosphorylation }: { phosphorylation?: Reaction }) {
   const [pathway, setPathway] = useState<Pathway>(dataset.pathways[0]);
   const [selection, setSelection] = useState<Selection>({});
+  const [role, setRole] = useState<string>();
   const [ready, setReady] = useState(false);
 
   const choose = (next: Pathway, picked: Selection) => {
     setPathway(next);
     setSelection(picked);
+    setRole(undefined);
     const url = new URL(location.href);
     url.searchParams.delete('view');
     url.searchParams.delete('diagram');
@@ -34,6 +67,7 @@ export default function PathwayIsland() {
       const selection = step ? { step: step.id } : molecule ? { molecule: molecule.id } : {};
       setPathway(next);
       setSelection(selection);
+      setRole(undefined);
     };
     restore();
     setReady(true);
@@ -43,6 +77,10 @@ export default function PathwayIsland() {
 
   const nodes = new Map(pathway.nodes.map(node => [node.id, node]));
   const step = pathway.edges.find(edge => edge.id === selection.step);
+  const reaction = step?.id === 'c1-4ebp1' && step.reactome === phosphorylation?.reactome ? phosphorylation : undefined;
+  const reactionHref = reaction && sitePath(`pathway/${pathway.reactome}/#${reaction.glyph}`);
+  const figure = reaction && reactionHref ? reactionFigure(reaction, reactionHref) : undefined;
+  const inspectedRole = figure?.edges.find(edge => edge.id === role);
   const molecule = selection.molecule ? nodes.get(selection.molecule) : undefined;
   const stepTitle = (edge: Pathway['edges'][number]) => ('title' in edge && edge.title)
     || `${nodes.get(edge.from)?.label} ${edge.label} ${nodes.get(edge.to)?.label}`;
@@ -62,9 +100,14 @@ export default function PathwayIsland() {
     </div>
     <div className="pathway-workspace">
       <div className="pathway-figure">
-        <PathwayFigure title={pathway.title} source={`Reactome ${dataset.source.release} (${pathway.reactome})`}
+        {reaction && figure ? <>
+          <p className="pathway-role" role="status">{inspectedRole?.title}</p>
+          <PathwayFigure title={reaction.name} source={`Reactome ${dataset.source.release} (${reaction.reactome})`}
+            nodes={figure.nodes} edges={figure.edges} active={inspectedRole?.id ?? reaction.glyph} flow wide onEdge={setRole} />
+          <button type="button" className="figure-download" onClick={() => choose(pathway, {})}>Show pathway overview</button>
+        </> : <PathwayFigure title={pathway.title} source={`Reactome ${dataset.source.release} (${pathway.reactome})`}
           nodes={pathway.nodes} edges={pathway.edges} active={step?.id ?? molecule?.id} flow titleOnPage={false}
-          onNode={id => choose(pathway, { molecule: id })} onEdge={id => choose(pathway, { step: id })} />
+          onNode={id => choose(pathway, { molecule: id })} onEdge={id => choose(pathway, { step: id })} />}
         <a className="pathway-jump" href="#pathway-sources">Read sources ↓</a>
       </div>
       <section className="pathway-inspector" id="pathway-sources" aria-labelledby="pathway-sources-title">
@@ -75,9 +118,10 @@ export default function PathwayIsland() {
           {pathway.edges.map(edge => <option key={edge.id} value={edge.id}>{stepTitle(edge)}</option>)}
         </select>
         {step ? <div className="pathway-record" aria-live="polite">
-          <h4>{stepTitle(step)}</h4><p>{step.summary}</p>
+          <h4>{reaction?.name ?? stepTitle(step)}</h4><p>{step.summary}</p>
           <ul>
             <li><a href={reactome(step.reactome)}>Reactome {step.reactome}</a></li>
+            {reactionHref && <li><a href={reactionHref}>Reaction in the source diagram</a></li>}
             {step.pmids.map(pmid => <li key={pmid}><a href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}/`}>PubMed {pmid}</a></li>)}
           </ul>
         </div> : <div className="pathway-record">

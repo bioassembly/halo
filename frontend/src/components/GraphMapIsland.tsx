@@ -61,7 +61,8 @@ export default function GraphMapIsland() {
     if (nextFocus.current === 'gene') heading.current?.focus();
     if (nextFocus.current === 'network') {
       const origin = returnTarget.current;
-      (origin?.isConnected && !origin.closest('[hidden]') ? origin : queryInput.current)?.focus();
+      (origin?.isConnected && !origin.closest('[hidden]') ? origin : queryInput.current)
+        ?.focus({ preventScroll: origin instanceof SVGElement });
     }
     nextFocus.current = undefined;
   }, [view]);
@@ -158,10 +159,8 @@ export default function GraphMapIsland() {
 
     <div className={`graph-workspace${active ? ' has-selection' : ''}`}>
       <div className="graph-stage">
-        {networkOpened && data && <div hidden={!!active}>
-          <GeneNetwork graph={data} filter={view.reactome} onGene={choose}
-            onPathway={reactome => { focus({ layer: 'overview', reactome }); setQuery(''); setShowMatches(false); }} />
-        </div>}
+        {networkOpened && data && <GeneNetwork graph={data} filter={view.reactome} hidden={!!active} onGene={choose}
+          onPathway={reactome => { focus({ layer: 'overview', reactome }); setQuery(''); setShowMatches(false); }} />}
         {active && figure && <>
           <div className="stage-caption">
             <button type="button" onClick={() => {

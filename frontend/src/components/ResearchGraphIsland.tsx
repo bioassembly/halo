@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import type { Reaction } from '../lib/reactomeFigures';
 import { sitePath } from '../lib/site';
 import AtlasOverview from './AtlasOverview';
 import PathwayIsland from './PathwayIsland';
@@ -7,7 +8,11 @@ const GraphMapIsland = lazy(() => import('./GraphMapIsland'));
 const PathwayDirectory = lazy(() => import('./PathwayDirectory'));
 type Tab = 'atlas' | 'pathways' | 'diagrams' | 'pathway';
 
-export default function ResearchGraphIsland({ pathwayCount, diagramCount }: { pathwayCount: number; diagramCount: number }) {
+export default function ResearchGraphIsland({ pathwayCount, diagramCount, phosphorylation }: {
+  pathwayCount: number;
+  diagramCount: number;
+  phosphorylation?: Reaction;
+}) {
   const [tab, setTab] = useState<Tab>();
   useEffect(() => {
     const select = () => {
@@ -28,7 +33,7 @@ export default function ResearchGraphIsland({ pathwayCount, diagramCount }: { pa
       <a href={sitePath('?view=diagrams')} aria-current={tab === 'pathway' || tab === 'diagrams' ? 'page' : undefined}>HALO excerpts ({diagramCount})</a>
     </nav>
     {tab === 'pathways' && <Suspense fallback={<p role="status">Loading pathways…</p>}><PathwayDirectory /></Suspense>}
-    {tab === 'pathway' && <PathwayIsland />}
+    {tab === 'pathway' && <PathwayIsland phosphorylation={phosphorylation} />}
     {tab === 'diagrams' && <AtlasOverview />}
     {tab === 'atlas' && <Suspense fallback={<p role="status">Loading gene atlas…</p>}><GraphMapIsland /></Suspense>}
   </>;

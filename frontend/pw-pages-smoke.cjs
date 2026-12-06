@@ -64,6 +64,285 @@ async function checkPathwayLabels(page) {
   assert.deepEqual(problems, [], 'Small or obscured labels at ' + page.viewportSize().width + ' px on ' + page.url());
 }
 
+async function checkPhosphorylation(page, base) {
+  const panel = page.getByRole('region', {name:'Pathway knowledge graph'});
+  const figure = panel.locator('svg.research-figure-svg');
+  const reactionName = 'Phosphorylation of 4E-BP1 by activated mTORC1';
+  const source = 'pathway/R-HSA-165159/#reactionVertex_165692_102';
+  const reaction = figure.getByRole('link', {name:reactionName, exact:true});
+  await reaction.waitFor();
+  assert.equal(await reaction.getAttribute('href'), new URL(source, base).pathname + '#reactionVertex_165692_102');
+  assert.equal(await figure.locator('[data-relationship="c1-4ebp1"]').count(), 0);
+  assert.equal(await figure.locator('[data-relationship]').count(), 7);
+  for (const role of ['Input', 'Output', 'Catalysis', 'Inhibition']) {
+    await figure.getByText(role, {exact:true}).waitFor();
+  }
+  assert.equal(await figure.getByText('Stimulation', {exact:true}).count(), 0);
+  for (const [role, participant] of [
+    ['Input', 'ATP'], ['Input', 'eIF4E:4E-BP'], ['Output', 'eIF4E:4E-BP1-P'], ['Output', 'ADP'],
+    ['Catalysis', 'Active mTORC1 complex'], ['Inhibition', 'FKBP1A:sirolimus'], ['Inhibition', 'mTORC1:RHEB:GTP:AKT1S1']
+  ]) {
+    const label = `${role} (${participant})`;
+    const control = figure.getByRole('button', {name:label, exact:true});
+    const directed = await control.locator('.figure-mark').evaluate((line, {participant, output}) => {
+      const plot = line.ownerSVGElement;
+      const molecule = [...plot.querySelectorAll('[data-molecule]')]
+        .find(node => node.textContent.replace(/\s/g, '') === participant.replace(/\s/g, ''));
+      const event = plot.querySelector('[data-molecule="reactionVertex_165692_102"]');
+      const distance = (point, node) => {
+        const box = node.querySelector('.figure-mark').getBBox();
+        return Math.hypot(point.x - box.x - box.width / 2, point.y - box.y - box.height / 2);
+      };
+      const start = line.getPointAtLength(0);
+      const end = line.getPointAtLength(line.getTotalLength());
+      const [from, to] = output ? [event, molecule] : [molecule, event];
+      return distance(start, from) < distance(start, to) && distance(end, to) < distance(end, from);
+    }, {participant, output:role === 'Output'});
+    assert.ok(directed, `Wrong direction for ${label}`);
+    if (participant === 'ATP') await control.click();
+    else await control.press('Enter');
+    assert.equal(await control.getAttribute('aria-current'), 'true');
+    assert.equal(await panel.getByRole('status').textContent(), label);
+  }
+  await reaction.click();
+  await page.waitForURL(new URL(source, base).href);
+  await page.locator('#reactionVertex_165692_102').getByRole('button', {name:'Locate in diagram'}).waitFor();
+  await page.goBack();
+  await reaction.waitFor();
+  await panel.getByRole('button', {name:'Show pathway overview'}).click();
+  await figure.getByRole('button', {name:'mTORC1 phosphorylates 4E-BP1', exact:true}).waitFor();
+}
+
+async function checkAtlasPan(page, size) {
+  const plot = page.getByRole('region', {name:'Gene network figure'});
+  const zoom = page.getByRole('button', {name:'Zoom in'});
+  const reset = page.getByRole('button', {name:'Reset view'});
+  const viewport = () => plot.evaluate(el => [el.scrollLeft, el.scrollTop, el.firstElementChild.getScreenCTM().a]);
+  const checkCenterAnchor = async (mode, mark) => {
+    await zoom.evaluate(button => button.scrollIntoView({block:'center'}));
+    const center = await plot.evaluate((el, mark) => {
+      const rect = el.getBoundingClientRect();
+      const x = (Math.max(0, rect.left) + Math.min(rect.left + el.clientWidth, innerWidth)) / 2;
+      const y = (Math.max(0, rect.top) + Math.min(rect.top + el.clientHeight, innerHeight)) / 2;
+      if (mark) {
+        const bounds = el.querySelector(mark).getBoundingClientRect();
+        el.scrollBy(bounds.x + bounds.width / 2 - x, bounds.y + bounds.height / 2 - y);
+      }
+      return {x, y};
+    }, mark);
+    const coordinates = () => plot.evaluate((el, {center, mark}) => {
+      const svg = el.firstElementChild;
+      const point = new DOMPoint(center.x, center.y).matrixTransform(svg.getScreenCTM().inverse());
+      if (!mark) return [point.x, point.y];
+      const circle = svg.querySelector(mark);
+      return [point.x - circle.cx.baseVal.value, point.y - circle.cy.baseVal.value];
+    }, {center, mark});
+    const initial = await viewport();
+    const anchor = await coordinates();
+    if (mark) assert.ok(Math.hypot(...anchor) <= 2, 'Could not center ZMYND11 on ' + size);
+    await zoom.click();
+    const zoomed = await viewport();
+    assert.ok(zoomed[2] > initial[2] && zoomed[2] < 2 * initial[2], 'Zoom should increase in smaller increments');
+    const afterZoom = await coordinates();
+    assert.ok(afterZoom.every((value, i) => Math.abs(value - anchor[i]) <= 1),
+      `Zoom moved the visible center in ${mode} on ${size} (from ${anchor} to ${afterZoom})`);
+    return {initial, zoomed};
+  };
+  const {initial, zoomed} = await checkCenterAnchor('Overview');
+
+  const pointInPlot = gene => plot.evaluate((el, gene) => {
+    const rect = el.getBoundingClientRect();
+    const inside = (x, y) => x > Math.max(rect.left, 0) + 32 && y > Math.max(rect.top, 0) + 32 &&
+      x < Math.min(rect.right, innerWidth) - 32 && y < Math.min(rect.bottom, innerHeight) - 32;
+    if (gene) {
+      for (const mark of el.querySelectorAll('[data-gene] circle:first-of-type')) {
+        const bounds = mark.getBoundingClientRect();
+        const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
+        const link = mark.parentElement;
+        if (inside(x, y) && document.elementFromPoint(x, y)?.closest('[data-gene]') === link) {
+          return {x, y, id:link.dataset.gene};
+        }
+      }
+    } else {
+      for (let y = Math.max(rect.top, 0) + 40; y < Math.min(rect.bottom, innerHeight) - 32; y += 15) {
+        for (let x = rect.left + 40; x < rect.right - 32; x += 15) {
+          if (inside(x, y) && document.elementFromPoint(x, y)?.matches('svg.gene-network-svg > rect')) return {x, y};
+        }
+      }
+    }
+    throw new Error('No visible ' + (gene ? 'gene' : 'plot background') + ' to test');
+  }, gene);
+
+  const touch = size === 'phone' ? await page.context().newCDPSession(page) : null;
+  if (touch) await touch.send('Emulation.setTouchEmulationEnabled', {enabled:true, maxTouchPoints:1});
+  const gesture = async ({x, y}, distance) => {
+    if (touch) {
+      await touch.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x, y}]});
+      if (distance) await touch.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:x + distance, y:y + distance}]});
+      await touch.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      if (distance) await page.mouse.move(x + distance, y + distance, {steps:4});
+      await page.mouse.up();
+    }
+  };
+  try {
+    await gesture(await pointInPlot(false), -24);
+    const panned = await viewport();
+    assert.ok(panned[0] > zoomed[0] && panned[1] > zoomed[1], 'Dragging the plot background should pan on ' + size);
+    await gesture(await pointInPlot(true), 24);
+    const afterDrag = await viewport();
+    assert.ok(afterDrag[0] < panned[0] && afterDrag[1] < panned[1], 'A drag beginning on a gene should pan on ' + size);
+    assert.equal(new URL(page.url()).searchParams.get('node'), null, 'Dragging opened a gene on ' + size);
+    await plot.press('ArrowRight');
+    await plot.press('ArrowDown');
+    const beforeInspection = await viewport();
+    assert.ok(beforeInspection[0] > afterDrag[0] && beforeInspection[1] > afterDrag[1], 'Arrow keys should pan the plot');
+
+    const gene = await pointInPlot(true);
+    await gesture(gene, touch ? 0 : 2);
+    const back = page.getByRole('button', {name:'Back to gene network'});
+    await back.waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('node'), gene.id);
+    await back.click();
+    assert.deepEqual(await viewport(), beforeInspection, 'Returning from a gene moved the viewport on ' + size);
+    await reset.press('Enter');
+    assert.deepEqual(await viewport(), initial, 'Keyboard reset should restore the full map');
+  } finally {
+    if (touch) {
+      await touch.send('Emulation.setTouchEmulationEnabled', {enabled:false});
+      await touch.detach();
+    }
+  }
+  const mode = page.getByRole('combobox', {name:'Gene labels'});
+  await mode.selectOption({label:'All labels'});
+  await checkCenterAnchor('All labels', '[data-gene="gene:zmynd11"] circle');
+  await mode.selectOption({label:'Overview'});
+  await reset.press('Enter');
+}
+
+async function checkAtlasComparison(page, size) {
+  const plot = page.getByRole('region', {name:'Gene network figure'});
+  const compare = page.getByLabel('Compare genes', {exact:true});
+  const pathway = page.getByLabel('Reactome pathway', {exact:true});
+  const tp53 = plot.getByRole('link', {name:'TP53', exact:true});
+  const marked = () => plot.locator('[data-gene][data-highlighted]').evaluateAll(nodes => nodes.map(node => node.dataset.gene));
+  const touch = size === 'phone' ? await page.context().newCDPSession(page) : null;
+  if (touch) await touch.send('Emulation.setTouchEmulationEnabled', {enabled:true, maxTouchPoints:1});
+  const activate = async name => {
+    const button = page.getByRole('button', {name, exact:true});
+    if (!touch) return button.press('Enter');
+    await button.scrollIntoViewIfNeeded();
+    const {x, y, width, height} = await button.boundingBox();
+    await touch.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:x + width / 2, y:y + height / 2}]});
+    await touch.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  };
+  try {
+    await compare.fill('TP53');
+    await activate('Highlight');
+    await page.getByText('Highlighted TP53', {exact:true}).waitFor();
+    await compare.fill('EGFR');
+    await activate('Highlight');
+    if (!touch) await plot.locator('[data-label-for="gene:egfr"]').hover();
+    await page.getByText('Highlighted EGFR, TP53', {exact:true}).waitFor();
+    assert.deepEqual(await marked(), ['gene:egfr', 'gene:tp53']);
+    assert.equal(new URL(page.url()).searchParams.get('node'), null, 'Comparing should keep the map open');
+    await tp53.press('Enter');
+    assert.equal(new URL(page.url()).searchParams.get('node'), 'gene:tp53');
+    await page.getByRole('button', {name:'Back to gene network'}).press('Enter');
+    assert.deepEqual(await marked(), ['gene:egfr', 'gene:tp53'], 'Returning from details lost the highlights');
+
+    await compare.fill('TP53');
+    await activate('Hide');
+    await page.getByText('1,059 genes · 6,709 physical associations', {exact:true}).waitFor();
+    assert.equal(await tp53.count(), 0);
+    assert.deepEqual(await marked(), ['gene:egfr']);
+    await page.getByText('Gene index (1,059)', {exact:true}).waitFor();
+    await pathway.selectOption('R-HSA-111448');
+    await page.getByText('2 genes · 1 physical association', {exact:true}).waitFor();
+    assert.match(await pathway.locator('option:checked').textContent(), /\(2\)$/, 'Hidden pathway member counted on ' + size);
+    assert.equal(await plot.locator('[data-gene]').count(), 2);
+    assert.deepEqual(await marked(), []);
+    const edgePath = plot.locator('path[data-pairs]');
+    assert.equal((await edgePath.getAttribute('d')).split('M').length - 1, 1);
+    await activate('Restore');
+    await page.getByText('3 genes · 3 physical associations', {exact:true}).waitFor();
+    assert.match(await pathway.locator('option:checked').textContent(), /\(3\)$/, 'Restored pathway member missing from count on ' + size);
+    assert.equal((await edgePath.getAttribute('d')).split('M').length - 1, 3);
+    assert.deepEqual(await marked(), ['gene:tp53']);
+    assert.equal(new URL(await tp53.getAttribute('href'), page.url()).searchParams.get('reactome'), 'R-HSA-111448');
+    await pathway.selectOption('');
+    assert.deepEqual(await marked(), ['gene:egfr', 'gene:tp53'], 'Pathway filtering lost the comparison');
+    await activate('Highlight');
+    assert.deepEqual(await marked(), ['gene:egfr'], 'Highlight should toggle off');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Comparison controls overflow on ' + size);
+  } finally {
+    if (touch) {
+      await touch.send('Emulation.setTouchEmulationEnabled', {enabled:false});
+      await touch.detach();
+    }
+  }
+}
+
+async function checkAtlasLabels(page, size) {
+  const plot = page.getByRole('region', {name:'Gene network figure'});
+  const mode = page.getByRole('combobox', {name:'Gene labels'});
+  const sample = () => plot.evaluate(el => {
+    const {left, top} = el.getBoundingClientRect();
+    const right = left + el.clientWidth, bottom = top + el.clientHeight;
+    const visible = [...el.querySelectorAll('[data-gene]')].filter(link => {
+      const mark = link.querySelector('circle').getBoundingClientRect();
+      const x = (mark.left + mark.right) / 2, y = (mark.top + mark.bottom) / 2;
+      return x >= left && x < right && y >= top && y < bottom;
+    });
+    const labels = [...el.querySelectorAll('[data-label-for]')];
+    const names = new Map(labels.map(link => [link.dataset.labelFor, link.textContent]));
+    const boxes = labels.map(link => link.firstElementChild.getBoundingClientRect());
+    return {
+      visible: visible.length,
+      labels: labels.length,
+      unlabeled: visible.filter(link => names.get(link.dataset.gene) !== link.getAttribute('aria-label')).map(link => link.dataset.gene),
+      obscured: boxes.flatMap((a, i) => a.left < left - 1 || a.top < top - 1 || a.right > right + 1 || a.bottom > bottom + 1 ||
+        a.height < 11 || boxes.slice(i + 1).some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
+        ? [labels[i].textContent] : [])
+    };
+  });
+  await page.mouse.move(0, 0);
+  assert.equal(await mode.inputValue(), 'overview');
+  const initial = await sample();
+  assert.ok(initial.labels > 0 && initial.labels < initial.visible);
+
+  const gene = plot.locator(`[data-gene="${initial.unlabeled[0]}"]`);
+  await gene.focus();
+  await plot.locator(`[data-label-for="${initial.unlabeled[0]}"]`).waitFor();
+  await mode.focus();
+  const zoom = page.getByRole('button', {name:'Zoom in'});
+  for (let step = 0; step < 12; step++) await zoom.click();
+  await page.getByText('4×', {exact:true}).waitFor();
+  const zoomed = await sample();
+  assert.ok(zoomed.labels / zoomed.visible > initial.labels / initial.visible, 'Overview should label more of the visible genes at 4× on ' + size);
+  assert.deepEqual(zoomed.obscured, [], 'Overview labels should fit at 4× on ' + size);
+
+  await mode.selectOption({label:'All labels'});
+  for (const pan of [false, true]) {
+    if (pan) await plot.press('ArrowRight');
+    const all = await sample();
+    assert.ok(all.visible > 0, 'The labeled plot is empty on ' + size);
+    assert.deepEqual(all.unlabeled, [], 'All visible genes should have names on ' + size);
+    assert.deepEqual(all.obscured, [], 'All labels should fit on ' + size);
+  }
+  if (size === 'desktop') {
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', {name:'Download figure (SVG)'}).click();
+    const svg = fs.readFileSync(await (await download).path(), 'utf8');
+    assert.equal([...svg.matchAll(/<text [^>]*text-anchor=/g)].length, 1060, 'The full SVG should include every gene name');
+    assert.match(svg, /BioGRID 4\.4\.244 · GenAge 21 · CellAge 3/);
+  }
+  await mode.selectOption({label:'Overview'});
+  await page.getByRole('button', {name:'Reset view'}).press('Enter');
+}
+
 async function inspectLayouts(page, base) {
   const directory = process.env.HALO_POLISH_IMAGES;
   if (directory) fs.mkdirSync(directory, {recursive:true});
@@ -135,6 +414,14 @@ async function inspectLayouts(page, base) {
         assert.equal(await svg.locator('[data-gene]').count(), name === 'atlas' ? 1060 : 8);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} overflows on ${size}`);
         if (directory) await page.locator('.graph-panel').screenshot({path:path.join(directory, size + '-' + name + '.png')});
+        if (name === 'atlas') {
+          await checkAtlasPan(page, size);
+          await checkAtlasLabels(page, size);
+          await checkAtlasComparison(page, size);
+        } else {
+          await page.getByRole('combobox', {name:'Gene labels'}).selectOption({label:'All labels'});
+          assert.equal(await svg.locator('[data-label-for]').count(), 8);
+        }
         continue;
       }
       if (name === 'pair') await page.getByRole('link', {name:'Jacinto E (2004)'}).waitFor();
@@ -160,6 +447,7 @@ async function inspectLayouts(page, base) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} overflows on ${size}`);
       if (directory) await page.locator(name === 'pathway' || name === 'telomerase' ? '.pathway-panel' : '.graph-panel')
         .screenshot({path:path.join(directory, size + '-' + name + '.png')});
+      if (name === 'pathway') await checkPhosphorylation(page, base);
     }
   }
   for (const width of [320, 1200]) {
@@ -184,6 +472,8 @@ async function inspectLayouts(page, base) {
         boxes.slice(i + 1).every(b => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y));
     });
     assert.ok(clear, 'Dense pathway gene labels overlap or fall outside the figure at ' + width + 'px');
+    await page.getByRole('combobox', {name:'Gene labels'}).selectOption({label:'All labels'});
+    assert.equal(await svg.locator('[data-label-for]').count(), 23);
   }
   for (const width of [320, 768, 1024]) {
     await page.setViewportSize({width, height:900});
@@ -266,13 +556,17 @@ async function inspectLayouts(page, base) {
         const step = figure.getByRole('button', {name:title, exact:true});
         await step.press('Enter');
         assert.equal(await pathway.getByLabel('Relationship').inputValue(), edge.id);
-        assert.equal(await step.getAttribute('aria-current'), 'true', title);
+        const selected = edge.id === 'c1-4ebp1'
+          ? figure.getByRole('link', {name:'Phosphorylation of 4E-BP1 by activated mTORC1', exact:true})
+          : step;
+        assert.equal(await selected.getAttribute('aria-current'), 'true', title);
         const source = pathway.getByRole('link', {name:'Reactome ' + edge.reactome, exact:true});
         assert.equal(await source.getAttribute('href'), 'https://reactome.org/content/detail/' + edge.reactome);
         for (const pmid of edge.pmids) {
           assert.equal(await pathway.getByRole('link', {name:'PubMed ' + pmid}).getAttribute('href'),
             'https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/');
         }
+        if (edge.id === 'c1-4ebp1') await pathway.getByRole('button', {name:'Show pathway overview'}).click();
       }
     }
     await page.getByRole('link', {name:'Pathways (178)', exact:true}).click();
