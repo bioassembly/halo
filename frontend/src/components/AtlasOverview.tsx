@@ -36,13 +36,13 @@ for (const [i, pathway] of pathways.pathways.entries()) {
 }
 
 export default function AtlasOverview() {
-  return <section className="pathway-panel" aria-label="Curated pathway diagrams">
-    <div className="pathway-toolbar"><div><h2>Curated pathway diagrams</h2>
-      <p>Select a reaction to read its source and cited papers.</p></div></div>
+  return <section className="pathway-panel" aria-labelledby="pathway-diagrams-title">
+    <div className="pathway-toolbar"><div><h2 id="pathway-diagrams-title">Pathway diagrams</h2>
+      <p>Explore selected reactions in four pathways, with links to the original Reactome diagrams and cited papers.</p></div></div>
     <nav aria-label="Open a pathway diagram" className="diagram-links">
       {pathways.pathways.map(pathway => <a key={pathway.id} href={sitePath('?pathway=' + pathway.id)}>{pathway.title}</a>)}
     </nav>
-    <PathwayFigure title="Aging pathway overview" source={`Human pathway excerpts from Reactome ${pathways.source.release}`}
+    <PathwayFigure title="Aging pathway overview" source={`Selected reactions from Reactome ${pathways.source.release}`}
     nodes={[...nodes.values()]} edges={edges} wide />
   </section>;
 }

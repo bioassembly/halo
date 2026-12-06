@@ -48,7 +48,7 @@ export default function PathwayDirectory() {
         <th scope="row"><a href={reactionUrl(pathway.id)}>{pathway.name}</a><small>{pathway.id}</small></th>
         <td><a href={pathwayUrl(pathway.id)} aria-label={'Explore ' + pathway.name + ' genes'}>{Object.keys(pathway.genes).length}</a></td>
         <td><a href={'https://reactome.org/PathwayBrowser/#/' + pathway.id} aria-label={'Reactome diagram for ' + pathway.name}>Reactome diagram</a>
-          {excerpts.has(pathway.id) && <a href={sitePath('?pathway=' + excerpts.get(pathway.id))}>HALO excerpt</a>}</td>
+          {excerpts.has(pathway.id) && <a href={sitePath('?pathway=' + excerpts.get(pathway.id))}>Simplified diagram</a>}</td>
       </tr>)}</tbody>
     </table> : <p role="status">No pathways match this selection.</p>}
   </section>;

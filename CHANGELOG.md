@@ -6,14 +6,14 @@
 - Zoom in, zoom out, or reset the view from the toolbar beside the gene map.
 - Keep the map layout steady when scrollbars appear and use black hand cursors on the plot.
 - Browse all connections for the selected gene in the figure and table.
-- Inspect directed participant roles for ten excerpt steps linked to their original Reactome reaction diagrams.
+- Inspect directed participant roles for ten steps in the simplified pathway diagrams, with links to the original Reactome diagrams.
 
 ## 0.9.1 (2026-12-05)
 
 - Open the atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.
 - Browse 57 original Reactome diagrams from the pathway directory. Each pathway links to its own diagram or the nearest parent diagram. Select a reaction symbol to open its record, or use **Locate in diagram** to center the symbol at the drawing’s original scale. Download the source SVG, SBGN-ML or reaction JSON.
 - Search 1,248 diagram entries by atlas gene, event ID, reaction name or molecular participant. Follow a product to the next reaction or trace an input to its producer. Download the reaction index and 3,031 gene-to-reaction assignments.
-- Follow human telomerase from complex assembly through chromosome-end extension in a new pathway excerpt, with links to the TERT, TERC and DKC1 gene records.
+- Follow human telomerase from complex assembly through chromosome-end extension in a new diagram, with links to the TERT, TERC and DKC1 gene records.
 - Follow a paper in the atlas to all its assays for a gene pair. Filter by paper, method or both and download the matching records with their source release, participant symbols and BioGRID identifiers.
 - Select a CellAge connection to see the reported effect and cell context for each observation, grouped by paper.
 - Open HALO gene and relationship URLs from JSON-LD and Turtle. The downloadable vocabulary defines the HALO terms used in the snapshot.

@@ -30,7 +30,7 @@ export default function ResearchGraphIsland({ pathwayCount, diagramCount, excerp
     <nav className="graph-views" aria-label="Graph views">
       <a href={sitePath('?view=atlas')} aria-current={tab === 'atlas' ? 'page' : undefined}>Gene atlas</a>
       <a href={sitePath('?view=pathways')} aria-current={tab === 'pathways' ? 'page' : undefined}>Pathways ({pathwayCount})</a>
-      <a href={sitePath('?view=diagrams')} aria-current={tab === 'pathway' || tab === 'diagrams' ? 'page' : undefined}>HALO excerpts ({diagramCount})</a>
+      <a href={sitePath('?view=diagrams')} aria-current={tab === 'pathway' || tab === 'diagrams' ? 'page' : undefined}>Pathway diagrams ({diagramCount})</a>
     </nav>
     {tab === 'pathways' && <Suspense fallback={<p role="status">Loading pathways…</p>}><PathwayDirectory /></Suspense>}
     {tab === 'pathway' && <PathwayIsland excerptReactions={excerptReactions} />}

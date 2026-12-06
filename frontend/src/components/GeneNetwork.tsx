@@ -316,8 +316,8 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
       </div>
     </div>
     {selected && <p className="network-sources"><a href={'https://reactome.org/content/detail/' + selected.id}>{selected.id} at Reactome</a>
-      <a href={reactionUrl(selected.id)}>Pathway diagram and reactions</a>
-      {matchingDiagram && <a href={sitePath('?pathway=' + matchingDiagram.id)}>HALO reaction excerpt</a>}</p>}
+      <a href={reactionUrl(selected.id)}>Reactome diagram and reactions</a>
+      {matchingDiagram && <a href={sitePath('?pathway=' + matchingDiagram.id)}>Simplified diagram</a>}</p>}
     <p className="network-pan-hint" id="network-pan-hint">{genes.length
       ? 'Drag to pan, or focus the map and use the arrow keys.'
       : 'No genes visible in this view.'}</p>

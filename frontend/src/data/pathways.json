@@ -6,7 +6,7 @@
     "taxonomyId": 9606,
     "license": "CC0-1.0",
     "licenseUrl": "https://reactome.org/license/",
-    "selection": "HALO excerpts of human Reactome events. Nodes summarize molecular entities and states. Arrows link selected participants through the stated relation. Co-substrates, intermediates and other components are omitted from the layout."
+    "selection": "Simplified diagrams of selected human Reactome reactions. Nodes summarize molecular entities and states. Arrows link selected participants through the stated relation. Co-substrates, intermediates and other components are omitted from the layout."
   },
   "pathways": [
     {

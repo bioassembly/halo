@@ -36,7 +36,7 @@ function inputConnections(rows: Reaction[]) {
   <nav class="path-links" aria-label="Pathway records">
     {pathway && <a href={pathwayUrl(pathwayId)}>Explore {Object.keys(pathway.genes).length} atlas genes</a>}
     <a href={'https://reactome.org/content/detail/' + pathwayId}>Reactome pathway record</a>
-    {excerpt && <a href={sitePath('?pathway=' + excerpt.id)}>HALO reaction excerpt</a>}
+    {excerpt && <a href={sitePath('?pathway=' + excerpt.id)}>Simplified diagram</a>}
   </nav>
   {diagrams.map(id => {
     const figure = figures[id];

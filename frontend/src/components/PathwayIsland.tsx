@@ -138,7 +138,7 @@ export default function PathwayIsland({ excerptReactions }: { excerptReactions: 
         <ul className="pathway-genes">{relatedGenes.flatMap(node => node?.gene ? [<li key={node.id}>
           <a href={entityPath(node.gene)}>Gene page for {node.gene.slice(5).toUpperCase()}</a>
         </li>] : [])}</ul>
-        <p className="pathway-source">Human pathway excerpt from <a href={reactome(pathway.reactome)}>Reactome release {dataset.source.release}</a>.</p>
+        <p className="pathway-source">Selected reactions from <a href={reactome(pathway.reactome)}>Reactome release {dataset.source.release}</a>.</p>
         <p><a href={sitePath('?view=atlas&reactome=' + pathway.reactome)}>Explore the genes in this pathway</a></p>
         <a href={sitePath('data/pathways.json')} download="halo-pathways.json">Download pathway data</a>
       </section>

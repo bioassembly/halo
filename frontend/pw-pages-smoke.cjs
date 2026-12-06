@@ -683,8 +683,8 @@ async function inspectLayouts(page, base) {
     await page.goBack();
     await directory.getByText('1 of 178 pathways').waitFor();
     assert.equal(await directory.getByLabel('Process', {exact:true}).inputValue(), 'R-HSA-157579');
-    await page.getByRole('link', {name:'HALO excerpts (4)', exact:true}).click();
-    const diagrams = page.getByRole('region', {name:'Curated pathway diagrams'});
+    await page.getByRole('link', {name:'Pathway diagrams (4)', exact:true}).click();
+    const diagrams = page.getByRole('region', {name:'Pathway diagrams', exact:true});
     const overview = diagrams.locator('svg.research-figure-svg');
     await overview.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
     assert.equal(await overview.locator('[data-molecule="mtorc1"]').count(), 1);
@@ -786,7 +786,7 @@ async function inspectLayouts(page, base) {
     await entry.and(page.locator(':focus')).waitFor();
     assert.equal(await pick.inputValue(), 'R-HSA-171319');
     assert.ok(await map.locator('.network-viewport').evaluate(el => el.scrollWidth > el.clientWidth));
-    await map.getByRole('link', {name:'HALO reaction excerpt'}).click();
+    await map.getByRole('link', {name:'Simplified diagram', exact:true}).click();
     await pathway.getByRole('heading', {name:'Telomere extension', exact:true}).waitFor();
     await page.goto(new URL('?view=atlas', base).href);
     await network.waitFor();
