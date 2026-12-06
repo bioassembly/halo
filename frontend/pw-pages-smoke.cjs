@@ -337,7 +337,7 @@ async function checkAtlasLabels(page, size) {
   await mode.focus();
   const zoom = page.getByRole('button', {name:'Zoom in'});
   for (let step = 0; step < 12; step++) await zoom.click();
-  await page.getByText('4×', {exact:true}).waitFor();
+  await page.getByRole('group', {name:'Map zoom controls'}).getByText('400%', {exact:true}).waitFor();
   const zoomed = await sample();
   assert.ok(zoomed.labels / zoomed.visible > initial.labels / initial.visible, 'Overview should label more of the visible genes at 4× on ' + size);
   assert.deepEqual(zoomed.obscured, [], 'Overview labels should fit at 4× on ' + size);
