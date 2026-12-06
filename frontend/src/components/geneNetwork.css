@@ -18,10 +18,13 @@
 .network-display { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: 6px 16px; max-width: 100%; }
 .network-display label { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; }
 .network-display select { min-height: 32px; }
-.network-zoom { display: inline-flex; flex: none; align-items: center; gap: 7px; font-size: .85rem; color: var(--subtle); }
-.network-zoom button { min-width: 28px; min-height: 32px; padding: 0 6px; }
-.network-zoom span { min-width: 5ch; text-align: center; }
 .network-pan-hint { margin: 2px 16px 8px; color: var(--subtle); font-size: .87rem; }
+.network-map:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
+.network-controls { border-inline-start: 1px solid var(--line); background: var(--wash); }
+.network-zoom { position: sticky; top: 8px; display: grid; justify-items: center; gap: 4px; padding: 4px 2px; color: var(--subtle); font-size: .82rem; }
+.network-zoom button { width: 44px; min-height: 44px; padding: 0; background: #fff; }
+.network-zoom button:is(:first-child, :nth-child(2)) { font-size: 1.3rem; line-height: 1; }
+.network-zoom span { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
 .network-viewport { width: 100%; min-width: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; }
 .network-viewport:focus-visible { outline-offset: -2px; }
 .gene-network-svg { display: block; max-width: none; touch-action: pan-y pinch-zoom; user-select: none; }
@@ -50,6 +53,5 @@
   .network-footer button { margin-left: 0; }
   .network-heading { flex-wrap: wrap; gap: 6px; }
   .network-pan-hint { margin-inline: 12px; }
-  .network-zoom button, .network-display select { min-height: 36px; }
-  .network-zoom button { min-width: 36px; }
+  .network-display select { min-height: 36px; }
 }

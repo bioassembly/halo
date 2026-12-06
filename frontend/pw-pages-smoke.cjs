@@ -115,8 +115,22 @@ async function checkPhosphorylation(page, base) {
 
 async function checkAtlasPan(page, size) {
   const plot = page.getByRole('region', {name:'Gene network figure'});
-  const zoom = page.getByRole('button', {name:'Zoom in'});
-  const reset = page.getByRole('button', {name:'Reset view'});
+  const controls = page.getByRole('group', {name:'Map zoom controls'});
+  const zoom = controls.getByRole('button', {name:'Zoom in'});
+  const reset = controls.getByRole('button', {name:'Reset view'});
+  const toolbarBox = async () => {
+    const box = await controls.boundingBox();
+    const figure = await plot.boundingBox();
+    assert.ok(box.x >= figure.x + figure.width && box.y < figure.y + figure.height,
+      'Place the zoom controls beside the map on ' + size);
+    return box;
+  };
+  await controls.getByText('100%', {exact:true}).waitFor();
+  await toolbarBox();
+  assert.ok(await controls.getByRole('button').evaluateAll(buttons => buttons.every(button => {
+    const {width, height} = button.getBoundingClientRect();
+    return width >= 44 && height >= 44;
+  })), 'The map buttons need touch-sized targets');
   const viewport = () => plot.evaluate(el => [el.scrollLeft, el.scrollTop, el.firstElementChild.getScreenCTM().a]);
   const checkCenterAnchor = async (mode, mark) => {
     await zoom.evaluate(button => button.scrollIntoView({block:'center'}));
@@ -149,6 +163,8 @@ async function checkAtlasPan(page, size) {
     return {initial, zoomed};
   };
   const {initial, zoomed} = await checkCenterAnchor('Overview');
+  await controls.getByText('125%', {exact:true}).waitFor();
+  const toolbarBeforePan = await toolbarBox();
 
   const pointInPlot = gene => plot.evaluate((el, gene) => {
     const rect = el.getBoundingClientRect();
@@ -191,6 +207,7 @@ async function checkAtlasPan(page, size) {
     await gesture(await pointInPlot(false), -24);
     const panned = await viewport();
     assert.ok(panned[0] > zoomed[0] && panned[1] > zoomed[1], 'Dragging the plot background should pan on ' + size);
+    assert.deepEqual(await toolbarBox(), toolbarBeforePan, 'Panning moved the zoom controls on ' + size);
     await gesture(await pointInPlot(true), 24);
     const afterDrag = await viewport();
     assert.ok(afterDrag[0] < panned[0] && afterDrag[1] < panned[1], 'A drag beginning on a gene should pan on ' + size);
@@ -209,6 +226,7 @@ async function checkAtlasPan(page, size) {
     assert.deepEqual(await viewport(), beforeInspection, 'Returning from a gene moved the viewport on ' + size);
     await reset.press('Enter');
     assert.deepEqual(await viewport(), initial, 'Keyboard reset should restore the full map');
+    await controls.getByText('100%', {exact:true}).waitFor();
   } finally {
     if (touch) {
       await touch.send('Emulation.setTouchEmulationEnabled', {enabled:false});

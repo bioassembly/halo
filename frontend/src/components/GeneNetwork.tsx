@@ -313,93 +313,99 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
             <option value="all">All labels</option>
           </select>
         </label>
-        <div className="network-zoom" role="group" aria-label="Network magnification">
-          <button type="button" aria-label="Zoom out" disabled={zoom === 1} onClick={() => zoomBy(-zoomStep)}>−</button>
-          <span aria-live="polite">{zoom}×</span>
-          <button type="button" aria-label="Zoom in" disabled={!genes.length || zoom === maxZoom} onClick={() => zoomBy(zoomStep)}>+</button>
-          <button type="button" aria-label="Reset view" onClick={resetView}>Reset</button>
-        </div>
       </div>
     </div>
     {selected && <p className="network-sources"><a href={'https://reactome.org/content/detail/' + selected.id}>{selected.id} at Reactome</a>
       <a href={reactionUrl(selected.id)}>Pathway diagram and reactions</a>
       {matchingDiagram && <a href={sitePath('?pathway=' + matchingDiagram.id)}>HALO reaction excerpt</a>}</p>}
     <p className="network-pan-hint" id="network-pan-hint">{genes.length
-      ? 'Zoom in for detail. Drag the plot to pan, or focus it and use the arrow keys.'
+      ? 'Drag to pan, or focus the map and use the arrow keys.'
       : 'No genes visible in this view.'}</p>
-    <div className="network-viewport" ref={viewport} hidden={!genes.length} style={{maxHeight: overview.height + 2}}
-      role="region" tabIndex={0} aria-label="Gene network figure" aria-describedby="network-pan-hint"
-      onScroll={e => rememberScroll(e.currentTarget)}
-      onKeyDown={e => {
-        if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
-        const step = 48;
-        const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-        const move = moves[e.key];
-        if (!move) return;
-        e.preventDefault();
-        panTo(e.currentTarget.scrollLeft + move[0], e.currentTarget.scrollTop + move[1]);
-      }}>
-      <svg ref={drawing} className="gene-network-svg" role="group" aria-labelledby="network-title" aria-describedby="network-description"
-        data-zoomed={scrollable ? '' : undefined}
-        xmlns="http://www.w3.org/2000/svg" width={figure.width * zoom} height={figure.height * zoom}
-        viewBox={'0 0 ' + figure.width + ' ' + figure.height} fontFamily="Arial, Helvetica, sans-serif" fill="#223645"
-        onPointerDown={startDrag} onPointerMove={moveDrag}
-        onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
-        onDragStart={e => e.preventDefault()}
-        onClickCapture={e => {
-          if (dragged.current && e.detail !== 0) {
-            dragged.current = false;
-            e.preventDefault();
-            e.stopPropagation();
-          }
-        }}
-        onPointerOver={e => {
-          if (drag.current && dragged.current) return;
-          const mark = (e.target as Element).closest('[data-gene], [data-label-for]');
-          setHovered(mark?.getAttribute('data-gene') ?? mark?.getAttribute('data-label-for') ?? '');
-        }}
-        onFocus={e => {
-          const anchor = (e.target as Element).closest('a[data-gene]');
-          if (!anchor) return;
-          e.currentTarget.querySelector('[data-gene][tabindex="0"]')?.setAttribute('tabindex', '-1');
-          anchor.setAttribute('tabindex', '0');
-          setFocusedGene(anchor.getAttribute('data-gene')!);
-        }}
-        onPointerLeave={() => setHovered('')} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusedGene(''); }}
+    <div className="network-map" hidden={!genes.length}>
+      <div className="network-viewport" id="network-plot" ref={viewport} style={{maxHeight: overview.height + 2}}
+        role="region" tabIndex={0} aria-label="Gene network figure" aria-describedby="network-pan-hint"
+        onScroll={e => rememberScroll(e.currentTarget)}
         onKeyDown={e => {
-          const i = genes.findIndex(gene => gene.id === (e.target as Element).closest('[data-gene]')?.getAttribute('data-gene'));
-          if (i < 0) return;
-          const next = ({ ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: genes.length - 1 } as Record<string, number>)[e.key];
-          if (next === undefined) return;
+          if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
+          const step = 48;
+          const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+          const move = moves[e.key];
+          if (!move) return;
           e.preventDefault();
-          drawing.current?.querySelector<SVGAElement>('[data-gene="' + CSS.escape(genes[(next + genes.length) % genes.length].id) + '"]')?.focus();
+          panTo(e.currentTarget.scrollLeft + move[0], e.currentTarget.scrollTop + move[1]);
         }}>
-        <title>{title}</title>
-        <desc id="network-description">Each circle is one gene. Each line is a physical association reported by BioGRID. Arrow keys move between genes alphabetically. Enter opens a gene.</desc>
-        <rect width="100%" height="100%" fill="white" />
-        <path data-pairs={pairs.length} d={figure.edges} fill="none" stroke={figure.small ? '#788d99' : '#9babb5'}
-          strokeWidth={figure.small ? 1.7 : .65} opacity={figure.small ? 1 : (figure.within ? .1 : .49)} />
-        {figure.within && <path d={figure.within} fill="none" stroke="#90a3af" strokeWidth=".68" opacity=".39" />}
-        {!!figure.isolated && <g>
-          <line x1="12" x2={figure.width - 12} y1={figure.split + 2} y2={figure.split + 2} stroke="#d6dfe3" />
-          <text x="16" y={figure.split + 24} fontSize="12" fill="#455965">{count(figure.isolated, 'gene')} without a BioGRID pair in this view</text>
-        </g>}
-        {neighbors && <path data-focus="" fill="none" stroke="#366e82" strokeWidth="1.6" pointerEvents="none"
-          d={[...neighbors].map(id => segment(figure.points.get(activeGene)!, figure.points.get(id)!)).join('')} />}
-        {highlightedEdges && <path d={highlightedEdges} fill="none" stroke={highlightColor} strokeWidth="1.8" pointerEvents="none" />}
-        <GeneMarks key={filter} nodes={figure.nodes} small={figure.small} scale={markScale} filter={filter} highlighted={highlighted} onGene={onGene} />
-        {neighbors && <g data-focus="" pointerEvents="none" fill="none" stroke="#366e82">
-          {[...neighbors].map(id => { const p = figure.points.get(id)!; return <circle key={id} cx={p.x} cy={p.y} r={4.8 / markScale} />; })}
-          <circle cx={figure.points.get(activeGene)!.x} cy={figure.points.get(activeGene)!.y}
-            r={(highlighted.has(activeGene) ? 9.5 : 6.2) / markScale} strokeWidth={2 / markScale} />
-        </g>}
-        <g data-network-labels="">{labels.map(({ gene, x, y, anchor }) => <a key={gene.id} href={geneUrl(gene.id, filter)}
-          data-label-for={gene.id} tabIndex={-1} aria-hidden="true" onClick={e => openGene(e, gene.id, onGene)}>
-          <text x={x} y={y} textAnchor={anchor} fontWeight="600" fontSize={geneLabelSize / zoom}
-            fill={highlighted.has(gene.id) ? highlightColor : undefined}
-            paintOrder="stroke" stroke="white" strokeWidth={3.5 / zoom} strokeLinejoin="round">{gene.label}</text>
-        </a>)}</g>
-      </svg>
+        <svg ref={drawing} className="gene-network-svg" role="group" aria-labelledby="network-title" aria-describedby="network-description"
+          data-zoomed={scrollable ? '' : undefined}
+          xmlns="http://www.w3.org/2000/svg" width={figure.width * zoom} height={figure.height * zoom}
+          viewBox={'0 0 ' + figure.width + ' ' + figure.height} fontFamily="Arial, Helvetica, sans-serif" fill="#223645"
+          onPointerDown={startDrag} onPointerMove={moveDrag}
+          onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
+          onDragStart={e => e.preventDefault()}
+          onClickCapture={e => {
+            if (dragged.current && e.detail !== 0) {
+              dragged.current = false;
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
+          onPointerOver={e => {
+            if (drag.current && dragged.current) return;
+            const mark = (e.target as Element).closest('[data-gene], [data-label-for]');
+            setHovered(mark?.getAttribute('data-gene') ?? mark?.getAttribute('data-label-for') ?? '');
+          }}
+          onFocus={e => {
+            const anchor = (e.target as Element).closest('a[data-gene]');
+            if (!anchor) return;
+            e.currentTarget.querySelector('[data-gene][tabindex="0"]')?.setAttribute('tabindex', '-1');
+            anchor.setAttribute('tabindex', '0');
+            setFocusedGene(anchor.getAttribute('data-gene')!);
+          }}
+          onPointerLeave={() => setHovered('')} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusedGene(''); }}
+          onKeyDown={e => {
+            const i = genes.findIndex(gene => gene.id === (e.target as Element).closest('[data-gene]')?.getAttribute('data-gene'));
+            if (i < 0) return;
+            const next = ({ ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: genes.length - 1 } as Record<string, number>)[e.key];
+            if (next === undefined) return;
+            e.preventDefault();
+            drawing.current?.querySelector<SVGAElement>('[data-gene="' + CSS.escape(genes[(next + genes.length) % genes.length].id) + '"]')?.focus();
+          }}>
+          <title>{title}</title>
+          <desc id="network-description">Each circle is one gene. Each line is a physical association reported by BioGRID. Arrow keys move between genes alphabetically. Enter opens a gene.</desc>
+          <rect width="100%" height="100%" fill="white" />
+          <path data-pairs={pairs.length} d={figure.edges} fill="none" stroke={figure.small ? '#788d99' : '#9babb5'}
+            strokeWidth={figure.small ? 1.7 : .65} opacity={figure.small ? 1 : (figure.within ? .1 : .49)} />
+          {figure.within && <path d={figure.within} fill="none" stroke="#90a3af" strokeWidth=".68" opacity=".39" />}
+          {!!figure.isolated && <g>
+            <line x1="12" x2={figure.width - 12} y1={figure.split + 2} y2={figure.split + 2} stroke="#d6dfe3" />
+            <text x="16" y={figure.split + 24} fontSize="12" fill="#455965">{count(figure.isolated, 'gene')} without a pair in view</text>
+          </g>}
+          {neighbors && <path data-focus="" fill="none" stroke="#366e82" strokeWidth="1.6" pointerEvents="none"
+            d={[...neighbors].map(id => segment(figure.points.get(activeGene)!, figure.points.get(id)!)).join('')} />}
+          {highlightedEdges && <path d={highlightedEdges} fill="none" stroke={highlightColor} strokeWidth="1.8" pointerEvents="none" />}
+          <GeneMarks key={filter} nodes={figure.nodes} small={figure.small} scale={markScale} filter={filter} highlighted={highlighted} onGene={onGene} />
+          {neighbors && <g data-focus="" pointerEvents="none" fill="none" stroke="#366e82">
+            {[...neighbors].map(id => { const p = figure.points.get(id)!; return <circle key={id} cx={p.x} cy={p.y} r={4.8 / markScale} />; })}
+            <circle cx={figure.points.get(activeGene)!.x} cy={figure.points.get(activeGene)!.y}
+              r={(highlighted.has(activeGene) ? 9.5 : 6.2) / markScale} strokeWidth={2 / markScale} />
+          </g>}
+          <g data-network-labels="">{labels.map(({ gene, x, y, anchor }) => <a key={gene.id} href={geneUrl(gene.id, filter)}
+            data-label-for={gene.id} tabIndex={-1} aria-hidden="true" onClick={e => openGene(e, gene.id, onGene)}>
+            <text x={x} y={y} textAnchor={anchor} fontWeight="600" fontSize={geneLabelSize / zoom}
+              fill={highlighted.has(gene.id) ? highlightColor : undefined}
+              paintOrder="stroke" stroke="white" strokeWidth={3.5 / zoom} strokeLinejoin="round">{gene.label}</text>
+          </a>)}</g>
+        </svg>
+      </div>
+      <div className="network-controls">
+        <div className="network-zoom" role="group" aria-label="Map zoom controls">
+          <button type="button" aria-label="Zoom in" aria-controls="network-plot"
+            disabled={zoom === maxZoom} onClick={() => zoomBy(zoomStep)}>+</button>
+          <button type="button" aria-label="Zoom out" aria-controls="network-plot"
+            disabled={zoom === 1} onClick={() => zoomBy(-zoomStep)}>−</button>
+          <span aria-live="polite">{Math.round(zoom * 100)}%</span>
+          <button type="button" aria-label="Reset view" aria-controls="network-plot" onClick={resetView}>Reset</button>
+        </div>
+      </div>
     </div>
     <div className="network-footer">
       <span className="network-legend"><i /> Gene <i className="association" /> BioGRID physical association</span>
