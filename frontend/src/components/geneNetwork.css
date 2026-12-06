@@ -25,12 +25,12 @@
 .network-zoom button { width: 44px; min-height: 44px; padding: 0; background: #fff; }
 .network-zoom button:is(:first-child, :nth-child(2)) { font-size: 1.3rem; line-height: 1; }
 .network-zoom span { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
-.network-viewport { width: 100%; min-width: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; }
+.network-viewport { width: 100%; min-width: 0; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; overflow-anchor: none; }
 .network-viewport:focus-visible { outline-offset: -2px; }
 .gene-network-svg { display: block; max-width: none; touch-action: pan-y pinch-zoom; user-select: none; }
-.gene-network-svg[data-zoomed] { cursor: grab; touch-action: pinch-zoom; }
-.gene-network-svg a { cursor: pointer; }
-.gene-network-svg[data-panning], .gene-network-svg[data-panning] a { cursor: grabbing; }
+.gene-network-svg[data-zoomed] { cursor: url('../assets/cursor-grab.svg') 12 12, grab; touch-action: pinch-zoom; }
+.gene-network-svg a { cursor: url('../assets/cursor-pointer.svg') 11 3, pointer; }
+.gene-network-svg[data-panning], .gene-network-svg[data-panning] a { cursor: url('../assets/cursor-grabbing.svg') 12 12, grabbing; }
 .gene-network-svg a:focus { outline: none; }
 .network-sources { display: flex; flex-wrap: wrap; margin: 2px 16px 10px; gap: 4px 20px; }
 .network-footer { border-top: 1px solid var(--line); justify-content: flex-start; font-size: .84rem; }

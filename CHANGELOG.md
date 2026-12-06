@@ -4,6 +4,7 @@
 
 - Drag and zoom the gene network, then return to the same view after inspecting a gene. Highlight several genes, hide or restore them, and switch between overview and all gene labels.
 - Zoom in, zoom out, or reset the view from the toolbar beside the gene map.
+- Keep the map layout steady when scrollbars appear and use black hand cursors on the plot.
 - Browse all connections for the selected gene in the figure and table.
 - Inspect directed participant roles for ten excerpt steps linked to their original Reactome reaction diagrams.
 

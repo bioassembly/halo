@@ -90,7 +90,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
   const comparisonOptions = useMemo(() => pathwayGenes.map(gene => <option key={gene.id} value={gene.label} />), [pathwayGenes]);
   const highlightedNames = useMemo(() => genes.filter(gene => highlighted.has(gene.id)).map(gene => gene.label), [genes, highlighted]);
   const hiddenNames = useMemo(() => pathwayGenes.filter(gene => hiddenGenes.has(gene.id)).map(gene => gene.label), [pathwayGenes, hiddenGenes]);
-  const width = Math.max(240, size.width);
+  const width = Math.max(160, size.width);
   const overview = useMemo(() => networkFigure(genes, pairs, width), [genes, pairs, width]);
   const getSpacedFigure = useMemo(() => {
     let spaced: ReturnType<typeof networkFigure> | undefined;

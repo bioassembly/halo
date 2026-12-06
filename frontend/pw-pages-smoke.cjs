@@ -131,7 +131,10 @@ async function checkAtlasPan(page, size) {
     const {width, height} = button.getBoundingClientRect();
     return width >= 44 && height >= 44;
   })), 'The map buttons need touch-sized targets');
-  const viewport = () => plot.evaluate(el => [el.scrollLeft, el.scrollTop, el.firstElementChild.getScreenCTM().a]);
+  const viewport = () => plot.evaluate(el => {
+    const svg = el.firstElementChild;
+    return [el.scrollLeft, el.scrollTop, svg.getScreenCTM().a, svg.viewBox.baseVal.width];
+  });
   const checkCenterAnchor = async (mode, mark) => {
     await zoom.evaluate(button => button.scrollIntoView({block:'center'}));
     const center = await plot.evaluate((el, mark) => {
@@ -157,6 +160,7 @@ async function checkAtlasPan(page, size) {
     await zoom.click();
     const zoomed = await viewport();
     assert.ok(zoomed[2] > initial[2] && zoomed[2] < 2 * initial[2], 'Zoom should increase in smaller increments');
+    assert.equal(zoomed[3], initial[3], 'The scrollbar should not change the map layout width');
     const afterZoom = await coordinates();
     assert.ok(afterZoom.every((value, i) => Math.abs(value - anchor[i]) <= 1),
       `Zoom moved the visible center in ${mode} on ${size} (from ${anchor} to ${afterZoom})`);
@@ -164,6 +168,7 @@ async function checkAtlasPan(page, size) {
   };
   const {initial, zoomed} = await checkCenterAnchor('Overview');
   await controls.getByText('125%', {exact:true}).waitFor();
+  assert.match(await plot.locator('svg').evaluate(svg => getComputedStyle(svg).cursor), /^url\(.+, grab$/);
   const toolbarBeforePan = await toolbarBox();
 
   const pointInPlot = gene => plot.evaluate((el, gene) => {
@@ -479,6 +484,15 @@ async function inspectLayouts(page, base) {
       return document.elementFromPoint(center.x, center.y)?.closest('[data-glyph]') !== anchor;
     }).map(anchor => anchor.dataset.glyph));
     assert.deepEqual(missed, [], 'A neighboring reaction captures the center of a macroautophagy symbol at ' + width);
+    if (width === 320) {
+      await page.goto(new URL('?view=atlas', base).href);
+      await page.waitForFunction(() => {
+        const plot = document.querySelector('.network-viewport');
+        return plot?.querySelector('svg')?.viewBox.baseVal.width === plot?.clientWidth && !!plot;
+      });
+      assert.ok(await page.locator('.network-viewport').evaluate(plot => plot.scrollWidth === plot.clientWidth),
+        'The full map should fit horizontally at 100% on a narrow screen');
+    }
     await page.goto(new URL('?view=atlas&reactome=R-HSA-5696395', base).href);
     const svg = page.locator('.gene-network-svg');
     await svg.waitFor();
@@ -527,7 +541,10 @@ async function inspectLayouts(page, base) {
   const base = new URL(process.env.HALO_PAGES_URL || `http://127.0.0.1:${server.address().port}/halo/`);
   let browser;
   try {
-    browser = await chromium.launch({executablePath: process.env.PW_CHROME || '/usr/bin/google-chrome'});
+    browser = await chromium.launch({
+      executablePath: process.env.PW_CHROME || '/usr/bin/google-chrome',
+      ignoreDefaultArgs:['--hide-scrollbars']
+    });
     const page = await browser.newPage({ viewport: {width: 390, height: 844} });
     const errors = [];
     const requests = [];
