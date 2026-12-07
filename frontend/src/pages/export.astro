@@ -40,6 +40,38 @@ const formats = [
   <p>Reaction assignments join an NCBI Gene ID to a specific Reactome event and retain the source assignment code.
     <a href={sitePath('data/reaction-assignments.tsv')} download="reaction-assignments.tsv">Download reaction assignments (TSV)</a>
     or <a href={sitePath('data/reactome-gene-events.json')} download="reactome-gene-events.json">JSON</a>.</p>
+  <h2>Cross-source research tables</h2>
+  <p>Derived directly from the pinned GenAge, CellAge, BioGRID and Reactome releases by exact NCBI Gene ID and PMID joins.</p>
+  <table class="data-table" aria-label="Cross-source research downloads">
+    <thead><tr><th scope="col">Table</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Complete cross-source index</th>
+        <td>All 1,060 gene profiles, 460 physically bound co-reaction pairs, 44 GenAge-only candidates, 296 opposing-senescence reactions and 1,111 cross-process bridges.</td>
+        <td><a href={isPages ? sitePath('data/cross-source.json') : sitePath('api/v1/export/cross-source')} download="cross-source.json">cross-source.json</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Opposing reaction pairs</th>
+        <td>116 BioGRID physical pairs assigned to the same Reactome reaction with opposite CellAge senescence effects and cancer/non-cancer cell context flags.</td>
+        <td><a href={isPages ? sitePath('data/opposing-reaction-pairs.tsv') : sitePath('api/v1/export/cross-source/opposing-reaction-pairs.tsv')} download="opposing-reaction-pairs.tsv">opposing-reaction-pairs.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">GenAge candidates not in CellAge</th>
+        <td>44 GenAge Human genes absent from CellAge that physically bind and share Reactome reactions with CellAge senescence genes.</td>
+        <td><a href={isPages ? sitePath('data/senescence-gap-candidates.tsv') : sitePath('api/v1/export/cross-source/senescence-gap-candidates.tsv')} download="senescence-gap-candidates.tsv">senescence-gap-candidates.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Opposing senescence reactions</th>
+        <td>296 Reactome reactions assigned both senescence-inducing and senescence-inhibiting CellAge genes, with BioGRID physical pair counts.</td>
+        <td><a href={isPages ? sitePath('data/switchpoint-reactions.tsv') : sitePath('api/v1/export/cross-source/switchpoint-reactions.tsv')} download="switchpoint-reactions.tsv">switchpoint-reactions.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Cross-process physical bridges</th>
+        <td>1,111 BioGRID physical pairs connecting genes in disjoint Reactome aging processes.</td>
+        <td><a href={isPages ? sitePath('data/process-bridges.tsv') : sitePath('api/v1/export/cross-source/process-bridges.tsv')} download="process-bridges.tsv">process-bridges.tsv</a></td>
+      </tr>
+    </tbody>
+  </table>
 </BaseLayout>
 
 <style>

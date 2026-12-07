@@ -16,7 +16,8 @@ export const GET: APIRoute = () => {
         entries.set(key, entry);
       }
       const participants = Object.fromEntries(roles.filter(role => row[role]).map(role => [role, row[role]]));
-      entry.occurrences.push({ diagram, glyph: row.glyph, ...participants });
+      const step = row.productUses?.length ? { productUses: row.productUses } : {};
+      entry.occurrences.push({ diagram, glyph: row.glyph, ...participants, ...step });
     }
   }
   const catalog = { release, organism: 'Homo sapiens', source: sources['homo_sapiens.sbgn.tar.gz'], assignmentSource,

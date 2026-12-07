@@ -1,17 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ReactionSearch from '../components/ReactionSearch';
-import { sitePath } from '../lib/site';
+import { isPages, sitePath } from '../lib/site';
 import { figures, release } from '../data/reactome-figures.json';
 ---
-<BaseLayout title="Pathway reactions | HALO" description="Search human pathway reactions by molecular participant, reaction identifier or atlas gene.">
+<BaseLayout title="Pathway reactions | HALO" description="Search human pathway reactions by molecular participant, reaction identifier, senescence effect or atlas gene.">
   <h1>Pathway reactions</h1>
-  <p>Search {Object.keys(figures).length} human pathway diagrams from Reactome release {release}. Each result opens the reaction in its diagram record.</p>
+  <p>Search {Object.keys(figures).length} human pathway diagrams from Reactome release {release}. Filter by molecular role, atlas gene or CellAge senescence opposition. Each result opens the reaction in its diagram record.</p>
   <ReactionSearch client:load />
   <noscript><p>The interactive search requires JavaScript. Browse the source diagrams or download the reaction index below.</p></noscript>
   <p class="reaction-files"><a href={sitePath('?view=pathways')}>Pathway directory</a>
     <a href={sitePath('data/reaction-index.json')} download="reaction-index.json">Reaction index (JSON)</a>
-    <a href={sitePath('data/reaction-assignments.tsv')} download="reaction-assignments.tsv">Gene assignments (TSV)</a></p>
+    <a href={sitePath('data/reaction-assignments.tsv')} download="reaction-assignments.tsv">Gene assignments (TSV)</a>
+    <a href={isPages ? sitePath('data/switchpoint-reactions.tsv') : sitePath('api/v1/export/cross-source/switchpoint-reactions.tsv')} download="switchpoint-reactions.tsv">Opposing senescence reactions (TSV)</a></p>
 </BaseLayout>
 <style is:global>
   .search-modes { display: flex; gap: 16px; border-bottom: 1px solid var(--line); }

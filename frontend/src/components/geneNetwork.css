@@ -13,7 +13,7 @@
 .network-comparison button[aria-pressed="true"] { border-color: #794477; color: #794477; font-weight: 600; }
 .network-comparison p { margin: 4px 0 0; color: var(--subtle); overflow-wrap: anywhere; }
 .network-comparison p:empty { margin: 0; }
-.network-heading { align-items: flex-start; padding-block: 13px 5px; flex-wrap: nowrap; }
+.network-heading { align-items: flex-start; padding-block: 13px 5px; flex-wrap: wrap; }
 .network-heading h2 { margin: 0 0 3px; font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; }
 .network-display { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: 6px 16px; max-width: 100%; }
 .network-display label { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; }
@@ -38,9 +38,10 @@
 .network-sources { display: flex; flex-wrap: wrap; margin: 2px 16px 10px; gap: 4px 20px; }
 .network-footer { border-top: 1px solid var(--line); justify-content: flex-start; font-size: .84rem; }
 .network-footer button { margin-left: auto; }
-.network-legend { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.network-legend { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; }
+.network-legend .legend-swatch { display: inline-flex; align-items: center; gap: 5px; }
 .network-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #658e9f; }
-.network-legend i.association { margin-left: 9px; width: 18px; height: 2px; border-radius: 0; background: #788d99; }
+.network-legend i.association { width: 18px; height: 2px; border-radius: 0; background: #788d99; }
 .network-context { color: var(--subtle); }
 .network-directory { padding: 10px 16px; border-top: 1px solid var(--line); }
 .network-directory summary, .pathway-memberships summary { cursor: pointer; }

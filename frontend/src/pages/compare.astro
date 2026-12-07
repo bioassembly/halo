@@ -5,12 +5,25 @@ import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout title="Compare aging genes | HALO" description="Compare two human aging genes across physical interaction assays, pathway reactions and cellular senescence studies.">
   <h1>Compare aging genes</h1>
-  <p>Look up two human genes to find their physical interaction assays, shared pathway reactions and senescence studies.</p>
+  <p>Compare two human genes across BioGRID physical assays, Reactome reactions, CellAge cell contexts and GenAge records, or browse cross-source pair directories below.</p>
   <div class="gene-pairs"><GenePairs client:load /></div>
   <noscript><p>Enable JavaScript for the comparison or <a href={isPages ? sitePath('data/study-pairs.json') : sitePath('api/v1/export/study-pairs')}>open the study pair data</a>.</p></noscript>
 </BaseLayout>
 <style>
-  .gene-pairs { max-width: 840px; }
+  .gene-pairs { max-width: 960px; }
+  .gene-pairs :global(.directory-tabs) { display: flex; flex-wrap: wrap; gap: 4px 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .gene-pairs :global(.directory-tabs button) { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 2px; color: var(--subtle); }
+  .gene-pairs :global(.directory-tabs button[aria-pressed="true"]) { color: var(--link); border-color: var(--link); font-weight: 600; }
+  .gene-pairs :global(.directory-bar) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 10px 0; }
+  .gene-pairs :global(.directory-bar p) { margin: 0; }
+  .gene-pairs :global(.directory-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .9rem; }
+  .gene-pairs :global(.pair-summary) { display: grid; gap: 8px; margin: 8px 0 0; }
+  .gene-pairs :global(.pair-summary dt) { font-size: .88rem; color: var(--subtle); }
+  .gene-pairs :global(.pair-summary dd) { margin: 0; }
+  .gene-pairs :global(.method-list), .gene-pairs :global(.mutual-partners) { font-size: .92rem; margin-top: 8px; }
+  .gene-pairs :global(.mutual-partners details) { margin-top: 6px; }
+  .gene-pairs :global(.mutual-partners summary) { cursor: pointer; }
+  .gene-pairs :global(.inline-links) { line-height: 1.55; }
   .gene-pairs :global(.pair-form), .gene-pairs :global(.study-filters) {
     display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px;
   }
@@ -19,9 +32,11 @@ import { isPages, sitePath } from '../lib/site';
   .gene-pairs :global(.pair-form :is(input, button)) { min-height: 40px; }
   .gene-pairs :global(.pair-hint), .gene-pairs :global(.reactome-id) { font-size: .87rem; color: var(--subtle); }
   .gene-pairs :global(.pair-hint) { margin: 5px 0 22px; }
-  .gene-pairs :global(.study-directory), .gene-pairs :global(.pair-report) { border-top: 1px solid var(--line); }
+  .gene-pairs :global(.study-directory) { border-top: 0; }
+  .gene-pairs :global(.pair-report) { border-top: 1px solid var(--line); }
   .gene-pairs :global(.study-filters) { padding: 10px 12px; background: var(--wash); align-items: center; }
-  .gene-pairs :global(.study-filters label) { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
+  .gene-pairs :global(.study-filters label) { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; max-width: 100%; }
+  .gene-pairs :global(.study-filters select) { max-width: 100%; }
   .gene-pairs :global(.study-filters input[type=search]) { width: 16ch; }
   .gene-pairs :global(.study-directory p), .gene-pairs :global(.pair-report p) { max-width: 78ch; }
   .gene-pairs :global(.pair-report header) { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 16px 0; }
@@ -38,11 +53,12 @@ import { isPages, sitePath } from '../lib/site';
   .gene-pairs :global(.shared-paper) { padding: 8px 0; }
   .gene-pairs :global(.cell-paper) { margin-top: 3px; font-weight: 400; }
   .gene-pairs :global(.cell-observation + .cell-observation) { margin-top: 8px; }
-  .gene-pairs :global(.data-table) { overflow-wrap: anywhere; }
+  .gene-pairs :global(.data-table) { overflow-wrap: break-word; }
   @media (max-width: 560px) {
     .gene-pairs :global(.pair-form) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .gene-pairs :global(.pair-form button) { grid-column: 1 / -1; justify-self: start; }
     .gene-pairs :global(input) { font-size: 16px; }
-    .gene-pairs :global(.data-table :is(th, td)) { font-size: .9rem; padding: 6px 4px; }
+    .gene-pairs :global(.data-table :is(th, td)) { font-size: .84rem; padding: 6px 4px; }
+    .gene-pairs :global(.study-directory th:first-child) { width: auto; }
   }
 </style>

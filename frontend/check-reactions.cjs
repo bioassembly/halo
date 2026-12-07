@@ -72,6 +72,10 @@ module.exports = async function checkReactions(page, base) {
   await page.getByText('Page 2 of 62', {exact:true}).waitFor();
   await page.goBack();
   await page.getByText('Page 1 of 62', {exact:true}).waitFor();
+  await page.getByLabel('Aging filter').selectOption('opposing');
+  await page.getByText('1–20 of 296 reactions with opposing senescence genes', {exact:true}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('aging'), 'opposing');
+  await results.getByText(/Opposing CellAge genes:/).first().waitFor();
   const index = await (await page.request.get(new URL('data/reaction-index.json', base).href)).json();
   const source = await (await page.request.get(new URL('data/reactome-gene-events.json', base).href)).json();
   const tsv = await (await page.request.get(new URL('data/reaction-assignments.tsv', base).href)).text();

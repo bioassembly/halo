@@ -6,7 +6,7 @@ export const roleNames = {
 } as const;
 export type Role = keyof typeof roleNames;
 export const roles = Object.keys(roleNames) as Role[];
-export type Occurrence = Pick<Reaction, 'glyph' | Role> & { diagram: string };
+export type Occurrence = Pick<Reaction, 'glyph' | 'productUses' | Role> & { diagram: string };
 export interface ReactionEntry {
   name: string;
   reactome?: string;

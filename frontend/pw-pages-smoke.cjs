@@ -253,6 +253,21 @@ async function checkAtlasPan(page, size) {
   await checkCenterAnchor('All labels', '[data-gene="gene:zmynd11"] circle');
   await mode.selectOption({label:'Overview'});
   await reset.press('Enter');
+  const color = page.getByRole('combobox', {name:'Color genes by'});
+  await color.selectOption('senescence');
+  await plot.locator('[data-gene][data-color-group="induces"]').first().waitFor();
+  await plot.locator('[data-gene][data-color-group="genage-only"]').first().waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Color mode overflows on ' + size);
+  if (size === 'desktop') {
+    const svgColored = page.waitForEvent('download');
+    await page.getByRole('button', {name:'Download figure (SVG)'}).click();
+    const coloredText = fs.readFileSync(await (await svgColored).path(), 'utf8');
+    assert.match(coloredText, /Induces senescence/);
+    assert.match(coloredText, /Inhibits senescence/);
+  }
+  await color.selectOption('source');
+  await plot.locator('[data-gene][data-color-group="both"]').first().waitFor();
+  await color.selectOption('connections');
 }
 
 async function checkAtlasComparison(page, size) {
@@ -990,6 +1005,16 @@ async function inspectLayouts(page, base) {
     const graph = JSON.parse(fs.readFileSync(await saved.path(), 'utf8'));
     assert.equal(graph.relations.length, 8188);
     assert.ok(graph.relations.every(r => r.curator_status === 'source_curated' && r.tenant_id == null));
+    for (const [label, expectedRows] of [
+      ['opposing-reaction-pairs.tsv', 116],
+      ['senescence-gap-candidates.tsv', 44],
+      ['switchpoint-reactions.tsv', 296],
+      ['process-bridges.tsv', 1111],
+    ]) {
+      const href = await page.getByRole('link', {name:label, exact:true}).getAttribute('href');
+      const text = await (await page.request.get(new URL(href, base).href)).text();
+      assert.equal(text.trimEnd().split('\n').length - 1, expectedRows, label);
+    }
     for (const extension of ['csv', 'jsonld', 'graphml', 'cypher', 'ttl']) {
       const response = await page.request.get(new URL('data/halo.' + extension, base).href);
       assert.equal(response.status(), 200, extension);

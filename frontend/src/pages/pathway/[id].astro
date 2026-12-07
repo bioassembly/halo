@@ -1,4 +1,5 @@
 ---
+import fs from 'node:fs';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { pathwayById, pathways, pathwayUrl, reactionUrl, release } from '../../lib/atlasPathways';
 import { children, diagramsFor, figures, reactions, type Reaction } from '../../lib/reactomeFigures';
@@ -6,6 +7,50 @@ import { events } from '../../data/reactome-gene-events.json';
 import { reactionGenes } from '../../lib/reactionGenes';
 import { sitePath } from '../../lib/site';
 import excerpts from '../../data/pathways.json';
+
+const cellAgeByEntrez = new Map<string, string>();
+{
+  const lines = fs.readFileSync(new URL('../../../../data/sources/cellage3.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/);
+  const headers = lines[0].replace(/^\uFEFF/, '').split('\t');
+  const entrezCol = headers.indexOf('Entrez ID');
+  const effectCol = headers.indexOf('Senescence Effect');
+  for (const line of lines.slice(1)) {
+    const cols = line.split('\t');
+    const id = cols[entrezCol]?.trim(), effect = cols[effectCol]?.trim();
+    if (id && effect && !cellAgeByEntrez.has(id)) cellAgeByEntrez.set(id, effect);
+  }
+}
+const genAgeEntrez = new Set<string>();
+{
+  const parseCsvRow = (line: string) => {
+    const out: string[] = [];
+    let cur = '', quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { if (quoted && line[i + 1] === '"') { cur += '"'; i++; } else quoted = !quoted; }
+      else if (ch === ',' && !quoted) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  };
+  const lines = fs.readFileSync(new URL('../../../../data/sources/genage_human.csv', import.meta.url), 'utf8').trim().split(/\r?\n/);
+  const headers = parseCsvRow(lines[0].replace(/^\uFEFF/, ''));
+  const entrezCol = headers.indexOf('entrez gene id');
+  for (const line of lines.slice(1)) {
+    const id = parseCsvRow(line)[entrezCol]?.trim();
+    if (id) genAgeEntrez.add(id);
+  }
+}
+function geneAnnotation(entrez: string, codes: string[]) {
+  const parts = [codes.join(', ')];
+  const effect = cellAgeByEntrez.get(entrez);
+  if (effect === 'Induces') parts.push('induces senescence');
+  else if (effect === 'Inhibits') parts.push('inhibits senescence');
+  else if (effect) parts.push('unclear senescence effect');
+  if (genAgeEntrez.has(entrez)) parts.push('GenAge');
+  return parts.join(', ');
+}
 
 export const getStaticPaths = () => [...new Set([...pathways.map(pathway => pathway.id), ...Object.keys(figures)])]
   .map(id => ({ params: { id } }));
@@ -101,10 +146,14 @@ function inputConnections(rows: Reaction[]) {
             <summary>{label} ({links.length})</summary>
             <ul>{links.map(link => <li><a href={'#' + link.reactionGlyph}>{byGlyph.get(link.reactionGlyph)!.name}</a> {verb} {link.participant}</li>)}</ul>
           </details>)}
-          {genes.length > 0 && <details class="linked-records event-genes">
-            <summary>Atlas genes assigned to this reaction ({genes.length})</summary>
-            <ul>{genes.map(([gene, codes]) => <li><a href={sitePath('explorer/?q=' + gene)}>{reactionGenes[gene].symbol}</a> ({codes.join(', ')})</li>)}</ul>
-          </details>}
+          {genes.length > 0 && (() => {
+            const ind = genes.filter(([g]) => cellAgeByEntrez.get(g) === 'Induces').length;
+            const inh = genes.filter(([g]) => cellAgeByEntrez.get(g) === 'Inhibits').length;
+            return <details class="linked-records event-genes">
+              <summary>Atlas genes assigned to this reaction ({genes.length}){ind > 0 && inh > 0 ? `: ${ind} induce, ${inh} inhibit senescence` : ''}</summary>
+              <ul>{genes.map(([gene, codes]) => <li><a href={sitePath('explorer/?q=' + gene)}>{reactionGenes[gene].symbol}</a> ({geneAnnotation(gene, codes)})</li>)}</ul>
+            </details>;
+          })()}
           <div class="reaction-links">
             <button type="button" class="locate">Locate in diagram</button>
             {row.reactome && <a class="source-event" href={'https://reactome.org/content/detail/' + row.reactome}>Reactome {row.reactome}</a>}

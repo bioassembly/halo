@@ -1,6 +1,7 @@
 import './geneNetwork.css';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import diagrams from '../data/pathways.json';
+import { api, type GeneProfile } from '../lib/api';
 import { assignedGenes, pathwayById, pathwayFamilies, pathways, reactionUrl, release } from '../lib/atlasPathways';
 import { downloadText } from '../lib/download';
 import type { GraphIndex } from '../lib/graphLayout';
@@ -13,6 +14,44 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
+type ColorMode = 'connections' | 'senescence' | 'source';
+
+const colorLegend: Record<Exclude<ColorMode, 'connections'>, { key: string; label: string; fill: string; stroke: string }[]> = {
+  senescence: [
+    { key: 'induces', label: 'Induces senescence', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'inhibits', label: 'Inhibits senescence', fill: '#1d6f7a', stroke: '#134d55' },
+    { key: 'unclear', label: 'Unclear effect', fill: '#7b568a', stroke: '#583b64' },
+    { key: 'genage-only', label: 'GenAge only', fill: '#c08218', stroke: '#895b0d' },
+  ],
+  source: [
+    { key: 'both', label: 'GenAge and CellAge', fill: '#5e4b8b', stroke: '#413263' },
+    { key: 'genage-only', label: 'GenAge only', fill: '#c08218', stroke: '#895b0d' },
+    { key: 'cellage-only', label: 'CellAge only', fill: '#1d6f7a', stroke: '#134d55' },
+  ],
+};
+
+function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: number) {
+  if (mode === 'connections' || !profile) {
+    return {
+      group: undefined,
+      fill: degree ? '#658e9f' : 'white',
+      stroke: degree ? '#557c8c' : '#718a97',
+      strokeWidth: degree ? .6 : 1.2,
+    };
+  }
+  const palette = colorLegend[mode];
+  let key: string;
+  if (mode === 'senescence') {
+    key = profile.cellage_effect === 'Induces' ? 'induces'
+      : profile.cellage_effect === 'Inhibits' ? 'inhibits'
+      : profile.cellage_effect ? 'unclear' : 'genage-only';
+  } else {
+    key = profile.genage_basis && profile.cellage_effect ? 'both'
+      : profile.genage_basis ? 'genage-only' : 'cellage-only';
+  }
+  const swatch = palette.find(item => item.key === key) ?? palette[0];
+  return { group: swatch.key, fill: swatch.fill, stroke: swatch.stroke, strokeWidth: degree ? .7 : 1.1 };
+}
 
 function toggleGene(ids: Set<string>, id: string) {
   const next = new Set(ids);
@@ -59,6 +98,14 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
   const [offset, setOffset] = useState(scroll.current);
   const [zoom, setZoom] = useState(1);
   const [allLabels, setAllLabels] = useState(false);
+  const [colorMode, setColorMode] = useState<ColorMode>('connections');
+  const [profiles, setProfiles] = useState<Record<string, GeneProfile>>();
+  useEffect(() => {
+    if (colorMode === 'connections' || profiles) return;
+    let active = true;
+    api.crossSource().then(data => { if (active) setProfiles(data.gene_profiles); }).catch(() => {});
+    return () => { active = false; };
+  }, [colorMode, profiles]);
   const [hovered, setHovered] = useState('');
   const [focusedGene, setFocusedGene] = useState('');
   const [listOpen, setListOpen] = useState(false);
@@ -288,7 +335,24 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
     };
     line(title, -18, 16);
     line(count(genes.length, 'gene') + ' · ' + count(pairs.length, 'physical association'), figure.height + 13, 12);
-    line(source, figure.height + 31, 10);
+    const legendItems = colorMode !== 'connections' && profiles ? colorLegend[colorMode] : undefined;
+    if (legendItems) {
+      let x = 12;
+      for (const item of legendItems) {
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', String(x + 4)); dot.setAttribute('cy', String(figure.height + 27)); dot.setAttribute('r', '4');
+        dot.setAttribute('fill', item.fill); dot.setAttribute('stroke', item.stroke); svg.append(dot);
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', String(x + 12)); txt.setAttribute('y', String(figure.height + 31));
+        txt.setAttribute('font-size', '10'); txt.textContent = item.label; svg.append(txt);
+        x += 24 + item.label.length * 5.8;
+      }
+      svg.setAttribute('height', String((figure.height + 92) * scale));
+      svg.setAttribute('viewBox', [0, -38, exportWidth, figure.height + 92].join(' '));
+      line(source, figure.height + 46, 10);
+    } else {
+      line(source, figure.height + 31, 10);
+    }
     downloadText(new XMLSerializer().serializeToString(svg), 'image/svg+xml;charset=utf-8',
       'halo-' + (selected?.id ?? (filter || 'gene-network')) + (only ? '-highlighted' : '') + '.svg');
   };
@@ -333,6 +397,13 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
         <p aria-live="polite">{count(genes.length, 'gene')} · {count(pairs.length, 'physical association')}</p>
       </div>
       <div className="network-display">
+        <label htmlFor="network-color-mode">Color genes by
+          <select id="network-color-mode" value={colorMode} onChange={e => setColorMode(e.target.value as ColorMode)}>
+            <option value="connections">Connections</option>
+            <option value="senescence">Senescence effect</option>
+            <option value="source">Database coverage</option>
+          </select>
+        </label>
         <label htmlFor="network-label-mode">Gene labels
           <select id="network-label-mode" value={allLabels ? 'all' : 'overview'} onChange={e => changeLabelMode(e.target.value === 'all')}>
             <option value="overview">Overview</option>
@@ -416,7 +487,8 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
               {count(singlePair.records, 'assay')} in {count(singlePair.publications, 'paper')}
             </text>
           </a>}
-          <GeneMarks key={filter} nodes={figure.nodes} small={figure.small} scale={markScale} filter={filter} highlighted={highlighted} onGene={onGene} />
+          <GeneMarks key={filter} nodes={figure.nodes} small={figure.small} scale={markScale} filter={filter} highlighted={highlighted}
+            colorMode={colorMode} profiles={profiles} onGene={onGene} />
           {neighbors && <g data-focus="" pointerEvents="none" fill="none" stroke="#366e82">
             {[...neighbors].map(id => { const p = figure.points.get(id)!; return <circle key={id} cx={p.x} cy={p.y} r={4.8 / markScale} />; })}
             <circle cx={figure.points.get(activeGene)!.x} cy={figure.points.get(activeGene)!.y}
@@ -442,7 +514,14 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
       </div>
     </div>
     <div className="network-footer">
-      <span className="network-legend"><i /> Gene <i className="association" /> BioGRID physical association</span>
+      <span className="network-legend">
+        {colorMode !== 'connections' && profiles
+          ? colorLegend[colorMode].map(item => <span className="legend-swatch" key={item.key}>
+            <i style={{ background: item.fill, border: `1px solid ${item.stroke}` }} /> {item.label}
+          </span>)
+          : <><i /> Gene</>}
+        <span className="legend-swatch"><i className="association" /> BioGRID physical association</span>
+      </span>
       <span className="network-context">{focused && neighbors ? focused.label + ' · ' + count(neighbors.size, 'partner') + ' in view' : 'Select a gene to view its connections.'}</span>
       <button type="button" onClick={exportFigure}>Download figure (SVG)</button>
     </div>
@@ -455,18 +534,23 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
 
 
 // Keep the thousand gene marks stable while the pointer moves between neighborhoods.
-const GeneMarks = memo(function GeneMarks({ nodes, small, scale, filter, highlighted, onGene }: {
-  nodes: NetworkNode[]; small: boolean; scale: number; filter: string; highlighted: Set<string>; onGene: OpenGene;
+const GeneMarks = memo(function GeneMarks({ nodes, small, scale, filter, highlighted, colorMode, profiles, onGene }: {
+  nodes: NetworkNode[]; small: boolean; scale: number; filter: string; highlighted: Set<string>;
+  colorMode: ColorMode; profiles?: Record<string, GeneProfile>; onGene: OpenGene;
 }) {
-  return <g>{nodes.map(({ gene, x, y, degree }) => <a key={gene.id} data-gene={gene.id} data-degree={degree}
-    data-highlighted={highlighted.has(gene.id) ? '' : undefined}
-    href={geneUrl(gene.id, filter)} aria-label={gene.label} tabIndex={-1}
-    onClick={e => openGene(e, gene.id, onGene)}>
-    <title>{gene.label} · {count(degree, 'partner')} in this view</title>
-    <circle cx={x} cy={y} r={(small ? 9 : 4.5) / scale} fill="transparent" />
-    <circle cx={x} cy={y} r={(small ? 4.5 : degree ? Math.min(4.7, 1.8 + Math.sqrt(degree) * .20) : 2.7) / scale}
-      fill={degree ? '#658e9f' : 'white'} stroke={degree ? '#557c8c' : '#718a97'} strokeWidth={(degree ? .6 : 1.2) / scale} />
-    {highlighted.has(gene.id) && <circle cx={x} cy={y} r={(small ? 7 : 6.2) / scale} fill="none"
-      stroke={highlightColor} strokeWidth={2 / scale} pointerEvents="none" />}
-  </a>)}</g>;
+  return <g>{nodes.map(({ gene, x, y, degree }) => {
+    const style = geneColor(colorMode, profiles?.[gene.ids?.entrez ?? ''], degree);
+    return <a key={gene.id} data-gene={gene.id} data-degree={degree}
+      data-color-group={style.group}
+      data-highlighted={highlighted.has(gene.id) ? '' : undefined}
+      href={geneUrl(gene.id, filter)} aria-label={gene.label} tabIndex={-1}
+      onClick={e => openGene(e, gene.id, onGene)}>
+      <title>{gene.label} · {count(degree, 'partner')} in this view</title>
+      <circle cx={x} cy={y} r={(small ? 9 : 4.5) / scale} fill="transparent" />
+      <circle cx={x} cy={y} r={(small ? 4.5 : degree ? Math.min(4.7, 1.8 + Math.sqrt(degree) * .20) : 2.7) / scale}
+        fill={style.fill} stroke={style.stroke} strokeWidth={style.strokeWidth / scale} />
+      {highlighted.has(gene.id) && <circle cx={x} cy={y} r={(small ? 7 : 6.2) / scale} fill="none"
+        stroke={highlightColor} strokeWidth={2 / scale} pointerEvents="none" />}
+    </a>;
+  })}</g>;
 });

@@ -83,10 +83,46 @@ module.exports = async function checkGenePairs(page, base) {
   await browse('compare/?a=DKC1&b=TERT');
   await page.getByRole('heading', {name:'Shared pathway reactions (7)'}).waitFor();
   await page.getByText(/No assay for this pair in the BioGRID/).waitFor();
+  await page.getByText('Shared physical partners in BioGRID (2):').waitFor();
+  await page.getByRole('link', {name:'RUVBL2', exact:true}).waitFor();
   await page.getByRole('link', {name:'View both genes on the map'}).click();
   await page.getByText('2 genes · 0 physical associations', {exact:true}).waitFor();
   assert.equal(await plot.locator('[data-gene]').count(), 2);
   assert.equal(await plot.getByRole('link', {name:/^View \d+ assay/}).count(), 0);
+
+  await browse('compare/?a=RUVBL2&b=CDK2');
+  const consecutive = page.getByRole('region', {name:/^Consecutive pathway reactions/});
+  await consecutive.getByText('Telomerase RNP', {exact:true}).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await browse('compare/');
+  const tabs = page.getByRole('group', {name:'Cross-source pair views'});
+  await tabs.getByRole('button', {name:'Opposing in reaction (116)'}).click();
+  await page.getByText('116 gene pairs.').waitFor();
+  await page.getByLabel('Cell context').selectOption('both_non_cancer');
+  await page.getByText('26 gene pairs.').waitFor();
+  const oppDownload = page.waitForEvent('download');
+  await page.getByRole('button', {name:'Download filtered (TSV)'}).click();
+  const oppTsv = fs.readFileSync(await (await oppDownload).path(), 'utf8').trimEnd().split('\n');
+  assert.equal(oppTsv.length, 27);
+  await page.getByRole('link', {name:'MTOR and RPTOR', exact:true}).click();
+  await page.getByRole('heading', {name:'MTOR and RPTOR', exact:true}).waitFor();
+  await page.getByText(/Opposite reported CellAge effects/).waitFor();
+  await page.getByText('Shared physical partners in BioGRID (11):').waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await browse('compare/?view=gap-candidates');
+  await page.getByText('44 GenAge candidates.').waitFor();
+  await page.getByRole('link', {name:'RPA1', exact:true}).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await browse('compare/?view=process-bridges');
+  await page.getByText('1111 cross-process pairs.').waitFor();
+  await page.getByLabel('First process').selectOption('R-HSA-9612973');
+  await page.getByLabel('Second process').selectOption('R-HSA-109606');
+  await page.getByRole('link', {name:'BCL2 and BECN1', exact:true}).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
   await browse('compare/?a=FRAP1&b=MTOR');
   await page.getByRole('alert').getByText(/Both entries refer to MTOR/).waitFor();
   await browse('compare/?a=MTOR&b=missing-gene');

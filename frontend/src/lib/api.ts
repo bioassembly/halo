@@ -77,6 +77,96 @@ export interface StudyPair {
   cellage_genes: string[];
 }
 
+export interface CrossSourceProcess {
+  id: string;
+  name: string;
+}
+
+export interface CrossSourceReactionMeta {
+  name: string;
+  diagram: string;
+  glyph: string;
+}
+
+export interface GeneProfile {
+  id: string;
+  symbol: string;
+  genage_basis: string | null;
+  cellage_effect: 'Induces' | 'Inhibits' | 'Unclear' | 'Mixed' | null;
+  cellage_cancer: 'Yes' | 'No' | 'Mixed' | null;
+  cellage_types: string[];
+  processes: string[];
+  reaction_count: number;
+  biogrid_partners: number;
+}
+
+export interface ReactionPair {
+  relation_id: string;
+  genes: [string, string];
+  entrez: [string, string];
+  category: 'opposing' | 'concordant' | 'genage_gap' | 'genage_pair' | 'unclear';
+  effects: [string | null, string | null];
+  cancer_cells: [string | null, string | null];
+  context_match: 'both_non_cancer' | 'both_cancer' | 'mixed' | 'incomplete';
+  assays: number;
+  papers: number;
+  low_throughput_assays: number;
+  methods: string[];
+  reaction_count: number;
+  shared_reactions: string[];
+  shared_pmids: string[];
+}
+
+export interface GapCandidate {
+  id: string;
+  symbol: string;
+  entrez: string;
+  inclusion_basis: string;
+  co_reaction_count: number;
+  co_reaction_partners: { symbol: string; effect: string; papers: number; reactions: number }[];
+  total_cellage_partners: number;
+  inducing_partners: number;
+  inhibiting_partners: number;
+  processes: string[];
+}
+
+export interface SwitchpointReaction {
+  id: string;
+  name: string;
+  diagram: string;
+  glyph: string;
+  induces: string[];
+  inhibits: string[];
+  unclear: string[];
+  genage_only: string[];
+  biogrid_opposing_pairs: number;
+}
+
+export interface ProcessBridge {
+  relation_id: string;
+  genes: [string, string];
+  processes: [string[], string[]];
+  effects: [string | null, string | null];
+  assays: number;
+  papers: number;
+}
+
+export interface CrossSourceIndex {
+  sources: {
+    genage: { build: number };
+    cellage: { build: number };
+    biogrid: { release: string };
+    reactome: { release: number; diagrams: number };
+  };
+  processes: CrossSourceProcess[];
+  reactions: Record<string, CrossSourceReactionMeta>;
+  gene_profiles: Record<string, GeneProfile>;
+  reaction_pairs: ReactionPair[];
+  gap_candidates: GapCandidate[];
+  switchpoint_reactions: SwitchpointReaction[];
+  process_bridges: ProcessBridge[];
+}
+
 export interface SearchResponse {
   mode: string;
   rows: Relation[];
@@ -112,11 +202,20 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
   return (await res.json()) as T;
 }
 
+let crossSourcePending: Promise<CrossSourceIndex> | undefined;
+
 export const api = {
   health: () => get<{ status: string }>('/healthz'),
   map: (): Promise<MapSnapshot> => isPages ? snapshot.map() : get<MapSnapshot>('/api/v1/export/map'),
   studyPairs: () => isPages ? snapshot.browseData<StudyPair[]>('study-pairs.json')
     : get<StudyPair[]>('/api/v1/export/study-pairs'),
+  crossSource: (): Promise<CrossSourceIndex> => crossSourcePending ??= (
+    isPages ? snapshot.browseData<CrossSourceIndex>('cross-source.json')
+      : get<CrossSourceIndex>('/api/v1/export/cross-source')
+  ).catch(error => {
+    crossSourcePending = undefined;
+    throw error;
+  }),
   entities: (q = '', type = '', page = 1, size = 100) =>
     isPages ? snapshot.entities(q, type, page, size) : get<{ data: Entity[]; total: number }>('/api/v1/entities', { q, type, page, size }),
   entity: (eid: string) =>
