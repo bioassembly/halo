@@ -48,6 +48,8 @@ Each figure exports as a standalone SVG with editable text, a legend and its sou
 
 In **Gene pairs**, a paper appears in both databases when its PMID occurs in a BioGRID assay for the exact pair and in a CellAge observation for at least one member. “Both genes in the CellAge study” requires a CellAge record for each member with that PMID. Multiple assays and observations can come from one paper. A shared reaction requires assignments for both NCBI Gene IDs to the same Reactome event in the bundled diagrams. Open the diagram for molecular roles. The JSON comparison retains assignment codes, individual assay and observation records, and PubMed citations.
 
+**View both genes on the map** opens a two-gene figure. A physical association line shows the number of assays and papers and opens the assay records. The SVG download includes both gene names and the counts. When the pair has no BioGRID record, the figure shows the genes separately.
+
 - Search `FRAP1`, select `MTOR`, and switch to Aging records. The two connections show a GenAge listing and a CellAge observation, each with a link to its source.
 - Switch to physical associations and filter for `RICTOR`. The pair preview shows 55 papers and links to 85 BioGRID assay records. Selecting `Affinity Capture-MS` narrows the table and its TSV download to 10 records from eight papers.
 - In the same preview, open the three assays for Sarbassov et al. (2004). Filtering that paper to `Affinity Capture-Western` returns BioGRID records 251020 and 251021. The paper and method are preserved in the shared URL. [Sarbassov et al.](https://pubmed.ncbi.nlm.nih.gov/15268862/)

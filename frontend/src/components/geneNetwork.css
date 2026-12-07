@@ -32,6 +32,9 @@
 .gene-network-svg a { cursor: url('../assets/cursor-pointer.svg') 11 3, pointer; }
 .gene-network-svg[data-panning], .gene-network-svg[data-panning] a { cursor: url('../assets/cursor-grabbing.svg') 12 12, grabbing; }
 .gene-network-svg a:focus { outline: none; }
+.network-pair-link text { text-decoration: underline; }
+.network-pair-link:is(:hover, :focus-visible) text { fill: var(--ink); font-weight: 700; }
+.network-pair-link:focus-visible path { stroke: #49788a; stroke-width: 3; }
 .network-sources { display: flex; flex-wrap: wrap; margin: 2px 16px 10px; gap: 4px 20px; }
 .network-footer { border-top: 1px solid var(--line); justify-content: flex-start; font-size: .84rem; }
 .network-footer button { margin-left: auto; }

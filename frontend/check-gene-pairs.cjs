@@ -51,6 +51,18 @@ module.exports = async function checkGenePairs(page, base) {
   const plot = page.getByRole('region', {name:'Gene network figure'});
   await page.getByText('2 genes · 1 physical association', {exact:true}).waitFor();
   assert.equal(await plot.locator('[data-gene][data-highlighted]').count(), 2);
+  const line = plot.getByRole('link', {name:'View 18 assays for ASF1A and HIRA', exact:true});
+  await line.getByText('18 assays in 13 papers', {exact:true}).waitFor();
+  const svgDownload = page.waitForEvent('download');
+  await page.getByRole('button', {name:'Download figure (SVG)'}).click();
+  const exported = fs.readFileSync(await (await svgDownload).path(), 'utf8');
+  assert.match(exported, /18 assays in 13 papers/);
+  assert.doesNotMatch(exported, /data-assay-target/);
+  await line.press('Enter');
+  await page.getByText('18 assay records from 13 papers.', {exact:true}).waitFor();
+  assert.equal(new URL(page.url()).hash, '#record-biogrid-7290-25842');
+  await page.goBack();
+  await line.waitFor();
   await page.reload();
   await page.getByText('2 genes · 1 physical association', {exact:true}).waitFor();
   await page.getByRole('button', {name:'Show all genes in view'}).click();
@@ -74,6 +86,7 @@ module.exports = async function checkGenePairs(page, base) {
   await page.getByRole('link', {name:'View both genes on the map'}).click();
   await page.getByText('2 genes · 0 physical associations', {exact:true}).waitFor();
   assert.equal(await plot.locator('[data-gene]').count(), 2);
+  assert.equal(await plot.getByRole('link', {name:/^View \d+ assay/}).count(), 0);
   await browse('compare/?a=FRAP1&b=MTOR');
   await page.getByRole('alert').getByText(/Both entries refer to MTOR/).waitFor();
   await browse('compare/?a=MTOR&b=missing-gene');

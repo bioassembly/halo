@@ -5,7 +5,7 @@ import { assignedGenes, pathwayById, pathwayFamilies, pathways, reactionUrl, rel
 import { downloadText } from '../lib/download';
 import type { GraphIndex } from '../lib/graphLayout';
 import { geneLabelSize, networkFigure, networkLabels, segment, type NetworkNode } from '../lib/networkFigure';
-import { atlasSelectionPath, genePairPath, sitePath } from '../lib/site';
+import { atlasSelectionPath, entityPath, genePairPath, sitePath } from '../lib/site';
 
 const number = (n: number) => n.toLocaleString('en-US');
 const count = (n: number, word: string) => number(n) + ' ' + word + (n === 1 ? '' : 's');
@@ -232,6 +232,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
       .map(pair => segment(figure.points.get(pair.from)!, figure.points.get(pair.to)!)).join('')
     : '', [figure.points, highlighted, pairs]);
   const neighbors = figure.adjacent.get(activeGene);
+  const singlePair = genes.length === 2 && pairs.length === 1 ? pairs[0] : undefined;
   const focused = graph.entities.get(activeGene);
   const scrollable = zoom > 1 || figure.width > width || figure.height > overview.height;
   const markScale = allLabels ? zoom : 1;
@@ -253,6 +254,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
     svg.removeAttribute('data-zoomed');
     svg.removeAttribute('data-panning');
     svg.querySelectorAll('[data-focus]').forEach(el => el.remove());
+    svg.querySelector('[data-assay-target]')?.remove();
     svg.querySelector('[data-network-labels]')?.remove();
     svg.querySelectorAll('a').forEach(a => {
       if (!a.hasAttribute('data-gene')) { a.replaceWith(...a.childNodes); return; }
@@ -306,7 +308,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
     <div className="network-comparison">
       <div>
         <label htmlFor="network-comparison-gene">Highlight or hide a gene</label>
-        <input id="network-comparison-gene" list="network-comparison-options" placeholder="Gene symbol" autoComplete="off"
+        <input id="network-comparison-gene" list="network-comparison-options" placeholder="Symbol" autoComplete="off"
           value={comparisonQuery} onChange={e => setComparisonQuery(e.target.value)} />
         <datalist id="network-comparison-options">{comparisonOptions}</datalist>
         <button type="button" disabled={!comparisonId || comparisonHidden}
@@ -379,7 +381,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
           }}
           onFocus={e => {
             const anchor = (e.target as Element).closest('a[data-gene]');
-            if (!anchor) return;
+            if (!anchor) { setFocusedGene(''); return; }
             e.currentTarget.querySelector('[data-gene][tabindex="0"]')?.setAttribute('tabindex', '-1');
             anchor.setAttribute('tabindex', '0');
             setFocusedGene(anchor.getAttribute('data-gene')!);
@@ -406,6 +408,14 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
           {neighbors && <path data-focus="" fill="none" stroke="#366e82" strokeWidth="1.6" pointerEvents="none"
             d={[...neighbors].map(id => segment(figure.points.get(activeGene)!, figure.points.get(id)!)).join('')} />}
           {highlightedEdges && <path d={highlightedEdges} fill="none" stroke={highlightColor} strokeWidth="1.8" pointerEvents="none" />}
+          {singlePair && <a className="network-pair-link" href={entityPath(singlePair.from, singlePair.id)}
+            aria-label={`View ${count(singlePair.records, 'assay')} for ${genes[0].label} and ${genes[1].label}`}>
+            <path data-assay-target="" d={figure.edges} fill="none" stroke="transparent" strokeWidth="24" pointerEvents="stroke" />
+            <text x={(figure.points.get(singlePair.from)!.x + figure.points.get(singlePair.to)!.x) / 2}
+              y={figure.points.get(singlePair.from)!.y - 10} textAnchor="middle" fontSize="12" fill="#2b5f73">
+              {count(singlePair.records, 'assay')} in {count(singlePair.publications, 'paper')}
+            </text>
+          </a>}
           <GeneMarks key={filter} nodes={figure.nodes} small={figure.small} scale={markScale} filter={filter} highlighted={highlighted} onGene={onGene} />
           {neighbors && <g data-focus="" pointerEvents="none" fill="none" stroke="#366e82">
             {[...neighbors].map(id => { const p = figure.points.get(id)!; return <circle key={id} cx={p.x} cy={p.y} r={4.8 / markScale} />; })}
