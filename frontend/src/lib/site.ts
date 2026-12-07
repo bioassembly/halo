@@ -5,6 +5,23 @@ export function sitePath(path = '') {
   return base + path.replace(/^\/+/, '');
 }
 
+export function genePairPath(a = '', b = '') {
+  const params = new URLSearchParams();
+  if (a) params.set('a', a);
+  if (b) params.set('b', b);
+  return sitePath('compare/') + (params.size ? '?' + params : '');
+}
+
+export function atlasSelectionPath(ids: Iterable<string>, only: boolean, query = '') {
+  const params = new URLSearchParams(query);
+  params.set('view', 'atlas');
+  params.delete('highlight');
+  for (const id of ids) params.append('highlight', id);
+  if (only) params.set('scope', 'highlighted');
+  else params.delete('scope');
+  return sitePath('?' + params);
+}
+
 export function entityPath(id: string, edge?: string, pmid?: string) {
   const fragment = edge ? '#record-' + encodeURIComponent(edge) : '';
   const params = new URLSearchParams({ id });

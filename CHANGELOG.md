@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Compare two genes across BioGRID assays, Reactome reactions and CellAge studies. Browse pairs whose records cite the same paper and download a comparison as JSON.
 - Drag and zoom the gene network, then return to the same view after inspecting a gene. Highlight several genes, hide or restore them, and switch between overview and all gene labels.
 - Zoom in, zoom out, or reset the view from the toolbar beside the gene map.
 - Keep the map layout steady when scrollbars appear and use black hand cursors on the plot.

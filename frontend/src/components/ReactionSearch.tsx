@@ -1,27 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { geneReactionsUrl, reactionGenes } from '../lib/reactionGenes';
-import { matchingParticipants, roleNames, roles, textMatches, type Occurrence, type ReactionIndex, type Role } from '../lib/reactionSearch';
+import { geneReactionsUrl, geneSuggestions, reactionGenes, resolveGene } from '../lib/reactionGenes';
+import { diagramLink, loadReactionIndex, matchingParticipants, roleNames, roles, textMatches, type ReactionIndex, type Role } from '../lib/reactionSearch';
 import { sitePath } from '../lib/site';
 
 type View = { gene: boolean; term: string; role: Role | ''; page: number };
 const first: View = { gene: false, term: '', role: '', page: 1 };
 const pageSize = 20;
-const byTerm = new Map<string, string | undefined>();
-const geneNames = new Set<string>();
-for (const [id, gene] of Object.entries(reactionGenes)) {
-  geneNames.add(gene.symbol);
-  for (const name of gene.aliases ?? []) {
-    const key = name.toLowerCase();
-    geneNames.add(name);
-    if (!byTerm.has(key)) byTerm.set(key, id);
-    else if (byTerm.get(key) !== id) byTerm.set(key, undefined);
-  }
-}
-for (const [id, gene] of Object.entries(reactionGenes)) {
-  byTerm.set(id, id);
-  byTerm.set(gene.symbol.toLowerCase(), id);
-}
-const suggestions = [...geneNames].filter(name => byTerm.get(name.toLowerCase())).sort((a, b) => a.localeCompare(b, 'en'));
 
 function readView(): View {
   const params = new URLSearchParams(location.search);
@@ -34,14 +18,12 @@ function readView(): View {
 
 function address(view: View) {
   const params = new URLSearchParams();
-  if (view.gene) params.set('gene', byTerm.get(view.term.toLowerCase()) ?? view.term);
+  if (view.gene) params.set('gene', resolveGene(view.term) ?? view.term);
   else if (view.term) params.set('q', view.term);
   if (!view.gene && view.role) params.set('role', view.role);
   if (view.page > 1) params.set('page', String(view.page));
   return sitePath('reactions/') + (params.size ? '?' + params : '');
 }
-
-const diagramLink = (occurrence: Occurrence) => sitePath('pathway/' + occurrence.diagram + '/#' + occurrence.glyph);
 
 export default function ReactionSearch() {
   const [view, setView] = useState(first);
@@ -50,11 +32,11 @@ export default function ReactionSearch() {
   const [index, setIndex] = useState<ReactionIndex>();
   const [failed, setFailed] = useState(false);
   const resultCount = useRef<HTMLParagraphElement>(null);
-  const geneId = byTerm.get(view.term.toLowerCase());
+  const geneId = resolveGene(view.term);
   const gene = geneId ? reactionGenes[geneId] : undefined;
   const show = (next: View) => {
     setView(next);
-    const id = byTerm.get(next.term.toLowerCase());
+    const id = resolveGene(next.term);
     setDraft(next.gene && id ? reactionGenes[id].symbol : next.term);
     setRole(next.role);
   };
@@ -68,10 +50,7 @@ export default function ReactionSearch() {
     restore();
     window.addEventListener('popstate', restore);
     const controller = new AbortController();
-    fetch(sitePath('data/reaction-index.json'), { signal: controller.signal }).then(response => {
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json() as Promise<ReactionIndex>;
-    }).then(setIndex).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    loadReactionIndex(controller.signal).then(setIndex).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => { controller.abort(); window.removeEventListener('popstate', restore); };
   }, []);
   const matches = useMemo(() => {
@@ -94,7 +73,7 @@ export default function ReactionSearch() {
     resultCount.current?.focus();
   };
   const switchMode = (gene: boolean) => navigate({ ...first, gene, term: draft.trim() });
-  const hints = view.gene && draft.trim() ? suggestions
+  const hints = view.gene && draft.trim() ? geneSuggestions
     .filter(name => name.toLowerCase().startsWith(draft.trim().toLowerCase())).slice(0, 15) : [];
   let status = 'Loading reactions…';
   if (index) {

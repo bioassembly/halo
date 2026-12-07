@@ -5,7 +5,7 @@ import { assignedGenes, pathwayById, pathwayFamilies, pathways, reactionUrl, rel
 import { downloadText } from '../lib/download';
 import type { GraphIndex } from '../lib/graphLayout';
 import { geneLabelSize, networkFigure, networkLabels, segment, type NetworkNode } from '../lib/networkFigure';
-import { sitePath } from '../lib/site';
+import { atlasSelectionPath, genePairPath, sitePath } from '../lib/site';
 
 const number = (n: number) => n.toLocaleString('en-US');
 const count = (n: number, word: string) => number(n) + ' ' + word + (n === 1 ? '' : 's');
@@ -18,6 +18,12 @@ function toggleGene(ids: Set<string>, id: string) {
   const next = new Set(ids);
   if (!next.delete(id)) next.add(id);
   return next;
+}
+
+function readHighlights(graph: GraphIndex) {
+  const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  const ids = new Set(params.getAll('highlight').filter(id => graph.entities.get(id)?.type === 'Gene'));
+  return { ids, only: ids.size > 0 && params.get('scope') === 'highlighted' };
 }
 
 function visibleCenter(start: number, size: number, windowSize: number) {
@@ -57,10 +63,23 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
   const [focusedGene, setFocusedGene] = useState('');
   const [listOpen, setListOpen] = useState(false);
   const [comparisonQuery, setComparisonQuery] = useState('');
-  const [highlighted, setHighlighted] = useState(() => new Set<string>());
+  const [{ ids: highlighted, only }, setHighlights] = useState(() => readHighlights(graph));
+  useEffect(() => {
+    const restore = () => setHighlights(readHighlights(graph));
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, [graph]);
+  const changeHighlights = (ids: Set<string>, limit: boolean) => {
+    const nextOnly = limit && ids.size > 0;
+    if (only !== nextOnly) resetView();
+    setHighlights({ ids, only: nextOnly });
+    history.replaceState(history.state, '', atlasSelectionPath(ids, nextOnly, location.search) + location.hash);
+  };
   const [hiddenGenes, setHiddenGenes] = useState(() => new Set<string>());
+  const included = only ? highlighted : undefined;
   const visibleAtlasGenes = useMemo(() => new Set([...graph.entities.values()]
-    .filter(gene => gene.type === 'Gene' && !hiddenGenes.has(gene.id))), [graph, hiddenGenes]);
+    .filter(gene => gene.type === 'Gene' && !hiddenGenes.has(gene.id) && (!included || included.has(gene.id)))),
+    [graph, hiddenGenes, included]);
   const pathwayCounts = useMemo(() => {
     const countsByEntrez = new Map<string, number>();
     for (const gene of visibleAtlasGenes) {
@@ -217,7 +236,8 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
   const scrollable = zoom > 1 || figure.width > width || figure.height > overview.height;
   const markScale = allLabels ? zoom : 1;
   const matchingDiagram = diagrams.pathways.find(item => item.reactome === filter);
-  const title = selected?.name ?? (filter === 'unassigned' ? 'Genes outside the selected pathways' : 'Human aging gene network');
+  const title = selected?.name ?? (filter === 'unassigned' ? 'Genes outside the selected pathways'
+    : only ? 'Highlighted gene network' : 'Human aging gene network');
   const source = 'BioGRID 4.4.244 · GenAge 21 · CellAge 3' + (selected ? ' · Reactome ' + release + ' (' + selected.id + ')' : '');
   const exportFigure = () => {
     const svg = drawing.current!.cloneNode(true) as SVGSVGElement;
@@ -268,7 +288,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
     line(count(genes.length, 'gene') + ' · ' + count(pairs.length, 'physical association'), figure.height + 13, 12);
     line(source, figure.height + 31, 10);
     downloadText(new XMLSerializer().serializeToString(svg), 'image/svg+xml;charset=utf-8',
-      'halo-' + (selected?.id ?? (filter || 'gene-network')) + '.svg');
+      'halo-' + (selected?.id ?? (filter || 'gene-network')) + (only ? '-highlighted' : '') + '.svg');
   };
   return <div className="gene-network" hidden={hidden}>
     <div className="network-tools">
@@ -285,17 +305,21 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
     </div>
     <div className="network-comparison">
       <div>
-        <label htmlFor="network-comparison-gene">Compare genes</label>
+        <label htmlFor="network-comparison-gene">Highlight or hide a gene</label>
         <input id="network-comparison-gene" list="network-comparison-options" placeholder="Gene symbol" autoComplete="off"
           value={comparisonQuery} onChange={e => setComparisonQuery(e.target.value)} />
         <datalist id="network-comparison-options">{comparisonOptions}</datalist>
         <button type="button" disabled={!comparisonId || comparisonHidden}
           aria-pressed={!!comparisonId && !comparisonHidden && highlighted.has(comparisonId)}
-          onClick={() => comparisonId && setHighlighted(ids => toggleGene(ids, comparisonId))}>Highlight</button>
+          onClick={() => comparisonId && changeHighlights(toggleGene(highlighted, comparisonId), only)}>Highlight</button>
         <button type="button" disabled={!comparisonId}
           onClick={() => comparisonId && setHiddenGenes(ids => toggleGene(ids, comparisonId))}>
           {comparisonHidden ? 'Restore' : 'Hide'}
         </button>
+        {highlighted.size > 0 && <button type="button" onClick={() => changeHighlights(highlighted, !only)}>
+          {only ? 'Show all genes in view' : 'Show only highlighted genes'}</button>}
+        {highlightedNames.length === 2 && <a href={genePairPath(highlightedNames[0], highlightedNames[1])}>
+          Compare {highlightedNames.join(' and ')}</a>}
       </div>
       <p role="status">{[
         highlightedNames.length ? 'Highlighted ' + highlightedNames.join(', ') : '',

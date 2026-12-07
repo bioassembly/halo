@@ -1,4 +1,4 @@
-import { entityPath, sitePath } from "../lib/site";
+import { entityPath, genePairPath, sitePath } from "../lib/site";
 import { useEffect, useState } from 'react';
 import { api, type EntityDetail } from '../lib/api';
 import pathways from '../data/pathways.json';
@@ -41,6 +41,7 @@ export default function EntityIsland() {
     <div className="entity-heading"><h1>{entity.label}</h1>
     {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
     <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
+      {entity.type === 'Gene' && <a href={genePairPath(entity.label)}>Compare {entity.label} with another gene</a>}
       <GeneReactionLink entrez={entity.ids?.entrez} />
       {!!interactions.length && <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a>}
       {pathwayLinks.map(link => <a key={link.url} href={link.url}>View in {link.label}</a>)}

@@ -8,7 +8,7 @@ A controlled visualization study found that matrices supported many adjacency an
 
 ## Reading a connection
 
-The gene network shows all 1,060 catalogue genes. A line joins two gene products with a physical association in the imported BioGRID release. Genes with no partner in the current view appear below the connected genes. Point size follows the number of partners. Drag to pan, or focus the plot and use the arrow keys. Open **Compare genes** to highlight, hide or restore genes. The overview prioritizes highlighted genes, their neighbors and hubs. **All labels** gives each gene a labeled slot. Select a gene to inspect its records and return to the same viewpoint.
+The gene network shows all 1,060 catalogue genes. A line joins two gene products with a physical association in the imported BioGRID release. Genes with no partner in the current view appear below the connected genes. Point size follows the number of partners. Drag to pan, or focus the plot and use the arrow keys. Highlight two genes to open their comparison from the map. The overview prioritizes highlighted genes, their neighbors and hubs. **All labels** gives each gene a labeled slot. Select a gene to inspect its records and return to the same viewpoint.
 
 The pathway selector covers 14 human processes in Reactome release 98 and their descendants. These include DNA repair, autophagy, cell cycle checkpoints, telomere maintenance and mitochondrial biogenesis. HALO matches NCBI Gene IDs in GenAge and CellAge to Reactome’s all-levels assignments. The 178 pathways include 328 catalogue genes, with 2,064 memberships. Parent processes inherit members from their subpathways. A membership describes participation in that process. Filtering retains observed BioGRID pairs for which both genes belong to the selection. Each pathway links to a record with the original Reactome figure. [Reactome release 98 gene assignments](https://reactome.org/download/98/NCBI2Reactome_All_Levels.txt) · [Reactome downloads](https://reactome.org/download-data)
 
@@ -45,6 +45,8 @@ The curated diagram overview joins mTOR signaling and autophagy at the shared mT
 Each figure exports as a standalone SVG with editable text, a legend and its source. HALO uses simplified relationship diagrams whose symbols are defined in the legend. [Systems Biology Graphical Notation specifications](https://sbgn.github.io/specifications)
 
 ## Example checks
+
+In **Gene pairs**, a paper appears in both databases when its PMID occurs in a BioGRID assay for the exact pair and in a CellAge observation for at least one member. “Both genes in the CellAge study” requires a CellAge record for each member with that PMID. Multiple assays and observations can come from one paper. A shared reaction requires assignments for both NCBI Gene IDs to the same Reactome event in the bundled diagrams. Open the diagram for molecular roles. The JSON comparison retains assignment codes, individual assay and observation records, and PubMed citations.
 
 - Search `FRAP1`, select `MTOR`, and switch to Aging records. The two connections show a GenAge listing and a CellAge observation, each with a link to its source.
 - Switch to physical associations and filter for `RICTOR`. The pair preview shows 55 papers and links to 85 BioGRID assay records. Selecting `Affinity Capture-MS` narrows the table and its TSV download to 10 records from eight papers.

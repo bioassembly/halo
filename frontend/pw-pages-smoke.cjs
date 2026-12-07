@@ -127,6 +127,16 @@ async function checkAtlasPan(page, size) {
   };
   await controls.getByText('100%', {exact:true}).waitFor();
   await toolbarBox();
+  const widths = await plot.evaluate(el => {
+    const root = document.documentElement;
+    const saved = root.style.overflowY;
+    const before = el.clientWidth;
+    root.style.overflowY = 'hidden';
+    const withoutPageScrollbar = el.clientWidth;
+    root.style.overflowY = saved;
+    return [before, withoutPageScrollbar, el.clientWidth];
+  });
+  assert.deepEqual(widths, [widths[0], widths[0], widths[0]], 'Showing the page scrollbar changed the plot width on ' + size);
   assert.ok(await controls.getByRole('button').evaluateAll(buttons => buttons.every(button => {
     const {width, height} = button.getBoundingClientRect();
     return width >= 44 && height >= 44;
@@ -247,7 +257,7 @@ async function checkAtlasPan(page, size) {
 
 async function checkAtlasComparison(page, size) {
   const plot = page.getByRole('region', {name:'Gene network figure'});
-  const compare = page.getByLabel('Compare genes', {exact:true});
+  const compare = page.getByLabel('Highlight or hide a gene', {exact:true});
   const pathway = page.getByLabel('Reactome pathway', {exact:true});
   const tp53 = plot.getByRole('link', {name:'TP53', exact:true});
   const marked = () => plot.locator('[data-gene][data-highlighted]').evaluateAll(nodes => nodes.map(node => node.dataset.gene));
@@ -269,6 +279,8 @@ async function checkAtlasComparison(page, size) {
     await activate('Highlight');
     if (!touch) await plot.locator('[data-label-for="gene:egfr"]').hover();
     await page.getByText('Highlighted EGFR, TP53', {exact:true}).waitFor();
+    assert.equal(await page.getByRole('link', {name:'Compare EGFR and TP53'}).getAttribute('href'),
+      new URL('compare/?a=EGFR&b=TP53', page.url()).pathname + '?a=EGFR&b=TP53');
     assert.deepEqual(await marked(), ['gene:egfr', 'gene:tp53']);
     assert.equal(new URL(page.url()).searchParams.get('node'), null, 'Comparing should keep the map open');
     await tp53.press('Enter');
@@ -378,12 +390,20 @@ async function inspectLayouts(page, base) {
       ['members', '?view=atlas&reactome=R-HSA-171319'],
       ['reactome', 'pathway/R-HSA-171319/'],
       ['reaction-search', 'reactions/?gene=7015'],
+      ['gene-pairs', 'compare/?a=TP53&b=CDKN1A'],
       ['reaction-location', 'pathway/R-HSA-157579/#reactionVertex_164616_26'],
       ['pair', '?node=gene%3Amtor&layer=interactions&filter=RICTOR&edge=biogrid-2475-253260'],
       ['assays', 'entity/?id=gene%3Amtor&pmid=15268862&method=Affinity+Capture-Western#record-biogrid-2475-253260'],
       ['senescence', '?node=gene%3Aatf6&layer=aging']
     ]) {
       await page.goto(new URL(query, base).href);
+      if (name === 'gene-pairs') {
+        await page.getByRole('heading', {name:'TP53 and CDKN1A', exact:true}).waitFor();
+        await page.getByRole('region', {name:'Shared pathway reactions (1)'}).getByRole('link', {name:'R-HSA-4647613'}).waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Gene comparison overflows on ' + size);
+        if (directory) await page.locator('main').screenshot({path:path.join(directory, size + '-' + name + '.png')});
+        continue;
+      }
       if (name === 'reaction-search') {
         await page.getByText('7 reactions assigned to TERT', {exact:true}).waitFor();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Reaction search overflows on ' + size);
@@ -683,8 +703,9 @@ async function inspectLayouts(page, base) {
     await page.goBack();
     await directory.getByText('1 of 178 pathways').waitFor();
     assert.equal(await directory.getByLabel('Process', {exact:true}).inputValue(), 'R-HSA-157579');
-    await page.getByRole('link', {name:'Pathway diagrams (4)', exact:true}).click();
-    const diagrams = page.getByRole('region', {name:'Pathway diagrams', exact:true});
+    await page.getByRole('link', {name:'Simplified diagrams (4)', exact:true}).click();
+    const diagrams = page.getByRole('region', {name:'Simplified pathway diagrams', exact:true});
+    await diagrams.getByText(/links to 57 original Reactome diagrams/).waitFor();
     const overview = diagrams.locator('svg.research-figure-svg');
     await overview.getByRole('link', {name:'mTORC1 phosphorylates ULK1 (Ser758)', exact:true}).waitFor();
     assert.equal(await overview.locator('[data-molecule="mtorc1"]').count(), 1);
@@ -1002,6 +1023,7 @@ async function inspectLayouts(page, base) {
     await cellageRecord.getByRole('link', {name:'PMID 28803844'}).waitFor();
     await cellageRecord.and(page.locator(':focus')).waitFor();
     await require('./check-reactions.cjs')(page, base);
+    await require('./check-gene-pairs.cjs')(page, base);
     await inspectLayouts(page, base);
     assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
     assert.deepEqual(errors, []);

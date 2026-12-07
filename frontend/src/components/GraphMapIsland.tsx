@@ -3,7 +3,7 @@ import { api, type Evidence } from '../lib/api';
 import { assayMethods, assaysByPaper, countLabel } from '../lib/assays';
 import { atlasFigure, indexGraph, layerConnections, matchesConnection, relationLabel } from '../lib/graphLayout';
 import type { GraphIndex, Layer, MapLink, View } from '../lib/graphLayout';
-import { entityPath, sitePath } from '../lib/site';
+import { entityPath, genePairPath, sitePath } from '../lib/site';
 import pathways from '../data/pathways.json';
 import { pathwayById } from '../lib/atlasPathways';
 import GeneNetwork from './GeneNetwork';
@@ -268,6 +268,7 @@ function PairPreview({ id, from, to, record, clear, explore }: {
           {countLabel(assays.length, 'assay')}</a>{assayMethods(assays).map(method => ' · ' + method).join('')}</span>
       </li>)}</ul>}
     <div className="pair-actions"><a href={entityPath(id, record.id)}>View all {record.records} records</a>
+      {from !== to && <a href={genePairPath(from, to)}>Compare {from} and {to}</a>}
       <button type="button" onClick={explore}>Explore {to}</button></div>
   </section>;
 }

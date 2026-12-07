@@ -69,6 +69,14 @@ export interface MapSnapshot {
   relations: MapRelation[];
 }
 
+export interface StudyPair {
+  relation_id: string;
+  genes: [string, string];
+  pmid: string;
+  assays: number;
+  cellage_genes: string[];
+}
+
 export interface SearchResponse {
   mode: string;
   rows: Relation[];
@@ -107,6 +115,8 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
 export const api = {
   health: () => get<{ status: string }>('/healthz'),
   map: (): Promise<MapSnapshot> => isPages ? snapshot.map() : get<MapSnapshot>('/api/v1/export/map'),
+  studyPairs: () => isPages ? snapshot.browseData<StudyPair[]>('study-pairs.json')
+    : get<StudyPair[]>('/api/v1/export/study-pairs'),
   entities: (q = '', type = '', page = 1, size = 100) =>
     isPages ? snapshot.entities(q, type, page, size) : get<{ data: Entity[]; total: number }>('/api/v1/entities', { q, type, page, size }),
   entity: (eid: string) =>

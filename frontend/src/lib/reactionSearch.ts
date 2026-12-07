@@ -1,3 +1,4 @@
+import { sitePath } from './site';
 import type { Reaction } from './reactomeFigures';
 
 export const roleNames = {
@@ -14,8 +15,17 @@ export interface ReactionEntry {
 }
 export interface ReactionIndex {
   release: number;
+  assignmentSource: string;
   diagrams: Record<string, string>;
   reactions: ReactionEntry[];
+}
+
+export const diagramLink = (location: Occurrence) => sitePath('pathway/' + location.diagram + '/#' + location.glyph);
+
+export async function loadReactionIndex(signal?: AbortSignal): Promise<ReactionIndex> {
+  const response = await fetch(sitePath('data/reaction-index.json'), { signal });
+  if (!response.ok) throw new Error('Unable to load the reaction index.');
+  return response.json();
 }
 
 export function matchingParticipants(location: Occurrence, term: string, role: Role | '') {

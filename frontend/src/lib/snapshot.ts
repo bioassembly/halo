@@ -4,7 +4,7 @@ import { sitePath } from './site';
 let pending: Promise<GraphSnapshot> | undefined;
 let mapPending: Promise<MapSnapshot> | undefined;
 
-async function browseData<T>(path: string, missing = 'Unable to load graph data.') {
+export async function browseData<T>(path: string, missing = 'Unable to load graph data.') {
   const response = await fetch(sitePath(`data/${path}`));
   if (!response.ok) throw new Error(response.status === 404 ? missing : 'Unable to load graph data.');
   return response.json() as Promise<T>;

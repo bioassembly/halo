@@ -4,6 +4,8 @@ HALO is a knowledge graph for focused aging research and AI-accelerated discover
 
 The atlas opens on all 1,060 genes. Select a gene for its aging studies and physical partners, or choose a Reactome pathway to see its members and their reported associations. The pathway directory includes 57 original Reactome diagrams with searchable molecular inputs, outputs and regulators. Four simplified diagrams trace selected reactions in mTOR signaling, autophagy initiation, the DNA damage response and telomere extension. The original diagrams can be downloaded as SVG and SBGN-ML. [Research and graph design](docs/graph-design.md)
 
+**Gene pairs** brings an interaction assay, the senescence studies for each gene, and their shared pathway reactions into one comparison. Browse 49 pairs across 25 papers where BioGRID and CellAge cite the same publication. For example, both databases cite Zhang et al. for ASF1A and HIRA. Open the pair to see the two assays from that paper, the cell contexts for each gene, and the two shared Reactome reactions. Each comparison has a shareable URL and a JSON download with the individual records and source releases. [Zhang et al. (2005)](https://pubmed.ncbi.nlm.nih.gov/15621527/)
+
 ## Coverage
 
 | Bundled source | Records in HALO | Meaning of the connection |
