@@ -1,27 +1,22 @@
-# Competitive Landscape — Phase 0 (verified 2026-09-09 via web search)
+# Competitive Landscape and Scientific Position
 
-## Direct / adjacent players
+Aging biology data is spread across specialized catalogues, protein interaction repositories, pathway databases and multi-omics atlases. Each existing tool excels within its own layer, leaving cross-layer mechanistic reconciliation to manual scripting.
 
-| Player | What it is | HALO edge |
-|---|---|---|
-| Open Targets (genetics + platform) | target↔disease, tractability, GraphQL | HALO is aging-mechanism-first, hallmark-linked, curator-scored; federates Open Targets as evidence, not competitor |
-| Elicit / Consensus | AI answers over papers | HALO returns cited graph traversals + exports, not prose; every claim has edge-level provenance |
-| Benchling / ELN+LIMS | wet-lab system of record | HALO is discovery ontology upstream; integrates via API, never replaces ELN |
-| BenevolentAI / Isomorphic / Bioptimus-style KG shops | proprietary pharma graphs | HALO is open-schema, BioCypher-compatible, self-hostable; wins on trust + extensibility for aging |
-| GenAge/DrugAge/CellAge/Open Genes/HAGR | curated aging DBs (gold) | HALO is the linkage + curation + API layer above them; imports them with attribution, adds trials/patents/companies |
-| Gero / Retro / NewLimit / Deep Longevity clocks | therapeutics / clocks | customers/design partners, not rivals; HALO maps their targets into hallmark context |
-| Neko / Midi / Hims longevity care | clinics / D2C | read-only RUO consumers; strict no-advice boundary |
+## Comparison with existing resources
 
-## Market signal (CB Insights longevity tech map, Oct 2025; Lifespan.io 2025 roundup)
+| Resource | Primary focus | Where HALO differs |
+| --- | --- | --- |
+| HAGR (GenAge, CellAge, DrugAge, AnAge) | Gold-standard curated gene, senescence, compound and species catalogues | HAGR publishes GenAge Human and CellAge as separate gene lists without molecular reaction mechanics or interaction assays. HALO joins GenAge build 21 and CellAge build 3 with BioGRID physical assays and Reactome release 98 reactions by exact NCBI Gene ID and PMID, exposing 44 GenAge-only candidates embedded in senescence complexes and reactions. |
+| Open Genes | Structured aging gene database with study-type metadata, confidence tiers and hallmark tags | Open Genes centers on single-gene annotations. HALO adds two-gene mechanistic reconciliation (shared and consecutive SBGN reactions, opposing vs concordant senescence effects, cancer vs non-cancer cell context checks, BioGRID assay method breakdowns and mutual physical partners). |
+| BioGRID and STRING | Protein-protein interaction databases and functional association networks | BioGRID catalogs physical assays without CellAge senescence directionality or Reactome reaction co-membership; STRING blends curated data with text mining into composite scores. HALO retains individual BioGRID assay methods, throughputs and PMIDs without opaque scores, and pairs them directly with CellAge cell context and Reactome reactions. |
+| Reactome | Peer-reviewed human molecular pathway and SBGN reaction knowledgebase | Reactome models biochemical transformations without overlaying human senescence perturbation phenotypes. HALO maps CellAge and GenAge onto 57 original Reactome diagrams, identifying 296 reactions where senescence inducers and inhibitors converge and 1,111 physical pairs bridging disjoint aging processes. |
+| Aging Atlas and SenNet | Multi-omics and single-cell tissue expression portals | Complementary expression atlases rather than curated mechanistic cross-references. HALO supplies machine-readable TSV, JSON, JSON-LD, GraphML, Cypher, Turtle and stdio MCP exports that plug into downstream omics and ML workflows. |
+| Literature Q&A tools (Elicit, Consensus) | Natural-language prose synthesis over papers | Prose answers can blur species, cell context and assay type. Every HALO record, pair comparison and MCP tool response resolves directly to pinned source releases, exact PMIDs, BioGRID IDs, Reactome event IDs and GO assignment codes. |
 
-84 cos across 8 longevity markets; epigenetic reprogramming + clinics (Neko $260M @ $1.8B,
-Midi $50M C, NewLimit $130M B, Retro $180M) surging. FDA does not recognize aging as an
-indication → all players map to disease indications while targeting aging biology.
-Implication: HALO's trial↔hallmark linkage and "human trial data for a healthspan
-intervention in mice" query are exactly the arbitrage researchers will pay for.
+## Distinct scientific workflows in HALO
 
-## Win themes
-
-1. Provenance beats prose. 2. Aging-specific ontology beats generic KG.
-3. Exports embed HALO in customer pipelines (GraphML/Cypher/JSON-LD).
-4. Curation compounding (every rejection improves extractor).
+1. **Cell-context reconciliation for opposing senescence pairs:** 116 physically interacting pairs in HALO share at least one Reactome reaction while carrying opposite reported CellAge effects (`Induces` vs `Inhibits`). Separating matching non-cancer studies (26 pairs) and matching cancer studies (26 pairs) from mixed cancer/non-cancer comparisons (64 pairs) prevents false mechanistic contradictions caused by comparing primary fibroblasts against cancer cell lines.
+2. **Molecular convergence of opposing senescence regulators:** 296 Reactome reactions contain both senescence-inducing and senescence-inhibiting genes, ranked by BioGRID physical links between opposing members and grounded in exact SBGN reaction glyphs.
+3. **Source-checked screening candidates from the GenAge-CellAge gap:** 44 GenAge Human genes have no CellAge senescence entry yet both physically bind and co-participate in Reactome reactions with CellAge genes. Researchers can filter by Reactome process and GenAge inclusion basis (`human`, `mammal`, `model`, `functional`, `upstream`, `downstream`) and download the exact candidate table as TSV.
+4. **Cross-process physical coupling:** 1,111 BioGRID pairs directly link genes belonging to disjoint Reactome aging processes across 14 selected processes, making inter-hallmark physical connections queryable by process pair.
+5. **Reproducible programmatic and agent access:** all six graph exports, all four cross-source TSV tables and a read-only stdio JSON-RPC MCP server (`python -m backend.app.services.mcp`) run from the same SHA-256-verified source files without API keys or external inference.

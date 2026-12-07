@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Browse four cross-source discovery views on **Gene pairs**: 116 opposing and 157 concordant physically bound co-reaction pairs with cancer/non-cancer cell context filters, 44 GenAge Human candidates absent from CellAge embedded in senescence reactions, and 1,111 BioGRID physical bridges across disjoint Reactome aging processes.
+- Expand two-gene comparisons and JSON downloads with GenAge inclusion basis, senescence effect and cell-context alignment, BioGRID experimental method and throughput counts, shared physical partners and consecutive SBGN diagram steps.
+- Filter **Reactions** by CellAge senescence opposition (296 reactions containing both inducing and inhibiting genes), annotate assigned atlas genes on pathway diagram pages, and color the 1,060-gene atlas by senescence effect or database coverage with matching SVG export legends.
+- Publish cross-source JSON and four TSV research tables on **Export** and in the static Pages build, add `/api/v1/compare` and `/api/v1/export/cross-source` endpoints, and ship a working stdio JSON-RPC MCP server (`python -m backend.app.services.mcp`).
 - Compare two genes across BioGRID assays, Reactome reactions and CellAge studies. Browse pairs whose records cite the same paper and download a comparison as JSON.
 - Drag and zoom the gene network, then return to the same view after inspecting a gene. Highlight several genes, hide or restore them, and switch between overview and all gene labels.
 - Zoom in, zoom out, or reset the view from the toolbar beside the gene map.
