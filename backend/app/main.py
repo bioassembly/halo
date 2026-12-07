@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.api.routers import (
     admin_rt,
     auth_rt,
+    compare_rt,
     entities_rt,
     export_rt,
     ingest_rt,
@@ -26,7 +27,7 @@ app = FastAPI(title="HALO API", version=(ROOT / "VERSION").read_text().strip(),
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://localhost:4321", "http://localhost", "http://web"],
                    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
                    allow_methods=["GET", "POST", "DELETE"], allow_headers=["Authorization", "Content-Type"])
-for rt in (entities_rt, relations_rt, search_rt, export_rt, admin_rt, auth_rt, keys_rt, ingest_rt, saved_rt):
+for rt in (entities_rt, relations_rt, search_rt, compare_rt, export_rt, admin_rt, auth_rt, keys_rt, ingest_rt, saved_rt):
     app.include_router(rt)
 
 @app.middleware("http")

@@ -3,7 +3,7 @@ import hashlib
 import json
 from typing import Literal
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field, ValidationError
 
 from backend.app.core.config import RUO
@@ -16,6 +16,12 @@ from backend.app.core.security import (
 from backend.app.core import persistence
 from backend.app.core.store import DB, log_event, unpack
 from backend.app.models.schemas import Evidence, RelationIn
+from backend.app.services.cross_source import (
+    CROSS_SOURCE_TABLES,
+    cached_cross_source,
+    compare_pair,
+    cross_source_tsv,
+)
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.pubmed import efetch, esearch
@@ -25,6 +31,7 @@ DB.seed()
 entities_rt = APIRouter(prefix="/api/v1/entities", tags=["entities"])
 relations_rt = APIRouter(prefix="/api/v1/relations", tags=["relations"])
 search_rt = APIRouter(prefix="/api/v1/search", tags=["search"])
+compare_rt = APIRouter(prefix="/api/v1/compare", tags=["compare"])
 export_rt = APIRouter(prefix="/api/v1/export", tags=["export"])
 admin_rt = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 auth_rt = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -162,6 +169,36 @@ def export(body: ExportRequest):
 @export_rt.get("/study-pairs")
 def export_study_pairs():
     return study_pairs(*DB.graph())
+
+
+@export_rt.get("/cross-source")
+def export_cross_source():
+    _, raw = cached_cross_source(DB)
+    return Response(content=raw, media_type="application/json")
+
+
+@export_rt.get("/cross-source/{table}.tsv")
+def export_cross_source_tsv(table: str):
+    if table not in CROSS_SOURCE_TABLES:
+        raise HTTPException(404, "unknown cross-source table")
+    payload, _ = cached_cross_source(DB)
+    return Response(
+        content=cross_source_tsv(payload, table),
+        media_type="text/tab-separated-values; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{table}.tsv"'},
+    )
+
+
+@compare_rt.get("")
+def compare_gene_pair(a: str = Query(..., min_length=1), b: str = Query(..., min_length=1)):
+    entities, relations = DB.graph()
+    add_entity_aliases(entities)
+    try:
+        return compare_pair(entities, relations, a, b)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @admin_rt.get("/review")

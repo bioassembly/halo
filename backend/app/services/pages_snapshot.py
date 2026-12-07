@@ -10,6 +10,7 @@ import sqlite3
 
 from backend.app.core.persistence import SCHEMA
 from backend.app.core.store import read_graph
+from backend.app.services.cross_source import CROSS_SOURCE_TABLES, cross_source_index, cross_source_tsv
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph, map_snapshot, rdf_context, study_pairs, to_json, vocabulary
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.seed_loader import SOURCES, populate, source_manifest
@@ -35,6 +36,10 @@ def write_browse_files(output, entities, relations):
         })
     write_json(output / "map.json", map_snapshot(entities, relations))
     write_json(output / "study-pairs.json", study_pairs(entities, relations))
+    cross_source = cross_source_index(entities, relations)
+    write_json(output / "cross-source.json", cross_source)
+    for table in CROSS_SOURCE_TABLES:
+        (output / f"{table}.tsv").write_text(cross_source_tsv(cross_source, table), encoding="utf-8")
     # Search results preview a citation. The full record lives on the entity page.
     write_json(output / "search.json", {"entities": list(entities.values()), "relations": [
         {**r, "evidence": r["evidence"][:1]} if r["extraction_method"] == "biogrid_release" else r

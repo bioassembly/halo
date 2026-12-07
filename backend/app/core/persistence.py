@@ -5,9 +5,16 @@ import json
 import os
 from contextlib import closing, contextmanager
 import sqlite3
+import threading
 from pathlib import Path
 
 DB_PATH = Path(os.environ.get("HALO_DB_PATH", Path(__file__).resolve().parents[3] / "data/halo_state.db"))
+_TABLES = (
+    "graph_entities", "graph_relations", "users", "api_keys",
+    "audit", "usage", "subscriptions", "saved_items",
+)
+_WRITE_LOCK = threading.Lock()
+_WRITE_GEN = 0
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS graph_entities(
   id TEXT PRIMARY KEY, data TEXT NOT NULL, listed INTEGER NOT NULL);
@@ -28,18 +35,39 @@ CREATE TABLE IF NOT EXISTS saved_items(owner TEXT, kind TEXT, name TEXT, payload
   PRIMARY KEY(owner, kind, name));
 """
 
+def cache_stamp() -> tuple:
+    """Return a cheap invalidation key covering in-process writes and DB file swaps."""
+    try:
+        st = DB_PATH.stat()
+        file_id = (st.st_ino, st.st_mtime_ns, st.st_size)
+    except FileNotFoundError:
+        file_id = None
+    return (str(DB_PATH), _WRITE_GEN, file_id)
+
+
 def connect() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    c = sqlite3.connect(str(DB_PATH))
+    c = sqlite3.connect(str(DB_PATH), timeout=30.0)
     c.execute("PRAGMA foreign_keys = ON")
-    c.executescript(SCHEMA)
+    placeholders = ",".join("?" for _ in _TABLES)
+    present = c.execute(
+        f"SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ({placeholders})",
+        _TABLES,
+    ).fetchone()[0]
+    if present < len(_TABLES):
+        c.executescript(SCHEMA)
     return c
+
 
 @contextmanager
 def transaction(*, write=False):
+    global _WRITE_GEN
     with closing(connect()) as conn, conn:
         conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         yield conn
+    if write:
+        with _WRITE_LOCK:
+            _WRITE_GEN += 1
 
 
 def save_state(users: dict, keys: dict, audit: list):

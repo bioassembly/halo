@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import uuid
 from datetime import datetime, timezone
 
@@ -10,6 +11,8 @@ from backend.app.core import persistence
 from backend.app.services.normalizer import resolve_entity
 
 PUBLIC_STATUSES = ("approved", "source_curated")
+_GRAPH_LOCK = threading.Lock()
+_GRAPH_CACHE: dict[tuple, tuple[dict, list]] = {}
 
 
 def record_id(source: str, record: dict) -> str:
@@ -95,8 +98,17 @@ class Store:
                                  (email, hash_password(f"{role}-pass"), role))
 
     def graph(self, workspace="public", *, published=True):
-        with persistence.transaction() as conn:
-            return read_graph(conn, workspace, published=published)
+        key = (persistence.cache_stamp(), workspace, published)
+        with _GRAPH_LOCK:
+            cached = _GRAPH_CACHE.get(key)
+            if cached is None:
+                with persistence.transaction() as conn:
+                    cached = read_graph(conn, workspace, published=published)
+                if len(_GRAPH_CACHE) >= 8:
+                    _GRAPH_CACHE.clear()
+                _GRAPH_CACHE[key] = cached
+        entities, relations = cached
+        return {eid: dict(entity) for eid, entity in entities.items()}, list(relations)
 
     @property
     def relations(self):
