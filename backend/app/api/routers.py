@@ -16,7 +16,7 @@ from backend.app.core.security import (
 from backend.app.core import persistence
 from backend.app.core.store import DB, log_event, unpack
 from backend.app.models.schemas import Evidence, RelationIn
-from backend.app.services.exporter import export_graph, map_snapshot
+from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.pubmed import efetch, esearch
 from backend.app.services.search import build_answer_card, matches_entity, nl_to_filters, search_rows
@@ -157,6 +157,11 @@ def export_map():
 @export_rt.post("")
 def export(body: ExportRequest):
     return export_graph(*DB.graph(), body.format)
+
+
+@export_rt.get("/study-pairs")
+def export_study_pairs():
+    return study_pairs(*DB.graph())
 
 
 @admin_rt.get("/review")

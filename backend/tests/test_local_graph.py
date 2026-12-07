@@ -105,11 +105,39 @@ def test_pages_snapshot_uses_bundled_data_in_isolation(tmp_path, monkeypatch):
     assert "FRAP1" in mtor["aliases"]
     overview = json.loads((output / "map.json").read_text())
     assert sum(r["records"] for r in overview["relations"]) == 33438
+    matches = json.loads((output / "study-pairs.json").read_text())
+    assert len(matches) == 49
+    assert sum(len(row["cellage_genes"]) == 2 for row in matches) == 3
     pair = next(r for r in graph["relations"] if r["id"] == "biogrid-2475-253260")
     for suffix in ("mtor", "rictor"):
         detail = json.loads((output / "entities" / f"gene--{suffix}.json").read_text())
         assert pair in detail["relations"]
     assert (output / "biogrid-license.txt").read_bytes() == (SOURCES / "biogrid-license.txt").read_bytes()
+
+
+def test_gene_pair_study_index_matches_both_released_tables():
+    cells = defaultdict(set)
+    with (SOURCES / "cellage3.tsv").open() as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            cells[row["Reference"]].add(row["Entrez ID"])
+    genes = {g["ids"]["entrez"]: g["label"] for g in client.get("/api/v1/export/map").json()["entities"] if g["type"] == "Gene"}
+    expected = Counter()
+    with (SOURCES / "biogrid_4.4.244.tsv").open() as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            pmid = row["publication"].removeprefix("PUBMED:")
+            ids = {row["entrez_a"], row["entrez_b"]}
+            matched = ids & cells.get(pmid, set())
+            if matched:
+                expected[tuple(sorted(genes[i] for i in ids)), pmid, tuple(sorted(genes[i] for i in matched))] += 1
+    rows = client.get("/api/v1/export/study-pairs").json()
+    actual = {(tuple(r["genes"]), r["pmid"], tuple(r["cellage_genes"])): r["assays"] for r in rows}
+    assert len(rows) == len(actual) == 49
+    assert actual == expected
+    assert len({r["pmid"] for r in rows}) == 25
+
+    citations = json.loads((ROOT / "frontend/src/data/cellage-papers.json").read_text())
+    assert citations.keys() == cells.keys()
+    assert all(paper["title"] and paper["journal"] and paper["date"] for paper in citations.values())
 
 
 def test_pathway_assignments_and_positions_join_to_the_imported_genes():

@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree as ET
@@ -21,6 +22,28 @@ def map_snapshot(entities, relations):
         links.append({**{key: relation[key] for key in ("id", "from", "to", "type", "extraction_method")},
                       "records": len(records), "publications": len({row["pmid"] for row in records if row.get("pmid")})})
     return {"entities": list(entities.values()), "relations": links}
+
+
+def study_pairs(entities, relations):
+    """Match a physical pair to senescence observations by endpoint and PMID."""
+    cell_papers = defaultdict(set)
+    for relation in relations:
+        if relation["extraction_method"] == "cellage_release":
+            cell_papers[relation["from"]].update(row["pmid"] for row in relation["evidence"] if row.get("pmid"))
+
+    matches = []
+    for relation in relations:
+        if relation["extraction_method"] != "biogrid_release":
+            continue
+        genes = sorted((relation["from"], relation["to"]), key=lambda gene: entities[gene]["label"])
+        assays = Counter(row["pmid"] for row in relation["evidence"] if row.get("pmid"))
+        for pmid in assays.keys() & (cell_papers[genes[0]] | cell_papers[genes[1]]):
+            matches.append({
+                "relation_id": relation["id"], "genes": [entities[g]["label"] for g in genes],
+                "pmid": pmid, "assays": assays[pmid],
+                "cellage_genes": [entities[g]["label"] for g in genes if pmid in cell_papers[g]],
+            })
+    return sorted(matches, key=lambda row: (-len(row["cellage_genes"]), row["genes"], row["pmid"]))
 
 
 def to_json(payload: dict) -> str:
