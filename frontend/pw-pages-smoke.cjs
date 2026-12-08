@@ -840,9 +840,48 @@ async function inspectLayouts(page, base) {
     assert.equal(await atlas.locator('[data-relationship]').count(), 29);
     const connections = map.getByRole('table', {name:'MTOR connections'});
     assert.equal(await connections.locator('tbody tr').count(), 29);
-    assert.ok(await map.locator('.research-figure-plot').evaluate(plot => plot.scrollHeight > plot.clientHeight));
+    const radialBox = await atlas.evaluate(svg => {
+      const vb = svg.viewBox.baseVal;
+      const center = svg.querySelector('[data-molecule="gene:mtor"] rect').getBBox();
+      const cx = center.x + center.width / 2, cy = center.y + center.height / 2;
+      const partners = [...svg.querySelectorAll('[data-molecule^="partner-"] .figure-mark')].map(el => {
+        const b = el.getBBox();
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      });
+      return {
+        height: vb.height,
+        above: partners.some(p => p.y < cy - 60),
+        below: partners.some(p => p.y > cy + 60),
+        left: partners.some(p => p.x < cx - 80),
+        right: partners.some(p => p.x > cx + 80),
+      };
+    });
+    assert.ok(radialBox.height < 950, 'MTOR radial figure should stay compact without tall vertical overflow');
+    assert.ok(radialBox.above && radialBox.below && radialBox.left && radialBox.right, 'MTOR partners should surround the center on all sides');
     await atlas.getByText('BioGRID physical association', {exact:true}).waitFor();
     assert.equal(await atlas.locator('[data-relationship] path[transform]').count(), 0, 'Atlas associations acquired directional arrowheads');
+    const interactionSelect = map.getByLabel('Interaction type');
+    await interactionSelect.selectOption('shared-reaction');
+    await map.getByText('5 connections shown', {exact:true}).waitFor();
+    assert.equal(await connections.locator('tbody tr').count(), 5);
+    await connections.getByRole('button', {name:'Preview MTOR and RPTOR'}).click();
+    const rptorPreview = map.getByRole('region', {name:'Selected interaction'});
+    await rptorPreview.getByText('Shared Reactome reactions (15)', {exact:true}).waitFor();
+    await rptorPreview.getByText(/Opposite to MTOR/).waitFor();
+    await rptorPreview.getByRole('button', {name:'Clear pair preview'}).click();
+    await interactionSelect.selectOption('');
+    await map.getByText('29 connections shown', {exact:true}).waitFor();
+    await page.goto(new URL('?node=gene%3Amyc', base).href);
+    await map.getByText('231 connections shown', {exact:true}).waitFor();
+    assert.equal(await atlas.locator('[data-relationship]').count(), 231);
+    const mycHeight = await atlas.evaluate(svg => svg.viewBox.baseVal.height);
+    assert.ok(mycHeight < 1450, 'High-degree hub MYC should stay compact in radial layout (got ' + mycHeight + ')');
+    await page.getByRole('button', {name:'Zoom in connections'}).click();
+    await page.getByRole('group', {name:'Connection diagram zoom'}).getByText('150%', {exact:true}).waitFor();
+    await page.getByRole('button', {name:'Reset', exact:true}).click();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'MYC radial hub overflows');
+    await page.goto(new URL('?node=gene%3Amtor', base).href);
+    await map.getByText('29 connections shown', {exact:true}).waitFor();
     await map.getByRole('button', {name:'Back to gene network'}).click();
     await network.waitFor();
     assert.equal(new URL(page.url()).searchParams.get('view'), 'atlas');

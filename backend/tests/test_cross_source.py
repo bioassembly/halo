@@ -37,6 +37,19 @@ def test_cross_source_index_counts_and_scientific_invariants():
     assert mtor_rptor["context_match"] == "both_non_cancer"
     assert mtor_rptor["reaction_count"] == 15
     assert all(ev in data["reactions"] for ev in mtor_rptor["shared_reactions"])
+    assert data["reactions"]["R-HSA-165692"]["catalysts"]
+    assert data["reactions"]["R-HSA-165692"]["inhibitors"]
+
+    overview = client.get("/api/v1/export/map").json()
+    biogrid_links = [r for r in overview["relations"] if r["extraction_method"] == "biogrid_release"]
+    assert len(biogrid_links) == 6932
+    assert sum(r["assay_kind"] == "biochemical" for r in biogrid_links) == 1102
+    assert sum(r["assay_kind"] == "direct" for r in biogrid_links) == 2559
+    assert sum(r["assay_kind"] == "complex" for r in biogrid_links) == 3271
+    cellage_links = [r for r in overview["relations"] if r["extraction_method"] == "cellage_release"]
+    assert all(r.get("effect") in ("Induces", "Inhibits", "Unclear") for r in cellage_links)
+    genage_links = [r for r in overview["relations"] if r["extraction_method"] == "genage_release"]
+    assert all(r.get("basis") for r in genage_links)
 
     gaps = data["gap_candidates"]
     assert len(gaps) == 44

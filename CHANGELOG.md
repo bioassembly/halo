@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Replace the two-column single-gene connection stack with a 360-degree radial neighborhood diagram (concentric pill rings up to 36 connections and a zoomable circular hub for high-degree genes like TP53 and MYC). Encode partner senescence effects, BioGRID assay categories (biochemical activity, direct binding/structural, affinity/co-complex) and shared Reactome reactions directly on the diagram, connection table, interaction-type filter and pair preview (with SBGN catalysts, stimulators and inhibitors).
 - Browse four cross-source discovery views on **Gene pairs**: 116 opposing and 157 concordant physically bound co-reaction pairs with cancer/non-cancer cell context filters, 44 GenAge Human candidates absent from CellAge embedded in senescence reactions, and 1,111 BioGRID physical bridges across disjoint Reactome aging processes.
 - Expand two-gene comparisons and JSON downloads with GenAge inclusion basis, senescence effect and cell-context alignment, BioGRID experimental method and throughput counts, shared physical partners and consecutive SBGN diagram steps.
 - Filter **Reactions** by CellAge senescence opposition (296 reactions containing both inducing and inhibiting genes), annotate assigned atlas genes on pathway diagram pages, and color the 1,060-gene atlas by senescence effect or database coverage with matching SVG export legends.

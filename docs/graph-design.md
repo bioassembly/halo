@@ -30,15 +30,18 @@ The telomere extension diagram follows the human telomerase complex from recruit
 
 Cite the Reactome pathway along with release 98 and its DOI or stable identifier. The relationship panel also links to papers for individual reactions. [Reactome citation guide](https://reactome.org/cite) · [The Reactome Knowledgebase 2026](https://doi.org/10.1093/nar/gkaf1223) · [Reactome data license](https://reactome.org/license/)
 
-Selecting a gene opens a figure with three relationship types.
+Selecting a gene opens a 360-degree radial neighborhood diagram centered on that gene. Genes with up to 36 connections use one or two concentric horizontal-pill rings; higher-degree hubs (such as TP53 or MYC) switch to a compact circular radial ring with right-side-up outward labels and zoom controls to avoid tall vertical scrolling. Partner node colors indicate reported CellAge senescence effect or GenAge-only status, and line styles distinguish shared Reactome reactions, BioGRID biochemical activity, direct binding or structural assays, affinity or co-complex assays, CellAge studies and GenAge listings.
 
 | Line | Meaning | What to inspect |
 | --- | --- | --- |
-| Solid purple | BioGRID physical association between products of two human genes | Experimental method, paper, and individual BioGRID record |
-| Dotted blue | CellAge senescence observations | Reported effect, senescence type, cell context and PMID |
+| Solid deep blue | BioGRID physical association + shared Reactome reaction | Shared Reactome reaction names, catalysts, stimulators, inhibitors and BioGRID assays |
+| Solid purple (dark to light) | BioGRID physical association by assay type (biochemical activity, direct binding/structural, affinity/co-complex) | Experimental method, paper, and individual BioGRID record |
+| Dotted teal | CellAge senescence observations | Reported effect (induces or inhibits senescence), senescence type, cell context and PMID |
 | Dashed ochre | GenAge catalogue listing | Source entry and reasons for inclusion |
 
-BioGRID includes assays that can capture direct binding or association within a larger complex. HALO shows these as undirected relationships, with interpretation grounded in the experimental methods. The publication count measures how many distinct articles appear in the imported slice. [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
+Use **Interaction type** above the radial diagram to filter both the figure and the connection table by shared Reactome reactions, BioGRID assay category, opposing senescence effect or partner senescence status. Selecting any pair shows its BioGRID assay method counts, partner senescence alignment and shared Reactome reactions with their SBGN catalysts, stimulators and inhibitors.
+
+BioGRID includes assays that can capture direct binding, enzymatic activity or association within a larger complex. HALO shows these as undirected relationships (without directional arrowheads), with interpretation grounded in the experimental methods and Reactome reaction records. The publication count measures how many distinct articles appear in the imported slice. [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
 
 The curated diagram overview joins mTOR signaling and autophagy at the shared mTORC1 node. The DNA damage response and telomere extension occupy separate labeled rows. Search the atlas to open a gene's complete set of connections. Aging-related connections appear first, with physical associations ordered by distinct cited papers. The figure and table share the same filters and scroll within their panels.
 

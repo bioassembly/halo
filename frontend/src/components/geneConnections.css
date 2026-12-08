@@ -1,0 +1,12 @@
+.radial-figure { margin: 0; padding: 8px 0 12px; min-width: 0; }
+.radial-toolbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 6px 14px; padding: 0 16px 8px;
+}
+.radial-readout { margin: 0; font-size: .86rem; color: var(--subtle); max-width: 72ch; }
+.radial-zoom { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--subtle); }
+.radial-zoom button { min-width: 32px; min-height: 32px; padding: 2px 8px; }
+.radial-plot { overflow: auto; max-height: min(74vh, 48rem); border-top: 1px solid var(--line); }
+@media (max-width: 620px) {
+  .radial-toolbar { padding-inline: 12px; }
+}

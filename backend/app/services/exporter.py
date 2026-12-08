@@ -12,15 +12,47 @@ from backend.app.models.schemas import REL_TYPES
 from backend.app.services.seed_loader import source_manifest
 
 CONTEXT = Path(__file__).resolve().parents[3] / "ontology/context.jsonld"
+DIRECT_ASSAY_METHODS = {
+    "Co-crystal Structure", "Cross-Linking-MS (XL-MS)", "Far Western", "FRET",
+    "PCA", "Protein-peptide", "Protein-RNA", "Reconstituted Complex", "Two-hybrid",
+}
+
+
+def _assay_summary(records):
+    methods = Counter(row["experimental_method"] for row in records if row.get("experimental_method"))
+    top_methods = [name for name, _ in sorted(methods.items(), key=lambda kv: (-kv[1], kv[0]))[:2]]
+    if "Biochemical Activity" in methods:
+        kind = "biochemical"
+    elif methods.keys() & DIRECT_ASSAY_METHODS:
+        kind = "direct"
+    else:
+        kind = "complex"
+    return kind, top_methods
 
 
 def map_snapshot(entities, relations):
-    """Return endpoints and study counts for the public gene network."""
+    """Return endpoints, study counts and interaction summaries for the public gene network."""
     links = []
     for relation in relations:
         records = relation["evidence"]
-        links.append({**{key: relation[key] for key in ("id", "from", "to", "type", "extraction_method")},
-                      "records": len(records), "publications": len({row["pmid"] for row in records if row.get("pmid")})})
+        item = {
+            **{key: relation[key] for key in ("id", "from", "to", "type", "extraction_method")},
+            "records": len(records),
+            "publications": len({row["pmid"] for row in records if row.get("pmid")}),
+        }
+        method = relation.get("extraction_method")
+        if method == "biogrid_release":
+            assay_kind, top_methods = _assay_summary(records)
+            item["assay_kind"] = assay_kind
+            if top_methods:
+                item["methods"] = top_methods
+        elif method == "cellage_release" and records:
+            if records[0].get("reported_effect"):
+                item["effect"] = records[0]["reported_effect"]
+        elif method == "genage_release" and records:
+            if records[0].get("inclusion_basis"):
+                item["basis"] = records[0]["inclusion_basis"]
+        links.append(item)
     return {"entities": list(entities.values()), "relations": links}
 
 

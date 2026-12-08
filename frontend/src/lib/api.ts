@@ -59,9 +59,15 @@ export interface GraphSnapshot {
   relations: Relation[];
 }
 
+export type AssayKind = 'biochemical' | 'direct' | 'complex';
+
 export interface MapRelation extends Pick<Relation, 'id' | 'from' | 'to' | 'type' | 'extraction_method'> {
   records: number;
   publications: number;
+  assay_kind?: AssayKind;
+  methods?: string[];
+  effect?: string;
+  basis?: string;
 }
 
 export interface MapSnapshot {
@@ -86,6 +92,9 @@ export interface CrossSourceReactionMeta {
   name: string;
   diagram: string;
   glyph: string;
+  catalysts?: string[];
+  stimulators?: string[];
+  inhibitors?: string[];
 }
 
 export interface GeneProfile {

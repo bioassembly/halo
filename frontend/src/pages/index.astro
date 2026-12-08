@@ -76,6 +76,7 @@ for (const pathway of diagrams.pathways) {
   .home-map :global(.research-figure) { margin: 0; padding: 8px 0 12px; min-width: 0; }
   .home-map :global(.research-figure-plot) { overflow: auto; }
   .home-map :global(.has-selection .research-figure-plot) { max-height: min(60vh, 36rem); }
+  .home-map :global(.has-selection .research-figure-plot.radial-plot) { max-height: min(76vh, 52rem); }
   .home-map :global(.figure-scroll) { padding: 0 14px 4px; color: var(--subtle); font-size: .84rem; }
   .home-map :global(.research-figure-svg) { display: block; height: auto; max-width: 100%; margin: 0 auto; }
   .home-map :global(.figure-title-export) { visibility: hidden; }
@@ -147,6 +148,12 @@ for (const pathway of diagrams.pathways) {
   .home-map :global(.line-key.cellage) { border-top: 2px dotted #2c7391; }
   .home-map :global(.line-key.genage) { border-top: 2px dashed #ad661c; }
   .home-map :global(.line-key.interaction) { border-color: #72569c; }
+  .home-map :global(.line-key.reactome) { border-color: #1f5482; }
+  .home-map :global(.inspector-summary) { font-size: .84rem; color: var(--subtle); margin-top: 2px; }
+  .home-map :global(.partner-detail) { color: var(--subtle); font-size: .78rem; }
+  .home-map :global(.pair-preview .inline-method) { display: inline; font-size: inherit; color: inherit; }
+  .home-map :global(.pair-reactions) { margin: 8px 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: .84rem; }
+  .home-map :global(.pair-reactions ul) { margin: 5px 0 0; }
   .home-map :global(.map-jump) { display: inline-block; margin: 0 16px 14px; font-size: .85rem; }
   .home-map :global(.map-inspector) { padding: 14px; background: var(--wash); border-top: 1px solid var(--line); min-width: 0; }
   .home-map :global(.inspector-header) { display: flex; justify-content: space-between; align-items: start; gap: 8px; }

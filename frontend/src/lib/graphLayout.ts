@@ -1,11 +1,46 @@
-import type { Entity, MapRelation, MapSnapshot } from './api';
+import type { AssayKind, CrossSourceIndex, CrossSourceReactionMeta, Entity, GeneProfile, MapRelation, MapSnapshot, ReactionPair } from './api';
 import type { FigureEdge, FigureNode } from '../components/PathwayFigure';
 
 export type Layer = 'overview' | 'interactions' | 'aging';
-export interface View { layer: Layer; id?: string; edge?: string; filter?: string; reactome?: string; }
+export type InteractionFilter =
+  | ''
+  | 'shared-reaction'
+  | 'biochemical'
+  | 'direct'
+  | 'complex'
+  | 'opposing'
+  | 'induces'
+  | 'inhibits'
+  | 'genage-only';
+
+export interface View {
+  layer: Layer;
+  id?: string;
+  edge?: string;
+  filter?: string;
+  interaction?: InteractionFilter;
+  reactome?: string;
+}
+
 type LinkKind = 'interaction' | 'cellage' | 'genage' | 'other';
 export interface MapLink extends MapRelation { kind: LinkKind; }
 export interface Connection { entity: Entity; link: MapLink; }
+
+export interface ConnectionDetail {
+  connection: Connection;
+  partnerProfile?: GeneProfile;
+  reactionPair?: ReactionPair;
+  sharedReactions: ({ id: string } & CrossSourceReactionMeta)[];
+  assayKind?: AssayKind;
+  methods: string[];
+  opposing: boolean;
+}
+
+export const assayKindLabels: Record<AssayKind, string> = {
+  biochemical: 'Biochemical activity',
+  direct: 'Direct binding or structural',
+  complex: 'Affinity or co-complex',
+};
 
 function linkKind(record: MapRelation): LinkKind {
   switch (record.extraction_method) {
@@ -25,9 +60,83 @@ export function relationLabel(link: MapLink) {
   }
 }
 
-export function matchesConnection({ entity, link }: Connection, filter: string) {
+export function interactionDetailText(detail: ConnectionDetail) {
+  const { link } = detail.connection;
+  if (link.kind === 'cellage') {
+    if (link.effect === 'Induces') return 'Induces senescence';
+    if (link.effect === 'Inhibits') return 'Inhibits senescence';
+    return link.effect ? `${link.effect} senescence effect` : '';
+  }
+  if (link.kind === 'genage') return link.basis ? `GenAge: ${link.basis}` : '';
+  if (link.kind !== 'interaction') return '';
+  const parts: string[] = [];
+  if (detail.sharedReactions.length) {
+    parts.push(`${detail.sharedReactions.length} shared ${detail.sharedReactions.length === 1 ? 'reaction' : 'reactions'}`);
+  }
+  if (detail.methods.length) parts.push(detail.methods[0]);
+  else if (detail.assayKind) parts.push(assayKindLabels[detail.assayKind]);
+  return parts.join(', ');
+}
+
+export function enrichConnections(
+  anchor: Entity,
+  connections: Connection[],
+  cross?: CrossSourceIndex,
+): ConnectionDetail[] {
+  const profiles = cross?.gene_profiles;
+  const anchorEffect = profiles?.[anchor.ids?.entrez ?? '']?.cellage_effect ?? null;
+  const pairById = new Map((cross?.reaction_pairs ?? []).map(pair => [pair.relation_id, pair]));
+  const rxnMeta = cross?.reactions ?? {};
+
+  return connections.map(connection => {
+    const { entity, link } = connection;
+    const partnerProfile = entity.type === 'Gene' ? profiles?.[entity.ids?.entrez ?? ''] : undefined;
+    const reactionPair = link.kind === 'interaction' ? pairById.get(link.id) : undefined;
+    const sharedReactions = (reactionPair?.shared_reactions ?? [])
+      .filter(id => rxnMeta[id])
+      .map(id => ({ id, ...rxnMeta[id] }));
+    const partnerEffect = partnerProfile?.cellage_effect ?? null;
+    const opposing = Boolean(
+      anchorEffect && partnerEffect &&
+      ((anchorEffect === 'Induces' && partnerEffect === 'Inhibits') ||
+       (anchorEffect === 'Inhibits' && partnerEffect === 'Induces')),
+    );
+    return {
+      connection,
+      partnerProfile,
+      reactionPair,
+      sharedReactions,
+      assayKind: link.assay_kind,
+      methods: link.methods ?? [],
+      opposing,
+    };
+  });
+}
+
+export function matchesInteractionFilter(detail: ConnectionDetail, kind: InteractionFilter) {
+  if (!kind) return true;
+  const { link } = detail.connection;
+  if (kind === 'shared-reaction') return detail.sharedReactions.length > 0;
+  if (kind === 'biochemical') return link.kind === 'interaction' && detail.assayKind === 'biochemical';
+  if (kind === 'direct') return link.kind === 'interaction' && detail.assayKind === 'direct';
+  if (kind === 'complex') return link.kind === 'interaction' && detail.assayKind === 'complex';
+  if (kind === 'opposing') return link.kind === 'interaction' && detail.opposing;
+  if (kind === 'induces') return detail.partnerProfile?.cellage_effect === 'Induces';
+  if (kind === 'inhibits') return detail.partnerProfile?.cellage_effect === 'Inhibits';
+  if (kind === 'genage-only') return Boolean(detail.partnerProfile?.genage_basis && !detail.partnerProfile.cellage_effect);
+  return true;
+}
+
+export function matchesConnection({ entity, link }: Connection, filter: string, detail?: ConnectionDetail) {
   const term = filter.trim().toLowerCase();
-  return !term || [entity.label, entity.name, ...(entity.aliases ?? []), relationLabel(link)]
+  if (!term) return true;
+  const extra = detail ? [
+    ...detail.methods,
+    detail.assayKind ? assayKindLabels[detail.assayKind] : '',
+    ...detail.sharedReactions.map(r => r.name),
+    detail.partnerProfile?.cellage_effect ?? '',
+  ] : [];
+  return [entity.label, entity.name, ...(entity.aliases ?? []), relationLabel(link), link.effect, link.basis, ...extra]
     .some(value => value?.toLowerCase().includes(term));
 }
 
@@ -44,8 +153,13 @@ export function indexGraph(graph: MapSnapshot) {
     records += record.records;
     const key = JSON.stringify([kind, record.type, record.from, record.to]);
     const existing = links.get(key);
-    if (existing) existing.records += record.records;
-    else links.set(key, { ...record, kind });
+    if (existing) {
+      existing.records += record.records;
+      if (record.effect && !existing.effect) existing.effect = record.effect;
+      if (record.basis && !existing.basis) existing.basis = record.basis;
+    } else {
+      links.set(key, { ...record, kind });
+    }
   }
   for (const link of links.values()) {
     addConnection(link.from, link.to, link);
@@ -71,7 +185,7 @@ export function layerConnections(connections: Connection[], layer: Layer) {
   return connections.filter(({ link }) => (link.kind === 'interaction') === (layer === 'interactions'));
 }
 
-export function atlasFigure(anchor: Entity, connections: Connection[], selected?: Connection) {
+export function atlasFigure(anchor: Entity, connections: Connection[], selected?: Connection, detail?: ConnectionDetail) {
   const shown = selected ? [selected] : connections;
   const rows = Math.ceil(shown.length / 2);
   const nodes: FigureNode[] = [{
@@ -90,8 +204,11 @@ export function atlasFigure(anchor: Entity, connections: Connection[], selected?
       nodes.push({ id: node, label: entity.label, kind: entity.type === 'Gene' ? 'protein' : 'record', column, row });
       partners.set(node, entity.id);
     }
-    edges.push({ id: link.id, from: anchor.id, to: target, kind: link.kind,
-      label: shown.length === 1 && !self ? relationLabel(link) : '' });
+    const extra = shown.length === 1 && !self && detail ? interactionDetailText(detail) : '';
+    const label = shown.length === 1 && !self
+      ? (link.kind === 'cellage' && extra ? extra : extra ? `${relationLabel(link)} (${extra})` : relationLabel(link))
+      : '';
+    edges.push({ id: link.id, from: anchor.id, to: target, kind: link.kind, label });
   });
   return { nodes, edges, partners };
 }

@@ -87,12 +87,16 @@ def _event_locations(reactions: dict) -> dict[str, dict]:
         for row in reactions[diagram_id]:
             event_id = row.get("reactome")
             if event_id and event_id not in by_event:
-                by_event[event_id] = {
+                entry = {
                     "id": event_id,
                     "name": row["name"],
                     "diagram": diagram_id,
                     "glyph": row["glyph"],
                 }
+                for key in ("catalysts", "stimulators", "inhibitors"):
+                    if row.get(key):
+                        entry[key] = row[key]
+                by_event[event_id] = entry
     return by_event
 
 
@@ -345,7 +349,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         },
         "processes": processes,
         "reactions": {
-            ev: {k: event_info[ev][k] for k in ("name", "diagram", "glyph")}
+            ev: {k: v for k, v in event_info[ev].items() if k != "id"}
             for ev in sorted(used_events)
         },
         "gene_profiles": gene_profiles,
