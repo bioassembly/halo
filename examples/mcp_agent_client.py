@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal stdio JSON-RPC 2.0 client demonstrating HALO's 10-tool MCP server."""
+"""Minimal stdio JSON-RPC 2.0 client demonstrating HALO's 13-tool MCP server."""
 from __future__ import annotations
 
 import json
@@ -47,6 +47,18 @@ def main() -> None:
                 "arguments": {"view": "disease_proxies", "limit": 5},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.enrich_signature",
+                "arguments": {
+                    "up_genes": ["MTOR", "RPTOR", "RPS6KB1", "AKT1", "IGF1R", "IL6", "STAT3", "NFKB1", "TNF", "SERPINE1"],
+                    "down_genes": ["BECN1", "FOXO3", "FOXO1", "SIRT1", "PRKAA2", "ATG5", "ATG7", "PPARGC1A"],
+                },
+            },
+        },
     ]
 
     proc = subprocess.run(
@@ -78,6 +90,13 @@ def main() -> None:
     print(
         f"\n[halo.hallmark_crosstalk] Disease-proxy genes={proxies['summary']['disease_proxy_genes']}, "
         f"pleiotropic (3+ diseases)={proxies['summary']['pleiotropic_disease_genes']}"
+    )
+
+    sig = replies[6]["structuredContent"]
+    top_rev = sig["reversing_compounds"][0]
+    print(
+        f"\n[halo.enrich_signature] Bidirectional reversers={sig['summary']['bidirectional_compounds']}, "
+        f"top={top_rev['compound']} (net +{top_rev['net_reversal']})"
     )
 
 
