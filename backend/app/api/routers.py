@@ -24,6 +24,7 @@ from backend.app.services.cross_source import (
     combination_cascade,
     compare_pair,
     cross_source_tsv,
+    enrich_bidirectional_signature,
     enrich_gene_set,
     filter_targets,
     hallmark_crosstalk,
@@ -217,6 +218,13 @@ class EnrichRequest(BaseModel):
     text: str = Field(default="", max_length=40000)
 
 
+class SignatureEnrichRequest(BaseModel):
+    up_genes: list[str] = Field(default_factory=list, max_length=2000)
+    down_genes: list[str] = Field(default_factory=list, max_length=2000)
+    up_text: str = Field(default="", max_length=40000)
+    down_text: str = Field(default="", max_length=40000)
+
+
 @enrich_rt.post("")
 def enrich_genes(body: EnrichRequest):
     terms = list(body.genes)
@@ -227,6 +235,21 @@ def enrich_genes(body: EnrichRequest):
     entities, relations = DB.graph()
     add_entity_aliases(entities)
     return enrich_gene_set(entities, relations, terms)
+
+
+@enrich_rt.post("/signature")
+def enrich_signature(body: SignatureEnrichRequest):
+    up_terms = list(body.up_genes)
+    down_terms = list(body.down_genes)
+    if body.up_text.strip():
+        up_terms.append(body.up_text)
+    if body.down_text.strip():
+        down_terms.append(body.down_text)
+    if not up_terms and not down_terms:
+        raise HTTPException(422, "provide at least one up-regulated or down-regulated gene")
+    entities, relations = DB.graph()
+    add_entity_aliases(entities)
+    return enrich_bidirectional_signature(entities, relations, up_terms, down_terms)
 
 
 @targets_rt.get("")
@@ -250,6 +273,8 @@ def list_targets(
     has_switchpoint: bool = False,
     has_chemical: bool = False,
     has_drugage: bool = False,
+    mouse_ko: str = "",
+    organ: str = "",
     sort: str = "layers",
     limit: int = Query(50, ge=1, le=1060),
     offset: int = Query(0, ge=0),
@@ -276,6 +301,8 @@ def list_targets(
         has_switchpoint=has_switchpoint,
         has_chemical=has_chemical,
         has_drugage=has_drugage,
+        mouse_ko=mouse_ko,
+        organ=organ,
         sort=sort,
         limit=limit,
         offset=offset,

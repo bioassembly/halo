@@ -109,6 +109,9 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "senmayo-sasp": 125,
         "age-disease-proxies": 1155,
         "compound-hallmark-screen": 226,
+        "mouse-knockouts": 891,
+        "tissue-expression": 1058,
+        "clinical-indications": 255,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -125,7 +128,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
     crate = json.loads(crate_path.read_text(encoding="utf-8"))
     assert crate["@context"] == "https://w3id.org/ro/crate/1.1/context"
     file_ids = {node["@id"] for node in crate["@graph"] if node.get("@type") == "File"}
-    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv"} <= file_ids
+    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv"} <= file_ids
     for table in CROSS_SOURCE_TABLES:
         assert (output / f"{table}.tsv").is_file()
         rows = list(csv.DictReader((output / f"{table}.tsv").open(encoding="utf-8"), delimiter="\t"))
@@ -238,6 +241,26 @@ def test_targets_api_filters_across_seven_source_layers():
     }).json()
     assert multi_dis["total"] == 42
     assert any(r["symbol"] == "IL6" for r in multi_dis["rows"])
+
+    ext_ko = client.get("/api/v1/targets", params={"mouse_ko": "extended_lifespan"}).json()
+    assert ext_ko["total"] == 9
+    assert {"GHR", "RPS6KB1", "SHC1"} <= {r["symbol"] for r in ext_ko["rows"]}
+    lethal_ko = client.get("/api/v1/targets", params={"mouse_ko": "lethal"}).json()
+    assert lethal_ko["total"] == 390
+    viable_ko = client.get("/api/v1/targets", params={"mouse_ko": "viable"}).json()
+    assert viable_ko["total"] == 501
+
+    kidney = client.get("/api/v1/targets", params={"organ": "kidney"}).json()
+    assert any(r["symbol"] == "KL" for r in kidney["rows"])
+    org_spec = client.get("/api/v1/targets", params={"organ": "organ_specific"}).json()
+    assert org_spec["total"] == 87
+
+    non_onc = client.get("/api/v1/targets", params={"clinical_stage": "non_oncology_approved"}).json()
+    assert non_onc["total"] == 116
+    assert {"IL6", "TNF", "MTOR"} <= {r["symbol"] for r in non_onc["rows"]}
+    onc_only = client.get("/api/v1/targets", params={"clinical_stage": "oncology_only"}).json()
+    assert onc_only["total"] == 56
+    assert any(r["symbol"] == "TERT" for r in onc_only["rows"])
 
     probes = client.get("/api/v1/targets", params={
         "has_hq_probe": "true",
@@ -451,6 +474,18 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"anchor_compound": "sirolimus", "drugage_only": True, "limit": 5},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 15,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.enrich_signature",
+                "arguments": {
+                    "up_genes": ["MTOR", "RPTOR", "RPS6KB1", "AKT1", "IGF1R", "IL6", "STAT3", "NFKB1", "TNF", "SERPINE1"],
+                    "down_genes": ["ULK1", "BECN1", "FOXO3", "FOXO1", "SIRT1", "PRKAA2", "PRKAA1", "ATG5", "ATG7", "PPARGC1A"],
+                },
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -462,7 +497,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
     assert {
@@ -470,6 +505,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.entity",
         "halo.compare_genes",
         "halo.enrich_genes",
+        "halo.enrich_signature",
         "halo.targets",
         "halo.target_dossier",
         "halo.causal_cascade",
@@ -526,3 +562,30 @@ def test_stdio_mcp_server_protocol_and_tools():
     da_partners = responses[14]["result"]["structuredContent"]
     assert da_partners["rows"][0]["compound"] == "wortmannin"
     assert any(r["compound"] == "chloroquine" for r in da_partners["rows"])
+
+    sig = responses[15]["result"]["structuredContent"]
+    assert sig["summary"]["up_matched"] == 10
+    assert sig["summary"]["down_matched"] == 8
+    assert sig["summary"]["bidirectional_compounds"] >= 1
+    assert sig["reversing_compounds"][0]["compound"] == "wortmannin"
+    assert sig["reversing_compounds"][0]["net_reversal"] == 11
+    assert sig["master_regulators"][0]["symbol"] == "MTOR"
+    assert sig["master_regulators"][0]["recommended_action"] == "inhibit"
+
+
+def test_bidirectional_signature_api():
+    client = TestClient(app)
+    res = client.post(
+        "/api/v1/enrich/signature",
+        json={
+            "up_genes": ["CDKN2A", "CDKN1A", "TP53", "IL6", "IL1A", "SERPINE1", "TNF", "NFKB1", "RELA", "MAPK14"],
+            "down_genes": ["CDK2", "CDK1", "CCNA2", "E2F1", "PCNA", "BRCA1", "RAD51", "EZH2", "MYC", "SIRT1"],
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["summary"]["up_matched"] == 10
+    assert body["summary"]["down_matched"] == 10
+    assert body["summary"]["bidirectional_compounds"] >= 1
+    assert body["summary"]["master_regulators_found"] >= 1
+    assert any(r["bidirectional"] for r in body["reversing_compounds"])

@@ -17,6 +17,7 @@ from backend.app.services.cross_source import (
     causal_cascade,
     combination_cascade,
     compare_pair,
+    enrich_bidirectional_signature,
     enrich_gene_set,
     filter_targets,
     hallmark_crosstalk,
@@ -135,7 +136,7 @@ TOOLS = [
                 "senmayo": {"type": "string", "enum": ["any", "Secreted", "Transmembrane", "Intracellular"]},
                 "disease": {"type": "string", "description": "Optional Open Targets age-related disease ID (e.g. 'EFO_0000768' for IPF, 'MONDO_0004975' for Alzheimer), 'any', or 'multi3' (3+ diseases)."},
                 "process": {"type": "string", "description": "Optional Reactome top-level process ID."},
-                "clinical_stage": {"type": "string", "enum": ["approved", "clinical", "sm_tractable", "ab_tractable"]},
+                "clinical_stage": {"type": "string", "enum": ["approved", "clinical", "sm_tractable", "ab_tractable", "non_oncology_approved", "non_oncology_clinical", "oncology_only"]},
                 "non_essential_only": {"type": "boolean"},
                 "no_safety_flags": {"type": "boolean"},
                 "exclude_cancer_drivers": {"type": "boolean"},
@@ -146,6 +147,8 @@ TOOLS = [
                 "has_switchpoint": {"type": "boolean"},
                 "has_chemical": {"type": "boolean"},
                 "has_drugage": {"type": "boolean"},
+                "mouse_ko": {"type": "string", "enum": ["any", "viable", "lethal", "extended_lifespan", "premature_aging", "mortality_aging"], "description": "Optional IMPC/MGI non-human mouse knockout filter (viable, lethal, extended_lifespan, premature_aging, mortality_aging)."},
+                "organ": {"type": "string", "enum": ["organ_specific", "selective", "ubiquitous", "low_baseline", "brain", "heart", "vascular", "lung", "liver", "kidney", "muscle", "adipose", "immune", "skin"], "description": "Optional GTEx human organ expression filter (breadth or top/enriched organ)."},
                 "sort": {"type": "string", "enum": ["layers", "clinical", "causal", "longevitymap", "switchpoints", "biogrid", "symbol"], "default": "layers"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 25},
             },
@@ -214,6 +217,25 @@ TOOLS = [
                 "loop_type": {"type": "string", "enum": ["negative", "positive", "ambiguous"]},
                 "context_match": {"type": "string", "enum": ["both_non_cancer", "both_cancer", "mixed", "incomplete"]},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 30},
+            },
+        },
+    },
+    {
+        "name": "halo.enrich_signature",
+        "description": "Analyze a bidirectional human aging or senescence DEG signature (separate up-regulated and down-regulated gene lists) for opposing senescence/hallmark polarity and rank all 226 curated SIGNOR compounds and upstream master regulators for true two-sided causal signature reversal.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "up_genes": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Up-regulated human gene symbols, aliases or NCBI Gene IDs.",
+                },
+                "down_genes": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Down-regulated human gene symbols, aliases or NCBI Gene IDs.",
+                },
             },
         },
     },
@@ -369,6 +391,8 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             has_switchpoint=bool(args.get("has_switchpoint", False)),
             has_chemical=bool(args.get("has_chemical", False)),
             has_drugage=bool(args.get("has_drugage", False)),
+            mouse_ko=str(args.get("mouse_ko", "")),
+            organ=str(args.get("organ", "")),
             sort=str(args.get("sort", "layers")),
             limit=max(1, min(200, int(args.get("limit", 25)))),
             offset=0,
@@ -449,6 +473,15 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
                 "pleiotropic_disease_genes": pleio[:limit],
             }
         raise ValueError(f"Unsupported crosstalk view: {view}")
+
+    if name == "halo.enrich_signature":
+        raw_up = args.get("up_genes") or []
+        raw_down = args.get("down_genes") or []
+        up_list = [raw_up] if isinstance(raw_up, str) else [str(v) for v in raw_up]
+        down_list = [raw_down] if isinstance(raw_down, str) else [str(v) for v in raw_down]
+        if not up_list and not down_list:
+            raise ValueError("up_genes or down_genes is required")
+        return enrich_bidirectional_signature(entities, relations, up_list, down_list)
 
     if name == "halo.target_dossier":
         data, _ = cached_cross_source(DB)

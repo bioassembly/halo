@@ -31,6 +31,9 @@ CROSS_SOURCE_TABLES = (
     "senmayo-sasp",
     "age-disease-proxies",
     "compound-hallmark-screen",
+    "mouse-knockouts",
+    "tissue-expression",
+    "clinical-indications",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -363,6 +366,76 @@ def _opentargets_validation_by_entrez() -> dict[str, dict]:
             "tissue_specificity": round(float(row["tissue_specificity"]), 3) if row["tissue_specificity"] else None,
             "mouse_ortholog_pct": round(float(row["mouse_ortholog_pct"]), 1) if row["mouse_ortholog_pct"] else None,
             "subcellular_locations": [x for x in row["subcellular_locations"].split("|") if x],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _mouse_knockouts_by_entrez() -> dict[str, dict]:
+    """Load strictly non-human mammalian mouse knockout phenotypes (IMPC/MGI via Open Targets 26.09)."""
+    manifest = source_manifest()
+    meta = manifest.get("mouse_knockouts")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "phenotype_count": int(row["phenotype_count"]),
+            "model_count": int(row["model_count"]),
+            "has_mortality_aging": row["has_mortality_aging"] == "YES",
+            "developmental_lethal": row["developmental_lethal"] == "YES",
+            "lifespan_extended": row["lifespan_extended"] == "YES",
+            "premature_aging_or_short_life": row["premature_aging_or_short_life"] == "YES",
+            "organ_systems": [x for x in row["organ_systems"].split("|") if x],
+            "aging_lifespan_phenotypes": [x for x in row["aging_lifespan_phenotypes"].split("|") if x],
+            "lethality_phenotypes": [x for x in row["lethality_phenotypes"].split("|") if x],
+            "top_phenotypes": [x for x in row["top_phenotypes"].split("|") if x],
+        }
+    return out
+
+
+_TISSUE_ORGANS = (
+    "brain", "heart", "vascular", "lung", "liver",
+    "kidney", "muscle", "adipose", "immune", "skin",
+)
+
+
+@lru_cache(maxsize=1)
+def _tissue_expression_by_entrez() -> dict[str, dict]:
+    """Load GTEx human baseline organ TPM across 10 aging organ systems (Open Targets 26.09, CC0)."""
+    manifest = source_manifest()
+    meta = manifest.get("tissue_expression")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "breadth": row["breadth"],
+            "expressed_organs": int(row["expressed_organs"]),
+            "top_organ": row["top_organ"] or None,
+            "top_organ_tpm": round(float(row["top_organ_tpm"]), 2),
+            "enriched_organs": [x for x in row["enriched_organs"].split("|") if x],
+            "organs": {org: round(float(row[f"{org}_tpm"]), 2) for org in _TISSUE_ORGANS},
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _clinical_indications_by_entrez() -> dict[str, dict]:
+    """Load non-oncology vs oncology-only clinical trial scope (Open Targets 26.09 / ChEMBL, CC0)."""
+    manifest = source_manifest()
+    meta = manifest.get("clinical_indications")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "indication_scope": row["indication_scope"],
+            "non_oncology_max_stage": row["non_oncology_max_stage"] or None,
+            "non_oncology_drug_count": int(row["non_oncology_drug_count"]),
+            "oncology_only_drug_count": int(row["oncology_only_drug_count"]),
+            "non_oncology_areas": [x for x in row["non_oncology_areas"].split("|") if x],
+            "top_non_oncology_drugs": [x for x in row["top_non_oncology_drugs"].split("|") if x],
         }
     return out
 
@@ -778,6 +851,9 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     clinvar_map = _clinvar_by_entrez()
     ot_map = _opentargets_by_entrez()
     ot_val_map = _opentargets_validation_by_entrez()
+    clin_ind_map = _clinical_indications_by_entrez()
+    mouse_ko_map = _mouse_knockouts_by_entrez()
+    tissue_map = _tissue_expression_by_entrez()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -837,11 +913,14 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             {
                 **ot,
                 **(ot_val_map.get(entrez) or {}),
+                **(clin_ind_map.get(entrez) or {}),
                 "clinvar_count": len(cv),
                 "clinvar_diseases": [d["disease"] for d in cv[:5]],
             }
             if ot else None
         )
+        prof["mouse_ko"] = mouse_ko_map.get(entrez)
+        prof["tissue_expression"] = tissue_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -889,6 +968,21 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "diseases": len(age_diseases),
                 "genes": len(disease_by_entrez),
                 "rows": manifest["age_disease_proxies"]["rows"],
+            },
+            "mouse_knockouts": {
+                "release": manifest["mouse_knockouts"]["build"],
+                "license": manifest["mouse_knockouts"]["license"],
+                "genes": len(mouse_ko_map),
+            },
+            "tissue_expression": {
+                "release": manifest["tissue_expression"]["build"],
+                "license": manifest["tissue_expression"]["license"],
+                "genes": len(tissue_map),
+            },
+            "clinical_indications": {
+                "release": manifest["clinical_indications"]["build"],
+                "license": manifest["clinical_indications"]["license"],
+                "genes": len(clin_ind_map),
             },
         },
         "processes": processes,
@@ -1789,7 +1883,7 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 clin.get("max_clinical_stage") or "",
                 "|".join(proc_names.get(pid, pid) for pid in prof.get("processes", [])),
             ])
-    else:  # compound-hallmark-screen
+    elif table == "compound-hallmark-screen":
         screen = screen_compounds(payload, depth=2, limit=500)
         writer.writerow([
             "compound", "compound_db", "compound_id", "direct_targets", "reached_genes",
@@ -1807,6 +1901,63 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 row["senescence_anti"], row["senescence_pro"],
                 row["senmayo_down"], row["senmayo_up"],
                 da.get("name", ""), da.get("significant_increases", ""), da.get("assays", ""),
+            ])
+    elif table == "mouse-knockouts":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "mouse_ortholog_pct", "phenotype_count", "model_count",
+            "developmental_lethal", "lifespan_extended", "premature_aging_or_short_life",
+            "has_mortality_aging", "organ_systems", "aging_lifespan_phenotypes",
+            "lethality_phenotypes", "top_phenotypes",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            mko = prof.get("mouse_ko")
+            if not mko:
+                continue
+            clin = prof.get("clinical") or {}
+            writer.writerow([
+                prof["symbol"], entrez,
+                clin.get("mouse_ortholog_pct") if clin.get("mouse_ortholog_pct") is not None else "",
+                mko["phenotype_count"], mko["model_count"],
+                "YES" if mko["developmental_lethal"] else "NO",
+                "YES" if mko["lifespan_extended"] else "NO",
+                "YES" if mko["premature_aging_or_short_life"] else "NO",
+                "YES" if mko["has_mortality_aging"] else "NO",
+                "|".join(mko["organ_systems"]),
+                "|".join(mko["aging_lifespan_phenotypes"]),
+                "|".join(mko["lethality_phenotypes"]),
+                "|".join(mko["top_phenotypes"]),
+            ])
+    elif table == "tissue-expression":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "breadth", "expressed_organs",
+            "top_organ", "top_organ_tpm", "enriched_organs",
+            *(f"{org}_tpm" for org in _TISSUE_ORGANS),
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            te = prof.get("tissue_expression")
+            if not te:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, te["breadth"], te["expressed_organs"],
+                te["top_organ"] or "", te["top_organ_tpm"], "|".join(te["enriched_organs"]),
+                *(te["organs"][org] for org in _TISSUE_ORGANS),
+            ])
+    else:  # clinical-indications
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "indication_scope", "non_oncology_max_stage",
+            "non_oncology_drug_count", "oncology_only_drug_count",
+            "non_oncology_areas", "top_non_oncology_drugs",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            clin = prof.get("clinical") or {}
+            scope = clin.get("indication_scope")
+            if not scope:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, scope, clin.get("non_oncology_max_stage") or "",
+                clin.get("non_oncology_drug_count", 0), clin.get("oncology_only_drug_count", 0),
+                "|".join(clin.get("non_oncology_areas", [])),
+                "|".join(clin.get("top_non_oncology_drugs", [])),
             ])
     return buf.getvalue()
 
@@ -1833,6 +1984,8 @@ def filter_targets(
     has_switchpoint: bool = False,
     has_chemical: bool = False,
     has_drugage: bool = False,
+    mouse_ko: str = "",
+    organ: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -1879,6 +2032,12 @@ def filter_targets(
             continue
         if clinical_stage == "ab_tractable" and not clin.get("ab_tractable"):
             continue
+        if clinical_stage == "non_oncology_approved" and clin.get("indication_scope") != "non_oncology_approved":
+            continue
+        if clinical_stage == "non_oncology_clinical" and clin.get("indication_scope") not in ("non_oncology_approved", "non_oncology_clinical"):
+            continue
+        if clinical_stage == "oncology_only" and clin.get("indication_scope") != "oncology_only":
+            continue
         if non_essential_only and clin.get("is_essential") is not False:
             continue
         if no_safety_flags and clin.get("safety_liability_count", 0) > 0:
@@ -1901,6 +2060,26 @@ def filter_targets(
             continue
         if has_drugage and not prof["has_drugage"]:
             continue
+        mko = prof.get("mouse_ko")
+        if mouse_ko == "any" and not mko:
+            continue
+        if mouse_ko == "viable" and not (mko and not mko["developmental_lethal"]):
+            continue
+        if mouse_ko == "lethal" and not (mko and mko["developmental_lethal"]):
+            continue
+        if mouse_ko == "extended_lifespan" and not (mko and mko["lifespan_extended"]):
+            continue
+        if mouse_ko == "premature_aging" and not (mko and mko["premature_aging_or_short_life"]):
+            continue
+        if mouse_ko == "mortality_aging" and not (mko and mko["has_mortality_aging"]):
+            continue
+        te = prof.get("tissue_expression")
+        if organ in ("organ_specific", "selective", "ubiquitous", "low_baseline"):
+            if not (te and te["breadth"] == organ):
+                continue
+        elif organ in _TISSUE_ORGANS:
+            if not (te and (organ in te["enriched_organs"] or te["top_organ"] == organ)):
+                continue
         if needle and not any(
             needle in str(val).casefold()
             for val in (
@@ -2810,6 +2989,12 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
         "",
         "## 3. Druggability, Translational Safety and Wet-Lab Tool Readiness",
         f"- **Open Targets clinical stage:** {clin.get('max_clinical_stage') or 'No clinical-stage drug'} ({clin.get('clinical_drug_count', 0)} drugs)",
+        "- **Clinical therapeutic-area scope (non-oncology vs oncology-only):** "
+        + (
+            f"{clin['indication_scope'].replace('_', ' ')} ({clin.get('non_oncology_drug_count', 0)} non-oncology vs {clin.get('oncology_only_drug_count', 0)} oncology-only drugs)"
+            + (f"; non-oncology areas: {', '.join(clin.get('non_oncology_areas', []))}" if clin.get("non_oncology_areas") else "")
+            if clin.get("indication_scope") else "No clinical trial precedence"
+        ),
         "- **Top clinical drugs:** "
         + (", ".join(f"{d['name']} ({d['stage']})" for d in clin.get("top_drugs", [])) or "None"),
         f"- **Modality tractability:** {', '.join(mods) or 'None flagged'}",
@@ -2819,7 +3004,26 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
         f"- **Curated safety liabilities ({clin.get('safety_liability_count', 0)}):** {', '.join(clin.get('safety_events', [])) or 'None recorded'}",
         f"- **Subcellular accessibility:** secreted={'YES' if clin.get('is_secreted') else 'NO'}, membrane={'YES' if clin.get('is_membrane') else 'NO'}"
         + (f" ({', '.join(clin.get('subcellular_locations', []))})" if clin.get("subcellular_locations") else ""),
+        "- **Human organ expression window (GTEx via Open Targets 26.09):** "
+        + (
+            f"{prof['tissue_expression']['breadth'].replace('_', ' ')} ({prof['tissue_expression']['expressed_organs']}/10 aging organs >= 1 TPM)"
+            + (f"; top organ: {prof['tissue_expression']['top_organ']} ({prof['tissue_expression']['top_organ_tpm']} TPM)" if prof["tissue_expression"]["top_organ"] else "")
+            + (f"; enriched in: {', '.join(prof['tissue_expression']['enriched_organs'])}" if prof["tissue_expression"]["enriched_organs"] else "")
+            if prof.get("tissue_expression") else "Not available in GTEx"
+        ),
         f"- **Mouse ortholog max sequence identity:** {str(clin['mouse_ortholog_pct']) + '%' if clin.get('mouse_ortholog_pct') is not None else 'n/a'}",
+        "- **Mammalian mouse knockout model (IMPC/MGI via Open Targets 26.09, strictly non-human):** "
+        + (
+            (
+                f"{prof['mouse_ko']['phenotype_count']} phenotypes across {prof['mouse_ko']['model_count']} models; "
+                + ("DEVELOPMENTALLY LETHAL (consider inducible/conditional Cre or chemical probe)" if prof["mouse_ko"]["developmental_lethal"] else "viable adult knockout")
+                + (f"; EXTENDED LIFESPAN ({', '.join(prof['mouse_ko']['aging_lifespan_phenotypes'])})" if prof["mouse_ko"]["lifespan_extended"] else (
+                    f"; premature aging/short life ({', '.join(prof['mouse_ko']['aging_lifespan_phenotypes'][:3])})" if prof["mouse_ko"]["premature_aging_or_short_life"] else ""
+                ))
+                + (f"; exemplars: {', '.join(prof['mouse_ko']['top_phenotypes'][:4])}" if prof["mouse_ko"]["top_phenotypes"] else "")
+            )
+            if prof.get("mouse_ko") else "No IMPC/MGI mouse knockout phenotype recorded"
+        ),
         f"- **High-quality selective wet-lab chemical probes ({len(clin.get('hq_probes', []))}):** "
         + (", ".join(clin.get("hq_probes", [])) or "None listed in Chemical Probes Portal / Open Targets"),
         f"- **SIGNOR chemical modulators ({len(chemicals)}):** "
@@ -3142,4 +3346,256 @@ def screen_compounds(
             if anchor_prof else None
         ),
         "rows": rows[:limit],
+    }
+
+
+def enrich_bidirectional_signature(
+    entities: dict,
+    relations: list[dict],
+    up_terms: list[str],
+    down_terms: list[str],
+) -> dict:
+    """Analyze a dual-arm (Up-regulated + Down-regulated) human aging signature.
+
+    Runs exact one-sided Fisher + BH-FDR enrichment on each directional arm and
+    scores all curated SIGNOR 4.0 compounds and upstream regulators for true
+    mechanistic bidirectional signature reversal across 1-to-2 signed causal hops.
+    """
+    def _clean(raw_list: list[str]) -> list[str]:
+        out: list[str] = []
+        seen: set[str] = set()
+        for raw in raw_list:
+            for token in re.split(r"[\s,;\t]+", raw.strip()):
+                tok = token.strip()
+                if tok and tok.casefold() not in seen:
+                    seen.add(tok.casefold())
+                    out.append(tok)
+        return out
+
+    up_clean = _clean(up_terms)
+    down_clean = _clean(down_terms)
+
+    up_ent: dict[str, dict] = {}
+    down_ent: dict[str, dict] = {}
+    up_unmatched: list[str] = []
+    down_unmatched: list[str] = []
+
+    for tok in up_clean:
+        g = resolve_gene_entity(entities, tok)
+        if g:
+            up_ent[g["id"]] = g
+        else:
+            up_unmatched.append(tok)
+    for tok in down_clean:
+        g = resolve_gene_entity(entities, tok)
+        if g:
+            down_ent[g["id"]] = g
+        else:
+            down_unmatched.append(tok)
+
+    overlap_ids = set(up_ent) & set(down_ent)
+    overlap_syms = sorted(up_ent[eid]["label"] for eid in overlap_ids)
+    pure_up_ids = set(up_ent) - overlap_ids
+    pure_down_ids = set(down_ent) - overlap_ids
+
+    up_enr = enrich_gene_set(entities, relations, [up_ent[eid]["label"] for eid in sorted(pure_up_ids)])
+    down_enr = enrich_gene_set(entities, relations, [down_ent[eid]["label"] for eid in sorted(pure_down_ids)])
+
+    idx = cross_source_index(entities, relations)
+    profiles = idx["gene_profiles"]
+    sym_by_id = {p["id"]: p["symbol"] for p in profiles.values()}
+
+    adj: dict[str, list[dict]] = defaultdict(list)
+    reg_hits: dict[str, dict] = {}
+    for edge in idx["causal_interactions"]:
+        adj[edge["from_id"]].append(edge)
+        dst = edge["to_id"]
+        if dst in pure_up_ids or dst in pure_down_ids:
+            rec = reg_hits.setdefault(edge["from_id"], {
+                "symbol": edge["from"],
+                "id": edge["from_id"],
+                "activates_up": set(),
+                "inhibits_up": set(),
+                "activates_down": set(),
+                "inhibits_down": set(),
+            })
+            if dst in pure_up_ids:
+                if edge["polarity"] == "activates":
+                    rec["activates_up"].add(edge["to"])
+                elif edge["polarity"] == "inhibits":
+                    rec["inhibits_up"].add(edge["to"])
+            elif dst in pure_down_ids:
+                if edge["polarity"] == "activates":
+                    rec["activates_down"].add(edge["to"])
+                elif edge["polarity"] == "inhibits":
+                    rec["inhibits_down"].add(edge["to"])
+
+    master_regulators = []
+    for rec in reg_hits.values():
+        act_up = sorted(rec["activates_up"])
+        inh_up = sorted(rec["inhibits_up"])
+        act_dn = sorted(rec["activates_down"])
+        inh_dn = sorted(rec["inhibits_down"])
+        driver_score = len(act_up) + len(inh_dn)
+        repressor_score = len(inh_up) + len(act_dn)
+        if max(driver_score, repressor_score) < 2:
+            continue
+        if driver_score >= repressor_score:
+            role = "signature_driver"
+            rec_action = "inhibit"
+            net = driver_score - repressor_score
+            bi_reg = bool(act_up and inh_dn)
+        else:
+            role = "signature_repressor"
+            rec_action = "activate"
+            net = repressor_score - driver_score
+            bi_reg = bool(inh_up and act_dn)
+        master_regulators.append({
+            "symbol": rec["symbol"],
+            "id": rec["id"],
+            "role": role,
+            "recommended_action": rec_action,
+            "bidirectional": bi_reg,
+            "net_alignment": net,
+            "driver_score": driver_score,
+            "repressor_score": repressor_score,
+            "activates_up": act_up,
+            "inhibits_down": inh_dn,
+            "inhibits_up": inh_up,
+            "activates_down": act_dn,
+        })
+    master_regulators.sort(
+        key=lambda r: (
+            not r["bidirectional"],
+            -r["net_alignment"],
+            -max(r["driver_score"], r["repressor_score"]),
+            r["symbol"],
+        )
+    )
+
+    by_compound: dict[str, list[dict]] = defaultdict(list)
+    for mod in idx["chemical_modulators"]:
+        by_compound[mod["compound"]].append(mod)
+
+    def _state_from_signs(signs: set[int]) -> str:
+        if 0 in signs or (1 in signs and -1 in signs):
+            return "conflicting"
+        if 1 in signs:
+            return "increased"
+        if -1 in signs:
+            return "decreased"
+        return "conflicting"
+
+    reversing_compounds = []
+    if len(pure_up_ids) + len(pure_down_ids) >= 2:
+        for cname, mods in by_compound.items():
+            seed_ids = {m["gene_id"] for m in mods}
+            state_map: dict[str, str] = {}
+            for m in mods:
+                state_map[m["gene_id"]] = _state_from_signs({_edge_sign(m["polarity"])})
+
+            reached_signs: dict[str, set[int]] = defaultdict(set)
+            hop1_ids: set[str] = set()
+            for m in mods:
+                s0 = _edge_sign(m["polarity"])
+                for e in adj.get(m["gene_id"], ()):
+                    if e["to_id"] not in seed_ids:
+                        hop1_ids.add(e["to_id"])
+                        reached_signs[e["to_id"]].add(s0 * _edge_sign(e["polarity"]))
+            for nid in hop1_ids:
+                nsigns = reached_signs[nid] or {0}
+                for e in adj.get(nid, ()):
+                    if e["to_id"] not in seed_ids and e["to_id"] not in hop1_ids:
+                        es = _edge_sign(e["polarity"])
+                        for ns in nsigns:
+                            reached_signs[e["to_id"]].add(ns * es)
+            for nid, signs in reached_signs.items():
+                state_map[nid] = _state_from_signs(signs)
+
+            rev_up: list[str] = []
+            rev_dn: list[str] = []
+            agg_up: list[str] = []
+            agg_dn: list[str] = []
+            conf: list[str] = []
+            for nid in pure_up_ids:
+                st = state_map.get(nid)
+                sym = sym_by_id.get(nid)
+                if not st or not sym:
+                    continue
+                if st == "decreased":
+                    rev_up.append(sym)
+                elif st == "increased":
+                    agg_up.append(sym)
+                else:
+                    conf.append(sym)
+            for nid in pure_down_ids:
+                st = state_map.get(nid)
+                sym = sym_by_id.get(nid)
+                if not st or not sym:
+                    continue
+                if st == "increased":
+                    rev_dn.append(sym)
+                elif st == "decreased":
+                    agg_dn.append(sym)
+                else:
+                    conf.append(sym)
+
+            tot_rev = len(rev_up) + len(rev_dn)
+            tot_agg = len(agg_up) + len(agg_dn)
+            if tot_rev < 2:
+                continue
+            reversing_compounds.append({
+                "compound": cname,
+                "db": mods[0]["db"],
+                "compound_id": mods[0]["compound_id"],
+                "drugage": mods[0]["drugage"],
+                "targets": [{"symbol": m["gene"], "polarity": m["polarity"]} for m in mods],
+                "reverses_up": sorted(rev_up),
+                "reverses_down": sorted(rev_dn),
+                "aggravates_up": sorted(agg_up),
+                "aggravates_down": sorted(agg_dn),
+                "conflicting_genes": sorted(conf),
+                "total_reversed": tot_rev,
+                "total_aggravated": tot_agg,
+                "net_reversal": tot_rev - tot_agg,
+                "bidirectional": bool(rev_up and rev_dn),
+            })
+        reversing_compounds.sort(
+            key=lambda r: (
+                not r["bidirectional"],
+                -r["net_reversal"],
+                -r["total_reversed"],
+                r["drugage"] is None,
+                r["compound"],
+            )
+        )
+
+    return {
+        "background": up_enr["background"],
+        "summary": {
+            "up_input": len(up_clean),
+            "down_input": len(down_clean),
+            "up_matched": len(pure_up_ids),
+            "down_matched": len(pure_down_ids),
+            "overlap_excluded": overlap_syms,
+            "up_unmatched": up_unmatched,
+            "down_unmatched": down_unmatched,
+            "up_senmayo_matched": up_enr["senmayo_benchmark"]["total_matched"],
+            "down_senmayo_matched": down_enr["senmayo_benchmark"]["total_matched"],
+            "bidirectional_compounds": sum(1 for c in reversing_compounds if c["bidirectional"]),
+            "total_reversing_compounds": len(reversing_compounds),
+            "master_regulators_found": len(master_regulators),
+        },
+        "up_enrichment": {
+            "senescence": up_enr["senescence_enrichment"],
+            "processes": [r for r in up_enr["process_enrichment"] if r["overlap"] > 0],
+            "senmayo_matched": up_enr["senmayo_benchmark"]["total_matched"],
+        },
+        "down_enrichment": {
+            "senescence": down_enr["senescence_enrichment"],
+            "processes": [r for r in down_enr["process_enrichment"] if r["overlap"] > 0],
+            "senmayo_matched": down_enr["senmayo_benchmark"]["total_matched"],
+        },
+        "reversing_compounds": reversing_compounds[:25],
+        "master_regulators": master_regulators[:20],
     }
