@@ -1,0 +1,1156 @@
+entrez	symbol	ensembl_id	disease_id	disease_name	disease_category	genetic_score	clinical_score	overall_score	evidence_sources
+348	APOE	ENSG00000130203	MONDO_0005150	Age-related macular degeneration	Ocular	0.8965		0.5798	gwas_credible_sets
+1071	CETP	ENSG00000087237	MONDO_0005150	Age-related macular degeneration	Ocular	0.8821		0.5586	gwas_credible_sets
+5654	HTRA1	ENSG00000166033	MONDO_0005150	Age-related macular degeneration	Ocular	0.7480		0.6564	gene_burden|gwas_credible_sets
+7422	VEGFA	ENSG00000112715	MONDO_0005150	Age-related macular degeneration	Ocular	0.1541	0.6968	0.4636	clinical_precedence|gwas_credible_sets
+7046	TGFBR1	ENSG00000106799	MONDO_0005150	Age-related macular degeneration	Ocular	0.6608		0.4080	gwas_credible_sets
+2908	NR3C1	ENSG00000113580	MONDO_0005150	Age-related macular degeneration	Ocular		0.6320	0.3881	clinical_precedence
+5155	PDGFB	ENSG00000100311	MONDO_0005150	Age-related macular degeneration	Ocular		0.6199	0.3926	clinical_precedence
+2321	FLT1	ENSG00000102755	MONDO_0005150	Age-related macular degeneration	Ocular		0.5721	0.3625	clinical_precedence
+3791	KDR	ENSG00000128052	MONDO_0005150	Age-related macular degeneration	Ocular		0.5717	0.3687	clinical_precedence
+7297	TYK2	ENSG00000105397	MONDO_0005150	Age-related macular degeneration	Ocular	0.5545		0.3371	gwas_credible_sets
+4318	MMP9	ENSG00000100985	MONDO_0005150	Age-related macular degeneration	Ocular	0.5342		0.3505	gwas_credible_sets
+7098	TLR3	ENSG00000164342	MONDO_0005150	Age-related macular degeneration	Ocular		0.5319	0.3409	clinical_precedence
+5743	PTGS2	ENSG00000073756	MONDO_0005150	Age-related macular degeneration	Ocular		0.4695	0.2930	clinical_precedence
+10891	PPARGC1A	ENSG00000109819	MONDO_0005150	Age-related macular degeneration	Ocular	0.2547		0.1866	gwas_credible_sets
+7097	TLR2	ENSG00000137462	MONDO_0005150	Age-related macular degeneration	Ocular	0.2344		0.1504	gwas_credible_sets
+5159	PDGFRB	ENSG00000113721	MONDO_0005150	Age-related macular degeneration	Ocular		0.1898	0.1309	clinical_precedence
+5156	PDGFRA	ENSG00000134853	MONDO_0005150	Age-related macular degeneration	Ocular		0.1879	0.1183	clinical_precedence
+2260	FGFR1	ENSG00000077782	MONDO_0005150	Age-related macular degeneration	Ocular		0.1785	0.1103	clinical_precedence
+5979	RET	ENSG00000165731	MONDO_0005150	Age-related macular degeneration	Ocular		0.1693	0.1040	clinical_precedence
+2261	FGFR3	ENSG00000068078	MONDO_0005150	Age-related macular degeneration	Ocular		0.1650	0.1007	clinical_precedence
+2263	FGFR2	ENSG00000066468	MONDO_0005150	Age-related macular degeneration	Ocular		0.1520	0.0963	clinical_precedence
+7124	TNF	ENSG00000232810	MONDO_0005150	Age-related macular degeneration	Ocular		0.1520	0.1336	clinical_precedence
+2022	ENG	ENSG00000106991	MONDO_0005150	Age-related macular degeneration	Ocular		0.1444	0.0905	clinical_precedence
+25	ABL1	ENSG00000097007	MONDO_0005150	Age-related macular degeneration	Ocular		0.1368	0.0872	clinical_precedence
+5885	RAD21	ENSG00000164754	MONDO_0005150	Age-related macular degeneration	Ocular	0.1317		0.0865	gwas_credible_sets
+351	APP	ENSG00000142192	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0817	clinical_precedence
+640	BLK	ENSG00000136573	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0739	clinical_precedence
+673	BRAF	ENSG00000157764	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0743	clinical_precedence
+2224	FDPS	ENSG00000160752	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0739	clinical_precedence
+3156	HMGCR	ENSG00000113161	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0784	clinical_precedence
+3561	IL2RG	ENSG00000147168	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0739	clinical_precedence
+9817	KEAP1	ENSG00000079999	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0764	clinical_precedence
+4316	MMP7	ENSG00000137673	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0867	clinical_precedence
+5894	RAF1	ENSG00000132155	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0855	clinical_precedence
+6524	SLC5A2	ENSG00000140675	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0910	clinical_precedence
+6714	SRC	ENSG00000197122	MONDO_0005150	Age-related macular degeneration	Ocular		0.1216	0.0779	clinical_precedence
+217	ALDH2	ENSG00000111275	MONDO_0005150	Age-related macular degeneration	Ocular		0.0912	0.0678	clinical_precedence
+1956	EGFR	ENSG00000146648	MONDO_0005150	Age-related macular degeneration	Ocular		0.0912	0.0598	clinical_precedence
+8550	MAPKAPK5	ENSG00000089022	MONDO_0005150	Age-related macular degeneration	Ocular	0.0772		0.0470	gwas_credible_sets
+11083	DIDO1	ENSG00000101191	MONDO_0005150	Age-related macular degeneration	Ocular	0.0685		0.0416	gwas_credible_sets
+2475	MTOR	ENSG00000198793	MONDO_0005150	Age-related macular degeneration	Ocular		0.0608	0.0947	clinical_precedence
+3066	HDAC2	ENSG00000196591	MONDO_0005150	Age-related macular degeneration	Ocular	0.0321		0.0678	gwas_credible_sets
+351	APP	ENSG00000142192	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8898	0.9775	0.8147	clinical_precedence|eva|gwas_credible_sets
+5336	PLCG2	ENSG00000197943	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.9074		0.5804	gwas_credible_sets
+348	APOE	ENSG00000130203	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8814		0.6955	eva|gwas_credible_sets
+4311	MME	ENSG00000196549	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8673		0.5524	gwas_credible_sets
+274	BIN1	ENSG00000136717	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8609		0.5531	gwas_credible_sets
+51225	ABI3	ENSG00000108798	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8442		0.5410	gwas_credible_sets
+1508	CTSB	ENSG00000164733	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8354		0.5354	gwas_credible_sets
+5663	PSEN1	ENSG00000080815	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8231	0.6427	0.6117	clinical_precedence|eva
+2896	GRN	ENSG00000030582	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.8111		0.6293	eva|gwas_credible_sets
+2185	PTK2B	ENSG00000120899	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.7843		0.5022	gwas_credible_sets
+1191	CLU	ENSG00000120885	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.7270		0.5828	gwas_credible_sets
+1956	EGFR	ENSG00000146648	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.6963		0.4528	gwas_credible_sets
+5468	PPARG	ENSG00000132170	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.6421	0.4179	clinical_precedence
+4094	MAF	ENSG00000178573	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.6251		0.3828	gwas_credible_sets
+10979	FERMT2	ENSG00000073712	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.6214		0.4029	gwas_credible_sets
+5743	PTGS2	ENSG00000073756	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5960	0.3911	clinical_precedence
+50507	NOX4	ENSG00000086991	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.5834		0.3813	gwas_credible_sets
+3486	IGFBP3	ENSG00000146674	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.5622		0.3681	gwas_credible_sets
+3156	HMGCR	ENSG00000113161	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5581	0.5852	clinical_precedence
+5159	PDGFRB	ENSG00000113721	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5548	0.3646	clinical_precedence
+1268	CNR1	ENSG00000118432	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5536	0.3567	clinical_precedence
+2099	ESR1	ENSG00000091831	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5512	0.3636	clinical_precedence
+2261	FGFR3	ENSG00000068078	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5454	0.3436	clinical_precedence
+5156	PDGFRA	ENSG00000134853	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5454	0.4337	clinical_precedence
+857	CAV1	ENSG00000105974	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.5432		0.3480	gwas_credible_sets
+9612	NCOR2	ENSG00000196498	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.5360		0.3309	gwas_credible_sets
+4316	MMP7	ENSG00000137673	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5319	0.3285	clinical_precedence
+4899	NRF1	ENSG00000106459	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.5266		0.3361	gwas_credible_sets
+5241	PGR	ENSG00000082175	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.5227	0.3192	clinical_precedence
+57492	ARID1B	ENSG00000049618	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.5075		0.3194	gwas_credible_sets
+7003	TEAD1	ENSG00000187079	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.5023		0.3111	gwas_credible_sets
+117581	TWIST2	ENSG00000233608	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4909		0.3005	gwas_credible_sets
+25	ABL1	ENSG00000097007	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.4860	0.3076	clinical_precedence
+23545	ATP6V0A2	ENSG00000185344	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4791		0.2913	gwas_credible_sets
+2908	NR3C1	ENSG00000113580	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.4695	0.3843	clinical_precedence
+5979	RET	ENSG00000165731	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4608		0.2845	gwas_credible_sets
+3717	JAK2	ENSG00000096968	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.4483	0.3440	clinical_precedence
+7336	UBE2V2	ENSG00000169139	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4381		0.2671	gwas_credible_sets
+7415	VCP	ENSG00000165280	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4377		0.2867	eva
+604	BCL6	ENSG00000113916	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4371		0.2740	gwas_credible_sets
+4137	MAPT	ENSG00000186868	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4292	0.1896	0.3469	clinical_precedence|eva|gwas_credible_sets
+367	AR	ENSG00000169083	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.4271	0.2854	clinical_precedence
+7421	VDR	ENSG00000111424	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.4256	0.2854	clinical_precedence
+5245	PHB	ENSG00000167085	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4215		0.2766	gwas_credible_sets
+2308	FOXO1	ENSG00000150907	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4173		0.2783	gwas_credible_sets
+64682	ANAPC1	ENSG00000153107	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4093		0.2488	gwas_credible_sets
+1803	DPP4	ENSG00000197635	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4055		0.2723	gwas_credible_sets
+1523	CUX1	ENSG00000257923	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.4026		0.2504	gwas_credible_sets
+3622	ING2	ENSG00000168556	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3904		0.2374	gwas_credible_sets
+10765	KDM5B	ENSG00000117139	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3715		0.2262	gwas_credible_sets
+3643	INSR	ENSG00000171105	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.3708	0.2491	clinical_precedence
+1030	CDKN2B	ENSG00000147883	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3582		0.5510	gwas_credible_sets
+6595	SMARCA2	ENSG00000080503	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3569		0.2191	gwas_credible_sets
+8493	PPM1D	ENSG00000170836	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3537		0.2793	gwas_credible_sets
+5915	RARB	ENSG00000077092	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.3536	0.2221	clinical_precedence
+23037	PDZD2	ENSG00000133401	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3533		0.2187	gwas_credible_sets
+94241	TP53INP1	ENSG00000164938	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3434		0.2163	gwas_credible_sets
+1642	DDB1	ENSG00000167986	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.3344	0.2053	clinical_precedence
+9978	RBX1	ENSG00000100387	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.3344	0.2055	clinical_precedence
+7465	WEE1	ENSG00000166483	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3340		0.2559	gwas_credible_sets
+595	CCND1	ENSG00000110092	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3269		0.2031	gwas_credible_sets
+3690	ITGB3	ENSG00000259207	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3247		0.2040	gwas_credible_sets
+7042	TGFB2	ENSG00000092969	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3221		0.2014	gwas_credible_sets
+23512	SUZ12	ENSG00000178691	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3189		0.2042	gwas_credible_sets
+5654	HTRA1	ENSG00000166033	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.3181		0.2023	gwas_credible_sets
+6624	FSCN1	ENSG00000075618	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2897		0.1792	gwas_credible_sets
+4082	MARCKS	ENSG00000277443	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2824		0.1887	gwas_credible_sets
+602	BCL3	ENSG00000069399	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2818		0.1771	gwas_credible_sets
+25939	SAMHD1	ENSG00000101347	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2780		0.1708	gwas_credible_sets
+23608	MKRN1	ENSG00000133606	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2738		0.1680	gwas_credible_sets
+1499	CTNNB1	ENSG00000168036	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2678		0.1759	gwas_credible_sets
+3159	HMGA1	ENSG00000137309	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2667		0.1821	gwas_credible_sets
+2690	GHR	ENSG00000112964	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2640		0.1636	gwas_credible_sets
+7764	ZNF217	ENSG00000171940	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2520		0.2273	gwas_credible_sets
+7422	VEGFA	ENSG00000112715	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2401		0.1760	gwas_credible_sets
+2879	GPX4	ENSG00000167468	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2364		0.1687	gwas_credible_sets
+6909	TBX2	ENSG00000121068	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2323		0.1462	gwas_credible_sets
+8099	CDK2AP1	ENSG00000111328	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2322		0.1451	gwas_credible_sets
+5587	PRKD1	ENSG00000184304	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2316		0.1431	gwas_credible_sets
+8289	ARID1A	ENSG00000117713	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2230		0.1373	gwas_credible_sets
+1848	DUSP6	ENSG00000139318	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2175		0.1518	gwas_credible_sets
+9653	HS2ST1	ENSG00000153936	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.2103		0.1291	gwas_credible_sets
+6688	SPI1	ENSG00000066336	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1979		0.4100	gwas_credible_sets
+7004	TEAD4	ENSG00000197905	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1950		0.1196	gwas_credible_sets
+2120	ETV6	ENSG00000139083	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1906		0.1210	gwas_credible_sets
+55729	ATF7IP	ENSG00000171681	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1801		0.1102	gwas_credible_sets
+2932	GSK3B	ENSG00000082701	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1784	0.5543	clinical_precedence
+1432	MAPK14	ENSG00000112062	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1780	0.3371	clinical_precedence
+185	AGTR1	ENSG00000144891	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1731	0.2827	clinical_precedence
+3561	IL2RG	ENSG00000147168	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1693	0.1045	clinical_precedence
+84678	KDM2B	ENSG00000089094	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1662		0.1054	gwas_credible_sets
+2931	GSK3A	ENSG00000105723	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1587	0.1049	clinical_precedence
+6714	SRC	ENSG00000197122	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0350	0.1583	0.1078	clinical_precedence|gwas_credible_sets
+5338	PLD2	ENSG00000129219	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1548		0.0999	gwas_credible_sets
+7124	TNF	ENSG00000232810	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1498	0.1427	clinical_precedence
+2068	ERCC2	ENSG00000104884	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1494		0.1041	gwas_credible_sets
+6524	SLC5A2	ENSG00000140675	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1478	0.1207	clinical_precedence
+92140	MTDH	ENSG00000147649	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1466		0.0925	gwas_credible_sets
+4190	MDH1	ENSG00000014641	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1452		0.1052	gwas_credible_sets
+4292	MLH1	ENSG00000076242	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1445		0.0878	gwas_credible_sets
+4814	NINJ1	ENSG00000131669	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1435		0.0900	gwas_credible_sets
+10202	DHRS2	ENSG00000100867	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1418		0.0862	gwas_credible_sets
+2177	FANCD2	ENSG00000144554	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1364		0.0859	gwas_credible_sets
+22800	RRAS2	ENSG00000133818	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1356		0.0835	gwas_credible_sets
+8550	MAPKAPK5	ENSG00000089022	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1233		0.0802	gwas_credible_sets
+1071	CETP	ENSG00000087237	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1216	0.0994	clinical_precedence
+3551	IKBKB	ENSG00000104365	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1216	0.2719	clinical_precedence
+9817	KEAP1	ENSG00000079999	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1216	0.0877	clinical_precedence
+54822	TRPM7	ENSG00000092439	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1177		0.0761	gwas_credible_sets
+10399	RACK1	ENSG00000204628	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1168		0.1033	gwas_credible_sets
+640	BLK	ENSG00000136573	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.1140	0.0702	clinical_precedence
+3953	LEPR	ENSG00000116678	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1121	0.0304	0.0819	clinical_precedence|gwas_credible_sets
+6720	SREBF1	ENSG00000072310	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.1048		0.3907	gwas_credible_sets
+10592	SMC2	ENSG00000136824	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0957		0.0634	gwas_credible_sets
+8434	RECK	ENSG00000122707	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0953		0.0611	gwas_credible_sets
+5606	MAP2K3	ENSG00000034152	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0923		0.0588	gwas_credible_sets
+9790	BMS1	ENSG00000165733	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0922		0.4760	gwas_credible_sets
+23476	BRD4	ENSG00000141867	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.0912	0.0700	clinical_precedence
+4233	MET	ENSG00000105976	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0378	0.0912	0.0806	clinical_precedence|gwas_credible_sets
+4598	MVK	ENSG00000110921	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0907		0.0551	gwas_credible_sets
+5595	MAPK3	ENSG00000102882	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0901		0.1098	gwas_credible_sets
+9474	ATG5	ENSG00000057663	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0886		0.0939	gwas_credible_sets
+3705	ITPK1	ENSG00000100605	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0884		0.0573	gwas_credible_sets
+5591	PRKDC	ENSG00000253729	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0877		0.0639	gwas_credible_sets
+10213	PSMD14	ENSG00000115233	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0868		0.0576	gwas_credible_sets
+120892	LRRK2	ENSG00000188906	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0844		0.3694	gwas_credible_sets
+1610	DAO	ENSG00000110887	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0830		0.0607	gwas_credible_sets
+149420	PDIK1L	ENSG00000175087	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0813		0.0509	gwas_credible_sets
+4170	MCL1	ENSG00000143384	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0780		0.0727	gwas_credible_sets
+8727	CTNNAL1	ENSG00000119326	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0764		0.0464	gwas_credible_sets
+79800	CARF	ENSG00000138380	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0762		0.0523	gwas_credible_sets
+1050	CEBPA	ENSG00000245848	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0761		0.0547	gwas_credible_sets
+6464	SHC1	ENSG00000160691	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0761		0.0561	gwas_credible_sets
+5054	SERPINE1	ENSG00000106366	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.0760	0.1205	clinical_precedence
+1728	NQO1	ENSG00000181019	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0744		0.0835	gwas_credible_sets
+3930	LBR	ENSG00000143815	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0738		0.0484	gwas_credible_sets
+8192	CLPP	ENSG00000125656	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0737		0.0489	gwas_credible_sets
+5563	PRKAA2	ENSG00000162409	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0737		0.0839	gwas_credible_sets
+54930	HAUS4	ENSG00000092036	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0708		0.0442	gwas_credible_sets
+3066	HDAC2	ENSG00000196591	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0704	0.0608	0.1236	clinical_precedence|gwas_credible_sets
+11164	NUDT5	ENSG00000165609	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0685		0.0429	gwas_credible_sets
+1457	CSNK2A1	ENSG00000101266	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0675		0.0483	gwas_credible_sets
+8940	TOP3B	ENSG00000100038	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0670		0.0449	gwas_credible_sets
+83990	BRIP1	ENSG00000136492	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0652		0.0396	gwas_credible_sets
+4750	NEK1	ENSG00000137601	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0626		0.3334	gwas_credible_sets
+55054	ATG16L1	ENSG00000085978	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0623		0.0734	gwas_credible_sets
+29128	UHRF1	ENSG00000276043	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0622		0.0412	gwas_credible_sets
+83719	YPEL3	ENSG00000090238	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0622		0.0402	gwas_credible_sets
+5479	PPIB	ENSG00000166794	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0617		0.0474	gwas_credible_sets
+3065	HDAC1	ENSG00000116478	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.0608	0.0863	clinical_precedence
+8841	HDAC3	ENSG00000171720	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.0608	0.1035	clinical_precedence
+2475	MTOR	ENSG00000198793	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.0608	0.4950	clinical_precedence
+11083	DIDO1	ENSG00000101191	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0580		0.0371	gwas_credible_sets
+5689	PSMB1	ENSG00000008018	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0576		0.0385	gwas_credible_sets
+56674	TMEM9B	ENSG00000175348	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0576		0.0350	gwas_credible_sets
+7337	UBE3A	ENSG00000114062	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0559		0.0661	gwas_credible_sets
+123169	LEO1	ENSG00000166477	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0550		0.0343	gwas_credible_sets
+1161	ERCC8	ENSG00000049167	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0489		0.0297	gwas_credible_sets
+6929	TCF3	ENSG00000071564	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0476		0.0323	gwas_credible_sets
+111	ADCY5	ENSG00000173175	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0475		0.0322	gwas_credible_sets
+2033	EP300	ENSG00000100393	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0474		0.1025	gwas_credible_sets
+1029	CDKN2A	ENSG00000147889	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0472		0.5262	gwas_credible_sets
+84876	ORAI1	ENSG00000276045	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0470		0.0328	gwas_credible_sets
+5594	MAPK1	ENSG00000100030	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0469		0.0893	gwas_credible_sets
+50488	MINK1	ENSG00000141503	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0463		0.3256	gwas_credible_sets
+6750	SST	ENSG00000157005	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0453		0.1191	gwas_credible_sets
+10445	MCRS1	ENSG00000187778	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0447		0.0272	gwas_credible_sets
+9140	ATG12	ENSG00000145782	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0446		0.0522	gwas_credible_sets
+6790	AURKA	ENSG00000087586	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0440		0.5203	gwas_credible_sets
+1788	DNMT3A	ENSG00000119772	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0435		0.0490	gwas_credible_sets
+55062	WIPI1	ENSG00000070540	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0427		0.0266	gwas_credible_sets
+7040	TGFB1	ENSG00000105329	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0421		0.1162	gwas_credible_sets
+4609	MYC	ENSG00000136997	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0420		0.0885	gwas_credible_sets
+4087	SMAD2	ENSG00000175387	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0403		0.0311	gwas_credible_sets
+6597	SMARCA4	ENSG00000127616	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0403		0.0294	gwas_credible_sets
+3768	KCNJ12	ENSG00000184185	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0394		0.0240	gwas_credible_sets
+23533	PIK3R5	ENSG00000141506	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0393		0.0286	gwas_credible_sets
+26586	CKAP2	ENSG00000136108	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0374		0.0412	gwas_credible_sets
+4017	LOXL2	ENSG00000134013	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0373		0.0247	gwas_credible_sets
+55813	UTP6	ENSG00000108651	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0373		0.0227	gwas_credible_sets
+2305	FOXM1	ENSG00000111206	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0371		0.2800	gwas_credible_sets
+2067	ERCC1	ENSG00000012061	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0366		0.0260	gwas_credible_sets
+51155	JPT1	ENSG00000189159	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0363		0.0236	gwas_credible_sets
+634	CEACAM1	ENSG00000079385	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0361		0.0229	gwas_credible_sets
+10135	NAMPT	ENSG00000105835	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0360		0.0509	gwas_credible_sets
+7157	TP53	ENSG00000141510	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0360		0.4937	gwas_credible_sets
+598	BCL2L1	ENSG00000171552	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0351		0.0515	gwas_credible_sets
+1104	RCC1	ENSG00000180198	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0349		0.0258	gwas_credible_sets
+1017	CDK2	ENSG00000123374	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0343		0.3632	gwas_credible_sets
+51474	LIMA1	ENSG00000050405	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0343		0.0503	gwas_credible_sets
+54892	NCAPG2	ENSG00000146918	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0340		0.0207	gwas_credible_sets
+6613	SUMO2	ENSG00000188612	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0339		0.0677	gwas_credible_sets
+8888	MCM3AP	ENSG00000160294	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0338		0.0241	gwas_credible_sets
+11200	CHEK2	ENSG00000183765	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0330		0.0230	gwas_credible_sets
+7528	YY1	ENSG00000100811	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0330		0.0592	gwas_credible_sets
+23081	KDM4C	ENSG00000107077	MONDO_0004975	Alzheimer disease	Neurodegeneration	0.0316		0.0202	gwas_credible_sets
+773	CACNA1A	ENSG00000141837	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.0061	0.3608	clinical_precedence
+7442	TRPV1	ENSG00000196689	MONDO_0004975	Alzheimer disease	Neurodegeneration		0.0061	0.1067	clinical_precedence
+3156	HMGCR	ENSG00000113161	MONDO_0005311	Atherosclerosis	Cardiovascular		0.9469	0.5868	clinical_precedence
+47	ACLY	ENSG00000131473	MONDO_0005311	Atherosclerosis	Cardiovascular		0.7599	0.4698	clinical_precedence
+7291	TWIST1	ENSG00000122691	MONDO_0005311	Atherosclerosis	Cardiovascular	0.7506		0.4689	gwas_credible_sets
+3569	IL6	ENSG00000136244	MONDO_0005311	Atherosclerosis	Cardiovascular	0.6206	0.4559	0.4572	clinical_precedence|gwas_credible_sets
+1071	CETP	ENSG00000087237	MONDO_0005311	Atherosclerosis	Cardiovascular	0.5873	0.4256	0.4334	clinical_precedence|gwas_credible_sets
+5328	PLAU	ENSG00000122861	MONDO_0005311	Atherosclerosis	Cardiovascular	0.5773		0.3662	gwas_credible_sets
+5468	PPARG	ENSG00000132170	MONDO_0005311	Atherosclerosis	Cardiovascular		0.5668	0.3669	clinical_precedence
+1026	CDKN1A	ENSG00000124762	MONDO_0005311	Atherosclerosis	Cardiovascular	0.5565		0.3479	gwas_credible_sets
+185	AGTR1	ENSG00000144891	MONDO_0005311	Atherosclerosis	Cardiovascular		0.5495	0.3545	clinical_precedence
+1030	CDKN2B	ENSG00000147883	MONDO_0005311	Atherosclerosis	Cardiovascular	0.5208		0.3410	gwas_credible_sets
+5743	PTGS2	ENSG00000073756	MONDO_0005311	Atherosclerosis	Cardiovascular		0.4566	0.2930	clinical_precedence
+2908	NR3C1	ENSG00000113580	MONDO_0005311	Atherosclerosis	Cardiovascular		0.4517	0.2816	clinical_precedence
+6524	SLC5A2	ENSG00000140675	MONDO_0005311	Atherosclerosis	Cardiovascular		0.4256	0.2786	clinical_precedence
+7421	VDR	ENSG00000111424	MONDO_0005311	Atherosclerosis	Cardiovascular		0.4256	0.2720	clinical_precedence
+2898	GRIK2	ENSG00000164418	MONDO_0005311	Atherosclerosis	Cardiovascular	0.3829		0.2331	gwas_credible_sets
+2237	FEN1	ENSG00000168496	MONDO_0005311	Atherosclerosis	Cardiovascular	0.2854		0.1735	gwas_credible_sets
+1029	CDKN2A	ENSG00000147889	MONDO_0005311	Atherosclerosis	Cardiovascular	0.2799		0.1972	gwas_credible_sets
+143903	LAYN	ENSG00000204381	MONDO_0005311	Atherosclerosis	Cardiovascular	0.2150		0.1312	gwas_credible_sets
+80198	MUS81	ENSG00000172732	MONDO_0005311	Atherosclerosis	Cardiovascular	0.1991		0.1211	gwas_credible_sets
+1432	MAPK14	ENSG00000112062	MONDO_0005311	Atherosclerosis	Cardiovascular		0.1655	0.1051	clinical_precedence
+1191	CLU	ENSG00000120885	MONDO_0005311	Atherosclerosis	Cardiovascular	0.1591		0.1110	gwas_credible_sets
+2099	ESR1	ENSG00000091831	MONDO_0005311	Atherosclerosis	Cardiovascular		0.1520	0.1081	clinical_precedence
+1028	CDKN1C	ENSG00000129757	MONDO_0005311	Atherosclerosis	Cardiovascular	0.1503		0.0962	gwas_credible_sets
+5241	PGR	ENSG00000082175	MONDO_0005311	Atherosclerosis	Cardiovascular		0.1216	0.0763	clinical_precedence
+5320	PLA2G2A	ENSG00000188257	MONDO_0005311	Atherosclerosis	Cardiovascular		0.1216	0.0807	clinical_precedence
+1728	NQO1	ENSG00000181019	MONDO_0005311	Atherosclerosis	Cardiovascular	0.0566		0.0602	gwas_credible_sets
+6778	STAT6	ENSG00000166888	MONDO_0005311	Atherosclerosis	Cardiovascular	0.0551		0.0450	gwas_credible_sets
+2937	GSS	ENSG00000100983	MONDO_0005311	Atherosclerosis	Cardiovascular	0.0499		0.0307	gwas_credible_sets
+6597	SMARCA4	ENSG00000127616	MONDO_0005311	Atherosclerosis	Cardiovascular	0.0469		0.0354	gwas_credible_sets
+5563	PRKAA2	ENSG00000162409	MONDO_0005311	Atherosclerosis	Cardiovascular	0.0314		0.0720	gwas_credible_sets
+9020	MAP3K14	ENSG00000006062	MONDO_0005311	Atherosclerosis	Cardiovascular	0.0313		0.0218	gwas_credible_sets
+5934	RBL2	ENSG00000103479	MONDO_0005311	Atherosclerosis	Cardiovascular	0.0306		0.0290	gwas_credible_sets
+2057	EPOR	ENSG00000187266	MONDO_0005311	Atherosclerosis	Cardiovascular		0.0083	0.0057	clinical_precedence
+1268	CNR1	ENSG00000118432	MONDO_0005311	Atherosclerosis	Cardiovascular		0.0061	0.0530	clinical_precedence
+3561	IL2RG	ENSG00000147168	MONDO_0005311	Atherosclerosis	Cardiovascular		0.0061	0.0190	clinical_precedence
+7421	VDR	ENSG00000111424	MONDO_0005300	Chronic kidney disease	Renal		0.9902	0.6205	clinical_precedence
+2057	EPOR	ENSG00000187266	MONDO_0005300	Chronic kidney disease	Renal		0.9892	0.6077	clinical_precedence
+6524	SLC5A2	ENSG00000140675	MONDO_0005300	Chronic kidney disease	Renal		0.9808	0.6210	clinical_precedence
+54583	EGLN1	ENSG00000135766	MONDO_0005300	Chronic kidney disease	Renal		0.9508	0.5805	clinical_precedence
+185	AGTR1	ENSG00000144891	MONDO_0005300	Chronic kidney disease	Renal		0.9177	0.5783	clinical_precedence
+2690	GHR	ENSG00000112964	MONDO_0005300	Chronic kidney disease	Renal		0.8977	0.5544	clinical_precedence
+1071	CETP	ENSG00000087237	MONDO_0005300	Chronic kidney disease	Renal	0.8134		0.5016	gwas_credible_sets
+3557	IL1RN	ENSG00000136689	MONDO_0005300	Chronic kidney disease	Renal	0.7564		0.4629	gwas_credible_sets
+2064	ERBB2	ENSG00000141736	MONDO_0005300	Chronic kidney disease	Renal	0.7315		0.4471	gwas_credible_sets
+2908	NR3C1	ENSG00000113580	MONDO_0005300	Chronic kidney disease	Renal		0.6432	0.3933	clinical_precedence
+1803	DPP4	ENSG00000197635	MONDO_0005300	Chronic kidney disease	Renal	0.5597	0.6064	0.4619	clinical_precedence|gwas_credible_sets
+6926	TBX3	ENSG00000135111	MONDO_0005300	Chronic kidney disease	Renal	0.6063		0.3686	gwas_credible_sets
+183	AGT	ENSG00000135744	MONDO_0005300	Chronic kidney disease	Renal	0.5987		0.3889	gwas_credible_sets
+3569	IL6	ENSG00000136244	MONDO_0005300	Chronic kidney disease	Renal	0.5866	0.3620	0.4222	clinical_precedence|gwas_credible_sets
+3561	IL2RG	ENSG00000147168	MONDO_0005300	Chronic kidney disease	Renal		0.5796	0.3524	clinical_precedence
+3643	INSR	ENSG00000171105	MONDO_0005300	Chronic kidney disease	Renal		0.5796	0.3547	clinical_precedence
+3156	HMGCR	ENSG00000113161	MONDO_0005300	Chronic kidney disease	Renal		0.5654	0.3481	clinical_precedence
+4036	LRP2	ENSG00000081479	MONDO_0005300	Chronic kidney disease	Renal	0.5565		0.3496	gwas_credible_sets
+2006	ELN	ENSG00000049540	MONDO_0005300	Chronic kidney disease	Renal		0.5421	0.3343	clinical_precedence
+5468	PPARG	ENSG00000132170	MONDO_0005300	Chronic kidney disease	Renal	0.3850	0.5384	0.3966	clinical_precedence|gwas_credible_sets
+3516	RBPJ	ENSG00000168214	MONDO_0005300	Chronic kidney disease	Renal	0.5334		0.3283	gwas_credible_sets
+5629	PROX1	ENSG00000117707	MONDO_0005300	Chronic kidney disease	Renal	0.5136		0.3123	gwas_credible_sets
+3667	IRS1	ENSG00000169047	MONDO_0005300	Chronic kidney disease	Renal	0.4967		0.3028	gwas_credible_sets
+3551	IKBKB	ENSG00000104365	MONDO_0005300	Chronic kidney disease	Renal		0.4882	0.2988	clinical_precedence
+9817	KEAP1	ENSG00000079999	MONDO_0005300	Chronic kidney disease	Renal		0.4882	0.3001	clinical_precedence
+4780	NFE2L2	ENSG00000116044	MONDO_0005300	Chronic kidney disease	Renal		0.4882	0.3198	clinical_precedence
+367	AR	ENSG00000169083	MONDO_0005300	Chronic kidney disease	Renal		0.4754	0.2917	clinical_precedence
+5743	PTGS2	ENSG00000073756	MONDO_0005300	Chronic kidney disease	Renal	0.1752	0.4735	0.3179	clinical_precedence|gwas_credible_sets
+7124	TNF	ENSG00000232810	MONDO_0005300	Chronic kidney disease	Renal		0.4559	0.2982	clinical_precedence
+51374	ATRAID	ENSG00000138085	MONDO_0005300	Chronic kidney disease	Renal	0.4491		0.2730	gwas_credible_sets
+7068	THRB	ENSG00000151090	MONDO_0005300	Chronic kidney disease	Renal		0.4271	0.2605	clinical_precedence
+4311	MME	ENSG00000196549	MONDO_0005300	Chronic kidney disease	Renal		0.4256	0.2660	clinical_precedence
+5465	PPARA	ENSG00000186951	MONDO_0005300	Chronic kidney disease	Renal		0.4256	0.2628	clinical_precedence
+2034	EPAS1	ENSG00000116016	MONDO_0005300	Chronic kidney disease	Renal	0.3706		0.2281	gwas_credible_sets
+7422	VEGFA	ENSG00000112715	MONDO_0005300	Chronic kidney disease	Renal	0.3627		0.2442	gwas_credible_sets
+23566	LPAR3	ENSG00000171517	MONDO_0005300	Chronic kidney disease	Renal	0.3581		0.2182	gwas_credible_sets
+3554	IL1R1	ENSG00000115594	MONDO_0005300	Chronic kidney disease	Renal		0.3479	0.2135	clinical_precedence
+993	CDC25A	ENSG00000164045	MONDO_0005300	Chronic kidney disease	Renal	0.3448		0.2096	gwas_credible_sets
+3146	HMGB1	ENSG00000189403	MONDO_0005300	Chronic kidney disease	Renal	0.3400		0.2178	gwas_credible_sets
+64849	SLC13A3	ENSG00000158296	MONDO_0005300	Chronic kidney disease	Renal	0.3281		0.2013	gwas_credible_sets
+861	RUNX1	ENSG00000159216	MONDO_0005300	Chronic kidney disease	Renal	0.3272		0.2013	gwas_credible_sets
+9612	NCOR2	ENSG00000196498	MONDO_0005300	Chronic kidney disease	Renal	0.3181		0.1934	gwas_credible_sets
+539	ATP5O	ENSG00000241837	MONDO_0005300	Chronic kidney disease	Renal	0.3141		0.1909	gwas_credible_sets
+4094	MAF	ENSG00000178573	MONDO_0005300	Chronic kidney disease	Renal	0.3053		0.1856	gwas_credible_sets
+84444	DOT1L	ENSG00000104885	MONDO_0005300	Chronic kidney disease	Renal	0.2908		0.1795	gwas_credible_sets
+4779	NFE2L1	ENSG00000082641	MONDO_0005300	Chronic kidney disease	Renal	0.2827		0.1719	gwas_credible_sets
+26263	FBXO22	ENSG00000167196	MONDO_0005300	Chronic kidney disease	Renal	0.2679		0.1634	gwas_credible_sets
+7849	PAX8	ENSG00000125618	MONDO_0005300	Chronic kidney disease	Renal	0.2662		0.1669	gwas_credible_sets
+54443	ANLN	ENSG00000011426	MONDO_0005300	Chronic kidney disease	Renal	0.1945		0.1183	eva
+7490	WT1	ENSG00000184937	MONDO_0005300	Chronic kidney disease	Renal	0.1945		0.1256	eva
+1728	NQO1	ENSG00000181019	MONDO_0005300	Chronic kidney disease	Renal	0.1842		0.1144	gwas_credible_sets
+6909	TBX2	ENSG00000121068	MONDO_0005300	Chronic kidney disease	Renal	0.1694		0.1040	gwas_credible_sets
+8741	TNFSF13	ENSG00000161955	MONDO_0005300	Chronic kidney disease	Renal	0.1591		0.1012	gwas_credible_sets
+6929	TCF3	ENSG00000071564	MONDO_0005300	Chronic kidney disease	Renal	0.1564		0.0960	gwas_credible_sets
+10525	HYOU1	ENSG00000149428	MONDO_0005300	Chronic kidney disease	Renal	0.1540		0.0936	gwas_credible_sets
+5683	PSMA2	ENSG00000106588	MONDO_0005300	Chronic kidney disease	Renal		0.1444	0.0878	clinical_precedence
+5686	PSMA5	ENSG00000143106	MONDO_0005300	Chronic kidney disease	Renal		0.1444	0.0878	clinical_precedence
+5689	PSMB1	ENSG00000008018	MONDO_0005300	Chronic kidney disease	Renal		0.1444	0.0878	clinical_precedence
+5693	PSMB5	ENSG00000100804	MONDO_0005300	Chronic kidney disease	Renal		0.1444	0.0881	clinical_precedence
+10213	PSMD14	ENSG00000115233	MONDO_0005300	Chronic kidney disease	Renal		0.1444	0.0878	clinical_precedence
+3217	HOXB7	ENSG00000260027	MONDO_0005300	Chronic kidney disease	Renal	0.1272		0.0774	gwas_credible_sets
+6753	SSTR3	ENSG00000278195	MONDO_0005300	Chronic kidney disease	Renal		0.1231	0.0748	clinical_precedence
+25	ABL1	ENSG00000097007	MONDO_0005300	Chronic kidney disease	Renal		0.1216	0.0744	clinical_precedence
+3717	JAK2	ENSG00000096968	MONDO_0005300	Chronic kidney disease	Renal		0.1216	0.0777	clinical_precedence
+8821	INPP4B	ENSG00000109452	MONDO_0005300	Chronic kidney disease	Renal	0.1202		0.0731	gwas_credible_sets
+2237	FEN1	ENSG00000168496	MONDO_0005300	Chronic kidney disease	Renal	0.1131		0.0688	gwas_credible_sets
+959	CD40LG	ENSG00000102245	MONDO_0005300	Chronic kidney disease	Renal		0.0988	0.0688	clinical_precedence
+3953	LEPR	ENSG00000116678	MONDO_0005300	Chronic kidney disease	Renal	0.0929		0.0604	gwas_credible_sets
+23476	BRD4	ENSG00000141867	MONDO_0005300	Chronic kidney disease	Renal		0.0912	0.0575	clinical_precedence
+348	APOE	ENSG00000130203	MONDO_0005300	Chronic kidney disease	Renal	0.0880		0.0907	gwas_credible_sets
+3552	IL1A	ENSG00000115008	MONDO_0005300	Chronic kidney disease	Renal	0.0848		0.0831	gwas_credible_sets
+1727	CYB5R3	ENSG00000100243	MONDO_0005300	Chronic kidney disease	Renal	0.0827		0.0503	gwas_credible_sets
+1643	DDB2	ENSG00000134574	MONDO_0005300	Chronic kidney disease	Renal	0.0825		0.0501	gwas_credible_sets
+4170	MCL1	ENSG00000143384	MONDO_0005300	Chronic kidney disease	Renal	0.0806		0.0490	gwas_credible_sets
+1050	CEBPA	ENSG00000245848	MONDO_0005300	Chronic kidney disease	Renal	0.0714		0.0434	gwas_credible_sets
+1054	CEBPG	ENSG00000153879	MONDO_0005300	Chronic kidney disease	Renal	0.0673		0.0409	gwas_credible_sets
+5563	PRKAA2	ENSG00000162409	MONDO_0005300	Chronic kidney disease	Renal	0.0650		0.0422	gwas_credible_sets
+10135	NAMPT	ENSG00000105835	MONDO_0005300	Chronic kidney disease	Renal	0.0612		0.0464	gwas_credible_sets
+4316	MMP7	ENSG00000137673	MONDO_0005300	Chronic kidney disease	Renal		0.0608	0.0441	clinical_precedence
+220988	HNRNPA3	ENSG00000170144	MONDO_0005300	Chronic kidney disease	Renal	0.0592		0.0360	gwas_credible_sets
+5156	PDGFRA	ENSG00000134853	MONDO_0005300	Chronic kidney disease	Renal	0.0486		0.0349	gwas_credible_sets
+29843	SENP1	ENSG00000079387	MONDO_0005300	Chronic kidney disease	Renal	0.0466		0.0284	gwas_credible_sets
+2475	MTOR	ENSG00000198793	MONDO_0005300	Chronic kidney disease	Renal	0.0458		0.0355	gwas_credible_sets
+5934	RBL2	ENSG00000103479	MONDO_0005300	Chronic kidney disease	Renal	0.0456		0.0294	gwas_credible_sets
+2919	CXCL1	ENSG00000163739	MONDO_0005300	Chronic kidney disease	Renal	0.0437		0.0294	gwas_credible_sets
+345	APOC3	ENSG00000110245	MONDO_0005300	Chronic kidney disease	Renal	0.0435		0.0296	gwas_credible_sets
+6117	RPA1	ENSG00000132383	MONDO_0005300	Chronic kidney disease	Renal	0.0418		0.0254	gwas_credible_sets
+10933	MORF4L1	ENSG00000185787	MONDO_0005300	Chronic kidney disease	Renal	0.0412		0.0251	gwas_credible_sets
+5469	MED1	ENSG00000125686	MONDO_0005300	Chronic kidney disease	Renal	0.0384		0.0233	gwas_credible_sets
+408	ARRB1	ENSG00000137486	MONDO_0005300	Chronic kidney disease	Renal	0.0371		0.0226	gwas_credible_sets
+10524	KAT5	ENSG00000172977	MONDO_0005300	Chronic kidney disease	Renal	0.0351		0.0225	gwas_credible_sets
+4485	MST1	ENSG00000173531	MONDO_0005300	Chronic kidney disease	Renal	0.0348		0.0215	gwas_credible_sets
+4137	MAPT	ENSG00000186868	MONDO_0005300	Chronic kidney disease	Renal	0.0346		0.0303	gwas_credible_sets
+3156	HMGCR	ENSG00000113161	MONDO_0005010	Coronary artery disease	Cardiovascular	0.6950	0.9956	0.7218	clinical_precedence|gwas_credible_sets
+348	APOE	ENSG00000130203	MONDO_0005010	Coronary artery disease	Cardiovascular	0.9620		0.7825	gwas_credible_sets|uniprot_variants
+5743	PTGS2	ENSG00000073756	MONDO_0005010	Coronary artery disease	Cardiovascular		0.9560	0.5980	clinical_precedence
+2321	FLT1	ENSG00000102755	MONDO_0005010	Coronary artery disease	Cardiovascular	0.9461		0.5814	gwas_credible_sets
+7040	TGFB1	ENSG00000105329	MONDO_0005010	Coronary artery disease	Cardiovascular	0.9160		0.5854	gwas_credible_sets
+1030	CDKN2B	ENSG00000147883	MONDO_0005010	Coronary artery disease	Cardiovascular	0.8387		0.5343	gwas_credible_sets
+7291	TWIST1	ENSG00000122691	MONDO_0005010	Coronary artery disease	Cardiovascular	0.8220		0.5200	gwas_credible_sets
+1029	CDKN2A	ENSG00000147889	MONDO_0005010	Coronary artery disease	Cardiovascular	0.8174		0.5167	gwas_credible_sets
+6909	TBX2	ENSG00000121068	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7880		0.4803	gwas_credible_sets
+5468	PPARG	ENSG00000132170	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7696	0.5492	0.5660	clinical_precedence|gwas_credible_sets
+4803	NGF	ENSG00000134259	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7584		0.4668	gwas_credible_sets
+3667	IRS1	ENSG00000169047	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7566		0.4687	gwas_credible_sets
+5245	PHB	ENSG00000167085	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7500		0.4577	gwas_credible_sets
+5654	HTRA1	ENSG00000166033	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7466		0.4753	gwas_credible_sets
+1026	CDKN1A	ENSG00000124762	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7448		0.4601	gwas_credible_sets
+4205	MEF2A	ENSG00000068305	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7447		0.4795	eva
+345	APOC3	ENSG00000110245	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7366		0.5728	eva|gwas_credible_sets
+1071	CETP	ENSG00000087237	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7364	0.5975	0.6613	clinical_precedence|eva|gwas_credible_sets
+4088	SMAD3	ENSG00000166949	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7215		0.5756	eva|gwas_credible_sets
+79991	STN1	ENSG00000107960	MONDO_0005010	Coronary artery disease	Cardiovascular	0.7003		0.4290	gwas_credible_sets
+10933	MORF4L1	ENSG00000185787	MONDO_0005010	Coronary artery disease	Cardiovascular	0.6766		0.4136	gwas_credible_sets
+406	ARNTL	ENSG00000133794	MONDO_0005010	Coronary artery disease	Cardiovascular	0.6653		0.4147	gwas_credible_sets
+5336	PLCG2	ENSG00000197943	MONDO_0005010	Coronary artery disease	Cardiovascular	0.6653		0.4067	gwas_credible_sets
+5465	PPARA	ENSG00000186951	MONDO_0005010	Coronary artery disease	Cardiovascular		0.6455	0.4162	clinical_precedence
+7422	VEGFA	ENSG00000112715	MONDO_0005010	Coronary artery disease	Cardiovascular	0.6422		0.4244	gwas_credible_sets
+47	ACLY	ENSG00000131473	MONDO_0005010	Coronary artery disease	Cardiovascular		0.6079	0.3746	clinical_precedence
+7490	WT1	ENSG00000184937	MONDO_0005010	Coronary artery disease	Cardiovascular	0.6013		0.3659	gwas_credible_sets
+183	AGT	ENSG00000135744	MONDO_0005010	Coronary artery disease	Cardiovascular	0.6004		0.3928	gwas_credible_sets
+4286	MITF	ENSG00000187098	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5992		0.3679	gwas_credible_sets
+29128	UHRF1	ENSG00000276043	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5948		0.3621	gwas_credible_sets
+3557	IL1RN	ENSG00000136689	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5947		0.3728	gwas_credible_sets
+217	ALDH2	ENSG00000111275	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5911		0.3847	gwas_credible_sets
+2099	ESR1	ENSG00000091831	MONDO_0005010	Coronary artery disease	Cardiovascular		0.5737	0.3762	clinical_precedence
+5241	PGR	ENSG00000082175	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0751	0.5661	0.3560	clinical_precedence|gwas_credible_sets
+10525	HYOU1	ENSG00000149428	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5492		0.3366	gwas_credible_sets
+8550	MAPKAPK5	ENSG00000089022	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5484		0.3355	gwas_credible_sets
+1523	CUX1	ENSG00000257923	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5445		0.3310	gwas_credible_sets
+11164	NUDT5	ENSG00000165609	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5323		0.3242	gwas_credible_sets
+57591	MRTFA	ENSG00000196588	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5249		0.3274	gwas_credible_sets
+9314	KLF4	ENSG00000136826	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5246		0.3321	gwas_credible_sets
+367	AR	ENSG00000169083	MONDO_0005010	Coronary artery disease	Cardiovascular	0.5154	0.4559	0.3883	clinical_precedence|gwas_credible_sets
+6524	SLC5A2	ENSG00000140675	MONDO_0005010	Coronary artery disease	Cardiovascular		0.5022	0.3318	clinical_precedence
+4598	MVK	ENSG00000110921	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4917		0.3048	gwas_credible_sets
+8470	SORBS2	ENSG00000154556	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4878		0.3006	gwas_credible_sets
+185	AGTR1	ENSG00000144891	MONDO_0005010	Coronary artery disease	Cardiovascular		0.4857	0.3202	clinical_precedence
+2908	NR3C1	ENSG00000113580	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4830	0.0076	0.3190	clinical_precedence|gwas_credible_sets
+7015	TERT	ENSG00000164362	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4826		0.3161	gwas_credible_sets
+55062	WIPI1	ENSG00000070540	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4802		0.2975	gwas_credible_sets
+6422	SFRP1	ENSG00000104332	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4731		0.2902	gwas_credible_sets
+83716	CRISPLD2	ENSG00000103196	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4685		0.2860	gwas_credible_sets
+1848	DUSP6	ENSG00000139318	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4576		0.2791	gwas_credible_sets
+79800	CARF	ENSG00000138380	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4517		0.2767	gwas_credible_sets
+3643	INSR	ENSG00000171105	MONDO_0005010	Coronary artery disease	Cardiovascular		0.4481	0.2766	clinical_precedence
+3690	ITGB3	ENSG00000259207	MONDO_0005010	Coronary artery disease	Cardiovascular		0.4475	0.2815	clinical_precedence
+2475	MTOR	ENSG00000198793	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1176	0.4271	0.2908	clinical_precedence|gwas_credible_sets
+7421	VDR	ENSG00000111424	MONDO_0005010	Coronary artery disease	Cardiovascular		0.4271	0.2877	clinical_precedence
+8379	MAD1L1	ENSG00000002822	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4259		0.2594	gwas_credible_sets
+1268	CNR1	ENSG00000118432	MONDO_0005010	Coronary artery disease	Cardiovascular		0.4256	0.2697	clinical_precedence
+3569	IL6	ENSG00000136244	MONDO_0005010	Coronary artery disease	Cardiovascular		0.4256	0.2886	clinical_precedence
+7442	TRPV1	ENSG00000196689	MONDO_0005010	Coronary artery disease	Cardiovascular		0.4256	0.2601	clinical_precedence
+55729	ATF7IP	ENSG00000171681	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4255		0.2587	gwas_credible_sets
+4170	MCL1	ENSG00000143384	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4190		0.2600	gwas_credible_sets
+5747	PTK2	ENSG00000169398	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4074		0.2497	gwas_credible_sets
+3705	ITPK1	ENSG00000100605	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4030		0.2473	gwas_credible_sets
+6926	TBX3	ENSG00000135111	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4028		0.2477	gwas_credible_sets
+4015	LOX	ENSG00000113083	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4011		0.2495	gwas_credible_sets
+6648	SOD2	ENSG00000291237	MONDO_0005010	Coronary artery disease	Cardiovascular	0.4011		0.2674	gwas_credible_sets
+6660	SOX5	ENSG00000134532	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3945		0.2398	gwas_credible_sets
+4734	NEDD4	ENSG00000069869	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3902		0.2392	gwas_credible_sets
+1845	DUSP3	ENSG00000108861	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3799		0.2310	gwas_credible_sets
+3725	JUN	ENSG00000177606	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3780		0.2473	gwas_credible_sets
+6720	SREBF1	ENSG00000072310	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3683		0.2435	gwas_credible_sets
+5371	PML	ENSG00000140464	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3497		0.2129	gwas_credible_sets
+51374	ATRAID	ENSG00000138085	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3442		0.2093	gwas_credible_sets
+4085	MAD2L1	ENSG00000164109	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3407		0.2082	gwas_credible_sets
+3621	ING1	ENSG00000153487	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3296		0.2027	gwas_credible_sets
+7042	TGFB2	ENSG00000092969	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3139		0.2012	gwas_credible_sets
+3554	IL1R1	ENSG00000115594	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3136	0.0061	0.2140	clinical_precedence|gwas_credible_sets
+5054	SERPINE1	ENSG00000106366	MONDO_0005010	Coronary artery disease	Cardiovascular	0.3063		0.2144	gwas_credible_sets
+8493	PPM1D	ENSG00000170836	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2770		0.1702	gwas_credible_sets
+54443	ANLN	ENSG00000011426	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2663		0.1619	gwas_credible_sets
+4318	MMP9	ENSG00000100985	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2561		0.1845	gwas_credible_sets
+1152	CKB	ENSG00000166165	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2434		0.1519	gwas_credible_sets
+7097	TLR2	ENSG00000137462	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2426		0.1566	gwas_credible_sets
+3090	HIC1	ENSG00000177374	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2393		0.1475	gwas_credible_sets
+26959	HBP1	ENSG00000105856	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2362		0.1445	gwas_credible_sets
+6615	SNAI1	ENSG00000124216	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2350		0.1455	gwas_credible_sets
+27161	AGO2	ENSG00000123908	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2276		0.1384	gwas_credible_sets
+2263	FGFR2	ENSG00000066468	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2254		0.1396	gwas_credible_sets
+7150	TOP1	ENSG00000198900	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2175		0.1334	gwas_credible_sets
+3064	HTT	ENSG00000197386	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2148		0.1306	gwas_credible_sets
+143903	LAYN	ENSG00000204381	MONDO_0005010	Coronary artery disease	Cardiovascular	0.2108		0.1302	gwas_credible_sets
+5781	PTPN11	ENSG00000179295	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1945		0.1221	gwas_credible_sets
+2114	ETS2	ENSG00000157557	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1827		0.1131	gwas_credible_sets
+4485	MST1	ENSG00000173531	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1825		0.1168	gwas_credible_sets
+10912	GADD45G	ENSG00000130222	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1706		0.1041	gwas_credible_sets
+602	BCL3	ENSG00000069399	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1684		0.1075	gwas_credible_sets
+1728	NQO1	ENSG00000181019	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1659		0.1105	gwas_credible_sets
+9519	TBPL1	ENSG00000028839	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1635		0.0994	gwas_credible_sets
+993	CDC25A	ENSG00000164045	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1565		0.0979	gwas_credible_sets
+387	RHOA	ENSG00000067560	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1546		0.1016	gwas_credible_sets
+23476	BRD4	ENSG00000141867	MONDO_0005010	Coronary artery disease	Cardiovascular		0.1520	0.1002	clinical_precedence
+1432	MAPK14	ENSG00000112062	MONDO_0005010	Coronary artery disease	Cardiovascular		0.1520	0.0970	clinical_precedence
+5320	PLA2G2A	ENSG00000188257	MONDO_0005010	Coronary artery disease	Cardiovascular		0.1520	0.0965	clinical_precedence
+2057	EPOR	ENSG00000187266	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1500	0.1216	0.1101	clinical_precedence|gwas_credible_sets
+5563	PRKAA2	ENSG00000162409	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1399		0.1109	gwas_credible_sets
+6597	SMARCA4	ENSG00000127616	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1343		0.1009	gwas_credible_sets
+7341	SUMO1	ENSG00000116030	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1276		0.0895	gwas_credible_sets
+5887	RAD23B	ENSG00000119318	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1275		0.0775	gwas_credible_sets
+4316	MMP7	ENSG00000137673	MONDO_0005010	Coronary artery disease	Cardiovascular		0.1216	0.0993	clinical_precedence
+29843	SENP1	ENSG00000079387	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1202		0.0737	gwas_credible_sets
+23410	SIRT3	ENSG00000142082	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1177		0.0830	gwas_credible_sets
+3659	IRF1	ENSG00000125347	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1170		0.0738	gwas_credible_sets
+81793	TLR10	ENSG00000174123	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1147		0.0697	gwas_credible_sets
+91754	NEK9	ENSG00000119638	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1131		0.0688	gwas_credible_sets
+5971	RELB	ENSG00000104856	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1110		0.0686	gwas_credible_sets
+10395	DLC1	ENSG00000164741	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1082		0.0665	gwas_credible_sets
+6446	SGK1	ENSG00000118515	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1059		0.1015	gwas_credible_sets
+81788	NUAK2	ENSG00000163545	MONDO_0005010	Coronary artery disease	Cardiovascular	0.1010		0.0712	gwas_credible_sets
+3953	LEPR	ENSG00000116678	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0985		0.0898	gwas_credible_sets
+5934	RBL2	ENSG00000103479	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0985		0.0604	gwas_credible_sets
+1871	E2F3	ENSG00000112242	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0959		0.0620	gwas_credible_sets
+83990	BRIP1	ENSG00000136492	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0931		0.0566	gwas_credible_sets
+23468	CBX5	ENSG00000094916	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0922		0.0560	gwas_credible_sets
+9612	NCOR2	ENSG00000196498	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0827		0.0503	gwas_credible_sets
+10498	CARM1	ENSG00000142453	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0817		0.0519	gwas_credible_sets
+4137	MAPT	ENSG00000186868	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0812		0.0840	gwas_credible_sets
+54822	TRPM7	ENSG00000092439	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0801		0.0502	gwas_credible_sets
+50484	RRM2B	ENSG00000048392	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0797		0.0484	gwas_credible_sets
+2237	FEN1	ENSG00000168496	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0792		0.0539	gwas_credible_sets
+23368	PPP1R13B	ENSG00000088808	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0713		0.0452	gwas_credible_sets
+4521	NUDT1	ENSG00000106268	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0705		0.0429	gwas_credible_sets
+6778	STAT6	ENSG00000166888	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0677		0.0458	gwas_credible_sets
+427	ASAH1	ENSG00000104763	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0672		0.0458	gwas_credible_sets
+3552	IL1A	ENSG00000115008	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0662		0.1051	gwas_credible_sets
+3312	HSPA8	ENSG00000109971	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0655		0.0671	gwas_credible_sets
+23512	SUZ12	ENSG00000178691	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0642		0.0440	gwas_credible_sets
+140823	ROMO1	ENSG00000125995	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0633		0.0414	gwas_credible_sets
+5469	MED1	ENSG00000125686	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0600		0.0365	gwas_credible_sets
+284119	CAVIN1	ENSG00000177469	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0599		0.0369	gwas_credible_sets
+8833	GMPS	ENSG00000163655	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0568		0.0346	gwas_credible_sets
+94241	TP53INP1	ENSG00000164938	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0544		0.0331	gwas_credible_sets
+10135	NAMPT	ENSG00000105835	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0524		0.1057	gwas_credible_sets
+64682	ANAPC1	ENSG00000153107	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0523		0.0318	gwas_credible_sets
+659	BMPR2	ENSG00000204217	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0491		0.0631	gwas_credible_sets
+57103	TIGAR	ENSG00000078237	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0418		0.0260	gwas_credible_sets
+56674	TMEM9B	ENSG00000175348	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0413		0.0255	gwas_credible_sets
+80019	UBTD1	ENSG00000165886	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0397		0.0241	gwas_credible_sets
+51225	ABI3	ENSG00000108798	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0386		0.0256	gwas_credible_sets
+55252	ASXL2	ENSG00000143970	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0374		0.0236	gwas_credible_sets
+3832	KIF11	ENSG00000138160	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0371		0.0225	gwas_credible_sets
+57332	CBX8	ENSG00000141570	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0366		0.0223	gwas_credible_sets
+6241	RRM2	ENSG00000171848	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0359		0.0241	gwas_credible_sets
+2064	ERBB2	ENSG00000141736	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0344		0.0844	gwas_credible_sets
+6857	SYT1	ENSG00000067715	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0343		0.0208	gwas_credible_sets
+64400	AKTIP	ENSG00000166971	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0339		0.0206	gwas_credible_sets
+7472	WNT2	ENSG00000105989	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0329		0.0209	gwas_credible_sets
+3014	H2AFX	ENSG00000188486	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0321		0.0213	gwas_credible_sets
+665	BNIP3L	ENSG00000104765	MONDO_0005010	Coronary artery disease	Cardiovascular	0.0314		0.0195	gwas_credible_sets
+185	AGTR1	ENSG00000144891	MONDO_0005252	Heart failure	Cardiovascular		0.9897	0.6191	clinical_precedence
+6524	SLC5A2	ENSG00000140675	MONDO_0005252	Heart failure	Cardiovascular		0.9896	0.6310	clinical_precedence
+4311	MME	ENSG00000196549	MONDO_0005252	Heart failure	Cardiovascular		0.9709	0.6121	clinical_precedence
+1026	CDKN1A	ENSG00000124762	MONDO_0005252	Heart failure	Cardiovascular	0.8601		0.5266	gwas_credible_sets
+9531	BAG3	ENSG00000151929	MONDO_0005252	Heart failure	Cardiovascular	0.8510		0.6545	gene_burden|gwas_credible_sets
+857	CAV1	ENSG00000105974	MONDO_0005252	Heart failure	Cardiovascular	0.7396		0.4515	gwas_credible_sets
+1071	CETP	ENSG00000087237	MONDO_0005252	Heart failure	Cardiovascular	0.7354		0.4516	gwas_credible_sets
+5578	PRKCA	ENSG00000154229	MONDO_0005252	Heart failure	Cardiovascular	0.7350		0.4622	gwas_credible_sets
+348	APOE	ENSG00000130203	MONDO_0005252	Heart failure	Cardiovascular	0.7147		0.4529	gwas_credible_sets
+6926	TBX3	ENSG00000135111	MONDO_0005252	Heart failure	Cardiovascular	0.7049		0.4307	gwas_credible_sets
+4088	SMAD3	ENSG00000166949	MONDO_0005252	Heart failure	Cardiovascular	0.6540		0.4052	gwas_credible_sets
+7153	TOP2A	ENSG00000131747	MONDO_0005252	Heart failure	Cardiovascular		0.6307	0.3839	clinical_precedence
+2057	EPOR	ENSG00000187266	MONDO_0005252	Heart failure	Cardiovascular		0.6287	0.3845	clinical_precedence
+2908	NR3C1	ENSG00000113580	MONDO_0005252	Heart failure	Cardiovascular	0.4027	0.6223	0.4410	clinical_precedence|gwas_credible_sets
+627	BDNF	ENSG00000176697	MONDO_0005252	Heart failure	Cardiovascular	0.6112		0.3868	gwas_credible_sets
+4286	MITF	ENSG00000187098	MONDO_0005252	Heart failure	Cardiovascular	0.5993		0.3692	gwas_credible_sets
+2690	GHR	ENSG00000112964	MONDO_0005252	Heart failure	Cardiovascular		0.5975	0.3639	clinical_precedence
+7421	VDR	ENSG00000111424	MONDO_0005252	Heart failure	Cardiovascular		0.5897	0.3664	clinical_precedence
+4000	LMNA	ENSG00000160789	MONDO_0005252	Heart failure	Cardiovascular	0.5839		0.3611	gene_burden
+5587	PRKD1	ENSG00000184304	MONDO_0005252	Heart failure	Cardiovascular	0.5805		0.3557	gwas_credible_sets
+3569	IL6	ENSG00000136244	MONDO_0005252	Heart failure	Cardiovascular		0.5792	0.3704	clinical_precedence
+3717	JAK2	ENSG00000096968	MONDO_0005252	Heart failure	Cardiovascular	0.5687		0.3497	gwas_credible_sets
+5241	PGR	ENSG00000082175	MONDO_0005252	Heart failure	Cardiovascular	0.5549		0.3378	gwas_credible_sets
+27086	FOXP1	ENSG00000114861	MONDO_0005252	Heart failure	Cardiovascular	0.5440		0.3342	gwas_credible_sets
+4485	MST1	ENSG00000173531	MONDO_0005252	Heart failure	Cardiovascular	0.5415		0.3326	gwas_credible_sets
+3156	HMGCR	ENSG00000113161	MONDO_0005252	Heart failure	Cardiovascular	0.4960	0.4599	0.3727	clinical_precedence|gwas_credible_sets
+3643	INSR	ENSG00000171105	MONDO_0005252	Heart failure	Cardiovascular		0.4759	0.2951	clinical_precedence
+1848	DUSP6	ENSG00000139318	MONDO_0005252	Heart failure	Cardiovascular	0.4678		0.2844	gwas_credible_sets
+1030	CDKN2B	ENSG00000147883	MONDO_0005252	Heart failure	Cardiovascular	0.4596		0.2835	gwas_credible_sets
+217	ALDH2	ENSG00000111275	MONDO_0005252	Heart failure	Cardiovascular	0.4525		0.2972	gwas_credible_sets
+1803	DPP4	ENSG00000197635	MONDO_0005252	Heart failure	Cardiovascular		0.4344	0.2888	clinical_precedence
+3554	IL1R1	ENSG00000115594	MONDO_0005252	Heart failure	Cardiovascular		0.4315	0.2639	clinical_precedence
+55729	ATF7IP	ENSG00000171681	MONDO_0005252	Heart failure	Cardiovascular	0.4244		0.2580	gwas_credible_sets
+7297	TYK2	ENSG00000105397	MONDO_0005252	Heart failure	Cardiovascular	0.4146		0.2521	gwas_credible_sets
+27161	AGO2	ENSG00000123908	MONDO_0005252	Heart failure	Cardiovascular	0.3801		0.2377	gwas_credible_sets
+2044	EPHA5	ENSG00000145242	MONDO_0005252	Heart failure	Cardiovascular	0.3687		0.2241	gwas_credible_sets
+345	APOC3	ENSG00000110245	MONDO_0005252	Heart failure	Cardiovascular	0.3428		0.2107	gwas_credible_sets
+11177	BAZ1A	ENSG00000198604	MONDO_0005252	Heart failure	Cardiovascular	0.3359		0.2042	gwas_credible_sets
+1021	CDK6	ENSG00000105810	MONDO_0005252	Heart failure	Cardiovascular	0.3287		0.2018	gwas_credible_sets
+10933	MORF4L1	ENSG00000185787	MONDO_0005252	Heart failure	Cardiovascular	0.2977		0.1810	gwas_credible_sets
+6909	TBX2	ENSG00000121068	MONDO_0005252	Heart failure	Cardiovascular	0.2889		0.1768	gwas_credible_sets
+2475	MTOR	ENSG00000198793	MONDO_0005252	Heart failure	Cardiovascular	0.0859	0.2499	0.1676	clinical_precedence|gwas_credible_sets
+1029	CDKN2A	ENSG00000147889	MONDO_0005252	Heart failure	Cardiovascular	0.2400		0.1471	gwas_credible_sets
+7508	XPC	ENSG00000154767	MONDO_0005252	Heart failure	Cardiovascular	0.2294		0.1395	gwas_credible_sets
+6427	SRSF2	ENSG00000161547	MONDO_0005252	Heart failure	Cardiovascular	0.2195		0.1348	gene_burden
+1788	DNMT3A	ENSG00000119772	MONDO_0005252	Heart failure	Cardiovascular	0.2180		0.1437	gene_burden
+3621	ING1	ENSG00000153487	MONDO_0005252	Heart failure	Cardiovascular	0.2080		0.1264	gwas_credible_sets
+5610	EIF2AK2	ENSG00000055332	MONDO_0005252	Heart failure	Cardiovascular	0.2036		0.1247	gwas_credible_sets
+5663	PSEN1	ENSG00000080815	MONDO_0005252	Heart failure	Cardiovascular	0.1945		0.1198	eva
+1385	CREB1	ENSG00000118260	MONDO_0005252	Heart failure	Cardiovascular	0.1852		0.1201	gwas_credible_sets
+8727	CTNNAL1	ENSG00000119326	MONDO_0005252	Heart failure	Cardiovascular	0.1809		0.1099	gwas_credible_sets
+5468	PPARG	ENSG00000132170	MONDO_0005252	Heart failure	Cardiovascular		0.1657	0.1083	clinical_precedence
+5901	RAN	ENSG00000132341	MONDO_0005252	Heart failure	Cardiovascular	0.1641		0.1005	gwas_credible_sets
+5608	MAP2K6	ENSG00000108984	MONDO_0005252	Heart failure	Cardiovascular	0.1635		0.1014	gwas_credible_sets
+3090	HIC1	ENSG00000177374	MONDO_0005252	Heart failure	Cardiovascular	0.1532		0.0931	gwas_credible_sets
+5465	PPARA	ENSG00000186951	MONDO_0005252	Heart failure	Cardiovascular		0.1520	0.1034	clinical_precedence
+367	AR	ENSG00000169083	MONDO_0005252	Heart failure	Cardiovascular		0.1439	0.0964	clinical_precedence
+392	ARHGAP1	ENSG00000175220	MONDO_0005252	Heart failure	Cardiovascular	0.1395		0.0848	gwas_credible_sets
+10525	HYOU1	ENSG00000149428	MONDO_0005252	Heart failure	Cardiovascular	0.1297		0.0788	gwas_credible_sets
+1643	DDB2	ENSG00000134574	MONDO_0005252	Heart failure	Cardiovascular	0.1271		0.0772	gwas_credible_sets
+4316	MMP7	ENSG00000137673	MONDO_0005252	Heart failure	Cardiovascular		0.1216	0.0765	clinical_precedence
+7068	THRB	ENSG00000151090	MONDO_0005252	Heart failure	Cardiovascular		0.1211	0.0744	clinical_precedence
+3705	ITPK1	ENSG00000100605	MONDO_0005252	Heart failure	Cardiovascular	0.1196		0.0737	gwas_credible_sets
+79800	CARF	ENSG00000138380	MONDO_0005252	Heart failure	Cardiovascular	0.1147		0.0697	gwas_credible_sets
+8550	MAPKAPK5	ENSG00000089022	MONDO_0005252	Heart failure	Cardiovascular	0.0994		0.0623	gwas_credible_sets
+6598	SMARCB1	ENSG00000099956	MONDO_0005252	Heart failure	Cardiovascular	0.0915		0.0562	gwas_credible_sets
+3480	IGF1R	ENSG00000140443	MONDO_0005252	Heart failure	Cardiovascular		0.0912	0.0623	clinical_precedence
+7040	TGFB1	ENSG00000105329	MONDO_0005252	Heart failure	Cardiovascular	0.0894		0.0736	gwas_credible_sets
+2237	FEN1	ENSG00000168496	MONDO_0005252	Heart failure	Cardiovascular	0.0687		0.0417	gwas_credible_sets
+5469	MED1	ENSG00000125686	MONDO_0005252	Heart failure	Cardiovascular	0.0661		0.0471	gwas_credible_sets
+1268	CNR1	ENSG00000118432	MONDO_0005252	Heart failure	Cardiovascular		0.0608	0.0386	clinical_precedence
+2064	ERBB2	ENSG00000141736	MONDO_0005252	Heart failure	Cardiovascular		0.0608	0.1064	clinical_precedence
+5052	PRDX1	ENSG00000117450	MONDO_0005252	Heart failure	Cardiovascular	0.0544		0.0352	gwas_credible_sets
+221120	ALKBH3	ENSG00000166199	MONDO_0005252	Heart failure	Cardiovascular	0.0541		0.0329	gwas_credible_sets
+890	CCNA2	ENSG00000145386	MONDO_0005252	Heart failure	Cardiovascular	0.0498		0.0324	gwas_credible_sets
+3312	HSPA8	ENSG00000109971	MONDO_0005252	Heart failure	Cardiovascular	0.0496		0.0309	gwas_credible_sets
+5934	RBL2	ENSG00000103479	MONDO_0005252	Heart failure	Cardiovascular	0.0494		0.0319	gwas_credible_sets
+64400	AKTIP	ENSG00000166971	MONDO_0005252	Heart failure	Cardiovascular	0.0455		0.0286	gwas_credible_sets
+4233	MET	ENSG00000105976	MONDO_0005252	Heart failure	Cardiovascular	0.0427		0.0290	gwas_credible_sets
+57337	SENP7	ENSG00000138468	MONDO_0005252	Heart failure	Cardiovascular	0.0354		0.0215	gwas_credible_sets
+9519	TBPL1	ENSG00000028839	MONDO_0005252	Heart failure	Cardiovascular	0.0341		0.0207	gwas_credible_sets
+6428	SRSF3	ENSG00000112081	MONDO_0005252	Heart failure	Cardiovascular	0.0310		0.0200	gwas_credible_sets
+5743	PTGS2	ENSG00000073756	MONDO_0005252	Heart failure	Cardiovascular		0.0083	0.0443	clinical_precedence
+54583	EGLN1	ENSG00000135766	MONDO_0005252	Heart failure	Cardiovascular		0.0061	0.0168	clinical_precedence
+5159	PDGFRB	ENSG00000113721	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9664	0.5907	clinical_precedence
+3791	KDR	ENSG00000128052	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9657	0.5900	clinical_precedence
+2260	FGFR1	ENSG00000077782	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9655	0.5893	clinical_precedence
+2263	FGFR2	ENSG00000066468	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9655	0.6040	clinical_precedence
+2261	FGFR3	ENSG00000068078	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9655	0.5982	clinical_precedence
+2321	FLT1	ENSG00000102755	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9655	0.5890	clinical_precedence
+5156	PDGFRA	ENSG00000134853	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9655	0.5997	clinical_precedence
+2908	NR3C1	ENSG00000113580	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.9502	0.5970	clinical_precedence
+7015	TERT	ENSG00000164362	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.8829		0.7319	eva|gene_burden|gwas_credible_sets
+1490	CTGF	ENSG00000118523	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.5023	0.3210	clinical_precedence
+1642	DDB1	ENSG00000167986	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.4695	0.2854	clinical_precedence
+9978	RBX1	ENSG00000100387	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.4695	0.2854	clinical_precedence
+6422	SFRP1	ENSG00000104332	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.4575		0.2790	gwas_credible_sets
+64798	DEPTOR	ENSG00000155792	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.4510		0.2742	gwas_credible_sets
+4001	LMNB1	ENSG00000113368	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.4418		0.2777	gwas_credible_sets
+79991	STN1	ENSG00000107960	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.3895		0.2372	gwas_credible_sets
+8379	MAD1L1	ENSG00000002822	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.3602		0.2213	gwas_credible_sets
+25	ABL1	ENSG00000097007	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.3335	0.2031	clinical_precedence
+5444	PON1	ENSG00000005421	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.3321		0.2019	gwas_credible_sets
+2072	ERCC4	ENSG00000175595	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.3122		0.1898	gwas_credible_sets
+185	AGTR1	ENSG00000144891	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.3055	0.1938	clinical_precedence
+5629	PROX1	ENSG00000117707	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.3039		0.1847	gwas_credible_sets
+27086	FOXP1	ENSG00000114861	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.2675		0.1632	gwas_credible_sets
+4316	MMP7	ENSG00000137673	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.2128	0.1378	clinical_precedence
+595	CCND1	ENSG00000110092	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.1894		0.1246	gwas_credible_sets
+3557	IL1RN	ENSG00000136689	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.1824		0.1140	eva
+7336	UBE2V2	ENSG00000169139	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.1743		0.1059	gwas_credible_sets
+4162	MCAM	ENSG00000076706	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.1649		0.1002	gwas_credible_sets
+3958	LGALS3	ENSG00000131981	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1621	0.1019	clinical_precedence
+5599	MAPK8	ENSG00000107643	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1368	0.0857	clinical_precedence
+5601	MAPK9	ENSG00000050748	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1368	0.0832	clinical_precedence
+6347	CCL2	ENSG00000108691	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1216	0.0854	clinical_precedence
+1902	LPAR1	ENSG00000198121	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1216	0.0786	clinical_precedence
+27035	NOX1	ENSG00000007952	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1216	0.0750	clinical_precedence
+50507	NOX4	ENSG00000086991	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1216	0.0788	clinical_precedence
+5915	RARB	ENSG00000077092	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1216	0.0869	clinical_precedence
+7124	TNF	ENSG00000232810	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1216	0.0794	clinical_precedence
+367	AR	ENSG00000169083	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.1140	0.0713	clinical_precedence
+1509	CTSD	ENSG00000117984	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.1071		0.0651	gwas_credible_sets
+891	CCNB1	ENSG00000134057	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.1062		0.0646	gwas_credible_sets
+5241	PGR	ENSG00000082175	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0912	0.0571	clinical_precedence
+6240	RRM1	ENSG00000167325	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0912	0.0554	clinical_precedence
+6241	RRM2	ENSG00000171848	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0912	0.0554	clinical_precedence
+50484	RRM2B	ENSG00000048392	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0912	0.0554	clinical_precedence
+6714	SRC	ENSG00000197122	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0912	0.0568	clinical_precedence
+6753	SSTR3	ENSG00000278195	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0912	0.0554	clinical_precedence
+5591	PRKDC	ENSG00000253729	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0831		0.0524	gwas_credible_sets
+4137	MAPT	ENSG00000186868	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0829		0.0504	gwas_credible_sets
+4017	LOXL2	ENSG00000134013	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0827	0.0543	clinical_precedence
+57496	MRTFB	ENSG00000186260	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0814		0.0582	gwas_credible_sets
+7040	TGFB1	ENSG00000105329	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0760	0.0727	clinical_precedence
+7042	TGFB2	ENSG00000092969	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0760	0.0551	clinical_precedence
+51135	IRAK4	ENSG00000198001	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0672		0.0409	gwas_credible_sets
+4193	MDM2	ENSG00000135679	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0665		0.0427	gwas_credible_sets
+2475	MTOR	ENSG00000198793	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0608	0.0433	clinical_precedence
+5290	PIK3CA	ENSG00000121879	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0608	0.0392	clinical_precedence
+5291	PIK3CB	ENSG00000051382	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0608	0.0498	clinical_precedence
+5295	PIK3R1	ENSG00000145675	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0608	0.0373	clinical_precedence
+23533	PIK3R5	ENSG00000141506	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0608	0.0370	clinical_precedence
+8089	YEATS4	ENSG00000127337	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0555		0.0337	gwas_credible_sets
+1022	CDK7	ENSG00000134058	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0362		0.0220	gwas_credible_sets
+9020	MAP3K14	ENSG00000006062	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0357		0.0217	gwas_credible_sets
+79054	TRPM8	ENSG00000144481	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0343		0.0208	gwas_credible_sets
+55355	HJURP	ENSG00000123485	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory	0.0335		0.0204	gwas_credible_sets
+596	BCL2	ENSG00000171791	EFO_0000768	Idiopathic pulmonary fibrosis	Fibrotic & respiratory		0.0304	0.0206	clinical_precedence
+5743	PTGS2	ENSG00000073756	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.9993	0.6348	clinical_precedence
+2908	NR3C1	ENSG00000113580	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0714	0.9964	0.6187	clinical_precedence|gwas_credible_sets
+7442	TRPV1	ENSG00000196689	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.9501	0.6034	clinical_precedence
+6660	SOX5	ENSG00000134532	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.8040		0.5085	gwas_credible_sets
+2202	EFEMP1	ENSG00000115380	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.7753		0.4829	gwas_credible_sets
+348	APOE	ENSG00000130203	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.7586		0.4821	gwas_credible_sets
+406	ARNTL	ENSG00000133794	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.7551		0.4676	gwas_credible_sets
+5608	MAP2K6	ENSG00000108984	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.7452		0.4599	gwas_credible_sets
+7297	TYK2	ENSG00000105397	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6932		0.4220	gwas_credible_sets
+10460	TACC3	ENSG00000013810	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6930		0.4213	gwas_credible_sets
+51311	TLR8	ENSG00000101916	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6839		0.4191	eva
+4803	NGF	ENSG00000134259	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5578	0.6787	0.5094	clinical_precedence|gwas_credible_sets
+7003	TEAD1	ENSG00000187079	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6681		0.4072	gwas_credible_sets
+9314	KLF4	ENSG00000136826	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6519		0.4130	gwas_credible_sets
+8091	HMGA2	ENSG00000149948	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6320		0.3946	gwas_credible_sets
+7040	TGFB1	ENSG00000105329	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6291		0.4113	gwas_credible_sets
+6615	SNAI1	ENSG00000124216	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6245		0.3814	gwas_credible_sets
+4482	MSRA	ENSG00000175806	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6241		0.3794	gwas_credible_sets
+3609	ILF3	ENSG00000129351	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.6239		0.3803	gwas_credible_sets
+79054	TRPM8	ENSG00000144481	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.6079	0.3741	clinical_precedence
+1859	DYRK1A	ENSG00000157540	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.6003	0.3723	clinical_precedence
+3090	HIC1	ENSG00000177374	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5888		0.3579	gwas_credible_sets
+4088	SMAD3	ENSG00000166949	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5664		0.3574	gwas_credible_sets
+65220	NADK	ENSG00000008130	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5510		0.3349	gwas_credible_sets
+7068	THRB	ENSG00000151090	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5504		0.3374	gwas_credible_sets
+5069	PAPPA	ENSG00000182752	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5475		0.3408	gwas_credible_sets
+2626	GATA4	ENSG00000136574	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5216		0.3339	gwas_credible_sets
+3551	IKBKB	ENSG00000104365	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5155	0.1625	0.3400	clinical_precedence|gwas_credible_sets
+6382	SDC1	ENSG00000115884	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.5054		0.3253	gwas_credible_sets
+4485	MST1	ENSG00000173531	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.4878		0.3037	gwas_credible_sets
+7124	TNF	ENSG00000232810	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.4754	0.3232	clinical_precedence
+2261	FGFR3	ENSG00000068078	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.4413		0.2858	gwas_credible_sets
+56648	EIF5A2	ENSG00000163577	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.4309		0.2619	gwas_credible_sets
+773	CACNA1A	ENSG00000141837	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.4256	0.2638	clinical_precedence
+2224	FDPS	ENSG00000160752	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.4256	0.2587	clinical_precedence
+4316	MMP7	ENSG00000137673	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.4256	0.2722	clinical_precedence
+5295	PIK3R1	ENSG00000145675	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.4231		0.2637	gwas_credible_sets
+1030	CDKN2B	ENSG00000147883	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.4186		0.2555	gwas_credible_sets
+5909	RAP1GAP	ENSG00000076864	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.4094		0.2489	gwas_credible_sets
+2308	FOXO1	ENSG00000150907	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.4040		0.2605	gwas_credible_sets
+9241	NOG	ENSG00000183691	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.3914		0.2420	gwas_credible_sets
+6464	SHC1	ENSG00000160691	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.3337		0.2092	gwas_credible_sets
+5887	RAD23B	ENSG00000119318	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.3308		0.2011	gwas_credible_sets
+5071	PRKN	ENSG00000185345	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.3201		0.2051	gwas_credible_sets
+8099	CDK2AP1	ENSG00000111328	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.3184		0.1936	gwas_credible_sets
+5021	OXTR	ENSG00000180914	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.3040	0.1861	clinical_precedence
+2044	EPHA5	ENSG00000145242	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.2961		0.1800	gwas_credible_sets
+87178	PNPT1	ENSG00000138035	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.2860		0.1739	gwas_credible_sets
+55612	FERMT1	ENSG00000101311	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.2789		0.1701	gwas_credible_sets
+1051	CEBPB	ENSG00000172216	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.2477		0.1609	gwas_credible_sets
+6909	TBX2	ENSG00000121068	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.2377		0.1445	gwas_credible_sets
+79800	CARF	ENSG00000138380	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.2358		0.1441	gwas_credible_sets
+7099	TLR4	ENSG00000136869	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1991		0.1536	gwas_credible_sets
+5423	POLB	ENSG00000070501	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1933		0.1175	gwas_credible_sets
+2114	ETS2	ENSG00000157557	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1621		0.1114	gwas_credible_sets
+8835	SOCS2	ENSG00000120833	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1596		0.1041	gwas_credible_sets
+3552	IL1A	ENSG00000115008	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.1527	0.1086	clinical_precedence
+3554	IL1R1	ENSG00000115594	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.1520	0.1043	clinical_precedence
+1432	MAPK14	ENSG00000112062	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.1520	0.1056	clinical_precedence
+2690	GHR	ENSG00000112964	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.1481	0.0957	clinical_precedence
+51514	DTL	ENSG00000143476	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1455		0.0884	gwas_credible_sets
+1268	CNR1	ENSG00000118432	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.1454	0.0980	clinical_precedence
+4137	MAPT	ENSG00000186868	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1416		0.0909	gwas_credible_sets
+659	BMPR2	ENSG00000204217	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.1368	0.0913	clinical_precedence
+25989	ULK3	ENSG00000140474	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1216		0.0739	gwas_credible_sets
+1959	EGR2	ENSG00000122877	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1191		0.0746	gwas_credible_sets
+84444	DOT1L	ENSG00000104885	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1167		0.1047	gwas_credible_sets
+3958	LGALS3	ENSG00000131981	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1138		0.0808	gwas_credible_sets
+79840	NHEJ1	ENSG00000187736	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1050		0.0639	gwas_credible_sets
+5300	PIN1	ENSG00000127445	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.1007		0.0661	gwas_credible_sets
+1152	CKB	ENSG00000166165	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0994		0.0682	gwas_credible_sets
+5580	PRKCD	ENSG00000163932	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0990		0.0719	gwas_credible_sets
+185	AGTR1	ENSG00000144891	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.0912	0.0636	clinical_precedence
+7543	ZFX	ENSG00000005889	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0846		0.0514	gwas_credible_sets
+55193	PBRM1	ENSG00000163939	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0724		0.0480	gwas_credible_sets
+1029	CDKN2A	ENSG00000147889	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0658		0.0681	gwas_credible_sets
+79621	RNASEH2B	ENSG00000136104	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0647		0.0393	gwas_credible_sets
+4763	NF1	ENSG00000196712	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0578		0.0378	gwas_credible_sets
+11186	RASSF1	ENSG00000068028	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0551		0.0335	gwas_credible_sets
+5422	POLA1	ENSG00000101868	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0543		0.0330	gwas_credible_sets
+7528	YY1	ENSG00000100811	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0543		0.0350	gwas_credible_sets
+4790	NFKB1	ENSG00000109320	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0527		0.0925	gwas_credible_sets
+539	ATP5O	ENSG00000241837	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0489		0.0297	gwas_credible_sets
+3326	HSP90AB1	ENSG00000096384	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0489		0.0361	gwas_credible_sets
+54822	TRPM7	ENSG00000092439	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0446		0.0288	gwas_credible_sets
+940	CD28	ENSG00000178562	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0426		0.0291	gwas_credible_sets
+5934	RBL2	ENSG00000103479	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0426		0.0259	gwas_credible_sets
+6787	NEK4	ENSG00000114904	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0424		0.0276	gwas_credible_sets
+57521	RPTOR	ENSG00000141564	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0416		0.0259	gwas_credible_sets
+1523	CUX1	ENSG00000257923	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0389		0.0237	gwas_credible_sets
+493861	EID3	ENSG00000255150	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0387		0.0235	gwas_credible_sets
+9612	NCOR2	ENSG00000196498	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0357		0.0249	gwas_credible_sets
+64400	AKTIP	ENSG00000166971	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0345		0.0210	gwas_credible_sets
+29843	SENP1	ENSG00000079387	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0326		0.0208	gwas_credible_sets
+10654	PMVK	ENSG00000163344	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0322		0.0196	gwas_credible_sets
+51024	FIS1	ENSG00000214253	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0319		0.0229	gwas_credible_sets
+6688	SPI1	ENSG00000066336	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0308		0.0728	gwas_credible_sets
+55813	UTP6	ENSG00000108651	MONDO_0005178	Osteoarthritis	Musculoskeletal	0.0308		0.0187	gwas_credible_sets
+7421	VDR	ENSG00000111424	MONDO_0005178	Osteoarthritis	Musculoskeletal		0.0076	0.0638	clinical_precedence
+2224	FDPS	ENSG00000160752	MONDO_0005298	Osteoporosis	Musculoskeletal		0.9960	0.6111	clinical_precedence
+2099	ESR1	ENSG00000091831	MONDO_0005298	Osteoporosis	Musculoskeletal	0.7725	0.9808	0.7283	clinical_precedence|gwas_credible_sets
+7421	VDR	ENSG00000111424	MONDO_0005298	Osteoporosis	Musculoskeletal		0.9559	0.6149	clinical_precedence
+51384	WNT16	ENSG00000002745	MONDO_0005298	Osteoporosis	Musculoskeletal	0.8738		0.5440	gwas_credible_sets
+367	AR	ENSG00000169083	MONDO_0005298	Osteoporosis	Musculoskeletal		0.7878	0.4894	clinical_precedence
+5241	PGR	ENSG00000082175	MONDO_0005298	Osteoporosis	Musculoskeletal		0.7282	0.4442	clinical_precedence
+652	BMP4	ENSG00000125378	MONDO_0005298	Osteoporosis	Musculoskeletal	0.5829		0.3607	gwas_credible_sets
+1499	CTNNB1	ENSG00000168036	MONDO_0005298	Osteoporosis	Musculoskeletal	0.5542		0.3517	gwas_credible_sets
+2690	GHR	ENSG00000112964	MONDO_0005298	Osteoporosis	Musculoskeletal		0.4559	0.2804	clinical_precedence
+1803	DPP4	ENSG00000197635	MONDO_0005298	Osteoporosis	Musculoskeletal		0.4256	0.2697	clinical_precedence
+6714	SRC	ENSG00000197122	MONDO_0005298	Osteoporosis	Musculoskeletal	0.4256		0.2653	eva
+6659	SOX4	ENSG00000124766	MONDO_0005298	Osteoporosis	Musculoskeletal	0.4207		0.2725	gwas_credible_sets
+8091	HMGA2	ENSG00000149948	MONDO_0005298	Osteoporosis	Musculoskeletal	0.4050		0.2496	gwas_credible_sets
+4976	OPA1	ENSG00000198836	MONDO_0005298	Osteoporosis	Musculoskeletal	0.1945		0.1204	eva
+2114	ETS2	ENSG00000157557	MONDO_0005298	Osteoporosis	Musculoskeletal	0.1642		0.0998	gwas_credible_sets
+25	ABL1	ENSG00000097007	MONDO_0005298	Osteoporosis	Musculoskeletal		0.1216	0.0739	clinical_precedence
+3156	HMGCR	ENSG00000113161	MONDO_0005298	Osteoporosis	Musculoskeletal		0.1216	0.0825	clinical_precedence
+5468	PPARG	ENSG00000132170	MONDO_0005298	Osteoporosis	Musculoskeletal		0.1216	0.0967	clinical_precedence
+1152	CKB	ENSG00000166165	MONDO_0005298	Osteoporosis	Musculoskeletal	0.1031		0.0651	gwas_credible_sets
+9077	DIRAS3	ENSG00000162595	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0927		0.0564	gwas_credible_sets
+1845	DUSP3	ENSG00000108861	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0746		0.0453	gwas_credible_sets
+3326	HSP90AB1	ENSG00000096384	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0694		0.0436	gwas_credible_sets
+9365	KL	ENSG00000133116	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0622		0.0458	gwas_credible_sets
+3090	HIC1	ENSG00000177374	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0605		0.0368	gwas_credible_sets
+6667	SP1	ENSG00000185591	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0536		0.0405	gwas_credible_sets
+57103	TIGAR	ENSG00000078237	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0411		0.0432	gwas_credible_sets
+2692	GHRHR	ENSG00000106128	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0367		0.0451	gwas_credible_sets
+9519	TBPL1	ENSG00000028839	MONDO_0005298	Osteoporosis	Musculoskeletal	0.0356		0.0216	gwas_credible_sets
+659	BMPR2	ENSG00000204217	MONDO_0005298	Osteoporosis	Musculoskeletal		0.0061	0.0158	clinical_precedence
+3480	IGF1R	ENSG00000140443	MONDO_0005298	Osteoporosis	Musculoskeletal		0.0061	0.0114	clinical_precedence
+5743	PTGS2	ENSG00000073756	MONDO_0005298	Osteoporosis	Musculoskeletal		0.0061	0.0160	clinical_precedence
+120892	LRRK2	ENSG00000188906	MONDO_0005180	Parkinson disease	Neurodegeneration	0.8203		0.7617	clingen|eva|gene_burden|genomics_england|gwas_credible_sets
+3707	ITPKB	ENSG00000143772	MONDO_0005180	Parkinson disease	Neurodegeneration	0.8177		0.5848	gwas_credible_sets
+11315	PARK7	ENSG00000116288	MONDO_0005180	Parkinson disease	Neurodegeneration	0.7793		0.7099	clingen|eva|uniprot_variants
+348	APOE	ENSG00000130203	MONDO_0005180	Parkinson disease	Neurodegeneration	0.7479		0.5084	gwas_credible_sets
+1508	CTSB	ENSG00000164733	MONDO_0005180	Parkinson disease	Neurodegeneration	0.7358		0.4745	gwas_credible_sets
+4137	MAPT	ENSG00000186868	MONDO_0005180	Parkinson disease	Neurodegeneration	0.6901		0.5478	eva|gwas_credible_sets
+9531	BAG3	ENSG00000151929	MONDO_0005180	Parkinson disease	Neurodegeneration	0.6421		0.4109	gwas_credible_sets
+2896	GRN	ENSG00000030582	MONDO_0005180	Parkinson disease	Neurodegeneration	0.5471		0.3584	eva
+1268	CNR1	ENSG00000118432	MONDO_0005180	Parkinson disease	Neurodegeneration		0.4822	0.3095	clinical_precedence
+2194	FASN	ENSG00000169710	MONDO_0005180	Parkinson disease	Neurodegeneration	0.4792		0.2949	gwas_credible_sets
+9314	KLF4	ENSG00000136826	MONDO_0005180	Parkinson disease	Neurodegeneration	0.4540		0.2919	gwas_credible_sets
+5071	PRKN	ENSG00000185345	MONDO_0005180	Parkinson disease	Neurodegeneration	0.4435		0.4831	clingen|eva|uniprot_variants
+185	AGTR1	ENSG00000144891	MONDO_0005180	Parkinson disease	Neurodegeneration		0.4256	0.3330	clinical_precedence
+5663	PSEN1	ENSG00000080815	MONDO_0005180	Parkinson disease	Neurodegeneration		0.4256	0.2741	clinical_precedence
+1859	DYRK1A	ENSG00000157540	MONDO_0005180	Parkinson disease	Neurodegeneration	0.3561		0.2281	gwas_credible_sets
+6908	TBP	ENSG00000112592	MONDO_0005180	Parkinson disease	Neurodegeneration	0.3547		0.2273	eva
+8660	IRS2	ENSG00000185950	MONDO_0005180	Parkinson disease	Neurodegeneration	0.3503		0.2277	gwas_credible_sets
+5468	PPARG	ENSG00000132170	MONDO_0005180	Parkinson disease	Neurodegeneration	0.3315	0.1216	0.2262	clinical_precedence|gwas_credible_sets
+10891	PPARGC1A	ENSG00000109819	MONDO_0005180	Parkinson disease	Neurodegeneration	0.2763		0.2015	gwas_credible_sets
+1489	CTF1	ENSG00000150281	MONDO_0005180	Parkinson disease	Neurodegeneration	0.2671		0.1666	gwas_credible_sets
+1161	ERCC8	ENSG00000049167	MONDO_0005180	Parkinson disease	Neurodegeneration	0.2450		0.1508	gwas_credible_sets
+7048	TGFBR2	ENSG00000163513	MONDO_0005180	Parkinson disease	Neurodegeneration	0.2422		0.4990	gwas_credible_sets
+4217	MAP3K5	ENSG00000197442	MONDO_0005180	Parkinson disease	Neurodegeneration	0.2344		0.1515	gwas_credible_sets
+65018	PINK1	ENSG00000158828	MONDO_0005180	Parkinson disease	Neurodegeneration	0.2280		0.4175	clingen|eva
+83990	BRIP1	ENSG00000136492	MONDO_0005180	Parkinson disease	Neurodegeneration	0.1965		0.1204	gwas_credible_sets
+5159	PDGFRB	ENSG00000113721	MONDO_0005180	Parkinson disease	Neurodegeneration	0.1945	0.0912	0.1338	clinical_precedence|eva
+111	ADCY5	ENSG00000173175	MONDO_0005180	Parkinson disease	Neurodegeneration	0.1824		0.1198	eva
+25	ABL1	ENSG00000097007	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1734	0.1203	clinical_precedence
+3643	INSR	ENSG00000171105	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1731	0.1102	clinical_precedence
+598	BCL2L1	ENSG00000171552	MONDO_0005180	Parkinson disease	Neurodegeneration	0.1651		0.1054	gwas_credible_sets
+5743	PTGS2	ENSG00000073756	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1621	0.1158	clinical_precedence
+2898	GRIK2	ENSG00000164418	MONDO_0005180	Parkinson disease	Neurodegeneration	0.0883	0.1527	0.1074	clinical_precedence|gwas_credible_sets
+3156	HMGCR	ENSG00000113161	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1520	0.5213	clinical_precedence
+4750	NEK1	ENSG00000137601	MONDO_0005180	Parkinson disease	Neurodegeneration	0.1383		0.3485	gwas_credible_sets
+7421	VDR	ENSG00000111424	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1329	0.1349	clinical_precedence
+2057	EPOR	ENSG00000187266	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1320	0.0829	clinical_precedence
+3621	ING1	ENSG00000153487	MONDO_0005180	Parkinson disease	Neurodegeneration	0.1279		0.0777	gwas_credible_sets
+2099	ESR1	ENSG00000091831	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1216	0.0821	clinical_precedence
+4316	MMP7	ENSG00000137673	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1216	0.0766	clinical_precedence
+1728	NQO1	ENSG00000181019	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1216	0.0894	clinical_precedence
+5465	PPARA	ENSG00000186951	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1216	0.0868	clinical_precedence
+79054	TRPM8	ENSG00000144481	MONDO_0005180	Parkinson disease	Neurodegeneration		0.1216	0.0777	clinical_precedence
+7490	WT1	ENSG00000184937	MONDO_0005180	Parkinson disease	Neurodegeneration	0.1005		0.0642	gwas_credible_sets
+9653	HS2ST1	ENSG00000153936	MONDO_0005180	Parkinson disease	Neurodegeneration	0.0952		0.0579	gwas_credible_sets
+3169	FOXA1	ENSG00000129514	MONDO_0005180	Parkinson disease	Neurodegeneration	0.0950		0.0798	gwas_credible_sets
+3736	KCNA1	ENSG00000111262	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0912	0.0936	clinical_precedence
+3738	KCNA3	ENSG00000177272	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0912	0.0647	clinical_precedence
+2908	NR3C1	ENSG00000113580	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0912	0.3334	clinical_precedence
+5156	PDGFRA	ENSG00000134853	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0912	0.3710	clinical_precedence
+5887	RAD23B	ENSG00000119318	MONDO_0005180	Parkinson disease	Neurodegeneration	0.0675		0.0434	gwas_credible_sets
+2931	GSK3A	ENSG00000105723	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0608	0.0384	clinical_precedence
+2932	GSK3B	ENSG00000082701	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0608	0.5442	clinical_precedence
+22974	TPX2	ENSG00000088325	MONDO_0005180	Parkinson disease	Neurodegeneration	0.0473		0.0306	gwas_credible_sets
+9020	MAP3K14	ENSG00000006062	MONDO_0005180	Parkinson disease	Neurodegeneration	0.0442		0.0295	gwas_credible_sets
+7514	XPO1	ENSG00000082898	MONDO_0005180	Parkinson disease	Neurodegeneration	0.0389		0.4690	gwas_credible_sets
+351	APP	ENSG00000142192	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0061	0.0967	clinical_precedence
+1803	DPP4	ENSG00000197635	MONDO_0005180	Parkinson disease	Neurodegeneration		0.0061	0.0984	clinical_precedence
+2224	FDPS	ENSG00000160752	EFO_1000653	Sarcopenia	Musculoskeletal		0.4256	0.2587	clinical_precedence
+2690	GHR	ENSG00000112964	EFO_1000653	Sarcopenia	Musculoskeletal		0.3350	0.2063	clinical_precedence
+367	AR	ENSG00000169083	EFO_1000653	Sarcopenia	Musculoskeletal		0.1719	0.1091	clinical_precedence
+5934	RBL2	ENSG00000103479	EFO_1000653	Sarcopenia	Musculoskeletal	0.0340		0.0240	gwas_credible_sets
+7421	VDR	ENSG00000111424	EFO_1000653	Sarcopenia	Musculoskeletal		0.0076	0.0445	clinical_precedence
+3480	IGF1R	ENSG00000140443	EFO_1000653	Sarcopenia	Musculoskeletal		0.0061	0.0188	clinical_precedence
+3643	INSR	ENSG00000171105	EFO_1000653	Sarcopenia	Musculoskeletal		0.0061	0.0045	clinical_precedence
+5743	PTGS2	ENSG00000073756	EFO_1000653	Sarcopenia	Musculoskeletal		0.0061	0.0243	clinical_precedence
+1803	DPP4	ENSG00000197635	MONDO_0005148	Type 2 diabetes	Metabolic		0.9984	0.6410	clinical_precedence
+3643	INSR	ENSG00000171105	MONDO_0005148	Type 2 diabetes	Metabolic	0.5975	0.9984	0.7702	clinical_precedence|eva|gwas_credible_sets|uniprot_variants
+6524	SLC5A2	ENSG00000140675	MONDO_0005148	Type 2 diabetes	Metabolic		0.9979	0.6428	clinical_precedence
+5468	PPARG	ENSG00000132170	MONDO_0005148	Type 2 diabetes	Metabolic	0.8977	0.9972	0.8610	clinical_precedence|eva|gene_burden|genomics_england|gwas_credible_sets
+5465	PPARA	ENSG00000186951	MONDO_0005148	Type 2 diabetes	Metabolic	0.1831	0.9598	0.6216	clinical_precedence|gwas_credible_sets
+348	APOE	ENSG00000130203	MONDO_0005148	Type 2 diabetes	Metabolic	0.9453		0.6042	gwas_credible_sets
+9365	KL	ENSG00000133116	MONDO_0005148	Type 2 diabetes	Metabolic	0.9282		0.5946	gwas_credible_sets
+3156	HMGCR	ENSG00000113161	MONDO_0005148	Type 2 diabetes	Metabolic	0.4912	0.9155	0.6446	clinical_precedence|gwas_credible_sets
+5629	PROX1	ENSG00000117707	MONDO_0005148	Type 2 diabetes	Metabolic	0.9053		0.5647	gwas_credible_sets
+8091	HMGA2	ENSG00000149948	MONDO_0005148	Type 2 diabetes	Metabolic	0.9043		0.5541	gwas_credible_sets
+185	AGTR1	ENSG00000144891	MONDO_0005148	Type 2 diabetes	Metabolic		0.9028	0.5684	clinical_precedence
+111	ADCY5	ENSG00000173175	MONDO_0005148	Type 2 diabetes	Metabolic	0.8984		0.5629	gwas_credible_sets
+595	CCND1	ENSG00000110092	MONDO_0005148	Type 2 diabetes	Metabolic	0.8560		0.5248	gwas_credible_sets
+1030	CDKN2B	ENSG00000147883	MONDO_0005148	Type 2 diabetes	Metabolic	0.8380		0.5223	gwas_credible_sets
+1027	CDKN1B	ENSG00000111276	MONDO_0005148	Type 2 diabetes	Metabolic	0.8296		0.5288	gwas_credible_sets
+5371	PML	ENSG00000140464	MONDO_0005148	Type 2 diabetes	Metabolic	0.8179		0.4987	gwas_credible_sets
+7297	TYK2	ENSG00000105397	MONDO_0005148	Type 2 diabetes	Metabolic	0.8163		0.5167	gwas_credible_sets
+627	BDNF	ENSG00000176697	MONDO_0005148	Type 2 diabetes	Metabolic	0.8018		0.5205	gwas_credible_sets
+2113	ETS1	ENSG00000134954	MONDO_0005148	Type 2 diabetes	Metabolic	0.7914		0.4851	gwas_credible_sets
+1788	DNMT3A	ENSG00000119772	MONDO_0005148	Type 2 diabetes	Metabolic	0.7830		0.4794	gwas_credible_sets
+596	BCL2	ENSG00000171791	MONDO_0005148	Type 2 diabetes	Metabolic	0.7808		0.4899	gwas_credible_sets
+94241	TP53INP1	ENSG00000164938	MONDO_0005148	Type 2 diabetes	Metabolic	0.7798		0.4900	gwas_credible_sets
+3953	LEPR	ENSG00000116678	MONDO_0005148	Type 2 diabetes	Metabolic	0.7758	0.0061	0.5094	clinical_precedence|gwas_credible_sets
+3667	IRS1	ENSG00000169047	MONDO_0005148	Type 2 diabetes	Metabolic	0.7739		0.6585	eva|gwas_credible_sets|uniprot_variants
+4482	MSRA	ENSG00000175806	MONDO_0005148	Type 2 diabetes	Metabolic	0.7668		0.4674	gwas_credible_sets
+1028	CDKN1C	ENSG00000129757	MONDO_0005148	Type 2 diabetes	Metabolic	0.7549		0.4742	gwas_credible_sets
+2261	FGFR3	ENSG00000068078	MONDO_0005148	Type 2 diabetes	Metabolic	0.7364		0.4488	gwas_credible_sets
+8660	IRS2	ENSG00000185950	MONDO_0005148	Type 2 diabetes	Metabolic	0.7297		0.6125	eva|gene_burden|gwas_credible_sets
+217	ALDH2	ENSG00000111275	MONDO_0005148	Type 2 diabetes	Metabolic	0.7271		0.4609	gwas_credible_sets
+4609	MYC	ENSG00000136997	MONDO_0005148	Type 2 diabetes	Metabolic	0.7250		0.4483	gwas_credible_sets
+283455	KSR2	ENSG00000171435	MONDO_0005148	Type 2 diabetes	Metabolic	0.7165		0.5472	eva|gwas_credible_sets
+578	BAK1	ENSG00000030110	MONDO_0005148	Type 2 diabetes	Metabolic	0.7118		0.4341	gwas_credible_sets
+3480	IGF1R	ENSG00000140443	MONDO_0005148	Type 2 diabetes	Metabolic	0.7072	0.4256	0.5067	clinical_precedence|gwas_credible_sets
+5909	RAP1GAP	ENSG00000076864	MONDO_0005148	Type 2 diabetes	Metabolic	0.7067		0.4296	gwas_credible_sets
+27250	PDCD4	ENSG00000150593	MONDO_0005148	Type 2 diabetes	Metabolic	0.7040		0.4399	gwas_credible_sets
+55062	WIPI1	ENSG00000070540	MONDO_0005148	Type 2 diabetes	Metabolic	0.7030		0.4321	gwas_credible_sets
+3630	INS	ENSG00000254647	MONDO_0005148	Type 2 diabetes	Metabolic	0.7022		0.5914	eva|gwas_credible_sets|orphanet
+5728	PTEN	ENSG00000171862	MONDO_0005148	Type 2 diabetes	Metabolic	0.7007		0.4534	gwas_credible_sets
+29128	UHRF1	ENSG00000276043	MONDO_0005148	Type 2 diabetes	Metabolic	0.6882		0.4244	gwas_credible_sets
+2114	ETS2	ENSG00000157557	MONDO_0005148	Type 2 diabetes	Metabolic	0.6827		0.4155	gwas_credible_sets
+3768	KCNJ12	ENSG00000184185	MONDO_0005148	Type 2 diabetes	Metabolic	0.6819		0.4165	gwas_credible_sets
+57103	TIGAR	ENSG00000078237	MONDO_0005148	Type 2 diabetes	Metabolic	0.6754		0.4169	gwas_credible_sets
+8470	SORBS2	ENSG00000154556	MONDO_0005148	Type 2 diabetes	Metabolic	0.6741		0.4120	gwas_credible_sets
+1268	CNR1	ENSG00000118432	MONDO_0005148	Type 2 diabetes	Metabolic		0.6648	0.4192	clinical_precedence
+1051	CEBPB	ENSG00000172216	MONDO_0005148	Type 2 diabetes	Metabolic	0.6524		0.4024	gwas_credible_sets
+7421	VDR	ENSG00000111424	MONDO_0005148	Type 2 diabetes	Metabolic		0.6519	0.4252	clinical_precedence
+3832	KIF11	ENSG00000138160	MONDO_0005148	Type 2 diabetes	Metabolic	0.6479		0.4079	gwas_credible_sets
+2263	FGFR2	ENSG00000066468	MONDO_0005148	Type 2 diabetes	Metabolic	0.6429		0.3922	gwas_credible_sets
+5743	PTGS2	ENSG00000073756	MONDO_0005148	Type 2 diabetes	Metabolic		0.6418	0.4200	clinical_precedence
+51374	ATRAID	ENSG00000138085	MONDO_0005148	Type 2 diabetes	Metabolic	0.6407		0.3906	gwas_credible_sets
+56648	EIF5A2	ENSG00000163577	MONDO_0005148	Type 2 diabetes	Metabolic	0.6403		0.3893	gwas_credible_sets
+4088	SMAD3	ENSG00000166949	MONDO_0005148	Type 2 diabetes	Metabolic	0.6363		0.4154	gwas_credible_sets
+5587	PRKD1	ENSG00000184304	MONDO_0005148	Type 2 diabetes	Metabolic	0.6271		0.3848	gwas_credible_sets
+4605	MYBL2	ENSG00000101057	MONDO_0005148	Type 2 diabetes	Metabolic	0.6220		0.3789	gwas_credible_sets
+3159	HMGA1	ENSG00000137309	MONDO_0005148	Type 2 diabetes	Metabolic	0.6200		0.4089	gwas_credible_sets
+64919	BCL11B	ENSG00000127152	MONDO_0005148	Type 2 diabetes	Metabolic	0.6195		0.3766	gwas_credible_sets
+4286	MITF	ENSG00000187098	MONDO_0005148	Type 2 diabetes	Metabolic	0.6175		0.3768	gwas_credible_sets
+5915	RARB	ENSG00000077092	MONDO_0005148	Type 2 diabetes	Metabolic	0.6140		0.3789	gwas_credible_sets
+640	BLK	ENSG00000136573	MONDO_0005148	Type 2 diabetes	Metabolic	0.6079		0.3856	orphanet
+406	ARNTL	ENSG00000133794	MONDO_0005148	Type 2 diabetes	Metabolic	0.6071		0.3965	gwas_credible_sets
+10043	TOM1	ENSG00000100284	MONDO_0005148	Type 2 diabetes	Metabolic	0.6049		0.3677	gwas_credible_sets
+3952	LEP	ENSG00000174697	MONDO_0005148	Type 2 diabetes	Metabolic	0.5962		0.4009	gwas_credible_sets
+1054	CEBPG	ENSG00000153879	MONDO_0005148	Type 2 diabetes	Metabolic	0.5952		0.3627	gwas_credible_sets
+2898	GRIK2	ENSG00000164418	MONDO_0005148	Type 2 diabetes	Metabolic		0.5951	0.3618	clinical_precedence
+3064	HTT	ENSG00000197386	MONDO_0005148	Type 2 diabetes	Metabolic	0.5937		0.3623	gwas_credible_sets
+4899	NRF1	ENSG00000106459	MONDO_0005148	Type 2 diabetes	Metabolic	0.5916		0.3690	gwas_credible_sets
+27086	FOXP1	ENSG00000114861	MONDO_0005148	Type 2 diabetes	Metabolic	0.5860		0.3691	gwas_credible_sets
+8379	MAD1L1	ENSG00000002822	MONDO_0005148	Type 2 diabetes	Metabolic	0.5856		0.3581	gwas_credible_sets
+367	AR	ENSG00000169083	MONDO_0005148	Type 2 diabetes	Metabolic	0.3680	0.5808	0.4176	clinical_precedence|gwas_credible_sets
+55170	PRMT6	ENSG00000198890	MONDO_0005148	Type 2 diabetes	Metabolic	0.5717		0.3492	gwas_credible_sets
+8821	INPP4B	ENSG00000109452	MONDO_0005148	Type 2 diabetes	Metabolic	0.5695		0.3513	gwas_credible_sets
+7099	TLR4	ENSG00000136869	MONDO_0005148	Type 2 diabetes	Metabolic	0.5645	0.1216	0.3797	clinical_precedence|gwas_credible_sets
+2099	ESR1	ENSG00000091831	MONDO_0005148	Type 2 diabetes	Metabolic	0.5628	0.1375	0.3804	clinical_precedence|gwas_credible_sets
+2908	NR3C1	ENSG00000113580	MONDO_0005148	Type 2 diabetes	Metabolic	0.0548	0.5595	0.3655	clinical_precedence|gwas_credible_sets
+84678	KDM2B	ENSG00000089094	MONDO_0005148	Type 2 diabetes	Metabolic	0.5581		0.3403	gwas_credible_sets
+5295	PIK3R1	ENSG00000145675	MONDO_0005148	Type 2 diabetes	Metabolic	0.5528		0.3513	gwas_credible_sets
+7422	VEGFA	ENSG00000112715	MONDO_0005148	Type 2 diabetes	Metabolic	0.5479	0.3040	0.3922	clinical_precedence|gwas_credible_sets
+9612	NCOR2	ENSG00000196498	MONDO_0005148	Type 2 diabetes	Metabolic	0.5444		0.3398	gwas_credible_sets
+11164	NUDT5	ENSG00000165609	MONDO_0005148	Type 2 diabetes	Metabolic	0.5443		0.3318	gwas_credible_sets
+55054	ATG16L1	ENSG00000085978	MONDO_0005148	Type 2 diabetes	Metabolic	0.5398		0.3291	gwas_credible_sets
+7477	WNT7B	ENSG00000188064	MONDO_0005148	Type 2 diabetes	Metabolic	0.5394		0.3299	gwas_credible_sets
+847	CAT	ENSG00000121691	MONDO_0005148	Type 2 diabetes	Metabolic	0.5385		0.3544	gwas_credible_sets
+3516	RBPJ	ENSG00000168214	MONDO_0005148	Type 2 diabetes	Metabolic	0.5373		0.3297	eva
+57646	USP28	ENSG00000048028	MONDO_0005148	Type 2 diabetes	Metabolic	0.5284		0.3231	gwas_credible_sets
+5934	RBL2	ENSG00000103479	MONDO_0005148	Type 2 diabetes	Metabolic	0.5183		0.3180	gwas_credible_sets
+4316	MMP7	ENSG00000137673	MONDO_0005148	Type 2 diabetes	Metabolic		0.5121	0.3248	clinical_precedence
+5071	PRKN	ENSG00000185345	MONDO_0005148	Type 2 diabetes	Metabolic	0.5115		0.3248	gwas_credible_sets
+5654	HTRA1	ENSG00000166033	MONDO_0005148	Type 2 diabetes	Metabolic	0.5112		0.3139	gwas_credible_sets
+23368	PPP1R13B	ENSG00000088808	MONDO_0005148	Type 2 diabetes	Metabolic	0.5082		0.3089	gwas_credible_sets
+3146	HMGB1	ENSG00000189403	MONDO_0005148	Type 2 diabetes	Metabolic	0.4996		0.3309	gwas_credible_sets
+993	CDC25A	ENSG00000164045	MONDO_0005148	Type 2 diabetes	Metabolic	0.4956		0.3013	gwas_credible_sets
+26227	PHGDH	ENSG00000092621	MONDO_0005148	Type 2 diabetes	Metabolic	0.4937		0.3036	gwas_credible_sets
+5609	MAP2K7	ENSG00000076984	MONDO_0005148	Type 2 diabetes	Metabolic	0.4915		0.3085	gwas_credible_sets
+7490	WT1	ENSG00000184937	MONDO_0005148	Type 2 diabetes	Metabolic	0.4903		0.3000	gwas_credible_sets
+4082	MARCKS	ENSG00000277443	MONDO_0005148	Type 2 diabetes	Metabolic	0.4890		0.2973	gwas_credible_sets
+673	BRAF	ENSG00000157764	MONDO_0005148	Type 2 diabetes	Metabolic	0.4826		0.2956	gwas_credible_sets
+5069	PAPPA	ENSG00000182752	MONDO_0005148	Type 2 diabetes	Metabolic	0.4786		0.3121	gwas_credible_sets
+5336	PLCG2	ENSG00000197943	MONDO_0005148	Type 2 diabetes	Metabolic	0.4778		0.2918	gwas_credible_sets
+2042	EPHA3	ENSG00000044524	MONDO_0005148	Type 2 diabetes	Metabolic	0.4766		0.2949	gwas_credible_sets
+7068	THRB	ENSG00000151090	MONDO_0005148	Type 2 diabetes	Metabolic	0.4763	0.1216	0.3092	clinical_precedence|gwas_credible_sets
+4311	MME	ENSG00000196549	MONDO_0005148	Type 2 diabetes	Metabolic		0.4695	0.3070	clinical_precedence
+5241	PGR	ENSG00000082175	MONDO_0005148	Type 2 diabetes	Metabolic	0.1512	0.4667	0.3123	clinical_precedence|gwas_credible_sets
+54708	MARCHF5	ENSG00000198060	MONDO_0005148	Type 2 diabetes	Metabolic	0.4600		0.2845	gwas_credible_sets
+2120	ETV6	ENSG00000139083	MONDO_0005148	Type 2 diabetes	Metabolic	0.4590		0.2818	gwas_credible_sets
+8835	SOCS2	ENSG00000120833	MONDO_0005148	Type 2 diabetes	Metabolic	0.4589		0.3038	gwas_credible_sets
+3110	MNX1	ENSG00000130675	MONDO_0005148	Type 2 diabetes	Metabolic	0.4575		0.2800	gwas_credible_sets
+11113	CIT	ENSG00000122966	MONDO_0005148	Type 2 diabetes	Metabolic	0.4523		0.2768	gwas_credible_sets
+8087	FXR1	ENSG00000114416	MONDO_0005148	Type 2 diabetes	Metabolic	0.4473		0.2751	gwas_credible_sets
+9739	SETD1A	ENSG00000099381	MONDO_0005148	Type 2 diabetes	Metabolic	0.4382		0.2682	gene_burden
+79621	RNASEH2B	ENSG00000136104	MONDO_0005148	Type 2 diabetes	Metabolic	0.4362		0.2670	gwas_credible_sets
+7486	WRN	ENSG00000165392	MONDO_0005148	Type 2 diabetes	Metabolic	0.4349		0.3353	eva|gwas_credible_sets
+1727	CYB5R3	ENSG00000100243	MONDO_0005148	Type 2 diabetes	Metabolic	0.4334		0.2654	gwas_credible_sets
+6720	SREBF1	ENSG00000072310	MONDO_0005148	Type 2 diabetes	Metabolic	0.4334		0.2806	gwas_credible_sets
+2690	GHR	ENSG00000112964	MONDO_0005148	Type 2 diabetes	Metabolic		0.4277	0.2797	clinical_precedence
+427	ASAH1	ENSG00000104763	MONDO_0005148	Type 2 diabetes	Metabolic	0.4276		0.2651	gwas_credible_sets
+1071	CETP	ENSG00000087237	MONDO_0005148	Type 2 diabetes	Metabolic		0.4256	0.2853	clinical_precedence
+3065	HDAC1	ENSG00000116478	MONDO_0005148	Type 2 diabetes	Metabolic	0.0305	0.4256	0.2646	clinical_precedence|gwas_credible_sets
+3066	HDAC2	ENSG00000196591	MONDO_0005148	Type 2 diabetes	Metabolic	0.0954	0.4256	0.2752	clinical_precedence|gwas_credible_sets
+8841	HDAC3	ENSG00000171720	MONDO_0005148	Type 2 diabetes	Metabolic		0.4256	0.2824	clinical_precedence
+9759	HDAC4	ENSG00000068024	MONDO_0005148	Type 2 diabetes	Metabolic	0.3551	0.4256	0.3169	clinical_precedence|gwas_credible_sets
+51564	HDAC7	ENSG00000061273	MONDO_0005148	Type 2 diabetes	Metabolic	0.0513	0.4256	0.2734	clinical_precedence|gwas_credible_sets
+57521	RPTOR	ENSG00000141564	MONDO_0005148	Type 2 diabetes	Metabolic	0.4248		0.2639	gwas_credible_sets
+8991	SELENBP1	ENSG00000143416	MONDO_0005148	Type 2 diabetes	Metabolic	0.4208		0.2650	gwas_credible_sets
+3665	IRF7	ENSG00000185507	MONDO_0005148	Type 2 diabetes	Metabolic	0.4024		0.2512	gwas_credible_sets
+51514	DTL	ENSG00000143476	MONDO_0005148	Type 2 diabetes	Metabolic	0.3931		0.2395	gwas_credible_sets
+1871	E2F3	ENSG00000112242	MONDO_0005148	Type 2 diabetes	Metabolic	0.3926		0.2403	gwas_credible_sets
+4792	NFKBIA	ENSG00000100906	MONDO_0005148	Type 2 diabetes	Metabolic	0.3871		0.2454	gwas_credible_sets
+117581	TWIST2	ENSG00000233608	MONDO_0005148	Type 2 diabetes	Metabolic	0.3835		0.2354	gwas_credible_sets
+10525	HYOU1	ENSG00000149428	MONDO_0005148	Type 2 diabetes	Metabolic	0.3797		0.2327	gwas_credible_sets
+4763	NF1	ENSG00000196712	MONDO_0005148	Type 2 diabetes	Metabolic	0.3748		0.2372	gwas_credible_sets
+5449	POU1F1	ENSG00000064835	MONDO_0005148	Type 2 diabetes	Metabolic	0.3553		0.2160	gwas_credible_sets
+8509	NDST2	ENSG00000166507	MONDO_0005148	Type 2 diabetes	Metabolic	0.3521		0.2140	gwas_credible_sets
+6659	SOX4	ENSG00000124766	MONDO_0005148	Type 2 diabetes	Metabolic	0.3480		0.2251	gwas_credible_sets
+4613	MYCN	ENSG00000134323	MONDO_0005148	Type 2 diabetes	Metabolic	0.3476		0.2175	gwas_credible_sets
+2260	FGFR1	ENSG00000077782	MONDO_0005148	Type 2 diabetes	Metabolic	0.3434		0.2201	gwas_credible_sets
+6657	SOX2	ENSG00000181449	MONDO_0005148	Type 2 diabetes	Metabolic	0.3261		0.2039	gwas_credible_sets
+57492	ARID1B	ENSG00000049618	MONDO_0005148	Type 2 diabetes	Metabolic	0.3242		0.1981	gwas_credible_sets
+1508	CTSB	ENSG00000164733	MONDO_0005148	Type 2 diabetes	Metabolic	0.3192		0.2017	gwas_credible_sets
+3297	HSF1	ENSG00000185122	MONDO_0005148	Type 2 diabetes	Metabolic	0.3154		0.2152	gwas_credible_sets
+23476	BRD4	ENSG00000141867	MONDO_0005148	Type 2 diabetes	Metabolic		0.3040	0.1937	clinical_precedence
+22800	RRAS2	ENSG00000133818	MONDO_0005148	Type 2 diabetes	Metabolic	0.3033		0.1853	gwas_credible_sets
+10891	PPARGC1A	ENSG00000109819	MONDO_0005148	Type 2 diabetes	Metabolic	0.3032		0.2166	gwas_credible_sets
+2475	MTOR	ENSG00000198793	MONDO_0005148	Type 2 diabetes	Metabolic	0.3020		0.2001	gwas_credible_sets
+1959	EGR2	ENSG00000122877	MONDO_0005148	Type 2 diabetes	Metabolic	0.3015		0.1951	gwas_credible_sets
+120892	LRRK2	ENSG00000188906	MONDO_0005148	Type 2 diabetes	Metabolic	0.3002		0.1886	gwas_credible_sets
+1029	CDKN2A	ENSG00000147889	MONDO_0005148	Type 2 diabetes	Metabolic	0.2989		0.2090	gwas_credible_sets
+8727	CTNNAL1	ENSG00000119326	MONDO_0005148	Type 2 diabetes	Metabolic	0.2985		0.1824	gwas_credible_sets
+493856	CISD2	ENSG00000145354	MONDO_0005148	Type 2 diabetes	Metabolic	0.2942		0.1796	gwas_credible_sets
+6929	TCF3	ENSG00000071564	MONDO_0005148	Type 2 diabetes	Metabolic	0.2888		0.1781	gwas_credible_sets
+29843	SENP1	ENSG00000079387	MONDO_0005148	Type 2 diabetes	Metabolic	0.2704		0.1703	gwas_credible_sets
+10533	ATG7	ENSG00000197548	MONDO_0005148	Type 2 diabetes	Metabolic	0.2672		0.1706	gwas_credible_sets
+6198	RPS6KB1	ENSG00000108443	MONDO_0005148	Type 2 diabetes	Metabolic	0.2645		0.1783	gwas_credible_sets
+811	CALR	ENSG00000179218	MONDO_0005148	Type 2 diabetes	Metabolic	0.2544		0.1630	gwas_credible_sets
+5525	PPP2R5A	ENSG00000066027	MONDO_0005148	Type 2 diabetes	Metabolic	0.2543		0.1546	gwas_credible_sets
+7314	UBB	ENSG00000170315	MONDO_0005148	Type 2 diabetes	Metabolic	0.2454		0.1691	gene_burden
+8099	CDK2AP1	ENSG00000111328	MONDO_0005148	Type 2 diabetes	Metabolic	0.2330		0.1432	gwas_credible_sets
+90550	MCU	ENSG00000156026	MONDO_0005148	Type 2 diabetes	Metabolic	0.2327		0.1621	gwas_credible_sets
+57142	RTN4	ENSG00000115310	MONDO_0005148	Type 2 diabetes	Metabolic	0.2320		0.1453	gwas_credible_sets
+25942	SIN3A	ENSG00000169375	MONDO_0005148	Type 2 diabetes	Metabolic	0.2284		0.1399	gwas_credible_sets
+7150	TOP1	ENSG00000198900	MONDO_0005148	Type 2 diabetes	Metabolic	0.2283		0.1388	gwas_credible_sets
+1958	EGR1	ENSG00000120738	MONDO_0005148	Type 2 diabetes	Metabolic	0.2256		0.1454	gwas_credible_sets
+659	BMPR2	ENSG00000204217	MONDO_0005148	Type 2 diabetes	Metabolic	0.2245		0.1420	gwas_credible_sets
+221120	ALKBH3	ENSG00000166199	MONDO_0005148	Type 2 diabetes	Metabolic	0.2236		0.1365	gwas_credible_sets
+2033	EP300	ENSG00000100393	MONDO_0005148	Type 2 diabetes	Metabolic	0.2180		0.1442	gwas_credible_sets
+6041	RNASEL	ENSG00000135828	MONDO_0005148	Type 2 diabetes	Metabolic	0.2094		0.1273	gwas_credible_sets
+50484	RRM2B	ENSG00000048392	MONDO_0005148	Type 2 diabetes	Metabolic	0.2078		0.1370	gwas_credible_sets
+6615	SNAI1	ENSG00000124216	MONDO_0005148	Type 2 diabetes	Metabolic	0.2021		0.1302	gwas_credible_sets
+2926	GRSF1	ENSG00000132463	MONDO_0005148	Type 2 diabetes	Metabolic	0.1958		0.1209	gwas_credible_sets
+7040	TGFB1	ENSG00000105329	MONDO_0005148	Type 2 diabetes	Metabolic	0.1910		0.1437	gwas_credible_sets
+6434	TRA2B	ENSG00000136527	MONDO_0005148	Type 2 diabetes	Metabolic	0.1910		0.1216	gwas_credible_sets
+4779	NFE2L1	ENSG00000082641	MONDO_0005148	Type 2 diabetes	Metabolic	0.1883		0.1157	gwas_credible_sets
+4521	NUDT1	ENSG00000106268	MONDO_0005148	Type 2 diabetes	Metabolic	0.1879		0.1142	gwas_credible_sets
+1848	DUSP6	ENSG00000139318	MONDO_0005148	Type 2 diabetes	Metabolic	0.1853		0.1140	gwas_credible_sets
+2729	GCLC	ENSG00000001084	MONDO_0005148	Type 2 diabetes	Metabolic	0.1846		0.1237	gwas_credible_sets
+3481	IGF2	ENSG00000167244	MONDO_0005148	Type 2 diabetes	Metabolic	0.1809		0.1603	eva|gwas_credible_sets
+6774	STAT3	ENSG00000168610	MONDO_0005148	Type 2 diabetes	Metabolic	0.1794		0.1346	gwas_credible_sets
+604	BCL6	ENSG00000113916	MONDO_0005148	Type 2 diabetes	Metabolic	0.1695		0.1063	gwas_credible_sets
+1147	CHUK	ENSG00000213341	MONDO_0005148	Type 2 diabetes	Metabolic	0.1675		0.1126	gwas_credible_sets
+47	ACLY	ENSG00000131473	MONDO_0005148	Type 2 diabetes	Metabolic		0.1659	0.1061	clinical_precedence
+3554	IL1R1	ENSG00000115594	MONDO_0005148	Type 2 diabetes	Metabolic		0.1659	0.1165	clinical_precedence
+3552	IL1A	ENSG00000115008	MONDO_0005148	Type 2 diabetes	Metabolic		0.1655	0.1126	clinical_precedence
+1050	CEBPA	ENSG00000245848	MONDO_0005148	Type 2 diabetes	Metabolic	0.1643		0.1137	gwas_credible_sets
+3551	IKBKB	ENSG00000104365	MONDO_0005148	Type 2 diabetes	Metabolic		0.1619	0.1086	clinical_precedence
+9817	KEAP1	ENSG00000079999	MONDO_0005148	Type 2 diabetes	Metabolic		0.1619	0.1127	clinical_precedence
+4780	NFE2L2	ENSG00000116044	MONDO_0005148	Type 2 diabetes	Metabolic		0.1619	0.1361	clinical_precedence
+10095	ARPC1B	ENSG00000130429	MONDO_0005148	Type 2 diabetes	Metabolic	0.1596		0.1015	gwas_credible_sets
+23411	SIRT1	ENSG00000096717	MONDO_0005148	Type 2 diabetes	Metabolic		0.1587	0.1395	clinical_precedence
+7442	TRPV1	ENSG00000196689	MONDO_0005148	Type 2 diabetes	Metabolic		0.1587	0.1018	clinical_precedence
+22933	SIRT2	ENSG00000068903	MONDO_0005148	Type 2 diabetes	Metabolic	0.1566		0.1182	gwas_credible_sets
+4192	MDK	ENSG00000110492	MONDO_0005148	Type 2 diabetes	Metabolic	0.1539		0.0990	gwas_credible_sets
+5626	PROP1	ENSG00000175325	MONDO_0005148	Type 2 diabetes	Metabolic	0.1516		0.0922	gwas_credible_sets
+4137	MAPT	ENSG00000186868	MONDO_0005148	Type 2 diabetes	Metabolic	0.1470		0.1171	gwas_credible_sets
+345	APOC3	ENSG00000110245	MONDO_0005148	Type 2 diabetes	Metabolic	0.1458	0.1216	0.1415	clinical_precedence|gwas_credible_sets
+6495	SIX1	ENSG00000126778	MONDO_0005148	Type 2 diabetes	Metabolic	0.1450		0.0907	gwas_credible_sets
+226	ALDOA	ENSG00000149925	MONDO_0005148	Type 2 diabetes	Metabolic	0.1446		0.0892	gwas_credible_sets
+2237	FEN1	ENSG00000168496	MONDO_0005148	Type 2 diabetes	Metabolic	0.1445		0.0882	gwas_credible_sets
+83719	YPEL3	ENSG00000090238	MONDO_0005148	Type 2 diabetes	Metabolic	0.1430		0.0881	gwas_credible_sets
+157313	CDCA2	ENSG00000184661	MONDO_0005148	Type 2 diabetes	Metabolic	0.1381		0.0840	gwas_credible_sets
+7514	XPO1	ENSG00000082898	MONDO_0005148	Type 2 diabetes	Metabolic	0.1379		0.0950	gwas_credible_sets
+5599	MAPK8	ENSG00000107643	MONDO_0005148	Type 2 diabetes	Metabolic	0.1370		0.1066	gwas_credible_sets
+10202	DHRS2	ENSG00000100867	MONDO_0005148	Type 2 diabetes	Metabolic	0.1363		0.0837	gwas_credible_sets
+8317	CDC7	ENSG00000097046	MONDO_0005148	Type 2 diabetes	Metabolic	0.1346		0.0837	gwas_credible_sets
+22925	PLA2R1	ENSG00000153246	MONDO_0005148	Type 2 diabetes	Metabolic	0.1324		0.0855	gwas_credible_sets
+8694	DGAT1	ENSG00000185000	MONDO_0005148	Type 2 diabetes	Metabolic	0.1305		0.0820	gwas_credible_sets
+6750	SST	ENSG00000157005	MONDO_0005148	Type 2 diabetes	Metabolic	0.1293		0.0949	gwas_credible_sets
+64682	ANAPC1	ENSG00000153107	MONDO_0005148	Type 2 diabetes	Metabolic	0.1272		0.0773	gwas_credible_sets
+6794	STK11	ENSG00000118046	MONDO_0005148	Type 2 diabetes	Metabolic	0.1262		0.0939	gwas_credible_sets
+2057	EPOR	ENSG00000187266	MONDO_0005148	Type 2 diabetes	Metabolic		0.1242	0.0822	clinical_precedence
+6613	SUMO2	ENSG00000188612	MONDO_0005148	Type 2 diabetes	Metabolic	0.1228		0.0765	gwas_credible_sets
+2692	GHRHR	ENSG00000106128	MONDO_0005148	Type 2 diabetes	Metabolic		0.1216	0.0825	clinical_precedence
+4990	SIX6	ENSG00000184302	MONDO_0005148	Type 2 diabetes	Metabolic	0.1210		0.0745	gwas_credible_sets
+4598	MVK	ENSG00000110921	MONDO_0005148	Type 2 diabetes	Metabolic	0.1209		0.0753	gwas_credible_sets
+940	CD28	ENSG00000178562	MONDO_0005148	Type 2 diabetes	Metabolic	0.1202		0.0812	gwas_credible_sets
+1152	CKB	ENSG00000166165	MONDO_0005148	Type 2 diabetes	Metabolic	0.1198		0.0862	gwas_credible_sets
+665	BNIP3L	ENSG00000104765	MONDO_0005148	Type 2 diabetes	Metabolic	0.1194		0.0731	gwas_credible_sets
+7465	WEE1	ENSG00000166483	MONDO_0005148	Type 2 diabetes	Metabolic	0.1188		0.0770	gwas_credible_sets
+149420	PDIK1L	ENSG00000175087	MONDO_0005148	Type 2 diabetes	Metabolic	0.1165		0.0718	gwas_credible_sets
+6688	SPI1	ENSG00000066336	MONDO_0005148	Type 2 diabetes	Metabolic	0.1159		0.0789	gwas_credible_sets
+26271	FBXO5	ENSG00000112029	MONDO_0005148	Type 2 diabetes	Metabolic	0.1140		0.0693	gwas_credible_sets
+51155	JPT1	ENSG00000189159	MONDO_0005148	Type 2 diabetes	Metabolic	0.1125		0.0706	gwas_credible_sets
+50507	NOX4	ENSG00000086991	MONDO_0005148	Type 2 diabetes	Metabolic	0.1124		0.0869	gwas_credible_sets
+7472	WNT2	ENSG00000105989	MONDO_0005148	Type 2 diabetes	Metabolic	0.1087		0.0675	gwas_credible_sets
+5328	PLAU	ENSG00000122861	MONDO_0005148	Type 2 diabetes	Metabolic	0.1040		0.0763	gwas_credible_sets
+1592	CYP26A1	ENSG00000095596	MONDO_0005148	Type 2 diabetes	Metabolic	0.1019		0.0627	gwas_credible_sets
+50488	MINK1	ENSG00000141503	MONDO_0005148	Type 2 diabetes	Metabolic	0.1018		0.0628	gwas_credible_sets
+2224	FDPS	ENSG00000160752	MONDO_0005148	Type 2 diabetes	Metabolic	0.0993	0.0061	0.0628	clinical_precedence|gwas_credible_sets
+64400	AKTIP	ENSG00000166971	MONDO_0005148	Type 2 diabetes	Metabolic	0.0968		0.0603	gwas_credible_sets
+1728	NQO1	ENSG00000181019	MONDO_0005148	Type 2 diabetes	Metabolic	0.0925		0.0663	gwas_credible_sets
+83593	RASSF5	ENSG00000266094	MONDO_0005148	Type 2 diabetes	Metabolic	0.0873		0.0540	gwas_credible_sets
+3930	LBR	ENSG00000143815	MONDO_0005148	Type 2 diabetes	Metabolic	0.0862		0.0533	gwas_credible_sets
+9184	BUB3	ENSG00000154473	MONDO_0005148	Type 2 diabetes	Metabolic	0.0854		0.0519	gwas_credible_sets
+4091	SMAD6	ENSG00000137834	MONDO_0005148	Type 2 diabetes	Metabolic	0.0852		0.0585	gwas_credible_sets
+8074	FGF23	ENSG00000118972	MONDO_0005148	Type 2 diabetes	Metabolic	0.0830		0.1231	gwas_credible_sets
+10395	DLC1	ENSG00000164741	MONDO_0005148	Type 2 diabetes	Metabolic	0.0786		0.0491	gwas_credible_sets
+11177	BAZ1A	ENSG00000198604	MONDO_0005148	Type 2 diabetes	Metabolic	0.0766		0.0466	gwas_credible_sets
+4790	NFKB1	ENSG00000109320	MONDO_0005148	Type 2 diabetes	Metabolic	0.0562	0.0760	0.1181	clinical_precedence|gwas_credible_sets
+4791	NFKB2	ENSG00000077150	MONDO_0005148	Type 2 diabetes	Metabolic		0.0760	0.0533	clinical_precedence
+5970	RELA	ENSG00000173039	MONDO_0005148	Type 2 diabetes	Metabolic		0.0760	0.0551	clinical_precedence
+5444	PON1	ENSG00000005421	MONDO_0005148	Type 2 diabetes	Metabolic	0.0739		0.1269	gwas_credible_sets
+896	CCND3	ENSG00000112576	MONDO_0005148	Type 2 diabetes	Metabolic	0.0733		0.0509	gwas_credible_sets
+54819	ZCCHC10	ENSG00000155329	MONDO_0005148	Type 2 diabetes	Metabolic	0.0715		0.0435	gwas_credible_sets
+3329	HSPD1	ENSG00000144381	MONDO_0005148	Type 2 diabetes	Metabolic	0.0708		0.0572	gwas_credible_sets
+8289	ARID1A	ENSG00000117713	MONDO_0005148	Type 2 diabetes	Metabolic	0.0702		0.0432	gwas_credible_sets
+4485	MST1	ENSG00000173531	MONDO_0005148	Type 2 diabetes	Metabolic	0.0668		0.0592	gwas_credible_sets
+26298	EHF	ENSG00000135373	MONDO_0005148	Type 2 diabetes	Metabolic	0.0651		0.0414	gwas_credible_sets
+1490	CTGF	ENSG00000118523	MONDO_0005148	Type 2 diabetes	Metabolic		0.0608	0.0720	clinical_precedence
+5290	PIK3CA	ENSG00000121879	MONDO_0005148	Type 2 diabetes	Metabolic		0.0608	0.1043	clinical_precedence
+5469	MED1	ENSG00000125686	MONDO_0005148	Type 2 diabetes	Metabolic	0.0600		0.0369	gwas_credible_sets
+5885	RAD21	ENSG00000164754	MONDO_0005148	Type 2 diabetes	Metabolic	0.0586		0.0383	gwas_credible_sets
+1104	RCC1	ENSG00000180198	MONDO_0005148	Type 2 diabetes	Metabolic	0.0585		0.0356	gwas_credible_sets
+9060	PAPSS2	ENSG00000198682	MONDO_0005148	Type 2 diabetes	Metabolic	0.0582		0.0360	gwas_credible_sets
+10213	PSMD14	ENSG00000115233	MONDO_0005148	Type 2 diabetes	Metabolic	0.0572		0.0366	gwas_credible_sets
+6656	SOX1	ENSG00000182968	MONDO_0005148	Type 2 diabetes	Metabolic	0.0565		0.0344	gwas_credible_sets
+7272	TTK	ENSG00000112742	MONDO_0005148	Type 2 diabetes	Metabolic	0.0559		0.0344	gwas_credible_sets
+55252	ASXL2	ENSG00000143970	MONDO_0005148	Type 2 diabetes	Metabolic	0.0551		0.0364	gwas_credible_sets
+1489	CTF1	ENSG00000150281	MONDO_0005148	Type 2 diabetes	Metabolic	0.0521		0.0485	gwas_credible_sets
+6502	SKP2	ENSG00000145604	MONDO_0005148	Type 2 diabetes	Metabolic	0.0507		0.0356	gwas_credible_sets
+7341	SUMO1	ENSG00000116030	MONDO_0005148	Type 2 diabetes	Metabolic	0.0492		0.0309	gwas_credible_sets
+284119	CAVIN1	ENSG00000177469	MONDO_0005148	Type 2 diabetes	Metabolic	0.0486		0.0430	gwas_credible_sets
+22984	PDCD11	ENSG00000148843	MONDO_0005148	Type 2 diabetes	Metabolic	0.0469		0.0294	gwas_credible_sets
+7528	YY1	ENSG00000100811	MONDO_0005148	Type 2 diabetes	Metabolic	0.0453		0.0421	gwas_credible_sets
+57506	MAVS	ENSG00000088888	MONDO_0005148	Type 2 diabetes	Metabolic	0.0447		0.0276	gwas_credible_sets
+1869	E2F1	ENSG00000101412	MONDO_0005148	Type 2 diabetes	Metabolic	0.0441		0.0916	gwas_credible_sets
+9066	SYT7	ENSG00000011347	MONDO_0005148	Type 2 diabetes	Metabolic	0.0441		0.0292	gwas_credible_sets
+5894	RAF1	ENSG00000132155	MONDO_0005148	Type 2 diabetes	Metabolic	0.0429		0.0284	gwas_credible_sets
+5889	RAD51C	ENSG00000108384	MONDO_0005148	Type 2 diabetes	Metabolic	0.0426		0.0263	gwas_credible_sets
+4170	MCL1	ENSG00000143384	MONDO_0005148	Type 2 diabetes	Metabolic	0.0414		0.0308	gwas_credible_sets
+392	ARHGAP1	ENSG00000175220	MONDO_0005148	Type 2 diabetes	Metabolic	0.0406		0.0253	gwas_credible_sets
+8651	SOCS1	ENSG00000185338	MONDO_0005148	Type 2 diabetes	Metabolic	0.0394		0.0467	gwas_credible_sets
+3709	ITPR2	ENSG00000123104	MONDO_0005148	Type 2 diabetes	Metabolic	0.0392		0.0322	gwas_credible_sets
+84876	ORAI1	ENSG00000276045	MONDO_0005148	Type 2 diabetes	Metabolic	0.0392		0.0282	gwas_credible_sets
+3221	HOXC4	ENSG00000198353	MONDO_0005148	Type 2 diabetes	Metabolic	0.0385		0.0234	gwas_credible_sets
+1978	EIF4EBP1	ENSG00000187840	MONDO_0005148	Type 2 diabetes	Metabolic	0.0380		0.0267	gwas_credible_sets
+1643	DDB2	ENSG00000134574	MONDO_0005148	Type 2 diabetes	Metabolic	0.0379		0.0271	gwas_credible_sets
+5499	PPP1CA	ENSG00000172531	MONDO_0005148	Type 2 diabetes	Metabolic	0.0367		0.0764	gwas_credible_sets
+8914	TIMELESS	ENSG00000111602	MONDO_0005148	Type 2 diabetes	Metabolic	0.0360		0.0219	gwas_credible_sets
+10608	MXD4	ENSG00000123933	MONDO_0005148	Type 2 diabetes	Metabolic	0.0359		0.0222	gwas_credible_sets
+5286	PIK3C2A	ENSG00000011405	MONDO_0005148	Type 2 diabetes	Metabolic	0.0354		0.0401	gwas_credible_sets
+2064	ERBB2	ENSG00000141736	MONDO_0005148	Type 2 diabetes	Metabolic	0.0344		0.0698	gwas_credible_sets
+3661	IRF3	ENSG00000126456	MONDO_0005148	Type 2 diabetes	Metabolic	0.0343		0.0566	gwas_credible_sets
+55193	PBRM1	ENSG00000163939	MONDO_0005148	Type 2 diabetes	Metabolic	0.0337		0.0218	gwas_credible_sets
+3663	IRF5	ENSG00000128604	MONDO_0005148	Type 2 diabetes	Metabolic	0.0329		0.0574	gwas_credible_sets
+1387	CREBBP	ENSG00000005339	MONDO_0005148	Type 2 diabetes	Metabolic	0.0308		0.0723	gwas_credible_sets
+5021	OXTR	ENSG00000180914	MONDO_0005148	Type 2 diabetes	Metabolic		0.0061	0.0325	clinical_precedence

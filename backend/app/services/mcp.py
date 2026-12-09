@@ -11,7 +11,18 @@ import sys
 from typing import Any
 
 from backend.app.core.store import DB
-from backend.app.services.cross_source import cached_cross_source, compare_pair, resolve_gene_entity
+from backend.app.services.cross_source import (
+    build_target_dossier,
+    cached_cross_source,
+    causal_cascade,
+    combination_cascade,
+    compare_pair,
+    enrich_gene_set,
+    filter_targets,
+    hallmark_crosstalk,
+    resolve_gene_entity,
+    screen_compounds,
+)
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.search import build_answer_card, nl_to_filters, search_rows
@@ -46,7 +57,7 @@ TOOLS = [
     },
     {
         "name": "halo.compare_genes",
-        "description": "Compare two human aging genes across BioGRID assays, mutual physical partners, shared and consecutive Reactome reactions, CellAge cell contexts and GenAge basis.",
+        "description": "Compare two human aging genes across BioGRID assays, SIGNOR directed causal interactions and shortest causal paths, mutual physical partners, shared and consecutive Reactome reactions, chemical modulators, CellAge cell contexts and GenAge basis.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -57,17 +68,49 @@ TOOLS = [
         },
     },
     {
+        "name": "halo.enrich_genes",
+        "description": "Run exact Fisher test and Benjamini-Hochberg FDR enrichment of a human gene list against HALO's 1,060-gene aging atlas (CellAge senescence direction, GenAge basis, 14 Reactome aging processes, opposing switchpoint reactions, internal SIGNOR causal edges and curated chemical modulators).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "genes": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "List of human gene symbols, aliases or NCBI Gene IDs.",
+                },
+            },
+            "required": ["genes"],
+        },
+    },
+    {
         "name": "halo.cross_source",
-        "description": "Query HALO's cross-source findings: opposing or concordant reaction pairs, GenAge candidates absent from CellAge, senescence-opposing reactions or cross-process physical bridges.",
+        "description": "Query HALO's cross-source findings: opposing or concordant reaction pairs, GenAge candidates absent from CellAge, senescence-opposing reactions, cross-process physical bridges, SIGNOR directed causal interactions or curated chemical modulators (with DrugAge lifespan links).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "view": {
                     "type": "string",
-                    "enum": ["opposing_pairs", "concordant_pairs", "gap_candidates", "switchpoint_reactions", "process_bridges"],
+                    "enum": [
+                        "opposing_pairs",
+                        "concordant_pairs",
+                        "gap_candidates",
+                        "switchpoint_reactions",
+                        "process_bridges",
+                        "causal_interactions",
+                        "chemical_modulators",
+                    ],
                 },
                 "gene": {"type": "string", "description": "Optional gene symbol filter."},
                 "process": {"type": "string", "description": "Optional Reactome top-level process ID filter."},
+                "polarity": {
+                    "type": "string",
+                    "enum": ["activates", "inhibits", "mixed", "unknown"],
+                    "description": "Optional SIGNOR causal sign filter for causal_interactions or chemical_modulators.",
+                },
+                "drugage_only": {
+                    "type": "boolean",
+                    "description": "For chemical_modulators, return only compounds also present in HAGR DrugAge.",
+                },
                 "context_match": {
                     "type": "string",
                     "enum": ["both_non_cancer", "both_cancer", "mixed", "incomplete"],
@@ -76,6 +119,113 @@ TOOLS = [
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 25},
             },
             "required": ["view"],
+        },
+    },
+    {
+        "name": "halo.targets",
+        "description": "Filter and rank HALO's 1,060 human aging targets across GenAge, CellAge, CellAge expression signatures, LongevityMap human genetics, SIGNOR causal signaling, Reactome switchpoint reactions and curated chemical modulators (with DrugAge links).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "q": {"type": "string", "description": "Optional symbol, NCBI Gene ID, GenAge basis or population filter."},
+                "longevitymap": {"type": "string", "enum": ["any", "significant"]},
+                "cellage_effect": {"type": "string", "enum": ["Induces", "Inhibits", "Unclear", "genage_only"]},
+                "non_cancer_only": {"type": "boolean"},
+                "expression": {"type": "string", "enum": ["overexpressed", "underexpressed"]},
+                "senmayo": {"type": "string", "enum": ["any", "Secreted", "Transmembrane", "Intracellular"]},
+                "disease": {"type": "string", "description": "Optional Open Targets age-related disease ID (e.g. 'EFO_0000768' for IPF, 'MONDO_0004975' for Alzheimer), 'any', or 'multi3' (3+ diseases)."},
+                "process": {"type": "string", "description": "Optional Reactome top-level process ID."},
+                "clinical_stage": {"type": "string", "enum": ["approved", "clinical", "sm_tractable", "ab_tractable"]},
+                "non_essential_only": {"type": "boolean"},
+                "no_safety_flags": {"type": "boolean"},
+                "exclude_cancer_drivers": {"type": "boolean"},
+                "has_hq_probe": {"type": "boolean"},
+                "compartment": {"type": "string", "enum": ["secreted", "membrane"]},
+                "has_clinvar": {"type": "boolean"},
+                "has_causal": {"type": "boolean"},
+                "has_switchpoint": {"type": "boolean"},
+                "has_chemical": {"type": "boolean"},
+                "has_drugage": {"type": "boolean"},
+                "sort": {"type": "string", "enum": ["layers", "clinical", "causal", "longevitymap", "switchpoints", "biogrid", "symbol"], "default": "layers"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 25},
+            },
+        },
+    },
+    {
+        "name": "halo.causal_cascade",
+        "description": "Simulate a signed 1-to-2-hop SIGNOR causal cascade from inhibiting or activating a human aging gene, or from applying a curated chemical modulator (e.g. sirolimus, metformin, trametinib). Returns predicted downstream states, CellAge senescence balance, opposing switchpoint reactions and feedback loops.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "gene": {"type": "string", "description": "Human aging gene symbol or NCBI Gene ID (mutually exclusive with compound)."},
+                "compound": {"type": "string", "description": "Curated SIGNOR compound or matched DrugAge name (e.g. 'sirolimus', 'Rapamycin', 'metformin')."},
+                "action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
+                "direct_only": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "halo.combo_cascade",
+        "description": "Simulate combining two simultaneous gene or compound perturbations on HALO's curated SIGNOR 4.0 causal graph to identify convergent reinforcing targets, opposing/buffering targets, hallmark breadth expansion and feedback-loop interceptions (for example, sirolimus + trametinib or everolimus + metformin).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "a_gene": {"type": "string", "description": "Arm A gene symbol or NCBI Gene ID."},
+                "a_compound": {"type": "string", "description": "Arm A curated compound (e.g. 'sirolimus', 'everolimus')."},
+                "a_action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
+                "b_gene": {"type": "string", "description": "Arm B gene symbol or NCBI Gene ID."},
+                "b_compound": {"type": "string", "description": "Arm B curated compound (e.g. 'trametinib', 'metformin')."},
+                "b_action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
+                "direct_only": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "halo.screen_compounds",
+        "description": "Screen all 226 curated SIGNOR human chemical modulators by Reactome aging hallmark reach, CellAge senescence shift, SenMayo SASP suppression and HAGR DrugAge lifespan status, or rank orthogonal feedback-loop-canceling partner compounds for a chosen anchor compound (e.g. 'sirolimus' or 'everolimus').",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "anchor_compound": {"type": "string", "description": "Optional anchor compound (e.g. 'sirolimus', 'everolimus', 'trametinib') to rank best partner compounds."},
+                "exclude_shared_target": {"type": "boolean", "default": True, "description": "In partner mode, exclude same-target analogs to surface orthogonal mechanisms."},
+                "drugage_only": {"type": "boolean", "default": False},
+                "hallmark": {"type": "string", "description": "Optional Reactome top-level process ID."},
+                "q": {"type": "string", "description": "Optional compound or target gene filter."},
+                "sort": {"type": "string", "enum": ["hallmarks", "genes", "senmayo", "anti_senescence", "low_loops", "loops", "breadth", "convergent"], "default": "hallmarks"},
+                "depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 226, "default": 25},
+            },
+        },
+    },
+    {
+        "name": "halo.hallmark_crosstalk",
+        "description": "Query HALO's 14x14 inter-hallmark directed SIGNOR causal flow and BioGRID physical bridge matrix, global signed causal feedback loops (2-node and 3-node) and causal-vs-senescence paradoxes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "view": {
+                    "type": "string",
+                    "enum": ["matrix", "feedback_loops", "causal_paradoxes", "disease_proxies"],
+                    "default": "matrix",
+                },
+                "gene": {"type": "string", "description": "Optional gene symbol filter for feedback_loops or causal_paradoxes."},
+                "loop_type": {"type": "string", "enum": ["negative", "positive", "ambiguous"]},
+                "context_match": {"type": "string", "enum": ["both_non_cancer", "both_cancer", "mixed", "incomplete"]},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 30},
+            },
+        },
+    },
+    {
+        "name": "halo.target_dossier",
+        "description": "Generate a complete, zero-hallucination translational target validation dossier (JSON + publication-ready Markdown) for any HALO human aging gene across all pinned sources: aging/senescence, SenMayo SASP, LongevityMap, ClinVar, 12 Open Targets age-related disease proxies, gnomAD LOEUF constraint, DepMap essentiality, cancer-driver status, high-quality wet-lab chemical probes, SIGNOR causal links and feedback loops.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "gene": {"type": "string", "description": "Human aging gene symbol, HALO ID ('gene:mtor') or NCBI Gene ID."},
+            },
+            "required": ["gene"],
         },
     },
     {
@@ -132,10 +282,18 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
     if name == "halo.compare_genes":
         return compare_pair(entities, relations, str(args.get("a", "")), str(args.get("b", "")))
 
+    if name == "halo.enrich_genes":
+        raw_genes = args.get("genes")
+        if not isinstance(raw_genes, list) or not raw_genes:
+            raise ValueError("genes must be a non-empty list of gene symbols or IDs")
+        return enrich_gene_set(entities, relations, [str(item) for item in raw_genes])
+
     if name == "halo.cross_source":
         view = str(args.get("view", ""))
         gene_filter = str(args.get("gene", "")).strip().upper()
         proc_filter = str(args.get("process", "")).strip()
+        polarity_filter = str(args.get("polarity", "")).strip()
+        drugage_only = bool(args.get("drugage_only", False))
         context_filter = str(args.get("context_match", "")).strip()
         limit = max(1, min(200, int(args.get("limit", 25))))
         data, _ = cached_cross_source(DB)
@@ -170,9 +328,131 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
                 rows = [r for r in rows if any(g.upper() == gene_filter for g in r["genes"])]
             if proc_filter:
                 rows = [r for r in rows if proc_filter in r["processes"][0] or proc_filter in r["processes"][1]]
+        elif view == "causal_interactions":
+            rows = data["causal_interactions"]
+            if gene_filter:
+                rows = [r for r in rows if r["from"].upper() == gene_filter or r["to"].upper() == gene_filter]
+            if polarity_filter:
+                rows = [r for r in rows if r["polarity"] == polarity_filter]
+        elif view == "chemical_modulators":
+            rows = data["chemical_modulators"]
+            if gene_filter:
+                rows = [r for r in rows if r["gene"].upper() == gene_filter]
+            if polarity_filter:
+                rows = [r for r in rows if r["polarity"] == polarity_filter]
+            if drugage_only:
+                rows = [r for r in rows if r["drugage"] is not None]
         else:
             raise ValueError(f"Unsupported view: {view}")
         return {"view": view, "total": len(rows), "sources": data["sources"], "rows": rows[:limit]}
+
+    if name == "halo.targets":
+        data, _ = cached_cross_source(DB)
+        return filter_targets(
+            data,
+            q=str(args.get("q", "")),
+            longevitymap=str(args.get("longevitymap", "")),
+            cellage_effect=str(args.get("cellage_effect", "")),
+            non_cancer_only=bool(args.get("non_cancer_only", False)),
+            expression=str(args.get("expression", "")),
+            senmayo=str(args.get("senmayo", "")),
+            disease=str(args.get("disease", "")),
+            process=str(args.get("process", "")),
+            clinical_stage=str(args.get("clinical_stage", "")),
+            non_essential_only=bool(args.get("non_essential_only", False)),
+            no_safety_flags=bool(args.get("no_safety_flags", False)),
+            exclude_cancer_drivers=bool(args.get("exclude_cancer_drivers", False)),
+            has_hq_probe=bool(args.get("has_hq_probe", False)),
+            compartment=str(args.get("compartment", "")),
+            has_clinvar=bool(args.get("has_clinvar", False)),
+            has_causal=bool(args.get("has_causal", False)),
+            has_switchpoint=bool(args.get("has_switchpoint", False)),
+            has_chemical=bool(args.get("has_chemical", False)),
+            has_drugage=bool(args.get("has_drugage", False)),
+            sort=str(args.get("sort", "layers")),
+            limit=max(1, min(200, int(args.get("limit", 25)))),
+            offset=0,
+        )
+
+    if name == "halo.causal_cascade":
+        data, _ = cached_cross_source(DB)
+        return causal_cascade(
+            data,
+            gene=str(args.get("gene", "")),
+            compound=str(args.get("compound", "")),
+            action=str(args.get("action", "inhibit")),
+            depth=int(args.get("depth", 2)),
+            direct_only=bool(args.get("direct_only", False)),
+        )
+
+    if name == "halo.combo_cascade":
+        data, _ = cached_cross_source(DB)
+        return combination_cascade(
+            data,
+            a_gene=str(args.get("a_gene", "")),
+            a_compound=str(args.get("a_compound", "")),
+            a_action=str(args.get("a_action", "inhibit")),
+            b_gene=str(args.get("b_gene", "")),
+            b_compound=str(args.get("b_compound", "")),
+            b_action=str(args.get("b_action", "inhibit")),
+            depth=int(args.get("depth", 2)),
+            direct_only=bool(args.get("direct_only", False)),
+        )
+
+    if name == "halo.screen_compounds":
+        data, _ = cached_cross_source(DB)
+        return screen_compounds(
+            data,
+            anchor_compound=str(args.get("anchor_compound", "")),
+            exclude_shared_target=bool(args.get("exclude_shared_target", True)),
+            drugage_only=bool(args.get("drugage_only", False)),
+            hallmark=str(args.get("hallmark", "")),
+            q=str(args.get("q", "")),
+            sort=str(args.get("sort", "hallmarks")),
+            depth=int(args.get("depth", 2)),
+            limit=int(args.get("limit", 25)),
+        )
+
+    if name == "halo.hallmark_crosstalk":
+        data, _ = cached_cross_source(DB)
+        ct = hallmark_crosstalk(data)
+        view = str(args.get("view", "matrix"))
+        gene_filter = str(args.get("gene", "")).strip().upper()
+        loop_type = str(args.get("loop_type", "")).strip()
+        context_filter = str(args.get("context_match", "")).strip()
+        limit = max(1, min(200, int(args.get("limit", 30))))
+        if view == "matrix":
+            return {"view": view, "summary": ct["summary"], "processes": ct["processes"], "rows": ct["matrix"][:limit]}
+        if view == "feedback_loops":
+            rows = ct["feedback_loops"]
+            if gene_filter:
+                rows = [r for r in rows if any(n.upper() == gene_filter for n in r["nodes"])]
+            if loop_type:
+                rows = [r for r in rows if r["loop_type"] == loop_type]
+            return {"view": view, "total": len(rows), "summary": ct["summary"], "rows": rows[:limit]}
+        if view == "causal_paradoxes":
+            rows = ct["causal_paradoxes"]
+            if gene_filter:
+                rows = [r for r in rows if r["from"].upper() == gene_filter or r["to"].upper() == gene_filter]
+            if context_filter:
+                rows = [r for r in rows if r["context_match"] == context_filter]
+            return {"view": view, "total": len(rows), "summary": ct["summary"], "rows": rows[:limit]}
+        if view == "disease_proxies":
+            pleio = ct["pleiotropic_disease_genes"]
+            if gene_filter:
+                pleio = [r for r in pleio if r["symbol"].upper() == gene_filter]
+            return {
+                "view": view,
+                "summary": ct["summary"],
+                "age_diseases": ct["age_diseases"],
+                "disease_matrix": ct["disease_matrix"][:limit],
+                "pleiotropic_disease_genes": pleio[:limit],
+            }
+        raise ValueError(f"Unsupported crosstalk view: {view}")
+
+    if name == "halo.target_dossier":
+        data, _ = cached_cross_source(DB)
+        return build_target_dossier(data, str(args.get("gene", "")))
 
     if name == "halo.export":
         fmt = str(args.get("format", "json"))

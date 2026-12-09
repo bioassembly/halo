@@ -18,9 +18,16 @@ from backend.app.core.store import DB, log_event, unpack
 from backend.app.models.schemas import Evidence, RelationIn
 from backend.app.services.cross_source import (
     CROSS_SOURCE_TABLES,
+    build_target_dossier,
     cached_cross_source,
+    causal_cascade,
+    combination_cascade,
     compare_pair,
     cross_source_tsv,
+    enrich_gene_set,
+    filter_targets,
+    hallmark_crosstalk,
+    screen_compounds,
 )
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
@@ -32,6 +39,10 @@ entities_rt = APIRouter(prefix="/api/v1/entities", tags=["entities"])
 relations_rt = APIRouter(prefix="/api/v1/relations", tags=["relations"])
 search_rt = APIRouter(prefix="/api/v1/search", tags=["search"])
 compare_rt = APIRouter(prefix="/api/v1/compare", tags=["compare"])
+enrich_rt = APIRouter(prefix="/api/v1/enrich", tags=["enrich"])
+targets_rt = APIRouter(prefix="/api/v1/targets", tags=["targets"])
+cascade_rt = APIRouter(prefix="/api/v1/cascade", tags=["cascade"])
+crosstalk_rt = APIRouter(prefix="/api/v1/crosstalk", tags=["crosstalk"])
 export_rt = APIRouter(prefix="/api/v1/export", tags=["export"])
 admin_rt = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 auth_rt = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -199,6 +210,182 @@ def compare_gene_pair(a: str = Query(..., min_length=1), b: str = Query(..., min
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+class EnrichRequest(BaseModel):
+    genes: list[str] = Field(default_factory=list, max_length=2000)
+    text: str = Field(default="", max_length=40000)
+
+
+@enrich_rt.post("")
+def enrich_genes(body: EnrichRequest):
+    terms = list(body.genes)
+    if body.text.strip():
+        terms.append(body.text)
+    if not terms:
+        raise HTTPException(422, "provide at least one gene symbol, alias or NCBI Gene ID")
+    entities, relations = DB.graph()
+    add_entity_aliases(entities)
+    return enrich_gene_set(entities, relations, terms)
+
+
+@targets_rt.get("")
+def list_targets(
+    q: str = "",
+    longevitymap: str = "",
+    cellage_effect: str = "",
+    non_cancer_only: bool = False,
+    expression: str = "",
+    senmayo: str = "",
+    disease: str = "",
+    process: str = "",
+    clinical_stage: str = "",
+    non_essential_only: bool = False,
+    no_safety_flags: bool = False,
+    exclude_cancer_drivers: bool = False,
+    has_hq_probe: bool = False,
+    compartment: str = "",
+    has_clinvar: bool = False,
+    has_causal: bool = False,
+    has_switchpoint: bool = False,
+    has_chemical: bool = False,
+    has_drugage: bool = False,
+    sort: str = "layers",
+    limit: int = Query(50, ge=1, le=1060),
+    offset: int = Query(0, ge=0),
+):
+    payload, _ = cached_cross_source(DB)
+    return filter_targets(
+        payload,
+        q=q,
+        longevitymap=longevitymap,
+        cellage_effect=cellage_effect,
+        non_cancer_only=non_cancer_only,
+        expression=expression,
+        senmayo=senmayo,
+        disease=disease,
+        process=process,
+        clinical_stage=clinical_stage,
+        non_essential_only=non_essential_only,
+        no_safety_flags=no_safety_flags,
+        exclude_cancer_drivers=exclude_cancer_drivers,
+        has_hq_probe=has_hq_probe,
+        compartment=compartment,
+        has_clinvar=has_clinvar,
+        has_causal=has_causal,
+        has_switchpoint=has_switchpoint,
+        has_chemical=has_chemical,
+        has_drugage=has_drugage,
+        sort=sort,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@targets_rt.get("/{gene}/dossier")
+def get_target_dossier(gene: str, format: Literal["json", "markdown"] = "json"):
+    payload, _ = cached_cross_source(DB)
+    try:
+        dossier = build_target_dossier(payload, gene)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if format == "markdown":
+        return Response(
+            content=dossier["markdown"],
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="halo-dossier-{dossier["gene"].lower()}.md"'},
+        )
+    return dossier
+
+
+@cascade_rt.get("")
+def get_causal_cascade(
+    gene: str = "",
+    compound: str = "",
+    action: Literal["inhibit", "activate"] = "inhibit",
+    depth: int = Query(2, ge=1, le=2),
+    direct_only: bool = False,
+):
+    payload, _ = cached_cross_source(DB)
+    try:
+        return causal_cascade(
+            payload,
+            gene=gene,
+            compound=compound,
+            action=action,
+            depth=depth,
+            direct_only=direct_only,
+        )
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@cascade_rt.get("/combo")
+def get_combination_cascade(
+    a_gene: str = "",
+    a_compound: str = "",
+    a_action: Literal["inhibit", "activate"] = "inhibit",
+    b_gene: str = "",
+    b_compound: str = "",
+    b_action: Literal["inhibit", "activate"] = "inhibit",
+    depth: int = Query(2, ge=1, le=2),
+    direct_only: bool = False,
+):
+    payload, _ = cached_cross_source(DB)
+    try:
+        return combination_cascade(
+            payload,
+            a_gene=a_gene,
+            a_compound=a_compound,
+            a_action=a_action,
+            b_gene=b_gene,
+            b_compound=b_compound,
+            b_action=b_action,
+            depth=depth,
+            direct_only=direct_only,
+        )
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@cascade_rt.get("/screen")
+def get_compound_screen(
+    anchor_compound: str = "",
+    exclude_shared_target: bool = True,
+    drugage_only: bool = False,
+    hallmark: str = "",
+    q: str = "",
+    sort: str = "hallmarks",
+    depth: int = Query(2, ge=1, le=2),
+    limit: int = Query(50, ge=1, le=300),
+):
+    payload, _ = cached_cross_source(DB)
+    try:
+        return screen_compounds(
+            payload,
+            anchor_compound=anchor_compound,
+            exclude_shared_target=exclude_shared_target,
+            drugage_only=drugage_only,
+            hallmark=hallmark,
+            q=q,
+            sort=sort,
+            depth=depth,
+            limit=limit,
+        )
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+
+
+@crosstalk_rt.get("")
+def get_hallmark_crosstalk():
+    payload, _ = cached_cross_source(DB)
+    return hallmark_crosstalk(payload)
 
 
 @admin_rt.get("/review")

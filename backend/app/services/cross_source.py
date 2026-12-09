@@ -1,24 +1,36 @@
-"""Cross-source joins across GenAge, CellAge, BioGRID and Reactome release files."""
+"""Cross-source joins across GenAge, CellAge, CellSignatures, LongevityMap, DrugAge, BioGRID, Reactome and SIGNOR."""
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 import csv
 from functools import lru_cache
 import io
 import json
+import math
+import re
 import threading
 
 from backend.app.core import persistence
 from backend.app.services.exporter import study_pairs
 from backend.app.services.normalizer import entity_aliases
-from backend.app.services.seed_loader import ROOT, source_manifest
+from backend.app.services.seed_loader import ROOT, source_manifest, source_rows
 
 ATLAS_DATA = ROOT / "frontend/src/data"
+SYNONYMS_FILE = ROOT / "data/seed/synonyms.json"
 CROSS_SOURCE_TABLES = (
     "opposing-reaction-pairs",
     "senescence-gap-candidates",
     "switchpoint-reactions",
     "process-bridges",
+    "causal-interactions",
+    "chemical-modulators",
+    "target-profiles",
+    "feedback-loops",
+    "causal-paradoxes",
+    "clinical-tractability",
+    "senmayo-sasp",
+    "age-disease-proxies",
+    "compound-hallmark-screen",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -47,6 +59,427 @@ def _reactome_bundle():
     figures = json.loads((ATLAS_DATA / "reactome-figures.json").read_text(encoding="utf-8"))
     papers = json.loads((ATLAS_DATA / "cellage-papers.json").read_text(encoding="utf-8"))
     return pathways, reactions, gene_events, figures, papers
+
+
+@lru_cache(maxsize=1)
+def _compound_canon_map() -> dict[str, str]:
+    synonyms = json.loads(SYNONYMS_FILE.read_text(encoding="utf-8"))["synonyms"]
+    mapping: dict[str, str] = {}
+    for entry in synonyms:
+        if entry.get("type") != "Compound":
+            continue
+        canonical = entry["canonical"].strip().casefold()
+        mapping[canonical] = canonical
+        for variant in entry.get("variants", []):
+            mapping[variant.strip().casefold()] = canonical
+    return mapping
+
+
+def _signor_polarity(effect: str) -> str:
+    low = effect.strip().lower()
+    if low.startswith("up-regulates"):
+        return "activates"
+    if low.startswith("down-regulates"):
+        return "inhibits"
+    return "unknown"
+
+
+def _collapse_polarity(polarities: set[str]) -> str:
+    signed = polarities & {"activates", "inhibits"}
+    if signed == {"activates", "inhibits"}:
+        return "mixed"
+    if len(signed) == 1:
+        return next(iter(signed))
+    return "unknown"
+
+
+@lru_cache(maxsize=1)
+def _drugage_index() -> dict[str, dict]:
+    manifest = source_manifest()
+    meta = manifest.get("drugage")
+    if not meta:
+        return {}
+    canon = _compound_canon_map()
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    for row in source_rows(meta, ","):
+        name = (row.get("compound_name") or "").strip()
+        if not name:
+            continue
+        key = canon.get(name.casefold(), name.casefold())
+        grouped[key].append(row)
+
+    summary: dict[str, dict] = {}
+    for key, rows in grouped.items():
+        changes = []
+        sig_pos = 0
+        species: set[str] = set()
+        pmids: set[str] = set()
+        itp = False
+        for row in rows:
+            sp = (row.get("species") or "").strip()
+            if sp:
+                species.add(sp)
+            if (row.get("ITP") or "").strip().lower() == "yes":
+                itp = True
+            pmid = (row.get("pubmed_id") or "").strip()
+            if pmid.isdigit():
+                pmids.add(pmid)
+            raw_pct = (row.get("avg_lifespan_change_percent") or "").strip()
+            pct = None
+            if raw_pct:
+                try:
+                    pct = float(raw_pct)
+                except ValueError:
+                    pct = None
+            if pct is not None:
+                changes.append(pct)
+            if (row.get("avg_lifespan_significance") or "").strip().upper() == "S" and pct is not None and pct > 0:
+                sig_pos += 1
+        summary[key] = {
+            "name": rows[0]["compound_name"].strip(),
+            "assays": len(rows),
+            "significant_increases": sig_pos,
+            "max_avg_change_percent": round(max(changes), 1) if changes else None,
+            "species": sorted(species),
+            "itp": itp,
+            "pmids": sorted(pmids, key=int)[:5],
+        }
+    return summary
+
+
+@lru_cache(maxsize=1)
+def _longevitymap_by_symbol() -> dict[str, dict]:
+    manifest = source_manifest()
+    meta = manifest.get("longevitymap")
+    if not meta:
+        return {}
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    for row in source_rows(meta, ","):
+        raw_genes = (row.get("Gene(s)") or "").strip()
+        if not raw_genes:
+            continue
+        for token in raw_genes.split(","):
+            sym = token.strip().upper()
+            if sym:
+                grouped[sym].append(row)
+
+    out: dict[str, dict] = {}
+    for sym, rows in grouped.items():
+        sig = 0
+        non_sig = 0
+        pops: set[str] = set()
+        pmids: set[str] = set()
+        for r in rows:
+            assoc = (r.get("Association") or "").strip().lower()
+            if assoc == "significant":
+                sig += 1
+            elif assoc == "non-significant":
+                non_sig += 1
+            pop = (r.get("Population") or "").strip()
+            if pop:
+                pops.add(pop)
+            pmid = (r.get("PubMed") or "").strip()
+            if pmid.isdigit():
+                pmids.add(pmid)
+        out[sym] = {
+            "studies": len(rows),
+            "significant": sig,
+            "non_significant": non_sig,
+            "populations": sorted(pops)[:6],
+            "pmids": sorted(pmids, key=int)[:5],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _cellage_signatures_by_entrez() -> dict[str, dict]:
+    manifest = source_manifest()
+    meta = manifest.get("cellage_signatures")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, ";"):
+        entrez = (row.get("entrez_id") or "").strip()
+        if not entrez:
+            continue
+        over = int((row.get("ovevrexp") or "0").strip() or 0)
+        under = int((row.get("underexp") or "0").strip() or 0)
+        direction = "overexpressed" if over >= under else "underexpressed"
+        try:
+            pval = float((row.get("p_value") or "1").strip())
+        except ValueError:
+            pval = 1.0
+        out[entrez] = {
+            "direction": direction,
+            "overexpressed": over,
+            "underexpressed": under,
+            "p_value": pval,
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _clinvar_by_entrez() -> dict[str, list[dict]]:
+    manifest = source_manifest()
+    meta = manifest.get("clinvar")
+    if not meta:
+        return {}
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    for row in source_rows(meta, "\t"):
+        grouped[row["entrez"]].append({
+            "disease": row["disease_name"],
+            "concept_id": row["concept_id"],
+            "mim": row["disease_mim"],
+        })
+    return grouped
+
+
+@lru_cache(maxsize=1)
+def _opentargets_by_entrez() -> dict[str, dict]:
+    manifest = source_manifest()
+    meta = manifest.get("opentargets")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        sm = [x for x in row["sm_tractability"].split("|") if x]
+        ab = [x for x in row["ab_tractability"].split("|") if x]
+        pr = [x for x in row["protac_tractability"].split("|") if x]
+        raw_drugs = row["top_clinical_drugs"]
+        parsed_drugs = []
+        if raw_drugs:
+            for m in re.finditer(r"([^|]+?)\[([^|\]]+)\|([^\]]+)\]", raw_drugs):
+                parsed_drugs.append({"name": m.group(1), "stage": m.group(2), "id": m.group(3)})
+        safety = [x for x in row["safety_events"].split("|") if x]
+        ess = True if row["is_essential"] == "YES" else (False if row["is_essential"] == "NO" else None)
+        out[row["entrez"]] = {
+            "ensembl_id": row["ensembl_id"],
+            "is_essential": ess,
+            "sm_tractable": bool(sm),
+            "ab_tractable": bool(ab),
+            "protac_tractable": bool(pr),
+            "sm_buckets": sm[:3],
+            "max_clinical_stage": row["max_clinical_stage"] or None,
+            "clinical_drug_count": int(row["clinical_drug_count"] or 0),
+            "top_drugs": parsed_drugs[:5],
+            "safety_liability_count": int(row["safety_liability_count"] or 0),
+            "safety_events": safety[:5],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _senmayo_data() -> tuple[dict[str, dict], list[dict]]:
+    manifest = source_manifest()
+    meta = manifest.get("senmayo")
+    if not meta:
+        return {}, []
+    by_entrez: dict[str, dict] = {}
+    panel: list[dict] = []
+    for row in source_rows(meta, "\t"):
+        entry = {
+            "symbol": row["senmayo_symbol"],
+            "halo_symbol": row["halo_symbol"] or None,
+            "entrez": row["ncbi_gene_id"] or None,
+            "classification": row["classification"],
+            "state": row["state"],
+        }
+        panel.append(entry)
+        if row["ncbi_gene_id"]:
+            by_entrez[row["ncbi_gene_id"]] = {
+                "classification": row["classification"],
+                "state": row["state"],
+            }
+    return by_entrez, panel
+
+
+@lru_cache(maxsize=1)
+def _age_disease_proxies_data() -> tuple[dict[str, list[dict]], list[dict], list[dict]]:
+    manifest = source_manifest()
+    meta = manifest.get("age_disease_proxies")
+    if not meta:
+        return {}, [], []
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    by_disease: dict[str, dict] = {}
+    all_rows: list[dict] = []
+    for row in source_rows(meta, "\t"):
+        g_score = round(float(row["genetic_score"]), 3) if row["genetic_score"] else None
+        c_score = round(float(row["clinical_score"]), 3) if row["clinical_score"] else None
+        did = row["disease_id"]
+        dname = row["disease_name"]
+        dcat = row["disease_category"]
+        entry = {
+            "id": did,
+            "name": dname,
+            "g": g_score,
+            "c": c_score,
+            "sources": [s for s in row["evidence_sources"].split("|") if s],
+        }
+        by_entrez[row["entrez"]].append(entry)
+        all_rows.append({
+            "entrez": row["entrez"],
+            "symbol": row["symbol"],
+            "ensembl_id": row["ensembl_id"],
+            "disease_id": did,
+            "disease_name": dname,
+            "disease_category": dcat,
+            "genetic_score": g_score,
+            "clinical_score": c_score,
+            "evidence_sources": entry["sources"],
+        })
+        meta_d = by_disease.setdefault(did, {
+            "id": did,
+            "name": dname,
+            "category": dcat,
+            "gene_count": 0,
+            "genetic_count": 0,
+            "clinical_count": 0,
+        })
+        meta_d["gene_count"] += 1
+        if g_score is not None:
+            meta_d["genetic_count"] += 1
+        if c_score is not None:
+            meta_d["clinical_count"] += 1
+    for rows in by_entrez.values():
+        rows.sort(key=lambda r: (-(max(r["c"] or 0.0, r["g"] or 0.0)), r["name"]))
+    diseases = sorted(by_disease.values(), key=lambda d: (-d["gene_count"], d["name"]))
+    return dict(by_entrez), diseases, all_rows
+
+
+@lru_cache(maxsize=1)
+def _opentargets_validation_by_entrez() -> dict[str, dict]:
+    manifest = source_manifest()
+    meta = manifest.get("opentargets_validation")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "gnomad_loeuf": round(float(row["gnomad_loeuf"]), 3) if row["gnomad_loeuf"] else None,
+            "hq_probes": [x for x in row["hq_probes"].split("|") if x],
+            "is_secreted": row["is_secreted"] == "YES",
+            "is_membrane": row["is_membrane"] == "YES",
+            "is_cancer_driver": row["is_cancer_driver"] == "YES",
+            "tissue_specificity": round(float(row["tissue_specificity"]), 3) if row["tissue_specificity"] else None,
+            "mouse_ortholog_pct": round(float(row["mouse_ortholog_pct"]), 1) if row["mouse_ortholog_pct"] else None,
+            "subcellular_locations": [x for x in row["subcellular_locations"].split("|") if x],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _signor_rows() -> tuple[list[dict], list[dict]]:
+    manifest = source_manifest()
+    meta = manifest.get("signor")
+    if not meta:
+        return [], []
+    ppi: list[dict] = []
+    chem: list[dict] = []
+    for row in source_rows(meta, "\t"):
+        if row["type_a"] == "protein":
+            ppi.append(row)
+        else:
+            chem.append(row)
+    return ppi, chem
+
+
+def _build_signor_layers(
+    entities: dict,
+    entrez_to_eid: dict[str, str],
+    biogrid_pairs: dict[tuple[str, str], dict],
+    cellage_effect: dict[str, str | None],
+) -> tuple[list[dict], list[dict]]:
+    ppi_rows, chem_rows = _signor_rows()
+    drugage = _drugage_index()
+    canon = _compound_canon_map()
+
+    grouped_ppi: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for row in ppi_rows:
+        ea, eb = row["entrez_a"], row["entrez_b"]
+        if ea in entrez_to_eid and eb in entrez_to_eid and ea != eb:
+            grouped_ppi[(ea, eb)].append(row)
+
+    causal_interactions = []
+    for (ea, eb), rows in grouped_ppi.items():
+        id_a, id_b = entrez_to_eid[ea], entrez_to_eid[eb]
+        sym_a, sym_b = entities[id_a]["label"], entities[id_b]["label"]
+        polarities = {_signor_polarity(r["effect"]) for r in rows}
+        effects = sorted({r["effect"] for r in rows if r["effect"]})
+        mechanisms = sorted({r["mechanism"] for r in rows if r["mechanism"]})
+        residues = sorted({r["residue"] for r in rows if r["residue"]})
+        pmids = sorted({r["pmid"] for r in rows if r["pmid"]}, key=int)
+        signor_ids = sorted({r["signor_id"] for r in rows if r["signor_id"]})
+        direct = any(r["direct"] == "YES" for r in rows)
+        bg = biogrid_pairs.get((min(id_a, id_b), max(id_a, id_b)))
+        causal_interactions.append({
+            "from": sym_a,
+            "to": sym_b,
+            "from_id": id_a,
+            "to_id": id_b,
+            "from_entrez": ea,
+            "to_entrez": eb,
+            "polarity": _collapse_polarity(polarities),
+            "effects": effects,
+            "mechanisms": mechanisms,
+            "residues": residues,
+            "direct": direct,
+            "records": len(rows),
+            "pmids": pmids,
+            "signor_ids": signor_ids,
+            "in_biogrid": bool(bg),
+            "biogrid_relation_id": bg["id"] if bg else None,
+            "senescence_effects": [cellage_effect.get(id_a), cellage_effect.get(id_b)],
+        })
+    causal_interactions.sort(
+        key=lambda r: (not r["direct"], -len(r["pmids"]), -r["records"], r["from"], r["to"])
+    )
+
+    grouped_chem: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for row in chem_rows:
+        eb = row["entrez_b"]
+        if eb not in entrez_to_eid:
+            continue
+        comp_key = canon.get(row["entity_a"].casefold(), row["entity_a"].casefold())
+        grouped_chem[(comp_key, eb)].append(row)
+
+    chemical_modulators = []
+    for (comp_key, eb), rows in grouped_chem.items():
+        gid = entrez_to_eid[eb]
+        polarities = {_signor_polarity(r["effect"]) for r in rows}
+        effects = sorted({r["effect"] for r in rows if r["effect"]})
+        mechanisms = sorted({r["mechanism"] for r in rows if r["mechanism"]})
+        pmids = sorted({r["pmid"] for r in rows if r["pmid"]}, key=int)
+        direct = any(r["direct"] == "YES" for r in rows)
+        da = drugage.get(comp_key)
+        chemical_modulators.append({
+            "compound": rows[0]["entity_a"],
+            "db": rows[0]["db_a"],
+            "compound_id": rows[0]["id_a"],
+            "gene": entities[gid]["label"],
+            "gene_id": gid,
+            "entrez": eb,
+            "polarity": _collapse_polarity(polarities),
+            "effects": effects,
+            "mechanisms": mechanisms,
+            "direct": direct,
+            "records": len(rows),
+            "pmids": pmids,
+            "drugage": (
+                {
+                    "name": da["name"],
+                    "assays": da["assays"],
+                    "significant_increases": da["significant_increases"],
+                    "max_avg_change_percent": da["max_avg_change_percent"],
+                    "species": da["species"],
+                    "itp": da["itp"],
+                }
+                if da else None
+            ),
+        })
+    chemical_modulators.sort(
+        key=lambda r: (r["drugage"] is None, not r["direct"], -len(r["pmids"]), r["compound"].casefold(), r["gene"])
+    )
+    return causal_interactions, chemical_modulators
 
 
 def _collapse(values: set[str]) -> str | None:
@@ -336,27 +769,142 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             "papers": papers,
         })
     process_bridges.sort(key=lambda row: (-row["papers"], -row["assays"], row["genes"]))
+    causal_interactions, chemical_modulators = _build_signor_layers(
+        entities, entrez_to_eid, biogrid_pairs, cellage_effect
+    )
+
+    longevitymap = _longevitymap_by_symbol()
+    cell_sigs = _cellage_signatures_by_entrez()
+    clinvar_map = _clinvar_by_entrez()
+    ot_map = _opentargets_by_entrez()
+    ot_val_map = _opentargets_validation_by_entrez()
+    senmayo_by_entrez, senmayo_panel = _senmayo_data()
+    disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
+    causal_out_counts: Counter[str] = Counter()
+    causal_in_counts: Counter[str] = Counter()
+    for edge in causal_interactions:
+        causal_out_counts[edge["from_entrez"]] += 1
+        causal_in_counts[edge["to_entrez"]] += 1
+
+    switchpoint_by_sym: Counter[str] = Counter()
+    for rxn in switchpoint_reactions:
+        for sym in set(rxn["induces"] + rxn["inhibits"] + rxn["unclear"] + rxn["genage_only"]):
+            switchpoint_by_sym[sym] += 1
+
+    chem_counts: Counter[str] = Counter()
+    drugage_genes: set[str] = set()
+    for chem in chemical_modulators:
+        chem_counts[chem["entrez"]] += 1
+        if chem["drugage"] is not None:
+            drugage_genes.add(chem["entrez"])
+
+    for entrez, prof in gene_profiles.items():
+        lm = longevitymap.get(prof["symbol"].upper())
+        sig = cell_sigs.get(entrez)
+        cv = clinvar_map.get(entrez, [])
+        ot = ot_map.get(entrez)
+        sm = senmayo_by_entrez.get(entrez)
+        c_out = causal_out_counts[entrez]
+        c_in = causal_in_counts[entrez]
+        sw = switchpoint_by_sym[prof["symbol"]]
+        ch = chem_counts[entrez]
+        has_da = entrez in drugage_genes
+        has_clin_drug = bool(ot and ot["clinical_drug_count"] > 0)
+        layer_count = sum([
+            bool(prof["genage_basis"]),
+            bool(prof["cellage_effect"]),
+            bool(sig),
+            bool(sm),
+            bool(lm and lm["significant"] > 0),
+            bool(c_out + c_in > 0),
+            bool(prof["processes"]),
+            bool(ch > 0),
+            has_clin_drug,
+            bool(cv),
+        ])
+        prof["longevitymap"] = lm
+        prof["expression_signature"] = sig
+        prof["senmayo"] = sm
+        dis_list = disease_by_entrez.get(entrez, [])
+        prof["age_diseases"] = [{"id": d["id"], "name": d["name"], "g": d["g"], "c": d["c"]} for d in dis_list]
+        prof["age_disease_count"] = len(dis_list)
+        prof["causal_out"] = c_out
+        prof["causal_in"] = c_in
+        prof["switchpoint_count"] = sw
+        prof["chemical_count"] = ch
+        prof["has_drugage"] = has_da
+        prof["clinical"] = (
+            {
+                **ot,
+                **(ot_val_map.get(entrez) or {}),
+                "clinvar_count": len(cv),
+                "clinvar_diseases": [d["disease"] for d in cv[:5]],
+            }
+            if ot else None
+        )
+        prof["layer_count"] = layer_count
 
     return {
         "sources": {
             "genage": {"build": manifest["genage"]["build"]},
             "cellage": {"build": manifest["cellage"]["build"]},
+            "cellage_signatures": {
+                "build": manifest["cellage_signatures"]["build"],
+                "license": manifest["cellage_signatures"]["license"],
+            },
+            "longevitymap": {
+                "build": manifest["longevitymap"]["build"],
+                "license": manifest["longevitymap"]["license"],
+            },
             "biogrid": {"release": manifest["biogrid"]["build"]},
             "reactome": {
                 "release": pathways_data["release"],
                 "diagrams": len(figures_data["figures"]),
             },
+            "signor": {
+                "release": manifest["signor"]["build"],
+                "license": manifest["signor"]["license"],
+            },
+            "drugage": {
+                "build": manifest["drugage"]["build"],
+                "license": manifest["drugage"]["license"],
+            },
+            "clinvar": {
+                "build": manifest["clinvar"]["build"],
+                "license": manifest["clinvar"]["license"],
+            },
+            "opentargets": {
+                "release": manifest["opentargets"]["build"],
+                "license": manifest["opentargets"]["license"],
+            },
+            "senmayo": {
+                "release": manifest["senmayo"]["build"],
+                "license": manifest["senmayo"]["license"],
+                "total_genes": len(senmayo_panel),
+                "atlas_matched": len(senmayo_by_entrez),
+            },
+            "age_disease_proxies": {
+                "release": manifest["age_disease_proxies"]["build"],
+                "license": manifest["age_disease_proxies"]["license"],
+                "diseases": len(age_diseases),
+                "genes": len(disease_by_entrez),
+                "rows": manifest["age_disease_proxies"]["rows"],
+            },
         },
         "processes": processes,
+        "age_diseases": age_diseases,
         "reactions": {
             ev: {k: v for k, v in event_info[ev].items() if k != "id"}
             for ev in sorted(used_events)
         },
         "gene_profiles": gene_profiles,
+        "senmayo_panel": senmayo_panel,
         "reaction_pairs": reaction_pairs,
         "gap_candidates": gap_candidates,
         "switchpoint_reactions": switchpoint_reactions,
         "process_bridges": process_bridges,
+        "causal_interactions": causal_interactions,
+        "chemical_modulators": chemical_modulators,
     }
 
 
@@ -430,6 +978,399 @@ def resolve_gene_entity(entities: dict, term: str) -> dict | None:
     return alias_hits[0] if len(alias_hits) == 1 else None
 
 
+def _net_path_polarity(steps: list[dict]) -> str:
+    sign = 1
+    for step in steps:
+        pol = step["polarity"]
+        if pol == "activates":
+            continue
+        if pol == "inhibits":
+            sign = -sign
+        elif pol == "mixed":
+            return "mixed"
+        else:
+            return "unknown"
+    return "activates" if sign > 0 else "inhibits"
+
+
+def shortest_causal_paths(
+    causal_interactions: list[dict],
+    source_id: str,
+    target_id: str,
+    max_hops: int = 3,
+    max_paths: int = 6,
+) -> list[dict]:
+    """Find shortest directed SIGNOR causal paths from source_id to target_id (up to max_hops)."""
+    adj: dict[str, list[dict]] = defaultdict(list)
+    for edge in causal_interactions:
+        adj[edge["from_id"]].append(edge)
+
+    queue: deque[tuple[str, list[dict]]] = deque([(source_id, [])])
+    found: list[list[dict]] = []
+    shortest_len: int | None = None
+    best_depth: dict[str, int] = {source_id: 0}
+
+    while queue:
+        node, path = queue.popleft()
+        depth = len(path)
+        if shortest_len is not None and depth >= shortest_len:
+            continue
+        if depth >= max_hops:
+            continue
+        visited = {source_id} | {step["to_id"] for step in path}
+        for edge in adj.get(node, ()):
+            nxt = edge["to_id"]
+            if nxt in visited:
+                continue
+            next_path = [*path, edge]
+            if nxt == target_id:
+                shortest_len = len(next_path)
+                found.append(next_path)
+                continue
+            prev_depth = best_depth.get(nxt)
+            if prev_depth is None or depth + 1 <= prev_depth:
+                best_depth[nxt] = depth + 1
+                queue.append((nxt, next_path))
+
+    def rank(steps: list[dict]):
+        direct_all = all(s["direct"] for s in steps)
+        min_pmids = min(len(s["pmids"]) for s in steps)
+        total_pmids = sum(len(s["pmids"]) for s in steps)
+        nodes = [steps[0]["from"]] + [s["to"] for s in steps]
+        return (not direct_all, -min_pmids, -total_pmids, nodes)
+
+    found.sort(key=rank)
+    out = []
+    for steps in found[:max_paths]:
+        out.append({
+            "hops": len(steps),
+            "nodes": [steps[0]["from"]] + [s["to"] for s in steps],
+            "net_effect": _net_path_polarity(steps),
+            "steps": [
+                {
+                    "from": s["from"],
+                    "to": s["to"],
+                    "polarity": s["polarity"],
+                    "mechanisms": s["mechanisms"],
+                    "residues": s["residues"],
+                    "direct": s["direct"],
+                    "pmids": s["pmids"][:3],
+                }
+                for s in steps
+            ],
+        })
+    return out
+
+
+def _fisher_right_tail(overlap: int, set_size: int, query_size: int, universe: int) -> float:
+    """Exact right-tailed hypergeometric (Fisher exact) p-value using integer combinations."""
+    if overlap <= 0 or set_size <= 0 or query_size <= 0 or universe <= 0:
+        return 1.0
+    max_k = min(set_size, query_size)
+    denom = math.comb(universe, query_size)
+    num = sum(
+        math.comb(set_size, k) * math.comb(universe - set_size, query_size - k)
+        for k in range(overlap, max_k + 1)
+    )
+    return min(1.0, num / denom)
+
+
+def _bh_fdr(p_values: list[float]) -> list[float]:
+    """Benjamini-Hochberg adjusted q-values preserving input order."""
+    m = len(p_values)
+    if m == 0:
+        return []
+    indexed = sorted(enumerate(p_values), key=lambda kv: kv[1])
+    adjusted = [1.0] * m
+    running = 1.0
+    for rank_rev, (orig_idx, pval) in enumerate(reversed(indexed)):
+        rank = m - rank_rev
+        running = min(running, pval * m / rank)
+        adjusted[orig_idx] = min(1.0, running)
+    return adjusted
+
+
+def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> dict:
+    """Compute Fisher exact + BH-FDR aging, senescence and pathway enrichment on HALO's 1,060-gene atlas."""
+    cleaned: list[str] = []
+    seen_terms: set[str] = set()
+    for raw in terms:
+        for token in re.split(r"[\s,;\t]+", raw.strip()):
+            tok = token.strip()
+            if tok and tok.casefold() not in seen_terms:
+                seen_terms.add(tok.casefold())
+                cleaned.append(tok)
+
+    matched_entities: dict[str, dict] = {}
+    unmatched: list[str] = []
+    for token in cleaned:
+        gene = resolve_gene_entity(entities, token)
+        if gene:
+            matched_entities[gene["id"]] = gene
+        else:
+            unmatched.append(token)
+
+    idx = cross_source_index(entities, relations)
+    profiles = idx["gene_profiles"]
+    universe = len(profiles)
+    matched_entrez = {g["ids"]["entrez"] for g in matched_entities.values() if g.get("ids", {}).get("entrez")}
+    matched_ids = set(matched_entities)
+    q_size = len(matched_entrez)
+
+    matched_list = sorted(
+        (profiles[e] for e in matched_entrez if e in profiles),
+        key=lambda row: row["symbol"],
+    )
+
+    def _enrich_groups(groups: list[tuple[str, str, set[str]]]) -> list[dict]:
+        rows = []
+        for gid, label, bg_set in groups:
+            overlap_ids = sorted(matched_entrez & bg_set, key=lambda e: profiles[e]["symbol"])
+            k = len(overlap_ids)
+            m = len(bg_set)
+            expected = (q_size * m / universe) if universe and q_size else 0.0
+            fold = round(k / expected, 2) if expected > 0 else 0.0
+            pval = _fisher_right_tail(k, m, q_size, universe) if q_size and k else 1.0
+            rows.append({
+                "id": gid,
+                "name": label,
+                "overlap": k,
+                "background": m,
+                "fold_enrichment": fold,
+                "p_value": pval,
+                "genes": [profiles[e]["symbol"] for e in overlap_ids],
+            })
+        qvals = _bh_fdr([r["p_value"] for r in rows])
+        for row, qv in zip(rows, qvals):
+            row["fdr"] = qv
+        rows.sort(key=lambda r: (r["p_value"], -r["overlap"], r["name"]))
+        return rows
+
+    # 1. Senescence & GenAge category balance
+    senescence_groups = [
+        ("induces", "Induces cellular senescence (CellAge)", {e for e, p in profiles.items() if p["cellage_effect"] == "Induces"}),
+        ("inhibits", "Inhibits cellular senescence (CellAge)", {e for e, p in profiles.items() if p["cellage_effect"] == "Inhibits"}),
+        ("unclear", "Unclear senescence effect (CellAge)", {e for e, p in profiles.items() if p["cellage_effect"] in ("Unclear", "Mixed")}),
+        ("non_cancer", "Tested in non-cancer cells (CellAge)", {e for e, p in profiles.items() if p["cellage_cancer"] == "No"}),
+        ("cancer", "Tested in cancer cells (CellAge)", {e for e, p in profiles.items() if p["cellage_cancer"] == "Yes"}),
+        ("genage", "Listed in GenAge Human", {e for e, p in profiles.items() if p["genage_basis"]}),
+        ("genage_only", "GenAge Human without CellAge record", {e for e, p in profiles.items() if p["genage_basis"] and not p["cellage_effect"]}),
+        ("senmayo", "SenMayo in-vivo SASP signature (Saul et al., 2022)", {e for e, p in profiles.items() if p.get("senmayo")}),
+    ]
+    senescence_enrichment = _enrich_groups(senescence_groups)
+
+    # 2. GenAge inclusion basis tags
+    basis_sets: dict[str, set[str]] = defaultdict(set)
+    for entrez, prof in profiles.items():
+        if prof["genage_basis"]:
+            for tag in prof["genage_basis"].split(","):
+                clean = tag.strip()
+                if clean:
+                    basis_sets[clean].add(entrez)
+    genage_basis_enrichment = _enrich_groups(
+        [(tag, f"GenAge basis: {tag}", members) for tag, members in sorted(basis_sets.items())]
+    )
+
+    # 3. 14 Reactome aging processes
+    proc_sets: dict[str, set[str]] = defaultdict(set)
+    for entrez, prof in profiles.items():
+        for pid in prof["processes"]:
+            proc_sets[pid].add(entrez)
+    process_enrichment = _enrich_groups(
+        [(p["id"], p["name"], proc_sets[p["id"]]) for p in idx["processes"]]
+    )
+
+    # 4. Opposing-senescence Reactome switchpoint reactions hit
+    matched_syms = {p["symbol"] for p in matched_list}
+    switchpoints_hit = []
+    for rxn in idx["switchpoint_reactions"]:
+        members = rxn["induces"] + rxn["inhibits"] + rxn["unclear"] + rxn["genage_only"]
+        hits = sorted(matched_syms & set(members))
+        if not hits:
+            continue
+        switchpoints_hit.append({
+            "id": rxn["id"],
+            "name": rxn["name"],
+            "diagram": rxn["diagram"],
+            "glyph": rxn["glyph"],
+            "matched_genes": hits,
+            "matched_induces": sorted(matched_syms & set(rxn["induces"])),
+            "matched_inhibits": sorted(matched_syms & set(rxn["inhibits"])),
+            "total_induces": len(rxn["induces"]),
+            "total_inhibits": len(rxn["inhibits"]),
+        })
+    switchpoints_hit.sort(
+        key=lambda r: (
+            -(len(r["matched_induces"]) > 0 and len(r["matched_inhibits"]) > 0),
+            -len(r["matched_genes"]),
+            r["name"],
+        )
+    )
+
+    # 5. GenAge-only gap candidates inside the query
+    gap_hits = [row for row in idx["gap_candidates"] if row["entrez"] in matched_entrez]
+
+    # 6. Induced causal (SIGNOR) and physical (BioGRID) subnetworks inside the query
+    internal_causal = [
+        edge for edge in idx["causal_interactions"]
+        if edge["from_id"] in matched_ids and edge["to_id"] in matched_ids
+    ]
+    internal_physical = []
+    for rel in relations:
+        if rel.get("extraction_method") != "biogrid_release":
+            continue
+        if rel["from"] in matched_ids and rel["to"] in matched_ids:
+            pmids = {ev["pmid"] for ev in rel["evidence"] if ev.get("pmid")}
+            internal_physical.append({
+                "relation_id": rel["id"],
+                "genes": sorted([entities[rel["from"]]["label"], entities[rel["to"]]["label"]]),
+                "assays": len(rel["evidence"]),
+                "papers": len(pmids),
+            })
+    internal_physical.sort(key=lambda r: (-r["papers"], -r["assays"], r["genes"]))
+
+    # 7. Chemical modulators (SIGNOR + DrugAge) targeting matched genes
+    chemical_hits = [
+        row for row in idx["chemical_modulators"]
+        if row["gene_id"] in matched_ids
+    ]
+
+    # 8. Upstream SIGNOR 1-hop master regulators & 2-hop compound directional reversibility
+    reg_map: dict[tuple[str, str], dict[str, list[str]]] = defaultdict(lambda: {"activates": [], "inhibits": [], "mixed": []})
+    adj: dict[str, list[dict]] = defaultdict(list)
+    for edge in idx["causal_interactions"]:
+        adj[edge["from_id"]].append(edge)
+        if edge["to_id"] in matched_ids:
+            bucket = edge["polarity"] if edge["polarity"] in ("activates", "inhibits") else "mixed"
+            reg_map[(edge["from"], edge["from_id"])][bucket].append(edge["to"])
+
+    upstream_regulators = []
+    for (reg_sym, reg_id), buckets in reg_map.items():
+        act = sorted(set(buckets["activates"]))
+        inh = sorted(set(buckets["inhibits"]))
+        mix = sorted(set(buckets["mixed"]))
+        tot = len(act) + len(inh) + len(mix)
+        if tot < 2 and q_size >= 4:
+            continue
+        upstream_regulators.append({
+            "symbol": reg_sym,
+            "id": reg_id,
+            "in_query": reg_id in matched_ids,
+            "total_hits": tot,
+            "activates_genes": act,
+            "inhibits_genes": inh,
+            "mixed_genes": mix,
+        })
+    upstream_regulators.sort(key=lambda r: (-r["total_hits"], -len(r["activates_genes"]), r["symbol"]))
+
+    by_id_sym = {p["id"]: p["symbol"] for p in profiles.values()}
+    by_cmp: dict[str, list[dict]] = defaultdict(list)
+    for m in idx["chemical_modulators"]:
+        by_cmp[m["compound"]].append(m)
+
+    repurposing_compounds = []
+    if q_size >= 2:
+        for cname, mods in by_cmp.items():
+            seed_ids = {m["gene_id"] for m in mods}
+            st_map = {m["gene_id"]: _state_label({_edge_sign(m["polarity"])}) for m in mods}
+            rs: dict[str, set[int]] = defaultdict(set)
+            hop1: set[str] = set()
+            for m in mods:
+                s0 = _edge_sign(m["polarity"])
+                for e in adj.get(m["gene_id"], ()):
+                    if e["to_id"] not in seed_ids:
+                        hop1.add(e["to_id"])
+                        rs[e["to_id"]].add(s0 * _edge_sign(e["polarity"]))
+            for nid in hop1:
+                for e in adj.get(nid, ()):
+                    if e["to_id"] not in seed_ids and e["to_id"] not in hop1:
+                        es = _edge_sign(e["polarity"])
+                        for ns in rs[nid]:
+                            rs[e["to_id"]].add(ns * es)
+            for nid, signs in rs.items():
+                st_map[nid] = _state_label(signs)
+            dec = sorted(by_id_sym[i] for i in matched_ids if st_map.get(i) == "decreased")
+            inc = sorted(by_id_sym[i] for i in matched_ids if st_map.get(i) == "increased")
+            conf = sorted(by_id_sym[i] for i in matched_ids if st_map.get(i) == "conflicting")
+            if len(dec) + len(inc) < 2:
+                continue
+            repurposing_compounds.append({
+                "compound": cname,
+                "db": mods[0]["db"],
+                "compound_id": mods[0]["compound_id"],
+                "drugage": mods[0]["drugage"],
+                "targets": [{"symbol": m["gene"], "polarity": m["polarity"]} for m in mods],
+                "decreased_genes": dec,
+                "increased_genes": inc,
+                "conflicting_genes": conf,
+                "total_directional": len(dec) + len(inc),
+            })
+        repurposing_compounds.sort(
+            key=lambda r: (
+                -len(r["decreased_genes"]),
+                -r["total_directional"],
+                not bool(r["drugage"]),
+                r["compound"],
+            )
+        )
+
+    # 9. Full 125-gene SenMayo in-vivo SASP benchmark overlap (including SASP markers outside GenAge/CellAge)
+    raw_upper = {tok.strip().upper() for tok in cleaned if tok.strip()}
+    matched_syms_upper = {s.upper() for s in matched_syms}
+    sm_atlas_hits = []
+    sm_external_hits = []
+    for entry in idx.get("senmayo_panel", []):
+        sym_up = entry["symbol"].upper()
+        halo_up = (entry["halo_symbol"] or "").upper()
+        in_input = sym_up in raw_upper or (halo_up and halo_up in matched_syms_upper) or (entry["entrez"] and entry["entrez"] in matched_entrez)
+        if not in_input:
+            continue
+        if entry["entrez"] and entry["entrez"] in profiles:
+            sm_atlas_hits.append({
+                "symbol": entry["halo_symbol"] or entry["symbol"],
+                "id": profiles[entry["entrez"]]["id"],
+                "state": entry["state"],
+                "classification": entry["classification"],
+                "cellage_effect": profiles[entry["entrez"]]["cellage_effect"],
+                "clinical_stage": (profiles[entry["entrez"]].get("clinical") or {}).get("max_clinical_stage"),
+            })
+        else:
+            sm_external_hits.append({
+                "symbol": entry["symbol"],
+                "state": entry["state"],
+                "classification": entry["classification"],
+            })
+
+    return {
+        "background": {
+            "universe_size": universe,
+            "description": "Conditional on HALO's 1,060 human aging and cellular senescence atlas genes (exact one-sided Fisher test with Benjamini-Hochberg FDR).",
+        },
+        "sources": idx["sources"],
+        "input_count": len(cleaned),
+        "matched_count": q_size,
+        "matched_genes": matched_list,
+        "unmatched_terms": unmatched,
+        "senescence_enrichment": senescence_enrichment,
+        "genage_basis_enrichment": genage_basis_enrichment,
+        "process_enrichment": process_enrichment,
+        "switchpoint_reactions": switchpoints_hit[:30],
+        "gap_candidates_hit": gap_hits,
+        "internal_causal_edges": internal_causal,
+        "internal_physical_pairs": internal_physical,
+        "chemical_modulators": chemical_hits,
+        "upstream_regulators": upstream_regulators[:15],
+        "repurposing_compounds": repurposing_compounds[:15],
+        "senmayo_benchmark": {
+            "panel_size": len(idx.get("senmayo_panel", [])),
+            "atlas_panel_overlap": sum(1 for e in idx.get("senmayo_panel", []) if e["entrez"]),
+            "total_matched": len(sm_atlas_hits) + len(sm_external_hits),
+            "atlas_matched": sm_atlas_hits,
+            "external_sasp_matched": sm_external_hits,
+        },
+    }
+
+
 def compare_pair(entities: dict, relations: list[dict], term_a: str, term_b: str) -> dict:
     """Build a multi-layer comparison report for two human atlas genes."""
     gene_a = resolve_gene_entity(entities, term_a)
@@ -443,9 +1384,14 @@ def compare_pair(entities: dict, relations: list[dict], term_a: str, term_b: str
 
     pathways_data, reactions_data, gene_events_data, figures_data, papers_data = _reactome_bundle()
     manifest = source_manifest()
-    _, _, genage_basis, genage_url, cellage_rows, biogrid_pairs, biogrid_adj = _extract_layers(
+    _, entrez_to_eid, genage_basis, genage_url, cellage_rows, biogrid_pairs, biogrid_adj = _extract_layers(
         entities, relations
     )
+    cellage_eff_map = {
+        eid: _collapse({row["reported_effect"] for row in rows if row.get("reported_effect")})
+        for eid, rows in cellage_rows.items()
+    }
+    causal_all, chem_all = _build_signor_layers(entities, entrez_to_eid, biogrid_pairs, cellage_eff_map)
     pathway_names = {pw["id"]: pw["name"] for pw in pathways_data["pathways"]}
 
     def gene_processes(entrez: str) -> list[dict]:
@@ -504,16 +1450,42 @@ def compare_pair(entities: dict, relations: list[dict], term_a: str, term_b: str
         if row.get("experimental_method")
     )
 
+    direct_causal = [
+        edge for edge in causal_all
+        if {edge["from_id"], edge["to_id"]} == {gene_a["id"], gene_b["id"]}
+    ]
+    paths_ab = shortest_causal_paths(causal_all, gene_a["id"], gene_b["id"], max_hops=3, max_paths=5)
+    paths_ba = shortest_causal_paths(causal_all, gene_b["id"], gene_a["id"], max_hops=3, max_paths=5)
+    pair_chemicals = [
+        row for row in chem_all
+        if row["gene_id"] in (gene_a["id"], gene_b["id"])
+    ]
+
+    lm_map = _longevitymap_by_symbol()
+    sig_map = _cellage_signatures_by_entrez()
+
     return {
         "organism": "Homo sapiens",
         "sources": {
             "genage": {"build": manifest["genage"]["build"], "url": manifest["genage"]["url"]},
             "biogrid": {"release": manifest["biogrid"]["build"], "url": manifest["biogrid"]["archive_url"]},
             "cellage": {"build": manifest["cellage"]["build"], "url": manifest["cellage"]["url"]},
+            "cellage_signatures": {"build": manifest["cellage_signatures"]["build"], "url": manifest["cellage_signatures"]["url"]},
+            "longevitymap": {"build": manifest["longevitymap"]["build"], "url": manifest["longevitymap"]["url"]},
             "reactome": {
                 "release": pathways_data["release"],
                 "diagram_count": len(figures_data["figures"]),
                 "assignments": gene_events_data["source"],
+            },
+            "signor": {
+                "release": manifest["signor"]["build"],
+                "url": manifest["signor"]["url"],
+                "license": manifest["signor"]["license"],
+            },
+            "drugage": {
+                "build": manifest["drugage"]["build"],
+                "url": manifest["drugage"]["url"],
+                "license": manifest["drugage"]["license"],
             },
         },
         "genes": [
@@ -525,6 +1497,8 @@ def compare_pair(entities: dict, relations: list[dict], term_a: str, term_b: str
                     {"inclusion_basis": genage_basis[gene_a["id"]], "url": genage_url[gene_a["id"]]}
                     if gene_a["id"] in genage_basis else None
                 ),
+                "longevitymap": lm_map.get(gene_a["label"].upper()),
+                "expression_signature": sig_map.get(ent_a),
                 "processes": procs_a,
                 "observations": obs_a,
             },
@@ -536,6 +1510,8 @@ def compare_pair(entities: dict, relations: list[dict], term_a: str, term_b: str
                     {"inclusion_basis": genage_basis[gene_b["id"]], "url": genage_url[gene_b["id"]]}
                     if gene_b["id"] in genage_basis else None
                 ),
+                "longevitymap": lm_map.get(gene_b["label"].upper()),
+                "expression_signature": sig_map.get(ent_b),
                 "processes": procs_b,
                 "observations": obs_b,
             },
@@ -571,6 +1547,12 @@ def compare_pair(entities: dict, relations: list[dict], term_a: str, term_b: str
         "papers_in_both_sources": studies,
         "shared_reactions": shared_rxns,
         "consecutive_reactions": consecutive_reactions_for_pair(ent_a, ent_b, gene_a["label"], gene_b["label"]),
+        "causal_interactions": direct_causal,
+        "causal_paths": {
+            "a_to_b": paths_ab,
+            "b_to_a": paths_ba,
+        },
+        "chemical_modulators": pair_chemicals,
     }
 
 
@@ -628,7 +1610,7 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 "|".join(row["induces"]), "|".join(row["inhibits"]),
                 "|".join(row["unclear"]), "|".join(row["genage_only"]),
             ])
-    else:  # process-bridges
+    elif table == "process-bridges":
         writer.writerow([
             "gene_a", "gene_b", "processes_a", "processes_b", "effect_a", "effect_b",
             "biogrid_relation_id", "biogrid_assays", "biogrid_papers",
@@ -641,4 +1623,1523 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 row["effects"][0] or "", row["effects"][1] or "",
                 row["relation_id"], row["assays"], row["papers"],
             ])
+    elif table == "causal-interactions":
+        writer.writerow([
+            "from_gene", "to_gene", "from_entrez", "to_entrez", "polarity",
+            "signor_effects", "mechanisms", "residues", "direct", "records",
+            "pmids", "signor_ids", "in_biogrid", "biogrid_relation_id",
+            "from_cellage_effect", "to_cellage_effect",
+        ])
+        for row in payload["causal_interactions"]:
+            writer.writerow([
+                row["from"], row["to"], row["from_entrez"], row["to_entrez"], row["polarity"],
+                "|".join(row["effects"]), "|".join(row["mechanisms"]), "|".join(row["residues"]),
+                "YES" if row["direct"] else "NO", row["records"],
+                "|".join(row["pmids"]), "|".join(row["signor_ids"]),
+                "YES" if row["in_biogrid"] else "NO", row["biogrid_relation_id"] or "",
+                row["senescence_effects"][0] or "", row["senescence_effects"][1] or "",
+            ])
+    elif table == "chemical-modulators":
+        writer.writerow([
+            "compound", "compound_db", "compound_id", "target_gene", "target_entrez",
+            "polarity", "signor_effects", "mechanisms", "direct", "records", "pmids",
+            "drugage_name", "drugage_assays", "drugage_sig_increases",
+            "drugage_max_avg_change_percent", "drugage_species", "drugage_itp",
+        ])
+        for row in payload["chemical_modulators"]:
+            da = row["drugage"] or {}
+            writer.writerow([
+                row["compound"], row["db"], row["compound_id"], row["gene"], row["entrez"],
+                row["polarity"], "|".join(row["effects"]), "|".join(row["mechanisms"]),
+                "YES" if row["direct"] else "NO", row["records"], "|".join(row["pmids"]),
+                da.get("name", ""), da.get("assays", ""), da.get("significant_increases", ""),
+                da.get("max_avg_change_percent", "") if da.get("max_avg_change_percent") is not None else "",
+                "|".join(da.get("species", [])),
+                "YES" if da.get("itp") else ("NO" if da else ""),
+            ])
+    elif table == "target-profiles":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "layer_count", "genage_basis",
+            "cellage_effect", "cellage_cancer", "senescence_expression",
+            "senescence_expression_p", "longevitymap_significant", "longevitymap_studies",
+            "signor_causal_out", "signor_causal_in", "biogrid_partners",
+            "reaction_count", "switchpoint_count", "chemical_modulators",
+            "has_drugage_modulator", "reactome_processes",
+        ])
+        ordered = sorted(
+            payload["gene_profiles"].items(),
+            key=lambda kv: (
+                -kv[1]["layer_count"],
+                -(kv[1]["causal_out"] + kv[1]["causal_in"]),
+                -kv[1]["biogrid_partners"],
+                kv[1]["symbol"],
+            ),
+        )
+        for entrez, prof in ordered:
+            sig = prof.get("expression_signature") or {}
+            lm = prof.get("longevitymap") or {}
+            writer.writerow([
+                prof["symbol"], entrez, prof["layer_count"], prof["genage_basis"] or "",
+                prof["cellage_effect"] or "", prof["cellage_cancer"] or "",
+                sig.get("direction", ""), sig.get("p_value", ""),
+                lm.get("significant", 0), lm.get("studies", 0),
+                prof["causal_out"], prof["causal_in"], prof["biogrid_partners"],
+                prof["reaction_count"], prof["switchpoint_count"], prof["chemical_count"],
+                "YES" if prof["has_drugage"] else "NO",
+                "|".join(proc_names.get(pid, pid) for pid in prof["processes"]),
+            ])
+    elif table == "feedback-loops":
+        ct = hallmark_crosstalk(payload)
+        writer.writerow([
+            "length", "loop_type", "nodes", "cross_process", "processes", "steps", "pmids",
+        ])
+        for loop in ct["feedback_loops"]:
+            writer.writerow([
+                loop["length"],
+                loop["loop_type"],
+                " -> ".join(loop["nodes"]),
+                "YES" if loop["cross_process"] else "NO",
+                "|".join(proc_names.get(pid, pid) for pid in loop["processes"]),
+                " ; ".join(f"{s['from']} {s['polarity']} {s['to']}" for s in loop["steps"]),
+                "|".join(sorted({p for s in loop["steps"] for p in s["pmids"]}, key=int)),
+            ])
+    elif table == "causal-paradoxes":
+        ct = hallmark_crosstalk(payload)
+        writer.writerow([
+            "paradox_type", "from_gene", "to_gene", "signor_polarity", "from_cellage_effect",
+            "to_cellage_effect", "from_cancer_cell", "to_cancer_cell", "context_match",
+            "direct", "mechanisms", "residues", "pmids", "in_biogrid",
+        ])
+        for row in ct["causal_paradoxes"]:
+            writer.writerow([
+                row["paradox_type"], row["from"], row["to"], row["polarity"],
+                row["effects"][0], row["effects"][1],
+                row["cancer_cells"][0] or "", row["cancer_cells"][1] or "",
+                row["context_match"], "YES" if row["direct"] else "NO",
+                "|".join(row["mechanisms"]), "|".join(row["residues"]),
+                "|".join(row["pmids"]), "YES" if row["in_biogrid"] else "NO",
+            ])
+    elif table == "clinical-tractability":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "ensembl_id", "max_clinical_stage", "clinical_drug_count",
+            "top_clinical_drugs", "sm_tractable", "ab_tractable", "protac_tractable",
+            "depmap_essential", "safety_liability_count", "safety_events",
+            "clinvar_disease_count", "clinvar_diseases",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda kv: kv[1]["symbol"]):
+            clin = prof.get("clinical") or {}
+            writer.writerow([
+                prof["symbol"], entrez, clin.get("ensembl_id", ""),
+                clin.get("max_clinical_stage") or "", clin.get("clinical_drug_count", 0),
+                "|".join(f"{d['name']}({d['stage']})" for d in clin.get("top_drugs", [])),
+                "YES" if clin.get("sm_tractable") else "NO",
+                "YES" if clin.get("ab_tractable") else "NO",
+                "YES" if clin.get("protac_tractable") else "NO",
+                "YES" if clin.get("is_essential") is True else ("NO" if clin.get("is_essential") is False else ""),
+                clin.get("safety_liability_count", 0),
+                "|".join(clin.get("safety_events", [])),
+                clin.get("clinvar_count", 0),
+                "|".join(clin.get("clinvar_diseases", [])),
+            ])
+    elif table == "senmayo-sasp":
+        writer.writerow([
+            "senmayo_symbol", "in_halo_atlas", "halo_symbol", "ncbi_gene_id", "state",
+            "classification", "cellage_effect", "genage_basis", "signor_causal_degree",
+            "max_clinical_stage", "depmap_essential", "longevitymap_significant",
+        ])
+        for entry in payload.get("senmayo_panel", []):
+            entrez = entry["entrez"]
+            prof = payload["gene_profiles"].get(entrez) if entrez else None
+            clin = (prof.get("clinical") or {}) if prof else {}
+            lm = (prof.get("longevitymap") or {}) if prof else {}
+            writer.writerow([
+                entry["symbol"],
+                "YES" if prof else "NO",
+                prof["symbol"] if prof else "",
+                entrez or "",
+                entry["state"],
+                entry["classification"],
+                prof["cellage_effect"] or "" if prof else "",
+                prof["genage_basis"] or "" if prof else "",
+                (prof["causal_out"] + prof["causal_in"]) if prof else 0,
+                clin.get("max_clinical_stage") or "",
+                "YES" if clin.get("is_essential") is True else ("NO" if clin.get("is_essential") is False else ""),
+                lm.get("significant", 0),
+            ])
+    elif table == "age-disease-proxies":
+        _, _, proxy_rows = _age_disease_proxies_data()
+        writer.writerow([
+            "disease_id", "disease_name", "disease_category", "gene_symbol", "ncbi_gene_id",
+            "ensembl_id", "genetic_score", "clinical_score", "evidence_sources",
+            "cellage_effect", "genage_basis", "depmap_essential", "max_clinical_stage",
+            "reactome_processes",
+        ])
+        for row in proxy_rows:
+            prof = payload["gene_profiles"].get(row["entrez"]) or {}
+            clin = prof.get("clinical") or {}
+            writer.writerow([
+                row["disease_id"], row["disease_name"], row["disease_category"],
+                row["symbol"], row["entrez"], row["ensembl_id"],
+                row["genetic_score"] if row["genetic_score"] is not None else "",
+                row["clinical_score"] if row["clinical_score"] is not None else "",
+                "|".join(row["evidence_sources"]),
+                prof.get("cellage_effect") or "",
+                prof.get("genage_basis") or "",
+                "YES" if clin.get("is_essential") is True else ("NO" if clin.get("is_essential") is False else ""),
+                clin.get("max_clinical_stage") or "",
+                "|".join(proc_names.get(pid, pid) for pid in prof.get("processes", [])),
+            ])
+    else:  # compound-hallmark-screen
+        screen = screen_compounds(payload, depth=2, limit=500)
+        writer.writerow([
+            "compound", "compound_db", "compound_id", "direct_targets", "reached_genes",
+            "hallmarks_reached", "increased", "decreased", "conflicting", "feedback_loops",
+            "senescence_anti_shift", "senescence_pro_shift", "senmayo_down", "senmayo_up",
+            "drugage_name", "drugage_sig_increases", "drugage_assays",
+        ])
+        for row in screen["rows"]:
+            da = row["drugage"] or {}
+            writer.writerow([
+                row["compound"], row["db"], row["compound_id"],
+                "|".join(f"{t['symbol']}:{t['polarity']}" for t in row["targets"]),
+                row["reached_genes"], row["hallmarks_reached"],
+                row["increased"], row["decreased"], row["conflicting"], row["feedback_loops"],
+                row["senescence_anti"], row["senescence_pro"],
+                row["senmayo_down"], row["senmayo_up"],
+                da.get("name", ""), da.get("significant_increases", ""), da.get("assays", ""),
+            ])
     return buf.getvalue()
+
+
+def filter_targets(
+    payload: dict,
+    *,
+    q: str = "",
+    longevitymap: str = "",
+    cellage_effect: str = "",
+    non_cancer_only: bool = False,
+    expression: str = "",
+    senmayo: str = "",
+    disease: str = "",
+    process: str = "",
+    clinical_stage: str = "",
+    non_essential_only: bool = False,
+    no_safety_flags: bool = False,
+    exclude_cancer_drivers: bool = False,
+    has_hq_probe: bool = False,
+    compartment: str = "",
+    has_clinvar: bool = False,
+    has_causal: bool = False,
+    has_switchpoint: bool = False,
+    has_chemical: bool = False,
+    has_drugage: bool = False,
+    sort: str = "layers",
+    limit: int = 50,
+    offset: int = 0,
+) -> dict:
+    """Filter and sort all 1,060 HALO human aging targets using transparent, source-verified criteria."""
+    needle = q.strip().casefold()
+    rows = []
+    for entrez, prof in payload["gene_profiles"].items():
+        lm = prof.get("longevitymap")
+        sig = prof.get("expression_signature")
+        clin = prof.get("clinical") or {}
+        if longevitymap == "significant" and not (lm and lm["significant"] > 0):
+            continue
+        if longevitymap == "any" and not lm:
+            continue
+        if cellage_effect == "genage_only":
+            if not (prof["genage_basis"] and not prof["cellage_effect"]):
+                continue
+        elif cellage_effect and prof["cellage_effect"] != cellage_effect:
+            continue
+        if non_cancer_only and prof["cellage_cancer"] != "No":
+            continue
+        if expression and (not sig or sig["direction"] != expression):
+            continue
+        sm = prof.get("senmayo")
+        if senmayo == "any" and not sm:
+            continue
+        if senmayo in ("Secreted", "Transmembrane", "Intracellular") and (not sm or sm["state"] != senmayo):
+            continue
+        age_dis = prof.get("age_diseases") or []
+        if disease == "multi3" and len(age_dis) < 3:
+            continue
+        if disease == "any" and not age_dis:
+            continue
+        if disease and disease not in ("multi3", "any") and not any(d["id"] == disease for d in age_dis):
+            continue
+        if process and process not in prof["processes"]:
+            continue
+        if clinical_stage == "approved" and clin.get("max_clinical_stage") != "APPROVAL":
+            continue
+        if clinical_stage == "clinical" and not (clin.get("clinical_drug_count", 0) > 0):
+            continue
+        if clinical_stage == "sm_tractable" and not clin.get("sm_tractable"):
+            continue
+        if clinical_stage == "ab_tractable" and not clin.get("ab_tractable"):
+            continue
+        if non_essential_only and clin.get("is_essential") is not False:
+            continue
+        if no_safety_flags and clin.get("safety_liability_count", 0) > 0:
+            continue
+        if exclude_cancer_drivers and clin.get("is_cancer_driver"):
+            continue
+        if has_hq_probe and not clin.get("hq_probes"):
+            continue
+        if compartment == "secreted" and not clin.get("is_secreted"):
+            continue
+        if compartment == "membrane" and not clin.get("is_membrane"):
+            continue
+        if has_clinvar and clin.get("clinvar_count", 0) == 0:
+            continue
+        if has_causal and (prof["causal_out"] + prof["causal_in"]) == 0:
+            continue
+        if has_switchpoint and prof["switchpoint_count"] == 0:
+            continue
+        if has_chemical and prof["chemical_count"] == 0:
+            continue
+        if has_drugage and not prof["has_drugage"]:
+            continue
+        if needle and not any(
+            needle in str(val).casefold()
+            for val in (
+                prof["symbol"], entrez, prof["genage_basis"] or "",
+                *(lm["populations"] if lm else ()),
+                *clin.get("clinvar_diseases", ()),
+                *(d["name"] for d in clin.get("top_drugs", ())),
+            )
+        ):
+            continue
+        rows.append({"entrez": entrez, **prof})
+
+    if sort == "causal":
+        rows.sort(key=lambda r: (-r["causal_out"], -(r["causal_out"] + r["causal_in"]), r["symbol"]))
+    elif sort == "longevitymap":
+        rows.sort(key=lambda r: (-(r["longevitymap"]["significant"] if r["longevitymap"] else 0),
+                                 -(r["longevitymap"]["studies"] if r["longevitymap"] else 0), r["symbol"]))
+    elif sort == "clinical":
+        rows.sort(key=lambda r: (
+            -(1 if (r.get("clinical") or {}).get("max_clinical_stage") == "APPROVAL" else 0),
+            -((r.get("clinical") or {}).get("clinical_drug_count", 0)),
+            -r["layer_count"],
+            r["symbol"],
+        ))
+    elif sort == "switchpoints":
+        rows.sort(key=lambda r: (-r["switchpoint_count"], -r["reaction_count"], r["symbol"]))
+    elif sort == "biogrid":
+        rows.sort(key=lambda r: (-r["biogrid_partners"], -r["layer_count"], r["symbol"]))
+    elif sort == "symbol":
+        rows.sort(key=lambda r: r["symbol"])
+    else:  # layers
+        rows.sort(key=lambda r: (-r["layer_count"], -(r["causal_out"] + r["causal_in"]), -r["biogrid_partners"], r["symbol"]))
+
+    return {
+        "total": len(rows),
+        "offset": offset,
+        "limit": limit,
+        "sources": payload["sources"],
+        "rows": rows[offset : offset + limit],
+    }
+
+
+def _edge_sign(polarity: str) -> int:
+    if polarity == "activates":
+        return 1
+    if polarity == "inhibits":
+        return -1
+    return 0
+
+
+def _state_label(signs: set[int]) -> str:
+    if 0 in signs or (1 in signs and -1 in signs):
+        return "conflicting"
+    if 1 in signs:
+        return "increased"
+    if -1 in signs:
+        return "decreased"
+    return "conflicting"
+
+
+def causal_cascade(
+    payload: dict,
+    *,
+    gene: str = "",
+    compound: str = "",
+    action: str = "inhibit",
+    depth: int = 2,
+    direct_only: bool = False,
+) -> dict:
+    """Propagate signed 1-to-2-hop SIGNOR causal perturbations from a gene or curated compound."""
+    depth = max(1, min(2, depth))
+    if action not in ("inhibit", "activate"):
+        raise ValueError("action must be 'inhibit' or 'activate'")
+
+    profiles = payload["gene_profiles"]
+    by_symbol = {p["symbol"].casefold(): (entrez, p) for entrez, p in profiles.items()}
+    by_id = {p["id"].casefold(): (entrez, p) for entrez, p in profiles.items()}
+    by_entrez = {entrez: (entrez, p) for entrez, p in profiles.items()}
+
+    def lookup_gene(term: str):
+        k = term.strip().casefold()
+        return by_symbol.get(k) or by_id.get(k) or by_entrez.get(k)
+
+    edges = [
+        e for e in payload["causal_interactions"]
+        if (not direct_only or e["direct"])
+    ]
+    adj: dict[str, list[dict]] = defaultdict(list)
+    for edge in edges:
+        adj[edge["from_id"]].append(edge)
+
+    seeds: list[dict] = []
+    seed_mode = "gene"
+    compound_info = None
+
+    if compound.strip():
+        seed_mode = "compound"
+        needle = compound.strip().casefold()
+        matches = [
+            c for c in payload["chemical_modulators"]
+            if c["compound"].casefold() == needle
+            or (c["drugage"] and c["drugage"]["name"].casefold() == needle)
+        ]
+        if not matches:
+            raise LookupError(f"No curated SIGNOR chemical modulator matches: {compound}")
+        compound_info = {
+            "compound": matches[0]["compound"],
+            "db": matches[0]["db"],
+            "compound_id": matches[0]["compound_id"],
+            "drugage": matches[0]["drugage"],
+        }
+        for m in matches:
+            sign = _edge_sign(m["polarity"])
+            seeds.append({
+                "id": m["gene_id"],
+                "symbol": m["gene"],
+                "entrez": m["entrez"],
+                "initial_sign": sign,
+                "initial_state": _state_label({sign}),
+                "polarity": m["polarity"],
+                "mechanisms": m["mechanisms"],
+                "pmids": m["pmids"][:3],
+            })
+    elif gene.strip():
+        hit = lookup_gene(gene)
+        if not hit:
+            raise LookupError(f"No atlas gene matches: {gene}")
+        entrez, prof = hit
+        init_sign = -1 if action == "inhibit" else 1
+        seeds.append({
+            "id": prof["id"],
+            "symbol": prof["symbol"],
+            "entrez": entrez,
+            "initial_sign": init_sign,
+            "initial_state": "decreased" if init_sign < 0 else "increased",
+            "polarity": "inhibits" if init_sign < 0 else "activates",
+            "mechanisms": [],
+            "pmids": [],
+        })
+    else:
+        raise ValueError("Provide either 'gene' or 'compound'")
+
+    seed_ids = {s["id"] for s in seeds}
+    reached_hop: dict[str, int] = {}
+    reached_signs: dict[str, set[int]] = defaultdict(set)
+    reached_paths: dict[str, list[list[dict]]] = defaultdict(list)
+
+    # Hop 1 from seeds
+    frontier: list[tuple[str, int, list[dict]]] = []
+    for seed in seeds:
+        if seed_mode == "compound":
+            reached_hop[seed["id"]] = 0
+            reached_signs[seed["id"]].add(seed["initial_sign"])
+        for edge in adj.get(seed["id"], ()):
+            tgt = edge["to_id"]
+            if tgt in seed_ids:
+                continue
+            sig = seed["initial_sign"] * _edge_sign(edge["polarity"])
+            if tgt not in reached_hop or reached_hop[tgt] >= 1:
+                reached_hop[tgt] = 1
+                reached_signs[tgt].add(sig)
+                reached_paths[tgt].append([edge])
+                frontier.append((tgt, sig, [edge]))
+
+    # Hop 2
+    if depth >= 2:
+        hop1_nodes = {nid for nid, h in reached_hop.items() if h == 1}
+        for node_id in sorted(hop1_nodes):
+            node_signs = reached_signs[node_id]
+            rep_path = reached_paths[node_id][0]
+            for edge in adj.get(node_id, ()):
+                tgt = edge["to_id"]
+                if tgt in seed_ids or tgt in hop1_nodes:
+                    continue
+                for nsig in node_signs:
+                    sig = nsig * _edge_sign(edge["polarity"])
+                    reached_hop[tgt] = 2
+                    reached_signs[tgt].add(sig)
+                if len(reached_paths[tgt]) < 4:
+                    reached_paths[tgt].append([*rep_path, edge])
+
+    # Detect 2-node and 3-node signed causal feedback loops returning to any seed gene
+    feedback_loops = []
+    seen_loops: set[tuple[str, ...]] = set()
+    for seed in seeds:
+        sid = seed["id"]
+        for e1 in adj.get(sid, ()):
+            mid = e1["to_id"]
+            if mid == sid:
+                continue
+            for e2 in adj.get(mid, ()):
+                if e2["to_id"] == sid:
+                    key = (sid, mid)
+                    if key not in seen_loops:
+                        seen_loops.add(key)
+                        prod = _edge_sign(e1["polarity"]) * _edge_sign(e2["polarity"])
+                        feedback_loops.append({
+                            "length": 2,
+                            "loop_type": "negative" if prod < 0 else ("positive" if prod > 0 else "ambiguous"),
+                            "nodes": [e1["from"], e1["to"], e2["to"]],
+                            "steps": [
+                                {"from": e1["from"], "to": e1["to"], "polarity": e1["polarity"],
+                                 "mechanisms": e1["mechanisms"], "residues": e1["residues"], "pmids": e1["pmids"][:2]},
+                                {"from": e2["from"], "to": e2["to"], "polarity": e2["polarity"],
+                                 "mechanisms": e2["mechanisms"], "residues": e2["residues"], "pmids": e2["pmids"][:2]},
+                            ],
+                        })
+                elif e2["to_id"] != mid:
+                    third = e2["to_id"]
+                    for e3 in adj.get(third, ()):
+                        if e3["to_id"] == sid:
+                            key = (sid, mid, third)
+                            if key not in seen_loops:
+                                seen_loops.add(key)
+                                prod = _edge_sign(e1["polarity"]) * _edge_sign(e2["polarity"]) * _edge_sign(e3["polarity"])
+                                feedback_loops.append({
+                                    "length": 3,
+                                    "loop_type": "negative" if prod < 0 else ("positive" if prod > 0 else "ambiguous"),
+                                    "nodes": [e1["from"], e1["to"], e2["to"], e3["to"]],
+                                    "steps": [
+                                        {"from": e1["from"], "to": e1["to"], "polarity": e1["polarity"],
+                                         "mechanisms": e1["mechanisms"], "residues": e1["residues"], "pmids": e1["pmids"][:2]},
+                                        {"from": e2["from"], "to": e2["to"], "polarity": e2["polarity"],
+                                         "mechanisms": e2["mechanisms"], "residues": e2["residues"], "pmids": e2["pmids"][:2]},
+                                        {"from": e3["from"], "to": e3["to"], "polarity": e3["polarity"],
+                                         "mechanisms": e3["mechanisms"], "residues": e3["residues"], "pmids": e3["pmids"][:2]},
+                                    ],
+                                })
+    feedback_loops.sort(key=lambda loop: (loop["length"], loop["loop_type"] != "negative", loop["nodes"]))
+
+    affected = []
+    senescence_balance = {
+        "induces_increased": 0,
+        "induces_decreased": 0,
+        "inhibits_increased": 0,
+        "inhibits_decreased": 0,
+        "conflicting": 0,
+    }
+    process_hits: Counter[str] = Counter()
+    affected_syms: set[str] = set()
+    used_edges: dict[tuple[str, str], dict] = {}
+
+    for nid, hop in reached_hop.items():
+        if hop == 0:
+            continue
+        entrez, prof = by_id[nid.casefold()]
+        state = _state_label(reached_signs[nid])
+        eff = prof["cellage_effect"]
+        if state == "conflicting":
+            senescence_balance["conflicting"] += 1
+        elif eff == "Induces" and state == "increased":
+            senescence_balance["induces_increased"] += 1
+        elif eff == "Induces" and state == "decreased":
+            senescence_balance["induces_decreased"] += 1
+        elif eff == "Inhibits" and state == "increased":
+            senescence_balance["inhibits_increased"] += 1
+        elif eff == "Inhibits" and state == "decreased":
+            senescence_balance["inhibits_decreased"] += 1
+
+        for pid in prof["processes"]:
+            process_hits[pid] += 1
+        affected_syms.add(prof["symbol"])
+
+        paths_out = []
+        for p in reached_paths[nid][:3]:
+            for step in p:
+                used_edges[(step["from_id"], step["to_id"])] = {
+                    "from": step["from"],
+                    "to": step["to"],
+                    "from_id": step["from_id"],
+                    "to_id": step["to_id"],
+                    "polarity": step["polarity"],
+                    "mechanisms": step["mechanisms"],
+                    "residues": step["residues"],
+                    "direct": step["direct"],
+                    "pmids": step["pmids"][:2],
+                }
+            paths_out.append([
+                {
+                    "from": s["from"],
+                    "to": s["to"],
+                    "polarity": s["polarity"],
+                    "mechanisms": s["mechanisms"],
+                    "residues": s["residues"],
+                    "direct": s["direct"],
+                    "pmids": s["pmids"][:2],
+                }
+                for s in p
+            ])
+
+        affected.append({
+            "id": nid,
+            "symbol": prof["symbol"],
+            "entrez": entrez,
+            "hop": hop,
+            "predicted_state": state,
+            "cellage_effect": eff,
+            "cellage_cancer": prof["cellage_cancer"],
+            "expression_signature": prof["expression_signature"]["direction"] if prof.get("expression_signature") else None,
+            "longevitymap_significant": prof["longevitymap"]["significant"] if prof.get("longevitymap") else 0,
+            "processes": prof["processes"],
+            "paths": paths_out,
+        })
+
+    affected.sort(
+        key=lambda r: (
+            r["hop"],
+            r["predicted_state"] == "conflicting",
+            -sum(len(s["pmids"]) for s in r["paths"][0]),
+            r["symbol"],
+        )
+    )
+    proc_names = {p["id"]: p["name"] for p in payload["processes"]}
+    reached_processes = [
+        {"id": pid, "name": proc_names.get(pid, pid), "count": count}
+        for pid, count in sorted(process_hits.items(), key=lambda kv: (-kv[1], proc_names.get(kv[0], kv[0])))
+    ]
+
+    all_syms = affected_syms | {s["symbol"] for s in seeds}
+    switchpoints = [
+        {
+            "id": rxn["id"],
+            "name": rxn["name"],
+            "diagram": rxn["diagram"],
+            "glyph": rxn["glyph"],
+            "matched_genes": sorted(all_syms & set(rxn["induces"] + rxn["inhibits"])),
+        }
+        for rxn in payload["switchpoint_reactions"]
+        if len(all_syms & set(rxn["induces"] + rxn["inhibits"])) >= 2
+    ]
+    switchpoints.sort(key=lambda r: (-len(r["matched_genes"]), r["name"]))
+
+    return {
+        "mode": seed_mode,
+        "action": action if seed_mode == "gene" else "compound",
+        "depth": depth,
+        "direct_only": direct_only,
+        "compound": compound_info,
+        "seeds": seeds,
+        "disclaimer": "Signed propagation traces curated SIGNOR 4.0 human causal edges and does not model cell-type stoichiometry, kinetics or clinical outcomes.",
+        "summary": {
+            "total_reached": len(affected),
+            "hop1_count": sum(r["hop"] == 1 for r in affected),
+            "hop2_count": sum(r["hop"] == 2 for r in affected),
+            "increased": sum(r["predicted_state"] == "increased" for r in affected),
+            "decreased": sum(r["predicted_state"] == "decreased" for r in affected),
+            "conflicting": sum(r["predicted_state"] == "conflicting" for r in affected),
+            "feedback_loops": len(feedback_loops),
+            "senescence_balance": senescence_balance,
+        },
+        "reached_processes": reached_processes,
+        "switchpoint_reactions": switchpoints[:20],
+        "feedback_loops": feedback_loops[:25],
+        "edges": sorted(used_edges.values(), key=lambda e: (e["from"], e["to"])),
+        "affected": affected,
+    }
+
+
+def combination_cascade(
+    payload: dict,
+    *,
+    a_gene: str = "",
+    a_compound: str = "",
+    a_action: str = "inhibit",
+    b_gene: str = "",
+    b_compound: str = "",
+    b_action: str = "inhibit",
+    depth: int = 2,
+    direct_only: bool = False,
+) -> dict:
+    """Compare two simultaneous signed SIGNOR perturbations to surface convergence, opposing buffering and feedback-loop interception."""
+    arm_a = causal_cascade(
+        payload,
+        gene=a_gene,
+        compound=a_compound,
+        action=a_action,
+        depth=depth,
+        direct_only=direct_only,
+    )
+    arm_b = causal_cascade(
+        payload,
+        gene=b_gene,
+        compound=b_compound,
+        action=b_action,
+        depth=depth,
+        direct_only=direct_only,
+    )
+
+    profiles = payload["gene_profiles"]
+    by_id = {p["id"]: (entrez, p) for entrez, p in profiles.items()}
+    proc_names = {p["id"]: p["name"] for p in payload["processes"]}
+
+    def _arm_label(res: dict) -> str:
+        if res["mode"] == "compound" and res["compound"]:
+            return res["compound"]["compound"]
+        return f"{res['action'].capitalize()} {res['seeds'][0]['symbol']}"
+
+    def _node_map(res: dict) -> dict[str, dict]:
+        out: dict[str, dict] = {}
+        for s in res["seeds"]:
+            out[s["id"]] = {
+                "hop": 0,
+                "state": s["initial_state"],
+                "paths": [],
+            }
+        for row in res["affected"]:
+            if row["id"] not in out:
+                out[row["id"]] = {
+                    "hop": row["hop"],
+                    "state": row["predicted_state"],
+                    "paths": row["paths"][:2],
+                }
+        return out
+
+    map_a = _node_map(arm_a)
+    map_b = _node_map(arm_b)
+    label_a = _arm_label(arm_a)
+    label_b = _arm_label(arm_b)
+
+    # Identify feedback loops of one arm whose non-seed nodes are modulated by the partner arm.
+    def _intercepted_loops(src_res: dict, src_label: str, src_map: dict, partner_label: str, partner_map: dict) -> list[dict]:
+        seed_syms = {s["symbol"] for s in src_res["seeds"]}
+        partner_by_sym = {by_id[nid][1]["symbol"]: info for nid, info in partner_map.items() if nid in by_id}
+        src_by_sym = {by_id[nid][1]["symbol"]: info for nid, info in src_map.items() if nid in by_id}
+        hits = []
+        for loop in src_res["feedback_loops"]:
+            non_seed = [n for n in dict.fromkeys(loop["nodes"]) if n not in seed_syms]
+            intercepted = []
+            for sym in non_seed:
+                p_info = partner_by_sym.get(sym)
+                if not p_info:
+                    continue
+                s_info = src_by_sym.get(sym)
+                s_state = s_info["state"] if s_info else None
+                p_state = p_info["state"]
+                opposes = {s_state, p_state} == {"increased", "decreased"}
+                intercepted.append({
+                    "symbol": sym,
+                    "source_state": s_state,
+                    "partner_state": p_state,
+                    "partner_hop": p_info["hop"],
+                    "opposes": opposes,
+                })
+            if intercepted:
+                hits.append({
+                    "source_arm": src_label,
+                    "partner_arm": partner_label,
+                    "loop_type": loop["loop_type"],
+                    "length": loop["length"],
+                    "nodes": loop["nodes"],
+                    "intercepted_nodes": intercepted,
+                    "has_opposing_intercept": any(n["opposes"] for n in intercepted),
+                    "pmids": sorted({p for s in loop["steps"] for p in s["pmids"]}, key=int)[:4],
+                })
+        hits.sort(key=lambda h: (not h["has_opposing_intercept"], h["loop_type"] != "negative", h["length"], h["nodes"]))
+        return hits
+
+    interceptions_a_by_b = _intercepted_loops(arm_a, label_a, map_a, label_b, map_b)
+    interceptions_b_by_a = _intercepted_loops(arm_b, label_b, map_b, label_a, map_a)
+    loop_intercept_syms = {
+        n["symbol"]
+        for item in (*interceptions_a_by_b, *interceptions_b_by_a)
+        for n in item["intercepted_nodes"]
+    }
+
+    combined_genes = []
+    counts = {"convergent": 0, "opposing": 0, "mixed_shared": 0, "only_a": 0, "only_b": 0}
+    sen_convergent = {"induces_increased": 0, "induces_decreased": 0, "inhibits_increased": 0, "inhibits_decreased": 0}
+
+    for nid in sorted(set(map_a) | set(map_b)):
+        if nid not in by_id:
+            continue
+        entrez, prof = by_id[nid]
+        ia = map_a.get(nid)
+        ib = map_b.get(nid)
+        sa = ia["state"] if ia else None
+        sb = ib["state"] if ib else None
+        if ia and ib:
+            if sa == sb and sa in ("increased", "decreased"):
+                category = "convergent"
+                eff = prof["cellage_effect"]
+                if eff == "Induces" and sa == "increased":
+                    sen_convergent["induces_increased"] += 1
+                elif eff == "Induces" and sa == "decreased":
+                    sen_convergent["induces_decreased"] += 1
+                elif eff == "Inhibits" and sa == "increased":
+                    sen_convergent["inhibits_increased"] += 1
+                elif eff == "Inhibits" and sa == "decreased":
+                    sen_convergent["inhibits_decreased"] += 1
+            elif {sa, sb} == {"increased", "decreased"}:
+                category = "opposing"
+            else:
+                category = "mixed_shared"
+        elif ia:
+            category = "only_a"
+        else:
+            category = "only_b"
+        counts[category] += 1
+        clin = prof.get("clinical") or {}
+        combined_genes.append({
+            "id": nid,
+            "symbol": prof["symbol"],
+            "entrez": entrez,
+            "category": category,
+            "arm_a_hop": ia["hop"] if ia else None,
+            "arm_a_state": sa,
+            "arm_b_hop": ib["hop"] if ib else None,
+            "arm_b_state": sb,
+            "in_intercepted_loop": prof["symbol"] in loop_intercept_syms,
+            "cellage_effect": prof["cellage_effect"],
+            "cellage_cancer": prof["cellage_cancer"],
+            "clinical_stage": clin.get("max_clinical_stage"),
+            "processes": prof["processes"],
+            "arm_a_path": ia["paths"][0] if (ia and ia["paths"]) else [],
+            "arm_b_path": ib["paths"][0] if (ib and ib["paths"]) else [],
+        })
+
+    cat_order = {"opposing": 0, "convergent": 1, "mixed_shared": 2, "only_a": 3, "only_b": 4}
+    combined_genes.sort(
+        key=lambda r: (
+            cat_order[r["category"]],
+            not r["in_intercepted_loop"],
+            min(r["arm_a_hop"] if r["arm_a_hop"] is not None else 9, r["arm_b_hop"] if r["arm_b_hop"] is not None else 9),
+            r["symbol"],
+        )
+    )
+
+    procs_a = {p["id"] for p in arm_a["reached_processes"]}
+    procs_b = {p["id"] for p in arm_b["reached_processes"]}
+    proc_union = sorted(procs_a | procs_b, key=lambda pid: proc_names.get(pid, pid))
+    hallmark_expansion = {
+        "total_union": len(proc_union),
+        "shared": [{"id": pid, "name": proc_names.get(pid, pid)} for pid in sorted(procs_a & procs_b, key=lambda pid: proc_names.get(pid, pid))],
+        "only_a": [{"id": pid, "name": proc_names.get(pid, pid)} for pid in sorted(procs_a - procs_b, key=lambda pid: proc_names.get(pid, pid))],
+        "only_b": [{"id": pid, "name": proc_names.get(pid, pid)} for pid in sorted(procs_b - procs_a, key=lambda pid: proc_names.get(pid, pid))],
+    }
+
+    # Union of directed edges from both cascades for Cytoscape/GraphML export and visual preview
+    edge_map: dict[tuple[str, str], dict] = {}
+    for arm_tag, res in (("arm_a", arm_a), ("arm_b", arm_b)):
+        for edge in res["edges"]:
+            k = (edge["from_id"], edge["to_id"])
+            if k not in edge_map:
+                edge_map[k] = {**edge, "arms": [arm_tag]}
+            elif arm_tag not in edge_map[k]["arms"]:
+                edge_map[k]["arms"].append(arm_tag)
+
+    return {
+        "depth": depth,
+        "direct_only": direct_only,
+        "arm_a": {
+            "label": label_a,
+            "mode": arm_a["mode"],
+            "action": arm_a["action"],
+            "compound": arm_a["compound"],
+            "seeds": arm_a["seeds"],
+            "summary": arm_a["summary"],
+        },
+        "arm_b": {
+            "label": label_b,
+            "mode": arm_b["mode"],
+            "action": arm_b["action"],
+            "compound": arm_b["compound"],
+            "seeds": arm_b["seeds"],
+            "summary": arm_b["summary"],
+        },
+        "disclaimer": "Dual-perturbation comparison overlays two curated SIGNOR 4.0 human causal cascades without modeling dose ratios, pharmacokinetics or synergistic kinetics.",
+        "summary": {
+            "union_genes": len(combined_genes),
+            "shared_genes": counts["convergent"] + counts["opposing"] + counts["mixed_shared"],
+            "convergent": counts["convergent"],
+            "opposing": counts["opposing"],
+            "mixed_shared": counts["mixed_shared"],
+            "only_a": counts["only_a"],
+            "only_b": counts["only_b"],
+            "loops_a_intercepted_by_b": len(interceptions_a_by_b),
+            "loops_b_intercepted_by_a": len(interceptions_b_by_a),
+            "convergent_senescence_balance": sen_convergent,
+        },
+        "hallmark_expansion": hallmark_expansion,
+        "loop_interceptions": {
+            "a_intercepted_by_b": interceptions_a_by_b[:20],
+            "b_intercepted_by_a": interceptions_b_by_a[:20],
+        },
+        "edges": sorted(edge_map.values(), key=lambda e: (e["from"], e["to"])),
+        "genes": combined_genes,
+    }
+
+
+def hallmark_crosstalk(payload: dict) -> dict:
+    """Compute the 14x14 inter-hallmark causal/physical matrix, global feedback loops and causal-vs-senescence paradoxes."""
+    profiles = payload["gene_profiles"]
+    by_id = {p["id"]: p for p in profiles.values()}
+    processes = payload["processes"]
+
+    # 1. 14x14 directed SIGNOR causal flow + undirected BioGRID bridge counts
+    cells: dict[tuple[str, str], dict] = {}
+    for pa in processes:
+        for pb in processes:
+            cells[(pa["id"], pb["id"])] = {
+                "from_process": pa["id"],
+                "to_process": pb["id"],
+                "activates": 0,
+                "inhibits": 0,
+                "mixed": 0,
+                "unknown": 0,
+                "causal_total": 0,
+                "physical_bridges": 0,
+            }
+
+    for edge in payload["causal_interactions"]:
+        pa = set(by_id[edge["from_id"]]["processes"])
+        pb = set(by_id[edge["to_id"]]["processes"])
+        if not pa or not pb:
+            continue
+        for src in pa:
+            for dst in pb:
+                if src != dst and (dst not in pa or src not in pb):
+                    cell = cells[(src, dst)]
+                    cell["causal_total"] += 1
+                    cell[edge["polarity"]] += 1
+
+    for bridge in payload["process_bridges"]:
+        for src in bridge["processes"][0]:
+            for dst in bridge["processes"][1]:
+                if src != dst:
+                    cells[(src, dst)]["physical_bridges"] += 1
+                    cells[(dst, src)]["physical_bridges"] += 1
+
+    matrix_cells = [
+        cell for cell in cells.values()
+        if cell["causal_total"] > 0 or cell["physical_bridges"] > 0
+    ]
+    matrix_cells.sort(key=lambda c: (-c["causal_total"], -c["physical_bridges"], c["from_process"], c["to_process"]))
+
+    # 2. Global 2-node and 3-node signed causal feedback loops
+    adj: dict[str, list[dict]] = defaultdict(list)
+    for edge in payload["causal_interactions"]:
+        adj[edge["from_id"]].append(edge)
+
+    def _step_dict(e: dict) -> dict:
+        return {
+            "from": e["from"],
+            "to": e["to"],
+            "polarity": e["polarity"],
+            "mechanisms": e["mechanisms"],
+            "residues": e["residues"],
+            "direct": e["direct"],
+            "pmids": e["pmids"][:2],
+        }
+
+    feedback_loops = []
+    seen2: set[tuple[str, str]] = set()
+    seen3: set[tuple[str, str, str]] = set()
+
+    for e1 in payload["causal_interactions"]:
+        a, b = e1["from_id"], e1["to_id"]
+        for e2 in adj.get(b, ()):
+            c = e2["to_id"]
+            if c == a:
+                key2 = (min(a, b), max(a, b))
+                if key2 not in seen2:
+                    seen2.add(key2)
+                    prod = _edge_sign(e1["polarity"]) * _edge_sign(e2["polarity"])
+                    procs = sorted(set(by_id[a]["processes"]) | set(by_id[b]["processes"]))
+                    pa, pb = set(by_id[a]["processes"]), set(by_id[b]["processes"])
+                    cross_proc = bool(pa and pb and pa != pb)
+                    feedback_loops.append({
+                        "length": 2,
+                        "loop_type": "negative" if prod < 0 else ("positive" if prod > 0 else "ambiguous"),
+                        "nodes": [e1["from"], e1["to"], e2["to"]],
+                        "cross_process": cross_proc,
+                        "processes": procs,
+                        "direct_all": e1["direct"] and e2["direct"],
+                        "steps": [_step_dict(e1), _step_dict(e2)],
+                    })
+            elif c != b:
+                for e3 in adj.get(c, ()):
+                    if e3["to_id"] == a:
+                        cyc = (a, b, c)
+                        start = min(range(3), key=lambda i: cyc[i])
+                        key3 = cyc[start:] + cyc[:start]
+                        if key3 not in seen3:
+                            seen3.add(key3)
+                            prod = _edge_sign(e1["polarity"]) * _edge_sign(e2["polarity"]) * _edge_sign(e3["polarity"])
+                            procs = sorted(set(by_id[a]["processes"]) | set(by_id[b]["processes"]) | set(by_id[c]["processes"]))
+                            p_sets = [set(by_id[x]["processes"]) for x in (a, b, c) if by_id[x]["processes"]]
+                            cross_proc = len(p_sets) >= 2 and len({frozenset(s) for s in p_sets}) > 1
+                            feedback_loops.append({
+                                "length": 3,
+                                "loop_type": "negative" if prod < 0 else ("positive" if prod > 0 else "ambiguous"),
+                                "nodes": [e1["from"], e1["to"], e2["to"], e3["to"]],
+                                "cross_process": cross_proc,
+                                "processes": procs,
+                                "direct_all": e1["direct"] and e2["direct"] and e3["direct"],
+                                "steps": [_step_dict(e1), _step_dict(e2), _step_dict(e3)],
+                            })
+
+    feedback_loops.sort(
+        key=lambda r: (r["length"], not r["direct_all"], r["loop_type"] != "negative", not r["cross_process"], r["nodes"])
+    )
+
+    # 3. Causal-vs-Senescence Paradoxes
+    causal_paradoxes = []
+    for edge in payload["causal_interactions"]:
+        ea, eb = edge["senescence_effects"]
+        if ea not in ("Induces", "Inhibits") or eb not in ("Induces", "Inhibits"):
+            continue
+        if edge["polarity"] == "activates" and ea != eb:
+            ptype = "activates_opposite"
+        elif edge["polarity"] == "inhibits" and ea == eb:
+            ptype = "inhibits_concordant"
+        else:
+            continue
+        ca = by_id[edge["from_id"]]["cellage_cancer"]
+        cb = by_id[edge["to_id"]]["cellage_cancer"]
+        ctx = _context_match(ca, cb)
+        causal_paradoxes.append({
+            "paradox_type": ptype,
+            "from": edge["from"],
+            "to": edge["to"],
+            "from_id": edge["from_id"],
+            "to_id": edge["to_id"],
+            "polarity": edge["polarity"],
+            "effects": [ea, eb],
+            "cancer_cells": [ca, cb],
+            "context_match": ctx,
+            "direct": edge["direct"],
+            "mechanisms": edge["mechanisms"],
+            "residues": edge["residues"],
+            "pmids": edge["pmids"],
+            "in_biogrid": edge["in_biogrid"],
+        })
+    causal_paradoxes.sort(
+        key=lambda r: (
+            r["context_match"] not in ("both_non_cancer", "both_cancer"),
+            not r["direct"],
+            -len(r["pmids"]),
+            r["from"],
+            r["to"],
+        )
+    )
+
+    # 4. 14 Hallmarks x 12 Age-Related Disease Proxy Matrix & Multi-Disease Pleiotropic Hubs
+    diseases = payload.get("age_diseases", [])
+    disease_cells: dict[tuple[str, str], dict] = {}
+    for proc in processes:
+        for dis in diseases:
+            disease_cells[(proc["id"], dis["id"])] = {
+                "process_id": proc["id"],
+                "disease_id": dis["id"],
+                "total_genes": 0,
+                "genetic_genes": 0,
+                "clinical_genes": 0,
+                "genes": [],
+            }
+    pleiotropic_disease_genes = []
+    for entrez, prof in profiles.items():
+        dis_list = prof.get("age_diseases") or []
+        if not dis_list:
+            continue
+        if len(dis_list) >= 3:
+            clin = prof.get("clinical") or {}
+            pleiotropic_disease_genes.append({
+                "id": prof["id"],
+                "symbol": prof["symbol"],
+                "entrez": entrez,
+                "disease_count": len(dis_list),
+                "genetic_disease_count": sum(1 for d in dis_list if d["g"] is not None),
+                "clinical_disease_count": sum(1 for d in dis_list if d["c"] is not None),
+                "diseases": dis_list,
+                "cellage_effect": prof["cellage_effect"],
+                "is_essential": clin.get("is_essential"),
+                "max_clinical_stage": clin.get("max_clinical_stage"),
+                "processes": prof["processes"],
+            })
+        for pid in prof["processes"]:
+            for d in dis_list:
+                cell = disease_cells.get((pid, d["id"]))
+                if not cell:
+                    continue
+                cell["total_genes"] += 1
+                if d["g"] is not None:
+                    cell["genetic_genes"] += 1
+                if d["c"] is not None:
+                    cell["clinical_genes"] += 1
+                cell["genes"].append(prof["symbol"])
+
+    disease_matrix = []
+    for cell in disease_cells.values():
+        if cell["total_genes"] > 0:
+            cell["genes"] = sorted(cell["genes"])[:20]
+            disease_matrix.append(cell)
+    disease_matrix.sort(key=lambda c: (-c["total_genes"], -c["clinical_genes"], c["process_id"], c["disease_id"]))
+    pleiotropic_disease_genes.sort(
+        key=lambda g: (-g["disease_count"], -g["clinical_disease_count"], -g["genetic_disease_count"], g["symbol"])
+    )
+
+    return {
+        "sources": payload["sources"],
+        "processes": processes,
+        "age_diseases": diseases,
+        "summary": {
+            "non_empty_pairs": len(matrix_cells),
+            "feedback_loops_total": len(feedback_loops),
+            "feedback_loops_2node": sum(r["length"] == 2 for r in feedback_loops),
+            "feedback_loops_3node": sum(r["length"] == 3 for r in feedback_loops),
+            "negative_loops": sum(r["loop_type"] == "negative" for r in feedback_loops),
+            "positive_loops": sum(r["loop_type"] == "positive" for r in feedback_loops),
+            "cross_process_loops": sum(r["cross_process"] for r in feedback_loops),
+            "causal_paradoxes_total": len(causal_paradoxes),
+            "paradoxes_same_context": sum(r["context_match"] in ("both_non_cancer", "both_cancer") for r in causal_paradoxes),
+            "paradoxes_both_non_cancer": sum(r["context_match"] == "both_non_cancer" for r in causal_paradoxes),
+            "paradoxes_both_cancer": sum(r["context_match"] == "both_cancer" for r in causal_paradoxes),
+            "paradoxes_mixed_context": sum(r["context_match"] == "mixed" for r in causal_paradoxes),
+            "disease_proxy_genes": sum(1 for p in profiles.values() if p.get("age_disease_count", 0) > 0),
+            "pleiotropic_disease_genes": len(pleiotropic_disease_genes),
+        },
+        "matrix": matrix_cells,
+        "feedback_loops": feedback_loops,
+        "causal_paradoxes": causal_paradoxes,
+        "disease_matrix": disease_matrix,
+        "pleiotropic_disease_genes": pleiotropic_disease_genes,
+    }
+
+
+def build_target_dossier(payload: dict, gene: str) -> dict:
+    """Compile a zero-hallucination, source-verified translational target dossier (JSON + Markdown) for one HALO gene."""
+    needle = gene.strip().casefold()
+    if not needle:
+        raise ValueError("Provide a gene symbol, entity ID or NCBI Gene ID.")
+    hit = None
+    for entrez, prof in payload["gene_profiles"].items():
+        if needle in {prof["symbol"].casefold(), prof["id"].casefold(), entrez.casefold()}:
+            hit = (entrez, prof)
+            break
+    if not hit:
+        raise LookupError(f"No HALO atlas gene matches: {gene}")
+
+    entrez, prof = hit
+    sym = prof["symbol"]
+    gid = prof["id"]
+    proc_names = {p["id"]: p["name"] for p in payload["processes"]}
+    clin = prof.get("clinical") or {}
+    lm = prof.get("longevitymap")
+    sig = prof.get("expression_signature")
+    sm = prof.get("senmayo")
+    age_dis = prof.get("age_diseases") or []
+
+    causal_out = [e for e in payload["causal_interactions"] if e["from_id"] == gid]
+    causal_in = [e for e in payload["causal_interactions"] if e["to_id"] == gid]
+    chemicals = [c for c in payload["chemical_modulators"] if c["gene_id"] == gid]
+    switchpoints = [
+        rxn for rxn in payload["switchpoint_reactions"]
+        if sym in (rxn["induces"] + rxn["inhibits"] + rxn["unclear"] + rxn["genage_only"])
+    ]
+    ct = hallmark_crosstalk(payload)
+    loops = [lp for lp in ct["feedback_loops"] if sym in lp["nodes"]][:10]
+
+    md: list[str] = [
+        f"# HALO Translational Target Validation Dossier: {sym}",
+        "",
+        f"- **HALO ID:** `{gid}` | **NCBI Gene ID:** `{entrez}` | **Ensembl ID:** `{clin.get('ensembl_id') or 'n/a'}`",
+        f"- **Evidence coverage:** `{prof['layer_count']}/10` independent SHA-256-verified source layers",
+        f"- **Reactome aging processes ({len(prof['processes'])}):** {', '.join(proc_names.get(pid, pid) for pid in prof['processes']) or 'None in the 14 selected processes'}",
+        "",
+        "## 1. Aging and Cellular Senescence Biology",
+        f"- **GenAge Human (build 21):** {prof['genage_basis'] or 'Not listed'}",
+        f"- **CellAge perturbation (build 3):** {prof['cellage_effect'] or 'No record'}"
+        + (f" (cancer cell context: {prof['cellage_cancer']})" if prof.get("cellage_cancer") else ""),
+        "- **CellAge expression meta-signature:** "
+        + (f"{sig['direction']} (p = {sig['p_value']:.2e})" if sig else "Not differentially expressed in CellSignatures"),
+        "- **SenMayo in-vivo SASP signature (Saul et al., 2022, CC BY 4.0):** "
+        + (f"{sm['state']} ({sm['classification']})" if sm else "Not in the 125-gene SenMayo panel"),
+        f"- **Opposing-senescence Reactome switchpoint reactions:** {len(switchpoints)}"
+        + (f" (e.g., {', '.join(r['name'] for r in switchpoints[:4])})" if switchpoints else ""),
+        "",
+        "## 2. Human Genetics and Age-Related Clinical Disease Proxies",
+        "- **LongevityMap human longevity studies (build 3):** "
+        + (
+            f"{lm['significant']} significant of {lm['studies']} studies ({', '.join(lm['populations'][:4])}; PMIDs: {', '.join(lm['pmids'][:5])})"
+            if lm else "No human longevity association study recorded"
+        ),
+        "- **NCBI ClinVar human clinical conditions:** "
+        + (
+            f"{clin.get('clinvar_count', 0)} conditions ({'; '.join(clin.get('clinvar_diseases', []))})"
+            if clin.get("clinvar_count") else "No gene-condition record in ClinVar"
+        ),
+        f"- **Open Targets 26.09 age-related disease proxies (strictly genetic or clinical, {len(age_dis)} of 12):**",
+    ]
+    if age_dis:
+        for d in age_dis:
+            tags = [t for t in (f"genetics={d['g']:.2f}" if d["g"] is not None else "", f"clinical={d['c']:.2f}" if d["c"] is not None else "") if t]
+            md.append(f"  - {d['name']} ({', '.join(tags)})")
+    else:
+        md.append("  - None across the 12 canonical age-related diseases (genetic/clinical filter)")
+
+    loeuf = clin.get("gnomad_loeuf")
+    loeuf_note = (
+        f"{loeuf:.3f} ({'strongly LoF-constrained (<0.35)' if loeuf < 0.35 else 'moderately constrained' if loeuf < 0.6 else 'LoF-tolerant'})"
+        if loeuf is not None else "Not assessed"
+    )
+    mods = [m for m, ok in (("Small molecule", clin.get("sm_tractable")), ("Antibody", clin.get("ab_tractable")), ("PROTAC", clin.get("protac_tractable"))) if ok]
+    ess_txt = "Essential in human cells" if clin.get("is_essential") is True else ("Non-essential in human cells" if clin.get("is_essential") is False else "Not assessed")
+
+    md.extend([
+        "",
+        "## 3. Druggability, Translational Safety and Wet-Lab Tool Readiness",
+        f"- **Open Targets clinical stage:** {clin.get('max_clinical_stage') or 'No clinical-stage drug'} ({clin.get('clinical_drug_count', 0)} drugs)",
+        "- **Top clinical drugs:** "
+        + (", ".join(f"{d['name']} ({d['stage']})" for d in clin.get("top_drugs", [])) or "None"),
+        f"- **Modality tractability:** {', '.join(mods) or 'None flagged'}",
+        f"- **DepMap CRISPR essentiality:** {ess_txt}",
+        f"- **gnomAD evolutionary constraint (LOEUF):** {loeuf_note}",
+        f"- **Human cancer-driver flag (Open Targets / IntOGen):** {'YES (review oncology risk)' if clin.get('is_cancer_driver') else 'No'}",
+        f"- **Curated safety liabilities ({clin.get('safety_liability_count', 0)}):** {', '.join(clin.get('safety_events', [])) or 'None recorded'}",
+        f"- **Subcellular accessibility:** secreted={'YES' if clin.get('is_secreted') else 'NO'}, membrane={'YES' if clin.get('is_membrane') else 'NO'}"
+        + (f" ({', '.join(clin.get('subcellular_locations', []))})" if clin.get("subcellular_locations") else ""),
+        f"- **Mouse ortholog max sequence identity:** {str(clin['mouse_ortholog_pct']) + '%' if clin.get('mouse_ortholog_pct') is not None else 'n/a'}",
+        f"- **High-quality selective wet-lab chemical probes ({len(clin.get('hq_probes', []))}):** "
+        + (", ".join(clin.get("hq_probes", [])) or "None listed in Chemical Probes Portal / Open Targets"),
+        f"- **SIGNOR chemical modulators ({len(chemicals)}):** "
+        + (
+            "; ".join(
+                f"{c['compound']} ({c['polarity']}"
+                + (f"; DrugAge {c['drugage']['significant_increases']}/{c['drugage']['assays']} sig+" if c.get("drugage") else "")
+                + ")"
+                for c in chemicals[:6]
+            )
+            or "None in SIGNOR 4.0"
+        ),
+        "",
+        "## 4. Directed SIGNOR 4.0 Causal Signaling and Feedback Loops",
+        f"- **BioGRID multi-validated physical partners:** {prof['biogrid_partners']}",
+        f"- **SIGNOR directed causal degree:** {len(causal_in)} upstream regulators, {len(causal_out)} downstream aging targets",
+    ])
+    if causal_in:
+        md.append("- **Top upstream regulators:** " + "; ".join(
+            f"{e['from']} {e['polarity']} {sym}" + (f" ({e['mechanisms'][0]})" if e["mechanisms"] else "")
+            for e in causal_in[:8]
+        ))
+    if causal_out:
+        md.append("- **Top downstream aging targets:** " + "; ".join(
+            f"{sym} {e['polarity']} {e['to']}" + (f" ({e['mechanisms'][0]})" if e["mechanisms"] else "")
+            for e in causal_out[:8]
+        ))
+    if loops:
+        md.append(f"- **Signed feedback loops involving {sym} ({len(loops)} shown):**")
+        for lp in loops[:6]:
+            md.append(f"  - [{lp['loop_type']}] {' -> '.join(lp['nodes'])}")
+    else:
+        md.append(f"- **Signed feedback loops involving {sym}:** None (2-to-3-node cycles in SIGNOR 4.0)")
+
+    md.extend([
+        "",
+        "## 5. Sources and Research-Use Notice",
+        "Generated deterministically from HALO pinned releases: GenAge 21 (CC BY 3.0), CellAge 3 & CellSignatures (CC BY 3.0), SenMayo 2022 (CC BY 4.0), LongevityMap 3 (CC BY 3.0), DrugAge 5 (CC BY 3.0), BioGRID 4.4.244 (MIT), Reactome 98 (CC0), SIGNOR 4.0 (CC BY 4.0), Open Targets Platform 26.09 (CC0 1.0) and NCBI ClinVar (Public Domain). Research catalogue only; not for clinical decision-making.",
+        "",
+    ])
+
+    return {
+        "gene": sym,
+        "id": gid,
+        "entrez": entrez,
+        "profile": prof,
+        "causal_in_count": len(causal_in),
+        "causal_out_count": len(causal_out),
+        "chemical_modulators": chemicals[:10],
+        "feedback_loops": loops,
+        "switchpoint_reactions": [{"id": r["id"], "name": r["name"]} for r in switchpoints[:10]],
+        "markdown": "\n".join(md),
+    }
+
+
+def screen_compounds(
+    payload: dict,
+    *,
+    anchor_compound: str = "",
+    exclude_shared_target: bool = True,
+    drugage_only: bool = False,
+    hallmark: str = "",
+    q: str = "",
+    sort: str = "hallmarks",
+    depth: int = 2,
+    limit: int = 50,
+) -> dict:
+    """Systematically screen all curated SIGNOR chemical modulators by hallmark reach, SASP suppression and orthogonal partner loop interception."""
+    depth = max(1, min(2, depth))
+    profiles = payload["gene_profiles"]
+    by_id = {p["id"]: (entrez, p) for entrez, p in profiles.items()}
+
+    adj: dict[str, list[dict]] = defaultdict(list)
+    for edge in payload["causal_interactions"]:
+        adj[edge["from_id"]].append(edge)
+
+    by_compound: dict[str, list[dict]] = defaultdict(list)
+    for m in payload["chemical_modulators"]:
+        by_compound[m["compound"]].append(m)
+
+    def _fast_profile(mods: list[dict]) -> dict:
+        seeds = []
+        seed_ids = set()
+        state_map: dict[str, str] = {}
+        for m in mods:
+            s = _edge_sign(m["polarity"])
+            st = _state_label({s})
+            seeds.append((m["gene_id"], m["gene"], s, m["polarity"]))
+            seed_ids.add(m["gene_id"])
+            state_map[m["gene_id"]] = st
+
+        reached_signs: dict[str, set[int]] = defaultdict(set)
+        hop1_ids: set[str] = set()
+        for sid, _, init_sign, _ in seeds:
+            for e in adj.get(sid, ()):
+                if e["to_id"] in seed_ids:
+                    continue
+                hop1_ids.add(e["to_id"])
+                reached_signs[e["to_id"]].add(init_sign * _edge_sign(e["polarity"]))
+
+        if depth >= 2:
+            for nid in hop1_ids:
+                nsigns = reached_signs[nid]
+                for e in adj.get(nid, ()):
+                    if e["to_id"] in seed_ids or e["to_id"] in hop1_ids:
+                        continue
+                    es = _edge_sign(e["polarity"])
+                    for ns in nsigns:
+                        reached_signs[e["to_id"]].add(ns * es)
+
+        procs: set[str] = set()
+        inc = dec = conf = anti_sen = pro_sen = sm_down = sm_up = 0
+        for nid, signs in reached_signs.items():
+            st = _state_label(signs)
+            state_map[nid] = st
+            if st == "increased":
+                inc += 1
+            elif st == "decreased":
+                dec += 1
+            else:
+                conf += 1
+            hit = by_id.get(nid)
+            if not hit:
+                continue
+            _, prof = hit
+            procs.update(prof["processes"])
+            eff = prof["cellage_effect"]
+            if st == "increased":
+                if eff == "Inhibits":
+                    anti_sen += 1
+                elif eff == "Induces":
+                    pro_sen += 1
+                if prof.get("senmayo"):
+                    sm_up += 1
+            elif st == "decreased":
+                if eff == "Induces":
+                    anti_sen += 1
+                elif eff == "Inhibits":
+                    pro_sen += 1
+                if prof.get("senmayo"):
+                    sm_down += 1
+
+        # 2-node and 3-node feedback loops returning to seed_ids
+        loops: list[tuple[str, ...]] = []
+        seen_l: set[tuple[str, ...]] = set()
+        for sid, _, _, _ in seeds:
+            for e1 in adj.get(sid, ()):
+                mid = e1["to_id"]
+                if mid == sid:
+                    continue
+                for e2 in adj.get(mid, ()):
+                    if e2["to_id"] == sid:
+                        k = (sid, mid)
+                        if k not in seen_l:
+                            seen_l.add(k)
+                            loops.append((e1["from"], e1["to"]))
+                    elif e2["to_id"] != mid:
+                        for e3 in adj.get(e2["to_id"], ()):
+                            if e3["to_id"] == sid:
+                                k3 = (sid, mid, e2["to_id"])
+                                if k3 not in seen_l:
+                                    seen_l.add(k3)
+                                    loops.append((e1["from"], e1["to"], e2["to"]))
+
+        return {
+            "compound": mods[0]["compound"],
+            "db": mods[0]["db"],
+            "compound_id": mods[0]["compound_id"],
+            "drugage": mods[0]["drugage"],
+            "targets": [{"symbol": m["gene"], "id": m["gene_id"], "polarity": m["polarity"]} for m in mods],
+            "seed_ids": seed_ids,
+            "state_map": state_map,
+            "processes": procs,
+            "reached_genes": len(reached_signs),
+            "hallmarks_reached": len(procs),
+            "increased": inc,
+            "decreased": dec,
+            "conflicting": conf,
+            "feedback_loops": len(loops),
+            "loop_tuples": loops,
+            "senescence_anti": anti_sen,
+            "senescence_pro": pro_sen,
+            "senmayo_down": sm_down,
+            "senmayo_up": sm_up,
+        }
+
+    all_profiles = {name: _fast_profile(mods) for name, mods in by_compound.items()}
+
+    anchor_prof = None
+    if anchor_compound.strip():
+        needle = anchor_compound.strip().casefold()
+        for p in all_profiles.values():
+            if p["compound"].casefold() == needle or (p["drugage"] and p["drugage"]["name"].casefold() == needle):
+                anchor_prof = p
+                break
+        if not anchor_prof:
+            raise LookupError(f"No curated SIGNOR compound matches anchor: {anchor_compound}")
+
+    anchor_sym_state = (
+        {by_id[nid][1]["symbol"]: st for nid, st in anchor_prof["state_map"].items() if nid in by_id}
+        if anchor_prof else {}
+    )
+    anchor_seed_syms = {t["symbol"] for t in anchor_prof["targets"]} if anchor_prof else set()
+
+    term = q.strip().casefold()
+    rows = []
+    for prof in all_profiles.values():
+        if anchor_prof and prof["compound"] == anchor_prof["compound"]:
+            continue
+        if anchor_prof and exclude_shared_target and (prof["seed_ids"] & anchor_prof["seed_ids"]):
+            continue
+        if drugage_only and not prof["drugage"]:
+            continue
+        if hallmark and hallmark not in prof["processes"]:
+            continue
+        if term and not any(
+            term in str(v).casefold()
+            for v in (
+                prof["compound"],
+                prof["drugage"]["name"] if prof["drugage"] else "",
+                *(t["symbol"] for t in prof["targets"]),
+            )
+        ):
+            continue
+
+        row = {
+            "compound": prof["compound"],
+            "db": prof["db"],
+            "compound_id": prof["compound_id"],
+            "drugage": prof["drugage"],
+            "targets": prof["targets"],
+            "reached_genes": prof["reached_genes"],
+            "hallmarks_reached": prof["hallmarks_reached"],
+            "increased": prof["increased"],
+            "decreased": prof["decreased"],
+            "conflicting": prof["conflicting"],
+            "feedback_loops": prof["feedback_loops"],
+            "senescence_anti": prof["senescence_anti"],
+            "senescence_pro": prof["senescence_pro"],
+            "senmayo_down": prof["senmayo_down"],
+            "senmayo_up": prof["senmayo_up"],
+            "processes": sorted(prof["processes"]),
+        }
+
+        if anchor_prof:
+            cand_sym_state = {by_id[nid][1]["symbol"]: st for nid, st in prof["state_map"].items() if nid in by_id}
+            opp_loops = 0
+            tot_loops = 0
+            for lp in anchor_prof["loop_tuples"]:
+                non_seed = [s for s in lp if s not in anchor_seed_syms]
+                hit_any = False
+                hit_opp = False
+                for sym in non_seed:
+                    pst = cand_sym_state.get(sym)
+                    if not pst:
+                        continue
+                    hit_any = True
+                    ast = anchor_sym_state.get(sym)
+                    if {ast, pst} == {"increased", "decreased"}:
+                        hit_opp = True
+                if hit_any:
+                    tot_loops += 1
+                if hit_opp:
+                    opp_loops += 1
+            shared_nids = set(anchor_prof["state_map"]) & set(prof["state_map"])
+            conv = sum(
+                1 for nid in shared_nids
+                if anchor_prof["state_map"][nid] == prof["state_map"][nid]
+                and anchor_prof["state_map"][nid] in ("increased", "decreased")
+            )
+            opp = sum(
+                1 for nid in shared_nids
+                if {anchor_prof["state_map"][nid], prof["state_map"][nid]} == {"increased", "decreased"}
+            )
+            unique_b = len(set(prof["state_map"]) - set(anchor_prof["state_map"]))
+            hallmarks_added = len(prof["processes"] - anchor_prof["processes"])
+            row["partner_metrics"] = {
+                "opposing_loop_hits": opp_loops,
+                "total_loop_hits": tot_loops,
+                "convergent_genes": conv,
+                "opposing_genes": opp,
+                "unique_added_genes": unique_b,
+                "hallmarks_added": hallmarks_added,
+                "shared_direct_target": bool(prof["seed_ids"] & anchor_prof["seed_ids"]),
+            }
+        rows.append(row)
+
+    if anchor_prof:
+        if sort == "breadth":
+            rows.sort(key=lambda r: (-r["partner_metrics"]["unique_added_genes"], -r["partner_metrics"]["hallmarks_added"], -r["partner_metrics"]["opposing_loop_hits"], r["compound"]))
+        elif sort == "convergent":
+            rows.sort(key=lambda r: (-r["partner_metrics"]["convergent_genes"], -r["partner_metrics"]["opposing_loop_hits"], r["compound"]))
+        else:  # loops (default for partner mode)
+            rows.sort(key=lambda r: (-r["partner_metrics"]["opposing_loop_hits"], -r["partner_metrics"]["total_loop_hits"], -r["partner_metrics"]["convergent_genes"], -r["partner_metrics"]["unique_added_genes"], r["compound"]))
+    else:
+        if sort == "senmayo":
+            rows.sort(key=lambda r: (-r["senmayo_down"], r["senmayo_up"], -r["hallmarks_reached"], r["compound"]))
+        elif sort == "anti_senescence":
+            rows.sort(key=lambda r: (-(r["senescence_anti"] - r["senescence_pro"]), -r["senescence_anti"], r["compound"]))
+        elif sort == "genes":
+            rows.sort(key=lambda r: (-r["reached_genes"], -r["hallmarks_reached"], r["compound"]))
+        elif sort == "low_loops":
+            rows.sort(key=lambda r: (r["feedback_loops"], -r["hallmarks_reached"], -r["reached_genes"], r["compound"]))
+        else:  # hallmarks
+            rows.sort(key=lambda r: (-r["hallmarks_reached"], -r["reached_genes"], r["compound"]))
+
+    return {
+        "depth": depth,
+        "total_compounds": len(all_profiles),
+        "matched": len(rows),
+        "anchor": (
+            {
+                "compound": anchor_prof["compound"],
+                "drugage": anchor_prof["drugage"],
+                "targets": anchor_prof["targets"],
+                "reached_genes": anchor_prof["reached_genes"],
+                "hallmarks_reached": anchor_prof["hallmarks_reached"],
+                "feedback_loops": anchor_prof["feedback_loops"],
+            }
+            if anchor_prof else None
+        ),
+        "rows": rows[:limit],
+    }

@@ -1,0 +1,1670 @@
+entrez	symbol	disease_name	concept_id	disease_mim	source_name
+25	ABL1	Chronic myeloid leukemia	C0279543	608232	MONDO
+25	ABL1	Congenital heart defects and skeletal malformations syndrome	C4539857	617602	MONDO
+111	ADCY5	ADCY5-Related Movement Disorder	CN381233		GeneReviews
+111	ADCY5	Dyskinesia with orofacial involvement, autosomal recessive	C5562036	619647	MONDO
+111	ADCY5	Familial dyskinesia and facial myokymia	C1847627	606703	
+111	ADCY5	Monogenic Combined Dystonia	CN382596		GeneReviews
+111	ADCY5	Neurodevelopmental disorder with hyperkinetic movements and dyskinesia	C5562038	619651	MONDO
+183	AGT	Renal tubular dysgenesis	C0266313		MONDO
+183	AGT	Renal tubular dysgenesis of genetic origin	C5681536	267430	MONDO
+185	AGTR1	Essential hypertension	C0085580		MONDO
+185	AGTR1	Essential hypertension, genetic	CN305331	145500	MONDO
+185	AGTR1	Renal tubular dysgenesis	C0266313		MONDO
+185	AGTR1	Renal tubular dysgenesis of genetic origin	C5681536	267430	MONDO
+196	AHR	Foveal hypoplasia 3	C5975405	620958	MONDO
+196	AHR	Retinitis pigmentosa 85	C5193041	618345	MONDO
+207	AKT1	Colorectal cancer	C4722085	114500	MONDO
+207	AKT1	Colorectal neoplasm	C0009404		MONDO
+207	AKT1	Cowden syndrome 6	C3554519	615109	MONDO
+207	AKT1	Familial cancer of breast	C0346153	114480	
+207	AKT1	Malignant neoplasm of breast	C0006142		
+207	AKT1	Malignant neoplasm of ovary	C1140680	167000	
+207	AKT1	Neoplasm of breast	C1458155		NCBI curation
+207	AKT1	Neoplasm of ovary	C0919267		NCBI curation
+207	AKT1	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+207	AKT1	Proteus syndrome	C0085261	176920	MONDO
+207	AKT1	PTEN hamartoma tumor syndrome	C1959582		MONDO
+217	ALDH2	Alcohol sensitivity, acute	C2674838	610251	MONDO
+226	ALDOA	Glycogen storage disease	C0017919		NCBI curation
+226	ALDOA	Glycogen storage disease due to aldolase A deficiency	C0272066	611881	MONDO
+274	BIN1	Myopathy, centronuclear, 2	C6071832	255200	MONDO
+274	BIN1	Myotubular myopathy	C0175709		
+308	ANXA5	Pregnancy loss, recurrent, susceptibility	CN377665		MONDO
+308	ANXA5	Pregnancy loss, recurrent, susceptibility to, 3	C3280674	614391	MONDO
+308	ANXA5	Recurrent miscarriage	C0000809		
+331	XIAP	X-linked lymphoproliferative disease due to XIAP deficiency	C1845076	300635	MONDO
+331	XIAP	X-linked lymphoproliferative syndrome	C0549463		MONDO
+345	APOC3	Apolipoprotein c-III deficiency	C3151467	614028	MONDO
+348	APOE	Age related macular degeneration	C0242383		
+348	APOE	Age related macular degeneration 1	C1864205	603075	MONDO
+348	APOE	Alzheimer disease	C0002395		MONDO
+348	APOE	Alzheimer disease 3	C1843013	607822	MONDO
+348	APOE	Early-onset autosomal dominant Alzheimer disease	CN043596		MONDO
+348	APOE	Familial Alzheimer disease of late onset	C1863051	104310	
+348	APOE	Familial type 3 hyperlipoproteinemia	C0020479	617347	
+348	APOE	Hyperlipoproteinemia	C0020476		Human Phenotype Ontology
+348	APOE	Lipoprotein glomerulopathy	C2673196	611771	MONDO
+348	APOE	Sea-blue histiocyte syndrome	C0036489	269600	MONDO
+351	APP	Alzheimer disease	C0002395		MONDO
+351	APP	Alzheimer disease type 1	C1863052	104300	MONDO
+351	APP	Cerebral amyloid angiopathy, APP-related	C2751536	605714	MONDO
+351	APP	Early-onset autosomal dominant Alzheimer disease	CN043596		MONDO
+355	FAS	Autoimmune lymphoproliferative syndrome	C1328840		MONDO
+355	FAS	Autoimmune lymphoproliferative syndrome type 1	C2717884	601859	MONDO
+367	AR	Androgen resistance syndrome	C0039585	300068	
+367	AR	Bulbospinal neuronopathy	C1839259	313200	
+367	AR	Hypospadias 1, X-linked	C2678098	300633	MONDO
+367	AR	Partial androgen insensitivity syndrome	C0268301	312300	Orphanet
+367	AR	Prostate cancer, hereditary, X-linked 3	C5935569	301120	MONDO
+368	ABCC6	Arterial calcification of infancy	C1859727		MONDO
+368	ABCC6	Arterial calcification, generalized, of infancy, 2	C3276161	614473	MONDO
+368	ABCC6	Autosomal recessive inherited pseudoxanthoma elasticum	CN032334	264800	MONDO
+368	ABCC6	Inherited pseudoxanthoma elasticum	C1274225		MONDO
+368	ABCC6	Pseudoxanthoma elasticum	C0033847		
+368	ABCC6	Pseudoxanthoma elasticum, forme fruste	C1867450	177850	MONDO
+375	ARF1	Periventricular nodular heterotopia 8	C4748602	618185	MONDO
+387	RHOA	Ectodermal dysplasia with facial dysmorphism and acral, ocular, and brain anomalies	C5231477	618727	MONDO
+427	ASAH1	Acid ceramidase deficiency	C0268255	228000	
+427	ASAH1	ASAH1-related disorders	CN376120		MONDO
+427	ASAH1	Spinal muscular atrophy with progressive myoclonic epilepsy	C1834569	159950	
+444	ASPH	Facial dysmorphism, lens dislocation, anterior segment abnormalities, spontaneous filtering bleb syndrome	C1832167	601552	
+472	ATM	Ataxia-telangiectasia syndrome	C0004135	208900	NCBI curation
+472	ATM	ATM-related cancer predisposition	CN377759		MONDO
+472	ATM	Familial cancer of breast	C0346153	114480	
+472	ATM	Hereditary ataxia	C0004138		MONDO
+472	ATM	Malignant neoplasm of breast	C0006142		
+472	ATM	Neoplasm of breast	C1458155		NCBI curation
+527	ATP6V0C	Epilepsy, early-onset, 3, with or without developmental delay	C5882674	620465	MONDO
+539	ATP5O	Mitochondrial complex V (ATP synthase) deficiency, nuclear type 7	C5830482	620359	MONDO
+539	ATP5O	Nuclear Gene-Encoded Leigh Syndrome Spectrum	CN381513		GeneReviews
+545	ATR	Familial cutaneous telangiectasia and oropharyngeal predisposition cancer syndrome	C3281203	614564	MONDO
+545	ATR	Seckel syndrome 1	C4551474	210600	MONDO
+546	ATRX	Acquired hemoglobin H disease	C0585216	300448	
+546	ATRX	Alpha thalassemia X-linked intellectual disability syndrome	C1845055	301040	
+546	ATRX	Alpha-thalassemia/intellectual disability syndrome	C0475813		NCBI curation
+546	ATRX	Intellectual disability-hypotonic facies syndrome, X-linked, 1	C4759781	309580	MONDO
+558	AXL	Isolated congenital hypogonadotropic hypogonadism	C5679849		Orphanet
+581	BAX	Acute lymphoid leukemia	C0023449	613065	
+581	BAX	Colorectal cancer	C4722085	114500	MONDO
+581	BAX	Colorectal neoplasm	C0009404		MONDO
+595	CCND1	Colorectal cancer	C4722085	114500	MONDO
+595	CCND1	Colorectal neoplasm	C0009404		MONDO
+595	CCND1	Multiple myeloma	C0026764	254500	Human Phenotype Ontology
+595	CCND1	Von Hippel-Lindau syndrome	C0019562	193300	
+640	BLK	Maturity-onset diabetes of the young	C0342276		MONDO
+640	BLK	Maturity-onset diabetes of the young, type 11	C3150618	613375	
+641	BLM	Ashkenazi Jewish disorders	CN118946		NCBI curation
+641	BLM	Bloom syndrome	C0005859	210900	MONDO
+644	BLVRA	Hyperbiliverdinemia	C3279964	614156	MONDO
+652	BMP4	Microphthalmia with brain and digit anomaly	C1864689	607932	
+652	BMP4	Orofacial cleft	C3266076		OMIM phenotypic series
+652	BMP4	Orofacial cleft 11	C2677434	600625	MONDO
+659	BMPR2	Heritable pulmonary arterial hypertension	C0340543		MONDO
+659	BMPR2	Idiopathic and/or familial pulmonary arterial hypertension	C5679820		Orphanet
+659	BMPR2	Idiopathic pulmonary arterial hypertension	C3203102		MONDO
+659	BMPR2	Primary pulmonary hypertension	C0152171		NCBI curation
+659	BMPR2	Pulmonary hypertension, primary, 1	C4552070	178600	MONDO
+659	BMPR2	Pulmonary venoocclusive disease	C0034091		OMIM phenotypic series
+659	BMPR2	Pulmonary venoocclusive disease 1	C3887658	265450	MONDO
+672	BRCA1	Breast-ovarian cancer, familial, susceptibility to, 1	C2676676	604370	MONDO
+672	BRCA1	Familial cancer of breast	C0346153	114480	
+672	BRCA1	Fanconi anemia	C0015625		OMIM phenotypic series
+672	BRCA1	Fanconi anemia, complementation group S	C4554406	617883	MONDO
+672	BRCA1	Hereditary breast and ovarian cancer syndrome	C0677776		NCBI curation
+672	BRCA1	Malignant neoplasm of breast	C0006142		
+672	BRCA1	Neoplasm of breast	C1458155		NCBI curation
+672	BRCA1	Pancreatic cancer, susceptibility to, 4	C3280442	614320	MONDO
+673	BRAF	Cardio-facio-cutaneous syndrome	C1275081		
+673	BRAF	Cardiofaciocutaneous syndrome 1	C6071776	115150	MONDO
+673	BRAF	Cetuximab response	CN077967		
+673	BRAF	Colorectal cancer	C4722085	114500	MONDO
+673	BRAF	Colorectal neoplasm	C0009404		MONDO
+673	BRAF	Dabrafenib response	CN239586		NCBI curation
+673	BRAF	Familial atypical multiple mole melanoma syndrome	C2314896		MONDO
+673	BRAF	Familial melanoma	C1512419		MONDO
+673	BRAF	LEOPARD syndrome 3	C3150971	613707	MONDO
+673	BRAF	Malignant melanoma	C0025202		
+673	BRAF	Malignant melanoma of skin	C0151779		
+673	BRAF	Malignant neoplasm of lung	C0242379	211980	
+673	BRAF	Melanoma, cutaneous malignant, susceptibility to, 1	C1835047	155600	MONDO
+673	BRAF	Neoplasm of lung	C0024121		
+673	BRAF	Noonan syndrome	C0028326		OMIM phenotypic series
+673	BRAF	Noonan syndrome 7	C3150970	613706	MONDO
+673	BRAF	Noonan syndrome with multiple lentigines	C0175704		MONDO
+673	BRAF	Panitumumab response	CN077999		
+673	BRAF	RASopathy	C5555857		MONDO
+673	BRAF	Vemurafenib response	CN239577		NCBI curation
+675	BRCA2	Breast-ovarian cancer, familial, susceptibility to, 2	C2675520	612555	MONDO
+675	BRCA2	Familial cancer of breast	C0346153	114480	
+675	BRCA2	Familial prostate cancer	C2931456	176807	NCBI curation
+675	BRCA2	Fanconi anemia	C0015625		OMIM phenotypic series
+675	BRCA2	Fanconi anemia complementation group D1	C1838457	605724	MONDO
+675	BRCA2	Glioma	C0017638		Human Phenotype Ontology
+675	BRCA2	Glioma susceptibility 3	C2751641	613029	MONDO
+675	BRCA2	Hereditary breast and ovarian cancer syndrome	C0677776		NCBI curation
+675	BRCA2	Hereditary Wilms tumor	C0677779		MONDO
+675	BRCA2	Kidney Wilms tumor	CN305775		MONDO
+675	BRCA2	Malignant neoplasm of breast	C0006142		
+675	BRCA2	Malignant neoplasm of prostate	C0376358		
+675	BRCA2	Medulloblastoma	C0025149	155255	Human Phenotype Ontology
+675	BRCA2	Neoplasm of breast	C1458155		NCBI curation
+675	BRCA2	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+675	BRCA2	Nephroblastoma	C0027708		Human Phenotype Ontology
+675	BRCA2	Pancreatic cancer, susceptibility to, 2	C3150546	613347	MONDO
+675	BRCA2	Wilms tumor 1	C6071930	194070	MONDO
+699	BUB1	Colorectal cancer	C4722085	114500	MONDO
+699	BUB1	Colorectal neoplasm	C0009404		MONDO
+699	BUB1	Microcephaly 30, primary, autosomal recessive	C5774280	620183	MONDO
+701	BUB1B	Colorectal cancer	C4722085	114500	MONDO
+701	BUB1B	Colorectal neoplasm	C0009404		MONDO
+701	BUB1B	Mosaic variegated aneuploidy syndrome	C4551972		MONDO
+701	BUB1B	Mosaic variegated aneuploidy syndrome 1	C1850343	257300	MONDO
+701	BUB1B	Premature chromatid separation trait	C1864389	176430	MONDO
+712	C1QA	C1Q deficiency	C3150902		MONDO
+712	C1QA	C1Q deficiency 1	CN376805	613652	MONDO
+773	CACNA1A	DEVELOPMENTAL AND EPILEPTIC ENCEPHALOPATHY 42B	CN382336	621692	OMIM
+773	CACNA1A	Developmental and epileptic encephalopathy, 42	C4310716	617106	MONDO
+773	CACNA1A	Episodic ataxia	C1720189		Human Phenotype Ontology
+773	CACNA1A	Episodic ataxia type 2	C1720416	108500	MONDO
+773	CACNA1A	Familial hemiplegic migraine	C0338484		MONDO
+773	CACNA1A	Familial hemiplegic migraine type 1	C1832884	141500	
+773	CACNA1A	Hemiplegic migraine	C0270862		
+773	CACNA1A	Hereditary ataxia	C0004138		MONDO
+773	CACNA1A	Spinocerebellar ataxia type 6	C0752124	183086	MONDO
+811	CALR	Essential thrombocythemia	C0040028		MONDO
+811	CALR	Primary myelofibrosis	C0001815	254450	MONDO
+811	CALR	Thrombocythemia 1	C3277671	187950	MONDO
+826	CAPNS1	Pulmonary hypertension, primary, 6	C5935600	620777	MONDO
+835	CASP2	Intellectual developmental disorder, autosomal recessive 80, with variant lissencephaly	C5882733	620653	MONDO
+847	CAT	Acatalasemia	C0268419	614097	
+857	CAV1	Berardinelli-Seip congenital lipodystrophy	CN262437		MONDO
+857	CAV1	Congenital generalized lipodystrophy	C0221032		Human Phenotype Ontology
+857	CAV1	Congenital generalized lipodystrophy type 3	C2675861	612526	MONDO
+857	CAV1	Familial partial lipodystrophy	C0271694		MONDO
+857	CAV1	Heritable pulmonary arterial hypertension	C0340543		MONDO
+857	CAV1	Idiopathic and/or familial pulmonary arterial hypertension	C5679820		MONDO
+857	CAV1	Idiopathic pulmonary arterial hypertension	C3203102		MONDO
+857	CAV1	Partial lipodystrophy, congenital cataracts, and neurodegeneration syndrome	C3807567	606721	MONDO
+857	CAV1	Primary pulmonary hypertension	C0152171		NCBI curation
+857	CAV1	Pulmonary hypertension, primary, 3	C3809192	615343	MONDO
+861	RUNX1	Acute myeloid leukemia	C0023467	601626	Human Phenotype Ontology
+861	RUNX1	Familial platelet syndrome with predisposition to acute myelogenous leukemia	C1832388	601399	
+875	CBS	Cystathionine beta-synthase deficiency	C0751202	236200	
+875	CBS	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+940	CD28	Immunodeficiency 123 with HPV-related verrucosis	C5935639	620901	MONDO
+959	CD40LG	X-linked hyper-IgM syndrome	C0398689	308230	
+990	CDC6	Meier-Gorlin syndrome	C1868684		MONDO
+990	CDC6	Meier-Gorlin syndrome 5	C3151126	613805	MONDO
+998	CDC42	Macrothrombocytopenia, lymphedema, developmental delay, facial dysmorphism, camptodactyly syndrome	C4225222	616737	
+999	CDH1	Blepharocheilodontic syndrome 1	C4551988	119580	MONDO
+999	CDH1	Endometrial carcinoma	C0476089	608089	Human Phenotype Ontology
+999	CDH1	Familial cancer of breast	C0346153	114480	
+999	CDH1	Hereditary diffuse gastric adenocarcinoma	C1708349	137215	MONDO
+999	CDH1	Malignant neoplasm of breast	C0006142		
+999	CDH1	Malignant neoplasm of endometrium of corpus uteri	C0007103		
+999	CDH1	Malignant neoplasm of ovary	C1140680	167000	
+999	CDH1	Neoplasm of breast	C1458155		NCBI curation
+999	CDH1	Neoplasm of ovary	C0919267		NCBI curation
+999	CDH1	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+1019	CDK4	Familial melanoma	C1512419		MONDO
+1019	CDK4	Malignant melanoma	C0025202		
+1019	CDK4	Malignant melanoma of skin	C0151779		
+1019	CDK4	Melanoma, cutaneous malignant, susceptibility to, 3	C1836892	609048	MONDO
+1019	CDK4	Microcephaly 31, primary, autosomal recessive	C6096023	621507	MONDO
+1020	CDK5	Lissencephaly 7 with cerebellar hypoplasia	C4225359	616342	MONDO
+1021	CDK6	Autosomal recessive primary microcephaly	C3711387		MONDO
+1021	CDK6	Microcephaly 12, primary, autosomal recessive	C4015156	616080	MONDO
+1027	CDKN1B	Multiple endocrine neoplasia type 4	C1970712	610755	MONDO
+1028	CDKN1C	Beckwith-Wiedemann syndrome	C0004903	130650	MONDO
+1028	CDKN1C	Intrauterine growth restriction, metaphyseal dysplasia, adrenal hypoplasia congenita, and genital anomaly syndrome	C1846009	614732	
+1028	CDKN1C	Russell-Silver syndrome	C0175693		
+1029	CDKN2A	CDKN2A Cancer Predisposition	CN381201		GeneReviews
+1029	CDKN2A	Familial atypical multiple mole melanoma syndrome	C2314896		MONDO
+1029	CDKN2A	Familial melanoma	C1512419		MONDO
+1029	CDKN2A	Malignant melanoma	C0025202		
+1029	CDKN2A	Malignant melanoma of skin	C0151779		
+1029	CDKN2A	Melanoma and neural system tumor syndrome	C1835042	155755	MONDO
+1029	CDKN2A	Melanoma, cutaneous malignant, susceptibility to, 2	C1835044	155601	MONDO
+1029	CDKN2A	Melanoma-pancreatic cancer syndrome	C1838547	606719	MONDO
+1050	CEBPA	Acute myeloid leukemia	C0023467	601626	Human Phenotype Ontology
+1050	CEBPA	CEBPA-Associated Familial Acute Myeloid Leukemia	CN382210		GeneReviews
+1071	CETP	Hyperalphalipoproteinemia 1	C3149462	143470	NCBI curation
+1104	RCC1	Infection-induced acute-onset axonal neuropathy	C6065907	621333	MONDO
+1111	CHEK1	Oocyte/zygote/embryo maturation arrest 21	C5882722	620610	MONDO
+1147	CHUK	Bartsocas-Papas syndrome 2	C5543445	619339	MONDO
+1147	CHUK	Fetal encasement syndrome	C3150891	613630	
+1161	ERCC8	Cockayne syndrome	C0009207		MONDO
+1161	ERCC8	Cockayne syndrome type 1	C0751039	216400	MONDO
+1161	ERCC8	UV-sensitive syndrome 2	C3553298	614621	MONDO
+1200	TPP1	Childhood-onset autosomal recessive slowly progressive spinocerebellar ataxia	C1836474	609270	Orphanet
+1200	TPP1	Juvenile neuronal ceroid lipofuscinosis	C6022433		MONDO
+1200	TPP1	Neuronal ceroid lipofuscinosis	C0027877		MONDO
+1200	TPP1	Neuronal ceroid lipofuscinosis type 2	C1876161	204500	
+1385	CREB1	Angiomatoid fibrous histiocytoma	C1266127	612160	
+1387	CREBBP	Menke Hennekam syndrome	C5681632		
+1387	CREBBP	Menke-Hennekam syndrome 1	C5193034	618332	MONDO
+1387	CREBBP	Rubinstein-Taybi syndrome	C0035934		OMIM phenotypic series
+1387	CREBBP	Rubinstein-Taybi syndrome due to CREBBP mutations	C4551859	180849	MONDO
+1457	CSNK2A1	Okur-Chung neurodevelopmental syndrome	C4310739	617062	MONDO
+1462	VCAN	VCAN-Related Vitreoretinopathy	CN382129		GeneReviews
+1462	VCAN	Wagner syndrome	C1840452	143200	NCBI curation
+1490	CTGF	Kyphomelic dysplasia	C0432239	211350	MONDO
+1490	CTGF	Spondyloepimetaphyseal dysplasia, Li-Shao-Li type	C6012697	621099	MONDO
+1491	CTH	Cystathioninuria	C0220993	219500	MONDO
+1499	CTNNB1	Colorectal cancer	C4722085	114500	MONDO
+1499	CTNNB1	Colorectal neoplasm	C0009404		MONDO
+1499	CTNNB1	Exudative vitreoretinopathy 7	C4539767	617572	MONDO
+1499	CTNNB1	Glioma	C0017638		MONDO
+1499	CTNNB1	Hepatocellular carcinoma	C2239176	114550	MONDO
+1499	CTNNB1	Malignant neoplasm of ovary	C1140680	167000	
+1499	CTNNB1	Medulloblastoma	C0025149	155255	Human Phenotype Ontology
+1499	CTNNB1	Neoplasm of ovary	C0919267		NCBI curation
+1499	CTNNB1	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+1499	CTNNB1	Pilomatrixoma	C0206711	132600	Human Phenotype Ontology
+1499	CTNNB1	Severe intellectual disability-progressive spastic diplegia syndrome	C3554449	615075	MONDO
+1508	CTSB	Keratolytic winter erythema	C0406756	148370	MONDO
+1508	CTSB	Pancreatitis	C0030305		GeneReviews
+1509	CTSD	Adult neuronal ceroid lipofuscinosis	C0022797		MONDO
+1509	CTSD	Congenital neuronal ceroid lipofuscinosis type 10	C1864669	610127	
+1509	CTSD	Neuronal ceroid lipofuscinosis	C0027877		MONDO
+1523	CUX1	Global developmental delay with or without impaired intellectual development	C5193032	618330	MONDO
+1536	CYBB	Chronic granulomatous disease	C0018203		MONDO
+1536	CYBB	Granulomatous disease, chronic, X-linked	C1844376	306400	MONDO
+1536	CYBB	X-linked Mendelian susceptibility to mycobacterial diseases due to CYBB deficiency	C1970859	300645	MONDO
+1610	DAO	Amyotrophic lateral sclerosis	C0002736		OMIM phenotypic series
+1642	DDB1	White-Kernohan syndrome	C5543635	619426	MONDO
+1643	DDB2	Xeroderma pigmentosum	C0043346		MONDO
+1643	DDB2	Xeroderma pigmentosum, group E	C1848411	278740	
+1660	DHX9	Intellectual developmental disorder, autosomal dominant 75	C5975482	620988	MONDO
+1718	DHCR24	Desmosterolosis	C1865596	602398	MONDO
+1727	CYB5R3	Autosomal recessive congenital methemoglobinemia	C6071791	250800	
+1727	CYB5R3	Congenital methemoglobinemia	C0272087		
+1736	DKC1	Cataracts, hearing impairment, nephrotic syndrome, and enterocolitis 1	C5829571	301108	MONDO
+1736	DKC1	Dyskeratosis congenita	C0265965		OMIM phenotypic series
+1736	DKC1	Dyskeratosis congenita and related telomere biology disorder	CN381188		MONDO
+1736	DKC1	Pulmonary Fibrosis Predisposition	CN381507		GeneReviews
+1736	DKC1	X-linked dyskeratosis congenita	C1148551	305000	
+1786	DNMT1	Autosomal dominant cerebellar ataxia, deafness and narcolepsy syndrome	C4302668	604121	
+1786	DNMT1	DNMT1-related disorder	CN381527		NCBI curation
+1786	DNMT1	Hereditary sensory autonomic neuropathy type IE	C3279885	614116	
+1788	DNMT3A	Acute myeloid leukemia	C0023467	601626	Human Phenotype Ontology
+1788	DNMT3A	DNMT3A-related overgrowth syndrome	C4014545	615879	
+1788	DNMT3A	Heyn-Sproul-Jackson syndrome	C5231475	618724	MONDO
+1789	DNMT3B	Centromeric instability of chromosomes 1,9 and 16 and immunodeficiency	C0398788		
+1789	DNMT3B	Facioscapulohumeral muscular dystrophy	C0238288		MONDO
+1789	DNMT3B	Facioscapulohumeral muscular dystrophy 4, digenic	C5561960	619478	MONDO
+1789	DNMT3B	Immunodeficiency-centromeric instability-facial anomalies syndrome 1	C4551557	242860	MONDO
+1848	DUSP6	Hypogonadotropic hypogonadism 19 with or without anosmia	C3808981	615269	MONDO
+1848	DUSP6	Isolated congenital hypogonadotropic hypogonadism	C5679849		Orphanet
+1859	DYRK1A	DYRK1A-related intellectual disability syndrome	C5568143	614104	MONDO
+1938	EEF2	Spinocerebellar ataxia type 26	C1836395	609306	MONDO
+1950	EGF	Renal hypomagnesemia 4	C2673648	611718	MONDO
+1956	EGFR	Cetuximab response	CN077967		
+1956	EGFR	Inflammatory skin and bowel disease, neonatal, 2	C4015130	616069	MONDO
+1956	EGFR	Malignant neoplasm of lung	C0242379	211980	
+1956	EGFR	Neoplasm of lung	C0024121		
+1956	EGFR	Panitumumab response	CN077999		
+1959	EGR2	Charcot-Marie-Tooth disease	C0007959		OMIM phenotypic series
+1959	EGR2	Charcot-Marie-Tooth disease type 4	C4082197		MONDO
+1959	EGR2	Charcot-Marie-Tooth disease type 4E	C4721436	605253	MONDO
+1959	EGR2	Charcot-Marie-Tooth disease type ID	C1843247	607678	
+1959	EGR2	Congenital hypomyelinating neuropathy	C0393818		NCBI curation
+1959	EGR2	Déjérine-Sottas disease	C0011195	145900	
+1959	EGR2	Hereditary sensory-motor neuropathy, type I	C0751036		
+1977	EIF4E	Autism, susceptibility to, 19	C3554495	615091	MONDO
+2006	ELN	Cutis laxa, autosomal dominant	C0268350		
+2006	ELN	Cutis laxa, autosomal dominant 1	C3276539	123700	MONDO
+2006	ELN	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+2006	ELN	Supravalvar aortic stenosis	C0003499	185500	
+2006	ELN	Williams syndrome	C0175702	194050	MONDO
+2010	EMD	Cardiomyopathy, dilated, 3C	C6096014	301163	MONDO
+2010	EMD	Emery-Dreifuss muscular dystrophy	C0410189		OMIM phenotypic series
+2010	EMD	Emery-Dreifuss muscular dystrophy 1, X-linked	C6071991	310300	MONDO
+2010	EMD	X-linked Emery-Dreifuss muscular dystrophy	C0751337		MONDO
+2022	ENG	Heritable pulmonary arterial hypertension	C0340543		MONDO
+2022	ENG	Idiopathic and/or familial pulmonary arterial hypertension	C5679820		MONDO
+2022	ENG	Idiopathic pulmonary arterial hypertension	C3203102		MONDO
+2022	ENG	Osler hemorrhagic telangiectasia syndrome	C0039445		NCBI curation
+2022	ENG	Primary pulmonary hypertension	C0152171		NCBI curation
+2022	ENG	Telangiectasia, hereditary hemorrhagic, type 1	C4551861	187300	MONDO
+2033	EP300	Colorectal cancer	C4722085	114500	MONDO
+2033	EP300	Colorectal neoplasm	C0009404		MONDO
+2033	EP300	Menke Hennekam syndrome	C5681632		
+2033	EP300	Menke-Hennekam syndrome 2	C5193035	618333	MONDO
+2033	EP300	Rubinstein-Taybi syndrome	C0035934		OMIM phenotypic series
+2033	EP300	Rubinstein-Taybi syndrome due to EP300 haploinsufficiency	C3150941	613684	MONDO
+2034	EPAS1	Erythrocytosis, familial, 4	C2673187	611783	MONDO
+2034	EPAS1	Familial erythrocytosis	C0152264		
+2034	EPAS1	Mosaic EPAS1 Gain-of-Function Spectrum	CN381474		GeneReviews
+2057	EPOR	Familial erythrocytosis	C0152264		
+2057	EPOR	Primary familial polycythemia due to EPO receptor mutation	C4551637	133100	MONDO
+2059	EPS8	Autosomal recessive nonsyndromic hearing loss 102	C3892050	615974	MONDO
+2064	ERBB2	Cetuximab response	CN077967		
+2064	ERBB2	Glioma	C0017638		MONDO
+2064	ERBB2	Glioma susceptibility 1	C2750850	137800	MONDO
+2064	ERBB2	Malignant neoplasm of lung	C0242379	211980	
+2064	ERBB2	Malignant neoplasm of ovary	C1140680	167000	
+2064	ERBB2	Malignant neoplasm of stomach	C0024623	613659	
+2064	ERBB2	Neoplasm of lung	C0024121		
+2064	ERBB2	Neoplasm of ovary	C0919267		NCBI curation
+2064	ERBB2	Neoplasm of stomach	C0038356		
+2064	ERBB2	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+2064	ERBB2	Panitumumab response	CN077999		
+2064	ERBB2	Pertuzumab response	CN233145		NCBI curation
+2064	ERBB2	Trastuzumab response	CN078025		
+2064	ERBB2	Visceral neuropathy, familial, 2, autosomal recessive	C5561950	619465	MONDO
+2067	ERCC1	Cerebrooculofacioskeletal syndrome 4	C1853100	610758	MONDO
+2067	ERCC1	Xeroderma pigmentosum	C0043346		MONDO
+2068	ERCC2	Cerebrooculofacioskeletal syndrome 2	C1853102	610756	MONDO
+2068	ERCC2	Trichothiodystrophy 1, photosensitive	C6072179	601675	MONDO
+2068	ERCC2	Xeroderma pigmentosum	C0043346		MONDO
+2068	ERCC2	Xeroderma pigmentosum, group D	C0268138	278730	
+2071	ERCC3	Trichothiodystrophy 2, photosensitive	C4225344	616390	MONDO
+2071	ERCC3	Xeroderma pigmentosum	C0043346		MONDO
+2071	ERCC3	Xeroderma pigmentosum, group B	C0268136	610651	
+2072	ERCC4	Fanconi anemia	C0015625		OMIM phenotypic series
+2072	ERCC4	Fanconi anemia complementation group Q	C3808988	615272	MONDO
+2072	ERCC4	Xeroderma pigmentosum	C0043346		MONDO
+2072	ERCC4	Xeroderma pigmentosum, group F	C0268140	278760	
+2072	ERCC4	XFE progeroid syndrome	C1970416	610965	MONDO
+2073	ERCC5	Cerebrooculofacioskeletal syndrome 3	C1851443	616570	MONDO
+2073	ERCC5	Xeroderma pigmentosum	C0043346		MONDO
+2073	ERCC5	Xeroderma pigmentosum, group G	C0268141	278780	
+2074	ERCC6	Age related macular degeneration	C0242383		
+2074	ERCC6	Age related macular degeneration 5	C3151063	613761	MONDO
+2074	ERCC6	Cerebrooculofacioskeletal syndrome 1	C0220722	214150	MONDO
+2074	ERCC6	Cockayne syndrome	C0009207		MONDO
+2074	ERCC6	Cockayne syndrome type 2	C0751038	133540	MONDO
+2074	ERCC6	DE SANCTIS-CACCHIONE SYNDROME	C0265201	278800	OMIM
+2074	ERCC6	Malignant neoplasm of lung	C0242379	211980	
+2074	ERCC6	Neoplasm of lung	C0024121		
+2074	ERCC6	Premature ovarian failure 11	C4310783	616946	MONDO
+2074	ERCC6	UV-sensitive syndrome 1	C3551173	600630	MONDO
+2099	ESR1	Estrogen resistance syndrome	C3809250	615363	MONDO
+2099	ESR1	Familial cancer of breast	C0346153	114480	
+2099	ESR1	Malignant neoplasm of breast	C0006142		
+2099	ESR1	Migraine	C0149931		Human Phenotype Ontology
+2099	ESR1	Migraine with or without aura, susceptibility to	CN300932		MONDO
+2099	ESR1	Migraine with or without aura, susceptibility to, 1	C3887485	157300	MONDO
+2099	ESR1	Myocardial infarction, susceptibility to	C1832662	608446	MONDO
+2099	ESR1	Neoplasm of breast	C1458155		NCBI curation
+2103	ESRRB	Autosomal recessive nonsyndromic hearing loss 35	C1837857	608565	MONDO
+2103	ESRRB	Autosomal Recessive Nonsyndromic Hearing Loss and Deafness	CN043650		NCBI curation
+2103	ESRRB	Genetic hearing loss	C0236038		NCBI curation
+2103	ESRRB	Non-syndromic genetic hearing loss	C5680182		
+2120	ETV6	Acute myeloid leukemia	C0023467	601626	Human Phenotype Ontology
+2120	ETV6	ETV6-Related Thrombocytopenia and Predisposition to Leukemia	C5554998		GeneReviews
+2120	ETV6	Thrombocytopenia 5	C4015537	616216	MONDO
+2130	EWSR1	Ewing sarcoma	C0553580	612219	Human Phenotype Ontology
+2130	EWSR1	Peripheral neuroepithelioma	C3489398		Human Phenotype Ontology
+2146	EZH2	Weaver syndrome	C0265210	277590	MONDO
+2177	FANCD2	Fanconi anemia	C0015625		OMIM phenotypic series
+2177	FANCD2	Fanconi anemia complementation group D2	C3160738	227646	MONDO
+2202	EFEMP1	Cutis laxa, autosomal recessive, type 1d	C5935602	620780	MONDO
+2202	EFEMP1	Dominant drusen	C1832174	126600	
+2202	EFEMP1	Glaucoma	C0017601		MONDO
+2202	EFEMP1	Glaucoma 1, open angle, H	C1969811	611276	MONDO
+2224	FDPS	Porokeratosis 9, multiple types	C4225262	616631	MONDO
+2260	FGFR1	Acrocephalosyndactyly type V	C0220658	101600	
+2260	FGFR1	Craniosynostosis syndrome	C0010278		
+2260	FGFR1	Encephalocraniocutaneous lipomatosis	C0406612	613001	MONDO
+2260	FGFR1	FGFR Craniosynostosis Syndromes	CN381498		GeneReviews
+2260	FGFR1	FGFR2-related craniosynostosis	CN231480		NCBI curation
+2260	FGFR1	Hartsfield syndrome	C1845146	615465	NCBI curation
+2260	FGFR1	Holoprosencephaly sequence	C0079541		
+2260	FGFR1	Hypogonadism with anosmia	C0162809		
+2260	FGFR1	Hypogonadotropic hypogonadism 2 with or without anosmia	C1563720	147950	MONDO
+2260	FGFR1	Interfrontal craniofaciosynostosis	C0432122	190440	
+2260	FGFR1	Isolated congenital hypogonadotropic hypogonadism	C5679849		Orphanet
+2260	FGFR1	Jackson-Weiss syndrome	C0795998	123150	MONDO
+2260	FGFR1	Osteoglophonic dysplasia	C0432283	166250	MONDO
+2260	FGFR1	TWIST1-related craniosynostosis	C4551902	123100	MONDO
+2261	FGFR3	Achondroplasia	C0001080	100800	GeneReviews
+2261	FGFR3	Camptodactyly and tall stature with scoliosis and hearing loss syndrome	C1864852	610474	
+2261	FGFR3	Colorectal cancer	C4722085	114500	MONDO
+2261	FGFR3	Colorectal neoplasm	C0009404		MONDO
+2261	FGFR3	Craniosynostosis syndrome	C0010278		
+2261	FGFR3	Crouzon syndrome with acanthosis nigricans	C2677099	612247	
+2261	FGFR3	Epidermal nevus	C0334082	162900	Human Phenotype Ontology
+2261	FGFR3	FGFR Craniosynostosis Syndromes	CN381498		GeneReviews
+2261	FGFR3	Germ cell neoplasm of testis	C1336708	273300	
+2261	FGFR3	Hypochondroplasia	C0410529	146000	GeneReviews
+2261	FGFR3	Lacrimoauriculodentodigital syndrome 2	C5774286	620192	MONDO
+2261	FGFR3	Levy-Hollister syndrome	C0265269		
+2261	FGFR3	Malignant neoplasm of cervix uteri	C0007847	603956	
+2261	FGFR3	Malignant neoplasm of testis	C0153594		
+2261	FGFR3	Malignant neoplasm of urinary bladder	C0005684	109800	
+2261	FGFR3	Muenke syndrome	C1864436	602849	MONDO
+2261	FGFR3	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+2261	FGFR3	Severe achondroplasia, developmental delay, acanthosis nigricans syndrome	C2674173	616482	
+2261	FGFR3	Thanatophoric dysplasia	C0039743		MONDO
+2261	FGFR3	Thanatophoric dysplasia, type 1	C1868678	187600	
+2261	FGFR3	Thanatophoric dysplasia, type 2	C1300257	187601	
+2261	FGFR3	TWIST1-related craniosynostosis	C4551902	123100	MONDO
+2263	FGFR2	Acrocephalosyndactyly type I	C0001193	101200	
+2263	FGFR2	Acrocephalosyndactyly type V	C0220658	101600	
+2263	FGFR2	Antley-Bixler syndrome	C5234850		MONDO
+2263	FGFR2	Antley-Bixler syndrome without genital anomalies or disordered steroidogenesis	C2936791	207410	MONDO
+2263	FGFR2	Bent bone dysplasia syndrome 1	C3281247	614592	MONDO
+2263	FGFR2	Craniosynostosis syndrome	C0010278		
+2263	FGFR2	Crouzon syndrome	C0010273	123500	MONDO
+2263	FGFR2	Cutis gyrata syndrome of Beare and Stevenson	C1852406	123790	
+2263	FGFR2	Familial bent bone dysplasia syndrome	CN322353		MONDO
+2263	FGFR2	Familial scaphocephaly syndrome McGillivray type	C1865070	609579	
+2263	FGFR2	FGFR Craniosynostosis Syndromes	CN381498		GeneReviews
+2263	FGFR2	FGFR2-related craniosynostosis	CN231480		NCBI curation
+2263	FGFR2	Jackson-Weiss syndrome	C0795998	123150	MONDO
+2263	FGFR2	LADD syndrome 1	C5774323	149730	MONDO
+2263	FGFR2	Levy-Hollister syndrome	C0265269		
+2263	FGFR2	Malignant neoplasm of stomach	C0024623	613659	
+2263	FGFR2	Neoplasm of stomach	C0038356		
+2263	FGFR2	Saethre-Chotzen syndrome	C0175699	101400	MONDO
+2263	FGFR2	TWIST1-related craniosynostosis	C4551902	123100	MONDO
+2308	FOXO1	Alveolar rhabdomyosarcoma	C0206655	268220	MONDO
+2395	FXN	Friedreich ataxia	C0016719		MONDO
+2395	FXN	Friedreich ataxia 1	C1856689	229300	MONDO
+2395	FXN	Hereditary ataxia	C0004138		MONDO
+2475	MTOR	Focal cortical dysplasia type II	C1846385	607341	
+2475	MTOR	Macrocephaly, intellectual disability, neurodevelopmental disorder, small thorax syndrome	C4225259	616638	
+2532	ACKR1	Duffy Blood group system	C0013278	110700	
+2532	ACKR1	Malaria, susceptibility to	C1970028	611162	MONDO
+2532	ACKR1	White blood cell count quantitative trait locus 1	C2676078	611862	NCBI curation
+2539	G6PD	G-6-PD class I variant anemia	C2720289	300908	
+2539	G6PD	Malaria, susceptibility to	C1970028	611162	MONDO
+2539	G6PD	Pegloticase response	CN575653		NCBI curation
+2539	G6PD	Primaquine response	CN322745		NCBI curation
+2539	G6PD	Rasburicase response	CN078005		
+2539	G6PD	Tafenoquine response	CN262925		NCBI curation
+2626	GATA4	Atrial septal defect	C0018817		Human Phenotype Ontology
+2626	GATA4	Atrial septal defect 2	C1842778	607941	MONDO
+2626	GATA4	Atrioventricular septal defect 4	C3280781	614430	MONDO
+2626	GATA4	Familial atrioventricular septal defect	CN029142		MONDO
+2626	GATA4	Testicular anomalies with or without congenital heart disease	C3809858	615542	MONDO
+2626	GATA4	Tetralogy of Fallot	C0039685	187500	Human Phenotype Ontology
+2626	GATA4	Ventricular septal defect 1	C3280777	614429	MONDO
+2688	GH1	Ateleiotic dwarfism	C0342573	262400	
+2688	GH1	Autosomal dominant isolated somatotropin deficiency	C0271567	173100	
+2688	GH1	Idiopathic growth hormone deficiency	C0342381		
+2688	GH1	Isolated growth hormone deficiency type IB	C2748571	612781	MONDO
+2688	GH1	Juvenile amyotrophic lateral sclerosis with dementia	C1859806	205200	MONDO
+2688	GH1	Short stature due to growth hormone qualitative anomaly	C1849779	262650	MONDO
+2690	GHR	Familial hypercholesterolemia	C0020445		MONDO
+2690	GHR	Fredrickson type IIa hyperlipoproteinemia	C0745103	143890	
+2690	GHR	Hyperlipoproteinemia	C0020476		Human Phenotype Ontology
+2690	GHR	Laron-type isolated somatotropin defect	C0271568	262500	
+2690	GHR	Short stature due to partial GHR deficiency	C1858656	604271	MONDO
+2692	GHRHR	Isolated growth hormone deficiency, type 4	C4722273	618157	MONDO
+2697	GJA1	Autosomal dominant palmoplantar keratoderma and congenital alopecia	C4304669	104100	MONDO
+2697	GJA1	Autosomal recessive craniometaphyseal dysplasia	C2931244	218400	
+2697	GJA1	Ectodermal dysplasia-ocular malformation syndrome	C0812437	164200	
+2697	GJA1	Erythrokeratodermia variabilis et progressiva 3	C4479619	617525	MONDO
+2697	GJA1	Oculodentodigital dysplasia, autosomal recessive	C2749477	257850	MONDO
+2697	GJA1	Syndactyly type 3	C1861366	186100	MONDO
+2719	GPC3	Hereditary Wilms tumor	C0677779		MONDO
+2719	GPC3	Kidney Wilms tumor	CN305775		MONDO
+2719	GPC3	Nephroblastoma	C0027708		Human Phenotype Ontology
+2719	GPC3	Simpson-Golabi-Behmel syndrome	C4317043		MONDO
+2719	GPC3	Simpson-Golabi-Behmel syndrome type 1	C0796154	312870	MONDO
+2719	GPC3	Wilms tumor 1	C6071930	194070	MONDO
+2729	GCLC	Gamma-glutamylcysteine synthetase deficiency	C1856603	230450	MONDO
+2729	GCLC	Myocardial infarction, susceptibility to	C1832662	608446	MONDO
+2730	GCLM	Myocardial infarction, susceptibility to	C1832662	608446	MONDO
+2735	GLI1	Chondroectodermal dysplasia	C0013903	225500	NCBI curation
+2735	GLI1	Polydactyly of a biphalangeal thumb	C1395852	174400	MONDO
+2735	GLI1	Polydactyly, postaxial, type A8	C4748277	618123	MONDO
+2876	GPX1	Gluthathione peroxidase deficiency	C0398747	614164	MONDO
+2879	GPX4	Spondylometaphyseal dysplasia	C4759767		Human Phenotype Ontology
+2879	GPX4	Spondylometaphyseal dysplasia, Sedaghatian type	C1855229	250220	MONDO
+2879	GPX4	Type 2 collagenopathy	C2931073		MONDO
+2896	GRN	Adult neuronal ceroid lipofuscinosis	C0022797		MONDO
+2896	GRN	GRN-related frontotemporal lobar degeneration with Tdp43 inclusions	C1843792	607485	MONDO
+2896	GRN	Neuronal ceroid lipofuscinosis	C0027877		MONDO
+2896	GRN	Neuronal ceroid lipofuscinosis type 11	C3539123	614706	
+2898	GRIK2	Intellectual developmental disorder, autosomal recessive 6	C1970198	611092	MONDO
+2898	GRIK2	Neurodevelopmental disorder with impaired language and ataxia and with or without seizures	C5562006	619580	MONDO
+2908	NR3C1	Glucocorticoid resistance	C1841972	615962	MONDO
+2936	GSR	Hemolytic anemia due to glutathione reductase deficiency	C5231513	618660	MONDO
+2937	GSS	Deficiency of glutathione synthase	C0398746	266130	
+2937	GSS	Glutathione synthetase deficiency	C5979912		
+2937	GSS	Glutathione synthetase deficiency without 5-oxoprolinuria	C1856399	231900	MONDO
+3064	HTT	Huntington disease	C0020179	143100	MONDO
+3064	HTT	Lopes-Maciel-Rodan syndrome	C4479491	617435	MONDO
+3064	HTT	Monogenic Combined Dystonia	CN382596		GeneReviews
+3070	HELLS	Centromeric instability of chromosomes 1,9 and 16 and immunodeficiency	C0398788		
+3070	HELLS	Immunodeficiency-centromeric instability-facial anomalies syndrome 4	C4310798	616911	MONDO
+3110	MNX1	Currarino triad	C1531773	176450	MONDO
+3110	MNX1	Neonatal diabetes mellitus	C0158981		MONDO
+3110	MNX1	Permanent neonatal diabetes mellitus	C1833104		MONDO
+3149	HMGB3	X-linked colobomatous microphthalmia-microcephaly-intellectual disability-short stature syndrome	C3806742	300915	MONDO
+3156	HMGCR	Low density lipoprotein cholesterol level quantitative trait locus 3	C3888197	620410	NCBI curation
+3156	HMGCR	Muscular dystrophy, limb-girdle, autosomal recessive 28	C5830518	620375	MONDO
+3159	HMGA1	Type 2 diabetes mellitus	C0011860	125853	MONDO
+3178	HNRNPA1	Amyotrophic lateral sclerosis	C0002736		OMIM phenotypic series
+3178	HNRNPA1	Amyotrophic lateral sclerosis type 20	C3715156	615426	MONDO
+3178	HNRNPA1	Finnish upper limb onset distal myopathy	C1864706	610099	
+3178	HNRNPA1	Inclusion body myopathy with early-onset Paget disease with or without frontotemporal dementia 3	C3809469	615424	MONDO
+3178	HNRNPA1	Multisystem Proteinopathy	CN381115		GeneReviews
+3183	HNRNPC	Intellectual developmental disorder, autosomal dominant 74	C5882749	620688	MONDO
+3265	HRAS	Costello syndrome	C0587248	218040	MONDO
+3265	HRAS	Epidermal nevus	C0334082	162900	Human Phenotype Ontology
+3265	HRAS	Giant pigmented nevus	C1842036	137550	
+3265	HRAS	Linear sebaceous nevus sequence	C4552097	163200	NCBI curation
+3265	HRAS	Malignant neoplasm of urinary bladder	C0005684	109800	
+3265	HRAS	Melanocytic nevus	C0027962		Human Phenotype Ontology
+3265	HRAS	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+3265	HRAS	RASopathy	C5555857		MONDO
+3265	HRAS	Thyroid cancer, nonmedullary, 2	C4225426	188470	MONDO
+3313	HSPA9	Autosomal dominant sideroblastic anemia	C2674249	182170	MONDO
+3313	HSPA9	EVEN-plus syndrome	C4225180	616854	
+3315	HSPB1	Autosomal dominant Charcot-Marie-Tooth disease type 2F	C1847823	606595	
+3315	HSPB1	Charcot-Marie-Tooth disease	C0007959		OMIM phenotypic series
+3315	HSPB1	Charcot-Marie-Tooth disease, type II	C0270914		
+3315	HSPB1	Distal spinal muscular atrophy	C0393541		
+3315	HSPB1	Neuronopathy, distal hereditary motor, type 2B	C2608087	608634	MONDO
+3329	HSPD1	Autosomal dominant spastic paraplegia type 13	C1854467	605280	
+3329	HSPD1	Pelizaeus Merzbacher like disease due to HSPD1 mutation	C2677109	612233	
+3329	HSPD1	Pure hereditary spastic paraplegia	C0393555		MONDO
+3458	IFNG	Aplastic anemia	C0002874	609135	MONDO
+3458	IFNG	Hepatitis C virus, susceptibility to	C1835407	609532	MONDO
+3458	IFNG	Immunodeficiency 69	C5436498	618963	MONDO
+3458	IFNG	Susceptibility to HIV infection	C1836230	609423	MONDO
+3458	IFNG	Susceptibility to tuberculosis	C1834752	607948	
+3458	IFNG	Tuberous sclerosis 2	C1860707	613254	MONDO
+3458	IFNG	Tuberous sclerosis syndrome	C0041341		
+3479	IGF1	Growth delay due to insulin-like growth factor type 1 deficiency	C1837475	608747	MONDO
+3480	IGF1R	Growth delay due to insulin-like growth factor I resistance	C1849157	270450	MONDO
+3481	IGF2	Beckwith-Wiedemann syndrome	C0004903	130650	MONDO
+3481	IGF2	Russell-Silver syndrome	C0175693		
+3481	IGF2	Silver-Russell syndrome 3	C4225307	616489	MONDO
+3490	IGFBP7	Retinal arterial macroaneurysm with supravalvular pulmonic stenosis	C3280205	614224	
+3516	RBPJ	Adams-Oliver syndrome	C0265268		MONDO
+3516	RBPJ	Adams-Oliver syndrome 3	C3553748	614814	MONDO
+3551	IKBKB	Immunodeficiency 15a	C4748694	618204	MONDO
+3551	IKBKB	Severe combined immunodeficiency due to IKK2 deficiency	C4747743	615592	MONDO
+3554	IL1R1	Chronic multifocal osteomyelitis	C0410422		
+3554	IL1R1	Chronic recurrent multifocal osteomyelitis 3	CN376807	259680	MONDO
+3557	IL1RN	Chronic multifocal osteomyelitis	C0410422		
+3557	IL1RN	Malignant neoplasm of stomach	C0024623	613659	
+3557	IL1RN	Microvascular complications of diabetes, susceptibility	CN357508		MONDO
+3557	IL1RN	Microvascular complications of diabetes, susceptibility to, 4	C2675112	612628	MONDO
+3557	IL1RN	Neoplasm of stomach	C0038356		
+3557	IL1RN	Sterile multifocal osteomyelitis with periostitis and pustulosis	C2748507	612852	MONDO
+3561	IL2RG	Combined immunodeficiency, X-linked	C6022467	312863	MONDO
+3561	IL2RG	Severe combined immunodeficiency disease	C0085110		
+3561	IL2RG	T-B+ severe combined immunodeficiency due to gamma chain deficiency	C6022468	300400	MONDO
+3569	IL6	Cerebral arteriovenous malformation	C0917804	108010	Human Phenotype Ontology
+3569	IL6	Inflammatory bowel disease 1	CN260071	266600	MONDO
+3569	IL6	Kaposi sarcoma	C0036220		
+3569	IL6	Kaposi sarcoma, susceptibility to	C3538945	148000	MONDO
+3569	IL6	Systemic-onset juvenile idiopathic arthritis	C1858558	604302	MONDO
+3569	IL6	Type 1 diabetes mellitus	C0011854	222100	MONDO
+3569	IL6	Type 2 diabetes mellitus	C0011860	125853	MONDO
+3574	IL7	Immunodeficiency 130 with HPV-related verrucosis	C4749043	618309	MONDO
+3575	IL7R	Immunodeficiency 104	C5676890	608971	MONDO
+3579	CXCR2	WHIM syndrome 2	C5543622	619407	MONDO
+3621	ING1	Squamous cell carcinoma of head and neck	C1168401	275355	
+3630	INS	Diabetes mellitus, permanent neonatal 4	C5394307	618858	MONDO
+3630	INS	Hyperproinsulinemia	C0342283	616214	MONDO
+3630	INS	Maturity-onset diabetes of the young	C0342276		MONDO
+3630	INS	Maturity-onset diabetes of the young, type 10	C3150617	613370	
+3630	INS	Neonatal diabetes mellitus	C0158981		MONDO
+3630	INS	Permanent neonatal diabetes mellitus	C1833104		MONDO
+3630	INS	Type 1 diabetes mellitus 2	C1852092	125852	MONDO
+3643	INSR	Congenital hyperinsulinism	C3888018		
+3643	INSR	Hereditary benign acanthosis nigricans with insulin resistance	C0342278	610549	
+3643	INSR	Hyperinsulinism due to INSR deficiency	C1864952	609968	MONDO
+3643	INSR	INSR-Related Severe Insulin Resistance Syndrome	CN381129		GeneReviews
+3643	INSR	Leprechaunism syndrome	C0265344	246200	
+3643	INSR	Nonsyndromic Genetic Hyperinsulinism	CN381493		GeneReviews
+3643	INSR	Rabson-Mendenhall syndrome	C0271695	262190	MONDO
+3659	IRF1	Immunodeficiency 117	C5882739	620668	MONDO
+3659	IRF1	Malignant neoplasm of lung	C0242379	211980	
+3659	IRF1	Malignant neoplasm of stomach	C0024623	613659	
+3659	IRF1	Neoplasm of lung	C0024121		
+3659	IRF1	Neoplasm of stomach	C0038356		
+3661	IRF3	Encephalopathy, acute, infection-induced (herpes-specific), susceptibility to, 7	C4225294	616532	MONDO
+3663	IRF5	Inflammatory bowel disease 14	C2677100	612245	MONDO
+3663	IRF5	Systemic lupus erythematosus	C0024141	152700	Human Phenotype Ontology
+3663	IRF5	Systemic lupus erythematosus, susceptibility to, 10	C2677097	612251	MONDO
+3665	IRF7	Predisposition to severe viral infection due to IRF7 deficiency	C4225358	616345	
+3667	IRS1	Type 2 diabetes mellitus	C0011860	125853	MONDO
+3690	ITGB3	Bleeding disorder, platelet-type, 24	C5543280	619271	MONDO
+3690	ITGB3	Fetomaternal alloimmune thrombocytopenia 1	CN379742	621264	MONDO
+3690	ITGB3	Glanzmann thrombasthenia 2	C5543273	619267	MONDO
+3691	ITGB4	Epidermolysis bullosa, junctional 5A, intermediate	C5676956	619816	MONDO
+3691	ITGB4	Junctional epidermolysis bullosa	C0079301		MONDO
+3691	ITGB4	Junctional epidermolysis bullosa with pyloric atresia	C5676875	226730	MONDO
+3708	ITPR1	Gillespie syndrome	C0431401	206700	
+3708	ITPR1	Hereditary ataxia	C0004138		MONDO
+3708	ITPR1	Spinocerebellar ataxia type 15/16	C1847725	606658	MONDO
+3708	ITPR1	Spinocerebellar ataxia type 29	C1861732	117360	MONDO
+3709	ITPR2	Anhidrosis	C0003028		Human Phenotype Ontology
+3709	ITPR2	Isolated generalized anhidrosis with normal sweat glands	C5568836	106190	
+3710	ITPR3	Charcot-Marie-Tooth disease, demyelinating, type 1J	C5774249	620111	MONDO
+3710	ITPR3	Immunodeficiency 133 with ectodermal dysplasia with or without peripheral neuropathy	C6012744	621254	MONDO
+3717	JAK2	Acute myeloid leukemia	C0023467	601626	Human Phenotype Ontology
+3717	JAK2	Budd-Chiari syndrome	C0856761	600880	Human Phenotype Ontology
+3717	JAK2	Essential thrombocythemia	C0040028		MONDO
+3717	JAK2	Familial erythrocytosis	C0152264		
+3717	JAK2	Polycythemia vera	C0032463	263300	
+3717	JAK2	Primary familial polycythemia due to EPO receptor mutation	C4551637	133100	MONDO
+3717	JAK2	Primary myelofibrosis	C0001815	254450	MONDO
+3717	JAK2	Thrombocythemia 3	C3281125	614521	MONDO
+3736	KCNA1	Episodic ataxia	C1720189		Human Phenotype Ontology
+3736	KCNA1	Episodic ataxia type 1	C1719788	160120	MONDO
+3791	KDR	Capillary infantile hemangioma	C1865871	602089	MONDO
+3791	KDR	Heritable pulmonary arterial hypertension	C0340543		MONDO
+3791	KDR	Idiopathic and/or familial pulmonary arterial hypertension	C5679820		Orphanet
+3791	KDR	Idiopathic pulmonary arterial hypertension	C3203102		MONDO
+3791	KDR	Primary pulmonary hypertension	C0152171		NCBI curation
+3832	KIF11	Microcephaly with or without chorioretinopathy, lymphedema, or impaired intellectual development	C1835265	152950	MONDO
+3920	LAMP2	Danon disease	C0878677	300257	MONDO
+3930	LBR	Greenberg dysplasia	C2931048	215140	MONDO
+3930	LBR	Pelger-Huët anomaly	C0030779	169400	
+3930	LBR	Regressive spondylometaphyseal dysplasia	C4747922	618019	MONDO
+3930	LBR	Reynolds syndrome	C0748397	613471	MONDO
+3952	LEP	Congenital leptin deficiency	C3554224	614962	
+3952	LEP	Monogenic Non-Syndromic Obesity, Autosomal Recessive	CN043636		NCBI curation
+3953	LEPR	Monogenic Non-Syndromic Obesity, Autosomal Recessive	CN043636		NCBI curation
+3953	LEPR	Obesity due to leptin receptor gene deficiency	C3554225	614963	MONDO
+3984	LIMK1	Williams syndrome	C0175702	194050	MONDO
+4000	LMNA	Autosomal dominant Emery-Dreifuss muscular dystrophy	CN293514		MONDO
+4000	LMNA	Cardiomyopathy	C0878544		MONDO
+4000	LMNA	Charcot-Marie-Tooth disease	C0007959		OMIM phenotypic series
+4000	LMNA	Charcot-Marie-Tooth disease type 2B1	C1854154	605588	MONDO
+4000	LMNA	Congenital muscular dystrophy due to LMNA mutation	C2750785	613205	MONDO
+4000	LMNA	Dilated cardiomyopathy	C0007193		MONDO
+4000	LMNA	Dilated cardiomyopathy 1A	C5979868	115200	MONDO
+4000	LMNA	Dilated cardiomyopathy-hypergonadotropic hypogonadism syndrome	C0796031	212112	Orphanet
+4000	LMNA	Emery-Dreifuss muscular dystrophy	C0410189		OMIM phenotypic series
+4000	LMNA	Emery-Dreifuss muscular dystrophy 2, autosomal dominant	C0410190	181350	MONDO
+4000	LMNA	Emery-Dreifuss muscular dystrophy 3, autosomal recessive	C2750035	616516	MONDO
+4000	LMNA	Familial partial lipodystrophy	C0271694		MONDO
+4000	LMNA	Familial partial lipodystrophy Dunnigan type	C1720860	151660	
+4000	LMNA	Heart-hand syndrome	C5848054		MONDO
+4000	LMNA	Heart-hand syndrome Slovenian type	C1857829	610140	
+4000	LMNA	Hutchinson-Gilford syndrome	C0033300	176670	
+4000	LMNA	Lethal tight skin contracture syndrome	C0406585		
+4000	LMNA	Mandibuloacral dysplasia with type A lipodystrophy	C5399785	248370	MONDO
+4000	LMNA	Muscular dystrophy with predominantly proximal limb girdle distribution	C0686353		
+4000	LMNA	Muscular dystrophy, limb-girdle, autosomal dominant	C5675009		OMIM phenotypic series
+4000	LMNA	Primary familial dilated cardiomyopathy	C0340427		NCBI curation
+4000	LMNA	Restrictive dermopathy 2	C5676942	619793	MONDO
+4001	LMNB1	Adult-onset autosomal dominant demyelinating leukodystrophy	C1868512		MONDO
+4001	LMNB1	Leukodystrophy, demyelinating, adult-onset, autosomal dominant, typical	CN379389	169500	MONDO
+4001	LMNB1	Microcephaly 26, primary, autosomal dominant	C5543048	619179	MONDO
+4015	LOX	Aortic aneurysm, familial thoracic 10	C4284414	617168	MONDO
+4015	LOX	Familial thoracic aortic aneurysm and aortic dissection	C4707243		Orphanet
+4015	LOX	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+4036	LRP2	Donnai-Barrow syndrome	C1857277	222448	MONDO
+4087	SMAD2	Congenital heart defects, multiple types, 8, with or without heterotaxy	C5562042	619657	MONDO
+4087	SMAD2	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+4087	SMAD2	Loeys-Dietz syndrome	C2697932		OMIM phenotypic series
+4087	SMAD2	Loeys-Dietz syndrome 6	C5562041	619656	MONDO
+4088	SMAD3	Aneurysm-osteoarthritis syndrome	C3151087	613795	MONDO
+4088	SMAD3	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+4088	SMAD3	Loeys-Dietz syndrome	C2697932		OMIM phenotypic series
+4091	SMAD6	Aortic valve disease 2	C3542024	614823	MONDO
+4091	SMAD6	Aortic valve disorder	C1260873		MONDO
+4091	SMAD6	Craniosynostosis 7	C4479496	617439	MONDO
+4091	SMAD6	Radioulnar synostosis, nonsyndromic, susceptibility to	C5241445	179300	MONDO
+4094	MAF	Ayme-Gripp syndrome	C1832812	601088	MONDO
+4094	MAF	Cataract 21 multiple types	C1857768	610202	MONDO
+4137	MAPT	Frontotemporal dementia	C0338451	600274	Human Phenotype Ontology
+4137	MAPT	Idiopathic Parkinsonism	C0030567		
+4137	MAPT	MAPT-Related Frontotemporal Dementia	CN381501		GeneReviews
+4137	MAPT	Parkinson disease, late-onset	C3160718	168600	
+4137	MAPT	Pick disease	C0236642	172700	MONDO
+4137	MAPT	Progressive supranuclear ophthalmoplegia	C4551862		
+4137	MAPT	Progressive supranuclear palsy	C0038868		MONDO
+4137	MAPT	Progressive supranuclear palsy-parkinsonism syndrome	C1850077	260540	MONDO
+4137	MAPT	Supranuclear palsy, progressive, 1	C4551863	601104	MONDO
+4149	MAX	Hereditary pheochromocytoma and paraganglioma	C4274332		NCBI curation
+4149	MAX	MULTIPLE ENDOCRINE NEOPLASIA, TYPE V	CN382240	621678	OMIM
+4149	MAX	Polydactyly-macrocephaly syndrome	C5882754	620712	MONDO
+4190	MDH1	Developmental and epileptic encephalopathy, 88	C5394553	618959	MONDO
+4193	MDM2	Accelerated tumor formation, susceptibility to	C3280690	614401	MONDO
+4193	MDM2	Lessel-kubisch syndrome	C5231460	618681	MONDO
+4204	MECP2	Autism spectrum disorder	C1510586		MONDO
+4204	MECP2	Autism, susceptibility to, X-linked 3	C1845336	300496	MONDO
+4204	MECP2	MECP2 Disorders	CN381119		GeneReviews
+4204	MECP2	MECP2 duplication syndrome	C1846058	300260	
+4204	MECP2	PPM-X syndrome	C0796222	300055	NCBI curation
+4204	MECP2	Rett syndrome	C0035372	312750	MONDO
+4204	MECP2	Severe neonatal onset encephalopathy with microcephaly	C1968556	300673	
+4205	MEF2A	Coronary artery disease, autosomal dominant, 1	C1842247	608320	MONDO
+4212	MEIS2	Cardiac malformation, cleft lip/palate, microcephaly, and digital anomalies	C1832950	600987	MONDO
+4221	MEN1	Multiple endocrine neoplasia, type 1	C0025267	131100	
+4222	MEOX1	Klippel-Feil sequence	C0022738		
+4222	MEOX1	Klippel-Feil syndrome 2, autosomal recessive	C1859209	214300	MONDO
+4233	MET	Arthrogryposis, distal, IIa 11	C5774205	620019	MONDO
+4233	MET	Autosomal recessive nonsyndromic hearing loss 97	C4084709	616705	MONDO
+4233	MET	Hepatocellular carcinoma	C2239176	114550	MONDO
+4233	MET	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+4233	MET	Osteofibrous dysplasia	C4085248	607278	MONDO
+4233	MET	Papillary renal cell carcinoma type 1	C1336839	605074	Human Phenotype Ontology
+4282	MIF	Systemic-onset juvenile idiopathic arthritis	C1858558	604302	MONDO
+4286	MITF	Albinism-deafness syndrome of Tietz	C0391816	103500	
+4286	MITF	COMMAD syndrome	C4310625	617306	NCBI curation
+4286	MITF	Familial melanoma	C1512419		MONDO
+4286	MITF	Genetic hearing loss	C0236038		NCBI curation
+4286	MITF	Malignant melanoma	C0025202		
+4286	MITF	Malignant melanoma of skin	C0151779		
+4286	MITF	Melanoma, cutaneous malignant, susceptibility to, 8	C3152204	614456	MONDO
+4286	MITF	Waardenburg syndrome type 2	C2700265		MONDO
+4286	MITF	Waardenburg syndrome type 2A	C1860339	193510	MONDO
+4292	MLH1	Colorectal cancer, hereditary nonpolyposis, type 2	C1333991	609310	NCBI curation
+4292	MLH1	Constitutional mismatch repair deficiency syndrome	C4321324		
+4292	MLH1	Lynch syndrome	C4552100		MONDO
+4292	MLH1	Mismatch repair cancer syndrome 1	C5399763	276300	MONDO
+4292	MLH1	Muir-Torré syndrome	C1321489	158320	
+4292	MLH1	Turcot syndrome	C0265325		
+4311	MME	Charcot-Marie-Tooth disease type 2T	C4015635	617017	MONDO
+4311	MME	Spinocerebellar ataxia type 43	C4310763	617018	
+4318	MMP9	Metaphyseal anadysplasia 2	C2751322	613073	MONDO
+4342	MOS	Oocyte/zygote/embryo maturation arrest 20	C5830539	620383	MONDO
+4478	MSN	Combined immunodeficiency due to moesin deficiency	C5568123	300988	MONDO
+4512	MT-CO1	Genetic hearing loss	C0236038		NCBI curation
+4512	MT-CO1	Mitochondrial DNA-Associated Leigh Syndrome Spectrum	CN381122		GeneReviews
+4598	MVK	Deficiency of mevalonate kinase	C0342731		NCBI curation
+4598	MVK	Hyperimmunoglobulinemia D with periodic fever	C0398691	260920	MONDO
+4598	MVK	Mevalonic aciduria	C1959626	610377	MONDO
+4598	MVK	Nonsyndromic Retinitis Pigmentosa	CN381506		GeneReviews
+4598	MVK	Porokeratosis 3, disseminated superficial actinic type	C1867981	175900	MONDO
+4601	MXI1	Familial prostate cancer	C2931456	176807	NCBI curation
+4601	MXI1	Malignant neoplasm of prostate	C0376358		
+4601	MXI1	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+4609	MYC	Burkitt lymphoma	C0006413	113970	Human Phenotype Ontology
+4613	MYCN	Feingold syndrome type 1	C4551774	164280	MONDO
+4613	MYCN	Megalencephaly-polydactyly syndrome	C5935591	620748	MONDO
+4615	MYD88	Macroglobulinemia, Waldenstrom, 1	C1835192	153600	MONDO
+4615	MYD88	Pyogenic bacterial infection due to MyD88 deficiency	C2677092	612260	
+4615	MYD88	Waldenström macroglobulinemia	C0024419		NCBI curation
+4638	MYLK	Aortic aneurysm, familial thoracic 7	C3151077	613780	MONDO
+4638	MYLK	Familial thoracic aortic aneurysm and aortic dissection	C4707243		Orphanet
+4638	MYLK	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+4638	MYLK	Megacystis, microcolon, hypoperistalsis syndrome	C1608393		NCBI curation
+4638	MYLK	Megacystis-microcolon-intestinal hypoperistalsis syndrome 1	C5542316	249210	MONDO
+4683	NBN	Acute lymphoid leukemia	C0023449	613065	
+4683	NBN	Aplastic anemia	C0002874	609135	MONDO
+4683	NBN	Microcephaly, normal intelligence and immunodeficiency	C0398791	251260	
+4750	NEK1	Amyotrophic lateral sclerosis	C0002736		OMIM phenotypic series
+4750	NEK1	Amyotrophic lateral sclerosis, susceptibility to, 24	C4693523	617892	MONDO
+4750	NEK1	Mohr syndrome	C0026363	252100	
+4750	NEK1	Short rib-polydactyly syndrome, Majewski type	CN305384		MONDO
+4750	NEK1	Short-rib thoracic dysplasia 6 with or without polydactyly	C0024507	263520	MONDO
+4751	NEK2	Nonsyndromic Retinitis Pigmentosa	CN381506		GeneReviews
+4751	NEK2	Retinitis pigmentosa	C0035334	268000	MONDO
+4751	NEK2	Retinitis pigmentosa 67	C3809954	615565	MONDO
+4763	NF1	Café-au-lait macules with pulmonary stenosis	C0553586	193520	
+4763	NF1	Familial spinal neurofibromatosis	C1834235	162210	
+4763	NF1	Juvenile myelomonocytic leukemia	C0349639	607785	Human Phenotype Ontology
+4763	NF1	Neurofibromatosis Noonan syndrome	C2931482	601321	
+4763	NF1	Neurofibromatosis type 1	C0027831	162200	MONDO
+4763	NF1	RASopathy	C5555857		MONDO
+4771	NF2	Familial meningioma	C3551915	607174	MONDO
+4771	NF2	Genetic hearing loss	C0236038		NCBI curation
+4771	NF2	Neurofibromatosis type 2	C0027832	101000	
+4780	NFE2L2	Immunodeficiency, developmental delay, and hypohomocysteinemia	C4540293	617744	MONDO
+4790	NFKB1	Common variable immunodeficiency	C0009447		MONDO
+4790	NFKB1	Immunodeficiency, common variable, 12	C4225277	616576	MONDO
+4791	NFKB2	Common variable immunodeficiency	C0009447		MONDO
+4791	NFKB2	Immunodeficiency, common variable, 10	C3809991	615577	MONDO
+4792	NFKBIA	Anhidrotic ectodermal dysplasia with immune deficiency	C1846006		NCBI curation
+4792	NFKBIA	Ectodermal dysplasia and immunodeficiency 2	C2677481	612132	MONDO
+4803	NGF	Congenital indifference to pain	C0002768		
+4803	NGF	Congenital sensory neuropathy with selective loss of small myelinated fibers	C0020075	608654	
+4851	NOTCH1	Adams-Oliver syndrome 5	C4014970	616028	MONDO
+4851	NOTCH1	Aortic valve disease 1	C3887892	109730	MONDO
+4851	NOTCH1	Aortic valve disorder	C1260873		MONDO
+4851	NOTCH1	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+4854	NOTCH3	Cerebral arteriopathy with subcortical infarcts and leukoencephalopathy	C0751587		MONDO
+4854	NOTCH3	Cerebral arteriopathy, autosomal dominant, with subcortical infarcts and leukoencephalopathy, type 1	C4551768	125310	MONDO
+4854	NOTCH3	Cerebral arteriopathy, autosomal recessive, with subcortical infarcts and leukoencephalopathy 1	C6065897	621295	MONDO
+4854	NOTCH3	Familial partial lipodystrophy	C0271694		MONDO
+4854	NOTCH3	Familial partial lipodystrophy Kobberling type	C1720859	608600	
+4854	NOTCH3	Infantile myofibromatosis	C0432284		OMIM phenotypic series
+4854	NOTCH3	Lateral meningocele syndrome	C1851710	130720	MONDO
+4854	NOTCH3	Myofibromatosis	C0206648		Human Phenotype Ontology
+4854	NOTCH3	Myofibromatosis, infantile, 2	C3809084	615293	MONDO
+4869	NPM1	Acute myeloid leukemia	C0023467	601626	Human Phenotype Ontology
+4893	NRAS	Autoimmune lymphoproliferative syndrome	C1328840		MONDO
+4893	NRAS	Autoimmune lymphoproliferative syndrome type 4	C6072215	614470	MONDO
+4893	NRAS	Cetuximab response	CN077967		
+4893	NRAS	Colorectal cancer	C4722085	114500	MONDO
+4893	NRAS	Colorectal neoplasm	C0009404		MONDO
+4893	NRAS	Epidermal nevus	C0334082	162900	Human Phenotype Ontology
+4893	NRAS	Giant pigmented nevus	C1842036	137550	
+4893	NRAS	Linear sebaceous nevus sequence	C4552097	163200	NCBI curation
+4893	NRAS	Melanocytic nevus	C0027962		MONDO
+4893	NRAS	Neurocutaneous melanosis	C0544862	249400	
+4893	NRAS	Noonan syndrome	C0028326		OMIM phenotypic series
+4893	NRAS	Noonan syndrome 6	C2750732	613224	MONDO
+4893	NRAS	Panitumumab response	CN077999		
+4893	NRAS	RASopathy	C5555857		MONDO
+4893	NRAS	Thyroid cancer, nonmedullary, 2	C4225426	188470	MONDO
+4968	OGG1	Nonpapillary renal cell carcinoma	CN074294	144700	MONDO
+4976	OPA1	Autosomal dominant optic atrophy classic form	C0338508	165500	NCBI curation
+4976	OPA1	Autosomal dominant optic atrophy plus syndrome	CN293505		MONDO
+4976	OPA1	Behr syndrome	C0221061	210000	MONDO
+4976	OPA1	Glaucoma, normal tension, susceptibility to	C1847730	606657	MONDO
+4976	OPA1	Mitochondrial dna depletion syndrome 14A (encephalomyopathic type)	C6065952	621481	MONDO
+4976	OPA1	Mitochondrial DNA depletion syndrome 14B (cardioencephalomyopathic type)	C6065890	616896	MONDO
+4976	OPA1	Optic atrophy with or without deafness, ophthalmoplegia, myopathy, ataxia, and neuropathy	C3276549	125250	MONDO
+4990	SIX6	Colobomatous optic disc, macular atrophy, chorioretinopathy syndrome	C4225424	212550	
+4998	ORC1	Meier-Gorlin syndrome	C1868684		OMIM phenotypic series
+4998	ORC1	Meier-Gorlin syndrome 1	C4552001	224690	MONDO
+5015	OTX2	Combined pituitary hormone deficiency genetic form	C4273747		
+5015	OTX2	Nonsyndromic Leber Congenital Amaurosis / Early-Onset Severe Retinal Dystrophy	CN381324		GeneReviews
+5015	OTX2	Pituitary hormone deficiency, combined, 6	C3151440	613986	MONDO
+5015	OTX2	Syndromic microphthalmia type 5	C1864690	610125	MONDO
+5052	PRDX1	Cobalamin C disease	C1848561	277400	NCBI curation
+5052	PRDX1	Disorder of organic acid metabolism	C1263739		MONDO
+5052	PRDX1	Disorders of Intracellular Cobalamin Metabolism	CN043592		GeneReviews
+5052	PRDX1	Methylmalonic aciduria and homocystinuria	C5848324		MONDO
+5054	SERPINE1	Congenital plasminogen activator inhibitor type 1 deficiency	C2750067	613329	MONDO
+5062	PAK2	Knobloch syndrome 2	C5676897	618458	MONDO
+5062	PAK2	Retinal detachment and occipital encephalocele	C1849409		
+5071	PRKN	Autosomal recessive juvenile Parkinson disease 2	C1868675	600116	MONDO
+5071	PRKN	Idiopathic Parkinsonism	C0030567		
+5071	PRKN	Malignant neoplasm of lung	C0242379	211980	
+5071	PRKN	Malignant neoplasm of ovary	C1140680	167000	
+5071	PRKN	Monogenic Parkinson Disease	CN381152		GeneReviews
+5071	PRKN	Neoplasm of lung	C0024121		
+5071	PRKN	Neoplasm of ovary	C0919267		NCBI curation
+5071	PRKN	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+5105	PCK1	Phosphoenolpyruvate carboxykinase deficiency, cytosolic	C5574905	261680	MONDO
+5111	PCNA	PCNA-related progressive neurodegenerative photosensitivity syndrome	C4014676	615919	
+5155	PDGFB	Basal ganglia calcification, idiopathic, 5	C3809645	615483	MONDO
+5155	PDGFB	Familial meningioma	C3551915	607174	MONDO
+5155	PDGFB	Idiopathic basal ganglia calcification 1	C4551624	213600	
+5156	PDGFRA	Idiopathic hypereosinophilic syndrome	C0206141	607685	MONDO
+5156	PDGFRA	Polyps, multiple and recurrent inflammatory fibroid, gastrointestinal	C5193005	175510	MONDO
+5156	PDGFRA	Primary Familial Gastrointestinal Stromal Tumors	CN382376		GeneReviews
+5159	PDGFRB	Acroosteolysis, keloid-like lesions, premature aging syndrome	C1866182	601812	
+5159	PDGFRB	Basal ganglia calcification, idiopathic, 4	C3554321	615007	MONDO
+5159	PDGFRB	Idiopathic basal ganglia calcification 1	C4551624	213600	
+5159	PDGFRB	Infantile myofibromatosis	C0432284		MONDO
+5159	PDGFRB	Kosaki overgrowth syndrome	C4225270	616592	
+5159	PDGFRB	Myofibromatosis	C0206648		Human Phenotype Ontology
+5159	PDGFRB	Myofibromatosis, infantile, 1	C4551572	228550	MONDO
+5159	PDGFRB	Ocular pterygium-digital keloid dysplasia syndrome	C5975613	621091	MONDO
+5241	PGR	Progesterone resistance	C1849699	264080	MONDO
+5243	ABCB1	COLCHICINE RESISTANCE	C1861502	120080	OMIM
+5243	ABCB1	Encephalopathy, acute transient	C5975397	620950	MONDO
+5243	ABCB1	Inflammatory bowel disease 13	C2677101	612244	MONDO
+5245	PHB	Familial cancer of breast	C0346153	114480	
+5245	PHB	Malignant neoplasm of breast	C0006142		
+5245	PHB	Neoplasm of breast	C1458155		NCBI curation
+5286	PIK3C2A	Oculocerebrodental syndrome	C5193101	618440	MONDO
+5290	PIK3CA	Cavernous hemangioma of brain	C2919945	116860	
+5290	PIK3CA	Cerebral cavernous malformation 4	C5561991	619538	MONDO
+5290	PIK3CA	CLAPO syndrome	C2751313	613089	MONDO
+5290	PIK3CA	CLOVE syndrome	C2752042	612918	
+5290	PIK3CA	Colorectal cancer	C4722085	114500	MONDO
+5290	PIK3CA	Colorectal neoplasm	C0009404		MONDO
+5290	PIK3CA	Congenital macrodactyly	C0265552	155500	
+5290	PIK3CA	Cowden syndrome 5	C3554518	615108	MONDO
+5290	PIK3CA	Epidermal nevus	C0334082	162900	Human Phenotype Ontology
+5290	PIK3CA	Familial cancer of breast	C0346153	114480	
+5290	PIK3CA	Hemifacial myohyperplasia	C1847521	606773	MONDO
+5290	PIK3CA	Hepatocellular carcinoma	C2239176	114550	MONDO
+5290	PIK3CA	Hereditary cavernous hemangioma of brain	C2931263		NCBI curation
+5290	PIK3CA	Malignant neoplasm of breast	C0006142		
+5290	PIK3CA	Malignant neoplasm of lung	C0242379	211980	
+5290	PIK3CA	Malignant neoplasm of ovary	C1140680	167000	
+5290	PIK3CA	Malignant neoplasm of stomach	C0024623	613659	
+5290	PIK3CA	Megalencephaly capillary malformation	C1865285	602501	
+5290	PIK3CA	Neoplasm of breast	C1458155		NCBI curation
+5290	PIK3CA	Neoplasm of lung	C0024121		
+5290	PIK3CA	Neoplasm of ovary	C0919267		NCBI curation
+5290	PIK3CA	Neoplasm of stomach	C0038356		
+5290	PIK3CA	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+5290	PIK3CA	PIK3CA related overgrowth syndrome	C4728213		NCBI curation
+5290	PIK3CA	Seborrheic keratosis	C0022603	182000	Human Phenotype Ontology
+5295	PIK3R1	Activated PI3K-delta syndrome	C3714976		MONDO
+5295	PIK3R1	Agammaglobulinemia 7, autosomal recessive	C3554689	615214	MONDO
+5295	PIK3R1	Immunodeficiency 36 with lymphoproliferation	C4014934	616005	MONDO
+5295	PIK3R1	SHORT syndrome	C0878684	269880	MONDO
+5298	PI4KB	Hearing loss, autosomal dominant 87	C5830342	620281	MONDO
+5307	PITX1	Talipes equinovarus	C0009081	119800	NCBI curation
+5320	PLA2G2A	Colorectal cancer	C4722085	114500	MONDO
+5320	PLA2G2A	Colorectal neoplasm	C0009404		MONDO
+5328	PLAU	Alzheimer disease	C0002395		MONDO
+5328	PLAU	Alzheimer disease type 1	C1863052	104300	MONDO
+5328	PLAU	Early-onset autosomal dominant Alzheimer disease	CN043596		MONDO
+5328	PLAU	Quebec platelet disorder	C1866423	601709	MONDO
+5336	PLCG2	Autoinflammation-PLCG2-associated antibody deficiency-immune dysregulation	C3553961	614878	MONDO
+5336	PLCG2	Familial cold autoinflammatory syndrome 3	C3280914	614468	MONDO
+5336	PLCG2	Familial cold urticaria	C0343068		NCBI curation
+5422	POLA1	X-linked intellectual disability Van Esch type	C4305072	301030	NCBI curation
+5422	POLA1	X-linked reticulate pigmentary disorder with systemic manifestation syndrome	C1845050	301220	
+5424	POLD1	Immunodeficiency 120	C5935622	620836	MONDO
+5424	POLD1	Mandibular hypoplasia-deafness-progeroid syndrome	C3715192	615381	MONDO
+5424	POLD1	POLD1-related polyposis and colorectal cancer syndrome	C2675481	612591	MONDO
+5428	POLG	Autosomal dominant progressive external ophthalmoplegia	C5231255		MONDO
+5428	POLG	Mitochondrial DNA depletion syndrome 4b	C3150914	613662	MONDO
+5428	POLG	POLG-related disorder	C4763519		NCBI curation
+5428	POLG	Progressive external ophthalmoplegia with mitochondrial DNA deletions, autosomal dominant 1	C1834846	157640	MONDO
+5428	POLG	Progressive external ophthalmoplegia with mitochondrial DNA deletions, autosomal recessive 1	C4225153	258450	MONDO
+5428	POLG	Progressive sclerosing poliodystrophy	C0205710	203700	
+5428	POLG	Sensory ataxic neuropathy with dysarthria and ophthalmoparesis syndrome	C1843851	607459	
+5449	POU1F1	Combined pituitary hormone deficiency genetic form	C4273747		
+5449	POU1F1	Pituitary hormone deficiency, combined, 1	C2751608	613038	MONDO
+5468	PPARG	Familial partial lipodystrophy	C0271694		MONDO
+5468	PPARG	Inherited obesity	C4054476	601665	MONDO
+5468	PPARG	Obesity	C0028754		NCBI curation
+5468	PPARG	PPARG-related familial partial lipodystrophy	C1720861	604367	MONDO
+5468	PPARG	Type 2 diabetes mellitus	C0011860	125853	MONDO
+5479	PPIB	Osteogenesis imperfecta	C0029434		MONDO
+5479	PPIB	Osteogenesis imperfecta type 9	C1850169	259440	MONDO
+5518	PPP2R1A	Houge-Janssens syndrome	CN376797		MONDO
+5518	PPP2R1A	Microcephaly, corpus callosum hypoplasia, intellectual disability, facial dysmorphism syndrome	C4225352	616362	
+5580	PRKCD	Autoimmune lymphoproliferative syndrome	C1328840		MONDO
+5580	PRKCD	Autoimmune lymphoproliferative syndrome, type III caused by mutation in PRKCD	C3809928	615559	MONDO
+5587	PRKD1	Congenital heart defects and ectodermal dysplasia	C4479250	617364	MONDO
+5591	PRKDC	Severe combined immunodeficiency due to DNA-PKcs deficiency	C4014833	615966	MONDO
+5594	MAPK1	Noonan syndrome 13	C5436773	619087	MONDO
+5604	MAP2K1	Cardio-facio-cutaneous syndrome	C1275081		
+5604	MAP2K1	Cardiofaciocutaneous syndrome 3	C3809006	615279	MONDO
+5604	MAP2K1	Melorheostosis	C3149631	155950	MONDO
+5604	MAP2K1	Noonan syndrome	C0028326		OMIM phenotypic series
+5604	MAP2K1	Noonan syndrome with multiple lentigines	C0175704		MONDO
+5604	MAP2K1	RASopathy	C5555857		MONDO
+5605	MAP2K2	Cardio-facio-cutaneous syndrome	C1275081		
+5605	MAP2K2	Cardiofaciocutaneous syndrome 4	C3809007	615280	MONDO
+5610	EIF2AK2	Dystonia 33	C5562054	619687	MONDO
+5610	EIF2AK2	Leukoencephalopathy, developmental delay, and episodic neurologic regression syndrome	C5394367	618877	MONDO
+5610	EIF2AK2	Monogenic Isolated Dystonia	CN381146		GeneReviews
+5625	PRODH	Proline dehydrogenase deficiency	C0268529	239500	
+5625	PRODH	Schizophrenia	C0036341	181500	Human Phenotype Ontology
+5625	PRODH	Schizophrenia 4	C1833247	600850	MONDO
+5626	PROP1	Combined pituitary hormone deficiency genetic form	C4273747		
+5626	PROP1	Pituitary hormone deficiency, combined, 2	C0878683	262600	MONDO
+5654	HTRA1	Cerebral arteriopathy with subcortical infarcts and leukoencephalopathy	C0751587		MONDO
+5654	HTRA1	Cerebral arteriopathy, autosomal dominant, with subcortical infarcts and leukoencephalopathy, type 2	C4225211	616779	MONDO
+5654	HTRA1	Cerebral arteriopathy, autosomal recessive, with subcortical infarcts and leukoencephalopathy 2	C6022615	600142	MONDO
+5654	HTRA1	HTRA1 Disorder	CN381196		GeneReviews
+5663	PSEN1	Acne inversa, familial, 3	C3151038	613737	MONDO
+5663	PSEN1	Alzheimer disease	C0002395		MONDO
+5663	PSEN1	Alzheimer disease 3	C1843013	607822	MONDO
+5663	PSEN1	Cardiomyopathy	C0878544		MONDO
+5663	PSEN1	Dilated cardiomyopathy	C0007193		MONDO
+5663	PSEN1	Dilated cardiomyopathy 1U	C3160720	613694	MONDO
+5663	PSEN1	Early-onset autosomal dominant Alzheimer disease	CN043596		MONDO
+5663	PSEN1	Frontotemporal dementia	C0338451	600274	Human Phenotype Ontology
+5663	PSEN1	Pick disease	C0236642	172700	MONDO
+5689	PSMB1	Neurodevelopmental disorder with microcephaly, hypotonia, and absent language	C5774216	620038	MONDO
+5728	PTEN	Cowden syndrome 1	CN072330	158350	MONDO
+5728	PTEN	Familial cancer of breast	C0346153	114480	
+5728	PTEN	Familial meningioma	C3551915	607174	MONDO
+5728	PTEN	Familial prostate cancer	C2931456	176807	NCBI curation
+5728	PTEN	Glioma susceptibility 2	C2751642	613028	MONDO
+5728	PTEN	Macrocephaly-autism syndrome	C1854416	605309	MONDO
+5728	PTEN	Malignant neoplasm of breast	C0006142		
+5728	PTEN	Malignant neoplasm of prostate	C0376358		
+5728	PTEN	Neoplasm of breast	C1458155		NCBI curation
+5728	PTEN	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+5728	PTEN	PTEN hamartoma tumor syndrome	C1959582		MONDO
+5781	PTPN11	Juvenile myelomonocytic leukemia	C0349639	607785	Human Phenotype Ontology
+5781	PTPN11	LEOPARD syndrome 1	C4551484	151100	MONDO
+5781	PTPN11	Metachondromatosis	C0410530	156250	MONDO
+5781	PTPN11	Noonan syndrome	C0028326		OMIM phenotypic series
+5781	PTPN11	Noonan syndrome 1	C4551602	163950	MONDO
+5781	PTPN11	Noonan syndrome with multiple lentigines	C0175704		MONDO
+5781	PTPN11	RASopathy	C5555857		MONDO
+5824	PEX19	Peroxisome biogenesis disorder 12A (Zellweger)	C3554002	614886	MONDO
+5824	PEX19	Zellweger syndrome	C0043459		Orphanet
+5830	PEX5	Peroxisome biogenesis disorder 2A (Zellweger)	C3550273	214110	MONDO
+5830	PEX5	Peroxisome biogenesis disorder 2B	C3550234	202370	MONDO
+5830	PEX5	Rhizomelic chondrodysplasia punctata type 5	C4225237	616716	MONDO
+5830	PEX5	Zellweger syndrome	C0043459		Orphanet
+5831	PYCR1	Autosomal recessive cutis laxa type 2B	C2751987	612940	MONDO
+5831	PYCR1	Cutis laxa, autosomal recessive	C3665335		
+5831	PYCR1	Inherited cutis laxa	C0432334		MONDO
+5831	PYCR1	Neurocutaneous Disorders due to Mitochondrial Proline Synthesis Defects	CN381415		GeneReviews
+5831	PYCR1	Pyrroline-5-carboxylate reductase 1 related de Barsy syndrome	C3280799	614438	
+5836	PYGL	Glycogen storage disease, type VI	C0017925	232700	
+5885	RAD21	Cornelia de Lange syndrome 4	C3553517	614701	MONDO
+5885	RAD21	De Lange syndrome	C0270972		
+5885	RAD21	Holoprosencephaly sequence	C0079541		
+5885	RAD21	Mungan syndrome	C1969653	611376	MONDO
+5885	RAD21	Trichorhinophalangeal syndrome	C0265255		MONDO
+5888	RAD51	Familial cancer of breast	C0346153	114480	
+5888	RAD51	Fanconi anemia	C0015625		OMIM phenotypic series
+5888	RAD51	Fanconi anemia complementation group R	C4284093	617244	MONDO
+5888	RAD51	Malignant neoplasm of breast	C0006142		
+5888	RAD51	Mirror movements	C0454455		OMIM phenotypic series
+5888	RAD51	Mirror movements 2	C3281089	614508	MONDO
+5888	RAD51	Neoplasm of breast	C1458155		NCBI curation
+5889	RAD51C	Breast-ovarian cancer, familial, susceptibility to, 3	C3150659	613399	MONDO
+5889	RAD51C	Familial cancer of breast	C0346153	114480	
+5889	RAD51C	Fanconi anemia	C0015625		OMIM phenotypic series
+5889	RAD51C	Fanconi anemia complementation group O	C3150653	613390	MONDO
+5889	RAD51C	Hereditary breast and ovarian cancer syndrome	C0677776		NCBI curation
+5889	RAD51C	Malignant neoplasm of breast	C0006142		
+5889	RAD51C	Neoplasm of breast	C1458155		NCBI curation
+5894	RAF1	Dilated cardiomyopathy 1NN	C4014656	615916	MONDO
+5894	RAF1	LEOPARD syndrome 2	C1969056	611554	MONDO
+5894	RAF1	Noonan syndrome	C0028326		OMIM phenotypic series
+5894	RAF1	Noonan syndrome 5	C1969057	611553	MONDO
+5894	RAF1	Noonan syndrome with multiple lentigines	C0175704		MONDO
+5894	RAF1	RASopathy	C5555857		MONDO
+5915	RARB	Microphthalmia, syndromic 12	C3809803	615524	MONDO
+5925	RB1	Malignant neoplasm of retina	C0024622		
+5925	RB1	Malignant neoplasm of urinary bladder	C0005684	109800	
+5925	RB1	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+5925	RB1	Osteosarcoma of bone	C0585442	259500	
+5925	RB1	Retinoblastoma	C0035335	180200	Human Phenotype Ontology
+5925	RB1	Small cell carcinoma of lung	C0149925	182280	
+5934	RBL2	Brunet-Wagner neurodevelopmental syndrome	C5562056	619690	MONDO
+5970	RELA	Autoinflammatory disease, familial, Behcet-like-3	C4748997	618287	MONDO
+5971	RELB	Immunodeficiency 53	C4539811	617585	MONDO
+5979	RET	Aganglionic megacolon	C0019569		Human Phenotype Ontology
+5979	RET	Familial medullary thyroid carcinoma	C1833921	155240	MONDO
+5979	RET	Hirschsprung disease, susceptibility to, 1	C3888239	142623	MONDO
+5979	RET	Multiple endocrine neoplasia type 2A	C0025268	171400	MONDO
+5979	RET	Multiple endocrine neoplasia, type 2	C4048306		
+5979	RET	Multiple endocrine neoplasia, type 2b	C0025269	162300	
+5979	RET	Pheochromocytoma	C0031511	171300	Human Phenotype Ontology
+6041	RNASEL	Prostate cancer, hereditary, 1	C4722327	601518	MONDO
+6117	RPA1	Dyskeratosis congenita and related telomere biology disorder	CN381188		MONDO
+6117	RPA1	Pulmonary fibrosis and/or bone marrow failure, telomere-related, 6	C5676927	619767	MONDO
+6135	RPL11	Congenital hypoplastic anemia	C1260899		Human Phenotype Ontology
+6135	RPL11	DBA Syndrome	CN381184		GeneReviews
+6135	RPL11	Diamond-Blackfan anemia 7	C2675512	612562	MONDO
+6208	RPS14	Myelodysplastic syndrome with isolated del (5q)	C1292779	153550	
+6240	RRM1	Progressive external ophthalmoplegia with mitochondrial dna deletions, autosomal recessive 6	C5882731	620647	MONDO
+6299	SALL1	Townes-Brocks syndrome 1	C4551481	107480	MONDO
+6347	CCL2	Susceptibility to HIV infection	C1836230	609423	MONDO
+6391	SDHC	Carney Stratakis syndrome	C1847319	606864	
+6391	SDHC	Gastrointestinal stromal tumor	C0238198	606764	MONDO
+6391	SDHC	Hereditary pheochromocytoma and paraganglioma	C4274332		NCBI curation
+6391	SDHC	Paraganglioma	C0030421		MONDO
+6391	SDHC	Pheochromocytoma/paraganglioma syndrome 3	C1854336	605373	MONDO
+6426	SRSF1	Neurodevelopmental disorder with dysmorphic facies and behavioral abnormalities	C5882684	620489	MONDO
+6434	TRA2B	Ramond-Elliott neurodevelopmental syndrome	C6065931	621421	MONDO
+6477	SIAH1	Buratti-Harel syndrome	C5543351	619314	MONDO
+6495	SIX1	Autosomal dominant nonsyndromic hearing loss	C5779548		MONDO
+6495	SIX1	Autosomal dominant nonsyndromic hearing loss 23	C1854594	605192	MONDO
+6495	SIX1	Branchiootic syndrome	C4273131		MONDO
+6495	SIX1	Branchiootic syndrome 3	C1842124	608389	MONDO
+6495	SIX1	Branchiootorenal Spectrum Disorder	CN043574		GeneReviews
+6495	SIX1	Genetic hearing loss	C0236038		NCBI curation
+6495	SIX1	Non-syndromic genetic hearing loss	C5680182		
+6524	SLC5A2	Familial renal glucosuria	C3245525	233100	MONDO
+6524	SLC5A2	Renal glycosuria	C0017980		NCBI curation
+6561	SLC13A1	HYPOSULFATEMIA WITH SKELETAL DYSPLASIA	C6096066	621654	OMIM
+6595	SMARCA2	Blepharophimosis-impaired intellectual development syndrome	C5443984	619293	MONDO
+6595	SMARCA2	Nicolaides-Baraitser syndrome	C1303073	601358	
+6597	SMARCA4	Coffin-Siris syndrome	C0265338		OMIM phenotypic series
+6597	SMARCA4	Intellectual disability, autosomal dominant 16	C3553249	614609	MONDO
+6597	SMARCA4	Malignant rhabdoid tumor	C0206743		NCBI curation
+6597	SMARCA4	Otosclerosis	C0029899		MONDO
+6597	SMARCA4	Otosclerosis 12	C5935610	620792	MONDO
+6597	SMARCA4	Rhabdoid tumor predisposition syndrome	C2985524		OMIM phenotypic series
+6597	SMARCA4	Rhabdoid tumor predisposition syndrome 2	C2750074	613325	MONDO
+6598	SMARCB1	Coffin-Siris syndrome	C0265338		OMIM phenotypic series
+6598	SMARCB1	Intellectual disability, autosomal dominant 15	C3553248	614608	MONDO
+6598	SMARCB1	Malignant rhabdoid tumor	C0206743		NCBI curation
+6598	SMARCB1	Rhabdoid tumor predisposition syndrome	C2985524		OMIM phenotypic series
+6598	SMARCB1	Rhabdoid tumor predisposition syndrome 1	C1836327	609322	MONDO
+6598	SMARCB1	Schwannomatosis	C1335929		OMIM phenotypic series
+6598	SMARCB1	SMARCB1-related schwannomatosis	C4048809	162091	MONDO
+6602	SMARCD1	Coffin-Siris syndrome	C0265338		OMIM phenotypic series
+6602	SMARCD1	Coffin-Siris syndrome 11	C5241442	618779	MONDO
+6647	SOD1	Amyotrophic lateral sclerosis	C0002736		OMIM phenotypic series
+6647	SOD1	Amyotrophic lateral sclerosis type 1	C1862939	105400	MONDO
+6647	SOD1	Spastic tetraplegia and axial hypotonia, progressive	C5231422	618598	MONDO
+6648	SOD2	Microvascular complications of diabetes, susceptibility	CN357508		MONDO
+6648	SOD2	Microvascular complications of diabetes, susceptibility to, 6	C2675128	612634	MONDO
+6657	SOX2	Anophthalmia-microphthalmia syndrome	C5680330		MONDO
+6657	SOX2	SOX2 anophthalmia syndrome	C1859773	206900	
+6659	SOX4	Coffin-Siris syndrome	C0265338		OMIM phenotypic series
+6659	SOX4	Coffin-Siris syndrome 10	C4760583	618506	MONDO
+6660	SOX5	Lamb Shaffer syndrome	C4225202	616803	
+6678	SPARC	Osteogenesis imperfecta	C0029434		OMIM phenotypic series
+6678	SPARC	Osteogenesis imperfecta type 17	C4225301	616507	MONDO
+6688	SPI1	Agammaglobulinemia 10, autosomal dominant	C5676900	619707	MONDO
+6714	SRC	Colorectal cancer	C4722085	114500	MONDO
+6714	SRC	Colorectal neoplasm	C0009404		MONDO
+6714	SRC	Thrombocytopenia 6	C4310789	616937	MONDO
+6720	SREBF1	Hereditary mucoepithelial dysplasia	C1274795	158310	MONDO
+6720	SREBF1	IFAP syndrome	C1839988		MONDO
+6720	SREBF1	IFAP syndrome 2	C5436607	619016	MONDO
+6772	STAT1	Autoimmune enteropathy and endocrinopathy - susceptibility to chronic infections syndrome	C3279990	614162	MONDO
+6772	STAT1	Immunodeficiency 31B	C3151088	613796	MONDO
+6772	STAT1	Mendelian susceptibility to mycobacterial diseases due to partial STAT1 deficiency	C4013950	614892	MONDO
+6774	STAT3	Autosomal dominant hyper-IgE syndrome due to STAT3 deficiency	C2936739	147060	
+6774	STAT3	Primary ITP (immune thrombocytopenia)	C0242584		
+6774	STAT3	STAT3-related early-onset multisystem autoimmune disease	C4014795	615952	MONDO
+6777	STAT5B	Growth hormone insensitivity syndrome with immune dysregulation 2, autosomal dominant	C5436546	618985	MONDO
+6777	STAT5B	Growth hormone insensitivity with immune dysregulation 1, autosomal recessive	C5435698	245590	MONDO
+6778	STAT6	Hyper-IgE syndrome 6, autosomal dominant, with recurrent infections	C5848786	620532	MONDO
+6786	STIM1	Combined immunodeficiency due to STIM1 deficiency	C2748557	612783	MONDO
+6786	STIM1	Myopathy, tubular aggregate, 1	C4011726	160565	MONDO
+6786	STIM1	Thrombocytopathy, asplenia and miosis	C1861451	185070	
+6789	STK4	Combined immunodeficiency due to STK4 deficiency	C3553943	614868	MONDO
+6790	AURKA	Colorectal cancer	C4722085	114500	MONDO
+6790	AURKA	Colorectal neoplasm	C0009404		MONDO
+6794	STK11	Carcinoma of pancreas	C0235974		
+6794	STK11	Familial atypical multiple mole melanoma syndrome	C2314896		MONDO
+6794	STK11	Familial cancer of breast	C0346153	114480	
+6794	STK11	Familial melanoma	C1512419		MONDO
+6794	STK11	Familial pancreatic carcinoma	C4255450	260350	MONDO
+6794	STK11	Germ cell neoplasm of testis	C1336708	273300	
+6794	STK11	Malignant melanoma	C0025202		
+6794	STK11	Malignant melanoma of skin	C0151779		
+6794	STK11	Malignant neoplasm of breast	C0006142		
+6794	STK11	Malignant neoplasm of testis	C0153594		
+6794	STK11	Melanoma, cutaneous malignant, susceptibility to, 1	C1835047	155600	MONDO
+6794	STK11	Neoplasm of breast	C1458155		NCBI curation
+6794	STK11	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+6794	STK11	Peutz-Jeghers syndrome	C0031269	175200	MONDO
+6850	SYK	Immunodeficiency 82 with systemic inflammation	C5543581	619381	MONDO
+6857	SYT1	Infantile hypotonia, oculomotor anomalies, hyperkinetic movements, developmental delay syndrome	C4748715	618218	
+6872	TAF1	Monogenic Combined Dystonia	CN382596		GeneReviews
+6872	TAF1	X-linked dystonia parkinsonism	C1839130	314250	
+6872	TAF1	X-linked intellectual disability, global development delay, facial dysmorphism, sacral caudal remnant syndrome	C4225418	300966	
+6885	MAP3K7	Cardiospondylocarpofacial syndrome	C2931461	157800	MONDO
+6885	MAP3K7	Frontometaphyseal dysplasia	C0265293		MONDO
+6885	MAP3K7	Frontometaphyseal dysplasia 2	C4310697	617137	MONDO
+6908	TBP	Hereditary ataxia	C0004138		MONDO
+6908	TBP	Idiopathic Parkinsonism	C0030567		
+6908	TBP	Parkinson disease, late-onset	C3160718	168600	
+6908	TBP	Spinocerebellar ataxia type 17	C1846707	607136	MONDO
+6909	TBX2	Vertebral anomalies and variable endocrine and T-cell dysfunction	C4748741	618223	MONDO
+6926	TBX3	Ulnar mammary syndrome	C1866994	181450	
+6929	TCF3	Agammaglobulinemia 8, autosomal dominant	C4310786	616941	MONDO
+6929	TCF3	Agammaglobulinemia 8b, autosomal recessive	C5676958	619824	MONDO
+6935	ZEB1	Corneal dystrophy	C0010036		Human Phenotype Ontology
+6935	ZEB1	Corneal dystrophy, Fuchs endothelial, 6	C2750448	613270	MONDO
+6935	ZEB1	Corneal endothelial dystrophy	C5441823		MONDO
+6935	ZEB1	Polymorphous corneal dystrophy	C0339284		NCBI curation
+6935	ZEB1	Posterior polymorphous corneal dystrophy 3	C1836724	609141	MONDO
+7003	TEAD1	Helicoid peripapillary chorioretinal degeneration	C1862382	108985	MONDO
+7012	TERC	Dyskeratosis congenita	C0265965		MONDO
+7012	TERC	Dyskeratosis congenita and related telomere biology disorder	CN381188		MONDO
+7012	TERC	Dyskeratosis congenita, autosomal dominant 1	C4551974	127550	MONDO
+7012	TERC	Pulmonary fibrosis and/or bone marrow failure, Telomere-related, 2	C3553622	614743	MONDO
+7012	TERC	Pulmonary Fibrosis Predisposition	CN381507		GeneReviews
+7015	TERT	Acute myeloid leukemia	C0023467	601626	Human Phenotype Ontology
+7015	TERT	Diffuse interstitial pulmonary fibrosis	C4721507		NCBI curation
+7015	TERT	Dyskeratosis congenita	C0265965		OMIM phenotypic series
+7015	TERT	Dyskeratosis congenita and related telomere biology disorder	CN381188		MONDO
+7015	TERT	Dyskeratosis congenita, autosomal dominant 1	C4551974	127550	MONDO
+7015	TERT	Dyskeratosis congenita, autosomal dominant 2	C3151443	613989	MONDO
+7015	TERT	Familial melanoma	C1512419		MONDO
+7015	TERT	Malignant melanoma	C0025202		
+7015	TERT	Malignant melanoma of skin	C0151779		
+7015	TERT	Melanoma, cutaneous malignant, susceptibility to, 9	C3554574	615134	MONDO
+7015	TERT	Pulmonary fibrosis and/or bone marrow failure, Telomere-related, 1	C3553617	614742	MONDO
+7015	TERT	Pulmonary Fibrosis Predisposition	CN381507		GeneReviews
+7020	TFAP2A	Branchiooculofacial syndrome	C0376524	113620	MONDO
+7040	TGFB1	Ashkenazi Jewish disorders	CN118946		NCBI curation
+7040	TGFB1	Camurati-Engelmann disease type 1	CN379925	131300	MONDO
+7040	TGFB1	Cystic fibrosis	C0010674	219700	MONDO
+7040	TGFB1	Diaphyseal dysplasia	C0011989		Human Phenotype Ontology
+7040	TGFB1	Inflammatory bowel disease, immunodeficiency, and encephalopathy	C4748708	618213	MONDO
+7042	TGFB2	Camurati-Engelmann disease type 2	C2931683	606631	MONDO
+7042	TGFB2	Diaphyseal dysplasia	C0011989		Human Phenotype Ontology
+7042	TGFB2	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+7042	TGFB2	Loeys-Dietz syndrome	C2697932		OMIM phenotypic series
+7042	TGFB2	Loeys-Dietz syndrome 4	C3553762	614816	MONDO
+7045	TGFBI	CDB type I corneal dystrophy	C0339278	608470	
+7045	TGFBI	Corneal dystrophy, lattice type 3A	C1837974	608471	MONDO
+7045	TGFBI	Epithelial basement membrane dystrophy	C0521723	121820	MONDO
+7045	TGFBI	Granular corneal dystrophy type I	C1641846	121900	MONDO
+7045	TGFBI	Granular corneal dystrophy type II	C1275685	607541	MONDO
+7045	TGFBI	Lattice corneal dystrophy Type I	C1690006	122200	
+7045	TGFBI	Thiel-Behnke corneal dystrophy	C1562894	602082	MONDO
+7046	TGFBR1	Familial aortopathy	CN078214		
+7046	TGFBR1	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+7046	TGFBR1	Loeys-Dietz syndrome	C2697932		OMIM phenotypic series
+7046	TGFBR1	Loeys-Dietz syndrome 1	C4551955	609192	MONDO
+7046	TGFBR1	Multiple self-healing epithelioma of Ferguson-Smith	C0546476	132800	
+7048	TGFBR2	Colorectal cancer, hereditary nonpolyposis, type 6	C1860896	614331	MONDO
+7048	TGFBR2	Heritable Thoracic Aortic Disease	CN868256		NCBI curation
+7048	TGFBR2	Loeys-Dietz syndrome	C2697932		OMIM phenotypic series
+7048	TGFBR2	Loeys-Dietz syndrome 2	C2674574	610168	MONDO
+7048	TGFBR2	Malignant neoplasm of esophagus	C0546837	133239	
+7068	THRB	Selective pituitary resistance to thyroid hormone	C1840364	145650	MONDO
+7068	THRB	Thyroid hormone resistance, generalized, autosomal dominant	C2937288	188570	MONDO
+7068	THRB	Thyroid hormone resistance, generalized, autosomal recessive	C3489796	274300	MONDO
+7097	TLR2	Colorectal cancer	C4722085	114500	MONDO
+7097	TLR2	Colorectal neoplasm	C0009404		MONDO
+7097	TLR2	Leprosy, susceptibility to, 3	C1968668	246300	MONDO
+7097	TLR2	Susceptibility to tuberculosis	C1834752	607948	
+7098	TLR3	Immunodeficiency 83, susceptibility to viral infections	C2751803	613002	MONDO
+7098	TLR3	Susceptibility to HIV infection	C1836230	609423	MONDO
+7124	TNF	Immunodeficiency 127	C5975454	620977	MONDO
+7124	TNF	Inherited susceptibility to asthma	C1869116	600807	MONDO
+7124	TNF	Malaria, susceptibility to	C1970028	611162	MONDO
+7124	TNF	Migraine	C0149931		Human Phenotype Ontology
+7124	TNF	Migraine with or without aura, susceptibility to	CN300932		OMIM phenotypic series
+7124	TNF	Migraine with or without aura, susceptibility to, 1	C3887485	157300	MONDO
+7155	TOP2B	B-cell immunodeficiency, limb anomaly, urogenital malformation syndrome	C1836437	609296	
+7156	TOP3A	Microcephaly, growth restriction, and increased sister chromatid exchange 2	C4748176	618097	MONDO
+7156	TOP3A	Progressive external ophthalmoplegia with mitochondrial DNA deletions, autosomal recessive 5	C4748184	618098	MONDO
+7157	TP53	Adrenocortical carcinoma, hereditary	C1859972	202300	MONDO
+7157	TP53	Basal cell carcinoma, susceptibility to, 7	C3553606	614740	MONDO
+7157	TP53	Benign choroid plexus papilloma	C0205770	260500	
+7157	TP53	Bone marrow failure syndrome 5	C4748488	618165	MONDO
+7157	TP53	Carcinoma of pancreas	C0235974		
+7157	TP53	Colorectal cancer	C4722085	114500	MONDO
+7157	TP53	Colorectal neoplasm	C0009404		MONDO
+7157	TP53	Familial cancer of breast	C0346153	114480	
+7157	TP53	Familial pancreatic carcinoma	C4255450	260350	MONDO
+7157	TP53	Glioma	C0017638		OMIM phenotypic series
+7157	TP53	Glioma susceptibility 1	C2750850	137800	MONDO
+7157	TP53	Hepatocellular carcinoma	C2239176	114550	MONDO
+7157	TP53	Li-Fraumeni syndrome	C0085390		OMIM phenotypic series
+7157	TP53	Li-Fraumeni syndrome 1	C1835398	151623	NCBI curation
+7157	TP53	Malignant neoplasm of breast	C0006142		
+7157	TP53	Nasopharyngeal carcinoma	C2931822	607107	MONDO
+7157	TP53	Neoplasm of breast	C1458155		NCBI curation
+7157	TP53	Osteosarcoma of bone	C0585442	259500	
+7161	TP73	Ciliary dyskinesia, primary, 47, and lissencephaly	C5561951	619466	MONDO
+7161	TP73	Primary ciliary dyskinesia	C0008780		OMIM phenotypic series
+7174	TPP2	Autoimmune hemolytic anemia, autoimmune thrombocytopenia, primary immunodeficiency syndrome	C5543159	619220	
+7175	TPR	Intellectual developmental disorder, autosomal recessive 79	C5830553	620393	MONDO
+7291	TWIST1	Craniosynostosis syndrome	C0010278		
+7291	TWIST1	Robinow-Sorauf syndrome	C1867146	180750	MONDO
+7291	TWIST1	Saethre-Chotzen syndrome	C0175699	101400	MONDO
+7291	TWIST1	Sweeney-Cox syndrome	C4540299	617746	MONDO
+7291	TWIST1	TWIST1-related craniosynostosis	C4551902	123100	MONDO
+7297	TYK2	Susceptibility to infection due to TYK2 deficiency	C1969086	611521	NCBI curation
+7298	TYMS	Dyskeratosis congenita, digenic	C5774217	620040	MONDO
+7337	UBE3A	Angelman syndrome	C0162635	105830	MONDO
+7341	SUMO1	Orofacial cleft	C3266076		OMIM phenotypic series
+7341	SUMO1	Orofacial cleft 10	C1866070	613705	MONDO
+7345	UCHL1	Autosomal dominant spastic paraplegia type 79A	C5774300	620221	
+7345	UCHL1	Early-onset progressive neurodegeneration-blindness-ataxia-spasticity syndrome	C3809665	615491	MONDO
+7345	UCHL1	Idiopathic Parkinsonism	C0030567		
+7345	UCHL1	Parkinson disease 5, autosomal dominant, susceptibility to	C3150899	613643	MONDO
+7351	UCP2	BODY MASS INDEX QUANTITATIVE TRAIT LOCUS 4	C1843898	607447	OMIM
+7351	UCP2	Nonsyndromic Genetic Hyperinsulinism	CN381493		GeneReviews
+7352	UCP3	Inherited obesity	C4054476	601665	MONDO
+7352	UCP3	Obesity	C0028754		NCBI curation
+7415	VCP	Amyotrophic lateral sclerosis	C0002736		OMIM phenotypic series
+7415	VCP	Autosomal dominant Charcot-Marie-Tooth disease type 2Y	C5569026	616687	
+7415	VCP	Frontotemporal dementia and/or amyotrophic lateral sclerosis 6	C5436279	613954	MONDO
+7415	VCP	Inclusion body myopathy with Paget disease of bone and frontotemporal dementia type 1	C4551951	167320	MONDO
+7415	VCP	Multisystem Proteinopathy	CN381115		GeneReviews
+7421	VDR	Vitamin D-dependent rickets type II with alopecia	C0342646	277440	NCBI curation
+7421	VDR	Vitamin D-dependent rickets, type 2	C3536983		MONDO
+7422	VEGFA	Microvascular complications of diabetes, susceptibility	CN357508		MONDO
+7422	VEGFA	Microvascular complications of diabetes, susceptibility to, 1	C2676832	603933	MONDO
+7474	WNT5A	Autosomal dominant Robinow syndrome	C5200540		MONDO
+7474	WNT5A	Autosomal dominant Robinow syndrome 1	C4551475	180700	MONDO
+7486	WRN	Werner syndrome	C0043119	277700	MONDO
+7490	WT1	Drash syndrome	C0950121	194080	
+7490	WT1	Frasier syndrome	C0950122	136680	MONDO
+7490	WT1	Genetic steroid-resistant nephrotic syndrome	C4273714		
+7490	WT1	Hereditary Nephrotic Syndromes, Autosomal Dominant	CN043612		NCBI curation
+7490	WT1	Hereditary Wilms tumor	C0677779		MONDO
+7490	WT1	Kidney Wilms tumor	CN305775		MONDO
+7490	WT1	Meacham syndrome	C1837026	608978	MONDO
+7490	WT1	Mesothelioma (malignant, clinical disorder)	C0345967	156240	
+7490	WT1	Nephroblastoma	C0027708		Human Phenotype Ontology
+7490	WT1	Nephrotic syndrome, type 4	C3151568	256370	MONDO
+7490	WT1	Nonsyndromic 46,XX Testicular Disorders/Differences of Sex Development	CN381084		GeneReviews
+7490	WT1	WAGR syndrome	C0206115	194072	MONDO
+7490	WT1	Wilms tumor 1	C6071930	194070	MONDO
+7490	WT1	Wilms Tumor Predisposition	CN381522		GeneReviews
+7490	WT1	WT1 Disorder	CN381121		GeneReviews
+7507	XPA	Xeroderma pigmentosum	C0043346		MONDO
+7507	XPA	Xeroderma pigmentosum, group A	C0268135	278700	
+7508	XPC	Xeroderma pigmentosum	C0043346		MONDO
+7508	XPC	Xeroderma pigmentosum, group C	C2752147	278720	
+7528	YY1	Gabriele-de Vries syndrome	C4479652	617557	
+7534	YWHAZ	Popov-Chang syndrome	C6065892	618428	MONDO
+7543	ZFX	Intellectual developmental disorder, X-linked, syndromic 37	C5935567	301118	MONDO
+7703	PCGF2	Turnpenny-fry syndrome	C5193060	618371	MONDO
+7707	ZNF148	Global developmental delay, absent or hypoplastic corpus callosum, and dysmorphic facies	C4310644	617260	MONDO
+7849	PAX8	Congenital hypothyroidism	C0010308		Human Phenotype Ontology
+7849	PAX8	Hypothyroidism, congenital, nongoitrous, 2	C1869118	218700	MONDO
+8074	FGF23	Autosomal dominant hypophosphatemic rickets	C0342642	193100	MONDO
+8074	FGF23	Hereditary hypophosphatemic rickets	CN296404		MONDO
+8074	FGF23	Hyperphosphatemic familial tumoral calcinosis	C1876187		MONDO
+8074	FGF23	Phosphopenic type rickets	C1704375		
+8074	FGF23	Rickets	C0035579		Human Phenotype Ontology
+8074	FGF23	Tumoral calcinosis, hyperphosphatemic, familial, 2	C4693863	617993	MONDO
+8087	FXR1	Myopathy, congenital proximal, with minicore lesions	C5394193	618823	MONDO
+8087	FXR1	Myopathy, congenital, with respiratory insufficiency and bone fractures	C5394189	618822	MONDO
+8091	HMGA2	Russell-Silver syndrome	C0175693		
+8091	HMGA2	Silver-Russell syndrome 5	C5394456	618908	MONDO
+8192	CLPP	Autosomal Recessive Nonsyndromic Hearing Loss and Deafness	CN043650		NCBI curation
+8192	CLPP	Genetic hearing loss	C0236038		NCBI curation
+8192	CLPP	Gonadal dysgenesis with auditory dysfunction, autosomal recessive inheritance	C0685838		NCBI curation
+8192	CLPP	Non-syndromic genetic hearing loss	C5680182		
+8192	CLPP	Perrault syndrome 3	C3808414	614129	MONDO
+8243	SMC1A	Congenital muscular hypertrophy-cerebral syndrome	C1802395	300590	
+8243	SMC1A	De Lange syndrome	C0270972		
+8243	SMC1A	Developmental and epileptic encephalopathy, 85, with or without midline brain defects	C5393312	301044	MONDO
+8243	SMC1A	Holoprosencephaly sequence	C0079541		
+8289	ARID1A	Coffin-Siris syndrome	C0265338		OMIM phenotypic series
+8289	ARID1A	Intellectual disability, autosomal dominant 14	C3553247	614607	MONDO
+8295	TRRAP	Developmental delay with or without dysmorphic facies and autism	C5193106	618454	MONDO
+8295	TRRAP	Hearing loss, autosomal dominant 75	C5394059	618778	MONDO
+8314	BAP1	BAP1-related tumor predisposition syndrome	C3280492	614327	MONDO
+8314	BAP1	Kury-Isidor syndrome	C5676925	619762	MONDO
+8314	BAP1	Melanoma, uveal, susceptibility to, 2	C1847723	606661	MONDO
+8318	CDC45	Meier-Gorlin syndrome	C1868684		OMIM phenotypic series
+8318	CDC45	Meier-Gorlin syndrome 7	C4310738	617063	MONDO
+8379	MAD1L1	Familial prostate cancer	C2931456	176807	NCBI curation
+8379	MAD1L1	Malignant neoplasm of prostate	C0376358		
+8379	MAD1L1	Mosaic variegated aneuploidy syndrome 7 with inflammation and tumor predisposition	C5774284	620189	MONDO
+8379	MAD1L1	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+8405	SPOP	Neurodevelopmental disorder with microcephaly and dysmorphic facies	C5394218	618828	MONDO
+8405	SPOP	Neurodevelopmental disorder with relative macrocephaly and with or without cardiac or endocrine anomalies	C5394221	618829	MONDO
+8450	CUL4B	X-linked intellectual disability Cabezas type	C1845861	300354	NCBI curation
+8473	OGT	Intellectual developmental disorder, X-linked 106	C4478379	300997	MONDO
+8493	PPM1D	Familial cancer of breast	C0346153	114480	
+8493	PPM1D	Jansen-de Vries syndrome	C4479517	617450	
+8493	PPM1D	Malignant neoplasm of breast	C0006142		
+8493	PPM1D	Neoplasm of breast	C1458155		NCBI curation
+8517	IKBKG	Anhidrotic ectodermal dysplasia with immune deficiency	C1846006		NCBI curation
+8517	IKBKG	Autoinflammatory disease, X-linked	C5676885	301081	MONDO
+8517	IKBKG	Ectodermal dysplasia and immunodeficiency 1	C1846008	300291	MONDO
+8517	IKBKG	Immunodeficiency 33	C1970879	300636	MONDO
+8517	IKBKG	Incontinentia pigmenti syndrome	C0021171	308300	
+8550	MAPKAPK5	Neurocardiofaciodigital syndrome	C5677020	619869	MONDO
+8626	TP63	ADULT (acro-dermato-ungual-lacrimal-tooth) syndrome	C1863204	103285	
+8626	TP63	Cleft palate	C2981150		Human Phenotype Ontology
+8626	TP63	Ectrodactyly, ectodermal dysplasia, and cleft lip-palate syndrome 3	C1858562	604292	MONDO
+8626	TP63	Hay-Wells syndrome of ectodermal dysplasia	C0406709	106260	
+8626	TP63	Limb mammary syndrome	C1863753	603543	
+8626	TP63	Orofacial cleft	C3266076		MONDO
+8626	TP63	Orofacial cleft 8	C1851878	618149	MONDO
+8626	TP63	Premature ovarian failure 21	C5830399	620311	MONDO
+8626	TP63	Rapp-Hodgkin syndrome	C1785148	129400	MONDO
+8626	TP63	Split hand-foot malformation 4	C1854442	605289	MONDO
+8626	TP63	TP63-related disorder	CN380159		NCBI curation
+8651	SOCS1	Autoinflammatory syndrome with immunodeficiency	C5543547	619375	MONDO
+8660	IRS2	Type 2 diabetes mellitus	C0011860	125853	MONDO
+8694	DGAT1	Congenital diarrhea 7 with exudative enteropathy	C4014516	615863	MONDO
+8820	HESX1	Septo-optic dysplasia sequence	C0338503	182230	
+8838	CCN6	Progressive pseudorheumatoid dysplasia	C0432215	208230	
+8878	SQSTM1	Amyotrophic lateral sclerosis	C0002736		OMIM phenotypic series
+8878	SQSTM1	Frontotemporal dementia and/or amyotrophic lateral sclerosis 3	C4225326	616437	MONDO
+8878	SQSTM1	Multisystem Proteinopathy	CN381115		GeneReviews
+8878	SQSTM1	Myopathy, distal, with rimmed vacuoles	C5399975	617158	MONDO
+8878	SQSTM1	Neurodegeneration with ataxia, dystonia, and gaze palsy, childhood-onset	C4310693	617145	MONDO
+8878	SQSTM1	Paget disease of bone 2, early-onset	C4085251	602080	MONDO
+8878	SQSTM1	Paget disease of bone 3	C4085252	167250	MONDO
+8888	MCM3AP	Peripheral neuropathy, autosomal recessive, with or without impaired intellectual development	C4748283	618124	MONDO
+8914	TIMELESS	Advance sleep phase syndrome, familial, 4	C5774204	620015	MONDO
+8991	SELENBP1	Extraoral halitosis due to methanethiol oxidase deficiency	C4748387	618148	MONDO
+9020	MAP3K14	Immunodeficiency 112	C5830633	620449	MONDO
+9060	PAPSS2	Spondyloepimetaphyseal dysplasia PAPSS2 type	C2748516	612847	
+9131	AIFM1	Charcot-Marie-Tooth disease	C0007959		OMIM phenotypic series
+9131	AIFM1	Charcot-Marie-Tooth Neuropathy X	CN118851		NCBI curation
+9131	AIFM1	Combined oxidative phosphorylation deficiency	C4540031		OMIM phenotypic series
+9131	AIFM1	Deafness, X-linked 5	C1845095	300614	NCBI curation
+9131	AIFM1	Severe X-linked mitochondrial encephalomyopathy	C3151753	300816	MONDO
+9131	AIFM1	Spondyloepimetaphyseal dysplasia, Bieganski type	C1846148	300232	MONDO
+9131	AIFM1	X-linked Charcot-Marie-Tooth disease type 4	C0795910	310490	
+9140	ATG12	NEURODEVELOPMENTAL DISORDER WITH SEIZURES AND CEREBELLAR HYPOPLASIA	CN382337	621710	OMIM
+9241	NOG	Brachydactyly syndrome type B	C1300267		NCBI curation
+9241	NOG	Brachydactyly type B2	C1969652	611377	MONDO
+9241	NOG	Multiple synostosis syndrome	C0175700		NCBI curation
+9241	NOG	Proximal symphalangism 1A	C3714899	185800	MONDO
+9241	NOG	Stapes ankylosis with broad thumb and toe syndrome	C1866656	184460	
+9241	NOG	Symphalangism Cushing type	C1861385		
+9241	NOG	Symphalangism-brachydactyly syndrome	C0342282	186500	
+9241	NOG	Tarsal-carpal coalition syndrome	C1861305	186570	MONDO
+9365	KL	Hyperphosphatemic familial tumoral calcinosis	C1876187		MONDO
+9365	KL	Tumoral calcinosis, hyperphosphatemic, familial, 3	C4693864	617994	MONDO
+9401	RECQL4	Baller-Gerold syndrome	C0265308	218600	MONDO
+9401	RECQL4	RAPADILINO syndrome	C1849453	266280	
+9401	RECQL4	Rothmund Thomson syndrome type 2	C5203410	268400	
+9401	RECQL4	Rothmund-Thomson syndrome	C0032339		OMIM phenotypic series
+9451	EIF2AK3	Neonatal diabetes mellitus	C0158981		MONDO
+9451	EIF2AK3	Permanent neonatal diabetes mellitus	C1833104		MONDO
+9451	EIF2AK3	Wolcott-Rallison dysplasia	C0432217	226980	
+9474	ATG5	Spinocerebellar ataxia, autosomal recessive 25	C4539808	617584	MONDO
+9518	GDF15	Hyperemesis gravidarum, susceptibility to	C5889860	620730	MONDO
+9531	BAG3	Cardiomyopathy	C0878544		MONDO
+9531	BAG3	Charcot-Marie-tooth disease, axonal, type 2JJ	C5975629	621095	MONDO
+9531	BAG3	Dilated cardiomyopathy	C0007193		MONDO
+9531	BAG3	Dilated cardiomyopathy 1HH	C3151293	613881	MONDO
+9531	BAG3	Muscular dystrophy Selcen type	C2751831	612954	
+9531	BAG3	Myofibrillar myopathy	C2678065		Human Phenotype Ontology
+9531	BAG3	Neuronopathy, distal hereditary motor, autosomal dominant 15	C5975628	621094	MONDO
+9531	BAG3	Primary familial dilated cardiomyopathy	C0340427		NCBI curation
+9653	HS2ST1	Neurofacioskeletal syndrome with or without renal agenesis	C5543070	619194	MONDO
+9739	SETD1A	Epilepsy, early-onset, with or without developmental delay	C5882670	618832	MONDO
+9739	SETD1A	Neurodevelopmental disorder with speech impairment and dysmorphic facies	C5436699	619056	MONDO
+9759	HDAC4	Neurodevelopmental disorder with central hypotonia and dysmorphic facies	C5676944	619797	MONDO
+9790	BMS1	Aplasia cutis congenita	C0282160	107600	Human Phenotype Ontology
+9968	MED12	Cholestasis with pigmentary retinopathy and cleft palate syndrome	C0795969	301068	
+9968	MED12	FG syndrome	C0220769		MONDO
+9968	MED12	FG syndrome type 1	C5399762	305450	
+9968	MED12	MED12-Related Disorders	CN381102		GeneReviews
+9968	MED12	Ohdo syndrome, Maat-Kievit-Brunner type	C3698541	300895	
+9968	MED12	X-linked intellectual disability with marfanoid habitus	C0796022	309520	
+10000	AKT3	Megalencephaly, polymicrogyria, postaxial polydactyly, hydrocephalus syndrome	C1863924		
+10000	AKT3	Megalencephaly-polymicrogyria-polydactyly-hydrocephalus syndrome 2	C4014738	615937	MONDO
+10043	TOM1	Immunodeficiency 85 and autoimmunity	C5561976	619510	MONDO
+10095	ARPC1B	Platelet abnormalities with eosinophilia and immune-mediated inflammatory disease	C4540232	617718	MONDO
+10112	KIF20A	Cardiomyopathy, familial restrictive, 6	C5543638	619433	MONDO
+10155	TRIM28	Wilms tumor 7	C6065906	621332	MONDO
+10155	TRIM28	Wilms Tumor Predisposition	CN381522		GeneReviews
+10220	GDF11	Vertebral hypersegmentation and orofacial anomalies	C5436851	619122	MONDO
+10229	COQ7	Coenzyme Q10 deficiency	C1843920		MONDO
+10229	COQ7	Neuronopathy, distal hereditary motor, autosomal recessive 9	C5882672	620402	MONDO
+10229	COQ7	Nuclear Gene-Encoded Leigh Syndrome Spectrum	CN381513		GeneReviews
+10229	COQ7	Primary coenzyme Q10 deficiency 8	C4225226	616733	MONDO
+10269	ZMPSTE24	Lethal tight skin contracture syndrome	C0406585		
+10269	ZMPSTE24	Mandibuloacral dysplasia with type B lipodystrophy	C1837756	608612	MONDO
+10269	ZMPSTE24	Restrictive dermopathy 1	C5676878	275210	MONDO
+10273	STUB1	Autosomal recessive cerebellar ataxia due to STUB1 deficiency	C5190574	615768	
+10273	STUB1	Spinocerebellar ataxia 48	C4748158	618093	MONDO
+10342	TFG	Autosomal recessive spastic paraplegia type 57	C3714897	615658	
+10342	TFG	Hereditary motor and sensory neuropathy Okinawa type	C1858338	604484	
+10395	DLC1	Colorectal cancer	C4722085	114500	MONDO
+10395	DLC1	Colorectal neoplasm	C0009404		MONDO
+10397	NDRG1	Charcot-Marie-Tooth disease	C0007959		OMIM phenotypic series
+10397	NDRG1	Charcot-Marie-Tooth disease type 4	C4082197		MONDO
+10397	NDRG1	Charcot-Marie-Tooth disease type 4D	C1832334	601455	MONDO
+10413	YAP1	Coloboma, ocular, with or without hearing impairment, cleft lip/palate, and/or impaired intellectual development	C3805432	120433	MONDO
+10460	TACC3	OOCYTE/ZYGOTE/EMBRYO MATURATION ARREST 27	CN382338	621713	OMIM
+10524	KAT5	Neurodevelopmental disorder with dysmorphic facies, sleep disturbance, and brain abnormalities	C5436821	619103	MONDO
+10525	HYOU1	Granulocytopenia with immunoglobulin abnormality	C1856263	233600	MONDO
+10533	ATG7	Spinocerebellar ataxia, autosomal recessive 31	C5543627	619422	MONDO
+10535	RNASEH2A	Aicardi Goutieres syndrome	C0393591		
+10535	RNASEH2A	Aicardi Goutieres syndrome type 4	C1835912	610333	
+10551	AGR2	Respiratory infections, recurrent, and failure to thrive with or without diarrhea	C5774306	620233	MONDO
+10555	AGPAT2	Berardinelli-Seip congenital lipodystrophy	CN262437		MONDO
+10555	AGPAT2	Congenital generalized lipodystrophy	C0221032		Human Phenotype Ontology
+10555	AGPAT2	Congenital generalized lipodystrophy type 1	C1720862	608594	MONDO
+10654	PMVK	Porokeratosis 1, Mibelli type	CN297066	175800	MONDO
+10683	DLL3	Autosomal recessive spondylocostal dysostosis	C6071785		MONDO
+10683	DLL3	Jarcho-Levin syndrome	C0265343		
+10683	DLL3	Spondylocostal dysostosis 1, autosomal recessive	C6071784	277300	MONDO
+10735	STAG2	Holoprosencephaly 13, X-linked	C5393308	301043	MONDO
+10735	STAG2	Holoprosencephaly sequence	C0079541		
+10735	STAG2	Mullegama-Klein-Martinez syndrome	C5193008	301022	MONDO
+10765	KDM5B	Intellectual developmental disorder, autosomal recessive 65	C4748219	618109	MONDO
+10771	ZMYND11	Intellectual developmental disorder, autosomal dominant 30, with speech delay and behavioral abnormalities	C4015167	616083	MONDO
+11113	CIT	Microcephaly 17, primary, autosomal recessive	C4310723	617090	MONDO
+11200	CHEK2	CHEK2-related cancer predisposition	C5882668	609265	MONDO
+11200	CHEK2	Familial cancer of breast	C0346153	114480	
+11200	CHEK2	Familial prostate cancer	C2931456	176807	NCBI curation
+11200	CHEK2	Li-Fraumeni syndrome	C0085390		OMIM phenotypic series
+11200	CHEK2	Malignant neoplasm of breast	C0006142		
+11200	CHEK2	Malignant neoplasm of prostate	C0376358		
+11200	CHEK2	Neoplasm of breast	C1458155		NCBI curation
+11200	CHEK2	Neoplasm of the genitourinary tract	C0042065		Human Phenotype Ontology
+11200	CHEK2	Osteosarcoma of bone	C0585442	259500	
+11235	PDCD10	Cavernous hemangioma of brain	C2919945	116860	
+11235	PDCD10	Cerebral cavernous malformation 3	C1864040	603285	MONDO
+11235	PDCD10	Familial Cerebral Cavernous Malformations	CN381139		GeneReviews
+11235	PDCD10	Hereditary cavernous hemangioma of brain	C2931263		NCBI curation
+11315	PARK7	Autosomal recessive early-onset Parkinson disease 7	C1853445	606324	MONDO
+11315	PARK7	Idiopathic Parkinsonism	C0030567		
+11315	PARK7	Monogenic Parkinson Disease	CN381152		GeneReviews
+22800	RRAS2	Noonan syndrome	C0028326		OMIM phenotypic series
+22800	RRAS2	Noonan syndrome 12	C5231432	618624	MONDO
+22800	RRAS2	RASopathy	C5555857		MONDO
+22926	ATF6	Achromatopsia	C0152200		GeneReviews
+22926	ATF6	Achromatopsia 7	C4225297	616517	MONDO
+22983	MAST1	Mega-corpus-callosum syndrome with cerebellar hypoplasia and cortical malformations	C4748927	618273	MONDO
+23028	KDM1A	ACTH-independent macronodular adrenal hyperplasia 3	C5975485	620990	MONDO
+23028	KDM1A	Palatal anomalies, widely spaced teeth, facial dysmorphism, developmental delay syndrome	C4225229	616728	
+23135	KDM6B	Neurodevelopmental disorder with coarse facies and mild distal skeletal abnormalities	C5193134	618505	MONDO
+23291	FBXW11	Neurodevelopmental, jaw, eye, and digital syndrome	C5394477	618914	MONDO
+23353	SUN1	Emery-Dreifuss muscular dystrophy	C0410189		OMIM phenotypic series
+23405	DICER1	DICER1 syndrome	C3839822		NCBI curation
+23405	DICER1	Euthyroid goiter	C0302859	138800	Human Phenotype Ontology
+23405	DICER1	Global developmental delay, lung cysts, overgrowth, Wilms tumor syndrome	C4748924	618272	
+23405	DICER1	Pleuropulmonary blastoma	C1266144	601200	Human Phenotype Ontology
+23405	DICER1	Rhabdomyosarcoma, embryonal, 2	C1867234	180295	MONDO
+23476	BRD4	Cornelia de Lange syndrome 6	C5882712	620568	MONDO
+23476	BRD4	De Lange syndrome	C0270972		
+23512	SUZ12	Imagawa Matsumoto syndrome	C5394073	618786	
+23533	PIK3R5	Ataxia with oculomotor apraxia type 3	C3554690	615217	MONDO
+23545	ATP6V0A2	ATP6V0A2-Related Cutis Laxa	CN381189		GeneReviews
+23545	ATP6V0A2	Autosomal recessive cutis laxa type 2A	C0268355	219200	MONDO
+23545	ATP6V0A2	Cutis laxa, autosomal recessive	C3665335		
+23545	ATP6V0A2	Inherited cutis laxa	C0432334		MONDO
+23545	ATP6V0A2	Wrinkly skin syndrome	C0406587	278250	MONDO
+25814	ATXN10	Hereditary ataxia	C0004138		MONDO
+25814	ATXN10	Spinocerebellar ataxia type 10	C1963674	603516	MONDO
+25913	POT1	Cerebroretinal microangiopathy with calcifications and cysts	C2677299		
+25913	POT1	Cerebroretinal microangiopathy with calcifications and cysts 3	C5830497	620368	MONDO
+25913	POT1	Dyskeratosis congenita and related telomere biology disorder	CN381188		MONDO
+25913	POT1	Pulmonary fibrosis and/or bone marrow failure syndrome, telomere-related, 8	C5830496	620367	MONDO
+25913	POT1	Tumor predisposition syndrome 3	C4014476	615848	MONDO
+25939	SAMHD1	Aicardi Goutieres syndrome	C0393591		
+25939	SAMHD1	Aicardi Goutieres syndrome type 5	C2749659	612952	
+25939	SAMHD1	Chilblain lupus 2	C3280721	614415	MONDO
+25942	SIN3A	Witteveen Kolk syndrome	C4310804	613406	
+26038	CHD5	Parenti-mignot neurodevelopmental syndrome	C5676984	619873	MONDO
+26227	PHGDH	Neu-Laxova syndrome 1	C4551478	256520	MONDO
+26227	PHGDH	PHGDH deficiency	C1866174	601815	MONDO
+26227	PHGDH	Serine Deficiency Disorders	CN381403		GeneReviews
+26263	FBXO22	Tayoun-Maawali syndrome	C6012717	621184	MONDO
+26580	BSCL2	Autosomal dominant spastic paraplegia type 17	C2931276	270685	
+26580	BSCL2	Berardinelli-Seip congenital lipodystrophy	CN262437		MONDO
+26580	BSCL2	BSCL2-Related Motor Neuron Disorders / Seipinopathy	CN381145		GeneReviews
+26580	BSCL2	Congenital generalized lipodystrophy	C0221032		MONDO
+26580	BSCL2	Congenital generalized lipodystrophy type 2	C1720863	269700	MONDO
+26580	BSCL2	Distal hereditary motor neuropathy type 5	C1833308		
+26580	BSCL2	Neuronopathy, distal hereditary motor, type 5C	C5436838	619112	MONDO
+26580	BSCL2	Pure hereditary spastic paraplegia	C0393555		MONDO
+26580	BSCL2	Severe neurodegenerative syndrome with lipodystrophy	C4014700	615924	MONDO
+27086	FOXP1	Intellectual disability, severe speech delay, mild dysmorphism syndrome	C4751594	613670	
+27161	AGO2	Lessel-Kreienkamp syndrome	C5436892	619149	MONDO
+27232	GNMT	Hypermethioninemia due to deficiency of glycine N-methyltransferase	C1847720	606664	
+27429	HTRA2	3-Methylglutaconic aciduria	C3696376		Human Phenotype Ontology
+27429	HTRA2	3-methylglutaconic aciduria type 8	C5680084	617248	MONDO
+27429	HTRA2	Idiopathic Parkinsonism	C0030567		
+27429	HTRA2	Nuclear Gene-Encoded Leigh Syndrome Spectrum	CN381513		GeneReviews
+27429	HTRA2	Parkinson disease 13, autosomal dominant, susceptibility to	C1853202	610297	MONDO
+29110	TBK1	Amyotrophic lateral sclerosis	C0002736		OMIM phenotypic series
+29110	TBK1	Autoinflammation with arthritis and vasculitis	C5935634	620880	MONDO
+29110	TBK1	Encephalopathy, acute, infection-induced (herpes-specific), susceptibility to, 8	C4693542	617900	MONDO
+29110	TBK1	Frontotemporal dementia and/or amyotrophic lateral sclerosis 4	C4225325	616439	MONDO
+29127	RACGAP1	Anemia, congenital dyserythropoietic, type IIIb, autosomal recessive	C5676940	619789	MONDO
+50484	RRM2B	Genetic hearing loss	C0236038		NCBI curation
+50484	RRM2B	Mitochondrial disease	C0751651		Orphanet
+50484	RRM2B	Mitochondrial DNA Deletion Syndromes	CN043632		NCBI curation
+50484	RRM2B	Mitochondrial DNA depletion syndrome encephalomyopathic form	C4707428		
+50484	RRM2B	Progressive external ophthalmoplegia with mitochondrial DNA deletions, autosomal dominant 5	C2751319	613077	MONDO
+50484	RRM2B	Rod-cone dystrophy, sensorineural deafness, and Fanconi-type renal dysfunction	C1849333	268315	MONDO
+50484	RRM2B	RRM2B-related mitochondrial disease	CN187502		NCBI curation
+50484	RRM2B	RRM2B-related mitochondrial DNA depletion syndrome, encephalomyopathic form with renal tubulopathy	C2749861	612075	
+50943	FOXP3	X-linked immune dysregulation, polyendocrinopathy, enteropathy syndrome	C0342288	304790	
+51053	GMNN	Meier-Gorlin syndrome	C1868684		MONDO
+51053	GMNN	Meier-Gorlin syndrome 6	C4225188	616835	MONDO
+51135	IRAK4	Interleukin-1 receptor-associated kinase 4 deficiency	C1843256	607676	
+51311	TLR8	Immunodeficiency 98 with autoinflammation, X-linked	C5676883	301078	MONDO
+51474	LIMA1	LOW DENSITY LIPOPROTEIN CHOLESTEROL LEVEL QUANTITATIVE TRAIT LOCUS 8	C4748092	618079	OMIM
+54443	ANLN	Focal segmental glomerulosclerosis	C0017668		MONDO
+54443	ANLN	Focal segmental glomerulosclerosis 8	C4014993	616032	MONDO
+54443	ANLN	Genetic steroid-resistant nephrotic syndrome	C4273714		
+54443	ANLN	Hereditary Nephrotic Syndromes, Autosomal Dominant	CN043612		NCBI curation
+54443	ANLN	Inherited focal segmental glomerulosclerosis	CN327126		MONDO
+54583	EGLN1	Erythrocytosis, familial, 3	C1853286	609820	MONDO
+54583	EGLN1	Familial erythrocytosis	C0152264		
+54583	EGLN1	Hemoglobin, high altitude adaptation	C1836778	609070	NCBI curation
+54822	TRPM7	Amyotrophic lateral sclerosis, parkinsonism, dementia complex	C0543859	105500	
+54840	APTX	Autosomal recessive cerebellar ataxia with oculomotor apraxia type 1	C1859598	208920	
+54840	APTX	Hereditary ataxia	C0004138		MONDO
+54888	NSUN2	Intellectual developmental disorder, autosomal recessive 5	C1970199	611091	MONDO
+54892	NCAPG2	Khan-Khan-Katsanis syndrome	C5193110	618460	MONDO
+55054	ATG16L1	Inflammatory bowel disease 10	C1970207	611081	MONDO
+55065	SLC52A1	Ariboflavinosis	C5779638	615026	MONDO
+55193	PBRM1	Nonpapillary renal cell carcinoma	CN074294	144700	MONDO
+55252	ASXL2	Shashi-Pena syndrome	C4310672	617190	MONDO
+55612	FERMT1	Kindler epidermolysis bullosa	C0406557	173650	
+57337	SENP7	ARTHROGRYPOSIS MULTIPLEX CONGENITA 9, WITH IMMUNODEFICIENCY	CN382564	621758	OMIM
+57492	ARID1B	ARID1B-Related Disorder	CN381337		GeneReviews
+57492	ARID1B	Coffin-Siris syndrome	C0265338		OMIM phenotypic series
+57492	ARID1B	Coffin-Siris syndrome 1	C3281201	135900	MONDO
+57591	MRTFA	Immunodeficiency 66	C5394265	618847	MONDO
+64175	P3H1	Osteogenesis imperfecta	C0029434		MONDO
+64175	P3H1	Osteogenesis imperfecta type 8	C1970458	610915	MONDO
+64682	ANAPC1	Rothmund Thomson syndrome type 1	C5231433	618625	
+64682	ANAPC1	Rothmund-Thomson syndrome	C0032339		OMIM phenotypic series
+64849	SLC13A3	Acute reversible leukoencephalopathy with increased urinary alpha-ketoglutarate	C5193068	618384	
+64919	BCL11B	Immunodeficiency 49	C4310656	617237	MONDO
+64919	BCL11B	Intellectual developmental disorder with speech delay, dysmorphic facies, and t-cell abnormalities	C4748152	618092	MONDO
+65018	PINK1	Autosomal recessive early-onset Parkinson disease 6	C1853833	605909	MONDO
+65018	PINK1	Idiopathic Parkinsonism	C0030567		
+65018	PINK1	Monogenic Parkinson Disease	CN381152		GeneReviews
+65018	PINK1	Parkinson disease 6	C1970035		NCBI curation
+79621	RNASEH2B	Aicardi Goutieres syndrome	C0393591		
+79621	RNASEH2B	Aicardi Goutieres syndrome type 2	C3489724	610181	
+79791	FBXO31	Intellectual developmental disorder, autosomal recessive 45	C4014864	615979	MONDO
+79791	FBXO31	KRUER SYNDROME	CN382638	621788	OMIM
+79840	NHEJ1	Microphthalmia/coloboma 13	C5975436	620968	MONDO
+79840	NHEJ1	Severe combined immunodeficiency, microcephaly, growth retardation, sensitivity to ionizing radiation syndrome	C1969799	611291	
+79991	STN1	Cerebroretinal microangiopathy with calcifications and cysts	C2677299		
+79991	STN1	Cerebroretinal microangiopathy with calcifications and cysts 2	C4479220	617341	MONDO
+79991	STN1	Dyskeratosis congenita and related telomere biology disorder	CN381188		MONDO
+81788	NUAK2	Anencephaly 2	C5561945	619452	MONDO
+83932	SPRTN	Progeroid features, hepatocellular carcinoma predisposition syndrome	C4015461	616200	
+83990	BRIP1	Familial cancer of breast	C0346153	114480	
+83990	BRIP1	Fanconi anemia	C0015625		OMIM phenotypic series
+83990	BRIP1	Fanconi anemia complementation group J	C1836860	609054	MONDO
+83990	BRIP1	Malignant neoplasm of breast	C0006142		
+83990	BRIP1	Neoplasm of breast	C1458155		NCBI curation
+84444	DOT1L	Nil-Deshwar neurodevelopmental syndrome	C6012751	621265	MONDO
+84678	KDM2B	Neurodevelopmental disorder with congenital cardiac defects and variable renal and ocular abnormalities	C6065950	621474	MONDO
+84876	ORAI1	Combined immunodeficiency due to ORAI1 deficiency	C2748568	612782	MONDO
+84876	ORAI1	Myopathy, tubular aggregate, 2	C4014557	615883	MONDO
+84971	ATG4D	Spermatogenic failure 101	C6012753	621269	MONDO
+87178	PNPT1	Autosomal recessive nonsyndromic hearing loss 70	C1824925	614934	MONDO
+87178	PNPT1	Combined oxidative phosphorylation defect type 13	C4706283	614932	MONDO
+87178	PNPT1	Combined oxidative phosphorylation deficiency	C4540031		MONDO
+87178	PNPT1	Spinocerebellar ataxia type 25	C1837518	608703	MONDO
+91754	NEK9	Arthrogryposis, Perthes disease, and upward gaze palsy	C3280309	614262	MONDO
+91754	NEK9	NEK9-related lethal skeletal dysplasia	C5568141	617022	MONDO
+91754	NEK9	Nevus comedonicus	C0265987	617025	
+112939	NACC1	Neurodevelopmental disorder with epilepsy, cataracts, feeding difficulties, and delayed brain myelination	C4479333	617393	MONDO
+117581	TWIST2	Ablepharon macrostomia syndrome	C1860224	200110	MONDO
+117581	TWIST2	Barber-Say syndrome	C1319466	209885	MONDO
+117581	TWIST2	Focal facial dermal dysplasia type III	C5203693	227260	MONDO
+120892	LRRK2	Autosomal dominant Parkinson disease 8	C1846862	607060	MONDO
+120892	LRRK2	Idiopathic Parkinsonism	C0030567		
+120892	LRRK2	Monogenic Parkinson Disease	CN381152		GeneReviews
+126129	CPT1C	Autosomal dominant spastic paraplegia type 73	C5568981	616282	
+126129	CPT1C	Pure hereditary spastic paraplegia	C0393555		MONDO
+150094	SIK1	Developmental and epileptic encephalopathy, 30	C4225360	616341	MONDO
+150094	SIK1	Early Myoclonic Encephalopathy	C0270855		NCBI curation
+220296	HEPACAM	Megalencephalic leukoencephalopathy with subcortical cysts	C1858854		MONDO
+220296	HEPACAM	Megalencephalic leukoencephalopathy with subcortical cysts 2A	C3151355	613925	MONDO
+220296	HEPACAM	Megalencephalic leukoencephalopathy with subcortical cysts 2B, remitting, with or without impaired intellectual development	C3151356	613926	MONDO
+284119	CAVIN1	Berardinelli-Seip congenital lipodystrophy	CN262437		MONDO
+284119	CAVIN1	Congenital generalized lipodystrophy	C0221032		MONDO
+284119	CAVIN1	Generalized congenital lipodystrophy with myopathy	C2750069	613327	
+493856	CISD2	Autosomal dominant nonsyndromic hearing loss	C5779548		MONDO
+493856	CISD2	Autosomal dominant nonsyndromic hearing loss 6	C1833021	600965	MONDO
+493856	CISD2	Genetic hearing loss	C0236038		NCBI curation
+493856	CISD2	Non-syndromic genetic hearing loss	C5680182		
+493856	CISD2	Wolfram syndrome	C0043207		MONDO
+493856	CISD2	Wolfram syndrome type 2	C1858028	604928	

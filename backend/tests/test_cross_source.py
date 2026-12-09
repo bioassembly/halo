@@ -67,6 +67,32 @@ def test_cross_source_index_counts_and_scientific_invariants():
     bcl2_becn1 = next(row for row in bridges if row["genes"] == ["BCL2", "BECN1"])
     assert bcl2_becn1["papers"] == 45
 
+    causal = data["causal_interactions"]
+    assert len(causal) == 2545
+    assert sum(row["polarity"] == "activates" for row in causal) == 1459
+    assert sum(row["polarity"] == "inhibits" for row in causal) == 1011
+    assert sum(row["in_biogrid"] for row in causal) == 953
+    mtor_4ebp1 = next(row for row in causal if row["from"] == "MTOR" and row["to"] == "EIF4EBP1")
+    assert mtor_4ebp1["polarity"] == "inhibits"
+    assert "phosphorylation" in mtor_4ebp1["mechanisms"]
+    assert "Thr70" in mtor_4ebp1["residues"]
+    assert mtor_4ebp1["in_biogrid"] is True
+
+    chemicals = data["chemical_modulators"]
+    assert len(chemicals) == 325
+    assert sum(row["drugage"] is not None for row in chemicals) == 16
+    siro_mtor = next(row for row in chemicals if row["compound"].lower() == "sirolimus" and row["gene"] == "MTOR")
+    assert siro_mtor["polarity"] == "inhibits"
+    assert siro_mtor["drugage"]["name"] == "Rapamycin"
+    assert siro_mtor["drugage"]["significant_increases"] > 0
+
+    profiles = data["gene_profiles"]
+    assert sum(p["longevitymap"] is not None for p in profiles.values()) == 182
+    assert sum(bool(p["longevitymap"] and p["longevitymap"]["significant"] > 0) for p in profiles.values()) == 86
+    assert sum(p["expression_signature"] is not None for p in profiles.values()) == 190
+    assert profiles["7157"]["longevitymap"]["significant"] == 22  # TP53
+    assert profiles["641"]["expression_signature"]["direction"] == "underexpressed"  # BLM
+
 
 def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
     expected_rows = {
@@ -74,6 +100,15 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "senescence-gap-candidates": 44,
         "switchpoint-reactions": 296,
         "process-bridges": 1111,
+        "causal-interactions": 2545,
+        "chemical-modulators": 325,
+        "target-profiles": 1060,
+        "feedback-loops": 225,
+        "causal-paradoxes": 784,
+        "clinical-tractability": 1060,
+        "senmayo-sasp": 125,
+        "age-disease-proxies": 1155,
+        "compound-hallmark-screen": 226,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -85,6 +120,12 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
     output = tmp_path / "pages"
     write_snapshot(output)
     assert (output / "cross-source.json").is_file()
+    crate_path = output / "ro-crate-metadata.json"
+    assert crate_path.is_file()
+    crate = json.loads(crate_path.read_text(encoding="utf-8"))
+    assert crate["@context"] == "https://w3id.org/ro/crate/1.1/context"
+    file_ids = {node["@id"] for node in crate["@graph"] if node.get("@type") == "File"}
+    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv"} <= file_ids
     for table in CROSS_SOURCE_TABLES:
         assert (output / f"{table}.tsv").is_file()
         rows = list(csv.DictReader((output / f"{table}.tsv").open(encoding="utf-8"), delimiter="\t"))
@@ -115,9 +156,198 @@ def test_compare_api_returns_full_multi_layer_report():
 
     bridge = client.get("/api/v1/compare", params={"a": "BCL2", "b": "BECN1"}).json()
     assert bridge["process_membership"]["distinct_bridge"] is True
+    assert any(edge["from"] == "BCL2" and edge["to"] == "BECN1" and edge["polarity"] == "inhibits"
+               for edge in bridge["causal_interactions"])
+
+    atm_cdk2 = client.get("/api/v1/compare", params={"a": "ATM", "b": "CDK2"}).json()
+    assert atm_cdk2["causal_paths"]["a_to_b"]
+    assert any(
+        path["nodes"] == ["ATM", "CDKN1B", "CDK2"] and path["net_effect"] == "inhibits"
+        for path in atm_cdk2["causal_paths"]["a_to_b"]
+    )
+    mtor_4ebp1 = client.get("/api/v1/compare", params={"a": "MTOR", "b": "EIF4EBP1"}).json()
+    assert any(c["compound"].lower() == "sirolimus" and c["drugage"]["name"] == "Rapamycin"
+               for c in mtor_4ebp1["chemical_modulators"])
 
     assert client.get("/api/v1/compare", params={"a": "FRAP1", "b": "MTOR"}).status_code == 422
     assert client.get("/api/v1/compare", params={"a": "MTOR", "b": "no-such-gene"}).status_code == 404
+
+
+def test_enrich_api_computes_exact_senescence_pathway_and_subnetwork_enrichment():
+    resp = client.post("/api/v1/enrich", json={
+        "genes": ["TP53", "CDKN1A", "ATM", "CHEK2", "MDM2", "RB1", "CDK2", "NOTAGENE"],
+    })
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["background"]["universe_size"] == 1060
+    assert data["matched_count"] == 7
+    assert data["unmatched_terms"] == ["NOTAGENE"]
+    top_proc = data["process_enrichment"][0]
+    assert top_proc["overlap"] >= 6 and top_proc["fdr"] < 0.001
+    assert len(data["internal_causal_edges"]) >= 10
+    assert len(data["internal_physical_pairs"]) >= 10
+    assert len(data["chemical_modulators"]) > 0
+    assert client.post("/api/v1/enrich", json={"genes": []}).status_code == 422
+
+
+def test_targets_api_filters_across_seven_source_layers():
+    resp = client.get("/api/v1/targets", params={
+        "longevitymap": "significant",
+        "non_cancer_only": "true",
+        "has_chemical": "true",
+    })
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["total"] == 12
+    syms = {r["symbol"] for r in data["rows"]}
+    assert {"MTOR", "AKT1", "SIRT1", "ATM", "IL6"} <= syms
+
+    gap_expr = client.get("/api/v1/targets", params={"cellage_effect": "genage_only", "expression": "underexpressed"}).json()
+    assert any(r["symbol"] == "BLM" for r in gap_expr["rows"])
+
+    clin = client.get("/api/v1/targets", params={
+        "clinical_stage": "approved",
+        "non_essential_only": "true",
+        "longevitymap": "significant",
+    }).json()
+    assert clin["total"] == 21
+    assert {"AKT1", "IL6", "TERT", "CDK6"} <= {r["symbol"] for r in clin["rows"]}
+
+    safe_clin = client.get("/api/v1/targets", params={
+        "clinical_stage": "clinical",
+        "non_essential_only": "true",
+        "no_safety_flags": "true",
+        "non_cancer_only": "true",
+    }).json()
+    assert safe_clin["total"] == 40
+    tert = next(r for r in safe_clin["rows"] if r["symbol"] == "TERT")
+    assert tert["clinical"]["clinvar_count"] >= 5 and tert["clinical"]["safety_liability_count"] == 0
+
+    sm_approved = client.get("/api/v1/targets", params={
+        "senmayo": "any",
+        "clinical_stage": "approved",
+        "non_essential_only": "true",
+    }).json()
+    assert sm_approved["total"] == 6
+    assert {"IL6", "TNF", "VEGFA", "AXL", "IL1A", "EGFR"} == {r["symbol"] for r in sm_approved["rows"]}
+
+    multi_dis = client.get("/api/v1/targets", params={
+        "disease": "multi3",
+        "clinical_stage": "approved",
+        "non_essential_only": "true",
+    }).json()
+    assert multi_dis["total"] == 42
+    assert any(r["symbol"] == "IL6" for r in multi_dis["rows"])
+
+    probes = client.get("/api/v1/targets", params={
+        "has_hq_probe": "true",
+        "exclude_cancer_drivers": "true",
+        "non_essential_only": "true",
+    }).json()
+    assert probes["total"] == 84
+
+    dossier_json = client.get("/api/v1/targets/MTOR/dossier").json()
+    assert dossier_json["gene"] == "MTOR"
+    assert dossier_json["profile"]["clinical"]["gnomad_loeuf"] < 0.35
+    assert "AZD-8055" in " ".join(dossier_json["profile"]["clinical"]["hq_probes"])
+    dossier_md = client.get("/api/v1/targets/MTOR/dossier", params={"format": "markdown"})
+    assert dossier_md.status_code == 200
+    assert "# HALO Translational Target Validation Dossier: MTOR" in dossier_md.text
+    assert client.get("/api/v1/targets/no-such-gene/dossier").status_code == 404
+    sm_tsv = client.get("/api/v1/export/cross-source/senmayo-sasp.tsv")
+    assert sm_tsv.status_code == 200
+    assert len(sm_tsv.text.strip().splitlines()) - 1 == 125
+
+    sm_enrich = client.post(
+        "/api/v1/enrich",
+        json={"genes": ["IL6", "IL1A", "IL1B", "CXCL8", "CCL2", "GDF15", "MMP1", "MMP3", "TNF", "VEGFA", "AXL", "SPP1", "CDKN1A"]},
+    ).json()
+    sm_row = next(r for r in sm_enrich["senescence_enrichment"] if r["id"] == "senmayo")
+    assert sm_row["overlap"] == 7 and sm_row["p_value"] < 1e-8
+    assert sm_enrich["senmayo_benchmark"]["total_matched"] == 12
+    assert len(sm_enrich["senmayo_benchmark"]["atlas_matched"]) == 7
+    assert len(sm_enrich["senmayo_benchmark"]["external_sasp_matched"]) == 5
+    assert any(c["compound"] == "SB 203580" and len(c["decreased_genes"]) >= 4 for c in sm_enrich["repurposing_compounds"])
+    assert any(r["symbol"] == "TP53" for r in sm_enrich["upstream_regulators"])
+
+
+def test_causal_cascade_api_propagates_signed_gene_and_compound_effects():
+    mtor_inh = client.get("/api/v1/cascade", params={"gene": "MTOR", "action": "inhibit", "depth": 2}).json()
+    assert mtor_inh["summary"]["total_reached"] > 100
+    assert mtor_inh["summary"]["hop1_count"] == 15
+    eif = next(r for r in mtor_inh["affected"] if r["symbol"] == "EIF4EBP1")
+    assert eif["hop"] == 1 and eif["predicted_state"] == "increased"
+    s6k = next(r for r in mtor_inh["affected"] if r["symbol"] == "RPS6KB1")
+    assert s6k["hop"] == 1 and s6k["predicted_state"] == "decreased"
+    assert any(loop["loop_type"] == "negative" and loop["nodes"] == ["MTOR", "RPS6KB1", "MTOR"]
+               for loop in mtor_inh["feedback_loops"])
+
+    rapa = client.get("/api/v1/cascade", params={"compound": "Rapamycin", "depth": 2}).json()
+    assert rapa["mode"] == "compound"
+    assert rapa["compound"]["drugage"]["name"] == "Rapamycin"
+    assert rapa["summary"]["total_reached"] > 200
+
+    assert client.get("/api/v1/cascade", params={"gene": "no-such-gene"}).status_code == 404
+    assert client.get("/api/v1/cascade").status_code == 422
+
+
+def test_combination_cascade_api_identifies_convergence_and_loop_interception():
+    combo = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_compound": "sirolimus", "b_compound": "trametinib", "depth": 2},
+    ).json()
+    s = combo["summary"]
+    assert s["union_genes"] == 326
+    assert s["convergent"] == 48
+    assert s["opposing"] == 37
+    assert s["loops_a_intercepted_by_b"] >= 15
+    assert any(
+        hit["has_opposing_intercept"]
+        and any(n["symbol"] == "CDK2" and n["opposes"] for n in hit["intercepted_nodes"])
+        for hit in combo["loop_interceptions"]["a_intercepted_by_b"]
+    )
+    assert combo["hallmark_expansion"]["total_union"] == 13
+
+    gene_combo = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_gene": "MTOR", "a_action": "inhibit", "b_gene": "SIRT1", "b_action": "activate", "depth": 2},
+    )
+    assert gene_combo.status_code == 200
+    assert gene_combo.json()["summary"]["union_genes"] > 120
+    assert client.get("/api/v1/cascade/combo", params={"a_gene": "MTOR"}).status_code == 422
+
+    screen = client.get("/api/v1/cascade/screen", params={"limit": 10}).json()
+    assert screen["total_compounds"] == 226
+    assert screen["rows"][0]["hallmarks_reached"] == 14
+
+    partners = client.get(
+        "/api/v1/cascade/screen",
+        params={"anchor_compound": "sirolimus", "exclude_shared_target": "true", "limit": 10},
+    ).json()
+    assert partners["anchor"]["compound"] == "sirolimus"
+    assert partners["rows"][0]["compound"] == "wortmannin"
+    assert partners["rows"][0]["partner_metrics"]["opposing_loop_hits"] >= 20
+    assert all(not r["partner_metrics"]["shared_direct_target"] for r in partners["rows"])
+
+
+def test_crosstalk_api_returns_matrix_feedback_loops_and_paradoxes():
+    resp = client.get("/api/v1/crosstalk")
+    assert resp.status_code == 200
+    data = resp.json()
+    s = data["summary"]
+    assert s["feedback_loops_total"] == 225
+    assert s["feedback_loops_2node"] == 76
+    assert s["feedback_loops_3node"] == 149
+    assert s["causal_paradoxes_total"] == 784
+    assert s["paradoxes_same_context"] == 382
+    assert s["disease_proxy_genes"] == 559
+    assert s["pleiotropic_disease_genes"] == 138
+    assert len(data["age_diseases"]) == 12
+    assert any(g["symbol"] == "MTOR" and g["disease_count"] >= 7 for g in data["pleiotropic_disease_genes"])
+    top_cell = data["matrix"][0]
+    assert top_cell["causal_total"] >= 80
+    assert any(p["from"] == "MTOR" and p["to"] == "EIF4EBP1" and p["context_match"] == "both_non_cancer"
+               for p in data["causal_paradoxes"])
 
 
 def test_stdio_mcp_server_protocol_and_tools():
@@ -152,6 +382,75 @@ def test_stdio_mcp_server_protocol_and_tools():
             "method": "tools/call",
             "params": {"name": "halo.compare_genes", "arguments": {"a": "MTOR", "b": "missing-gene"}},
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {"name": "halo.enrich_genes", "arguments": {"genes": ["TP53", "CDKN1A", "ATM", "CHEK2", "MDM2"]}},
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.cross_source",
+                "arguments": {"view": "chemical_modulators", "drugage_only": True, "gene": "MTOR"},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.targets",
+                "arguments": {"longevitymap": "significant", "non_cancer_only": True, "has_chemical": True, "limit": 20},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.causal_cascade",
+                "arguments": {"compound": "Rapamycin", "depth": 2},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.hallmark_crosstalk",
+                "arguments": {"view": "feedback_loops", "loop_type": "negative", "limit": 10},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.combo_cascade",
+                "arguments": {"a_compound": "everolimus", "b_compound": "trametinib", "depth": 2},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.target_dossier",
+                "arguments": {"gene": "IL6"},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.screen_compounds",
+                "arguments": {"anchor_compound": "sirolimus", "drugage_only": True, "limit": 5},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -163,10 +462,23 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert {"halo.search", "halo.entity", "halo.compare_genes", "halo.cross_source", "halo.export"} <= set(tool_names)
+    assert {
+        "halo.search",
+        "halo.entity",
+        "halo.compare_genes",
+        "halo.enrich_genes",
+        "halo.targets",
+        "halo.target_dossier",
+        "halo.causal_cascade",
+        "halo.combo_cascade",
+        "halo.screen_compounds",
+        "halo.hallmark_crosstalk",
+        "halo.cross_source",
+        "halo.export",
+    } <= set(tool_names)
 
     compare = responses[3]["result"]["structuredContent"]
     assert compare["papers_in_both_sources"][0]["pmid"] == "15621527"
@@ -180,3 +492,37 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert entity["entity"]["id"] == "gene:mtor"
 
     assert responses[6]["result"]["isError"] is True
+
+    enriched = responses[7]["result"]["structuredContent"]
+    assert enriched["matched_count"] == 5
+    assert len(enriched["internal_causal_edges"]) >= 4
+
+    chems = responses[8]["result"]["structuredContent"]
+    assert chems["total"] >= 2
+    assert any(row["drugage"]["name"] == "Rapamycin" for row in chems["rows"])
+
+    targets = responses[9]["result"]["structuredContent"]
+    assert targets["total"] == 12
+    assert any(row["symbol"] == "MTOR" for row in targets["rows"])
+
+    cascade = responses[10]["result"]["structuredContent"]
+    assert cascade["compound"]["drugage"]["name"] == "Rapamycin"
+    assert cascade["summary"]["total_reached"] > 200
+
+    loops = responses[11]["result"]["structuredContent"]
+    assert loops["total"] == 86
+    assert len(loops["rows"]) == 10
+
+    combo = responses[12]["result"]["structuredContent"]
+    assert combo["summary"]["union_genes"] == 220
+    assert combo["summary"]["convergent"] == 25
+    assert combo["summary"]["opposing"] == 9
+
+    il6_dossier = responses[13]["result"]["structuredContent"]
+    assert il6_dossier["gene"] == "IL6"
+    assert "SenMayo" in il6_dossier["markdown"]
+    assert "gnomAD evolutionary constraint" in il6_dossier["markdown"]
+
+    da_partners = responses[14]["result"]["structuredContent"]
+    assert da_partners["rows"][0]["compound"] == "wortmannin"
+    assert any(r["compound"] == "chloroquine" for r in da_partners["rows"])

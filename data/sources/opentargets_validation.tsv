@@ -1,0 +1,1061 @@
+entrez	symbol	ensembl_id	gnomad_loeuf	gnomad_lof_oe	hq_probe_count	hq_probes	is_secreted	is_membrane	is_cancer_driver	tissue_specificity	mouse_ortholog_pct	subcellular_locations
+2	A2M	ENSG00000175899	0.806	0.696	0		YES	NO	NO	-0.195		Secreted
+22848	AAK1	ENSG00000115977	0.419	0.319	2	LP-935509(inhibitor)|SGC-CDKL2/AAK1/BMP2K-1	NO	YES	NO	-0.215	48.0	Cell membrane|Membrane, clathrin-coated pit|Presynapse|Plasma membrane
+5243	ABCB1	ENSG00000085563	0.594	0.486	0		NO	YES	NO	0.603	36.3	Cell membrane|Apical cell membrane|Cytoplasm|Plasma membrane
+368	ABCC6	ENSG00000091262	0.862	0.743	0		NO	YES	NO	0.577		Basal cell membrane|Basolateral cell membrane|Endoplasmic reticulum membrane|Plasma membrane
+51225	ABI3	ENSG00000108798	0.912	0.648	0		NO	NO	NO	0.133	24.9	Cytoplasm
+25890	ABI3BP	ENSG00000154175	0.900	0.804	0		YES	NO	NO	0.359		Secreted
+25	ABL1	ENSG00000097007	0.192	0.116	3	GNF-5(inhibitor)|HG-7-85-01|asciminib(allosteric modulator)	NO	NO	YES	-0.316	32.3	Cytoplasm, cytoskeleton|Nucleus|Mitochondrion|Nucleus membrane
+340485	ACER2	ENSG00000177076	1.039	0.748	0		NO	NO	NO	0.276	65.5	Golgi apparatus membrane
+2532	ACKR1	ENSG00000213088	3.060	1.184	0		NO	NO	NO	-0.104		Early endosome|Recycling endosome|Membrane
+47	ACLY	ENSG00000131473	0.400	0.308	0		NO	NO	NO	-0.559	85.9	Cytoplasm, cytosol|Cytosol|Basal body|Nucleoplasm
+203054	ADCK5	ENSG00000173137	0.854	0.662	0		NO	YES	NO	-0.512	4.3	Membrane|Cytosol|Plasma membrane
+111	ADCY5	ENSG00000173175	0.340	0.251	0		NO	YES	NO	0.319	73.8	Cell membrane|Cell projection, cilium|Plasma membrane|Vesicles
+27161	AGO2	ENSG00000123908	0.103	0.049	0		NO	NO	NO	-0.516	94.2	Cytoplasm, P-body|Nucleus|Cytoplasmic bodies|Cytosol
+10555	AGPAT2	ENSG00000169692	1.025	0.691	0		NO	NO	NO	-0.112		Endoplasmic reticulum membrane
+10551	AGR2	ENSG00000106541	1.436	1.041	0		NO	NO	NO	0.845	57.1	Secreted|Endoplasmic reticulum
+183	AGT	ENSG00000135744	1.282	0.924	0		YES	NO	NO	0.217		Secreted
+185	AGTR1	ENSG00000144891	1.250	0.823	0		NO	NO	NO	0.593	72.1	Cell membrane|Vesicles
+196	AHR	ENSG00000106546	0.600	0.461	0		NO	NO	NO	-0.179		Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+9131	AIFM1	ENSG00000156709	0.150	0.058	0		NO	NO	NO	-0.134	40.5	Mitochondrion intermembrane space|Mitochondrion inner membrane|Cytoplasm|Nucleus
+8852	AKAP4	ENSG00000147081	0.215	0.094	0		NO	NO	NO	0.741		Cell projection, cilium, flagellum|Principal piece
+231	AKR1B1	ENSG00000085662	0.778	0.545	0		NO	NO	NO	0.127	27.2	Cytoplasm|Cytosol|Nucleoplasm
+207	AKT1	ENSG00000142208	0.479	0.333	2	BAY1125976(inhibitor)|INY-03-041	NO	NO	YES	-0.539	91.7	Cytoplasm|Nucleus|Cell membrane|Mitochondrion intermembrane space
+84335	AKT1S1	ENSG00000204673	1.203	0.802	0		NO	NO	NO	-0.333	64.8	Cytoplasm, cytosol|Cytosol
+10000	AKT3	ENSG00000117020	0.354	0.230	0		NO	YES	NO	-0.027	97.9	Nucleus|Cytoplasm|Membrane|Cytosol
+64400	AKTIP	ENSG00000166971	0.621	0.409	0		NO	YES	NO	-0.560	81.2	Cytoplasm|Cell membrane|Basal body|Golgi apparatus
+217	ALDH2	ENSG00000111275	0.949	0.738	0		NO	NO	NO	-0.445	76.8	Mitochondrion
+226	ALDOA	ENSG00000149925	0.822	0.593	0		NO	NO	NO	-0.167	25.8	Cytoplasm, myofibril, sarcomere, I band|Cytoplasm, myofibril, sarcomere, M line|Cytosol
+221120	ALKBH3	ENSG00000166199	1.466	1.161	0		NO	NO	NO	-0.568		Nucleus|Cytoplasm|Nucleoplasm|Mitochondria
+247	ALOX15B	ENSG00000179593	1.217	1.003	0		NO	YES	NO	0.571		Nucleus|Cytoplasm, cytosol|Cell membrane|Cytoplasm, cytoskeleton
+64682	ANAPC1	ENSG00000153107	0.229	0.173	0		NO	NO	NO	-0.580	61.9	Vesicles
+54443	ANLN	ENSG00000011426	0.542	0.437	0		NO	NO	NO	0.419	0.8	Nucleus|Cytoplasm, cytoskeleton|Cytoplasm, cell cortex|Cell projection, bleb
+308	ANXA5	ENSG00000164111	1.081	0.831	0		NO	NO	NO	-0.510	64.1	Nuclear membrane
+328	APEX1	ENSG00000100823	1.294	0.964	0		NO	NO	NO	-0.572	71.7	Nucleus|Nucleus, nucleolus|Nucleus speckle|Endoplasmic reticulum
+345	APOC3	ENSG00000110245	1.614	0.818	0		YES	NO	NO	0.941		Secreted|Nucleoplasm|Cell Junctions|Nucleoli
+348	APOE	ENSG00000130203	1.295	0.763	0		YES	NO	NO	-0.114		Secreted|Secreted, extracellular space|Secreted, extracellular space, extracellular matrix|Extracellular vesicle
+351	APP	ENSG00000142192	0.413	0.306	1	Lanabecestat	YES	NO	NO	-0.562	74.0	Cell membrane|Membrane|Perikaryon|Cell projection, growth cone
+54840	APTX	ENSG00000137074	1.043	0.780	0		NO	NO	NO	-0.568	21.1	Nucleus, nucleoplasm|Nucleus, nucleolus|Cytoplasm|Nucleoli
+367	AR	ENSG00000169083	0.268	0.148	2	ARCC-4(degrader)|Bavdegalutamide(degrader)	NO	NO	YES	0.157	28.3	Nucleus|Cytoplasm|Cytosol
+375	ARF1	ENSG00000143761	0.264	0.056	0		NO	YES	NO	-0.553	100.0	Golgi apparatus membrane|Synapse, synaptosome|Postsynaptic density|Cytosol
+384	ARG2	ENSG00000081181	0.767	0.532	0		NO	NO	NO	0.091	23.7	Mitochondrion|Mitochondria
+392	ARHGAP1	ENSG00000175220	0.625	0.441	0		NO	NO	NO	-0.480	82.9	Cytoplasm|Cytosol|Primary cilium|Vesicles
+8289	ARID1A	ENSG00000117713	0.137	0.094	0		NO	NO	YES	-0.509	81.6	Nucleus|Nucleoplasm
+57492	ARID1B	ENSG00000049618	0.192	0.141	0		NO	YES	YES	-0.439	40.1	Nucleus|Nucleoplasm|Cytosol|Plasma membrane
+1820	ARID3A	ENSG00000116017	0.345	0.209	0		NO	NO	NO	0.219		Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+51742	ARID4B	ENSG00000054267	0.245	0.176	0		NO	NO	NO	-0.572	48.2	Nucleus|Cytoplasm|Cytosol|Mitochondria
+406	ARNTL	ENSG00000133794	0.235	0.138	0		NO	NO	NO	-0.665	92.0	Nucleus|Cytoplasm|Nucleus, PML body|Nucleoplasm
+10095	ARPC1B	ENSG00000130429	0.860	0.631	0		NO	NO	NO	-0.012	38.2	Cytoplasm, cytoskeleton|Nucleus|Cytosol|Vesicles
+408	ARRB1	ENSG00000137486	0.532	0.369	0		NO	NO	NO	-0.200	92.8	Cytoplasm|Nucleus|Cell membrane|Membrane, clathrin-coated pit
+427	ASAH1	ENSG00000104763	1.434	1.176	0		YES	NO	NO	-0.177		Lysosome|Secreted|Nucleus|Cytoplasm
+25842	ASF1A	ENSG00000111875	0.477	0.227	0		NO	NO	NO	-0.659	97.5	Nucleus|Chromosome|Nucleoplasm
+444	ASPH	ENSG00000198363	0.998	0.845	0		NO	NO	NO	-0.372	7.7	Endoplasmic reticulum membrane|Sarcoplasmic reticulum membrane|Endoplasmic reticulum
+55252	ASXL2	ENSG00000143970	0.267	0.189	0		NO	NO	NO	-0.624		Nucleus|Nucleoplasm
+1386	ATF2	ENSG00000115966	0.557	0.396	0		NO	NO	NO	-0.572	78.2	Nucleus|Cytoplasm|Mitochondrion outer membrane|Nucleoplasm
+467	ATF3	ENSG00000162772	0.922	0.543	0		NO	NO	NO	-0.099	75.1	Nucleus|Basal body|Nucleoli|Nucleoplasm
+22926	ATF6	ENSG00000118217	0.797	0.634	0		NO	NO	NO	-0.497	25.4	Endoplasmic reticulum membrane|Golgi apparatus membrane|Nucleus|Golgi apparatus
+55729	ATF7IP	ENSG00000171681	0.306	0.216	0		NO	NO	NO	-0.607		Nucleus|Nuclear bodies|Nucleoplasm
+83734	ATG10	ENSG00000152348	1.268	0.935	0		NO	NO	NO	-0.556		Cytoplasm|Nucleoli|Nucleoplasm
+9140	ATG12	ENSG00000145782	1.584	1.079	0		NO	NO	NO	-0.581	42.9	Cytoplasm|Preautophagosomal structure membrane|Nucleoplasm|Vesicles
+55054	ATG16L1	ENSG00000085978	0.550	0.418	0		NO	NO	NO	-0.547	54.7	Cytoplasm|Preautophagosomal structure membrane|Endosome membrane|Lysosome membrane
+84971	ATG4D	ENSG00000130734	1.166	0.923	0		NO	NO	NO	-0.314	31.4	Cytoplasm|Mitochondrion matrix|Mitochondria|Nucleoplasm
+9474	ATG5	ENSG00000057663	0.599	0.383	0		NO	NO	NO	-0.554	83.6	Cytoplasm|Preautophagosomal structure membrane|Basal body|Centrosome
+10533	ATG7	ENSG00000197548	1.036	0.850	0		NO	YES	NO	-0.420	59.5	Cytoplasm|Preautophagosomal structure|Cytosol|Connecting piece
+472	ATM	ENSG00000149311	0.875	0.796	1	AZD0156(inhibitor)	NO	NO	YES	-0.522	18.8	Nucleus|Cytoplasmic vesicle|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Peroxisome matrix
+539	ATP5O	ENSG00000241837	0.834	0.533	0		NO	NO	NO	-0.142	10.8	Mitochondrion|Mitochondrion inner membrane|Mitochondria
+23545	ATP6V0A2	ENSG00000185344	0.691	0.555	0		NO	YES	NO	-0.409	57.9	Cell membrane|Endosome membrane|Connecting piece|Mid piece
+527	ATP6V0C	ENSG00000185883	0.593	0.188	0		NO	NO	NO	-0.394	54.8	Cytoplasmic vesicle, clathrin-coated vesicle membrane|Cytoplasmic vesicle, secretory vesicle, synaptic vesicle membrane|Lysosome membrane|Vesicles
+545	ATR	ENSG00000175054	0.535	0.465	3	Ceralasertib(inhibitor)|VE-821(inhibitor)|camonsertib(inhibitor)	NO	NO	YES	-0.284	52.2	Nucleus|Chromosome|Nucleus envelope|Nucleoplasm
+51374	ATRAID	ENSG00000138085	1.253	0.903	0		NO	YES	NO	-0.535		Nucleus envelope|Cell membrane|Lysosome membrane
+546	ATRX	ENSG00000085224	0.113	0.070	0		NO	NO	YES	-0.481	18.9	Nucleus|Chromosome, telomere|Nucleus, PML body|Nuclear bodies
+25814	ATXN10	ENSG00000130638	0.726	0.530	0		NO	YES	NO	-0.649	13.7	Cytoplasm, perinuclear region|Midbody|Cytoplasm, cytoskeleton, cilium basal body|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome, centriole
+6790	AURKA	ENSG00000087586	0.476	0.294	4	Aurora-compound 1(inhibitor)|JB170(degrader)|MK-5108(inhibitor)|SK2188(degrader)	NO	NO	NO	-0.095	10.7	Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle pole|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome, centriole|Cell projection, neuron projection
+9212	AURKB	ENSG00000178999	1.051	0.766	3	FMF-01-086-2|FMF-03-145-1(inhibitor)|barasertib(inhibitor)	NO	NO	NO	0.547	21.5	Nucleus|Chromosome|Chromosome, centromere|Chromosome, centromere, kinetochore
+558	AXL	ENSG00000167601	0.627	0.498	1	AXL-IN-68(inhibitor)	NO	YES	NO	-0.031	37.9	Cell membrane|Plasma membrane|Actin filaments|Vesicles
+9531	BAG3	ENSG00000151929	0.541	0.346	0		NO	NO	NO	0.012	24.3	Nucleus|Cytoplasm|Cytosol|Basal body
+578	BAK1	ENSG00000030110	1.127	0.768	0		NO	NO	NO	-0.462		Mitochondrion outer membrane
+8314	BAP1	ENSG00000163930	0.315	0.207	0		NO	NO	YES	-0.596	67.1	Cytoplasm|Nucleus|Chromosome|Nucleoplasm
+581	BAX	ENSG00000087088	1.129	0.784	0		NO	YES	YES	-0.361	60.9	Mitochondrion outer membrane|Cytoplasm|Nucleus|Vesicles
+11177	BAZ1A	ENSG00000198604	0.342	0.270	0		NO	NO	NO	-0.185	36.4	Nucleus
+64919	BCL11B	ENSG00000127152	0.290	0.160	0		NO	NO	NO	0.595	29.5	Nucleus|Nucleoplasm|Nucleoli fibrillar center
+596	BCL2	ENSG00000171791	0.333	0.070	2	A-1211212(inhibitor)|VENETOCLAX(inhibitor)	NO	NO	NO	-0.200	51.9	Mitochondrion outer membrane|Nucleus membrane|Endoplasmic reticulum membrane|Cytoplasm
+598	BCL2L1	ENSG00000171552	0.254	0.053	3	A-1155463(inhibitor)|DT2216(degrader)|WEHI-539(inhibitor)	NO	NO	NO	-0.333	89.3	Mitochondrion inner membrane|Mitochondrion outer membrane|Mitochondrion matrix|Cytoplasmic vesicle, secretory vesicle, synaptic vesicle membrane
+599	BCL2L2	ENSG00000129473	0.809	0.410	0		NO	NO	NO	-0.513	92.2	Mitochondrion membrane|Nucleoplasm
+602	BCL3	ENSG00000069399	0.647	0.420	0		NO	NO	NO	-0.194	0.9	Nucleus|Cytoplasm|Cytoplasm, perinuclear region|Nucleoplasm
+604	BCL6	ENSG00000113916	0.221	0.118	4	BI-3802(binding agent)|BI-3812(inhibitor)|CCT369260|TMX-2164	NO	NO	NO	-0.105	73.8	Nucleus|Nucleoplasm|Golgi apparatus
+9774	BCLAF1	ENSG00000029363	0.170	0.100	0		NO	NO	NO	-0.555	16.8	Cytoplasm|Nucleus|Nucleus speckle|Nucleus, nucleoplasm
+627	BDNF	ENSG00000176697	0.244	0.051	0		YES	NO	NO	0.619	87.9	Secreted
+8678	BECN1	ENSG00000126581	0.384	0.250	0		NO	NO	NO	-0.582	90.0	Cytoplasm|Golgi apparatus, trans-Golgi network membrane|Endosome membrane|Endoplasmic reticulum membrane
+8553	BHLHE40	ENSG00000134107	0.217	0.084	0		NO	NO	NO	-0.544	51.5	Cytoplasm|Nucleus|Nuclear bodies
+274	BIN1	ENSG00000136717	0.812	0.646	0		NO	NO	NO	0.281		Nucleus|Cytoplasm|Endosome|Cell membrane, sarcolemma, T- tubule
+332	BIRC5	ENSG00000089685	0.913	0.506	0		NO	NO	NO	0.560	12.0	Cytoplasm|Nucleus|Chromosome|Chromosome, centromere
+640	BLK	ENSG00000136573	1.274	1.035	0		NO	NO	NO	0.788	29.7	Cell membrane|Nucleoplasm
+641	BLM	ENSG00000197299	0.832	0.702	0		NO	NO	YES	-0.138		Nucleus|Nucleoplasm|Cytosol
+644	BLVRA	ENSG00000106605	0.957	0.670	0		NO	NO	NO	-0.542	10.5	Cytoplasm, cytosol|Cytosol
+648	BMI1	ENSG00000168283	0.402	0.230	0		NO	NO	NO	-0.541	83.1	Nucleus|Cytoplasm|Nuclear bodies|Nucleoplasm
+652	BMP4	ENSG00000125378	0.262	0.101	0		YES	NO	NO	-0.009	86.5	Secreted, extracellular space, extracellular matrix
+659	BMPR2	ENSG00000204217	0.392	0.288	0		NO	YES	NO	-0.425	83.1	Cell membrane|Nucleoplasm|Plasma membrane
+9790	BMS1	ENSG00000165733	0.481	0.382	0		NO	NO	NO	-0.616	33.3	Nucleus, nucleolus|Mitotic chromosome|Nucleoli|Nucleoplasm
+665	BNIP3L	ENSG00000104765	0.665	0.392	0		NO	NO	NO	-0.521	84.0	Nucleus envelope|Endoplasmic reticulum|Mitochondrion outer membrane|Membrane
+673	BRAF	ENSG00000157764	0.232	0.153	2	GDC-0879(inhibitor)|P4B(degrader)	NO	YES	YES	-0.534	60.2	Nucleus|Cytoplasm|Cell membrane|Cytosol
+672	BRCA1	ENSG00000012048	0.928	0.806	0		NO	NO	YES	-0.227		Nucleus|Chromosome|Cytoplasm|Nuclear bodies
+675	BRCA2	ENSG00000139618	0.824	0.734	0		NO	NO	YES	-0.050		Chromosome|Chromosome, telomere|Nucleus|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+23476	BRD4	ENSG00000141867	0.171	0.113	12	BRD4 degrader AT1(degrader)|GSK046(inhibitor)|GSK620(inhibitor)|GSK789(inhibitor)|GSK973(inhibitor)	NO	NO	YES	-0.528		Nucleus|Chromosome|Nucleoplasm|Mitotic chromosome
+29117	BRD7	ENSG00000166164	0.281	0.183	0		NO	NO	NO	-0.557	40.9	Nucleus|Chromosome|Nucleoplasm|Cytosol
+83990	BRIP1	ENSG00000136492	0.878	0.735	0		NO	NO	YES	0.356		Nucleus|Cytoplasm|Nuclear membrane|Nucleoplasm
+26580	BSCL2	ENSG00000168000	0.926	0.714	0		NO	NO	NO	-0.419	10.2	Endoplasmic reticulum membrane|Lipid droplet
+694	BTG1	ENSG00000133639	0.415	0.132	0		NO	NO	NO	-0.369	100.0	Nucleoplasm|Cytosol
+7832	BTG2	ENSG00000159388	1.201	0.688	0		NO	NO	NO	-0.465	68.4	Vesicles|Nucleoplasm
+10950	BTG3	ENSG00000154640	0.355	0.155	0		NO	NO	NO	-0.528	68.3	
+699	BUB1	ENSG00000169679	0.745	0.621	1	BAY 1816032(inhibitor)	NO	NO	NO	0.445		Nucleus|Chromosome, centromere, kinetochore|Nucleoplasm|Cytosol
+701	BUB1B	ENSG00000156970	0.747	0.624	0		NO	NO	YES	0.502		Cytoplasm|Nucleus|Chromosome, centromere, kinetochore|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+9184	BUB3	ENSG00000154473	0.787	0.551	0		NO	NO	NO	-0.600	95.4	Nucleus|Chromosome, centromere, kinetochore|Nucleoplasm
+712	C1QA	ENSG00000173372	1.125	0.435	0		YES	NO	NO	-0.129		Secreted|Cell surface
+773	CACNA1A	ENSG00000141837	0.271	0.217	0		NO	NO	NO	0.678	35.2	Cell membrane|Endoplasmic reticulum
+811	CALR	ENSG00000179218	0.452	0.293	0		NO	NO	YES	-0.526	71.2	Endoplasmic reticulum lumen|Cytoplasm, cytosol|Secreted, extracellular space, extracellular matrix|Cell surface
+826	CAPNS1	ENSG00000126247	1.095	0.815	0		NO	NO	NO	-0.552	73.9	Cytoplasm|Cell membrane|Cytosol|Nucleoplasm
+79800	CARF	ENSG00000138380	0.867	0.695	0		NO	NO	NO	-0.508		Nucleus|Vesicles|Cytosol|Nucleoli fibrillar center
+10498	CARM1	ENSG00000142453	0.301	0.193	2	SKI-73(inhibitor)|TP-064(inhibitor)	NO	NO	NO	-0.194	89.3	Nucleus|Cytoplasm|Chromosome|Nucleoplasm
+835	CASP2	ENSG00000106144	0.916	0.699	0		NO	NO	NO	-0.442	48.0	Mitochondria
+847	CAT	ENSG00000121691	0.940	0.729	0		NO	NO	NO	-0.460	46.9	Peroxisome matrix|Vesicles
+857	CAV1	ENSG00000105974	1.030	0.607	0		NO	NO	NO	-0.056	74.7	Golgi apparatus membrane|Cell membrane|Membrane, caveola|Membrane raft
+284119	CAVIN1	ENSG00000177469	1.013	0.667	0		NO	YES	NO	-0.181	65.4	Membrane, caveola|Cell membrane|Microsome|Endoplasmic reticulum
+875	CBS	ENSG00000160200			0		NO	NO	NO	0.350	20.1	Cytoplasm|Nucleus|Vesicles|Nucleoli
+23468	CBX5	ENSG00000094916	0.634	0.338	0		NO	NO	NO	-0.569	89.5	Nucleus|Chromosome|Chromosome, centromere|Nucleoplasm
+23492	CBX7	ENSG00000100307	0.696	0.445	0		NO	NO	NO	-0.522	42.2	Nucleus|Nucleoplasm|Cytosol
+57332	CBX8	ENSG00000141570	0.363	0.201	0		NO	NO	NO	-0.366	35.7	Nucleus|Nucleoplasm
+6347	CCL2	ENSG00000108691	0.944	0.300	2	AZD-5153|I-BET151	YES	NO	NO	0.014		Secreted|Golgi apparatus|Vesicles
+8838	CCN6	ENSG00000112761	1.118	0.828	0		YES	NO	NO	0.758		Secreted|Mitochondrion|Mitochondria
+890	CCNA2	ENSG00000145386	0.157	0.061	0		NO	NO	NO	0.076	25.9	Nucleus|Cytoplasm|Cytosol|Nucleoplasm
+891	CCNB1	ENSG00000134057	0.812	0.585	0		NO	NO	NO	0.132	29.6	Cytoplasm|Nucleus|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytosol
+595	CCND1	ENSG00000110092	0.603	0.345	0		NO	NO	YES	-0.317	69.5	Nucleus|Cytoplasm|Nucleus membrane|Nucleoplasm
+896	CCND3	ENSG00000112576	0.547	0.313	0		NO	NO	NO	-0.066	72.6	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+940	CD28	ENSG00000178562	0.675	0.374	0		NO	YES	NO	0.692		Cell membrane|Cell surface|Plasma membrane
+947	CD34	ENSG00000174059	1.130	0.848	0		NO	YES	NO	-0.013		Membrane|Cell Junctions|Plasma membrane|Nucleoplasm
+959	CD40LG	ENSG00000102245	0.276	0.058	0		YES	YES	NO	0.698		Cell membrane|Cell surface|Secreted|Golgi apparatus
+3732	CD82	ENSG00000085117	1.272	0.963	0		NO	NO	NO	-0.211		Cell membrane|Cytoplasmic vesicle, phagosome|Vesicles
+993	CDC25A	ENSG00000164045	0.395	0.263	0		NO	NO	NO	0.178	22.7	Nucleoplasm|Golgi apparatus
+998	CDC42	ENSG00000070831	0.228	0.048	0		NO	NO	NO	-0.399	100.0	Cell membrane|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle|Midbody
+8318	CDC45	ENSG00000093009	0.871	0.694	0		NO	NO	NO	0.517	58.5	Nucleus|Chromosome|Nucleoplasm|Centrosome
+990	CDC6	ENSG00000094804	0.977	0.764	0		NO	NO	NO	0.218		Nucleus|Cytoplasm|Cytosol|Nucleoplasm
+8317	CDC7	ENSG00000097046	0.846	0.635	1	Simurosertib(inhibitor)	NO	NO	NO	-0.098		Nucleus|Nucleoplasm|Cytokinetic bridge|Mitotic spindle
+157313	CDCA2	ENSG00000184661	0.845	0.657	0		NO	NO	NO	0.452		Nucleus|Nucleoplasm|Cytosol
+55038	CDCA4	ENSG00000170779			0		NO	YES	NO	0.088		Nucleus|Nucleoplasm|Cytosol|Plasma membrane
+999	CDH1	ENSG00000039068	0.549	0.414	0		NO	YES	YES	0.501	6.5	Cell junction, adherens junction|Cell membrane|Endosome|Golgi apparatus, trans-Golgi network
+983	CDK1	ENSG00000170312	0.304	0.145	0		NO	NO	NO	0.398	84.8	Nucleus|Cytoplasm|Mitochondrion|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+5129	CDK18	ENSG00000117266	1.056	0.839	0		NO	NO	NO	0.094	33.5	Actin filaments|Cytosol|Basal body|Mitotic spindle
+1017	CDK2	ENSG00000123374	0.412	0.229	1	TMX-2172(degrader)	NO	YES	NO	-0.155	95.0	Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Nucleus, Cajal body|Cytoplasm|Endosome
+8099	CDK2AP1	ENSG00000111328	1.203	0.709	0		NO	NO	NO	-0.541	82.6	Nucleus|Chromosome|Nucleoplasm|Cytosol
+1019	CDK4	ENSG00000135446	0.563	0.354	1	Atirmociclib(inhibitor)	NO	NO	YES	-0.523	73.6	Cytoplasm|Nucleus|Nucleus membrane|Cytosol
+1020	CDK5	ENSG00000164885	0.598	0.403	2	GFB-12630(inhibitor)|GFB-12811(inhibitor)	NO	YES	NO	-0.376	98.3	Cytoplasm|Nucleus|Cell membrane|Perikaryon
+8851	CDK5R1	ENSG00000176749	0.249	0.053	0		NO	NO	NO	0.091	91.9	Cell membrane|Cell projection, neuron projection|Nucleus|Cytoplasm, perinuclear region
+1021	CDK6	ENSG00000105810	0.319	0.162	4	BSJ-03-123(degrader)|BSJ-03-204(inhibitor)|BSJ-04-132(inhibitor)|CP-10(degrader)	NO	NO	YES	-0.438	81.6	Cytoplasm|Nucleus|Cell projection, ruffle|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+1022	CDK7	ENSG00000134058	0.712	0.510	2	JNJ-3738(inhibitor)|THZ1(inhibitor)	NO	YES	NO	-0.562	72.5	Nucleus|Cytoplasm|Cytoplasm, perinuclear region|Nucleoplasm
+1026	CDKN1A	ENSG00000124762	1.476	0.944	0		NO	NO	NO	-0.408		Cytoplasm|Nucleus|Nuclear bodies|Nucleoplasm
+1027	CDKN1B	ENSG00000111276	0.768	0.409	0		NO	NO	YES	-0.458	36.9	Nucleus|Cytoplasm|Endosome|Centrosome
+1028	CDKN1C	ENSG00000129757	0.797	0.424	0		NO	NO	NO	-0.279		Nucleus|Nuclear bodies|Nucleoplasm|Cytosol
+1029	CDKN2A	ENSG00000147889	0.696	0.269	0		NO	NO	YES	0.357		Cytoplasm|Nucleus|Nucleus, nucleolus|Nucleus, nucleoplasm
+55602	CDKN2AIP	ENSG00000168564	0.441	0.272	0		NO	NO	NO	-0.599	22.4	Nucleus, nucleoplasm|Nucleoplasm
+1030	CDKN2B	ENSG00000147883	1.874	1.038	0		NO	NO	NO	0.396	9.4	Cytoplasm|Nucleoplasm|Primary cilium transition zone|Cytosol
+634	CEACAM1	ENSG00000079385	0.851	0.631	0		YES	YES	NO	0.469		Cell membrane|Lateral cell membrane|Apical cell membrane|Basal cell membrane
+1050	CEBPA	ENSG00000245848	1.231	0.391	0		NO	NO	YES	0.241	72.1	Nucleus|Nucleus, nucleolus|Nucleoplasm|Vesicles
+1051	CEBPB	ENSG00000172216			0		NO	NO	NO	-0.192		Nucleus|Cytoplasm|Nucleoplasm
+1054	CEBPG	ENSG00000153879	1.071	0.543	0		NO	NO	NO	-0.384	56.7	Nucleus|Nucleoplasm
+1058	CENPA	ENSG00000115163	0.765	0.407	0		NO	NO	NO	0.557		Nucleus|Chromosome, centromere|Nucleoplasm
+1071	CETP	ENSG00000087237	1.052	0.842	1	BI-5756(inhibitor)	YES	NO	NO	0.722		Secreted
+8208	CHAF1B	ENSG00000159259	0.279	0.165	0		NO	NO	NO	0.328	20.4	Nucleus|Cytoplasm|Nucleoplasm
+26038	CHD5	ENSG00000116254	0.366	0.300	0		NO	NO	NO	0.562	65.5	Nucleus|Chromosome|Nuclear speckles|Nucleoplasm
+1111	CHEK1	ENSG00000149554	0.714	0.532	2	CCT244747(inhibitor)|PF-477736(inhibitor)	NO	NO	NO	0.161	65.3	Nucleus|Chromosome|Cytoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+11200	CHEK2	ENSG00000183765	1.252	1.028	1	CCT241533(inhibitor)	NO	NO	YES	-0.416	16.2	Nucleus|Nucleus, PML body|Nucleus, nucleoplasm|Nucleoplasm
+1147	CHUK	ENSG00000213341	0.443	0.334	0		NO	NO	NO	-0.656	76.5	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+57650	CIP2A	ENSG00000163507	1.094	0.929	0		NO	YES	NO	-0.457	18.2	Cytoplasm|Chromosome|Cytosol|Basal body
+493856	CISD2	ENSG00000145354	0.368	0.078	0		NO	NO	NO	-0.534	81.5	Endoplasmic reticulum membrane|Mitochondrion outer membrane|Endoplasmic reticulum
+11113	CIT	ENSG00000122966	0.349	0.290	1	C3TD-879(inhibitor)	NO	NO	NO	0.020	80.4	Cytoplasm|Cytosol
+26586	CKAP2	ENSG00000136108	1.007	0.788	0		NO	NO	NO	-0.335		Cytoplasm, cytoskeleton|Cytoplasm, cytoskeleton, spindle|Cytoplasm, cytoskeleton, spindle pole|Microtubules
+1152	CKB	ENSG00000166165	0.626	0.407	0		NO	NO	NO	-0.189	82.9	Cytoplasm, cytosol|Mitochondrion|Cell membrane|Cytosol
+9635	CLCA2	ENSG00000137975	1.228	1.025	0		NO	YES	NO	0.897		Cell membrane|Basal cell membrane|Cell junction|Secreted
+9575	CLOCK	ENSG00000134852	0.468	0.363	0		NO	NO	NO	-0.544	80.5	Nucleus|Cytoplasm|Cytoplasm, cytosol|Nucleoplasm
+8192	CLPP	ENSG00000125656	0.800	0.511	0		NO	NO	NO	-0.598	27.8	Mitochondrion matrix|Mitochondria
+63967	CLSPN	ENSG00000092853	0.651	0.544	0		NO	NO	NO	0.144		Nucleus|Golgi apparatus|Nucleoplasm
+1191	CLU	ENSG00000120885	0.753	0.539	0		YES	NO	NO	-0.499		Secreted|Cytoplasm|Nucleus|Mitochondrion membrane
+57472	CNOT6	ENSG00000113300	0.318	0.196	0		NO	NO	NO	-0.505	75.8	Cytoplasm|Nucleus|Cytosol
+246175	CNOT6L	ENSG00000138767	0.205	0.109	0		NO	NO	NO	-0.577	85.6	Cytoplasm|Nucleus|Cytosol
+1268	CNR1	ENSG00000118432	0.736	0.434	1	MRL-650(inverse agonist)	NO	YES	NO	0.033	85.2	Cell membrane|Membrane raft|Mitochondrion outer membrane|Cell projection, axon
+10229	COQ7	ENSG00000167186	1.209	0.840	0		NO	YES	NO	-0.550		Mitochondrion inner membrane|Mitochondrion|Nucleus|Chromosome
+1329	COX5B	ENSG00000135940	0.889	0.493	0		NO	NO	NO	-0.162	22.5	Mitochondrion inner membrane|Mitochondria|Acrosome
+64506	CPEB1	ENSG00000214575	0.200	0.106	0		NO	NO	NO	-0.057	51.5	Cytoplasm|Nucleus|Cytoplasm, P-body|Cytoplasmic granule
+126129	CPT1C	ENSG00000169169	0.776	0.627	0		NO	NO	NO	-0.034	16.6	Cell projection, dendrite|Cell projection, axon|Endoplasmic reticulum membrane
+1385	CREB1	ENSG00000118260	0.150	0.048	0		NO	NO	NO	-0.507	98.5	Nucleus|Nucleoplasm|Basal body|Centrosome
+1387	CREBBP	ENSG00000005339	0.105	0.072	6	A-485(inhibitor)|CPI-637(antagonist)|GNE-049(inhibitor)|GNE-781(inhibitor)|I-CBP112(inhibitor)	NO	NO	NO	-0.527	79.3	Cytoplasm|Nucleus|Nuclear bodies|Nucleoplasm
+8804	CREG1	ENSG00000143162	1.462	1.006	0		YES	NO	NO	-0.530		Secreted|Golgi apparatus|Vesicles|Microtubules
+83716	CRISPLD2	ENSG00000103196	0.843	0.661	0		YES	NO	NO	-0.057		Secreted|Vesicles
+1452	CSNK1A1	ENSG00000113712	0.285	0.152	0		NO	NO	NO	-0.542	98.5	Cytoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Chromosome, centromere, kinetochore|Nucleus speckle
+1454	CSNK1E	ENSG00000213923	0.553	0.369	1	PF-4800567(inhibitor)	NO	NO	NO	-0.547	94.0	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+1457	CSNK2A1	ENSG00000101266	0.270	0.159	1	PD155978	NO	NO	NO	-0.501	93.6	Nucleus|Nucleoplasm|Primary cilium
+1489	CTF1	ENSG00000150281	1.442	0.826	0		YES	NO	NO	-0.044		Secreted
+1490	CTGF	ENSG00000118523	0.947	0.663	0		YES	NO	NO	-0.072	52.7	Secreted, extracellular space, extracellular matrix|Secreted|Golgi apparatus|Vesicles
+1491	CTH	ENSG00000116761	1.052	0.811	0		NO	NO	NO	0.186	19.8	Cytoplasm
+8727	CTNNAL1	ENSG00000119326	0.901	0.737	0		NO	YES	NO	0.057	36.6	Cytoplasm, cytoskeleton|Cell membrane
+1499	CTNNB1	ENSG00000168036	0.144	0.073	0		NO	YES	YES	-0.519	99.4	Cytoplasm|Nucleus|Cytoplasm, cytoskeleton|Cell junction, adherens junction
+1508	CTSB	ENSG00000164733	1.605	1.287	0		YES	NO	NO	-0.484		Lysosome|Melanosome|Secreted, extracellular space|Apical cell membrane
+1509	CTSD	ENSG00000117984	0.881	0.642	0		YES	NO	NO	-0.478	2.9	Lysosome|Melanosome|Secreted, extracellular space
+8450	CUL4B	ENSG00000158290	0.069	0.014	0		NO	NO	NO	-0.329	87.2	Cytoplasm|Nucleus|Nucleoplasm
+1523	CUX1	ENSG00000257923	0.264	0.195	0		NO	NO	NO	-0.506	40.2	Golgi apparatus membrane|Nucleus|Golgi apparatus|Nucleoplasm
+2919	CXCL1	ENSG00000163739	1.342	0.769	0		YES	NO	NO	0.119		Secreted
+3579	CXCR2	ENSG00000180871	1.724	0.548	0		NO	YES	NO	0.841		Cell membrane|Plasma membrane|Basal body|Microtubules
+1727	CYB5R3	ENSG00000100243	1.053	0.768	0		NO	NO	NO	-0.448	36.9	Endoplasmic reticulum membrane|Mitochondrion outer membrane|Cytoplasm|Endoplasmic reticulum
+1536	CYBB	ENSG00000165168	0.226	0.107	0		NO	YES	NO	0.351	64.0	Cell membrane
+1592	CYP26A1	ENSG00000095596	1.241	0.970	0		NO	NO	NO	0.733	69.8	Endoplasmic reticulum membrane|Microsome membrane
+1610	DAO	ENSG00000110887	1.285	1.018	0		YES	NO	NO	0.898	2.0	Peroxisome matrix|Cytoplasm, cytosol|Presynaptic active zone|Secreted
+1627	DBN1	ENSG00000113758	0.362	0.251	0		NO	YES	NO	-0.450	2.9	Cytoplasm|Cell projection, dendrite|Cytoplasm, cell cortex|Cell junction
+23564	DDAH2	ENSG00000213722	0.582	0.322	0		NO	NO	NO	-0.512	86.0	Cytoplasm|Mitochondrion|Mitochondria
+1642	DDB1	ENSG00000167986	0.200	0.135	0		NO	NO	NO	-0.417	98.2	Cytoplasm|Nucleus|Nucleoplasm|End piece
+1643	DDB2	ENSG00000134574	0.737	0.535	0		NO	NO	YES	-0.301		Nucleus|Chromosome|Cell Junctions|Nucleoplasm
+1649	DDIT3	ENSG00000175197	1.246	0.797	0		NO	NO	YES	-0.630	40.8	Nucleus|Cytoplasm|Nucleoplasm
+54541	DDIT4	ENSG00000168209	1.436	0.988	0		NO	NO	NO	-0.560	52.6	Mitochondrion|Cytoplasm, cytosol|Cytosol
+7913	DEK	ENSG00000124795	0.821	0.599	0		NO	NO	NO	-0.547	53.3	Nucleus|Nucleoplasm|Cytosol
+64798	DEPTOR	ENSG00000155792	1.278	0.985	0		NO	NO	NO	0.305		Lysosome membrane|Mitochondria|Nuclear bodies|Nucleoplasm
+8694	DGAT1	ENSG00000185000	1.025	0.826	3	AZD3988(inhibitor)|GSK2973980A(inhibitor)|T863(inhibitor)	NO	NO	NO	-0.387	31.4	Endoplasmic reticulum membrane|Endoplasmic reticulum|Nucleoli|Nucleoli rim
+54487	DGCR8	ENSG00000128191	0.279	0.178	0		NO	NO	NO	-0.417	76.7	Nucleus|Nucleus, nucleolus|Nuclear bodies|Nucleoplasm
+1718	DHCR24	ENSG00000116133	0.627	0.457	0		NO	NO	NO	0.109	84.5	Endoplasmic reticulum membrane|Golgi apparatus membrane
+10202	DHRS2	ENSG00000100867	1.503	1.102	0		NO	NO	NO	0.833		Mitochondrion matrix|Nucleus|Mitochondria|Nucleoplasm
+1660	DHX9	ENSG00000135829	0.250	0.182	1	ATX968(inhibitor)	NO	NO	NO	-0.592	57.9	Nucleus|Nucleus, nucleoplasm|Nucleus, nucleolus|Cytoplasm
+23405	DICER1	ENSG00000100697	0.286	0.221	0		NO	NO	YES	-0.544	62.0	Cytoplasm|Cytoplasm, perinuclear region|Cytosol
+11083	DIDO1	ENSG00000101191	0.244	0.161	0		NO	NO	NO	-0.536		Cytoplasm|Nucleus|Cytoplasm, cytoskeleton, spindle|Nucleoplasm
+9077	DIRAS3	ENSG00000162595			0		NO	NO	NO	0.364		Cell membrane|Cytosol|Nuclear membrane
+1736	DKC1	ENSG00000130826	0.196	0.086	0		NO	NO	NO	-0.563	55.3	Nucleus, nucleolus|Nucleus, Cajal body|Cytoplasm|Nucleoli fibrillar center
+10395	DLC1	ENSG00000164741	0.483	0.385	0		NO	NO	NO	0.029	23.1	Cytoplasm|Cell junction, focal adhesion|Membrane|Cytosol
+10683	DLL3	ENSG00000090932	1.131	0.892	0		NO	YES	NO	0.731	17.4	Membrane|Nucleoplasm|Golgi apparatus|Plasma membrane
+9988	DMTF1	ENSG00000135164	0.559	0.428	0		NO	NO	NO	-0.556	75.7	Nucleus|Nucleoplasm
+1786	DNMT1	ENSG00000130816	0.164	0.117	1	GSK3484862(degrader)	NO	NO	NO	-0.460		Nucleus|Chromosome|Nucleoplasm
+1788	DNMT3A	ENSG00000119772	2.513	2.270	0		NO	NO	YES	-0.455	79.7	Nucleus|Chromosome|Cytoplasm|Nucleoplasm
+1789	DNMT3B	ENSG00000088305	0.405	0.308	0		NO	NO	NO	0.183	17.4	Nucleus|Nucleoplasm
+84444	DOT1L	ENSG00000104885	0.288	0.215	3	EPZ-5676(inhibitor)|EPZ004777(inhibitor)|SGC0946(inhibitor)	NO	NO	NO	-0.552	22.3	Nucleus|Cytoplasm|Nucleoplasm
+1803	DPP4	ENSG00000197635	0.902	0.760	0		YES	YES	NO	0.341	22.3	Secreted|Cell membrane|Apical cell membrane|Cell projection, invadopodium membrane
+84661	DPY30	ENSG00000162961	0.731	0.370	0		NO	NO	NO	-0.585	89.9	Nucleus|Golgi apparatus, trans-Golgi network|Nucleoplasm|Golgi apparatus
+51514	DTL	ENSG00000143476	0.676	0.529	0		NO	NO	NO	0.387	47.3	Nucleus|Nucleus membrane|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Chromosome
+1843	DUSP1	ENSG00000120129	0.620	0.365	0		NO	NO	NO	-0.470	82.3	Nucleus|Nucleoli|Cytosol
+80824	DUSP16	ENSG00000111266	0.519	0.360	0		NO	NO	NO	-0.199	53.4	Cytoplasm|Nucleus|Cytoplasmic vesicle|Nucleoplasm
+63904	DUSP21	ENSG00000189037			0		NO	NO	NO	0.892		Cytoplasm|Nucleus|Mitochondrion inner membrane|Cytoplasm, cytoskeleton, flagellum axoneme
+1845	DUSP3	ENSG00000108861	0.848	0.451	0		NO	NO	NO	-0.192		Nucleus|Cytoplasm, cytoskeleton, flagellum axoneme|Nucleoplasm|Cytosol
+1848	DUSP6	ENSG00000139318	0.423	0.214	0		NO	NO	NO	-0.145	90.8	Cytoplasm|Cytosol|Nucleoplasm
+1859	DYRK1A	ENSG00000157540	0.197	0.113	0		NO	NO	NO	-0.580	96.0	Nucleus|Nucleus speckle|Nuclear speckles|Centrosome
+1869	E2F1	ENSG00000101412	0.357	0.190	0		NO	NO	NO	-0.408	22.2	Nucleus|Nucleoplasm|Centrosome
+1871	E2F3	ENSG00000112242	0.410	0.248	0		NO	NO	NO	-0.205	71.0	Nucleus|Nucleoplasm
+144455	E2F7	ENSG00000165891	0.572	0.431	0		NO	NO	NO	0.603		Nucleus|Nucleoplasm|Cytosol|Primary cilium
+1894	ECT2	ENSG00000114346	0.646	0.522	0		NO	NO	NO	-0.294	40.4	Nucleus|Cytoplasm|Cytoplasm, cytoskeleton, spindle|Cleavage furrow
+1915	EEF1A1	ENSG00000156508	0.123	0.026	0		NO	NO	NO	-0.526	98.9	Cytoplasm|Nucleus|Nucleus, nucleolus|Cell membrane
+9521	EEF1E1	ENSG00000124802	1.399	0.953	0		NO	NO	NO	-0.605	39.7	Cytoplasm|Cytoplasm, cytosol|Nucleus|Cytosol
+1938	EEF2	ENSG00000167658	0.355	0.246	0		NO	YES	NO	-0.539	95.3	Cytoplasm|Nucleus|Cytosol|Plasma membrane
+2202	EFEMP1	ENSG00000115380	0.406	0.274	0		YES	NO	NO	0.041	72.6	Secreted, extracellular space, extracellular matrix|Mitochondria
+1950	EGF	ENSG00000138798	0.784	0.661	0		NO	NO	NO	0.815		Membrane
+1956	EGFR	ENSG00000146648	0.505	0.406	10	AB1(inhibitor)|AFATINIB(inhibitor)|BI-4732|BI-8128|DDC-01-163	YES	YES	YES	-0.090	52.5	Cell membrane|Endoplasmic reticulum membrane|Golgi apparatus membrane|Nucleus membrane
+54583	EGLN1	ENSG00000135766	0.666	0.444	1	IOX2(inhibitor)	NO	NO	NO	0.128		Cytoplasm|Nucleus|Cytosol|Vesicles
+1958	EGR1	ENSG00000120738	0.477	0.265	0		NO	NO	NO	-0.207	57.6	Nucleus|Cytoplasm|Nucleoplasm
+1959	EGR2	ENSG00000122877	0.296	0.094	0		NO	NO	NO	0.135	47.5	Nucleus|Nucleoplasm
+26298	EHF	ENSG00000135373	0.486	0.311	0		NO	NO	NO	0.726	68.3	Nucleus|Nucleoplasm|Golgi apparatus
+10919	EHMT2	ENSG00000204371	0.511	0.412	1	UNC0638(inhibitor)	NO	NO	NO	-0.524	72.3	Nucleus|Chromosome|Nuclear speckles|Nucleoplasm
+493861	EID3	ENSG00000255150	4.828	1.868	0		NO	NO	NO	-0.176		Nucleus|Cytoplasm|Chromosome, telomere|Nucleoli
+5610	EIF2AK2	ENSG00000055332	0.739	0.568	0		NO	NO	NO	-0.538		Cytoplasm|Nucleus|Cytoplasm, perinuclear region|Cytosol
+9451	EIF2AK3	ENSG00000172071	0.558	0.441	2	AMG-PERK-44(inhibitor)|GSK2656157(inhibitor)	NO	NO	NO	-0.239	36.8	Endoplasmic reticulum membrane|Cytosol|Nucleoplasm|Mitochondria
+1977	EIF4E	ENSG00000151247			0		NO	NO	NO	-0.581	90.8	Cytoplasm, P-body|Cytoplasm|Cytoplasm, Stress granule|Nucleus
+1978	EIF4EBP1	ENSG00000187840	1.143	0.544	0		NO	NO	NO	-0.107	53.4	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+1982	EIF4G2	ENSG00000110321	0.123	0.068	0		NO	NO	NO	-0.574	94.5	Cytosol
+56648	EIF5A2	ENSG00000163577	1.411	0.916	0		NO	NO	NO	-0.016	100.0	Cytoplasm|Nucleus|Endoplasmic reticulum membrane|Vesicles
+1994	ELAVL1	ENSG00000066044	0.167	0.035	0		NO	NO	NO	-0.581	92.3	Cytoplasm|Nucleus|Cytoplasm, Stress granule|Cytoplasm, P-body
+2006	ELN	ENSG00000049540	0.755	0.614	0		YES	YES	NO	0.286		Secreted, extracellular space, extracellular matrix|Plasma membrane
+6924	ELOA	ENSG00000011007	0.271	0.176	0		NO	NO	NO	-0.559	13.2	Nucleus|Nuclear speckles|Cytosol
+2010	EMD	ENSG00000102119	0.414	0.132	0		NO	NO	NO	-0.552		Nucleus inner membrane|Nucleus outer membrane|Nuclear membrane|Endoplasmic reticulum
+2021	ENDOG	ENSG00000167136	1.390	0.974	0		NO	NO	NO	0.099	47.8	Mitochondrion
+2022	ENG	ENSG00000106991	0.359	0.239	0		NO	YES	NO	-0.114		Cell membrane|Plasma membrane
+2023	ENO1	ENSG00000074800	0.954	0.713	0		NO	YES	NO	-0.579	73.5	Cytoplasm|Cell membrane|Cytoplasm, myofibril, sarcomere, M line|Nucleus
+57089	ENTPD7	ENSG00000198018	0.855	0.680	0		NO	NO	NO	-0.356	61.9	Cytoplasmic vesicle membrane|Nucleoplasm
+2033	EP300	ENSG00000100393	0.158	0.117	1	CPI-1612(inhibitor)	NO	NO	YES	-0.605	69.6	Cytoplasm|Nucleus|Chromosome|Nucleoplasm
+2034	EPAS1	ENSG00000116016	0.371	0.262	0		NO	NO	YES	-0.196	41.4	Nucleus|Nucleus speckle|Nucleoplasm|Actin filaments
+2042	EPHA3	ENSG00000044524	0.507	0.392	0		NO	YES	NO	0.520	82.7	Cell membrane|Secreted|Cytosol|Nuclear membrane
+2044	EPHA5	ENSG00000145242	0.708	0.571	0		NO	YES	NO	0.691	5.0	Cell membrane|Cell projection, axon|Cell projection, dendrite|Golgi apparatus
+2057	EPOR	ENSG00000187266	0.847	0.583	0		NO	YES	NO	0.095	8.5	Cell membrane|Secreted|Plasma membrane|Nuclear speckles
+2059	EPS8	ENSG00000151491	0.523	0.405	0		NO	YES	NO	0.048	44.0	Cytoplasm, cell cortex|Cell projection, ruffle membrane|Cell projection, growth cone|Cell projection, stereocilium
+2064	ERBB2	ENSG00000141736	0.507	0.409	1	CP-724714(inhibitor)	NO	YES	NO	-0.239	38.2	Cell membrane|Cell projection, ruffle membrane|Early endosome|Cytoplasm, perinuclear region
+2067	ERCC1	ENSG00000012061	1.265	0.958	0		NO	NO	NO	-0.583	29.3	Nucleus|Cytoplasm|Nucleoplasm
+2068	ERCC2	ENSG00000104884	1.079	0.905	0		NO	NO	YES	-0.600	87.5	Nucleus|Cytoplasm, cytoskeleton, spindle|Nucleoplasm|Cytosol
+2071	ERCC3	ENSG00000163161	0.860	0.700	0		NO	NO	YES	-0.563	79.5	Nucleus|Nucleoplasm|Vesicles
+2072	ERCC4	ENSG00000175595	1.038	0.845	0		NO	YES	YES	-0.514	30.1	Nucleus|Chromosome|Nuclear bodies|Nucleoplasm
+2073	ERCC5	ENSG00000134899	0.788	0.644	0		NO	NO	YES	-0.576		Nucleus|Chromosome|Nucleoplasm
+2074	ERCC6	ENSG00000225830	0.853	0.731	0		NO	NO	NO	-0.143		Nucleus|Chromosome|Nucleoplasm|Nuclear bodies
+1161	ERCC8	ENSG00000049167	1.192	0.947	0		NO	NO	NO	-0.489	47.0	Nucleus|Chromosome|Nucleus matrix|Nuclear speckles
+54206	ERRFI1	ENSG00000116285	1.333	0.823	0		NO	NO	NO	-0.117	10.2	Cytoplasm|Cell membrane|Nucleus|Cytosol
+30816	ERVW-1	ENSG00000242950	1.821	1.265	0		NO	YES	NO	0.109		Cell membrane|Virion
+9700	ESPL1	ENSG00000135476	0.291	0.230	0		NO	NO	NO	0.772		Cytoplasm|Nucleus|Nucleoplasm|Vesicles
+2099	ESR1	ENSG00000091831	0.369	0.228	4	AZD-9496(antagonist)|CAMIZESTRANT(degrader)|ERD-308(degrader)|GIREDESTRANT(degrader)	NO	NO	YES	0.672	47.9	Nucleus|Cytoplasm|Cell membrane|Golgi apparatus
+2103	ESRRB	ENSG00000119715	0.529	0.348	0		NO	NO	NO	0.693	67.0	Nucleus|Cytoplasm|Chromosome|Nucleoplasm
+2113	ETS1	ENSG00000134954	0.394	0.256	0		NO	NO	NO	-0.109		Nucleus|Cytoplasm|Nucleoplasm
+2114	ETS2	ENSG00000157557	0.508	0.346	0		NO	YES	NO	-0.425	56.3	Nucleus|Nucleoplasm|Cytosol|Plasma membrane
+2120	ETV6	ENSG00000139083	0.475	0.313	0		NO	NO	YES	-0.034	46.9	Nucleus|Nucleoli|Cytosol
+2130	EWSR1	ENSG00000182944	0.238	0.152	0		NO	NO	NO	-0.595	82.5	Nucleus|Cytoplasm|Cell membrane|Nucleoplasm
+2146	EZH2	ENSG00000106462	0.271	0.183	7	CPI-169(inhibitor)|CPI-360(inhibitor)|EI1(inhibitor)|EPZ005687(inhibitor)|EPZ011989(inhibitor)	NO	NO	NO	0.111	88.0	Nucleus|Nucleoplasm
+2177	FANCD2	ENSG00000144554	0.788	0.681	0		NO	NO	YES	-0.192		Nucleus|Nuclear bodies|Nucleoplasm|Cytosol
+355	FAS	ENSG00000026103	0.316	0.150	0		YES	YES	YES	-0.201		Cell membrane|Membrane raft|Secreted|Plasma membrane
+2194	FASN	ENSG00000169710	0.253	0.200	2	BI 99179(inhibitor)|GSK2194069(inhibitor)	NO	YES	NO	-0.139	4.4	Cytoplasm|Melanosome|Cytosol|Plasma membrane
+10922	FASTK	ENSG00000164896	0.640	0.466	0		NO	NO	NO	-0.558	44.4	Mitochondrion matrix|Mitochondria|Nuclear speckles
+26263	FBXO22	ENSG00000167196	0.556	0.350	0		NO	NO	NO	-0.359	61.5	Cytoplasm|Nucleus|Cytoplasm, myofibril, sarcomere, Z line
+79791	FBXO31	ENSG00000103264	0.621	0.441	0		NO	NO	NO	-0.368	11.9	Cytoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Nucleoplasm|Cytosol
+26272	FBXO4	ENSG00000151876	1.087	0.823	0		NO	NO	NO	-0.480	38.0	Cytoplasm|Nucleoplasm
+26271	FBXO5	ENSG00000112029	0.333	0.185	0		NO	NO	NO	-0.602		Nucleus|Cytoplasm|Cytoplasm, cytoskeleton, spindle|Nucleoplasm
+23291	FBXW11	ENSG00000072803	0.359	0.245	0		NO	YES	NO	-0.578	66.3	Cytoplasm|Nucleus|Plasma membrane|Vesicles
+2224	FDPS	ENSG00000160752	0.799	0.586	0		NO	NO	NO	-0.584		Cytoplasm|Cytosol|Nucleoplasm
+2237	FEN1	ENSG00000168496	1.128	0.769	1	MSC778(inhibitor)	NO	NO	NO	-0.504	82.9	Nucleus, nucleolus|Nucleus, nucleoplasm|Mitochondrion|Nucleoplasm
+55612	FERMT1	ENSG00000101311	0.872	0.703	0		NO	NO	NO	0.578	39.4	Cytoplasm, cytoskeleton|Cell junction, focal adhesion|Cell projection, ruffle membrane
+10979	FERMT2	ENSG00000073712	0.279	0.181	0		NO	NO	NO	-0.110	91.2	Cytoplasm|Cytoplasm, cell cortex|Cytoplasm, cytoskeleton|Cytoplasm, cytoskeleton, stress fiber
+26291	FGF21	ENSG00000105550	1.541	0.969	0		YES	NO	NO	0.930		Secreted
+8074	FGF23	ENSG00000118972	1.600	0.887	0		YES	NO	NO	0.949		Secreted|Vesicles|Centrosome|Cytosol
+2260	FGFR1	ENSG00000077782	0.285	0.192	5	ABSK-091(inhibitor)|DGY-09-192|FIIN-2|FIIN-3|INFIGRATINIB(inhibitor)	NO	NO	NO	-0.285	90.9	Cell membrane|Nucleus|Cytoplasm, cytosol|Cytoplasmic vesicle
+2263	FGFR2	ENSG00000066468	0.291	0.198	2	FIIN-1(inhibitor)|Lirafugratinib(inhibitor)	YES	NO	YES	-0.063	87.8	Cell membrane|Golgi apparatus|Cytoplasmic vesicle|Secreted
+2261	FGFR3	ENSG00000068078	0.421	0.301	0		YES	NO	YES	0.142	63.4	Cell membrane|Cytoplasmic vesicle|Endoplasmic reticulum|Secreted
+51024	FIS1	ENSG00000214253	1.124	0.740	0		NO	NO	NO	-0.574	80.3	Mitochondrion outer membrane|Peroxisome membrane|Mitochondria
+2321	FLT1	ENSG00000102755	0.398	0.314	0		YES	YES	NO	-0.037	8.4	Cell membrane|Endosome|Secreted|Cytoplasm
+100529261	FNTB	ENSG00000257365	0.627	0.455	1	A-409100(inhibitor)	NO	NO	NO	-0.272	40.5	Centrosome
+2353	FOS	ENSG00000170345	0.577	0.330	0		NO	NO	NO	-0.389	56.6	Nucleus|Endoplasmic reticulum|Cytoplasm, cytosol|Nucleoplasm
+3169	FOXA1	ENSG00000129514	0.538	0.308	0		NO	NO	YES	0.836	74.6	Nucleus|Nucleoplasm|Nucleoli fibrillar center
+2297	FOXD1	ENSG00000251493	4.644	2.030	0		NO	NO	NO	0.800	6.5	Nucleus
+2305	FOXM1	ENSG00000111206	0.549	0.393	0		NO	NO	NO	0.359		Nucleus|Cytoplasm|Nucleoli|Nucleoli rim
+2308	FOXO1	ENSG00000150907	0.268	0.136	0		NO	NO	NO	-0.059	62.6	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+2309	FOXO3	ENSG00000118689	0.218	0.095	0		NO	NO	NO	-0.316	73.3	Cytoplasm, cytosol|Nucleus|Mitochondrion matrix|Mitochondrion outer membrane
+4303	FOXO4	ENSG00000184481	0.372	0.144	0		NO	NO	NO	-0.365	41.6	Cytoplasm|Nucleus|Nuclear speckles|Cytosol
+27086	FOXP1	ENSG00000114861	0.235	0.153	0		NO	NO	NO	0.270	19.5	Nucleus|Nucleoplasm
+50943	FOXP3	ENSG00000049768	0.337	0.160	0		NO	NO	NO	0.323	31.6	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+94234	FOXQ1	ENSG00000164379	8.202	1.729	0		NO	NO	NO	0.503		Nucleus|Nucleoplasm|Nuclear bodies|Nucleoli fibrillar center
+6624	FSCN1	ENSG00000075618	0.427	0.252	0		NO	YES	NO	-0.561	82.8	Cytoplasm, cytosol|Cytoplasm, cell cortex|Cytoplasm, cytoskeleton|Cytoplasm, cytoskeleton, stress fiber
+2395	FXN	ENSG00000165060	0.977	0.625	0		NO	NO	NO	-0.113		Mitochondrion|Cytoplasm, cytosol|Mitochondria|Cytosol
+8087	FXR1	ENSG00000114416	0.275	0.179	0		NO	NO	NO	0.128	90.3	Cytoplasm, Cytoplasmic ribonucleoprotein granule|Cytoplasm, Stress granule|Cytoplasm|Cell projection, dendrite
+2539	G6PD	ENSG00000160211	0.165	0.052	0		NO	NO	NO	-0.134	68.9	Cytoplasm, cytosol|Membrane|Cytosol|Centriolar satellite
+10912	GADD45G	ENSG00000130222	0.762	0.405	0		NO	NO	NO	-0.126	84.3	
+2597	GAPDH	ENSG00000111640	0.662	0.416	0		NO	YES	NO	-0.203	67.2	Cytoplasm, cytosol|Nucleus|Cytoplasm, perinuclear region|Membrane
+2626	GATA4	ENSG00000136574	0.347	0.185	0		NO	NO	NO	0.852	57.1	Nucleus|Nuclear bodies
+2729	GCLC	ENSG00000001084	0.499	0.368	0		NO	NO	NO	-0.514	72.5	Nucleoplasm|Cytosol|Nucleoli
+2730	GCLM	ENSG00000023909	0.642	0.417	0		NO	YES	NO	-0.314	81.8	Cytosol|Nucleoplasm|Plasma membrane
+10220	GDF11	ENSG00000135414	0.565	0.349	0		YES	NO	NO	-0.432	95.1	Secreted|Vesicles|Golgi apparatus
+9518	GDF15	ENSG00000130513	1.899	1.120	0		YES	NO	NO	0.168		Secreted|Golgi apparatus
+8487	GEMIN2	ENSG00000092208	1.063	0.808	0		NO	NO	NO	-0.594	72.1	Nucleus, gem|Cytoplasm|Nuclear bodies|Nucleoplasm
+79017	GGCT	ENSG00000006625	1.316	0.905	0		NO	NO	NO	-0.526	9.6	
+2688	GH1	ENSG00000259384	0.845	0.532	0		YES	NO	NO	0.854		Secreted
+2690	GHR	ENSG00000112964	0.692	0.522	0		YES	YES	NO	0.542		Cell membrane|Secreted|Cytoplasmic bodies|Cytosol
+2691	GHRH	ENSG00000118702	0.844	0.449	0		YES	NO	NO	0.986		Secreted
+2692	GHRHR	ENSG00000106128	0.893	0.686	0		NO	YES	NO	0.981		Cell membrane
+2697	GJA1	ENSG00000152661	0.507	0.290	0		NO	NO	NO	-0.299	86.9	Cell membrane|Cell junction, gap junction|Endoplasmic reticulum|Cell junction
+56287	GKN1	ENSG00000169605	1.294	0.863	0		YES	NO	NO	0.986		Secreted|Cytoplasmic granule|Golgi apparatus
+2735	GLI1	ENSG00000111087	0.733	0.581	0		NO	NO	NO	-0.023	29.0	Cytoplasm|Nucleus|Cell projection, cilium|Nucleoplasm
+51053	GMNN	ENSG00000112312	1.048	0.670	0		NO	NO	NO	-0.166		Cytoplasm|Nucleus|Nucleoplasm|Basal body
+8833	GMPS	ENSG00000163655	0.297	0.193	0		NO	NO	NO	-0.591	89.9	Cytoplasm, cytosol|Cytosol|Mitochondria
+2791	GNG11	ENSG00000127920	1.597	0.809	0		NO	YES	NO	-0.137	100.0	Cell membrane
+27232	GNMT	ENSG00000124713	1.194	0.860	0		NO	NO	NO	0.671	57.6	Cytoplasm|Cytosol
+2719	GPC3	ENSG00000147257	0.225	0.087	0		NO	YES	YES	0.527	69.8	Cell membrane|Plasma membrane
+2876	GPX1	ENSG00000233276	1.254	0.695	0		YES	NO	NO	-0.288	26.1	Cytoplasm|Mitochondrion|Cytosol
+2879	GPX4	ENSG00000167468	1.382	1.008	0		NO	NO	NO	-0.507	67.0	Mitochondrion|Cytoplasm|Mitochondria|Nucleoplasm
+2885	GRB2	ENSG00000177885	0.230	0.073	0		NO	NO	NO	-0.366	97.7	Nucleus|Cytoplasm|Endosome|Golgi apparatus
+2898	GRIK2	ENSG00000164418	0.429	0.319	0		NO	YES	NO	0.688	95.0	Cell membrane|Postsynaptic cell membrane
+2868	GRK4	ENSG00000125388	1.138	0.937	0		NO	YES	NO	-0.116		Cytoplasm|Cytoplasm, cell cortex|Cytosol|Plasma membrane
+2870	GRK6	ENSG00000198055	0.603	0.458	0		NO	NO	NO	0.138	83.5	Membrane|Mitochondria
+2896	GRN	ENSG00000030582	0.610	0.450	0		YES	NO	NO	-0.291		Secreted|Lysosome|Lysosomes|Endosomes
+2925	GRPR	ENSG00000126010	0.588	0.257	0		NO	YES	NO	0.965	50.5	Cell membrane|Plasma membrane
+2926	GRSF1	ENSG00000132463	1.238	0.978	0		NO	NO	NO	-0.206	50.0	Mitochondrion matrix|Cytoplasm|Mitochondria
+2931	GSK3A	ENSG00000105723	0.387	0.247	2	BI-5521(inhibitor)|SGC-GSK3-1(inhibitor)	NO	NO	NO	-0.622	75.2	Nucleoplasm|Cytosol
+2932	GSK3B	ENSG00000082701	0.409	0.266	4	AZ2858(inhibitor)|LY-2090314(inhibitor)|PF-367(inhibitor)|laduviglusib(inhibitor)	NO	NO	NO	-0.609	95.2	Cytoplasm|Nucleus|Cell membrane|Nucleoplasm
+2936	GSR	ENSG00000104687	1.081	0.850	0		NO	NO	NO	-0.548	5.2	Mitochondrion|Cytoplasm|Cytosol|Endoplasmic reticulum
+2937	GSS	ENSG00000100983	0.749	0.563	0		NO	NO	NO	-0.543	43.0	Nucleoplasm
+2941	GSTA4	ENSG00000170899	0.946	0.614	0		NO	NO	NO	-0.042		Cytoplasm
+2950	GSTP1	ENSG00000084207	1.305	0.952	0		NO	NO	NO	-0.510	26.2	Cytoplasm|Mitochondrion|Nucleus|Cytosol
+2966	GTF2H2	ENSG00000145736	0.380	0.121	0		NO	NO	NO	-0.684	86.1	Nucleus|Nuclear speckles
+51512	GTSE1	ENSG00000075218	1.082	0.859	0		NO	YES	NO	0.469		Cytoplasm, cytoskeleton|Centrosome|Plasma membrane|Basal body
+3014	H2AFX	ENSG00000188486	0.791	0.251	0		NO	NO	NO	-0.578	86.0	Nucleus|Chromosome|Nucleoplasm|Nuclear speckles
+3036	HAS1	ENSG00000105509	1.065	0.772	0		NO	YES	NO	0.865	80.9	Membrane|Plasma membrane|Nucleoplasm
+54930	HAUS4	ENSG00000092036	0.895	0.672	0		NO	NO	NO	-0.350		Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle
+26959	HBP1	ENSG00000105856	0.464	0.320	0		NO	NO	NO	-0.463	75.7	Nucleus|Nuclear speckles
+3065	HDAC1	ENSG00000116478	0.407	0.275	1	FK228(inhibitor)	NO	NO	NO	-0.516	96.9	Nucleus|Nucleoplasm
+3066	HDAC2	ENSG00000196591	0.153	0.073	0		NO	NO	NO	-0.551	96.9	Nucleus|Cytoplasm|Nucleoplasm
+8841	HDAC3	ENSG00000171720	0.485	0.337	2	RGFP966(inhibitor)|YX968(degrader)	NO	NO	NO	-0.554	98.8	Nucleus|Chromosome|Cytoplasm|Cytoplasm, cytosol
+9759	HDAC4	ENSG00000068024	0.180	0.118	0		NO	NO	NO	0.143	64.6	Nucleus|Cytoplasm|Nuclear speckles|Cytosol
+51564	HDAC7	ENSG00000061273	0.312	0.225	0		NO	NO	NO	-0.492	20.3	Nucleus|Cytoplasm|Cytosol
+3070	HELLS	ENSG00000119969	0.358	0.267	0		NO	NO	NO	0.089	47.5	Nucleus|Chromosome|Nucleoplasm|Golgi apparatus
+220296	HEPACAM	ENSG00000165478	0.697	0.470	0		NO	NO	NO	0.625	72.4	Cytoplasm|Cell membrane|Vesicles
+8820	HESX1	ENSG00000163666	0.808	0.488	0		NO	NO	NO	-0.378		Nucleus|Nucleoplasm
+3090	HIC1	ENSG00000177374	0.594	0.341	0		NO	NO	NO	-0.112	76.9	Nucleus
+3091	HIF1A	ENSG00000100644	0.364	0.259	0		NO	NO	YES	-0.483	52.2	Cytoplasm|Nucleus|Nucleus speckle|Nuclear bodies
+28996	HIPK2	ENSG00000064393	0.327	0.237	1	CVM-6-139-1	NO	NO	NO	-0.306	83.7	Nucleus, PML body|Cytoplasm|Cytoplasm, Stress granule|Nucleoplasm
+7290	HIRA	ENSG00000100084	0.163	0.103	0		NO	NO	NO	-0.286	78.9	Nucleus|Nucleus, PML body|Nucleoplasm
+3096	HIVEP1	ENSG00000095951	0.264	0.200	0		NO	NO	NO	-0.487		Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+55355	HJURP	ENSG00000123485	0.863	0.680	0		NO	NO	NO	0.655		Nucleus, nucleolus|Chromosome, centromere|Nucleoli|Nucleoplasm
+3101	HK3	ENSG00000160883	1.214	1.022	0		NO	NO	NO	0.635	26.9	
+3159	HMGA1	ENSG00000137309	0.313	0.066	0		NO	NO	NO	-0.337		Nucleus|Chromosome|Nuclear membrane|Nucleoplasm
+8091	HMGA2	ENSG00000149948	0.757	0.419	0		NO	NO	NO	0.397		Nucleus|Nucleoli|Nucleoli rim|Nucleoplasm
+3146	HMGB1	ENSG00000189403			0		YES	NO	NO	-0.533	95.3	Nucleus|Chromosome|Cytoplasm|Secreted
+3148	HMGB2	ENSG00000164104	0.273	0.087	0		YES	NO	NO	-0.358	85.6	Nucleus|Chromosome|Cytoplasm|Secreted
+3149	HMGB3	ENSG00000029993	0.369	0.078	0		NO	NO	NO	-0.398		Nucleus|Chromosome|Cytoplasm|Nucleoplasm
+3156	HMGCR	ENSG00000113161	0.433	0.322	1	ATORVASTATIN(competitive inhibitor)	NO	NO	NO	-0.137	67.3	Endoplasmic reticulum membrane|Peroxisome membrane
+3178	HNRNPA1	ENSG00000135486	0.296	0.158	0		NO	NO	NO	-0.510	30.1	Nucleus|Cytoplasm|Nucleoplasm
+220988	HNRNPA3	ENSG00000170144	0.169	0.066	0		NO	NO	NO	-0.545		Nucleus|Nucleoplasm
+3182	HNRNPAB	ENSG00000197451	0.578	0.385	0		NO	NO	NO	-0.565	29.2	Nucleus|Cytoplasm|Nucleoplasm
+3183	HNRNPC	ENSG00000092199	0.233	0.090	0		NO	NO	NO	-0.507		Nucleus|Nucleoplasm
+3184	HNRNPD	ENSG00000138668	0.162	0.063	0		NO	NO	NO	-0.525	84.5	Nucleus|Cytoplasm|Nucleoplasm
+84525	HOPX	ENSG00000171476	0.894	0.425	0		NO	NO	NO	0.255		Nucleus|Cytoplasm|Nuclear bodies|Cytosol
+3205	HOXA9	ENSG00000078399	1.402	0.946	0		NO	NO	NO	0.534	90.8	Nucleus|Cytoplasm|Nucleoplasm
+3217	HOXB7	ENSG00000260027	0.950	0.574	0		NO	NO	NO	0.566	70.0	Nucleus|Nuclear bodies|Nucleoplasm|Cytosol
+3221	HOXC4	ENSG00000198353	0.907	0.589	0		NO	NO	NO	0.632	94.3	Nucleus|Nucleoplasm
+3265	HRAS	ENSG00000174775	0.918	0.555	0		NO	NO	YES	-0.496	100.0	Cell membrane|Golgi apparatus|Golgi apparatus membrane|Nucleus
+9653	HS2ST1	ENSG00000153936	0.623	0.420	0		NO	NO	NO	-0.241	87.4	Golgi apparatus membrane|Mitochondria
+3297	HSF1	ENSG00000185122	0.831	0.619	1	CCT251236	NO	NO	NO	-0.574	49.0	Nucleus|Cytoplasm|Nucleus, nucleoplasm|Cytoplasm, perinuclear region
+3320	HSP90AA1	ENSG00000080824	0.364	0.246	2	ONALESPIB(inhibitor)|luminespib(inhibitor)	NO	NO	NO	-0.718	95.9	Nucleus|Cytoplasm|Melanosome|Cell membrane
+3326	HSP90AB1	ENSG00000096384	0.376	0.251	0		NO	YES	NO	-0.570	97.9	Cytoplasm|Melanosome|Nucleus|Secreted
+3303	HSPA1A	ENSG00000204389	1.194	0.568	0		NO	NO	NO	-0.441	76.6	Cytoplasm|Nucleus|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Secreted
+3304	HSPA1B	ENSG00000204388	1.460	0.777	0		NO	NO	NO	-0.622	76.6	Cytoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Annulus|Cytosol
+3306	HSPA2	ENSG00000126803	0.590	0.371	0		NO	NO	NO	0.011	91.4	Cytoplasm, cytoskeleton, spindle|Annulus|Flagellar centriole|Vesicles
+3309	HSPA5	ENSG00000044574	0.490	0.323	0		NO	NO	NO	-0.605	93.1	Endoplasmic reticulum lumen|Melanosome|Cytoplasm|Cell surface
+3312	HSPA8	ENSG00000109971	0.119	0.038	0		NO	NO	NO	-0.631		Cytoplasm|Melanosome|Nucleus, nucleolus|Cell membrane
+3313	HSPA9	ENSG00000113013	0.471	0.344	0		NO	NO	NO	-0.468	91.9	Mitochondrion|Nucleus, nucleolus|Cytoplasm|Mitochondrion matrix
+3315	HSPB1	ENSG00000106211	1.643	1.120	0		NO	YES	NO	-0.374	22.0	Cytoplasm|Nucleus|Cytoplasm, cytoskeleton, spindle|Cytosol
+3329	HSPD1	ENSG00000144381	0.146	0.057	0		NO	NO	NO	-0.393	87.8	Mitochondrion matrix|Mitochondria
+5654	HTRA1	ENSG00000166033	0.727	0.524	0		YES	YES	NO	-0.394	59.4	Cell membrane|Secreted|Cytoplasm, cytosol|Plasma membrane
+27429	HTRA2	ENSG00000115317	0.800	0.569	0		NO	NO	NO	-0.584	24.7	Mitochondrion intermembrane space|Mitochondrion membrane|Endoplasmic reticulum|Mitochondria
+3064	HTT	ENSG00000197386	0.338	0.287	0		NO	NO	NO	-0.618	51.1	Cytoplasm|Nucleus|Early endosome|Cytoplasmic vesicle, autophagosome
+10525	HYOU1	ENSG00000149428	0.432	0.332	0		NO	NO	NO	-0.528	60.5	Endoplasmic reticulum lumen
+3397	ID1	ENSG00000125968	1.278	0.708	0		NO	NO	NO	-0.331	51.6	Cytoplasm|Nucleus|Nucleoplasm
+3428	IFI16	ENSG00000163565	0.909	0.716	0		NO	NO	NO	-0.367		Nucleus|Cytoplasm|Nucleoli|Nucleoplasm
+3456	IFNB1	ENSG00000171855			0		YES	NO	NO	0.184		Secreted
+3458	IFNG	ENSG00000111537	1.004	0.557	0		YES	NO	NO	0.680		Secreted
+3479	IGF1	ENSG00000017427	0.664	0.290	0		YES	NO	NO	0.467	57.5	Secreted
+3480	IGF1R	ENSG00000140443	0.391	0.304	1	NVP-AEW541(inhibitor)	NO	YES	NO	-0.174	80.6	Cell membrane|Nucleoli|Plasma membrane|Nucleoli rim
+3481	IGF2	ENSG00000167244	0.524	0.167	0		YES	NO	NO	0.674	19.4	Secreted|Golgi apparatus
+3484	IGFBP1	ENSG00000146678	1.809	1.341	0		YES	NO	NO	0.912		Secreted|Golgi apparatus
+3485	IGFBP2	ENSG00000115457	0.741	0.457	0		YES	NO	NO	0.080	7.7	Secreted|Endoplasmic reticulum
+3486	IGFBP3	ENSG00000146674	0.549	0.315	0		YES	NO	NO	-0.026	8.9	Secreted|Nucleus|Vesicles
+3488	IGFBP5	ENSG00000115461	0.694	0.428	0		YES	NO	NO	-0.325	76.1	Secreted|Cytoplasm|Nucleus|Vesicles
+3490	IGFBP7	ENSG00000163453	1.423	1.055	0		YES	NO	NO	-0.101	55.7	Secreted|Golgi apparatus
+3551	IKBKB	ENSG00000104365	0.478	0.370	1	BI 605906(inhibitor)	NO	NO	YES	-0.526	63.0	Cytoplasm|Nucleus|Membrane raft|Cytosol
+8517	IKBKG	ENSG00000269335	0.459	0.146	0		NO	NO	NO	-0.275	33.2	Cytoplasm|Nucleus|Cytosol
+3552	IL1A	ENSG00000115008	1.094	0.721	0		YES	NO	NO	0.835		Nucleus|Cytoplasm|Secreted|Cytosol
+3554	IL1R1	ENSG00000115594	0.626	0.438	0		YES	YES	NO	-0.053		Membrane|Cell membrane|Secreted|Nucleoplasm
+3557	IL1RN	ENSG00000136689	1.237	0.729	0		YES	NO	NO	0.767		Secreted|Cytoplasm|Cytosol|Nucleoplasm
+3558	IL2	ENSG00000109471	0.530	0.205	0		YES	NO	NO	0.863		Secreted
+11009	IL24	ENSG00000162892	1.225	0.871	0		YES	NO	NO	0.711		Secreted
+3561	IL2RG	ENSG00000147168			0		NO	YES	NO	0.568		Cell membrane|Cell surface|Plasma membrane|Nucleoplasm
+3569	IL6	ENSG00000136244	0.584	0.278	1	BI 653048	YES	NO	NO	0.737		Secreted|Vesicles
+3574	IL7	ENSG00000104432	0.359	0.139	0		YES	NO	NO	0.160		Secreted
+3575	IL7R	ENSG00000168685	1.059	0.808	0		NO	YES	YES	0.327		Cell membrane|Secreted|Plasma membrane
+3609	ILF3	ENSG00000129351	0.256	0.174	0		NO	NO	NO	-0.557	64.9	Nucleus, nucleolus|Cytoplasm|Nucleus|Mitochondria
+3611	ILK	ENSG00000166333	0.842	0.640	0		NO	NO	NO	0.004	97.8	Cell junction, focal adhesion|Cell membrane|Cell projection, lamellipodium|Cytoplasm, myofibril, sarcomere
+10989	IMMT	ENSG00000132305	0.562	0.432	0		NO	NO	NO	-0.278	21.5	Mitochondrion inner membrane|Mitochondrion|Mitochondria
+3619	INCENP	ENSG00000149503	0.517	0.401	0		NO	NO	NO	-0.134		Nucleus|Chromosome, centromere|Cytoplasm, cytoskeleton, spindle|Midbody
+3621	ING1	ENSG00000153487	0.396	0.173	0		NO	NO	NO	-0.423	6.8	Nucleus|Nucleoplasm|Cytosol|Endoplasmic reticulum
+3622	ING2	ENSG00000168556	0.429	0.229	0		NO	NO	NO	-0.194	83.9	Nucleus|Nucleoplasm
+84289	ING5	ENSG00000168395	0.682	0.455	0		NO	NO	NO	-0.536	72.9	Nucleus|Chromosome
+8821	INPP4B	ENSG00000109452	0.562	0.449	0		NO	NO	NO	0.175	52.9	Centrosome
+3630	INS	ENSG00000254647	1.127	0.571	0		YES	NO	NO	0.993	9.1	Secreted
+3643	INSR	ENSG00000171105	0.576	0.470	0		NO	YES	NO	-0.245	72.5	Cell membrane|Late endosome|Lysosome|Plasma membrane
+51135	IRAK4	ENSG00000198001	1.091	0.849	4	APH02174(degrader)|IRAK4i-2(inhibitor)|emavusertib(inhibitor)|zimlovisertib(inhibitor)	NO	YES	NO	-0.308	16.3	Cytoplasm|Cytosol|Microtubules|Nucleoli
+3659	IRF1	ENSG00000125347	0.473	0.297	0		NO	NO	NO	0.139	27.7	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+3661	IRF3	ENSG00000126456	0.915	0.671	0		NO	NO	NO	-0.522		Cytoplasm|Nucleus|Mitochondrion|Cytosol
+3663	IRF5	ENSG00000128604	0.613	0.436	0		NO	NO	NO	0.044	27.0	Cytoplasm|Nucleus
+3665	IRF7	ENSG00000185507	1.601	1.307	0		NO	NO	NO	-0.044		Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+3667	IRS1	ENSG00000169047	0.690	0.518	0		NO	YES	NO	-0.100	45.2	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+8660	IRS2	ENSG00000185950	0.541	0.395	0		NO	NO	NO	-0.573	27.5	Cytoplasm, cytosol|Cytosol|Aggresome
+3690	ITGB3	ENSG00000259207	0.711	0.559	0		NO	YES	NO	0.480	53.0	Cell membrane|Cell projection, lamellipodium membrane|Cell junction, focal adhesion|Postsynaptic cell membrane
+3691	ITGB4	ENSG00000132470	0.874	0.766	0		NO	YES	NO	-0.043	27.0	Cell membrane|Cell junction, hemidesmosome|Cell Junctions|Plasma membrane
+3705	ITPK1	ENSG00000100605	0.667	0.463	0		NO	NO	NO	-0.512	69.8	Mitochondria
+3707	ITPKB	ENSG00000143772	0.298	0.187	0		NO	NO	NO	-0.113		Cytoplasm, cytoskeleton|Cytoplasm|Endoplasmic reticulum|Nucleoplasm
+3708	ITPR1	ENSG00000150995	0.357	0.301	0		NO	NO	NO	0.254	91.5	Endoplasmic reticulum membrane|Cytoplasmic vesicle, secretory vesicle membrane|Cytoplasm, perinuclear region|Vesicles
+3709	ITPR2	ENSG00000123104	0.733	0.653	0		NO	NO	NO	-0.335	79.1	Endoplasmic reticulum membrane|Cytoplasmic vesicle, secretory vesicle membrane|Endoplasmic reticulum|Mid piece
+3710	ITPR3	ENSG00000096433	0.669	0.590	0		NO	NO	NO	-0.165	75.1	Endoplasmic reticulum membrane|Cytoplasmic vesicle, secretory vesicle membrane|Vesicles|Cytosol
+50618	ITSN2	ENSG00000198399	0.731	0.640	0		NO	YES	NO	-0.482	54.0	Cytoplasm|Plasma membrane|Vesicles
+3717	JAK2	ENSG00000096968	0.739	0.617	5	AZ-960(inhibitor)|BMS-911543(inhibitor)|GANDOTINIB(inhibitor)|RUXOLITINIB(inhibitor)|XL019(inhibitor)	NO	YES	YES	0.327	68.6	Endomembrane system|Cytoplasm|Nucleus|Nucleoplasm
+51155	JPT1	ENSG00000189159	0.617	0.294	0		NO	NO	NO	-0.137	51.3	Nucleus|Cytoplasm|Cytosol|Cytokinetic bridge
+3725	JUN	ENSG00000177606	0.667	0.355	0		NO	NO	NO	-0.532	81.9	Nucleus|Nucleoplasm
+3726	JUNB	ENSG00000171223	0.723	0.366	0		NO	NO	NO	-0.332	65.4	Nucleus|Nucleoplasm
+3727	JUND	ENSG00000130522	0.881	0.280	0		NO	NO	NO	-0.566		Nucleus|Nucleoplasm
+10524	KAT5	ENSG00000172977	0.614	0.455	0		NO	NO	NO	-0.558	65.2	Nucleus|Chromosome|Cytoplasm|Chromosome, centromere, kinetochore
+3736	KCNA1	ENSG00000111262	0.968	0.659	0		NO	YES	NO	0.790	91.9	Cell membrane|Membrane|Cell projection, axon|Cytoplasmic vesicle
+3738	KCNA3	ENSG00000177272	0.778	0.525	0		NO	YES	NO	0.414	43.5	Cell membrane|Cytoplasm, perinuclear region
+3768	KCNJ12	ENSG00000184185	0.282	0.090	0		NO	NO	NO	0.639	80.4	Membrane|Cell membrane|Cell membrane, sarcolemma, T-tubule|Golgi apparatus
+23028	KDM1A	ENSG00000004487	0.568	0.448	1	GSK-LSD1(inhibitor)	NO	NO	NO	-0.543	77.7	Nucleus|Chromosome|Nucleoplasm|Cytosol
+84678	KDM2B	ENSG00000089094	0.240	0.173	1	GSK-J4	NO	NO	NO	-0.303	60.3	Nucleus, nucleolus|Nucleus|Chromosome|Nucleoplasm
+9682	KDM4A	ENSG00000066135	0.256	0.181	0		NO	NO	NO	-0.532	68.0	Nucleus|Nucleoli fibrillar center|Nucleoplasm
+23081	KDM4C	ENSG00000107077	0.754	0.626	1	QC6352(inhibitor)	NO	NO	NO	-0.239	22.3	Nucleus|Nucleoplasm
+10765	KDM5B	ENSG00000117139	0.855	0.745	0		NO	NO	NO	-0.237	71.2	Nucleus|Nucleoplasm|Cytosol
+23135	KDM6B	ENSG00000132510	0.209	0.146	0		NO	NO	NO	-0.129	61.4	Nucleus|Nuclear speckles
+3791	KDR	ENSG00000128052	0.345	0.267	1	CABOZANTINIB(inhibitor)	NO	NO	YES	0.128	29.6	Cell junction|Endoplasmic reticulum|Cell membrane|Cytoplasm
+9817	KEAP1	ENSG00000079999	0.605	0.436	1	KI-696(inhibitor)	NO	NO	YES	-0.125	70.4	Cytoplasm|Nucleus|Centriolar satellite|Nucleoplasm
+3832	KIF11	ENSG00000138160	0.130	0.074	0		NO	NO	NO	0.433		Cytoplasm|Cytoplasm, cytoskeleton, spindle pole|Cytosol|Mid piece
+10112	KIF20A	ENSG00000112984	0.717	0.584	0		NO	NO	NO	0.642	34.3	Golgi apparatus|Cytoplasm, cytoskeleton, spindle|Cleavage furrow|Cytokinetic bridge
+11004	KIF2C	ENSG00000142945	0.465	0.349	0		NO	NO	NO	0.296	15.2	Cytoplasm, cytoskeleton|Nucleus|Chromosome, centromere|Chromosome, centromere, kinetochore
+3833	KIFC1	ENSG00000237649	0.731	0.555	0		NO	NO	NO	0.454		Nucleus|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle|Early endosome
+9365	KL	ENSG00000133116	0.909	0.736	0		YES	YES	NO	0.389	26.9	Cell membrane|Apical cell membrane|Secreted
+9314	KLF4	ENSG00000136826	0.576	0.368	0		NO	NO	YES	-0.031	57.2	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+85442	KNDC1	ENSG00000171798	0.721	0.613	0		NO	YES	NO	0.436		Cell projection, dendrite|Perikaryon|Cytosol|Plasma membrane
+3880	KRT19	ENSG00000171345	0.874	0.607	0		NO	NO	NO	0.383	13.8	Intermediate filaments
+283455	KSR2	ENSG00000171435	0.324	0.232	0		NO	NO	NO	0.720	82.6	Cytoplasm|Membrane
+3920	LAMP2	ENSG00000005893	0.358	0.156	0		NO	YES	NO	-0.570		Lysosome membrane|Endosome membrane|Cell membrane|Cytoplasmic vesicle, autophagosome membrane
+9113	LATS1	ENSG00000131023	0.328	0.235	0		NO	NO	YES	-0.541	65.5	Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle|Midbody|Cytoplasm, cytoskeleton, microtubule organizing center, spindle pole body
+26524	LATS2	ENSG00000150457	0.444	0.316	0		NO	NO	YES	-0.008	6.7	Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm|Cytoplasm, cytoskeleton, spindle pole|Nucleus
+143903	LAYN	ENSG00000204381	1.143	0.872	0		NO	NO	NO	0.028	18.4	Membrane|Cytosol
+3930	LBR	ENSG00000143815	0.517	0.377	0		NO	NO	NO	-0.094	1.6	Nucleus inner membrane|Endoplasmic reticulum membrane|Cytoplasm|Nucleus
+3934	LCN2	ENSG00000148346	1.413	1.025	0		YES	NO	NO	0.628		Secreted|Cytoplasmic granule lumen|Cytoplasmic vesicle lumen|Endoplasmic reticulum
+123169	LEO1	ENSG00000166477	0.563	0.423	0		NO	NO	NO	-0.570	68.5	Nucleus|Nucleoli fibrillar center|Nucleoplasm|Centrosome
+3952	LEP	ENSG00000174697	1.210	0.613	0		YES	YES	NO	0.972	16.2	Secreted|Plasma membrane|Vesicles
+3953	LEPR	ENSG00000116678	0.610	0.488	0		NO	YES	NO	-0.077		Cell membrane|Basolateral cell membrane|Secreted|Vesicles
+3958	LGALS3	ENSG00000131981	1.289	0.869	0		YES	YES	NO	-0.436	20.0	Cytoplasm|Nucleus|Secreted|Cytosol
+51474	LIMA1	ENSG00000050405	1.047	0.831	0		NO	YES	NO	-0.332		Cytoplasm|Cell junction, focal adhesion|Cytoplasm, cytoskeleton|Cytoplasm, cytoskeleton, stress fiber
+3984	LIMK1	ENSG00000106683	0.390	0.271	1	SM311(inhibitor)	NO	NO	NO	-0.342	76.0	Cytoplasm|Nucleus|Cytoplasm, cytoskeleton|Cell projection, lamellipodium
+91750	LIN52	ENSG00000205659	0.495	0.216	0		NO	NO	NO	-0.440	100.0	Nuclear speckles
+132660	LIN54	ENSG00000189308	0.200	0.114	0		NO	NO	NO	-0.574	83.3	Nucleus
+286826	LIN9	ENSG00000183814	0.342	0.231	0		NO	NO	NO	0.022	84.3	Nucleus, nucleoplasm|Nucleoplasm
+4000	LMNA	ENSG00000160789	0.413	0.284	0		NO	NO	NO	-0.441	83.4	Nucleus lamina|Nucleus envelope|Nucleus, nucleoplasm|Nucleus matrix
+4001	LMNB1	ENSG00000113368	0.486	0.343	0		NO	NO	NO	0.287	81.2	Nucleus lamina|Nuclear membrane
+102724571	LNCTAM34A	ENSG00000234546			0		NO	NO	NO	0.187		
+4015	LOX	ENSG00000113083	0.385	0.238	0		YES	NO	NO	0.388	31.7	Secreted|Secreted, extracellular space|Endoplasmic reticulum
+4017	LOXL2	ENSG00000134013	0.919	0.753	0		YES	NO	NO	0.360	32.2	Secreted, extracellular space, extracellular matrix, basement membrane|Nucleus|Chromosome|Endoplasmic reticulum
+1902	LPAR1	ENSG00000198121	0.441	0.210	1	BMS-986278(antagonist)	NO	YES	NO	-0.361	86.3	Cell surface|Cell membrane|Endosome
+23566	LPAR3	ENSG00000171517	0.740	0.394	0		NO	YES	NO	0.501	57.5	Cell membrane|Plasma membrane|Primary cilium
+4036	LRP2	ENSG00000081479	0.368	0.324	0		NO	NO	NO	0.871		Apical cell membrane|Endosome lumen|Membrane, coated pit|Cell projection, dendrite
+120892	LRRK2	ENSG00000188906	0.754	0.671	7	GNE7915(binding agent)|HG-10-102-01(inhibitor)|JH-II-127(inhibitor)|LRRK2-IN-1(inhibitor)|Merck LRRK2 inhibitor-2(inhibitor)	NO	NO	NO	0.052	33.1	Cytoplasmic vesicle|Perikaryon|Golgi apparatus membrane|Cell projection, axon
+8581	LY6D	ENSG00000167656	2.337	1.244	0		NO	YES	NO	0.853		Cell membrane
+8379	MAD1L1	ENSG00000002822	1.163	0.980	0		NO	NO	NO	-0.198	4.6	Nucleus|Chromosome, centromere, kinetochore|Nucleus envelope|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+4085	MAD2L1	ENSG00000164109	0.656	0.387	0		NO	NO	NO	0.117	70.7	Nucleus|Chromosome, centromere, kinetochore|Cytoplasm|Cytoplasm, cytoskeleton, spindle pole
+84944	MAEL	ENSG00000143194	0.948	0.742	0		NO	NO	NO	0.485	49.3	Cytoplasm|Nucleus
+4094	MAF	ENSG00000178573	0.771	0.454	0		NO	NO	NO	-0.171	41.7	Nucleus|Nuclear bodies|Nucleoplasm|Golgi apparatus
+4101	MAGEA2	ENSG00000268606			0		NO	NO	NO	0.527		Nucleus|Nucleus, PML body
+55110	MAGOHB	ENSG00000111196	1.108	0.719	0		NO	NO	NO	-0.566	89.9	Nucleus
+5604	MAP2K1	ENSG00000169032	0.524	0.345	2	SELUMETINIB(inhibitor)|TRAMETINIB(inhibitor)	NO	YES	YES	-0.575	94.9	Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, microtubule organizing center, spindle pole body|Cytoplasm|Nucleus
+5605	MAP2K2	ENSG00000126934	0.773	0.549	0		NO	NO	YES	-0.604	40.0	Cytoplasm|Membrane|Cytosol|End piece
+5606	MAP2K3	ENSG00000034152	0.878	0.647	0		NO	NO	NO	-0.030	82.7	Cytosol|Nucleoplasm
+5608	MAP2K6	ENSG00000108984	0.453	0.298	0		NO	NO	NO	0.585	89.5	Nucleus|Cytoplasm|Cytoplasm, cytoskeleton|Nucleoplasm
+5609	MAP2K7	ENSG00000076984	0.408	0.252	2	MKK7-COV-2|MKK7-COV-3	NO	YES	NO	-0.537	94.0	Nucleus|Cytoplasm|Cytosol|Plasma membrane
+9020	MAP3K14	ENSG00000006062	0.245	0.161	1	NIK-SMI1(inhibitor)	NO	NO	NO	-0.309	21.3	Cytoplasm|Cytosol|Vesicles|Nucleoli fibrillar center
+4217	MAP3K5	ENSG00000197442	0.441	0.353	0		NO	NO	NO	-0.111	73.4	Cytoplasm|Endoplasmic reticulum|Cytosol
+9064	MAP3K6	ENSG00000142733	0.839	0.714	0		NO	YES	NO	-0.293	35.9	Nucleoplasm|Actin filaments|Cytosol|Plasma membrane
+6885	MAP3K7	ENSG00000135341	0.357	0.248	0		NO	YES	NO	-0.586	74.4	Cytoplasm|Cell membrane|Cytosol|Nuclear speckles
+11184	MAP4K1	ENSG00000104814	0.378	0.285	2	AZ3246(inhibitor)|BAY-405(inhibitor)	NO	YES	NO	0.348	31.2	Plasma membrane
+5594	MAPK1	ENSG00000100030	0.428	0.252	1	SCH772984(inhibitor)	NO	NO	YES	-0.501	93.1	Cytoplasm, cytoskeleton, spindle|Nucleus|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm
+6300	MAPK12	ENSG00000188130	1.267	0.999	0		NO	NO	NO	0.475	63.2	Cytoplasm|Nucleus|Mitochondrion|Nuclear speckles
+1432	MAPK14	ENSG00000112062	0.490	0.323	6	DORAMAPIMOD(inhibitor)|FS-694(inhibitor)|PAMAPIMOD(inhibitor)|PD158481|SR-318(inhibitor)	NO	NO	NO	-0.176	69.4	Cytoplasm|Nucleus|Nuclear speckles|Cytosol
+5595	MAPK3	ENSG00000102882	0.974	0.718	1	ERKi(inhibitor)	NO	NO	NO	-0.564	84.2	Cytoplasm|Nucleus|Membrane, caveola|Cell junction, focal adhesion
+5599	MAPK8	ENSG00000107643	0.390	0.246	0		NO	NO	NO	-0.429	85.9	Cytoplasm|Nucleus|Synapse|Nucleoplasm
+5601	MAPK9	ENSG00000050748	0.713	0.526	0		NO	YES	NO	-0.315	94.1	Cytoplasm|Nucleus|Cytosol|Plasma membrane
+8550	MAPKAPK5	ENSG00000089022	0.625	0.461	0		NO	NO	NO	-0.589	86.2	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+4137	MAPT	ENSG00000186868	0.666	0.500	1	QC-01-175-1(degrader)	YES	YES	NO	0.292		Cytoplasm, cytosol|Cell membrane|Cytoplasm, cytoskeleton|Cell projection, axon
+54708	MARCHF5	ENSG00000198060	0.288	0.137	0		NO	NO	NO	-0.565	100.0	Mitochondrion outer membrane|Endoplasmic reticulum membrane|Peroxisome membrane|Mitochondria
+4082	MARCKS	ENSG00000277443	1.447	0.632	0		NO	YES	NO	-0.576		Cell membrane|Cytoplasm, cytoskeleton|Cytoplasm|Plasma membrane
+22983	MAST1	ENSG00000105613	0.418	0.321	0		NO	NO	NO	0.589	72.0	Cell membrane|Cytoplasm, cytoskeleton|Cell projection, axon|Cell projection, dendrite
+4145	MATK	ENSG00000007264	0.889	0.685	0		NO	NO	NO	0.256	12.2	Cytoplasm|Membrane|Microtubules|Centriolar satellite
+57506	MAVS	ENSG00000088888	0.961	0.662	0		NO	NO	NO	-0.487		Mitochondrion outer membrane|Mitochondrion|Peroxisome|Mitochondria
+4149	MAX	ENSG00000125952	0.348	0.135	0		NO	NO	YES	-0.487	68.8	Nucleus|Cell projection, dendrite|Nucleoplasm|Golgi apparatus
+4162	MCAM	ENSG00000076706	0.870	0.695	0		NO	YES	NO	0.322		Membrane|Plasma membrane
+4170	MCL1	ENSG00000143384	0.379	0.165	4	A-1210477(inhibitor)|JNJ-78394355(inhibitor)|S63845(inhibitor)|TAPOTOCLAX(inhibitor)	NO	NO	NO	-0.396		Membrane|Cytoplasm|Mitochondrion|Nucleus, nucleoplasm
+8888	MCM3AP	ENSG00000160294	0.793	0.684	0		NO	NO	NO	-0.616		Nucleus envelope|Nucleus, nuclear pore complex|Nucleus, nucleoplasm|Chromosome
+4176	MCM7	ENSG00000166508	1.349	1.138	0		NO	NO	NO	-0.624	63.8	Nucleus|Chromosome|Nucleoplasm|Basal body
+10445	MCRS1	ENSG00000187778	0.499	0.349	0		NO	NO	NO	-0.563	53.5	Nucleus|Nucleus, nucleolus|Cytoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+90550	MCU	ENSG00000156026	0.431	0.266	0		NO	NO	NO	-0.059	80.1	Mitochondrion inner membrane|Mitochondria
+9656	MDC1	ENSG00000137337	0.684	0.568	0		NO	NO	NO	-0.529		Nucleus|Chromosome|Nuclear bodies|Nucleoplasm
+4190	MDH1	ENSG00000014641	0.597	0.388	0		NO	NO	NO	-0.031	82.0	Cytoplasm, cytosol|Centrosome|Cytosol
+4192	MDK	ENSG00000110492	1.352	0.902	0		YES	NO	NO	-0.122	30.1	Secreted|Vesicles
+4193	MDM2	ENSG00000135679	0.283	0.171	11	AM-6761(antagonist)|IDASANUTLIN(antagonist)|MD-224(degrader)|MD-265(degrader)|MD-4251(degrader)	NO	NO	NO	-0.530	2.4	Nucleus, nucleoplasm|Cytoplasm|Nucleus, nucleolus|Nucleus
+145553	MDP1	ENSG00000213920	1.237	0.834	0		NO	NO	NO	-0.570		Nucleoplasm
+4199	ME1	ENSG00000065833	1.353	1.115	0		NO	YES	NO	-0.235	50.2	Cytoplasm|Nucleoplasm|Plasma membrane|Cytosol
+4200	ME2	ENSG00000082212	1.009	0.814	0		NO	NO	NO	-0.567	45.2	Mitochondrion matrix|Mitochondria
+4204	MECP2	ENSG00000169057	0.284	0.090	0		NO	NO	NO	-0.542	55.8	Nucleus|Nucleoplasm
+5469	MED1	ENSG00000125686	0.210	0.140	0		NO	NO	NO	-0.595	71.5	Nucleus|Nucleoplasm|Vesicles
+9968	MED12	ENSG00000184634	0.095	0.056	0		NO	NO	YES	-0.487	86.4	Nucleus|Nucleoplasm
+4205	MEF2A	ENSG00000068305	0.688	0.502	0		NO	NO	NO	-0.363	42.6	Nucleus|Nucleoplasm|Cytosol
+4212	MEIS2	ENSG00000134138	0.268	0.154	0		NO	NO	NO	-0.015	97.9	Nucleus|Cytoplasm, perinuclear region|Nucleoplasm|Cytosol
+4221	MEN1	ENSG00000133895	0.204	0.103	0		NO	NO	YES	-0.548	82.8	Nucleus|Nucleoplasm|Cytosol
+4222	MEOX1	ENSG00000005102	1.099	0.733	0		NO	NO	NO	0.731	7.5	Nucleus|Cytoplasm|Nucleoplasm|Cytokinetic bridge
+4233	MET	ENSG00000105976	0.459	0.361	6	AMG-337(inhibitor)|BAY-474(inhibitor)|CAPMATINIB(inhibitor)|MK-8033(inhibitor)|SGX-523(inhibitor)	YES	YES	YES	0.037	44.6	Membrane|Secreted|Plasma membrane|Cytosol
+57721	METTL14	ENSG00000145388	0.689	0.513	0		NO	NO	NO	-0.562	93.4	Nucleus|Nucleoplasm
+4282	MIF	ENSG00000240972	2.157	1.420	1	TP-010	YES	NO	NO	-0.441	30.4	Secreted|Cytoplasm|Cytosol|Nucleoplasm
+50488	MINK1	ENSG00000141503	0.330	0.258	0		NO	NO	NO	-0.499	73.7	Cytoplasm|Postsynaptic density|Cell projection, axon|Cell projection, dendrite
+4286	MITF	ENSG00000187098	0.421	0.281	0		NO	NO	NO	0.268	72.4	Nucleus|Cytoplasm|Lysosome membrane
+23608	MKRN1	ENSG00000133606	0.283	0.162	0		NO	NO	NO	-0.265	67.8	Cytosol|Nucleoplasm
+4292	MLH1	ENSG00000076242	0.528	0.402	0		NO	NO	YES	-0.635	43.8	Nucleus|Chromosome|Nucleoplasm
+4311	MME	ENSG00000196549	1.024	0.866	0		NO	YES	NO	0.425	70.7	Cell membrane|Basal body|Centrosome|Plasma membrane
+4316	MMP7	ENSG00000137673	1.147	0.827	0		YES	NO	NO	0.693		Secreted, extracellular space, extracellular matrix|Nucleoplasm|Vesicles|Cytosol
+4318	MMP9	ENSG00000100985	1.161	0.956	0		YES	NO	NO	0.763		Secreted, extracellular space, extracellular matrix|Cytosol
+3110	MNX1	ENSG00000130675	0.363	0.115	0		NO	NO	NO	0.888	48.9	Nucleus|Nucleoplasm|Cytosol|Nucleoli
+126308	MOB3A	ENSG00000172081	1.429	0.953	0		NO	NO	NO	0.073	72.3	Cytosol|Intermediate filaments
+23515	MORC3	ENSG00000159256	0.383	0.284	0		NO	NO	NO	-0.537	14.8	Nucleus, nucleoplasm|Nucleus matrix|Nucleus, PML body|Chromosome
+10933	MORF4L1	ENSG00000185787	0.173	0.076	0		NO	NO	NO	-0.538	100.0	Nucleus|Nuclear speckles
+4342	MOS	ENSG00000172680			0		NO	NO	NO	0.879		Cytoplasm
+57591	MRTFA	ENSG00000196588	0.348	0.239	0		NO	NO	NO	-0.461		Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+57496	MRTFB	ENSG00000186260	0.379	0.278	0		NO	NO	NO	-0.426	19.0	Nucleus|Nuclear speckles
+4478	MSN	ENSG00000147065	0.131	0.042	0		NO	YES	NO	-0.301	93.1	Cell membrane|Cytoplasm, cytoskeleton|Apical cell membrane|Cell projection, microvillus membrane
+4482	MSRA	ENSG00000175806	2.167	1.728	0		NO	NO	NO	-0.379		Mitochondrion|Mitochondrion matrix|Cytoplasm|Nucleus
+4485	MST1	ENSG00000173531	0.919	0.759	0		YES	NO	NO	0.229		Secreted|Vesicles
+4512	MT-CO1	ENSG00000198804			0		NO	NO	NO	-0.138	54.2	Mitochondrion inner membrane|Mitochondria|End piece
+4493	MT1E	ENSG00000169715	1.965	0.414	0		NO	NO	NO	-0.520		Nucleoplasm
+4495	MT1G	ENSG00000125144	1.578	0.875	0		NO	NO	NO	0.103		
+92140	MTDH	ENSG00000147649	0.623	0.468	0		NO	NO	NO	-0.566	55.3	Endoplasmic reticulum membrane|Nucleus membrane|Cell junction, tight junction|Nucleus, nucleolus
+10797	MTHFD2	ENSG00000065911	0.981	0.707	0		NO	NO	NO	0.121	60.0	Mitochondrion|Mitochondria
+2475	MTOR	ENSG00000198793	0.267	0.219	4	AZD-8055(inhibitor)|eCF309(inhibitor)|torin 1(inhibitor)|vistusertib(inhibitor)	NO	NO	YES	-0.620	94.7	Lysosome membrane|Endoplasmic reticulum membrane|Golgi apparatus membrane|Cell membrane
+4585	MUC4	ENSG00000145113	0.880	0.783	0		YES	YES	NO	0.822		Cell membrane|Secreted
+80198	MUS81	ENSG00000172732	1.136	0.930	0		NO	NO	NO	-0.512	9.3	Nucleus, nucleolus|Nucleoli fibrillar center|Nucleoplasm
+4598	MVK	ENSG00000110921	1.048	0.788	0		NO	NO	NO	-0.313	2.8	Cytoplasm|Peroxisome|Cytosol|Vesicles
+9961	MVP	ENSG00000013364	0.917	0.743	0		NO	NO	NO	-0.349	40.6	Cytoplasm|Nucleus, nuclear pore complex|Cytoplasm, perinuclear region|Cytosol
+4084	MXD1	ENSG00000059728	0.611	0.350	0		NO	NO	NO	0.354	41.2	Nucleus|Mitochondria|Nucleoplasm|Cytosol
+10608	MXD4	ENSG00000123933	0.992	0.653	0		NO	NO	NO	-0.442	59.3	Nucleus|Cytosol
+4601	MXI1	ENSG00000119950	0.723	0.488	0		NO	NO	NO	-0.313		Nucleus|Nucleoplasm|Cytosol|Nucleoli
+10514	MYBBP1A	ENSG00000132382	1.237	1.079	0		NO	NO	NO	-0.583		Cytoplasm|Nucleus|Nucleus, nucleolus|Nucleoli
+4605	MYBL2	ENSG00000101057	0.481	0.351	0		NO	NO	NO	0.491	26.4	Nucleus|Nucleoplasm|Cytosol
+4609	MYC	ENSG00000136997	0.156	0.033	0		NO	NO	NO	0.023	50.4	Nucleus, nucleoplasm|Nucleus, nucleolus|Nucleus|Cytoplasm
+4613	MYCN	ENSG00000134323	0.276	0.107	0		NO	NO	YES	0.460	25.6	Nucleus|Nucleoli|Nucleoplasm
+4615	MYD88	ENSG00000172936	0.742	0.482	0		NO	NO	YES	0.127	8.8	Cytoplasm|Nucleus|Cytosol|Mitochondria
+4638	MYLK	ENSG00000065534	0.612	0.521	0		NO	YES	NO	0.633	27.4	Cytoplasm|Cell projection, lamellipodium|Cleavage furrow|Cytoplasm, cytoskeleton, stress fiber
+112939	NACC1	ENSG00000160877	0.284	0.144	0		NO	NO	NO	-0.656	38.3	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+65220	NADK	ENSG00000008130	0.631	0.442	0		NO	NO	NO	-0.127	55.2	Nucleoplasm|Cytosol
+10135	NAMPT	ENSG00000105835	0.224	0.119	2	GNE-617(inhibitor)|daporinad(inhibitor)	YES	NO	NO	0.088	78.6	Nucleus|Cytoplasm|Secreted|Nuclear speckles
+79923	NANOG	ENSG00000111704	0.357	0.113	0		NO	NO	NO	0.366		Nucleus|Nucleoplasm
+4683	NBN	ENSG00000104320	1.157	0.969	0		NO	NO	NO	-0.206		Nucleus|Chromosome|Nucleus, PML body|Chromosome, telomere
+4077	NBR1	ENSG00000188554	0.634	0.511	0		NO	NO	NO	-0.572	24.9	Cytoplasm|Cytoplasmic vesicle, autophagosome|Lysosome|Cytoplasm, myofibril, sarcomere, M line
+54892	NCAPG2	ENSG00000146918	0.472	0.376	0		NO	NO	NO	-0.567	5.5	Nucleus|Nucleoplasm|Nuclear speckles
+29781	NCAPH2	ENSG00000025770	0.789	0.632	0		NO	NO	NO	-0.589		Nucleus|Chromosome|Nucleoplasm|Cell Junctions
+9611	NCOR1	ENSG00000141027	0.270	0.219	0		NO	NO	YES	-0.554	60.9	Nucleus|Nucleoplasm|Cytosol
+9612	NCOR2	ENSG00000196498	0.371	0.308	0		NO	NO	YES	-0.548	33.8	Nucleus|Nucleoplasm
+10397	NDRG1	ENSG00000104419	0.755	0.562	0		NO	NO	YES	-0.521	68.3	Cytoplasm, cytosol|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Nucleus|Cell membrane
+8509	NDST2	ENSG00000166507	0.495	0.368	0		NO	NO	NO	-0.514	83.6	Golgi apparatus membrane|Cytosol
+4734	NEDD4	ENSG00000069869	0.808	0.683	0		NO	YES	NO	0.467	6.7	Cytoplasm|Nucleus|Cell membrane|Cytosol
+4750	NEK1	ENSG00000137601	0.867	0.752	1	OTS964	NO	NO	NO	-0.598		Nucleus|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm|Nucleoplasm
+4751	NEK2	ENSG00000117650	0.709	0.517	1	MBM-55(inhibitor)	NO	NO	NO	0.546	40.4	Nucleus|Nucleus, nucleolus|Cytoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+6787	NEK4	ENSG00000114904	1.045	0.874	0		NO	NO	NO	-0.607		Cell projection, cilium|Cytoplasm|Cytosol
+10783	NEK6	ENSG00000119408	0.856	0.621	0		NO	NO	NO	-0.507	76.0	Cytoplasm|Nucleus|Nucleus speckle|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome
+91754	NEK9	ENSG00000119638	0.736	0.608	0		NO	NO	NO	-0.544	77.5	Cytoplasm|Nucleus
+4763	NF1	ENSG00000196712	0.435	0.375	0		NO	YES	YES	-0.594	70.9	Nucleus|Nucleus, nucleolus|Cell membrane|Plasma membrane
+4771	NF2	ENSG00000186575	0.172	0.096	0		NO	YES	YES	-0.541	92.4	Cell projection, filopodium membrane|Cell projection, ruffle membrane|Nucleus|Cytoplasm, perinuclear region
+4779	NFE2L1	ENSG00000082641	0.433	0.292	0		NO	NO	NO	-0.005	66.3	Endoplasmic reticulum membrane|Nucleus|Nucleoplasm|Cytosol
+4780	NFE2L2	ENSG00000116044	0.585	0.403	0		NO	YES	YES	-0.522	5.0	Cytoplasm, cytosol|Nucleus|Nucleoplasm|Plasma membrane
+4790	NFKB1	ENSG00000109320	0.149	0.086	0		NO	NO	NO	-0.549	36.0	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+4791	NFKB2	ENSG00000077150	0.277	0.192	0		NO	NO	NO	-0.330	58.9	Nucleus|Cytoplasm|Cytosol|Nucleoplasm
+4792	NFKBIA	ENSG00000100906	0.467	0.275	0		NO	NO	NO	-0.525	49.5	Cytoplasm|Nucleus|Cytosol
+4803	NGF	ENSG00000134259	0.716	0.313	0		YES	NO	NO	0.573	25.3	Secreted|Endosome lumen
+4804	NGFR	ENSG00000064300	0.942	0.695	0		NO	YES	NO	-0.071	59.0	Cell membrane|Cytoplasm|Perikaryon|Cell projection, growth cone
+79840	NHEJ1	ENSG00000187736	0.798	0.559	0		NO	NO	NO	-0.397		Nucleus|Chromosome|Nucleoplasm|Nucleoli fibrillar center
+4814	NINJ1	ENSG00000131669	0.930	0.471	0		YES	YES	NO	-0.052	47.4	Cell membrane|Synaptic cell membrane|Secreted
+81614	NIPA2	ENSG00000140157	0.613	0.370	0		NO	NO	NO	-0.549	77.8	Cell membrane|Early endosome|Golgi apparatus
+51701	NLK	ENSG00000087095	0.308	0.186	0		NO	NO	NO	-0.314	98.1	Nucleus|Cytoplasm|Nucleoplasm|Cell Junctions
+79671	NLRX1	ENSG00000160703	1.106	0.903	0		NO	YES	NO	-0.196	50.8	Mitochondrion outer membrane|Mitochondria|Plasma membrane
+9241	NOG	ENSG00000183691	0.353	0.112	0		YES	NO	NO	0.321	95.7	Secreted
+9221	NOLC1	ENSG00000166197	0.663	0.504	0		NO	NO	NO	-0.559		Nucleus, nucleolus|Cytoplasm|Nucleoli fibrillar center
+4851	NOTCH1	ENSG00000148400	0.191	0.145	0		NO	NO	YES	-0.458	53.2	Cell membrane|Late endosome membrane|Nucleus|Nucleoplasm
+4854	NOTCH3	ENSG00000074181	0.482	0.403	0		NO	YES	NO	0.287	54.8	Cell membrane|Nucleus|Nucleoplasm|Plasma membrane
+27035	NOX1	ENSG00000007952	1.066	0.801	0		NO	YES	NO	0.881	20.2	Cell projection, invadopodium membrane|Cell membrane
+50507	NOX4	ENSG00000086991	0.962	0.787	0		NO	YES	NO	0.870	53.3	Cytoplasm|Endoplasmic reticulum membrane|Cell membrane|Cell junction, focal adhesion
+4869	NPM1	ENSG00000181163	0.108	0.023	0		NO	NO	YES	-0.517	71.1	Nucleus, nucleolus|Nucleus, nucleoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Nucleoli rim
+1728	NQO1	ENSG00000181019	1.269	0.936	0		NO	NO	NO	-0.378	32.5	Cytoplasm, cytosol|Cytosol
+7376	NR1H2	ENSG00000131408	0.862	0.645	0		NO	NO	NO	-0.523	32.6	Nucleus|Nucleoplasm|Vesicles
+7101	NR2E1	ENSG00000112333	0.241	0.115	0		NO	NO	NO	0.881	94.8	Nucleus|Nuclear bodies
+2908	NR3C1	ENSG00000113580	0.296	0.189	0		NO	NO	NO	-0.497	51.1	Cytoplasm|Nucleus|Mitochondrion|Cytoplasm, cytoskeleton, spindle
+4893	NRAS	ENSG00000213281	0.556	0.282	0		NO	YES	YES	-0.578	97.4	Cell membrane|Golgi apparatus membrane|Plasma membrane|Cytosol
+4899	NRF1	ENSG00000106459	0.180	0.085	0		NO	NO	NO	-0.531	50.3	Nucleus|Nucleoplasm|Cytosol
+3084	NRG1	ENSG00000157168	0.418	0.282	0		YES	NO	NO	0.216		Cell membrane|Secreted|Nucleus|Membrane
+80023	NRSN2	ENSG00000125841	1.528	0.901	0		NO	NO	NO	-0.360		Membrane|Vesicles|Cytosol|Nucleoplasm
+54888	NSUN2	ENSG00000037474	0.838	0.680	0		NO	NO	NO	-0.598	34.2	Nucleus, nucleolus|Cytoplasm|Mitochondrion|Cytoplasm, cytoskeleton, spindle
+59277	NTN4	ENSG00000074527	0.584	0.435	0		YES	NO	NO	-0.083	49.0	Secreted, extracellular space, extracellular matrix, basement membrane
+9891	NUAK1	ENSG00000074590	0.634	0.457	1	HTH-02-006(inhibitor)	NO	NO	NO	-0.342	53.9	Nucleus|Cytoplasm|Nucleoli fibrillar center|Microtubules
+81788	NUAK2	ENSG00000163545	0.975	0.671	1	WZ4002	NO	NO	NO	0.383	33.1	Cytosol|Nucleoplasm
+4521	NUDT1	ENSG00000106268	2.147	1.413	1	BAY-707(inhibitor)	NO	NO	NO	-0.526	13.5	Cytoplasm, cytosol|Mitochondrion matrix|Nucleus|Cytosol
+11164	NUDT5	ENSG00000165609	0.886	0.615	2	MRK-952(inhibitor)|TH5427(inhibitor)	NO	NO	NO	-0.632	11.0	Nucleus|Nucleoplasm|Vesicles|Centrosome
+10204	NUTF2	ENSG00000102898	0.419	0.162	0		NO	NO	NO	-0.554	100.0	Cytoplasm, cytosol|Nucleus outer membrane|Nucleus, nuclear pore complex|Nucleus inner membrane
+4968	OGG1	ENSG00000114026	1.096	0.827	0		NO	NO	NO	-0.522	21.7	Nucleus, nucleoplasm|Nucleus speckle|Nucleus matrix|Nucleus
+8473	OGT	ENSG00000147162	0.102	0.040	1	OSMI-4(inhibitor)	NO	YES	NO	-0.577	98.1	Nucleus|Cytoplasm|Mitochondrion|Membrane
+4976	OPA1	ENSG00000198836	0.479	0.386	0		NO	NO	NO	-0.674	55.7	Mitochondrion inner membrane|Mitochondrion intermembrane space|Mitochondria|Nucleoplasm
+84876	ORAI1	ENSG00000276045	1.263	0.808	0		NO	YES	NO	-0.097	53.5	Cell membrane|Basolateral cell membrane
+4998	ORC1	ENSG00000085840	0.764	0.617	0		NO	NO	NO	0.290		Nucleus|Nucleoplasm
+5015	OTX2	ENSG00000165588	0.316	0.138	0		NO	NO	NO	0.973	96.6	Nucleus|Nucleoplasm|Vesicles
+5021	OXTR	ENSG00000180914	1.168	0.796	2	SHR1653(antagonist)|cligosiban(inhibitor)	NO	YES	NO	0.273	60.2	Cell membrane
+9934	P2RY14	ENSG00000174944	6.789	2.157	1	PPTN(antagonist)	NO	YES	NO	0.128	15.7	Cell membrane
+64175	P3H1	ENSG00000117385	1.004	0.822	0		NO	NO	NO	-0.526	40.2	Endoplasmic reticulum|Secreted, extracellular space, extracellular matrix|Vesicles|Nucleoli
+5062	PAK2	ENSG00000180370	0.459	0.319	0		NO	NO	NO	-0.545	85.7	Cytoplasm|Nucleus|Cytoplasm, perinuclear region|Membrane
+10298	PAK4	ENSG00000130669	1.162	0.916	0		NO	YES	NO	-0.415	65.3	Cytoplasm|Cell Junctions|Plasma membrane
+5069	PAPPA	ENSG00000182752	0.453	0.366	0		YES	NO	NO	0.493	55.7	Secreted
+9060	PAPSS2	ENSG00000198682	1.135	0.917	0		NO	NO	NO	0.215	62.0	Mitochondria
+11315	PARK7	ENSG00000116288	1.067	0.683	1	JYQ-173	NO	NO	NO	-0.581	57.7	Cell membrane|Cytoplasm|Nucleus|Membrane raft
+142	PARP1	ENSG00000143799	0.477	0.371	6	AZD9574(inhibitor)|E7449(inhibitor)|NMS-P118(inhibitor)|Saruparib(inhibitor)|TALAZOPARIB(inhibitor)	NO	NO	NO	-0.551	62.5	Chromosome|Nucleus|Nucleus, nucleolus|Cytoplasm, cytosol
+23598	PATZ1	ENSG00000100105	0.340	0.195	0		NO	NO	NO	-0.472	94.9	Nucleus|Nucleoplasm
+7849	PAX8	ENSG00000125618	0.441	0.286	0		NO	NO	NO	0.878	91.1	Nucleus|Nucleoplasm
+55193	PBRM1	ENSG00000163939	0.191	0.139	2	PFI-3(binding agent)|SGC-SMARCA-BRDVIII(inhibitor)	NO	NO	YES	-0.474	90.9	Nucleus|Nucleoplasm
+7703	PCGF2	ENSG00000277258	0.400	0.221	0		NO	NO	NO	-0.514	76.7	Nucleus|Nucleoplasm
+5105	PCK1	ENSG00000124253	1.124	0.874	0		NO	NO	NO	0.831	54.2	Cytoplasm, cytosol|Endoplasmic reticulum
+5110	PCMT1	ENSG00000120265	0.537	0.308	0		NO	NO	NO	-0.342	73.6	Cytoplasm, cytosol|Cytosol
+5111	PCNA	ENSG00000132646	0.330	0.144	0		NO	NO	NO	-0.586	84.7	Nucleus|Nucleoplasm
+11235	PDCD10	ENSG00000114209	0.313	0.137	0		NO	YES	NO	-0.563	59.9	Cytoplasm|Golgi apparatus membrane|Cell membrane
+22984	PDCD11	ENSG00000148843	0.577	0.488	0		NO	NO	NO	-0.586	0.6	Nucleus, nucleolus|Nucleoli rim|Vesicles
+27250	PDCD4	ENSG00000150593	1.295	1.037	0		NO	NO	NO	-0.056	84.0	Nucleus|Cytoplasm|Nucleoplasm
+5155	PDGFB	ENSG00000100311	0.408	0.207	0		YES	NO	NO	-0.058	48.1	Secreted|Vesicles
+5156	PDGFRA	ENSG00000134853	0.287	0.206	0		NO	YES	YES	-0.314	59.1	Cell membrane|Cell projection, cilium|Golgi apparatus|Cell Junctions
+5159	PDGFRB	ENSG00000113721	0.452	0.350	1	CP-673451(inhibitor)	NO	NO	NO	-0.104	24.1	Cell membrane|Cytoplasmic vesicle|Lysosome lumen|Vesicles
+149420	PDIK1L	ENSG00000175087	0.580	0.332	0		NO	NO	NO	-0.426	97.1	Nucleus|Nucleoplasm
+5170	PDPK1	ENSG00000140992	0.330	0.176	1	GSK2334470(inhibitor)	NO	NO	NO	-0.545	76.6	Cytoplasm|Nucleus|Cell membrane|Cell junction, focal adhesion
+23037	PDZD2	ENSG00000133401	0.486	0.408	0		NO	YES	NO	-0.143		Nucleus|Cytoplasm|Endoplasmic reticulum|Secreted
+8682	PEA15	ENSG00000162734			0		NO	NO	NO	-0.485	96.2	Cytoplasm|Cytosol|Nucleoplasm|Vesicles
+5037	PEBP1	ENSG00000089220	1.123	0.749	0		NO	YES	NO	-0.455	22.5	Cytoplasm|Cytosol|Plasma membrane
+27043	PELP1	ENSG00000141456	0.450	0.335	0		NO	NO	NO	-0.592	32.3	Nucleus, nucleolus|Nucleus, nucleoplasm|Nucleus|Cytoplasm
+23481	PES1	ENSG00000100029	0.542	0.402	0		NO	NO	NO	-0.594		Nucleus, nucleolus|Nucleus, nucleoplasm|Chromosome|Mitotic chromosome
+5824	PEX19	ENSG00000162735	1.090	0.800	0		NO	NO	NO	-0.529	49.8	Cytoplasm|Peroxisome membrane|Peroxisomes
+5830	PEX5	ENSG00000139197	0.790	0.627	0		NO	NO	NO	-0.556	39.7	Cytoplasm, cytosol|Peroxisome matrix|Cytosol|Golgi apparatus
+5241	PGR	ENSG00000082175	0.459	0.328	0		NO	NO	NO	0.651		Nucleus|Cytoplasm|Mitochondrion outer membrane
+5245	PHB	ENSG00000167085	0.590	0.348	0		NO	NO	NO	-0.586	98.2	Mitochondrion inner membrane|Nucleus|Cytoplasm|Cell membrane
+11331	PHB2	ENSG00000215021	0.677	0.474	0		NO	NO	NO	-0.524	100.0	Mitochondrion inner membrane|Cytoplasm|Nucleus|Cell membrane
+26227	PHGDH	ENSG00000092621	1.203	0.951	2	BI-4916(inhibitor)|BI-4924	NO	YES	NO	-0.508	72.8	Cytosol|Nucleoplasm|Plasma membrane|Mitotic spindle
+5298	PI4KB	ENSG00000143393	0.401	0.283	0		NO	NO	NO	-0.526	83.5	Endomembrane system|Mitochondrion outer membrane|Rough endoplasmic reticulum membrane|Golgi apparatus
+5286	PIK3C2A	ENSG00000011405	0.562	0.474	0		NO	NO	NO	-0.546	51.1	Cell membrane|Cytoplasmic vesicle, clathrin-coated vesicle|Nucleus|Cytoplasm
+5290	PIK3CA	ENSG00000121879	0.269	0.195	2	APITOLISIB(inhibitor)|RLY-2608(inhibitor)	NO	NO	YES	-0.271	93.4	Cytosol|Primary cilium|Microtubules|Mitochondria
+5291	PIK3CB	ENSG00000051382	0.372	0.285	1	AZD-6482(inhibitor)	NO	NO	NO	-0.545	76.6	Cytoplasm|Nucleus|Nucleoli|Nucleoplasm
+5295	PIK3R1	ENSG00000145675	0.403	0.296	0		NO	NO	YES	-0.351	80.0	Cytoplasm|Cytosol
+23533	PIK3R5	ENSG00000141506	0.453	0.337	0		NO	NO	NO	0.551	30.1	Nucleus|Cytoplasm|Cell membrane|Cytosol
+5292	PIM1	ENSG00000137193	0.455	0.261	1	LGH-447(inhibitor)	NO	NO	YES	-0.205	71.2	Cytoplasm|Nucleus|Cell membrane|Cytosol
+5300	PIN1	ENSG00000127445	0.725	0.402	2	BJP-06-005-3(inhibitor)|PIN1-3(inhibitor)	NO	NO	NO	-0.535	75.5	Nucleus|Nucleus speckle|Cytoplasm|Nucleoplasm
+65018	PINK1	ENSG00000158828	1.289	1.036	0		NO	NO	NO	-0.109	7.1	Mitochondrion outer membrane|Mitochondrion inner membrane|Cytoplasm, cytosol
+54984	PINX1	ENSG00000258724	1.512	1.183	0		NO	NO	NO			
+8544	PIR	ENSG00000087842	1.298	0.909	0		NO	NO	NO	-0.512	77.6	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+5307	PITX1	ENSG00000069011	0.436	0.207	0		NO	NO	NO	0.790	84.1	Nucleus|Nucleoli
+5320	PLA2G2A	ENSG00000188257	1.057	0.536	0		YES	YES	NO	0.211		Secreted|Cell membrane|Mitochondrion outer membrane
+22925	PLA2R1	ENSG00000153246	0.920	0.807	0		YES	NO	NO	0.419		Cell membrane|Secreted|Cytosol
+5328	PLAU	ENSG00000122861	0.879	0.654	0		YES	NO	NO	0.075		Secreted|Golgi apparatus|Vesicles
+5336	PLCG2	ENSG00000197943	0.480	0.393	0		NO	NO	NO	0.268	70.8	Membrane raft|Cytosol|Vesicles|Nucleoplasm
+5338	PLD2	ENSG00000129219	0.995	0.843	1	VU0364739(inhibitor)	NO	YES	NO	-0.375	49.6	Cell membrane
+5347	PLK1	ENSG00000166851	0.209	0.106	1	BI 2536(inhibitor)	NO	NO	NO	0.132	72.6	Nucleus|Chromosome, centromere, kinetochore|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle
+5367	PMCH	ENSG00000183395	0.906	0.502	0		YES	NO	NO	0.981	33.3	Secreted
+5371	PML	ENSG00000140464	0.589	0.429	0		NO	NO	NO	-0.450		Nucleus|Nucleus, nucleoplasm|Cytoplasm|Nucleus, PML body
+10654	PMVK	ENSG00000163344	0.893	0.526	0		NO	NO	NO	-0.562	16.7	Cytoplasm, cytosol
+87178	PNPT1	ENSG00000138035	0.558	0.444	0		NO	NO	NO	-0.679	55.9	Cytoplasm|Mitochondrion matrix|Mitochondrion intermembrane space|Mitochondria
+5422	POLA1	ENSG00000101868	0.186	0.121	0		NO	NO	NO	-0.366	40.1	Nucleus|Cytoplasm, cytosol|Nucleoplasm|Cytosol
+5423	POLB	ENSG00000070501	0.923	0.702	0		NO	NO	NO	-0.122	82.1	Nucleus|Cytoplasm|Cytosol|Vesicles
+5424	POLD1	ENSG00000062822	0.734	0.609	0		NO	NO	YES	-0.550	47.6	Nucleus|Nucleoplasm|Cytosol
+5428	POLG	ENSG00000140521	0.829	0.708	0		NO	NO	NO	-0.609	31.8	Mitochondrion|Mitochondrion matrix, mitochondrion nucleoid|Mitochondria
+5444	PON1	ENSG00000005421	1.243	0.945	0		YES	NO	NO	0.801	11.3	Secreted, extracellular space
+25913	POT1	ENSG00000128513	0.763	0.599	0		NO	NO	NO	-0.522		Nucleus|Chromosome, telomere|Nucleoplasm
+5449	POU1F1	ENSG00000064835	1.009	0.712	0		NO	NO	NO	0.981	77.7	Nucleus|Cytosol|Nucleoplasm
+5453	POU3F1	ENSG00000185668	0.624	0.132	0		NO	NO	NO	0.716	93.3	Nucleus|Nucleoplasm
+5460	POU5F1	ENSG00000204531	0.309	0.157	0		NO	NO	YES	0.199	9.7	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+5465	PPARA	ENSG00000186951	0.744	0.521	1	GW7647(agonist)	NO	NO	NO	-0.213	61.5	Nucleus|Primary cilium|Basal body|Centriolar satellite
+5468	PPARG	ENSG00000132170	0.650	0.433	0		NO	NO	YES	0.715	91.6	Nucleus|Cytoplasm|Nucleoplasm|Vesicles
+10891	PPARGC1A	ENSG00000109819	0.394	0.282	0		NO	NO	NO	0.242	71.8	Nucleus|Nucleus, PML body|Cytoplasm|Nucleoplasm
+5479	PPIB	ENSG00000166794	1.151	0.748	0		YES	NO	NO	-0.535	69.9	Virion|Endoplasmic reticulum lumen|Melanosome|Endoplasmic reticulum
+5495	PPM1B	ENSG00000138032	0.731	0.512	0		NO	NO	NO	-0.171	56.2	Cytoplasm, cytosol|Membrane|Cytosol|Nucleoli
+8493	PPM1D	ENSG00000170836	1.124	0.892	1	GSK2830371(inhibitor)	NO	NO	YES	-0.315	42.1	Nucleus|Cytoplasm, cytosol|Nucleoplasm|Nucleoli
+5499	PPP1CA	ENSG00000172531	0.568	0.363	0		NO	YES	NO	-0.475	98.5	Cytoplasm|Nucleus|Nucleus, nucleoplasm|Nucleus, nucleolus
+23368	PPP1R13B	ENSG00000088808	0.472	0.367	0		NO	NO	NO	-0.277	58.7	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+5518	PPP2R1A	ENSG00000105568	0.344	0.223	0		NO	NO	YES	-0.609		Cytoplasm|Nucleus|Chromosome|Chromosome, centromere
+5525	PPP2R5A	ENSG00000066027	0.544	0.389	0		NO	NO	NO	-0.516	88.7	Cytoplasm|Nucleus|Chromosome, centromere|Cytosol
+5052	PRDX1	ENSG00000117450	1.347	0.918	0		NO	NO	NO	-0.550	77.4	Cytoplasm|Melanosome|Mitochondria
+5563	PRKAA2	ENSG00000162409	0.925	0.710	1	BAY-3827	NO	NO	NO	0.487	89.1	Cytoplasm|Nucleus|Late endosome|Nuclear speckles
+5578	PRKCA	ENSG00000154229	0.428	0.310	0		NO	YES	NO	-0.235	97.0	Cytoplasm|Cell membrane|Mitochondrion membrane|Nucleus
+5580	PRKCD	ENSG00000163932	0.354	0.243	0		NO	NO	NO	-0.014	51.9	Cytoplasm|Cytoplasm, perinuclear region|Nucleus|Cell membrane
+5583	PRKCH	ENSG00000027075	0.465	0.339	0		NO	YES	NO	-0.334	88.3	Cytoplasm|Cytosol|Plasma membrane
+5587	PRKD1	ENSG00000184304	0.810	0.657	0		NO	YES	NO	-0.032	66.6	Cytoplasm|Cell membrane|Golgi apparatus, trans-Golgi network|Plasma membrane
+25865	PRKD2	ENSG00000105287	0.365	0.256	0		NO	NO	NO	-0.143	76.1	Cytoplasm|Cell membrane|Nucleus|Golgi apparatus, trans-Golgi network
+5591	PRKDC	ENSG00000253729	0.202	0.168	1	AZD-7648(inhibitor)	NO	NO	NO	-0.649		Nucleus|Nucleus, nucleolus|Cytoplasm, cytosol|Nucleoplasm
+5071	PRKN	ENSG00000185345	1.175	0.941	1	BIO-2007817	NO	NO	NO	0.347	18.3	Cytoplasm, cytosol|Nucleus|Endoplasmic reticulum|Mitochondrion
+3276	PRMT1	ENSG00000126457	0.222	0.106	0		NO	NO	NO	-0.557	39.4	Nucleus|Nucleus, nucleoplasm|Cytoplasm|Cytoplasm, cytosol
+55170	PRMT6	ENSG00000198890	1.068	0.754	2	EPZ020411(inhibitor)|SGC6870(inhibitor)	NO	NO	NO	-0.586	61.3	Nucleus|Nucleoli|Nucleoplasm
+5625	PRODH	ENSG00000100033			0		NO	NO	NO	-0.027	8.3	Mitochondrion matrix|Mitochondria|Nucleoplasm|Vesicles
+5626	PROP1	ENSG00000175325	0.870	0.537	0		NO	NO	NO	0.983		Nucleus
+5629	PROX1	ENSG00000117707	0.224	0.119	0		NO	NO	NO	0.302	91.9	Nucleus|Nucleoplasm|Cytosol
+27339	PRPF19	ENSG00000110107	0.098	0.031	0		NO	NO	NO	-0.594	97.0	Nucleus|Nucleus, nucleoplasm|Cytoplasm, cytoskeleton, spindle|Cytoplasm
+5663	PSEN1	ENSG00000080815	0.432	0.281	1	MRK-560(inhibitor)	NO	NO	NO	-0.501	63.6	Endoplasmic reticulum|Endoplasmic reticulum membrane|Golgi apparatus membrane|Cytoplasmic granule
+5683	PSMA2	ENSG00000106588	0.175	0.056	0		NO	NO	NO	-0.581	97.9	Cytoplasm|Nucleus
+5686	PSMA5	ENSG00000143106	0.225	0.087	0		NO	NO	NO	-0.695	100.0	Cytoplasm|Nucleus|Cytosol
+5689	PSMB1	ENSG00000008018	0.518	0.276	0		NO	NO	NO	-0.551	64.7	Cytoplasm|Nucleus|Nucleoplasm
+5693	PSMB5	ENSG00000100804	0.276	0.088	0		NO	NO	NO	-0.322	63.9	Cytoplasm|Nucleus|Nucleoplasm|Centrosome
+10213	PSMD14	ENSG00000115233	0.319	0.170	0		NO	NO	NO	-0.341	100.0	Nucleoplasm
+5728	PTEN	ENSG00000171862	0.597	0.407	0		NO	NO	YES	-0.355		Cytoplasm|Nucleus|Nucleus, PML body|Cell projection, dendritic spine
+5743	PTGS2	ENSG00000073756	0.343	0.220	0		NO	NO	NO	0.270	33.8	Microsome membrane|Endoplasmic reticulum membrane|Nucleus inner membrane|Nucleus outer membrane
+5747	PTK2	ENSG00000169398	0.384	0.300	5	BI-0319(degrader)|BI-3663|BJG-03-025|DEFACTINIB(inhibitor)|GSK215(degrader)	NO	NO	NO	-0.201	84.5	Cell junction, focal adhesion|Cell membrane|Cytoplasm, perinuclear region|Cytoplasm, cell cortex
+2185	PTK2B	ENSG00000120899	0.605	0.497	0		NO	YES	NO	-0.064	77.2	Cytoplasm|Cytoplasm, perinuclear region|Cell membrane|Cell junction, focal adhesion
+5770	PTPN1	ENSG00000196396	0.325	0.200	0		NO	NO	NO	-0.513	12.6	Endoplasmic reticulum membrane|Endoplasmic reticulum|Cytosol
+5781	PTPN11	ENSG00000179295	0.150	0.076	1	Batoprotafib(inhibitor)	NO	NO	YES	-0.568	97.5	Cytoplasm|Nucleus|Nucleoli rim|Actin filaments
+5777	PTPN6	ENSG00000111679	0.327	0.221	0		NO	NO	NO	0.356	72.3	Cytoplasm|Nucleus|Nucleoplasm|Nucleoli
+9232	PTTG1	ENSG00000164611	0.722	0.400	0		NO	NO	NO	0.238		Cytoplasm|Nucleus|Cytosol|Nucleoli
+5814	PURB	ENSG00000146676	0.865	0.522	0		NO	NO	NO	-0.520	90.4	Nucleus|Nucleoplasm
+5831	PYCR1	ENSG00000183010	1.218	0.830	0		NO	NO	NO	0.150	42.0	Mitochondrion
+5836	PYGL	ENSG00000100504	1.072	0.899	0		NO	YES	NO	0.203	72.8	Cytoplasm, cytosol|Cytosol|Plasma membrane
+29127	RACGAP1	ENSG00000161800	0.521	0.384	0		NO	NO	NO	-0.281	21.7	Nucleus|Cytoplasm|Cytoplasm, cytoskeleton, spindle|Cytoplasmic vesicle, secretory vesicle, acrosome
+10399	RACK1	ENSG00000204628	0.184	0.071	0		NO	NO	NO	-0.508	100.0	Cell membrane|Cytoplasm|Cytoplasm, perinuclear region|Nucleus
+5885	RAD21	ENSG00000164754	0.373	0.252	0		NO	NO	YES	-0.565	85.7	Nucleus|Nucleus matrix|Chromosome|Chromosome, centromere
+5887	RAD23B	ENSG00000119318	0.214	0.102	0		NO	NO	NO	-0.356	52.3	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+5888	RAD51	ENSG00000051180	0.528	0.338	0		NO	NO	NO	0.354	94.1	Chromosome|Nucleus|Cytoplasm|Cytoplasm, perinuclear region
+5889	RAD51C	ENSG00000108384	1.208	0.934	0		NO	NO	YES	-0.512	18.9	Nucleus|Cytoplasm|Cytoplasm, perinuclear region|Mitochondrion
+5893	RAD52	ENSG00000002016	1.080	0.847	0		NO	YES	NO	-0.579		Nucleus|Nuclear speckles|Plasma membrane
+8480	RAE1	ENSG00000101146	0.392	0.247	0		NO	NO	NO	-0.508	93.2	Cytoplasm|Nucleus|Cytoplasm, cytoskeleton, spindle pole|Nucleus envelope
+5894	RAF1	ENSG00000132155	0.459	0.333	0		NO	YES	YES	-0.140	88.4	Cytoplasm|Cell membrane|Mitochondrion|Nucleus
+5901	RAN	ENSG00000132341	0.235	0.075	0		NO	NO	NO	-0.621	100.0	Nucleus|Nucleus envelope|Cytoplasm, cytosol|Cytoplasm
+10048	RANBP9	ENSG00000010017	0.274	0.178	0		NO	NO	NO	-0.553	66.4	Cytoplasm|Nucleus|Cell membrane|Nucleoplasm
+5909	RAP1GAP	ENSG00000076864	0.532	0.401	0		NO	NO	NO	0.176	82.7	Golgi apparatus membrane|Cytosol
+11069	RAPGEF4	ENSG00000091428	0.548	0.446	0		NO	YES	NO	0.192	86.6	Cytoplasm|Membrane|Focal adhesion sites|Basal body
+5915	RARB	ENSG00000077092	0.491	0.327	0		NO	NO	NO	0.636	92.2	Nucleus|Cytoplasm|Nucleoplasm
+11186	RASSF1	ENSG00000068028	1.286	0.962	0		NO	NO	NO	-0.532	54.4	Cytoplasm, cytoskeleton|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle|Cytoplasm, cytoskeleton, spindle pole
+83937	RASSF4	ENSG00000107551	1.212	0.925	0		NO	NO	NO	-0.346	20.6	Nucleoli|Nucleoplasm|Cell Junctions|Cytokinetic bridge
+83593	RASSF5	ENSG00000266094	0.862	0.617	0		NO	NO	NO	0.224	22.2	Cytoplasm|Cytoplasm, cytoskeleton
+5925	RB1	ENSG00000139687	0.197	0.133	0		NO	NO	YES	-0.580	53.1	Nucleus|Cytoplasm|Nucleoplasm|Primary cilium transition zone
+5928	RBBP4	ENSG00000162521	0.135	0.052	0		NO	NO	NO	-0.555	100.0	Nucleus|Chromosome, telomere|Nucleoplasm
+5933	RBL1	ENSG00000080839	0.801	0.666	0		NO	NO	NO	-0.591	51.8	Nucleus|Nucleoplasm
+5934	RBL2	ENSG00000103479	0.555	0.445	0		NO	NO	NO	-0.521	53.9	Nucleus|Mitotic chromosome|Nucleoli rim|Nucleoplasm
+55544	RBM38	ENSG00000132819	0.775	0.468	0		NO	NO	NO	0.028		Cytoplasm, cytosol|Nucleus|Cytosol|Nucleoplasm
+9584	RBM39	ENSG00000131051	0.244	0.151	0		NO	NO	NO	-0.505	93.4	Nucleus speckle|Nuclear speckles|Nucleoplasm|Centriolar satellite
+5947	RBP1	ENSG00000114115	1.334	0.899	0		NO	NO	NO	0.212		Cytoplasm|Lipid droplet|Cytosol|Nucleoplasm
+5948	RBP2	ENSG00000114113	1.498	0.998	0		NO	NO	NO	0.951	55.2	Cytoplasm|Golgi apparatus
+3516	RBPJ	ENSG00000168214	0.232	0.133	0		NO	NO	NO	-0.529	94.9	Nucleus|Cytoplasm|Nucleoplasm
+9978	RBX1	ENSG00000100387			0		NO	NO	NO	-0.632	100.0	Cytoplasm|Nucleus|Nucleoplasm
+1104	RCC1	ENSG00000180198	0.410	0.248	0		NO	NO	NO	-0.374	69.1	Nucleus|Chromosome|Cytoplasm|Nucleoplasm
+8434	RECK	ENSG00000122707	0.732	0.599	0		NO	YES	NO	-0.152	67.6	Cell membrane|Plasma membrane
+9401	RECQL4	ENSG00000160957	1.401	1.228	0		NO	NO	YES	-0.006		Cytoplasm|Nucleus|Nucleoplasm
+5970	RELA	ENSG00000173039	0.386	0.247	0		NO	NO	NO	-0.539	43.7	Nucleus|Cytoplasm|Cytosol
+5971	RELB	ENSG00000104856	0.395	0.253	0		NO	NO	NO	-0.290	26.6	Nucleus|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Nucleoplasm|Cytosol
+5979	RET	ENSG00000165731	0.236	0.161	0		NO	YES	YES	0.474		Cell membrane|Endosome membrane|Cytosol|Golgi apparatus
+9104	RGN	ENSG00000130988	1.353	0.922	0		NO	NO	NO	0.351	43.1	Cytoplasm|Cytosol
+387	RHOA	ENSG00000067560	0.442	0.171	0		NO	YES	YES	-0.486	97.4	Cell membrane|Cytoplasm, cytoskeleton|Cleavage furrow|Cytoplasm, cell cortex
+253260	RICTOR	ENSG00000164327	0.289	0.228	0		NO	NO	YES	-0.578	77.2	Cell membrane|Endoplasmic reticulum membrane|Lysosome membrane|Mitochondria
+10535	RNASEH2A	ENSG00000104889	1.246	0.918	0		NO	NO	NO	0.214	34.8	Nucleus|Nucleoplasm|Cytosol
+79621	RNASEH2B	ENSG00000136104	1.056	0.800	0		NO	NO	NO	-0.463	3.8	Nucleus|Nucleoplasm
+6041	RNASEL	ENSG00000135828	0.934	0.707	0		NO	NO	NO	-0.481		Cytoplasm|Mitochondrion|Cytosol
+140823	ROMO1	ENSG00000125995	1.949	1.080	0		NO	NO	NO	-0.606	100.0	Mitochondrion inner membrane
+6117	RPA1	ENSG00000132383	0.749	0.591	0		NO	NO	NO	-0.551	27.8	Nucleus|Nucleus, PML body|Nucleoplasm
+6135	RPL11	ENSG00000142676	0.322	0.124	0		NO	NO	NO	-0.510	100.0	Nucleus, nucleolus|Cytoplasm
+6208	RPS14	ENSG00000164587	0.309	0.065	0		NO	NO	NO	-0.518	100.0	Cytoplasm|Nucleus, nucleolus|Cytosol|Endoplasmic reticulum
+6198	RPS6KB1	ENSG00000108443	0.277	0.171	0		NO	NO	NO	-0.549	97.1	Synapse, synaptosome|Mitochondrion outer membrane|Mitochondrion|Nucleus
+6203	RPS9	ENSG00000170889	0.281	0.059	0		NO	NO	NO	-0.512	100.0	Cytoplasm|Nucleus, nucleolus
+57521	RPTOR	ENSG00000141564	0.178	0.124	0		NO	NO	NO	-0.318	83.1	Lysosome membrane|Cytoplasm|Cytoplasmic granule|Lysosomes
+6236	RRAD	ENSG00000166592	0.935	0.607	0		NO	YES	NO	0.370	59.4	Cell membrane|Plasma membrane|Flagellar centriole|Golgi apparatus
+22800	RRAS2	ENSG00000133818	0.476	0.254	0		NO	YES	NO	-0.570	100.0	Cell membrane|Golgi apparatus membrane
+6240	RRM1	ENSG00000167325	0.275	0.187	0		NO	YES	NO	-0.418	88.0	Cytoplasm|Cytosol|Basal body|Centriolar satellite
+6241	RRM2	ENSG00000171848	0.258	0.131	0		NO	NO	NO	0.639	57.6	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+50484	RRM2B	ENSG00000048392	0.634	0.436	0		NO	NO	NO	-0.270	67.2	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+23378	RRP8	ENSG00000132275	1.356	1.066	0		NO	NO	NO	-0.454		Nucleus, nucleolus|Cytosol|Nucleoli|Nucleoplasm
+57142	RTN4	ENSG00000115310	0.475	0.354	0		NO	NO	NO	-0.566		Endoplasmic reticulum membrane|Cell membrane|Synapse|Cell junction
+861	RUNX1	ENSG00000159216	0.651	0.444	0		NO	NO	NO	0.032	58.3	Nucleus|Nucleoplasm|Vesicles
+10856	RUVBL2	ENSG00000183207	0.271	0.155	0		NO	NO	NO	-0.576	97.8	Nucleus matrix|Nucleus, nucleoplasm|Cytoplasm|Membrane
+6277	S100A6	ENSG00000197956	2.240	0.867	0		NO	YES	NO	-0.469	77.8	Nucleus envelope|Cytoplasm|Cell membrane|Cytosol
+6285	S100B	ENSG00000160307	1.537	0.779	0		YES	NO	NO	0.042	94.6	Cytoplasm|Nucleus|Secreted|Cytosol
+6299	SALL1	ENSG00000103449	0.232	0.137	0		NO	NO	NO	0.576	53.2	Nucleus|Nucleoplasm|Cytosol|Nuclear speckles
+25939	SAMHD1	ENSG00000101347	0.852	0.679	0		NO	YES	NO	-0.045		Nucleus|Chromosome|Nucleoplasm|Plasma membrane
+112483	SAT2	ENSG00000141504	1.123	0.766	0		NO	NO	NO	-0.520		Cytoplasm
+6382	SDC1	ENSG00000115884	0.738	0.472	0		YES	NO	NO	0.544		Membrane|Secreted|Secreted, extracellular exosome|Focal adhesion sites
+6391	SDHC	ENSG00000143252	0.807	0.487	0		NO	NO	NO	-0.566		Mitochondrion inner membrane
+8991	SELENBP1	ENSG00000143416	1.418	1.164	0		NO	NO	NO	-0.312	38.6	Nucleus|Cytoplasm, cytosol|Membrane|Nucleoli
+280636	SELENOH	ENSG00000211450	1.740	1.094	0		NO	NO	NO	-0.586		Nucleoli|Nucleoplasm
+29843	SENP1	ENSG00000079387	0.325	0.226	0		NO	NO	NO	-0.481	40.2	Nucleus|Cytoplasm|Nucleoplasm|Focal adhesion sites
+57337	SENP7	ENSG00000138468	0.558	0.453	0		NO	NO	NO	-0.522		Cytoplasm|Nucleoplasm|Centrosome|Cytosol
+5055	SERPINB2	ENSG00000197632	0.975	0.711	0		YES	NO	NO	0.863		Cytoplasm|Secreted, extracellular space
+5054	SERPINE1	ENSG00000106366	0.708	0.478	0		YES	NO	NO	0.410		Secreted
+9739	SETD1A	ENSG00000099381	0.264	0.193	0		NO	NO	NO	-0.533		Nucleus speckle|Chromosome|Cytoplasm|Nuclear speckles
+2810	SFN	ENSG00000175793	0.552	0.262	0		YES	NO	NO	0.703	87.9	Cytoplasm|Nucleus|Secreted|Cytosol
+6422	SFRP1	ENSG00000104332	0.606	0.347	0		YES	NO	NO	-0.077	74.5	Secreted
+6446	SGK1	ENSG00000118515	0.562	0.405	2	PROTAC SGK3 degrader-1|SGK1-IN-1(inhibitor)	NO	NO	NO	-0.260		Cytoplasm|Nucleus|Endoplasmic reticulum membrane|Cell membrane
+6464	SHC1	ENSG00000160691	0.728	0.537	0		NO	NO	NO	-0.433	71.7	Cytoplasm|Cell junction, focal adhesion|Mitochondrion matrix|Mitochondrion
+6477	SIAH1	ENSG00000196470	0.315	0.100	0		NO	NO	NO	-0.526	98.2	Cytoplasm|Nucleus|Mitochondria|Nucleoplasm
+150094	SIK1	ENSG00000142178	15.525	3.273	1	HG-9-91-01(inhibitor)	NO	NO	NO	0.395	6.1	Cytoplasm|Nucleus|Nucleoplasm|Vesicles
+25942	SIN3A	ENSG00000169375	0.150	0.096	0		NO	NO	NO	-0.507	90.6	Nucleus|Nucleus, nucleolus|Nucleoplasm
+23309	SIN3B	ENSG00000127511	0.232	0.158	0		NO	YES	NO	-0.518	48.7	Nucleus|Nucleoplasm|Plasma membrane
+23411	SIRT1	ENSG00000096717	0.497	0.353	0		NO	NO	NO	-0.480	31.1	Nucleus, PML body|Cytoplasm|Nucleus|Nucleus, nucleoplasm
+22933	SIRT2	ENSG00000068903	0.908	0.697	1	RW-78(inhibitor)	NO	YES	NO	-0.237		Nucleus|Cytoplasm, perinuclear region|Cytoplasm|Cytoplasm, cytoskeleton
+23410	SIRT3	ENSG00000142082	1.078	0.777	0		NO	NO	NO	-0.584		Mitochondrion matrix
+51548	SIRT6	ENSG00000077463	0.900	0.625	0		NO	NO	NO	-0.547	16.9	Nucleus|Chromosome|Chromosome, telomere|Endoplasmic reticulum
+51547	SIRT7	ENSG00000187531	1.005	0.748	0		NO	NO	NO	-0.296	71.2	Nucleus, nucleolus|Nucleus, nucleoplasm|Chromosome|Cytoplasm
+6495	SIX1	ENSG00000126778	0.687	0.415	0		NO	NO	YES	0.798	96.5	Nucleus|Cytoplasm|Nucleoplasm|Nucleoli
+4990	SIX6	ENSG00000184302	0.926	0.593	0		NO	NO	NO	0.990	89.8	Nucleus|Nucleoplasm
+6502	SKP2	ENSG00000145604	0.469	0.309	0		NO	NO	NO	-0.562	31.6	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+6561	SLC13A1	ENSG00000081800	1.141	0.928	0		NO	YES	NO	0.978	5.0	Apical cell membrane
+64849	SLC13A3	ENSG00000158296	0.882	0.678	0		NO	YES	NO	0.213	38.5	Cell membrane|Plasma membrane
+9194	SLC16A7	ENSG00000118596	1.263	0.944	0		NO	YES	NO	0.077		Cell membrane|Basolateral cell membrane|Cytoplasm|Plasma membrane
+292	SLC25A5	ENSG00000005022	0.556	0.243	0		NO	NO	NO	-0.537	91.6	Mitochondrion inner membrane|Membrane|Mitochondria
+1318	SLC31A2	ENSG00000136867	1.691	1.113	0		NO	YES	NO	0.039		Membrane|Cytoplasmic vesicle membrane|Late endosome membrane|Lysosome membrane
+55065	SLC52A1	ENSG00000132517	1.253	0.862	0		NO	YES	NO	0.850	2.9	Cell membrane
+6524	SLC5A2	ENSG00000140675	1.190	0.971	1	ERTUGLIFLOZIN(inhibitor)	NO	YES	NO	0.818	52.4	Apical cell membrane
+4086	SMAD1	ENSG00000170365	0.285	0.144	0		NO	NO	NO	-0.527	95.7	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+4087	SMAD2	ENSG00000175387	0.224	0.124	0		NO	NO	YES	-0.497	67.9	Cytoplasm|Nucleus|Nucleoli|Nucleoplasm
+4088	SMAD3	ENSG00000166949	0.375	0.232	0		NO	NO	YES	-0.533	100.0	Cytoplasm|Nucleus|Nucleoplasm|Basal body
+4090	SMAD5	ENSG00000113658	0.364	0.209	0		NO	NO	NO	-0.516	94.6	Cytoplasm|Nucleus|Mitochondrion|Nucleoplasm
+4091	SMAD6	ENSG00000137834	3.083	2.617	0		NO	NO	NO	0.253	67.7	Nucleus|Cytoplasm|Nuclear bodies|Nucleoplasm
+6595	SMARCA2	ENSG00000080503	0.378	0.305	3	ACBI2(degrader)|FHT-2344(inhibitor)|GNE-064(inhibitor)	NO	YES	NO	-0.542	80.2	Nucleus|Nucleoplasm|Plasma membrane|Vesicles
+6597	SMARCA4	ENSG00000127616	0.216	0.160	0		NO	NO	YES	-0.575	86.3	Nucleus|Nucleoli fibrillar center|Nucleoli rim|Nucleoplasm
+6598	SMARCB1	ENSG00000099956	0.214	0.102	0		NO	NO	YES	-0.565	100.0	Nucleus|Nucleoplasm|Nucleoli fibrillar center
+6602	SMARCD1	ENSG00000066117	0.343	0.226	0		NO	NO	NO	-0.552	97.1	Nucleus|Nucleoplasm|Vesicles
+8243	SMC1A	ENSG00000072501	0.097	0.042	0		NO	NO	NO	-0.569	96.4	Nucleus|Chromosome|Chromosome, centromere, kinetochore|Nucleoplasm
+10592	SMC2	ENSG00000136824	0.373	0.287	0		NO	NO	NO	-0.636	58.2	Nucleus|Cytoplasm|Chromosome|Nucleoplasm
+23049	SMG1	ENSG00000157106	0.075	0.052	1	SMG1i(inhibitor)	NO	YES	NO	-0.175	88.4	Nucleus|Cytoplasm|Nucleoplasm|Cell Junctions
+64750	SMURF2	ENSG00000108854	0.557	0.438	0		NO	NO	NO	-0.523	96.0	Nucleus|Cytoplasm|Cell membrane|Membrane raft
+6615	SNAI1	ENSG00000124216	0.934	0.606	0		NO	NO	NO	0.165	37.5	Nucleus|Cytoplasm|Nucleoplasm
+6623	SNCG	ENSG00000173267	1.288	0.810	0		NO	NO	NO	-0.001	17.3	Cytoplasm, perinuclear region|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle|Centrosome
+8651	SOCS1	ENSG00000185338	0.800	0.309	0		NO	NO	YES	-0.365	78.7	Nucleus|Cytoplasmic vesicle|Nucleoplasm|Vesicles
+8835	SOCS2	ENSG00000120833	0.912	0.537	0		NO	NO	NO	0.050	67.2	Cytoplasm|Endoplasmic reticulum
+6647	SOD1	ENSG00000142168	0.908	0.503	0		NO	NO	NO	-0.558	18.8	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+6648	SOD2	ENSG00000291237			0		NO	NO	NO	-0.563	50.5	Mitochondrion matrix|Mitochondria
+8470	SORBS2	ENSG00000154556	0.602	0.471	0		NO	YES	NO	0.456	1.2	Cytoplasm, perinuclear region|Apical cell membrane|Cell junction, focal adhesion|Cell projection, lamellipodium
+6656	SOX1	ENSG00000182968	5.061	1.067	0		NO	NO	NO	0.959	57.8	Nucleus
+6657	SOX2	ENSG00000181449	0.319	0.101	0		NO	NO	YES	0.383	92.1	Nucleus speckle|Cytoplasm|Nucleus|Nucleoplasm
+6659	SOX4	ENSG00000124766			0		NO	NO	NO	-0.266	6.1	Nucleus|Nucleoplasm|Mitochondria
+6660	SOX5	ENSG00000134532	0.171	0.098	0		NO	NO	NO	0.503	84.9	Nucleus|Nucleoplasm
+6667	SP1	ENSG00000185591	0.179	0.091	0		NO	NO	NO	-0.492	75.2	Nucleus|Cytoplasm|Nucleoplasm
+9043	SPAG9	ENSG00000008294	0.279	0.210	0		NO	NO	NO	-0.595	78.0	Cytoplasm|Cytoplasm, perinuclear region|Lysosome membrane|Cytoplasmic vesicle, secretory vesicle, acrosome
+6678	SPARC	ENSG00000113140	0.865	0.611	0		YES	NO	NO	-0.502	62.0	Secreted, extracellular space, extracellular matrix, basement membrane|Vesicles
+8877	SPHK1	ENSG00000176170	1.161	0.685	0		NO	YES	NO	-0.164	3.6	Cytoplasm|Nucleus|Cell membrane|Endosome membrane
+6688	SPI1	ENSG00000066336	0.253	0.098	0		NO	NO	NO	0.473	42.6	Nucleus|Nucleoplasm
+10927	SPIN1	ENSG00000106723	0.299	0.116	1	EML631(inhibitor)	NO	NO	NO	-0.510	96.2	Nucleus|Nucleus, nucleolus|Nucleoplasm
+8405	SPOP	ENSG00000121067	0.399	0.241	0		NO	NO	YES	-0.312	100.0	Nucleus|Nucleus speckle|Cytoplasm
+83932	SPRTN	ENSG00000010072	0.570	0.345	0		NO	NO	NO	-0.449		Nucleus|Chromosome|Nucleoplasm
+8878	SQSTM1	ENSG00000161011	1.054	0.798	0		NO	NO	NO	-0.202	55.7	Cytoplasmic vesicle, autophagosome|Preautophagosomal structure|Cytoplasm, cytosol|Nucleus, PML body
+6714	SRC	ENSG00000197122	0.328	0.207	2	DGY-06-116(inhibitor)|eCF506(inhibitor)	NO	YES	YES	-0.488	93.5	Cell membrane|Mitochondrion inner membrane|Nucleus|Cytoplasm, cytoskeleton
+6720	SREBF1	ENSG00000072310	0.576	0.449	1	TO-901317	NO	NO	NO	-0.234		Endoplasmic reticulum membrane|Golgi apparatus membrane|Cytoplasmic vesicle, COPII-coated vesicle membrane|Nucleus
+6722	SRF	ENSG00000112658	0.354	0.189	0		NO	NO	NO	-0.190	79.3	Nucleus|Nucleoplasm
+6426	SRSF1	ENSG00000136450	0.183	0.039	0		NO	NO	NO	-0.538	100.0	Chromosome|Cytoplasm|Nucleus speckle|Nucleoplasm
+6427	SRSF2	ENSG00000161547	0.584	0.255	0		NO	NO	YES	-0.573	100.0	Nucleus|Nucleus, nucleoplasm|Nucleus speckle|Nucleoplasm
+6428	SRSF3	ENSG00000112081			0		NO	NO	NO	-0.544	100.0	Nucleus|Nucleus speckle|Cytoplasm|Nucleoplasm
+6750	SST	ENSG00000157005	1.261	0.671	0		YES	NO	NO	0.829	82.8	Secreted
+6753	SSTR3	ENSG00000278195			2	BN-81644(agonist)|MK-4256(antagonist)	NO	YES	NO	0.802	28.2	Cell membrane|Actin filaments|Plasma membrane|Primary cilium
+6757	SSX2	ENSG00000241476			0		NO	NO	NO	0.837		Nucleus|Nucleoli|Nucleoplasm
+10735	STAG2	ENSG00000101972	0.203	0.130	0		NO	NO	YES	-0.550	95.7	Nucleus|Chromosome|Chromosome, centromere|Nucleoli
+6772	STAT1	ENSG00000115415	0.302	0.215	0		NO	NO	NO	-0.614	67.3	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+6774	STAT3	ENSG00000168610	0.115	0.061	1	SD-36(degrader)	NO	NO	YES	-0.513	87.7	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+6776	STAT5A	ENSG00000126561	0.360	0.260	0		NO	NO	NO	-0.245	81.1	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+6777	STAT5B	ENSG00000173757	0.280	0.195	0		NO	NO	YES	-0.252	82.8	Cytoplasm|Nucleus|Cytosol
+6778	STAT6	ENSG00000166888	0.543	0.423	0		NO	NO	NO	-0.325	27.4	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+6786	STIM1	ENSG00000167323	0.467	0.335	0		NO	NO	NO	-0.261	62.3	Cell membrane|Endoplasmic reticulum membrane|Cytoplasm, cytoskeleton|Sarcoplasmic reticulum
+6794	STK11	ENSG00000118046	0.305	0.169	0		NO	NO	YES	-0.502	52.7	Nucleus|Cytoplasm|Membrane|Mitochondrion
+282974	STK32C	ENSG00000165752	0.741	0.549	0		NO	NO	NO	-0.197	56.8	
+6789	STK4	ENSG00000101109	0.627	0.463	0		NO	NO	NO	0.017	86.7	Cytoplasm|Nucleus|Nuclear bodies|Cytosol
+83931	STK40	ENSG00000196182	0.432	0.272	0		NO	NO	NO	-0.257	86.2	Nucleus|Cytoplasm|Cytosol|Nucleoplasm
+79991	STN1	ENSG00000107960	0.869	0.638	0		NO	NO	NO	-0.524		Nucleus|Chromosome, telomere|Nucleoplasm
+10273	STUB1	ENSG00000103266	1.208	0.918	0		NO	NO	NO	-0.612	88.4	Cytoplasm|Nucleus|Mitochondrion|Cytosol
+7341	SUMO1	ENSG00000116030	0.369	0.117	0		NO	NO	NO	-0.644	30.7	Nucleus membrane|Nucleus speckle|Cytoplasm|Nucleus, PML body
+6613	SUMO2	ENSG00000188612	0.296	0.062	0		NO	NO	NO	-0.578		Nucleus|Nucleus, PML body|Nuclear bodies|Nucleoplasm
+6612	SUMO3	ENSG00000184900	0.566	0.180	0		NO	NO	NO	-0.605	51.5	Cytoplasm|Nucleus|Nucleus, PML body|Nuclear bodies
+23353	SUN1	ENSG00000164828	0.732	0.591	0		NO	NO	NO	-0.513		Nucleus inner membrane|Nuclear membrane
+6829	SUPT5H	ENSG00000196235	0.237	0.168	0		NO	NO	NO	-0.560	84.4	Nucleus|Nucleoplasm
+6839	SUV39H1	ENSG00000101945			0		NO	YES	NO	-0.627	76.9	Nucleus|Chromosome|Nucleus lamina|Nucleus, nucleoplasm
+23512	SUZ12	ENSG00000178691	0.292	0.195	0		NO	NO	YES	-0.560	85.8	Nucleus|Nuclear bodies|Nucleoli|Nucleoplasm
+6850	SYK	ENSG00000165025	0.313	0.206	4	BI 1002494|ENTOSPLETINIB(inhibitor)|MRL-SYKi(inhibitor)|PRT062607(inhibitor)	NO	YES	NO	0.311	57.5	Cell membrane|Cytoplasm, cytosol|Cytosol|Plasma membrane
+6857	SYT1	ENSG00000067715	0.322	0.178	0		NO	NO	NO	0.508	88.2	Cytoplasmic vesicle, secretory vesicle membrane|Cytoplasmic vesicle, secretory vesicle, synaptic vesicle membrane|Cytoplasmic vesicle, secretory vesicle, chromaffin granule membrane|Cytoplasm
+9066	SYT7	ENSG00000011347	0.527	0.386	0		NO	YES	NO	0.044	36.6	Cell membrane|Presynaptic cell membrane|Cytoplasmic vesicle, secretory vesicle, synaptic vesicle membrane|Lysosome membrane
+10460	TACC3	ENSG00000013810	0.762	0.605	1	BO-264(inhibitor)	NO	NO	NO	0.322		Cytoplasm|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle|Cytoplasm, cytoskeleton, spindle pole
+6872	TAF1	ENSG00000147133	0.045	0.014	0		NO	NO	NO	-0.539	80.5	Nucleus|Nucleoplasm
+6876	TAGLN	ENSG00000149591	1.109	0.730	0		NO	NO	NO	0.064	85.1	Cytoplasm|Cytosol|Mitochondria|Microtubules
+29110	TBK1	ENSG00000183735	0.487	0.370	2	GSK8612(inhibitor)|TBK1 PROTAC 3i(degrader)	NO	NO	NO	-0.559	70.5	Cytoplasm|Nucleoplasm|Vesicles
+6908	TBP	ENSG00000112592	0.421	0.260	0		NO	NO	NO	-0.532	55.8	Nucleus|Nucleoplasm|Cytosol
+9519	TBPL1	ENSG00000028839	0.415	0.181	0		NO	NO	NO	-0.534	100.0	Cytoplasm|Nucleus|Nucleoplasm|Nucleoli
+6909	TBX2	ENSG00000121068	0.576	0.393	0		NO	NO	NO	0.039	74.7	Nucleus|Nucleoplasm|Cytosol
+6926	TBX3	ENSG00000135111	0.381	0.230	0		NO	NO	YES	0.424	63.3	Nucleus|Nucleoplasm|Cytosol
+6929	TCF3	ENSG00000071564	0.937	0.747	0		NO	NO	NO	-0.532	0.6	Nucleus|Nucleoplasm
+7003	TEAD1	ENSG00000187079	0.286	0.164	1	VT103(inhibitor)	NO	NO	NO	-0.119	78.9	Nucleus|Nucleoplasm
+7004	TEAD4	ENSG00000197905	0.907	0.687	0		NO	NO	NO	0.402	60.8	Nucleus|Nucleoplasm
+7012	TERC	ENSG00000270141			0		NO	NO	NO	0.006		
+7013	TERF1	ENSG00000147601	0.528	0.363	0		NO	NO	NO	-0.479		Nucleus|Cytoplasm, cytoskeleton, spindle|Chromosome, telomere|Nucleoli fibrillar center
+7014	TERF2	ENSG00000132604	0.433	0.285	0		NO	NO	NO	-0.579	22.5	Nucleus|Chromosome, telomere|Nuclear bodies|Nucleoplasm
+7015	TERT	ENSG00000164362	0.522	0.404	1	BIBR1532(inhibitor)	NO	NO	NO	0.692		Nucleus, nucleolus|Nucleus, nucleoplasm|Nucleus|Chromosome, telomere
+7020	TFAP2A	ENSG00000137203	0.317	0.169	0		NO	NO	NO	0.804	93.2	Nucleus|Nucleoplasm
+7027	TFDP1	ENSG00000198176	0.247	0.125	0		NO	NO	NO	-0.584	74.4	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+10342	TFG	ENSG00000114354	0.611	0.428	0		NO	NO	NO	-0.576	68.8	Endoplasmic reticulum|Vesicles|Cytosol
+7040	TGFB1	ENSG00000105329	0.637	0.434	0		YES	YES	NO	0.042	47.4	Secreted, extracellular space, extracellular matrix|Secreted|Golgi apparatus|Plasma membrane
+7041	TGFB1I1	ENSG00000140682	0.849	0.635	0		NO	NO	NO	0.284	56.6	Cell junction, focal adhesion|Nucleus matrix|Cytoplasm, cytoskeleton|Focal adhesion sites
+7042	TGFB2	ENSG00000092969	0.484	0.304	0		YES	NO	NO	-0.044	79.5	Secreted, extracellular space, extracellular matrix|Secreted|Vesicles
+7045	TGFBI	ENSG00000120708	0.858	0.678	0		YES	NO	NO	-0.102	53.1	Secreted|Secreted, extracellular space, extracellular matrix
+7046	TGFBR1	ENSG00000106799	0.527	0.363	3	BI-4659|GW788388(inhibitor)|TP-008(inhibitor)	NO	YES	NO	-0.174	79.1	Cell membrane|Cell junction, tight junction|Cell surface|Membrane raft
+7048	TGFBR2	ENSG00000163513	0.545	0.367	0		YES	YES	YES	-0.197	61.2	Cell membrane|Membrane raft|Secreted|Plasma membrane
+7068	THRB	ENSG00000151090	0.407	0.251	0		NO	NO	NO	0.177	5.6	Nucleus|Nuclear bodies
+57103	TIGAR	ENSG00000078237	0.735	0.391	0		NO	NO	NO	-0.547		Cytoplasm|Nucleus|Mitochondrion|Cytosol
+8914	TIMELESS	ENSG00000111602	0.876	0.755	0		NO	NO	NO	-0.550	18.0	Nucleus|Chromosome|Nucleoplasm
+81793	TLR10	ENSG00000174123			0		NO	YES	NO	0.674		Membrane|Plasma membrane|Endoplasmic reticulum
+7097	TLR2	ENSG00000137462	1.442	0.768	0		NO	YES	NO	0.457		Membrane|Cytoplasmic vesicle, phagosome membrane|Membrane raft|Plasma membrane
+7098	TLR3	ENSG00000164342	0.835	0.647	0		NO	NO	NO	-0.036		Endoplasmic reticulum membrane|Endosome membrane|Early endosome
+7099	TLR4	ENSG00000136869	0.931	0.620	0		NO	YES	NO	0.148		Cell membrane|Early endosome|Cell projection, ruffle|Golgi apparatus
+51311	TLR8	ENSG00000101916	0.567	0.270	1	selgantolimod(agonist)	NO	NO	NO	0.824		Endosome membrane
+56674	TMEM9B	ENSG00000175348	0.614	0.340	0		NO	NO	NO	-0.573	74.7	Lysosome membrane|Early endosome membrane
+7124	TNF	ENSG00000232810	0.603	0.321	0		YES	YES	NO	0.485		Cell membrane|Membrane|Secreted
+8741	TNFSF13	ENSG00000161955	0.871	0.587	0		YES	NO	NO	-0.437		Secreted
+9966	TNFSF15	ENSG00000181634	0.874	0.568	0		YES	NO	NO	0.770		Membrane|Secreted|Nuclear membrane|Cytosol
+10043	TOM1	ENSG00000100284	0.812	0.620	0		NO	NO	NO	-0.129	47.2	Cytoplasm|Endosome membrane|Early endosome membrane|Cytosol
+7150	TOP1	ENSG00000198900	0.153	0.090	0		NO	NO	YES	-0.538	86.3	Nucleus, nucleolus|Nucleus, nucleoplasm|Nucleoli fibrillar center|Nucleoplasm
+7153	TOP2A	ENSG00000131747	0.445	0.363	0		NO	NO	NO	0.541	47.4	Cytoplasm|Nucleus, nucleoplasm|Nucleus|Nucleus, nucleolus
+7155	TOP2B	ENSG00000077097	0.333	0.264	0		NO	NO	NO	-0.564	78.2	Nucleus, nucleolus|Nucleus, nucleoplasm|Nucleus|Nucleoplasm
+7156	TOP3A	ENSG00000177302	0.708	0.575	0		NO	NO	NO	-0.551	34.6	Mitochondrion matrix
+8940	TOP3B	ENSG00000100038	0.615	0.479	0		NO	NO	NO	-0.033	78.0	Nucleoplasm
+11073	TOPBP1	ENSG00000163781	0.229	0.167	0		NO	YES	NO	-0.539		Nucleus|Chromosome|Cytoplasm, cytoskeleton, microtubule organizing center, centrosome|Cytoplasm, cytoskeleton, spindle pole
+7157	TP53	ENSG00000141510	0.418	0.258	0		NO	NO	YES	-0.324		Cytoplasm|Nucleus|Nucleus, PML body|Endoplasmic reticulum
+7158	TP53BP1	ENSG00000067369	0.376	0.304	0		NO	NO	NO	-0.525	4.1	Nucleus|Chromosome|Chromosome, centromere, kinetochore|Nuclear bodies
+7159	TP53BP2	ENSG00000143514	0.607	0.491	0		NO	NO	NO	-0.529	55.0	Cytoplasm, perinuclear region|Nucleus|Cell Junctions|Cytosol
+9540	TP53I3	ENSG00000115129	1.552	1.156	0		NO	NO	NO	0.037		Vesicles
+94241	TP53INP1	ENSG00000164938	0.927	0.572	0		NO	NO	NO	-0.195	35.4	Cytoplasm, cytosol|Nucleus|Nucleus, PML body|Cytoplasmic vesicle, autophagosome
+8626	TP63	ENSG00000073282	0.308	0.205	0		NO	NO	YES	0.808	16.9	Nucleus|Nucleoplasm
+7161	TP73	ENSG00000078900	0.559	0.400	0		NO	YES	NO	0.651	19.8	Nucleus|Cytoplasm|Nucleoplasm|Basal body
+1200	TPP1	ENSG00000166340	0.820	0.636	0		NO	NO	NO	-0.553	40.5	Lysosome|Melanosome
+7174	TPP2	ENSG00000134900	0.290	0.218	0		NO	NO	NO	-0.587	76.6	Cytoplasm|Nucleus|Cytosol|Nuclear bodies
+7175	TPR	ENSG00000047410	0.204	0.161	0		NO	NO	NO	-0.583	67.2	Nucleus|Nucleus membrane|Nucleus envelope|Nucleus, nuclear pore complex
+22974	TPX2	ENSG00000088325	0.323	0.224	0		NO	NO	NO	0.336		Nucleus|Cytoplasm, cytoskeleton, spindle|Cytoplasm, cytoskeleton, spindle pole|Nucleoplasm
+6434	TRA2B	ENSG00000136527	0.525	0.336	0		NO	NO	NO	-0.569	56.6	Nucleus|Nucleoplasm
+10131	TRAP1	ENSG00000126602	1.350	1.145	0		NO	NO	NO	-0.379	41.1	Mitochondrion|Mitochondrion inner membrane|Mitochondrion matrix|Mitochondria
+1787	TRDMT1	ENSG00000107614	1.214	0.957	0		NO	NO	NO	-0.088	6.6	Cytoplasm
+10155	TRIM28	ENSG00000130726	0.165	0.092	0		NO	NO	NO	-0.527	69.5	Nucleus|Nucleoplasm
+54822	TRPM7	ENSG00000092439	0.673	0.583	0		NO	YES	NO	-0.561	70.8	Cell membrane|Cytoplasmic vesicle membrane|Nucleus|Plasma membrane
+79054	TRPM8	ENSG00000144481	0.964	0.823	1	PF-05105679(antagonist)	NO	YES	NO	0.961	68.8	Cell membrane|Membrane raft|Endoplasmic reticulum membrane
+7442	TRPV1	ENSG00000196689	1.197	0.996	0		NO	YES	NO	-0.422	33.8	Postsynaptic cell membrane|Cell projection, dendritic spine membrane|Cell membrane
+8295	TRRAP	ENSG00000196367	0.121	0.093	0		NO	NO	YES	-0.561	91.6	Nucleus|Nucleoplasm|Golgi apparatus
+8848	TSC22D1	ENSG00000102804	0.212	0.121	0		NO	NO	NO	-0.314	30.1	Cytoplasm|Nucleus|Cell membrane|Mitochondrion
+7272	TTK	ENSG00000112742	0.625	0.503	6	BAY1217389(inhibitor)|CCT251455(inhibitor)|Mps1-IN-2|NMS-P715(inhibitor)|RMS-07(inhibitor)	NO	NO	NO	0.627		Cytosol|Nucleoli
+7291	TWIST1	ENSG00000122691	1.122	0.622	0		NO	NO	NO	0.457	82.7	Nucleus
+117581	TWIST2	ENSG00000233608	0.411	0.087	0		NO	NO	NO	0.349	100.0	Nucleus|Cytoplasm|Nucleoplasm|Nucleoli
+7295	TXN	ENSG00000136810	1.030	0.607	0		NO	NO	NO	-0.452	38.1	Nucleus|Cytoplasm|Secreted|Cytosol
+10628	TXNIP	ENSG00000265972	0.743	0.524	0		NO	YES	NO	-0.457	79.5	Cytoplasm|Nucleus|Plasma membrane|Cytosol
+7297	TYK2	ENSG00000105397	0.611	0.497	2	CRAVACITINIB(negative allosteric modulator)|Zasocitinib(inhibitor)	NO	NO	NO	-0.277		Cytosol
+7298	TYMS	ENSG00000176890	0.770	0.535	0		NO	NO	NO	-0.099	44.1	Nucleus|Cytoplasm|Mitochondrion|Mitochondrion matrix
+7314	UBB	ENSG00000170315	1.454	0.878	0		NO	NO	NO	-0.514	97.8	Cytoplasm|Nucleus|Mitochondrion outer membrane|Cytosol
+11065	UBE2C	ENSG00000175063	1.034	0.681	0		NO	YES	NO	0.530	77.7	Cytosol|Plasma membrane
+7329	UBE2I	ENSG00000103275	0.296	0.115	0		NO	NO	NO	-0.534	100.0	Nucleus|Cytoplasm|Cytoplasm, perinuclear region|Nucleoplasm
+7334	UBE2N	ENSG00000177889			0		NO	NO	NO	-0.643	100.0	Nucleus|Cytoplasm|Nucleoplasm|Nucleoli fibrillar center
+7335	UBE2V1	ENSG00000244687	1.180	0.767	0		NO	NO	NO	-0.572		Nucleus|Nucleoplasm
+7336	UBE2V2	ENSG00000169139	0.915	0.524	0		NO	NO	NO	-0.548	93.1	Nucleoplasm
+7337	UBE3A	ENSG00000114062	0.142	0.072	0		NO	NO	NO	-0.139	69.0	Cytoplasm|Nucleus|Nucleoplasm|Cytosol
+80019	UBTD1	ENSG00000165886	1.283	0.874	0		NO	YES	NO	-0.328	93.4	Vesicles|Cytosol|Plasma membrane
+7345	UCHL1	ENSG00000154277	0.315	0.150	1	IMP-1710(inhibitor)	NO	NO	NO	-0.186	32.7	Cytoplasm|Endoplasmic reticulum membrane|Cytosol|Nucleoplasm
+7350	UCP1	ENSG00000109424	1.288	0.916	0		NO	NO	NO	0.901		Mitochondrion inner membrane
+7351	UCP2	ENSG00000175567	1.191	0.864	0		NO	NO	NO	0.166	80.6	Mitochondrion inner membrane|Mitochondria
+7352	UCP3	ENSG00000175564	1.202	0.854	0		NO	YES	NO	0.799	27.9	Mitochondrion inner membrane|Cytosol|Nucleoplasm|Plasma membrane
+29128	UHRF1	ENSG00000276043	0.163	0.093	0		NO	NO	NO	0.350		Nucleus|Chromosome|Nucleoplasm
+25989	ULK3	ENSG00000140474	0.976	0.778	0		NO	NO	NO	-0.437	70.3	Cytoplasm|Acrosome
+7398	USP1	ENSG00000162607	0.370	0.249	1	ML323(inhibitor)	NO	NO	NO	-0.584	40.8	Nucleus|Nucleoplasm
+57646	USP28	ENSG00000048028	0.911	0.779	0		NO	NO	NO	0.002	15.3	Nucleus, nucleoplasm|Nucleoplasm|Nuclear bodies
+55813	UTP6	ENSG00000108651	0.771	0.622	0		NO	NO	NO	-0.574	30.5	Nucleus, nucleolus|Nucleoli|Mitotic chromosome
+1462	VCAN	ENSG00000038427	0.230	0.179	0		YES	NO	NO	0.430		Secreted, extracellular space, extracellular matrix|Cell projection, cilium, photoreceptor outer segment|Secreted, extracellular space, extracellular matrix, interphotoreceptor matrix|Secreted
+7415	VCP	ENSG00000165280	0.138	0.070	1	CB-5083(inhibitor)	NO	NO	NO	-0.413	100.0	Cytoplasm, cytosol|Endoplasmic reticulum|Nucleus|Cytoplasm, Stress granule
+7421	VDR	ENSG00000111424	0.702	0.478	0		NO	NO	NO	0.360	40.3	Nucleus|Cytoplasm|Nucleoplasm|Cytosol
+7422	VEGFA	ENSG00000112715	0.585	0.402	1	PT2399	YES	NO	NO	-0.378		Cytoplasm|Nucleus|Secreted|Endoplasmic reticulum
+27287	VENTX	ENSG00000151650	1.960	1.233	0		NO	NO	NO	0.301		Nucleus|Nucleoli fibrillar center
+7465	WEE1	ENSG00000166483	0.353	0.233	2	Adavosertib(inhibitor)|WEE1-IN-7(inhibitor)	NO	NO	NO	-0.092	52.0	Nucleus|Nucleoli
+11197	WIF1	ENSG00000156076	0.867	0.654	0		YES	NO	YES	0.653	69.7	Secreted
+55062	WIPI1	ENSG00000070540	1.044	0.814	0		NO	NO	NO	-0.143	67.5	Golgi apparatus, trans-Golgi network|Endosome|Cytoplasmic vesicle, clathrin-coated vesicle|Preautophagosomal structure membrane
+51384	WNT16	ENSG00000002745	0.821	0.565	0		YES	NO	NO	0.820	52.1	Secreted, extracellular space, extracellular matrix
+7472	WNT2	ENSG00000105989	0.527	0.325	0		YES	NO	NO	0.838	81.9	Secreted, extracellular space, extracellular matrix|Secreted|Vesicles
+7474	WNT5A	ENSG00000114251	0.373	0.214	0		YES	NO	NO	0.343	93.4	Secreted, extracellular space, extracellular matrix|Secreted|Microtubules|Mitotic spindle
+7477	WNT7B	ENSG00000188064	0.731	0.498	0		YES	NO	NO	0.688		Secreted, extracellular space, extracellular matrix|Secreted
+7486	WRN	ENSG00000165392	0.945	0.825	2	HRO761(inhibitor)|VVD-214(inhibitor)	NO	NO	NO	-0.429		Nucleus, nucleolus|Nucleus|Nucleus, nucleoplasm|Chromosome
+26118	WSB1	ENSG00000109046	0.649	0.458	0		NO	NO	NO	-0.548	63.2	Mitochondria
+7490	WT1	ENSG00000184937	0.237	0.132	0		NO	NO	YES	0.905	60.7	Nucleus|Nucleus, nucleolus|Cytoplasm|Nucleus speckle
+11059	WWP1	ENSG00000123124	0.476	0.375	0		NO	YES	NO	-0.084	52.3	Cytoplasm|Cell membrane|Nucleus|Cell junction
+54739	XAF1	ENSG00000132530	1.331	0.991	0		NO	NO	NO	-0.320		Cytoplasm|Nucleus|Mitochondrion|Mitochondria
+331	XIAP	ENSG00000101966	0.235	0.091	0		NO	YES	NO	-0.612	46.7	Cytoplasm|Nucleus|Cytosol|Nucleoplasm
+7507	XPA	ENSG00000136936	1.044	0.757	0		NO	NO	NO	-0.521	24.9	Nucleus|Nuclear bodies|Cytosol|Nucleoplasm
+7508	XPC	ENSG00000154767	0.960	0.793	0		NO	YES	NO	-0.577		Nucleus|Chromosome|Cytoplasm|Nucleoplasm
+7514	XPO1	ENSG00000082898	0.079	0.038	0		NO	NO	YES	-0.615	90.2	Cytoplasm|Nucleus, nucleoplasm|Nucleus, Cajal body|Nucleus, nucleolus
+7520	XRCC5	ENSG00000079246	0.203	0.125	0		NO	NO	NO	-0.538		Nucleus|Nucleus, nucleolus|Chromosome|Nucleoplasm
+2547	XRCC6	ENSG00000196419	0.160	0.076	0		NO	NO	NO	-0.591	15.4	Nucleus|Chromosome|Cytoplasm|Nucleoplasm
+10413	YAP1	ENSG00000137693	0.185	0.088	0		NO	NO	YES	-0.080	28.6	Cytoplasm|Nucleus|Cell junction, tight junction|Cell membrane
+4904	YBX1	ENSG00000065978	0.187	0.073	0		NO	YES	NO	-0.275	92.3	Cytoplasm|Nucleus|Cytoplasmic granule|Secreted
+8089	YEATS4	ENSG00000127337	0.846	0.564	1	PFI-8	NO	NO	NO	-0.634	97.8	Nucleus|Nucleoplasm|Nuclear membrane
+83719	YPEL3	ENSG00000090238	0.601	0.286	0		NO	NO	NO	-0.205		Nucleus, nucleolus
+7529	YWHAB	ENSG00000166913	0.221	0.070	0		NO	NO	NO	-0.591	93.9	Cytoplasm|Melanosome|Vacuole membrane|Cytosol
+7534	YWHAZ	ENSG00000164924			0		NO	NO	NO	-0.542	98.0	Cytoplasm|Melanosome|Cytosol|Nucleoli rim
+7528	YY1	ENSG00000100811	0.177	0.056	0		NO	NO	NO	-0.518	94.0	Nucleus matrix|Nucleoplasm|Nuclear bodies|Nucleoli fibrillar center
+54819	ZCCHC10	ENSG00000155329	1.247	0.821	0		NO	NO	NO	-0.567		Nucleoli rim|Nucleoplasm
+51304	ZDHHC3	ENSG00000163812	0.513	0.294	0		NO	NO	NO	-0.376	86.6	Golgi apparatus membrane|Golgi apparatus
+6935	ZEB1	ENSG00000148516	0.356	0.247	0		NO	NO	NO	-0.310	31.1	Nucleus|Nucleoplasm|Nucleoli
+7538	ZFP36	ENSG00000128016	1.042	0.655	0		NO	NO	NO	-0.392	20.2	Nucleus|Cytoplasm|Cytoplasmic granule|Cytoplasm, P-body
+7543	ZFX	ENSG00000005889			0		NO	NO	NO	-0.516	75.2	Nucleus|Nucleoplasm|Nucleoli
+64393	ZMAT3	ENSG00000172667	0.790	0.527	0		NO	NO	NO	-0.410	34.3	Nucleus|Nucleus, nucleolus|Nucleoplasm
+10269	ZMPSTE24	ENSG00000084073	1.077	0.846	0		NO	NO	NO	-0.521	67.4	Endoplasmic reticulum membrane|Nucleus inner membrane|Early endosome membrane|Late endosome membrane
+10771	ZMYND11	ENSG00000015171	0.185	0.106	0		NO	NO	NO	-0.539	88.4	Nucleus|Chromosome|Nucleoplasm
+7707	ZNF148	ENSG00000163848	0.194	0.103	0		NO	NO	NO	-0.371	88.0	Nucleus|Nucleoplasm|Golgi apparatus
+7756	ZNF207	ENSG00000010244	0.560	0.398	0		NO	NO	NO	-0.535	63.6	Nucleus|Chromosome, centromere, kinetochore|Cytoplasm, cytoskeleton, spindle|Nucleoplasm
+7764	ZNF217	ENSG00000171940	0.265	0.164	0		NO	NO	NO	-0.329		Nucleus|Nuclear speckles|Mitochondria
