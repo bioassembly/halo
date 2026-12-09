@@ -3,20 +3,119 @@ import { useId, useMemo, useRef, useState } from 'react';
 import type { Entity, GeneProfile } from '../lib/api';
 import { countLabel } from '../lib/assays';
 import { downloadText } from '../lib/download';
-import { assayKindLabels, interactionDetailText, relationLabel, type ConnectionDetail } from '../lib/graphLayout';
+import {
+  assayKindLabels,
+  causalDirectionSummary,
+  interactionDetailText,
+  relationLabel,
+  type ConnectionDetail,
+  type EdgeVisual,
+} from '../lib/graphLayout';
 
-type EdgeVisual = 'reactome' | 'biochemical' | 'direct' | 'complex' | 'cellage' | 'genage' | 'other';
 type NodeGroup = 'induces' | 'inhibits' | 'unclear' | 'genage-only' | 'record' | 'gene';
 
-const edgePalette: Record<EdgeVisual, { color: string; dash?: string; label: string }> = {
-  reactome: { color: '#1f5482', label: 'BioGRID physical association + shared Reactome reaction' },
-  biochemical: { color: '#6b3b8c', label: 'BioGRID biochemical activity' },
-  direct: { color: '#7b5fa3', label: 'BioGRID direct binding / structural' },
-  complex: { color: '#9c8cb8', label: 'BioGRID affinity / co-complex' },
-  cellage: { color: '#1f6f78', dash: '2 4', label: 'CellAge senescence observation' },
-  genage: { color: '#9a5f18', dash: '6 4', label: 'GenAge catalogue listing' },
-  other: { color: '#58697b', label: 'Other recorded relationship' },
+interface EdgeStyle {
+  color: string;
+  dash?: string;
+  badge?: '−' | '+' | '±' | '○';
+  badgeFill?: string;
+  badgeText?: string;
+  label: string;
+  shortLabel: string;
+  widthBoost?: number;
+  baseOpacity?: number;
+}
+
+const edgePalette: Record<EdgeVisual, EdgeStyle> = {
+  inhibits: {
+    color: '#c81e1e',
+    dash: '8 3 2 3',
+    badge: '−',
+    badgeFill: '#c81e1e',
+    badgeText: '#ffffff',
+    label: 'Inhibits / down-regulates (SIGNOR / Reactome)',
+    shortLabel: 'Inhibits',
+    widthBoost: 0.75,
+    baseOpacity: 0.94,
+  },
+  activates: {
+    color: '#15803d',
+    badge: '+',
+    badgeFill: '#15803d',
+    badgeText: '#ffffff',
+    label: 'Activates / up-regulates (SIGNOR / Reactome)',
+    shortLabel: 'Activates',
+    widthBoost: 0.65,
+    baseOpacity: 0.92,
+  },
+  mixed: {
+    color: '#a21caf',
+    dash: '7 3 3 3',
+    badge: '±',
+    badgeFill: '#a21caf',
+    badgeText: '#ffffff',
+    label: 'Activates and inhibits (context-dependent)',
+    shortLabel: 'Activates & inhibits',
+    widthBoost: 0.65,
+    baseOpacity: 0.92,
+  },
+  catalysis: {
+    color: '#1d4ed8',
+    badge: '○',
+    badgeFill: '#ffffff',
+    badgeText: '#1d4ed8',
+    label: 'Shared Reactome reaction / catalysis',
+    shortLabel: 'Shared reaction',
+    widthBoost: 0.35,
+    baseOpacity: 0.88,
+  },
+  biochemical: {
+    color: '#d97706',
+    dash: '5 3',
+    label: 'BioGRID biochemical activity (enzymatic)',
+    shortLabel: 'Biochemical activity',
+    widthBoost: 0.15,
+    baseOpacity: 0.82,
+  },
+  direct: {
+    color: '#6d28d9',
+    dash: '10 4',
+    label: 'BioGRID direct binding / structural',
+    shortLabel: 'Direct binding',
+    baseOpacity: 0.78,
+  },
+  complex: {
+    color: '#7b8b99',
+    dash: '2 3',
+    label: 'BioGRID affinity / co-complex',
+    shortLabel: 'Co-complex affinity',
+    baseOpacity: 0.58,
+  },
+  cellage: {
+    color: '#0f766e',
+    dash: '2 4',
+    label: 'CellAge senescence study',
+    shortLabel: 'CellAge senescence',
+    baseOpacity: 0.88,
+  },
+  genage: {
+    color: '#a16207',
+    dash: '7 4',
+    label: 'GenAge human catalogue',
+    shortLabel: 'GenAge catalogue',
+    baseOpacity: 0.88,
+  },
+  other: {
+    color: '#58697b',
+    label: 'Other recorded relationship',
+    shortLabel: 'Other',
+    baseOpacity: 0.75,
+  },
 };
+
+const edgeOrder: EdgeVisual[] = [
+  'inhibits', 'activates', 'mixed', 'catalysis', 'biochemical', 'direct', 'complex', 'cellage', 'genage', 'other',
+];
 
 const nodePalette: Record<NodeGroup, { fill: string; stroke: string; dot: string; label: string }> = {
   induces: { fill: '#fdf3f1', stroke: '#c44d34', dot: '#c44d34', label: 'Induces senescence' },
@@ -36,15 +135,6 @@ const sectorRank: Record<NodeGroup, number> = {
   gene: 5,
 };
 
-function edgeVisual(detail: ConnectionDetail): EdgeVisual {
-  const { link } = detail.connection;
-  if (link.kind === 'cellage') return 'cellage';
-  if (link.kind === 'genage') return 'genage';
-  if (link.kind !== 'interaction') return 'other';
-  if (detail.sharedReactions.length > 0) return 'reactome';
-  return detail.assayKind ?? 'complex';
-}
-
 function nodeGroup(detail: ConnectionDetail): NodeGroup {
   const { entity } = detail.connection;
   if (entity.type !== 'Gene') return 'record';
@@ -60,11 +150,39 @@ function nodeGroup(detail: ConnectionDetail): NodeGroup {
 function formatReactionRoles(detail: ConnectionDetail) {
   const roles = new Set<string>();
   for (const rxn of detail.sharedReactions) {
-    if (rxn.catalysts?.length) roles.add('catalysis');
-    if (rxn.stimulators?.length) roles.add('stimulation');
     if (rxn.inhibitors?.length) roles.add('inhibition');
+    if (rxn.stimulators?.length) roles.add('stimulation');
+    if (rxn.catalysts?.length) roles.add('catalysis');
   }
   return [...roles];
+}
+
+function pillSubtext(anchorId: string, detail: ConnectionDetail): { text: string; color: string } {
+  const { link } = detail.connection;
+  const st = edgePalette[detail.edgeVisual];
+  if (link.kind === 'cellage') {
+    const label = link.effect === 'Induces' ? 'induces' : link.effect === 'Inhibits' ? 'inhibits' : 'senescence';
+    return { text: label, color: st.color };
+  }
+  if (link.kind === 'genage') return { text: 'catalogue', color: st.color };
+  if (detail.causalLinks.length > 0) {
+    const outgoing = detail.causalLinks.find(c => c.from_id === anchorId);
+    const incoming = detail.causalLinks.find(c => c.to_id === anchorId);
+    if (detail.edgeVisual === 'mixed') return { text: 'act & inh', color: st.color };
+    const verb = detail.edgeVisual === 'inhibits' ? 'inhibits' : detail.edgeVisual === 'activates' ? 'activates' : 'regulates';
+    if (outgoing && incoming) return { text: `${verb} <->`, color: st.color };
+    if (outgoing) return { text: `${verb} ->`, color: st.color };
+    return { text: `<- ${verb}`, color: st.color };
+  }
+  if (detail.sharedReactions.length > 0) {
+    if (detail.edgeVisual === 'inhibits') return { text: 'rxn: inhibit', color: st.color };
+    if (detail.edgeVisual === 'activates') return { text: 'rxn: stim', color: st.color };
+    if (detail.edgeVisual === 'mixed') return { text: 'rxn: inh/stim', color: st.color };
+    return { text: `${detail.sharedReactions.length} rxn, ${link.publications}p`, color: st.color };
+  }
+  if (detail.edgeVisual === 'biochemical') return { text: `biochem, ${link.publications}p`, color: '#9a5204' };
+  if (detail.edgeVisual === 'direct') return { text: `direct, ${link.publications}p`, color: '#5b21b6' };
+  return { text: `complex, ${link.publications}p`, color: '#4d626d' };
 }
 
 function hoverSummary(anchor: Entity, anchorProfile: GeneProfile | undefined, detail: ConnectionDetail) {
@@ -82,6 +200,9 @@ function hoverSummary(anchor: Entity, anchorProfile: GeneProfile | undefined, de
       ? 'inhibits senescence'
       : detail.partnerProfile?.genage_basis ? 'GenAge only' : '';
   const oppNote = detail.opposing && anchorProfile?.cellage_effect ? `, opposite to ${anchor.label}` : '';
+  const causalText = detail.causalLinks.length
+    ? ` SIGNOR: ${causalDirectionSummary(anchor.id, detail.causalLinks)}.`
+    : '';
   const methodText = detail.methods.length
     ? detail.methods.join(', ')
     : detail.assayKind ? assayKindLabels[detail.assayKind] : 'Physical association';
@@ -90,10 +211,21 @@ function hoverSummary(anchor: Entity, anchorProfile: GeneProfile | undefined, de
       const roles = formatReactionRoles(detail);
       const first = detail.sharedReactions[0].name;
       const rolePart = roles.length ? ` (${roles.join(', ')})` : '';
-      return ` Shared Reactome: ${countLabel(detail.sharedReactions.length, 'reaction')}, e.g. ${first}${rolePart}.`;
+      return ` Reactome: ${countLabel(detail.sharedReactions.length, 'shared reaction')}, e.g. ${first}${rolePart}.`;
     })()
     : '';
-  return `${entity.label}${effectNote ? ` (${effectNote}${oppNote})` : ''}: ${methodText}, ${countLabel(link.publications, 'paper')}, ${countLabel(link.records, 'assay')}.${rxnText}`;
+  return `${entity.label}${effectNote ? ` (${effectNote}${oppNote})` : ''}:${causalText} BioGRID: ${methodText}, ${countLabel(link.publications, 'paper')}, ${countLabel(link.records, 'assay')}.${rxnText}`;
+}
+
+function LegendSwatch({ kind }: { kind: EdgeVisual }) {
+  const st = edgePalette[kind];
+  return <svg className="legend-line-svg" width="38" height="16" viewBox="0 0 38 16" aria-hidden="true">
+    <line x1="2" x2="36" y1="8" y2="8" stroke={st.color} strokeWidth={st.badge ? 2.6 : 2.1} strokeDasharray={st.dash} strokeLinecap="round" />
+    {st.badge && <g>
+      <circle cx="19" cy="8" r="6" fill={st.badgeFill} stroke={st.color} strokeWidth={1.5} />
+      {st.badge !== '○' && <text x="19" y="11.2" textAnchor="middle" fontSize="10" fontWeight="700" fill={st.badgeText}>{st.badge}</text>}
+    </g>}
+  </svg>;
 }
 
 interface PositionedNode {
@@ -102,6 +234,7 @@ interface PositionedNode {
   x: number;
   y: number;
   angle: number;
+  ring: 1 | 2;
   group: NodeGroup;
   edgeKind: EdgeVisual;
   strokeWidth: number;
@@ -125,68 +258,75 @@ export default function GeneConnectionsFigure({
   const id = useId();
   const svgRef = useRef<SVGSVGElement>(null);
   const [hoveredId, setHoveredId] = useState('');
+  const [legendFocus, setLegendFocus] = useState<EdgeVisual | ''>('');
   const [zoom, setZoom] = useState(1);
 
   const count = details.length;
   const radialHub = count > 36;
 
   const layout = useMemo(() => {
+    const visualPriority = (d: ConnectionDetail) => {
+      if (nodeGroup(d) === 'record') return 0;
+      if (d.edgeVisual === 'inhibits' || d.edgeVisual === 'activates' || d.edgeVisual === 'mixed') return 1;
+      if (d.sharedReactions.length > 0) return 2;
+      return 3;
+    };
     const items = [...details].sort((a, b) => {
-      const ga = nodeGroup(a), gb = nodeGroup(b);
+      const pa = visualPriority(a), pb = visualPriority(b);
       if (radialHub) {
-        const ra = ga === 'record' ? 0 : a.sharedReactions.length > 0 ? 1 : sectorRank[ga] + 1;
-        const rb = gb === 'record' ? 0 : b.sharedReactions.length > 0 ? 1 : sectorRank[gb] + 1;
+        const ra = pa <= 2 ? pa : sectorRank[nodeGroup(a)] + 3;
+        const rb = pb <= 2 ? pb : sectorRank[nodeGroup(b)] + 3;
         return ra - rb || b.connection.link.publications - a.connection.link.publications || a.connection.entity.label.localeCompare(b.connection.entity.label);
       }
-      // For pill rings, put aging records and shared-reaction/top-support partners in the inner ring.
-      const prioA = ga === 'record' ? 0 : a.sharedReactions.length > 0 ? 1 : 2;
-      const prioB = gb === 'record' ? 0 : b.sharedReactions.length > 0 ? 1 : 2;
-      return prioA - prioB || b.connection.link.publications - a.connection.link.publications || a.connection.entity.label.localeCompare(b.connection.entity.label);
+      return pa - pb || b.connection.link.publications - a.connection.link.publications || a.connection.entity.label.localeCompare(b.connection.entity.label);
     });
 
     const placed: PositionedNode[] = [];
     if (!radialHub) {
-      const pillW = count > 14 ? 92 : 108;
-      const pillH = count > 14 ? 30 : 34;
-      const ring1Count = count <= 11 ? count : Math.min(11, Math.max(8, Math.floor(count * 0.36)));
+      const pillW = count > 14 ? 98 : 112;
+      const pillH = count > 14 ? 32 : 36;
+      const ring1Count = count <= 11 ? count : Math.min(12, Math.max(8, Math.floor(count * 0.38)));
       const ring1 = items.slice(0, ring1Count);
       const ring2 = items.slice(ring1Count);
-      // Order each ring by biological group around the circle so colors cluster cleanly.
-      const groupSort = (x: ConnectionDetail, y: ConnectionDetail) =>
-        sectorRank[nodeGroup(x)] - sectorRank[nodeGroup(y)] || x.connection.entity.label.localeCompare(y.connection.entity.label);
-      ring1.sort(groupSort);
-      ring2.sort(groupSort);
+      const ringSort = (x: ConnectionDetail, y: ConnectionDetail) =>
+        edgeOrder.indexOf(x.edgeVisual) - edgeOrder.indexOf(y.edgeVisual)
+        || sectorRank[nodeGroup(x)] - sectorRank[nodeGroup(y)]
+        || x.connection.entity.label.localeCompare(y.connection.entity.label);
+      ring1.sort(ringSort);
+      ring2.sort(ringSort);
 
-      const rx1 = ring1.length <= 6 ? 175 : 196;
-      const ry1 = ring1.length <= 6 ? 128 : 148;
-      const rx2 = ring2.length ? Math.max(335, Math.ceil((ring2.length * (pillW + 10)) / (2 * Math.PI))) : 0;
-      const ry2 = ring2.length ? Math.max(255, Math.round(rx2 * 0.74)) : 0;
+      const rx1 = ring1.length <= 6 ? 185 : 208;
+      const ry1 = ring1.length <= 6 ? 132 : 154;
+      const rx2 = ring2.length ? Math.max(352, Math.ceil((ring2.length * (pillW + 10)) / (2 * Math.PI))) : 0;
+      const ry2 = ring2.length ? Math.max(264, Math.round(rx2 * 0.72)) : 0;
       const maxRx = ring2.length ? rx2 : rx1;
       const maxRy = ring2.length ? ry2 : ry1;
-      const cx = Math.max(310, maxRx + pillW / 2 + 24);
-      const cy = maxRy + pillH / 2 + 44;
+      const cx = Math.max(320, maxRx + pillW / 2 + 24);
+      const cy = maxRy + pillH / 2 + 40;
 
-      const placeRing = (ring: ConnectionDetail[], rx: number, ry: number, phase: number) => {
+      const placeRing = (ring: ConnectionDetail[], rx: number, ry: number, phase: number, ringNum: 1 | 2) => {
         ring.forEach((detail, idx) => {
           const angle = -Math.PI / 2 + phase + (2 * Math.PI * idx) / Math.max(1, ring.length);
           const pubs = detail.connection.link.publications;
+          const boost = edgePalette[detail.edgeVisual].widthBoost ?? 0;
           placed.push({
             detail,
             id: `partner-${detail.connection.link.id}`,
             x: cx + Math.cos(angle) * rx,
             y: cy + Math.sin(angle) * ry,
             angle,
+            ring: ringNum,
             group: nodeGroup(detail),
-            edgeKind: edgeVisual(detail),
+            edgeKind: detail.edgeVisual,
             strokeWidth: detail.connection.link.kind === 'interaction'
-              ? Math.min(3.1, 1.15 + Math.log10(Math.max(1, pubs) + 1) * 1.05)
-              : 1.9,
+              ? Math.min(3.5, 1.2 + boost + Math.log10(Math.max(1, pubs) + 1) * 0.9)
+              : 2.0,
           });
         });
       };
 
-      placeRing(ring1, rx1, ry1, 0);
-      if (ring2.length) placeRing(ring2, rx2, ry2, Math.PI / ring2.length);
+      placeRing(ring1, rx1, ry1, 0, 1);
+      if (ring2.length) placeRing(ring2, rx2, ry2, Math.PI / ring2.length, 2);
 
       return {
         mode: 'pills' as const,
@@ -196,30 +336,31 @@ export default function GeneConnectionsFigure({
         cy,
         radius: maxRx,
         width: Math.ceil(cx * 2),
-        plotHeight: Math.ceil(cy + maxRy + pillH / 2 + 24),
+        plotHeight: Math.ceil(cy + maxRy + pillH / 2 + 20),
         nodes: placed,
       };
     }
 
-    // Circos-style 360-degree radial hub for high-degree genes (37..231 connections).
-    const radius = Math.max(195, Math.ceil((count * 12.8) / (2 * Math.PI)));
+    const radius = Math.max(198, Math.ceil((count * 12.6) / (2 * Math.PI)));
     const labelBand = 96;
     const cx = radius + labelBand + 20;
-    const cy = radius + labelBand + 38;
+    const cy = radius + labelBand + 34;
     items.forEach((detail, idx) => {
       const angle = -Math.PI / 2 + (2 * Math.PI * idx) / count;
       const pubs = detail.connection.link.publications;
+      const boost = edgePalette[detail.edgeVisual].widthBoost ?? 0;
       placed.push({
         detail,
         id: `partner-${detail.connection.link.id}`,
         x: cx + Math.cos(angle) * radius,
         y: cy + Math.sin(angle) * radius,
         angle,
+        ring: 1,
         group: nodeGroup(detail),
-        edgeKind: edgeVisual(detail),
+        edgeKind: detail.edgeVisual,
         strokeWidth: detail.connection.link.kind === 'interaction'
-          ? Math.min(2.8, 0.9 + Math.log10(Math.max(1, pubs) + 1) * 0.9)
-          : 1.8,
+          ? Math.min(3.2, 0.95 + boost + Math.log10(Math.max(1, pubs) + 1) * 0.75)
+          : 1.9,
       });
     });
 
@@ -231,16 +372,21 @@ export default function GeneConnectionsFigure({
       cy,
       radius,
       width: Math.ceil(cx * 2),
-      plotHeight: Math.ceil(cy + radius + labelBand + 20),
+      plotHeight: Math.ceil(cy + radius + labelBand + 16),
       nodes: placed,
     };
   }, [details, count, radialHub]);
 
-  const activeEdgeKinds = useMemo(() => {
-    const order: EdgeVisual[] = ['reactome', 'biochemical', 'direct', 'complex', 'cellage', 'genage', 'other'];
-    const present = new Set(layout.nodes.map(n => n.edgeKind));
-    return order.filter(k => present.has(k));
+  const edgeCounts = useMemo(() => {
+    const counts = new Map<EdgeVisual, number>();
+    for (const n of layout.nodes) counts.set(n.edgeKind, (counts.get(n.edgeKind) ?? 0) + 1);
+    return counts;
   }, [layout.nodes]);
+
+  const activeEdgeKinds = useMemo(
+    () => edgeOrder.filter(k => (edgeCounts.get(k) ?? 0) > 0),
+    [edgeCounts],
+  );
 
   const activeNodeGroups = useMemo(() => {
     const order: NodeGroup[] = ['induces', 'inhibits', 'unclear', 'genage-only', 'record'];
@@ -248,9 +394,11 @@ export default function GeneConnectionsFigure({
     return order.filter(k => present.has(k));
   }, [layout.nodes]);
 
+  const activeLegendFilter = legendFocus && activeEdgeKinds.includes(legendFocus) ? legendFocus : '';
   const hasBioGrid = layout.nodes.some(n => n.detail.connection.link.kind === 'interaction');
-  const legendRows = activeEdgeKinds.length + (activeNodeGroups.length ? 3 : 0) + (hasBioGrid ? 1 : 0);
-  const figureHeight = layout.plotHeight + 34 + legendRows * 18;
+  const legendCols = layout.width >= 680 ? 2 : 1;
+  const edgeLegendRows = Math.ceil(activeEdgeKinds.length / legendCols);
+  const figureHeight = layout.plotHeight + 48 + edgeLegendRows * 20 + (activeNodeGroups.length ? 26 : 0);
   const hovered = layout.nodes.find(n => n.detail.connection.link.id === hoveredId)?.detail;
 
   const anchorSub = anchorProfile?.cellage_effect === 'Induces'
@@ -260,7 +408,7 @@ export default function GeneConnectionsFigure({
       : anchorProfile?.genage_basis ? 'GenAge gene' : '';
 
   const title = `${anchor.label} connections`;
-  const source = 'HALO gene atlas (BioGRID 4.4.244, GenAge 21, CellAge 3, Reactome 98)';
+  const source = 'HALO gene atlas (SIGNOR 4.0, BioGRID 4.4.244, GenAge 21, CellAge 3, Reactome 98)';
 
   const save = () => {
     if (!svgRef.current) return;
@@ -281,7 +429,7 @@ export default function GeneConnectionsFigure({
       <p className="radial-readout" aria-live="polite">
         {hovered
           ? hoverSummary(anchor, anchorProfile, hovered)
-          : 'Select a line to inspect assays and Reactome reactions, or select a gene to open its neighborhood.'}
+          : 'Line style and badge show interaction mechanism (SIGNOR causal sign, Reactome role or BioGRID assay). Click a legend item to highlight one type, or click a line to inspect source records.'}
       </p>
       {radialHub && <div className="radial-zoom" role="group" aria-label="Connection diagram zoom">
         <button type="button" aria-label="Zoom in connections" disabled={zoom >= 2.5} onClick={() => setZoom(z => Math.min(2.5, +(z + 0.5).toFixed(1)))}>+</button>
@@ -290,6 +438,41 @@ export default function GeneConnectionsFigure({
         {zoom > 1 && <button type="button" onClick={() => setZoom(1)}>Reset</button>}
       </div>}
     </div>
+
+    <div className="radial-legend" aria-label="Interaction line and node legend">
+      <div className="radial-legend-row" role="group" aria-label="Filter diagram highlight by interaction line type">
+        <span className="legend-heading">Lines:</span>
+        {activeEdgeKinds.map(kind => {
+          const st = edgePalette[kind];
+          const pressed = activeLegendFilter === kind;
+          return <button
+            key={kind}
+            type="button"
+            className={`legend-chip${pressed ? ' active' : ''}`}
+            aria-pressed={pressed}
+            onClick={() => setLegendFocus(prev => prev === kind ? '' : kind)}
+            title={st.label}
+          >
+            <LegendSwatch kind={kind} />
+            <span>{st.shortLabel} ({edgeCounts.get(kind)})</span>
+          </button>;
+        })}
+        {activeLegendFilter && (
+          <button type="button" className="legend-reset" onClick={() => setLegendFocus('')}>Show all</button>
+        )}
+      </div>
+      {activeNodeGroups.length > 0 && <div className="radial-legend-row radial-node-legend">
+        <span className="legend-heading">Partner genes:</span>
+        {activeNodeGroups.map(group => {
+          const p = nodePalette[group];
+          return <span className="node-swatch" key={group}>
+            <i style={{ background: p.dot }} aria-hidden="true" />
+            {p.label}
+          </span>;
+        })}
+      </div>}
+    </div>
+
     <div className={`research-figure-plot radial-plot${zoom > 1 ? ' research-figure-wide' : ''}`}>
       <svg
         ref={svgRef}
@@ -297,7 +480,7 @@ export default function GeneConnectionsFigure({
         width={scaledWidth ?? layout.width}
         height={scaledHeight ?? figureHeight}
         viewBox={`0 0 ${layout.width} ${figureHeight}`}
-        style={zoom === 1 ? { width: 'auto', maxWidth: `min(100%, ${layout.width}px)`, maxHeight: 'min(72vh, 46rem)', height: 'auto', margin: '0 auto' } : undefined}
+        style={zoom === 1 ? { width: 'auto', maxWidth: `min(100%, ${layout.width}px)`, maxHeight: 'min(65vh, 41rem)', height: 'auto', margin: '0 auto' } : undefined}
         aria-labelledby={`${id}-title ${id}-source`}
         role="group"
         fontFamily="Arial, Helvetica, sans-serif"
@@ -305,7 +488,7 @@ export default function GeneConnectionsFigure({
         onPointerLeave={() => setHoveredId('')}
       >
         <title id={`${id}-title`}>{title}</title>
-        <desc id={`${id}-source`}>{source}. BioGRID physical associations are undirected.</desc>
+        <desc id={`${id}-source`}>{source}. BioGRID physical associations are undirected; SIGNOR annotations provide directed causal inhibition or activation where curated.</desc>
         <rect width="100%" height="100%" fill="#fff" />
         <text x={20} y={24} fontSize={14} fontWeight={700}>{title}</text>
         <text x={layout.width - 20} y={24} fontSize={11} fill="#52656d" textAnchor="end">
@@ -314,32 +497,63 @@ export default function GeneConnectionsFigure({
 
         {layout.mode === 'circos' && <circle cx={layout.cx} cy={layout.cy} r={layout.radius} fill="none" stroke="#edf2f4" strokeWidth={1} />}
 
-        {/* Edges (undirected spokes from center to each connection) */}
+        {/* Spokes: draw muted co-complex lines first, causal inhibition/activation lines on top */}
         <g>
-          {layout.nodes.map(node => {
-            const { link, entity } = node.detail.connection;
-            const style = edgePalette[node.edgeKind];
-            const current = link.id === active || link.id === hoveredId;
-            const dimmed = hoveredId && hoveredId !== link.id;
-            const path = `M ${layout.cx} ${layout.cy} L ${node.x.toFixed(1)} ${node.y.toFixed(1)}`;
-            const detailText = interactionDetailText(node.detail);
-            const ariaLabel = `${relationLabel(link)} between ${anchor.label} and ${entity.label}${detailText ? ' (' + detailText + ')' : ''}`;
-            return <g key={link.id} data-relationship={link.id} data-interaction-kind={node.edgeKind}
-              role="button" tabIndex={0} aria-label={ariaLabel} aria-current={link.id === active || undefined}
-              className="figure-action"
-              onClick={() => onEdge(link.id)}
-              onPointerEnter={() => setHoveredId(link.id)}
-              onFocus={() => setHoveredId(link.id)}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEdge(link.id); } }}>
-              <title>{hoverSummary(anchor, anchorProfile, node.detail)}</title>
-              <path d={path} fill="none" stroke="transparent" strokeWidth={layout.mode === 'circos' ? 8 : 14} />
-              <path className="figure-mark" d={path} fill="none" stroke={style.color}
-                strokeWidth={current ? Math.max(2.6, node.strokeWidth + 0.8) : node.strokeWidth}
-                strokeDasharray={style.dash}
-                opacity={dimmed ? 0.22 : (layout.mode === 'circos' && !current ? 0.58 : 0.88)}
-                strokeLinecap="round" />
-            </g>;
-          })}
+          {[...layout.nodes]
+            .sort((a, b) => edgeOrder.indexOf(b.edgeKind) - edgeOrder.indexOf(a.edgeKind))
+            .map(node => {
+              const { link, entity } = node.detail.connection;
+              const style = edgePalette[node.edgeKind];
+              const current = link.id === active || link.id === hoveredId;
+              const matchesLegend = !activeLegendFilter || node.edgeKind === activeLegendFilter;
+              const dimmed = (hoveredId && hoveredId !== link.id) || !matchesLegend;
+              const path = `M ${layout.cx} ${layout.cy} L ${node.x.toFixed(1)} ${node.y.toFixed(1)}`;
+              const detailText = interactionDetailText(node.detail);
+              const ariaLabel = `${relationLabel(link)} between ${anchor.label} and ${entity.label}${detailText ? ' (' + detailText + ')' : ''}`;
+              const baseOpacity = layout.mode === 'circos'
+                ? Math.max(0.32, (style.baseOpacity ?? 0.78) - 0.16)
+                : (style.baseOpacity ?? 0.86);
+              const badgeT = layout.mode === 'circos' ? 0.89 : (node.ring === 2 ? 0.76 : 0.56);
+              const bx = layout.cx + (node.x - layout.cx) * badgeT;
+              const by = layout.cy + (node.y - layout.cy) * badgeT;
+              const showBadge = Boolean(style.badge) && (
+                layout.mode === 'pills'
+                || node.edgeKind === 'inhibits'
+                || node.edgeKind === 'activates'
+                || node.edgeKind === 'mixed'
+                || current
+              );
+              const badgeR = layout.mode === 'circos' ? (current ? 6 : 4.6) : (current ? 8.2 : 7);
+
+              return <g key={link.id} data-relationship={link.id} data-interaction-kind={node.edgeKind}
+                role="button" tabIndex={0} aria-label={ariaLabel} aria-current={link.id === active || undefined}
+                className="figure-action"
+                onClick={() => onEdge(link.id)}
+                onPointerEnter={() => setHoveredId(link.id)}
+                onFocus={() => setHoveredId(link.id)}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEdge(link.id); } }}>
+                <title>{hoverSummary(anchor, anchorProfile, node.detail)}</title>
+                <path d={path} fill="none" stroke="transparent" strokeWidth={layout.mode === 'circos' ? 8 : 14} />
+                <path className="figure-mark" d={path} fill="none" stroke={style.color}
+                  strokeWidth={current ? Math.max(2.9, node.strokeWidth + 0.9) : node.strokeWidth}
+                  strokeDasharray={style.dash}
+                  opacity={dimmed ? 0.12 : (current ? 1 : baseOpacity)}
+                  strokeLinecap="round" />
+                {showBadge && !dimmed && <g pointerEvents="none">
+                  <circle cx={bx.toFixed(1)} cy={by.toFixed(1)} r={badgeR}
+                    fill={style.badgeFill} stroke={style.color} strokeWidth={1.6} />
+                  {style.badge !== '○' && <text
+                    x={bx.toFixed(1)}
+                    y={(by + (layout.mode === 'circos' ? 3 : 3.6)).toFixed(1)}
+                    textAnchor="middle"
+                    fontSize={layout.mode === 'circos' ? 8.5 : 11}
+                    fontWeight={700}
+                    fill={style.badgeText}>
+                    {style.badge}
+                  </text>}
+                </g>}
+              </g>;
+            })}
         </g>
 
         {/* Partner nodes */}
@@ -347,30 +561,27 @@ export default function GeneConnectionsFigure({
           {layout.nodes.map(node => {
             const { entity, link } = node.detail.connection;
             const palette = nodePalette[node.group];
+            const edgeStyle = edgePalette[node.edgeKind];
             const isHighlighted = link.id === active || link.id === hoveredId;
+            const matchesLegend = !activeLegendFilter || node.edgeKind === activeLegendFilter;
+            const dimmed = (hoveredId && hoveredId !== link.id) || !matchesLegend;
             const clickable = entity.id !== anchor.id;
 
             if (layout.mode === 'pills') {
-              const sub = link.kind === 'cellage'
-                ? (link.effect === 'Induces' ? 'induces' : link.effect === 'Inhibits' ? 'inhibits' : 'senescence')
-                : link.kind === 'genage'
-                  ? 'catalogue'
-                  : node.detail.sharedReactions.length
-                    ? `${node.detail.sharedReactions.length} rxn, ${link.publications}p`
-                    : `${link.publications} ${link.publications === 1 ? 'paper' : 'papers'}`;
+              const sub = pillSubtext(anchor.id, node.detail);
               const shortName = link.kind === 'cellage' ? 'CellAge' : link.kind === 'genage' ? 'GenAge' : entity.label;
               const label = shortName.length > 13 ? shortName.slice(0, 12) + '…' : shortName;
-              const pill = <g>
+              const pill = <g opacity={dimmed ? 0.25 : 1}>
                 <title>{hoverSummary(anchor, anchorProfile, node.detail)}</title>
                 <rect className="figure-mark"
                   x={node.x - layout.pillW / 2} y={node.y - layout.pillH / 2}
                   width={layout.pillW} height={layout.pillH}
                   rx={node.group === 'record' ? 2 : 6}
                   fill={palette.fill}
-                  stroke={isHighlighted ? '#18334b' : palette.stroke}
-                  strokeWidth={isHighlighted ? 2.4 : 1.4} />
-                <text x={node.x} y={node.y - 2} textAnchor="middle" fontSize={count > 14 ? 11 : 12} fontWeight={600} fill="#18334b">{label}</text>
-                <text x={node.x} y={node.y + 10} textAnchor="middle" fontSize={9.5} fill="#4d626d">{sub}</text>
+                  stroke={isHighlighted ? '#18334b' : (node.edgeKind === 'inhibits' || node.edgeKind === 'activates' ? edgeStyle.color : palette.stroke)}
+                  strokeWidth={isHighlighted ? 2.5 : (node.edgeKind === 'inhibits' || node.edgeKind === 'activates' ? 1.8 : 1.3)} />
+                <text x={node.x} y={node.y - 2.5} textAnchor="middle" fontSize={count > 14 ? 11 : 12} fontWeight={700} fill="#18334b">{label}</text>
+                <text x={node.x} y={node.y + 10.5} textAnchor="middle" fontSize={9.4} fontWeight={node.detail.causalLinks.length ? 700 : 500} fill={sub.color}>{sub.text}</text>
               </g>;
               return <g key={node.id} data-molecule={node.id} data-senescence-group={node.group}
                 role={clickable ? 'button' : undefined} tabIndex={clickable ? 0 : undefined}
@@ -383,16 +594,16 @@ export default function GeneConnectionsFigure({
               </g>;
             }
 
-            // Circos mode: crisp colored dot + right-side-up radial outward label.
             const deg = (node.angle * 180) / Math.PI;
             const leftSide = Math.cos(node.angle) < -0.001;
             const rotate = leftSide ? deg + 180 : deg;
             const labelDist = 9;
             const label = entity.label.length > 15 ? entity.label.slice(0, 14) + '…' : entity.label;
-            const dotR = isHighlighted ? 5.2 : node.detail.sharedReactions.length ? 4.4 : 3.6;
+            const dotR = isHighlighted ? 5.2 : (node.edgeKind === 'inhibits' || node.edgeKind === 'activates' ? 4.4 : 3.5);
             return <g key={node.id} data-molecule={node.id} data-senescence-group={node.group}
               role={clickable ? 'button' : undefined} tabIndex={clickable ? 0 : undefined}
               aria-label={entity.label} className={clickable ? 'figure-action' : undefined}
+              opacity={dimmed ? 0.22 : 1}
               onClick={clickable ? () => onNode(entity.id) : undefined}
               onPointerEnter={() => setHoveredId(link.id)}
               onFocus={() => setHoveredId(link.id)}
@@ -406,8 +617,8 @@ export default function GeneConnectionsFigure({
                 y={3.2}
                 textAnchor={leftSide ? 'end' : 'start'}
                 fontSize={count > 140 ? 9.5 : 10.5}
-                fontWeight={isHighlighted || node.detail.sharedReactions.length ? 700 : 500}
-                fill={isHighlighted ? '#18334b' : '#2a3e48'}>
+                fontWeight={isHighlighted || node.edgeKind === 'inhibits' || node.edgeKind === 'activates' ? 700 : 500}
+                fill={isHighlighted ? '#18334b' : (node.edgeKind === 'inhibits' ? '#991b1b' : node.edgeKind === 'activates' ? '#166534' : '#2a3e48')}>
                 {label}
               </text>
             </g>;
@@ -416,44 +627,46 @@ export default function GeneConnectionsFigure({
 
         {/* Focal center gene node */}
         <g data-molecule={anchor.id}>
-          <rect x={layout.cx - 60} y={layout.cy - 22} width={120} height={44} rx={8}
-            fill="#eaf4f6" stroke="#2b5f73" strokeWidth={2.4} />
+          <rect x={layout.cx - 64} y={layout.cy - 23} width={128} height={46} rx={8}
+            fill="#eaf4f6" stroke="#2b5f73" strokeWidth={2.5} />
           <text x={layout.cx} y={anchorSub ? layout.cy - 2 : layout.cy + 5}
             textAnchor="middle" fontSize={14} fontWeight={700} fill="#18334b">{anchor.label}</text>
           {anchorSub && <text x={layout.cx} y={layout.cy + 13}
             textAnchor="middle" fontSize={10} fill="#365360">{anchorSub}</text>}
         </g>
 
-        {/* Source & Legend */}
-        <g transform={`translate(20 ${layout.plotHeight + 14})`}>
-          <text x={0} y={0} fontSize={11} fill="#4a5f72">{source}</text>
-          {hasBioGrid && <text x={0} y={17} fontSize={11} fontWeight={600} fill="#2b3d45">BioGRID physical association</text>}
+        {/* Compact self-contained SVG legend for downloaded figures */}
+        <g transform={`translate(20 ${layout.plotHeight + 12})`}>
+          <text x={0} y={0} fontSize={10.5} fill="#4a5f72">{source}</text>
+          {hasBioGrid && <text x={0} y={16} fontSize={10.5} fontWeight={700} fill="#2b3d45">BioGRID physical association</text>}
           {activeEdgeKinds.map((kind, i) => {
             const st = edgePalette[kind];
-            const y = (hasBioGrid ? 33 : 17) + i * 18;
-            return <g key={kind}>
-              <line x1={0} x2={24} y1={y - 3} y2={y - 3} stroke={st.color} strokeWidth={2} strokeDasharray={st.dash} />
-              <text x={32} y={y} fontSize={11} fill="#2b3d45">{st.label}</text>
+            const col = i % legendCols;
+            const row = Math.floor(i / legendCols);
+            const colW = Math.floor((layout.width - 40) / legendCols);
+            const x = col * colW;
+            const y = 33 + row * 20;
+            return <g key={kind} transform={`translate(${x} ${y})`}>
+              <line x1={0} x2={30} y1={-3.5} y2={-3.5} stroke={st.color} strokeWidth={st.badge ? 2.5 : 2} strokeDasharray={st.dash} strokeLinecap="round" />
+              {st.badge && <g>
+                <circle cx={15} cy={-3.5} r={5.4} fill={st.badgeFill} stroke={st.color} strokeWidth={1.4} />
+                {st.badge !== '○' && <text x={15} y={-0.3} textAnchor="middle" fontSize={9.2} fontWeight={700} fill={st.badgeText}>{st.badge}</text>}
+              </g>}
+              <text x={38} y={0} fontSize={10.5} fill="#2b3d45">{st.label} ({edgeCounts.get(kind)})</text>
             </g>;
           })}
           {activeNodeGroups.length > 0 && (() => {
-            const baseY = (hasBioGrid ? 33 : 17) + activeEdgeKinds.length * 18 + 6;
-            let cursorX = 0;
-            let row = 0;
-            return <g>
-              <text x={0} y={baseY} fontSize={11} fontWeight={600} fill="#2b3d45">Partner senescence color:</text>
+            const baseY = 33 + edgeLegendRows * 20 + 6;
+            let cursorX = 112;
+            return <g transform={`translate(0 ${baseY})`}>
+              <text x={0} y={0} fontSize={10.5} fontWeight={700} fill="#2b3d45">Partner gene color:</text>
               {activeNodeGroups.map(group => {
                 const p = nodePalette[group];
-                const itemW = 24 + p.label.length * 6.3;
-                if (cursorX > 0 && cursorX + itemW > layout.width - 40) {
-                  cursorX = 0;
-                  row += 1;
-                }
                 const x = cursorX;
-                cursorX += itemW;
-                return <g key={group} transform={`translate(${x} ${baseY + 17 + row * 17})`}>
-                  <circle cx={4} cy={-3.5} r={4.2} fill={p.dot} />
-                  <text x={13} y={0} fontSize={11} fill="#2b3d45">{p.label}</text>
+                cursorX += 24 + p.label.length * 6;
+                return <g key={group} transform={`translate(${x} 0)`}>
+                  <circle cx={4} cy={-3.5} r={4} fill={p.dot} />
+                  <text x={12} y={0} fontSize={10.5} fill="#2b3d45">{p.label}</text>
                 </g>;
               })}
             </g>;

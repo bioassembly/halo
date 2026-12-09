@@ -14,14 +14,22 @@ import { isPages, sitePath } from '../lib/site';
     <tbody>
       <tr><th scope="row">GenAge</th><td>21</td><td>307 candidate human genes</td></tr>
       <tr><th scope="row">CellAge</th><td>3</td><td>949 senescence observations about 866 genes</td></tr>
+      <tr><th scope="row">CellAge expression signatures</th><td>1</td><td>1,259 human senescence expression meta-analysis genes (190 joined by exact NCBI Gene ID to HALO: 57 overexpressed, 133 underexpressed), CC BY 3.0</td></tr>
+      <tr><th scope="row">SenMayo in-vivo SASP benchmark</th><td>2022</td><td>125 human senescence and SASP signature genes (83 secreted, 22 intracellular, 20 transmembrane; 33 matched to HALO atlas genes), Saul et al. (2022) Nature Communications, CC BY 4.0</td></tr>
+      <tr><th scope="row">HAGR LongevityMap</th><td>3</td><td>550 human longevity genetic association studies (182 HALO genes covered, 86 with at least one significant human study), CC BY 3.0</td></tr>
       <tr><th scope="row">BioGRID</th><td>4.4.244</td><td>32,182 assay records from 9,387 papers, covering 6,932 pairs across 885 genes</td></tr>
+      <tr><th scope="row">SIGNOR causal signaling</th><td>4.0</td><td>3,904 strictly human directed protein-protein records (2,545 directed pairs across 708 genes, 953 overlapping BioGRID) and 377 human chemical-to-protein records (325 compound-gene edges across 226 compounds), CC BY 4.0</td></tr>
+      <tr><th scope="row">HAGR DrugAge</th><td>5</td><td>3,423 curated model-organism lifespan assays across 1,046 compounds, cross-linked to 11 matched SIGNOR chemical modulators (16 edges), CC BY 3.0</td></tr>
+      <tr><th scope="row">Open Targets Platform</th><td>26.09</td><td>1,060 of 1,060 HALO genes mapped to clinical-stage drugs (255 genes, 108 with approved drugs), modality tractability (693 small molecule, 477 antibody, 979 PROTAC), DepMap essentiality and safety liabilities, CC0 1.0</td></tr>
+      <tr><th scope="row">Open Targets age-related disease proxies</th><td>26.09</td><td>1,155 strictly human genetic (881) and clinical trial (327) target-disease links across 559 HALO genes and 12 canonical age-related diseases (138 pleiotropic genes spanning 3+ diseases), CC0 1.0</td></tr>
+      <tr><th scope="row">NCBI ClinVar</th><td>2026-12</td><td>1,669 curated human clinical gene-disease associations across 522 HALO genes joined by exact NCBI Gene ID, Public Domain</td></tr>
       <tr><th scope="row">Reactome pathway assignments</th><td>{pathways.source.release}</td><td>{assignmentCount.toLocaleString('en-US')} gene-to-pathway assignments for {assignedGenes.size} genes in {assignments.length} pathways across {pathwayFamilies.length} selected processes</td></tr>
       <tr><th scope="row">Reactome reaction assignments</th><td>{pathways.source.release}</td><td>{Object.values(geneIndex).reduce((n, gene) => n + gene.count, 0).toLocaleString('en-US')} assignments linking {Object.values(geneIndex).filter(gene => gene.count).length} atlas genes to <a href={sitePath('reactions/')}>{Object.keys(events).length} reactions</a> in the selected diagrams</td></tr>
       <tr><th scope="row">Simplified pathway diagrams</th><td>{pathways.source.release}</td><td>{pathways.pathways.reduce((sum, pathway) => sum + pathway.edges.length, 0)} relationships across {pathways.pathways.length} diagrams</td></tr>
       <tr><th scope="row">Reactome source diagrams</th><td>{pathways.source.release}</td><td>{Object.keys(figures).length} original diagrams with {Object.values(figures).reduce((sum, figure) => sum + figure.steps, 0).toLocaleString('en-US')} reaction entries. Subpathways can share a parent diagram.</td></tr>
     </tbody>
   </table>
-  <p>HALO joins GenAge, CellAge, BioGRID and Reactome assignments by NCBI Gene ID. BioGRID pairs represent physical associations between gene products. <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID selection criteria</a></p>
+  <p>HALO joins GenAge, CellAge, BioGRID, Reactome and SIGNOR by exact NCBI Gene ID, canonical symbol and PMID, and links SIGNOR human chemical modulators to HAGR DrugAge build 5 while keeping human protein modulation separate from model-organism lifespan outcomes. BioGRID pairs represent undirected physical associations between gene products. <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID selection criteria</a></p>
   {isPages && <p><a href={sitePath('data/sources.json')}>Source manifest</a> <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a></p>}
   <a href={sitePath("explorer/")}>Browse genes</a>
   <script>

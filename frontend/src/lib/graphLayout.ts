@@ -1,9 +1,33 @@
-import type { AssayKind, CrossSourceIndex, CrossSourceReactionMeta, Entity, GeneProfile, MapRelation, MapSnapshot, ReactionPair } from './api';
+import type {
+  AssayKind,
+  CausalInteraction,
+  CrossSourceIndex,
+  CrossSourceReactionMeta,
+  Entity,
+  GeneProfile,
+  MapRelation,
+  MapSnapshot,
+  ReactionPair,
+} from './api';
 import type { FigureEdge, FigureNode } from '../components/PathwayFigure';
 
 export type Layer = 'overview' | 'interactions' | 'aging';
+export type EdgeVisual =
+  | 'inhibits'
+  | 'activates'
+  | 'mixed'
+  | 'catalysis'
+  | 'biochemical'
+  | 'direct'
+  | 'complex'
+  | 'cellage'
+  | 'genage'
+  | 'other';
+
 export type InteractionFilter =
   | ''
+  | 'inhibits-edge'
+  | 'activates-edge'
   | 'shared-reaction'
   | 'biochemical'
   | 'direct'
@@ -31,6 +55,8 @@ export interface ConnectionDetail {
   partnerProfile?: GeneProfile;
   reactionPair?: ReactionPair;
   sharedReactions: ({ id: string } & CrossSourceReactionMeta)[];
+  causalLinks: CausalInteraction[];
+  edgeVisual: EdgeVisual;
   assayKind?: AssayKind;
   methods: string[];
   opposing: boolean;
@@ -60,6 +86,55 @@ export function relationLabel(link: MapLink) {
   }
 }
 
+export function classifyEdgeVisual(
+  link: MapLink,
+  causalLinks: CausalInteraction[],
+  sharedReactions: ({ id: string } & CrossSourceReactionMeta)[],
+): EdgeVisual {
+  if (link.kind === 'cellage') return 'cellage';
+  if (link.kind === 'genage') return 'genage';
+  if (link.kind !== 'interaction') return 'other';
+
+  if (causalLinks.length > 0) {
+    const hasAct = causalLinks.some(c => c.polarity === 'activates' || c.polarity === 'mixed');
+    const hasInh = causalLinks.some(c => c.polarity === 'inhibits' || c.polarity === 'mixed');
+    if (hasAct && hasInh) return 'mixed';
+    if (hasInh) return 'inhibits';
+    if (hasAct) return 'activates';
+  }
+  if (sharedReactions.length > 0) {
+    const hasInh = sharedReactions.some(r => (r.inhibitors?.length ?? 0) > 0);
+    const hasStim = sharedReactions.some(r => (r.stimulators?.length ?? 0) > 0);
+    if (hasInh && hasStim) return 'mixed';
+    if (hasInh) return 'inhibits';
+    if (hasStim) return 'activates';
+    return 'catalysis';
+  }
+  return link.assay_kind ?? 'complex';
+}
+
+export function causalDirectionSummary(anchorId: string, causalLinks: CausalInteraction[]): string {
+  if (!causalLinks.length) return '';
+  const parts: string[] = [];
+  for (const edge of causalLinks) {
+    const mech = edge.mechanisms.length ? ` via ${edge.mechanisms[0]}` : '';
+    const res = edge.residues.length ? ` (${edge.residues.slice(0, 2).join(', ')})` : '';
+    const verb = edge.polarity === 'inhibits'
+      ? 'inhibits'
+      : edge.polarity === 'activates'
+        ? 'activates'
+        : edge.polarity === 'mixed'
+          ? 'activates and inhibits'
+          : 'regulates';
+    if (edge.from_id === anchorId) {
+      parts.push(`${edge.from} ${verb} ${edge.to}${mech}${res}`);
+    } else {
+      parts.push(`${edge.from} ${verb} ${edge.to}${mech}${res}`);
+    }
+  }
+  return parts.join('; ');
+}
+
 export function interactionDetailText(detail: ConnectionDetail) {
   const { link } = detail.connection;
   if (link.kind === 'cellage') {
@@ -70,6 +145,18 @@ export function interactionDetailText(detail: ConnectionDetail) {
   if (link.kind === 'genage') return link.basis ? `GenAge: ${link.basis}` : '';
   if (link.kind !== 'interaction') return '';
   const parts: string[] = [];
+  if (detail.causalLinks.length) {
+    const first = detail.causalLinks[0];
+    const verb = first.polarity === 'inhibits'
+      ? 'inhibits'
+      : first.polarity === 'activates'
+        ? 'activates'
+        : first.polarity === 'mixed'
+          ? 'activates/inhibits'
+          : 'regulates';
+    const mech = first.mechanisms[0] ? ` (${first.mechanisms[0]})` : '';
+    parts.push(`SIGNOR: ${first.from} ${verb} ${first.to}${mech}`);
+  }
   if (detail.sharedReactions.length) {
     parts.push(`${detail.sharedReactions.length} shared ${detail.sharedReactions.length === 1 ? 'reaction' : 'reactions'}`);
   }
@@ -87,6 +174,18 @@ export function enrichConnections(
   const anchorEffect = profiles?.[anchor.ids?.entrez ?? '']?.cellage_effect ?? null;
   const pairById = new Map((cross?.reaction_pairs ?? []).map(pair => [pair.relation_id, pair]));
   const rxnMeta = cross?.reactions ?? {};
+  const causalByPartner = new Map<string, CausalInteraction[]>();
+  for (const edge of cross?.causal_interactions ?? []) {
+    if (edge.from_id === anchor.id) {
+      const list = causalByPartner.get(edge.to_id) ?? [];
+      list.push(edge);
+      causalByPartner.set(edge.to_id, list);
+    } else if (edge.to_id === anchor.id) {
+      const list = causalByPartner.get(edge.from_id) ?? [];
+      list.push(edge);
+      causalByPartner.set(edge.from_id, list);
+    }
+  }
 
   return connections.map(connection => {
     const { entity, link } = connection;
@@ -95,6 +194,7 @@ export function enrichConnections(
     const sharedReactions = (reactionPair?.shared_reactions ?? [])
       .filter(id => rxnMeta[id])
       .map(id => ({ id, ...rxnMeta[id] }));
+    const causalLinks = link.kind === 'interaction' ? (causalByPartner.get(entity.id) ?? []) : [];
     const partnerEffect = partnerProfile?.cellage_effect ?? null;
     const opposing = Boolean(
       anchorEffect && partnerEffect &&
@@ -106,6 +206,8 @@ export function enrichConnections(
       partnerProfile,
       reactionPair,
       sharedReactions,
+      causalLinks,
+      edgeVisual: classifyEdgeVisual(link, causalLinks, sharedReactions),
       assayKind: link.assay_kind,
       methods: link.methods ?? [],
       opposing,
@@ -116,6 +218,8 @@ export function enrichConnections(
 export function matchesInteractionFilter(detail: ConnectionDetail, kind: InteractionFilter) {
   if (!kind) return true;
   const { link } = detail.connection;
+  if (kind === 'inhibits-edge') return detail.edgeVisual === 'inhibits' || detail.edgeVisual === 'mixed';
+  if (kind === 'activates-edge') return detail.edgeVisual === 'activates' || detail.edgeVisual === 'mixed';
   if (kind === 'shared-reaction') return detail.sharedReactions.length > 0;
   if (kind === 'biochemical') return link.kind === 'interaction' && detail.assayKind === 'biochemical';
   if (kind === 'direct') return link.kind === 'interaction' && detail.assayKind === 'direct';
@@ -134,6 +238,7 @@ export function matchesConnection({ entity, link }: Connection, filter: string, 
     ...detail.methods,
     detail.assayKind ? assayKindLabels[detail.assayKind] : '',
     ...detail.sharedReactions.map(r => r.name),
+    ...detail.causalLinks.flatMap(c => [c.polarity, ...c.effects, ...c.mechanisms, ...c.residues]),
     detail.partnerProfile?.cellage_effect ?? '',
   ] : [];
   return [entity.label, entity.name, ...(entity.aliases ?? []), relationLabel(link), link.effect, link.basis, ...extra]

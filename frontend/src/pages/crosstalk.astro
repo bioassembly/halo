@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CrosstalkWorkbench from '../components/CrosstalkWorkbench';
+import { isPages, sitePath } from '../lib/site';
+---
+<BaseLayout title="Hallmark crosstalk and feedback loops | HALO" wide description="Explore the 14 by 14 inter-hallmark SIGNOR causal signaling and BioGRID physical bridge matrix, 225 global signed causal feedback loops and 784 causal-vs-senescence paradoxes.">
+  <h1>Inter-hallmark crosstalk, feedback loops and paradoxes</h1>
+  <p>Move beyond siloed aging hallmarks by auditing directed SIGNOR causal flow and BioGRID physical bridges across all 14 Reactome aging processes, inspecting global 2-node and 3-node signed feedback loops and separating cell-context mismatches from true causal-vs-senescence paradoxes.</p>
+  <div class="crosstalk-page"><CrosstalkWorkbench client:load /></div>
+  <noscript><p>Enable JavaScript for interactive crosstalk exploration or download <a href={isPages ? sitePath('data/feedback-loops.tsv') : sitePath('api/v1/export/cross-source/feedback-loops.tsv')}>feedback-loops.tsv</a>.</p></noscript>
+</BaseLayout>
+
+<style>
+  .crosstalk-page :global(.ct-tabs) { display: flex; flex-wrap: wrap; gap: 4px 18px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .crosstalk-page :global(.ct-tabs button) { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 2px; color: var(--subtle); }
+  .crosstalk-page :global(.ct-tabs button[aria-pressed="true"]) { color: var(--link); border-color: var(--link); font-weight: 700; }
+  .crosstalk-page :global(.matrix-head) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; margin-bottom: 12px; }
+  .crosstalk-page :global(.matrix-head h2) { margin: 0 0 4px; }
+  .crosstalk-page :global(.matrix-head p) { margin: 0; color: var(--subtle); max-width: 72ch; }
+  .crosstalk-page :global(.metric-select) { display: grid; gap: 3px; font-size: .86rem; font-weight: 600; }
+  .crosstalk-page :global(.metric-select select) { font-weight: 400; }
+  .crosstalk-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
+  .crosstalk-page :global(.matrix-table) { border-collapse: collapse; font-size: .78rem; width: 100%; }
+  .crosstalk-page :global(.matrix-table th), .crosstalk-page :global(.matrix-table td) { border: 1px solid var(--line); padding: 2px; text-align: center; }
+  .crosstalk-page :global(.matrix-table thead th) { background: var(--wash); padding: 6px 4px; vertical-align: bottom; min-width: 56px; font-weight: 600; line-height: 1.15; }
+  .crosstalk-page :global(.matrix-table tbody th) { background: var(--wash); text-align: left; padding: 5px 8px; white-space: nowrap; font-weight: 600; }
+  .crosstalk-page :global(.matrix-corner) { text-align: left !important; min-width: 118px; }
+  .crosstalk-page :global(.matrix-btn) {
+    width: 100%; min-width: 44px; min-height: 30px; padding: 2px 4px; border: 0; border-radius: 2px;
+    font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .crosstalk-page :global(.selected-cell) { outline: 2px solid #18334b; outline-offset: -2px; }
+  .crosstalk-page :global(.diag-cell) { display: block; width: 100%; height: 28px; background: #eef3f5; }
+  .crosstalk-page :global(.cell-inspector) { margin-top: 16px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px; }
+  .crosstalk-page :global(.cell-inspector h3) { margin: 0 0 6px; }
+  .crosstalk-page :global(.ct-filters) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 12px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px; font-size: .88rem; }
+  .crosstalk-page :global(.ct-filters label) { display: inline-flex; align-items: center; gap: 6px; }
+  .crosstalk-page :global(.ct-bar) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 12px 0; }
+  .crosstalk-page :global(.ct-bar p) { margin: 0; }
+  .crosstalk-page :global(.ct-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .9rem; }
+  .crosstalk-page :global(.pol-tag) { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: .74rem; font-weight: 700; text-transform: uppercase; }
+  .crosstalk-page :global(.pol-inhibits), .crosstalk-page :global(.loop-negative) { background: #fdecec; color: #991b1b; }
+  .crosstalk-page :global(.pol-activates), .crosstalk-page :global(.loop-positive) { background: #e8f7ee; color: #166534; }
+  .crosstalk-page :global(.pol-mixed), .crosstalk-page :global(.loop-ambiguous) { background: #f8e8fb; color: #86198f; }
+  .crosstalk-page :global(.step-activates) { color: #166534; }
+  .crosstalk-page :global(.step-inhibits) { color: #991b1b; }
+  .crosstalk-page :global(.step-mixed) { color: #86198f; }
+  .crosstalk-page :global(.pleio-section) { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .crosstalk-page :global(.pleio-section h3) { margin: 0 0 6px; }
+  .crosstalk-page :global(.data-table small) { display: block; font-weight: 400; color: var(--subtle); }
+</style>

@@ -123,6 +123,25 @@ module.exports = async function checkGenePairs(page, base) {
   await page.getByRole('link', {name:'BCL2 and BECN1', exact:true}).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
+  await browse('compare/?view=causal');
+  await page.getByText('2545 directed causal pairs.').waitFor();
+  await page.getByRole('combobox', {name:/^Sign/}).selectOption('inhibits');
+  await page.getByText('1011 directed causal pairs.').waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await browse('compare/?view=chemicals');
+  await page.getByText('325 chemical-gene records.').waitFor();
+  await page.getByLabel(/Has DrugAge lifespan data/).check();
+  await page.getByText('16 chemical-gene records.').waitFor();
+  await page.getByText('Rapamycin', {exact:true}).first().waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  await browse('compare/?a=ATM&b=CDK2');
+  const causalRegion = page.getByRole('region', {name:/Directed causal signaling/});
+  await causalRegion.getByText(/Shortest multi-hop causal paths/).waitFor();
+  await causalRegion.getByText('CDKN1B', {exact:true}).first().waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
   await browse('compare/?a=FRAP1&b=MTOR');
   await page.getByRole('alert').getByText(/Both entries refer to MTOR/).waitFor();
   await browse('compare/?a=MTOR&b=missing-gene');

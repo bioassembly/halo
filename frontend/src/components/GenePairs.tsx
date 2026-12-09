@@ -11,8 +11,17 @@ const paperUrl = (pmid: string) => 'https://pubmed.ncbi.nlm.nih.gov/' + encodeUR
 const tsvPath = (table: string) => isPages ? sitePath('data/' + table + '.tsv') : sitePath('api/v1/export/cross-source/' + table + '.tsv');
 const pageSize = 25;
 
-type DirectoryTab = 'same-paper' | 'opposing' | 'concordant' | 'gap-candidates' | 'process-bridges';
-const validTabs = new Set<DirectoryTab>(['same-paper', 'opposing', 'concordant', 'gap-candidates', 'process-bridges']);
+type DirectoryTab =
+  | 'same-paper'
+  | 'causal'
+  | 'opposing'
+  | 'concordant'
+  | 'gap-candidates'
+  | 'process-bridges'
+  | 'chemicals';
+const validTabs = new Set<DirectoryTab>([
+  'same-paper', 'causal', 'opposing', 'concordant', 'gap-candidates', 'process-bridges', 'chemicals',
+]);
 
 function formatCellContext(flag: string | null) {
   if (flag === 'Yes') return 'cancer cells';
@@ -105,6 +114,8 @@ function CrossSourceDirectory({ tab, onTab }: { tab: DirectoryTab; onTab: (next:
     return () => { active = false; };
   }, []);
 
+  const causalCount = cross?.causal_interactions?.length;
+  const chemCount = cross?.chemical_modulators?.length;
   const opposingCount = useMemo(() => cross?.reaction_pairs.filter(r => r.category === 'opposing').length, [cross]);
   const concordantCount = useMemo(() => cross?.reaction_pairs.filter(r => r.category === 'concordant').length, [cross]);
   const gapCount = cross?.gap_candidates.length;
@@ -113,6 +124,9 @@ function CrossSourceDirectory({ tab, onTab }: { tab: DirectoryTab; onTab: (next:
   return <div className="cross-source-shell">
     <div className="directory-tabs" role="group" aria-label="Cross-source pair views">
       <button type="button" aria-pressed={tab === 'same-paper'} onClick={() => onTab('same-paper')}>Same paper</button>
+      <button type="button" aria-pressed={tab === 'causal'} onClick={() => onTab('causal')}>
+        Causal signaling{causalCount !== undefined ? ` (${causalCount.toLocaleString('en-US')})` : ''}
+      </button>
       <button type="button" aria-pressed={tab === 'opposing'} onClick={() => onTab('opposing')}>
         Opposing in reaction{opposingCount !== undefined ? ` (${opposingCount})` : ''}
       </button>
@@ -125,12 +139,17 @@ function CrossSourceDirectory({ tab, onTab }: { tab: DirectoryTab; onTab: (next:
       <button type="button" aria-pressed={tab === 'process-bridges'} onClick={() => onTab('process-bridges')}>
         Process bridges{bridgeCount !== undefined ? ` (${bridgeCount.toLocaleString('en-US')})` : ''}
       </button>
+      <button type="button" aria-pressed={tab === 'chemicals'} onClick={() => onTab('chemicals')}>
+        Chemical modulators{chemCount !== undefined ? ` (${chemCount})` : ''}
+      </button>
     </div>
     {tab === 'same-paper' && <StudyDirectory />}
+    {tab === 'causal' && <CausalSignalingDirectory data={cross} failed={crossFailed} />}
     {tab === 'opposing' && <ReactionPairsDirectory key="opposing" data={cross} failed={crossFailed} category="opposing" />}
     {tab === 'concordant' && <ReactionPairsDirectory key="concordant" data={cross} failed={crossFailed} category="concordant" />}
     {tab === 'gap-candidates' && <GapCandidatesDirectory data={cross} failed={crossFailed} />}
     {tab === 'process-bridges' && <ProcessBridgesDirectory data={cross} failed={crossFailed} />}
+    {tab === 'chemicals' && <ChemicalModulatorsDirectory data={cross} failed={crossFailed} />}
   </div>;
 }
 
@@ -399,15 +418,194 @@ function ProcessBridgesDirectory({ data, failed }: { data?: CrossSourceIndex; fa
   </section>;
 }
 
+function CausalSignalingDirectory({ data, failed }: { data?: CrossSourceIndex; failed: boolean }) {
+  const [query, setQuery] = useState('');
+  const [polarity, setPolarity] = useState('');
+  const [mechanism, setMechanism] = useState('');
+  const [directOnly, setDirectOnly] = useState(false);
+  const [biogridOnly, setBiogridOnly] = useState(false);
+  const [limit, setLimit] = useState(pageSize);
+
+  const allRows = data?.causal_interactions ?? [];
+  const mechanisms = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of allRows) {
+      for (const m of row.mechanisms) counts.set(m, (counts.get(m) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 14);
+  }, [allRows]);
+
+  const term = query.trim().toLowerCase();
+  const shown = useMemo(() => allRows.filter(row => {
+    if (polarity && row.polarity !== polarity) return false;
+    if (mechanism && !row.mechanisms.includes(mechanism)) return false;
+    if (directOnly && !row.direct) return false;
+    if (biogridOnly && !row.in_biogrid) return false;
+    if (!term) return true;
+    return [row.from, row.to, ...row.mechanisms, ...row.residues, ...row.pmids]
+      .some(v => v.toLowerCase().includes(term));
+  }), [allRows, polarity, mechanism, directOnly, biogridOnly, term]);
+
+  const exportFiltered = () => {
+    const header = ['from_gene', 'to_gene', 'polarity', 'mechanisms', 'residues', 'direct', 'records', 'pmids', 'in_biogrid'];
+    const body = shown.map(r => [
+      r.from, r.to, r.polarity, r.mechanisms.join('|'), r.residues.join('|'),
+      r.direct ? 'YES' : 'NO', r.records, r.pmids.join('|'), r.in_biogrid ? 'YES' : 'NO',
+    ]);
+    downloadText(serializeTsv([header, ...body]), 'text/tab-separated-values;charset=utf-8', 'halo-causal-interactions.tsv');
+  };
+
+  return <section className="study-directory" aria-labelledby="causal-signaling-heading">
+    <h2 id="causal-signaling-heading">Directed causal signaling between human aging genes (SIGNOR {data?.sources.signor?.release ?? '4.0'})</h2>
+    <p>Manually curated, PMID-cited directed human interactions specifying whether one gene product activates or inhibits another, with molecular mechanism and modification site.</p>
+    {failed ? <p role="alert">The causal signaling index could not be loaded. <a href={sitePath('compare/?view=causal')}>Retry</a></p>
+      : !data ? <p role="status">Loading causal interactions…</p> : <>
+        <div className="study-filters">
+          <label>Gene, site or PMID <input type="search" value={query} onChange={e => { setQuery(e.target.value); setLimit(pageSize); }} /></label>
+          <label>Sign <select value={polarity} onChange={e => { setPolarity(e.target.value); setLimit(pageSize); }}>
+            <option value="">All signs ({allRows.length.toLocaleString('en-US')})</option>
+            <option value="activates">Activates / up-regulates ({allRows.filter(r => r.polarity === 'activates').length.toLocaleString('en-US')})</option>
+            <option value="inhibits">Inhibits / down-regulates ({allRows.filter(r => r.polarity === 'inhibits').length.toLocaleString('en-US')})</option>
+            <option value="mixed">Activates and inhibits ({allRows.filter(r => r.polarity === 'mixed').length})</option>
+          </select></label>
+          <label>Mechanism <select value={mechanism} onChange={e => { setMechanism(e.target.value); setLimit(pageSize); }}>
+            <option value="">All mechanisms</option>
+            {mechanisms.map(([m, n]) => <option key={m} value={m}>{m} ({n})</option>)}
+          </select></label>
+          <label><input type="checkbox" checked={directOnly} onChange={e => { setDirectOnly(e.target.checked); setLimit(pageSize); }} /> Direct only</label>
+          <label><input type="checkbox" checked={biogridOnly} onChange={e => { setBiogridOnly(e.target.checked); setLimit(pageSize); }} /> Also in BioGRID</label>
+        </div>
+        <div className="directory-bar">
+          <p role="status">{countLabel(shown.length, 'directed causal pair')}.</p>
+          <div className="directory-actions">
+            <button type="button" disabled={!shown.length} onClick={exportFiltered}>Download filtered (TSV)</button>
+            <a href={tsvPath('causal-interactions')} download="causal-interactions.tsv">Full table (TSV)</a>
+          </div>
+        </div>
+        {shown.length > 0 && <table className="data-table" aria-labelledby="causal-signaling-heading">
+          <thead><tr>
+            <th scope="col">Directed pair</th>
+            <th scope="col">Mechanism and site</th>
+            <th scope="col">PubMed support</th>
+          </tr></thead>
+          <tbody>{shown.slice(0, limit).map(row => <tr key={`${row.from_id}-${row.to_id}`}>
+            <th scope="row">
+              <a href={genePairPath(row.from, row.to)}>{row.from} to {row.to}</a>
+              <small><span className={`pol-tag pol-${row.polarity}`}>{row.polarity}</span>{row.direct ? ' direct' : ' indirect'}{row.in_biogrid ? ', also in BioGRID' : ''}</small>
+            </th>
+            <td>
+              {row.mechanisms.length ? row.mechanisms.join(', ') : row.effects.join(', ')}
+              {row.residues.length > 0 && <small>Sites: {row.residues.slice(0, 5).join(', ')}{row.residues.length > 5 ? ` (+${row.residues.length - 5})` : ''}</small>}
+            </td>
+            <td>
+              {countLabel(row.pmids.length, 'paper')}, {countLabel(row.records, 'record')}
+              <small>{row.pmids.slice(0, 3).map((pmid, i) => <span key={pmid}>
+                {i > 0 && ', '}<a href={paperUrl(pmid)} target="_blank" rel="noreferrer">PMID {pmid}</a>
+              </span>)}</small>
+            </td>
+          </tr>)}</tbody>
+        </table>}
+        {limit < shown.length && <p><button type="button" onClick={() => setLimit(limit + pageSize)}>Show more pairs ({shown.length - limit} remaining)</button></p>}
+      </>}
+  </section>;
+}
+
+function ChemicalModulatorsDirectory({ data, failed }: { data?: CrossSourceIndex; failed: boolean }) {
+  const [query, setQuery] = useState('');
+  const [polarity, setPolarity] = useState('');
+  const [drugAgeOnly, setDrugAgeOnly] = useState(false);
+  const [limit, setLimit] = useState(pageSize);
+
+  const allRows = data?.chemical_modulators ?? [];
+  const term = query.trim().toLowerCase();
+  const shown = useMemo(() => allRows.filter(row => {
+    if (polarity && row.polarity !== polarity) return false;
+    if (drugAgeOnly && !row.drugage) return false;
+    if (!term) return true;
+    return [row.compound, row.compound_id, row.gene, row.drugage?.name ?? '', ...row.mechanisms]
+      .some(v => v.toLowerCase().includes(term));
+  }), [allRows, polarity, drugAgeOnly, term]);
+
+  const exportFiltered = () => {
+    const header = ['compound', 'compound_id', 'target_gene', 'polarity', 'mechanisms', 'pmids', 'drugage_name', 'drugage_sig_increases', 'drugage_assays', 'drugage_species'];
+    const body = shown.map(r => [
+      r.compound, r.compound_id, r.gene, r.polarity, r.mechanisms.join('|'), r.pmids.join('|'),
+      r.drugage?.name ?? '', r.drugage?.significant_increases ?? '', r.drugage?.assays ?? '',
+      r.drugage ? r.drugage.species.join('|') : '',
+    ]);
+    downloadText(serializeTsv([header, ...body]), 'text/tab-separated-values;charset=utf-8', 'halo-chemical-modulators.tsv');
+  };
+
+  return <section className="study-directory" aria-labelledby="chemical-modulators-heading">
+    <h2 id="chemical-modulators-heading">Curated chemical modulators of human aging genes</h2>
+    <p>SIGNOR {data?.sources.signor?.release ?? '4.0'} records human chemical-to-protein regulation backed by PubMed citations. Where a compound also appears in HAGR DrugAge build {data?.sources.drugage?.build ?? 5}, model-organism lifespan assays are listed separately and do not imply human lifespan extension.</p>
+    {failed ? <p role="alert">The chemical modulator index could not be loaded. <a href={sitePath('compare/?view=chemicals')}>Retry</a></p>
+      : !data ? <p role="status">Loading chemical modulators…</p> : <>
+        <div className="study-filters">
+          <label>Compound or target gene <input type="search" value={query} onChange={e => { setQuery(e.target.value); setLimit(pageSize); }} /></label>
+          <label>Effect on target <select value={polarity} onChange={e => { setPolarity(e.target.value); setLimit(pageSize); }}>
+            <option value="">All effects ({allRows.length})</option>
+            <option value="inhibits">Inhibits target ({allRows.filter(r => r.polarity === 'inhibits').length})</option>
+            <option value="activates">Activates target ({allRows.filter(r => r.polarity === 'activates').length})</option>
+          </select></label>
+          <label><input type="checkbox" checked={drugAgeOnly} onChange={e => { setDrugAgeOnly(e.target.checked); setLimit(pageSize); }} /> Has DrugAge lifespan data ({allRows.filter(r => r.drugage).length})</label>
+        </div>
+        <div className="directory-bar">
+          <p role="status">{countLabel(shown.length, 'chemical-gene record')}.</p>
+          <div className="directory-actions">
+            <button type="button" disabled={!shown.length} onClick={exportFiltered}>Download filtered (TSV)</button>
+            <a href={tsvPath('chemical-modulators')} download="chemical-modulators.tsv">Full table (TSV)</a>
+          </div>
+        </div>
+        {shown.length > 0 && <table className="data-table" aria-labelledby="chemical-modulators-heading">
+          <thead><tr>
+            <th scope="col">Compound</th>
+            <th scope="col">Human target (SIGNOR)</th>
+            <th scope="col">Model-organism lifespan (DrugAge)</th>
+          </tr></thead>
+          <tbody>{shown.slice(0, limit).map(row => <tr key={`${row.compound}-${row.gene_id}`}>
+            <th scope="row">
+              {row.compound}
+              <small>{row.db}: {row.compound_id}</small>
+            </th>
+            <td>
+              <span className={`pol-tag pol-${row.polarity}`}>{row.polarity}</span>{' '}
+              <a href={entityPath(row.gene_id)}>{row.gene}</a>
+              <small>
+                {row.mechanisms.length ? row.mechanisms.join(', ') + '; ' : ''}
+                {row.pmids.slice(0, 2).map((pmid, i) => <span key={pmid}>
+                  {i > 0 && ', '}<a href={paperUrl(pmid)} target="_blank" rel="noreferrer">PMID {pmid}</a>
+                </span>)}
+              </small>
+            </td>
+            <td>
+              {row.drugage ? <>
+                <strong>{row.drugage.name}</strong>: {row.drugage.significant_increases} of {row.drugage.assays} assays increased lifespan
+                {row.drugage.max_avg_change_percent !== null && ` (max +${row.drugage.max_avg_change_percent}%)`}
+                <small>{row.drugage.species.join(', ')}{row.drugage.itp ? '; tested in NIA ITP' : ''}</small>
+              </> : <small>Not in DrugAge build {data.sources.drugage?.build ?? 5}</small>}
+            </td>
+          </tr>)}</tbody>
+        </table>}
+        {limit < shown.length && <p><button type="button" onClick={() => setLimit(limit + pageSize)}>Show more records ({shown.length - limit} remaining)</button></p>}
+      </>}
+  </section>;
+}
+
 function PairResults({ first, second }: { first: string; second: string }) {
   const [report, setReport] = useState<GeneComparison>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([api.entity('gene:' + first.toLowerCase()), api.entity('gene:' + second.toLowerCase()),
-      loadReactionIndex(controller.signal), api.studyPairs()])
-      .then(([left, right, index, studies]) => {
-        if (!controller.signal.aborted) setReport(compareGenes(left, right, index, studies));
+    Promise.all([
+      api.entity('gene:' + first.toLowerCase()),
+      api.entity('gene:' + second.toLowerCase()),
+      loadReactionIndex(controller.signal),
+      api.studyPairs(),
+      api.crossSource().catch(() => undefined),
+    ])
+      .then(([left, right, index, studies, cross]) => {
+        if (!controller.signal.aborted) setReport(compareGenes(left, right, index, studies, cross));
       }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, [first, second]);
@@ -460,6 +658,49 @@ function PairResults({ first, second }: { first: string; second: string }) {
           </dd>
         </div>
       </dl>
+    </section>
+
+    <section aria-labelledby="pair-causal"><h3 id="pair-causal">Directed causal signaling (SIGNOR {releases.signor.release})</h3>
+      {report.causal_interactions.length > 0 ? <>
+        <p>SIGNOR curates direct or indirect human causal regulation between these two gene products:</p>
+        <ul>{report.causal_interactions.map(edge => <li key={`${edge.from_id}-${edge.to_id}`}>
+          <strong>{edge.from}</strong> <span className={`pol-tag pol-${edge.polarity}`}>{edge.polarity}</span> <strong>{edge.to}</strong>
+          <small>
+            {[
+              edge.effects.join(', '),
+              edge.mechanisms.length ? `mechanism: ${edge.mechanisms.join(', ')}` : '',
+              edge.residues.length ? `sites: ${edge.residues.slice(0, 6).join(', ')}` : '',
+              edge.direct ? 'direct' : 'indirect',
+            ].filter(Boolean).join('; ')}
+            {edge.pmids.length > 0 && <> ({edge.pmids.slice(0, 3).map((pmid, i) => <span key={pmid}>
+              {i > 0 && ', '}<a href={paperUrl(pmid)} target="_blank" rel="noreferrer">PMID {pmid}</a>
+            </span>)})</>}
+          </small>
+        </li>)}</ul>
+      </> : <p>No direct SIGNOR causal edge connects {a.symbol} and {b.symbol}.</p>}
+      {(report.causal_paths.a_to_b.length > 0 || report.causal_paths.b_to_a.length > 0) && (() => {
+        const multiHop = [...report.causal_paths.a_to_b, ...report.causal_paths.b_to_a].filter(p => p.hops > 1);
+        if (!multiHop.length) return null;
+        return <div className="causal-paths">
+          <p><strong>Shortest multi-hop causal paths (up to 3 hops):</strong></p>
+          <ul>{multiHop.slice(0, 6).map((path, idx) => <li key={`${path.nodes.join('-')}-${idx}`}>
+            <span className={`pol-tag pol-${path.net_effect}`}>net: {path.net_effect}</span>{' '}
+            {path.steps.map((step, si) => <span key={`${step.from}-${step.to}`}>
+              {si === 0 && <strong>{step.from}</strong>}
+              {' '}<em className={`step-${step.polarity}`}>--[{step.polarity}{step.mechanisms[0] ? ', ' + step.mechanisms[0] : ''}{step.residues[0] ? ' ' + step.residues[0] : ''}]--&gt;</em>{' '}
+              <strong>{step.to}</strong>
+            </span>)}
+            <small>
+              {path.steps.map((s, si) => <span key={`${s.from}-${s.to}-p`}>
+                {si > 0 && '; '}
+                {s.from} to {s.to}: {s.pmids.slice(0, 2).map((pmid, pi) => <span key={pmid}>
+                  {pi > 0 && ', '}<a href={paperUrl(pmid)} target="_blank" rel="noreferrer">PMID {pmid}</a>
+                </span>)}
+              </span>)}
+            </small>
+          </li>)}</ul>
+        </div>;
+      })()}
     </section>
 
     <section aria-labelledby="pair-papers"><h3 id="pair-papers">Papers cited by both BioGRID and CellAge</h3>
@@ -519,6 +760,22 @@ function PairResults({ first, second }: { first: string; second: string }) {
         produces <em>{step.participant}</em> consumed by <strong>{step.to_gene}</strong> in{' '}
         <a href={sitePath('pathway/' + step.diagram + '/#' + step.to_glyph)}>{step.to_name}</a>
         <small>{step.diagram_name} ({step.from_reaction} to {step.to_reaction})</small>
+      </li>)}</ul>
+    </section>}
+
+    {report.chemical_modulators.length > 0 && <section aria-labelledby="pair-chemicals">
+      <h3 id="pair-chemicals">Curated chemical modulators ({report.chemical_modulators.length})</h3>
+      <p>Human chemical-to-target regulation curated in SIGNOR {releases.signor.release}, paired with HAGR DrugAge build {releases.drugage.build} model-organism lifespan records where matched.</p>
+      <ul>{report.chemical_modulators.slice(0, 12).map(chem => <li key={`${chem.compound}-${chem.gene_id}`}>
+        <strong>{chem.compound}</strong> <span className={`pol-tag pol-${chem.polarity}`}>{chem.polarity}</span> <strong>{chem.gene}</strong>
+        <small>
+          {chem.db}: {chem.compound_id}
+          {chem.mechanisms.length ? `; ${chem.mechanisms.join(', ')}` : ''}
+          {chem.pmids.length > 0 && <> ({chem.pmids.slice(0, 2).map((pmid, i) => <span key={pmid}>
+            {i > 0 && ', '}<a href={paperUrl(pmid)} target="_blank" rel="noreferrer">PMID {pmid}</a>
+          </span>)})</>}
+          {chem.drugage && ` | DrugAge (${chem.drugage.name}): ${chem.drugage.significant_increases} of ${chem.drugage.assays} model-organism assays increased lifespan (${chem.drugage.species.slice(0, 3).join(', ')})`}
+        </small>
       </li>)}</ul>
     </section>}
 

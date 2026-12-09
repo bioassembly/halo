@@ -97,6 +97,80 @@ export interface CrossSourceReactionMeta {
   inhibitors?: string[];
 }
 
+export interface LongevityMapSummary {
+  studies: number;
+  significant: number;
+  non_significant: number;
+  populations: string[];
+  pmids: string[];
+}
+
+export interface ExpressionSignature {
+  direction: 'overexpressed' | 'underexpressed';
+  overexpressed: number;
+  underexpressed: number;
+  p_value: number;
+}
+
+export interface ClinicalDrug {
+  name: string;
+  stage: string;
+  id: string;
+}
+
+export interface ClinicalProfile {
+  ensembl_id: string;
+  is_essential: boolean | null;
+  sm_tractable: boolean;
+  ab_tractable: boolean;
+  protac_tractable: boolean;
+  sm_buckets: string[];
+  max_clinical_stage: string | null;
+  clinical_drug_count: number;
+  top_drugs: ClinicalDrug[];
+  safety_liability_count: number;
+  safety_events: string[];
+  clinvar_count: number;
+  clinvar_diseases: string[];
+  gnomad_loeuf?: number | null;
+  hq_probes?: string[];
+  is_secreted?: boolean;
+  is_membrane?: boolean;
+  is_cancer_driver?: boolean;
+  tissue_specificity?: number | null;
+  mouse_ortholog_pct?: number | null;
+  subcellular_locations?: string[];
+}
+
+export interface SenMayoAnnotation {
+  classification: string;
+  state: 'Secreted' | 'Transmembrane' | 'Intracellular' | string;
+}
+
+export interface SenMayoPanelEntry {
+  symbol: string;
+  halo_symbol: string | null;
+  entrez: string | null;
+  classification: string;
+  state: string;
+}
+
+export interface AgeDiseaseHit {
+  id: string;
+  name: string;
+  g: number | null;
+  c: number | null;
+}
+
+export interface AgeDiseaseMeta {
+  id: string;
+  name: string;
+  category: string;
+  gene_count: number;
+  genetic_count: number;
+  clinical_count: number;
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -107,6 +181,18 @@ export interface GeneProfile {
   processes: string[];
   reaction_count: number;
   biogrid_partners: number;
+  longevitymap?: LongevityMapSummary | null;
+  expression_signature?: ExpressionSignature | null;
+  senmayo?: SenMayoAnnotation | null;
+  age_diseases?: AgeDiseaseHit[];
+  age_disease_count?: number;
+  causal_out?: number;
+  causal_in?: number;
+  switchpoint_count?: number;
+  chemical_count?: number;
+  has_drugage?: boolean;
+  clinical?: ClinicalProfile | null;
+  layer_count?: number;
 }
 
 export interface ReactionPair {
@@ -160,20 +246,79 @@ export interface ProcessBridge {
   papers: number;
 }
 
+export type CausalPolarity = 'activates' | 'inhibits' | 'mixed' | 'unknown';
+
+export interface CausalInteraction {
+  from: string;
+  to: string;
+  from_id: string;
+  to_id: string;
+  from_entrez: string;
+  to_entrez: string;
+  polarity: CausalPolarity;
+  effects: string[];
+  mechanisms: string[];
+  residues: string[];
+  direct: boolean;
+  records: number;
+  pmids: string[];
+  signor_ids: string[];
+  in_biogrid: boolean;
+  biogrid_relation_id: string | null;
+  senescence_effects: [string | null, string | null];
+}
+
+export interface DrugAgeSummary {
+  name: string;
+  assays: number;
+  significant_increases: number;
+  max_avg_change_percent: number | null;
+  species: string[];
+  itp: boolean;
+}
+
+export interface ChemicalModulator {
+  compound: string;
+  db: string;
+  compound_id: string;
+  gene: string;
+  gene_id: string;
+  entrez: string;
+  polarity: CausalPolarity;
+  effects: string[];
+  mechanisms: string[];
+  direct: boolean;
+  records: number;
+  pmids: string[];
+  drugage: DrugAgeSummary | null;
+}
+
 export interface CrossSourceIndex {
   sources: {
     genage: { build: number };
     cellage: { build: number };
+    cellage_signatures?: { build: number; license: string };
+    longevitymap?: { build: number; license: string };
     biogrid: { release: string };
     reactome: { release: number; diagrams: number };
+    signor?: { release: string; license: string };
+    drugage?: { build: number; license: string };
+    clinvar?: { build: string; license: string };
+    opentargets?: { release: string; license: string };
+    senmayo?: { release: string; license: string; total_genes: number; atlas_matched: number };
+    age_disease_proxies?: { release: string; license: string; diseases: number; genes: number; rows: number };
   };
   processes: CrossSourceProcess[];
+  age_diseases?: AgeDiseaseMeta[];
   reactions: Record<string, CrossSourceReactionMeta>;
   gene_profiles: Record<string, GeneProfile>;
+  senmayo_panel?: SenMayoPanelEntry[];
   reaction_pairs: ReactionPair[];
   gap_candidates: GapCandidate[];
   switchpoint_reactions: SwitchpointReaction[];
   process_bridges: ProcessBridge[];
+  causal_interactions?: CausalInteraction[];
+  chemical_modulators?: ChemicalModulator[];
 }
 
 export interface SearchResponse {

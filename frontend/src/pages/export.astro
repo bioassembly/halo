@@ -25,6 +25,7 @@ const formats = [
       </tr>)}</tbody>
     </table>
     <p class="export-meta"><a href={sitePath('data/sources.json')} download="sources.json">Source manifest</a>
+      <a href={sitePath('data/ro-crate-metadata.json')} download="ro-crate-metadata.json">RO-Crate 1.1 metadata</a>
       <a href={sitePath('data/context.jsonld')}>JSON-LD context</a>
       <a href={sitePath('data/vocabulary.jsonld')}>RDF vocabulary</a>
       <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a>
@@ -41,14 +42,49 @@ const formats = [
     <a href={sitePath('data/reaction-assignments.tsv')} download="reaction-assignments.tsv">Download reaction assignments (TSV)</a>
     or <a href={sitePath('data/reactome-gene-events.json')} download="reactome-gene-events.json">JSON</a>.</p>
   <h2>Cross-source research tables</h2>
-  <p>Derived directly from the pinned GenAge, CellAge, BioGRID and Reactome releases by exact NCBI Gene ID and PMID joins.</p>
+  <p>Derived directly from the pinned GenAge, CellAge, BioGRID, Reactome, SIGNOR and DrugAge releases by exact identifier and PMID joins.</p>
   <table class="data-table" aria-label="Cross-source research downloads">
     <thead><tr><th scope="col">Table</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
     <tbody>
       <tr>
         <th scope="row">Complete cross-source index</th>
-        <td>All 1,060 gene profiles, 460 physically bound co-reaction pairs, 44 GenAge-only candidates, 296 opposing-senescence reactions and 1,111 cross-process bridges.</td>
+        <td>All 1,060 gene profiles, 2,545 SIGNOR directed causal pairs, 325 chemical modulators (with DrugAge links), 460 physically bound co-reaction pairs, 44 GenAge-only candidates, 296 opposing-senescence reactions and 1,111 cross-process bridges.</td>
         <td><a href={isPages ? sitePath('data/cross-source.json') : sitePath('api/v1/export/cross-source')} download="cross-source.json">cross-source.json</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Multi-layer aging target profiles</th>
+        <td>All 1,060 human aging genes scored transparently across 10 source layers (GenAge, CellAge, CellAge expression signatures, SenMayo in-vivo SASP, LongevityMap human genetics, SIGNOR causal degree, Reactome switchpoints, SIGNOR/DrugAge modulators, Open Targets clinical drugs and ClinVar human conditions).</td>
+        <td><a href={isPages ? sitePath('data/target-profiles.tsv') : sitePath('api/v1/export/cross-source/target-profiles.tsv')} download="target-profiles.tsv">target-profiles.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">SenMayo in-vivo SASP benchmark (Saul et al., 2022)</th>
+        <td>All 125 human SenMayo senescence and SASP genes (CC BY 4.0) with cellular state (Secreted, Transmembrane, Intracellular), classification and exact joins to 33 HALO atlas genes, CellAge effects, SIGNOR degree and Open Targets clinical stage.</td>
+        <td><a href={isPages ? sitePath('data/senmayo-sasp.tsv') : sitePath('api/v1/export/cross-source/senmayo-sasp.tsv')} download="senmayo-sasp.tsv">senmayo-sasp.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Clinical tractability, safety and ClinVar</th>
+        <td>All 1,060 human aging genes mapped to Open Targets 26.09 (CC0) approved and clinical-stage drugs, small-molecule/antibody/PROTAC tractability, DepMap essentiality, safety liabilities and NCBI ClinVar (Public Domain) human clinical conditions.</td>
+        <td><a href={isPages ? sitePath('data/clinical-tractability.tsv') : sitePath('api/v1/export/cross-source/clinical-tractability.tsv')} download="clinical-tractability.tsv">clinical-tractability.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Age-related disease proxy links (Open Targets)</th>
+        <td>1,155 strictly human genetic and clinical trial target-disease associations (excluding text-mining-only scores) linking 559 HALO genes to 12 canonical age-related diseases, including 138 pleiotropic multi-disease hubs spanning 3+ indications.</td>
+        <td><a href={isPages ? sitePath('data/age-disease-proxies.tsv') : sitePath('api/v1/export/cross-source/age-disease-proxies.tsv')} download="age-disease-proxies.tsv">age-disease-proxies.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Directed causal signaling (SIGNOR 4.0)</th>
+        <td>2,545 curated human protein-to-protein causal interactions across 708 aging genes with activates/inhibits polarity, mechanism, phosphorylation site, directness, PMIDs and BioGRID overlap.</td>
+        <td><a href={isPages ? sitePath('data/causal-interactions.tsv') : sitePath('api/v1/export/cross-source/causal-interactions.tsv')} download="causal-interactions.tsv">causal-interactions.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Chemical modulators (SIGNOR and DrugAge)</th>
+        <td>325 curated human chemical-to-aging-gene interactions across 226 compounds and 146 genes, cross-referenced with HAGR DrugAge build 5 model-organism lifespan assays where matched.</td>
+        <td><a href={isPages ? sitePath('data/chemical-modulators.tsv') : sitePath('api/v1/export/cross-source/chemical-modulators.tsv')} download="chemical-modulators.tsv">chemical-modulators.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Compound-to-hallmark repurposing screen</th>
+        <td>All 226 curated SIGNOR human chemical modulators ranked by 2-hop Reactome hallmark reach, CellAge senescence balance, SenMayo SASP suppression, signed feedback-loop count and HAGR DrugAge lifespan status.</td>
+        <td><a href={isPages ? sitePath('data/compound-hallmark-screen.tsv') : sitePath('api/v1/export/cross-source/compound-hallmark-screen.tsv')} download="compound-hallmark-screen.tsv">compound-hallmark-screen.tsv</a></td>
       </tr>
       <tr>
         <th scope="row">Opposing reaction pairs</th>
@@ -69,6 +105,16 @@ const formats = [
         <th scope="row">Cross-process physical bridges</th>
         <td>1,111 BioGRID physical pairs connecting genes in disjoint Reactome aging processes.</td>
         <td><a href={isPages ? sitePath('data/process-bridges.tsv') : sitePath('api/v1/export/cross-source/process-bridges.tsv')} download="process-bridges.tsv">process-bridges.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Signed causal feedback loops</th>
+        <td>225 curated 2-node and 3-node closed cycles in SIGNOR 4.0 across human aging genes (negative homeostatic vs positive bistable switches, with hallmark span and PMIDs).</td>
+        <td><a href={isPages ? sitePath('data/feedback-loops.tsv') : sitePath('api/v1/export/cross-source/feedback-loops.tsv')} download="feedback-loops.tsv">feedback-loops.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Causal-vs-senescence paradoxes</th>
+        <td>784 SIGNOR directed causal pairs whose molecular sign contrasts with reported CellAge senescence phenotypes, split by matched vs mixed cancer/non-cancer cell context.</td>
+        <td><a href={isPages ? sitePath('data/causal-paradoxes.tsv') : sitePath('api/v1/export/cross-source/causal-paradoxes.tsv')} download="causal-paradoxes.tsv">causal-paradoxes.tsv</a></td>
       </tr>
     </tbody>
   </table>

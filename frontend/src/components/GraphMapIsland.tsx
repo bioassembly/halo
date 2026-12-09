@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type CrossSourceIndex, type Evidence, type GeneProfile } from '../lib/api';
 import { assayMethods, assaysByPaper, countLabel } from '../lib/assays';
+import { buildTargetDossierMarkdown } from '../lib/dossier';
+import { downloadText } from '../lib/download';
 import {
   atlasFigure,
   enrichConnections,
@@ -23,7 +25,7 @@ import CellAgeObservations from './CellAgeObservations';
 import PathwayFigure from './PathwayFigure';
 
 const validInteractions = new Set<InteractionFilter>([
-  '', 'shared-reaction', 'biochemical', 'direct', 'complex', 'opposing', 'induces', 'inhibits', 'genage-only',
+  '', 'inhibits-edge', 'activates-edge', 'shared-reaction', 'biochemical', 'direct', 'complex', 'opposing', 'induces', 'inhibits', 'genage-only',
 ]);
 
 function partnerEffectBadge(profile?: GeneProfile) {
@@ -186,9 +188,22 @@ export default function GraphMapIsland() {
   }) : [];
 
   const filterActive = Boolean(filter.trim() || interaction);
+  const inhibitsEdgeCount = enriched.filter(d => d.edgeVisual === 'inhibits' || d.edgeVisual === 'mixed').length;
+  const activatesEdgeCount = enriched.filter(d => d.edgeVisual === 'activates' || d.edgeVisual === 'mixed').length;
   const sharedReactionCount = enriched.filter(d => d.sharedReactions.length > 0).length;
   const biochemCount = enriched.filter(d => d.connection.link.kind === 'interaction' && d.assayKind === 'biochemical').length;
   const opposingCount = enriched.filter(d => d.connection.link.kind === 'interaction' && d.opposing).length;
+  const geneCausal = useMemo(() => {
+    if (!active || !cross?.causal_interactions) return { outgoing: [], incoming: [] };
+    return {
+      outgoing: cross.causal_interactions.filter(c => c.from_id === active.id),
+      incoming: cross.causal_interactions.filter(c => c.to_id === active.id),
+    };
+  }, [active, cross]);
+  const geneChemicals = useMemo(
+    () => (active && cross?.chemical_modulators ? cross.chemical_modulators.filter(c => c.gene_id === active.id) : []),
+    [active, cross],
+  );
 
   return <section className="graph-panel" aria-label="Gene atlas">
     <div className="graph-toolbar">
@@ -243,6 +258,8 @@ export default function GraphMapIsland() {
               {layer !== 'aging' && <label className="connection-filter">Interaction type
                 <select value={interaction} onChange={event => focus({ ...view, edge: undefined, interaction: event.target.value as InteractionFilter }, 'replace')}>
                   <option value="">All types</option>
+                  {inhibitsEdgeCount > 0 && <option value="inhibits-edge">Inhibits / down-regulates ({inhibitsEdgeCount})</option>}
+                  {activatesEdgeCount > 0 && <option value="activates-edge">Activates / up-regulates ({activatesEdgeCount})</option>}
                   {sharedReactionCount > 0 && <option value="shared-reaction">Shared Reactome reaction ({sharedReactionCount})</option>}
                   {biochemCount > 0 && <option value="biochemical">Biochemical activity ({biochemCount})</option>}
                   <option value="direct">Direct binding / structural</option>
@@ -291,17 +308,129 @@ export default function GraphMapIsland() {
                 ? `CellAge: ${anchorProfile.cellage_effect.toLowerCase()} senescence${anchorProfile.cellage_cancer === 'Yes' ? ' (cancer cells)' : anchorProfile.cellage_cancer === 'No' ? ' (non-cancer cells)' : ''}`
                 : 'No CellAge senescence record'}
               {anchorProfile.genage_basis ? `; GenAge: ${anchorProfile.genage_basis}` : ''}
+              {anchorProfile.expression_signature ? `; Senescence expression: ${anchorProfile.expression_signature.direction}` : ''}
+              {anchorProfile.senmayo ? `; SenMayo SASP: ${anchorProfile.senmayo.state} (${anchorProfile.senmayo.classification})` : ''}
+              {anchorProfile.longevitymap ? `; LongevityMap: ${anchorProfile.longevitymap.significant}/${anchorProfile.longevitymap.studies} significant human studies` : ''}
             </p>}
           </div>
           <button type="button" aria-label="Clear selection" onClick={() => {
             focus({ layer: 'overview', reactome: view.reactome }); setQuery(''); queryInput.current?.focus(); setShowMatches(false);
           }}>×</button>
         </div>
-        <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
+        <div className="inspector-primary-actions">
+          <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
+          {active.type === 'Gene' && cross && (
+            <button
+              type="button"
+              className="dossier-btn"
+              onClick={() => {
+                const doc = buildTargetDossierMarkdown(cross, active.id);
+                if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
+              }}
+            >
+              Download target dossier (MD)
+            </button>
+          )}
+        </div>
         {!!pathwayLinks.length && <ul className="atlas-pathway-links">{pathwayLinks.map(path => <li key={path.id}>
           <a href={sitePath(`?pathway=${path.id}&molecule=${path.node}`)}>{path.title}</a>
         </li>)}</ul>}
         {active.type === 'Gene' && <><GeneReactionLink entrez={active.ids?.entrez} /><PathwayMemberships entrez={active.ids?.entrez} /></>}
+        {active.type === 'Gene' && (geneCausal.outgoing.length > 0 || geneCausal.incoming.length > 0) && (
+          <details className="inspector-causal">
+            <summary>SIGNOR causal signaling ({geneCausal.outgoing.length + geneCausal.incoming.length} directed pairs)</summary>
+            {geneCausal.outgoing.length > 0 && <p>
+              <a href={sitePath(`cascade/?gene=${encodeURIComponent(active.label)}&action=inhibit`)}>Simulate inhibiting {active.label}</a>
+              {' | '}
+              <a href={sitePath(`cascade/?gene=${encodeURIComponent(active.label)}&action=activate`)}>activating {active.label}</a>
+            </p>}
+            {geneCausal.outgoing.length > 0 && <>
+              <p className="causal-subhead">{active.label} regulates ({geneCausal.outgoing.length}):</p>
+              <ul>{geneCausal.outgoing.slice(0, 12).map(edge => <li key={`out-${edge.to_id}`}>
+                <span className={`pol-tag pol-${edge.polarity}`}>{edge.polarity}</span>{' '}
+                <button type="button" className="inline-gene-btn" onClick={() => choose(edge.to_id)}>{edge.to}</button>
+                {(edge.mechanisms.length > 0 || edge.residues.length > 0) && (
+                  <small>{[edge.mechanisms[0], edge.residues.slice(0, 2).join(', ')].filter(Boolean).join(' at ')}</small>
+                )}
+              </li>)}</ul>
+            </>}
+            {geneCausal.incoming.length > 0 && <>
+              <p className="causal-subhead">Regulators of {active.label} ({geneCausal.incoming.length}):</p>
+              <ul>{geneCausal.incoming.slice(0, 12).map(edge => <li key={`in-${edge.from_id}`}>
+                <button type="button" className="inline-gene-btn" onClick={() => choose(edge.from_id)}>{edge.from}</button>{' '}
+                <span className={`pol-tag pol-${edge.polarity}`}>{edge.polarity}</span> {active.label}
+                {(edge.mechanisms.length > 0 || edge.residues.length > 0) && (
+                  <small>{[edge.mechanisms[0], edge.residues.slice(0, 2).join(', ')].filter(Boolean).join(' at ')}</small>
+                )}
+              </li>)}</ul>
+            </>}
+          </details>
+        )}
+        {active.type === 'Gene' && geneChemicals.length > 0 && (
+          <details className="inspector-causal">
+            <summary>Chemical modulators ({geneChemicals.length} in SIGNOR{geneChemicals.some(c => c.drugage) ? ', with DrugAge' : ''})</summary>
+            <ul>{geneChemicals.slice(0, 10).map(chem => <li key={`${chem.compound}-${chem.gene_id}`}>
+              <strong>{chem.compound}</strong>{' '}
+              <span className={`pol-tag pol-${chem.polarity}`}>{chem.polarity}</span> {active.label}
+              {chem.pmids[0] && <> (<a href={`https://pubmed.ncbi.nlm.nih.gov/${chem.pmids[0]}/`} target="_blank" rel="noreferrer">PMID {chem.pmids[0]}</a>)</>}
+              {chem.drugage && (
+                <small>DrugAge ({chem.drugage.name}): {chem.drugage.significant_increases} of {chem.drugage.assays} model-organism assays increased lifespan ({chem.drugage.species.slice(0, 3).join(', ')}).</small>
+              )}
+            </li>)}</ul>
+          </details>
+        )}
+        {active.type === 'Gene' && anchorProfile?.clinical && (
+          <details className="inspector-causal">
+            <summary>
+              Clinical tractability &amp; ClinVar ({anchorProfile.clinical.clinical_drug_count} clinical {anchorProfile.clinical.clinical_drug_count === 1 ? 'drug' : 'drugs'}, {anchorProfile.clinical.clinvar_count} ClinVar)
+            </summary>
+            <p className="causal-subhead">
+              Open Targets 26.09 (<a href={`https://platform.opentargets.org/target/${anchorProfile.clinical.ensembl_id}`} target="_blank" rel="noreferrer">{anchorProfile.clinical.ensembl_id}</a>):
+            </p>
+            <ul>
+              <li>
+                <strong>Clinical stage:</strong>{' '}
+                {anchorProfile.clinical.max_clinical_stage
+                  ? `${anchorProfile.clinical.max_clinical_stage.replaceAll('_', ' ')} (${anchorProfile.clinical.clinical_drug_count} drugs)`
+                  : 'No clinical drug'}
+                {anchorProfile.clinical.top_drugs.length > 0 && (
+                  <small>Top drugs: {anchorProfile.clinical.top_drugs.map(d => `${d.name} (${d.stage.replaceAll('_', ' ')})`).join(', ')}</small>
+                )}
+              </li>
+              <li>
+                <strong>Modalities &amp; safety:</strong>{' '}
+                {[anchorProfile.clinical.sm_tractable && 'Small molecule', anchorProfile.clinical.ab_tractable && 'Antibody', anchorProfile.clinical.protac_tractable && 'PROTAC'].filter(Boolean).join(', ') || 'None flagged'}
+                <small>
+                  DepMap: {anchorProfile.clinical.is_essential === true ? 'essential in human cells' : anchorProfile.clinical.is_essential === false ? 'non-essential in human cells' : 'not assessed'}.
+                  {anchorProfile.clinical.gnomad_loeuf != null ? ` gnomAD LOEUF: ${anchorProfile.clinical.gnomad_loeuf.toFixed(2)}.` : ''}
+                  {anchorProfile.clinical.is_cancer_driver ? ' Flagged human cancer driver.' : ''}
+                  {' '}Safety liabilities: {anchorProfile.clinical.safety_liability_count}
+                  {anchorProfile.clinical.safety_events.length > 0 ? ` (${anchorProfile.clinical.safety_events.slice(0, 3).join(', ')})` : ''}.
+                </small>
+              </li>
+              {((anchorProfile.clinical.hq_probes?.length ?? 0) > 0 || anchorProfile.clinical.is_secreted || anchorProfile.clinical.is_membrane || anchorProfile.clinical.mouse_ortholog_pct != null) && <li>
+                <strong>Wet-lab probes &amp; localization:</strong>{' '}
+                {anchorProfile.clinical.hq_probes?.length ? `HQ probes: ${anchorProfile.clinical.hq_probes.slice(0, 3).join(', ')}` : 'No HQ chemical probe'}
+                <small>
+                  {[
+                    anchorProfile.clinical.is_secreted && 'Secreted',
+                    anchorProfile.clinical.is_membrane && 'Membrane',
+                    anchorProfile.clinical.subcellular_locations?.slice(0, 2).join(', '),
+                    anchorProfile.clinical.mouse_ortholog_pct != null && `Mouse identity: ${anchorProfile.clinical.mouse_ortholog_pct}%`,
+                  ].filter(Boolean).join('; ')}
+                </small>
+              </li>}
+              {anchorProfile.clinical.clinvar_diseases.length > 0 && <li>
+                <strong>ClinVar human conditions ({anchorProfile.clinical.clinvar_count}):</strong>{' '}
+                {anchorProfile.clinical.clinvar_diseases.join('; ')}
+              </li>}
+              {(anchorProfile.age_diseases?.length ?? 0) > 0 && <li>
+                <strong>Age-related disease proxies ({anchorProfile.age_diseases!.length}):</strong>{' '}
+                {anchorProfile.age_diseases!.map(d => `${d.name} (${[d.g !== null && 'genetics', d.c !== null && 'clinical'].filter(Boolean).join('+')})`).join('; ')}
+              </li>}
+            </ul>
+          </details>
+        )}
         {inspected && inspectedDetail && <PairPreview key={inspected.link.id} id={active.id} from={active.label}
           to={inspected.entity.label} record={inspected.link} detail={inspectedDetail} anchorProfile={anchorProfile}
           clear={() => focus({ ...view, edge: undefined })}
@@ -320,7 +449,7 @@ export default function GraphMapIsland() {
                   <td><button type="button" aria-pressed={selectedEdge === link.id}
                     onClick={() => focus({ ...view, edge: link.id })}
                     aria-label={`Preview ${active.label} and ${entity.label}`}>{entity.label}</button>
-                    <span><i className={`line-key ${detail.sharedReactions.length ? 'reactome' : link.kind}`} />{relationLabel(link)}</span>
+                    <span><i className={`line-key ${detail.edgeVisual}`} />{relationLabel(link)}</span>
                     {(extra || badge) && <span className="partner-detail">
                       {[extra, badge].filter(Boolean).join('; ')}
                     </span>}
@@ -401,6 +530,24 @@ function PairPreview({ id, from, to, record, detail, anchorProfile, clear, explo
       </span>)}
     </p>}
     <p>BioGRID physical assays are undirected and can detect direct binding, enzymatic activity or association within a complex.</p>
+    {detail.causalLinks.length > 0 && <div className="pair-reactions">
+      <strong>Directed causal signaling (SIGNOR 4.0)</strong>
+      <ul>{detail.causalLinks.map(edge => <li key={`${edge.from_id}-${edge.to_id}`}>
+        <span className={`pol-tag pol-${edge.polarity}`}>{edge.polarity}</span>{' '}
+        <strong>{edge.from}</strong> to <strong>{edge.to}</strong>
+        <span>
+          {[
+            edge.effects.join(', '),
+            edge.mechanisms.length ? `mechanism: ${edge.mechanisms.join(', ')}` : '',
+            edge.residues.length ? `sites: ${edge.residues.slice(0, 4).join(', ')}` : '',
+            edge.direct ? 'direct' : 'indirect',
+          ].filter(Boolean).join('; ')}
+          {edge.pmids.length > 0 && <> ({edge.pmids.slice(0, 2).map((pmid, idx) => <span className="inline-method" key={pmid}>
+            {idx > 0 && ', '}<a href={`https://pubmed.ncbi.nlm.nih.gov/${pmid}/`} target="_blank" rel="noreferrer">PMID {pmid}</a>
+          </span>)})</>}
+        </span>
+      </li>)}</ul>
+    </div>}
     {detail.sharedReactions.length > 0 && <div className="pair-reactions">
       <strong>Shared Reactome reactions ({detail.sharedReactions.length})</strong>
       <ul>{detail.sharedReactions.slice(0, 3).map(rxn => {

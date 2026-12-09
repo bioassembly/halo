@@ -1,6 +1,8 @@
 import { entityPath, genePairPath, sitePath } from "../lib/site";
 import { useEffect, useState } from 'react';
 import { api, type EntityDetail } from '../lib/api';
+import { buildTargetDossierMarkdown } from '../lib/dossier';
+import { downloadText } from '../lib/download';
 import pathways from '../data/pathways.json';
 import EvidenceList from './EvidenceList';
 import PathwayMemberships from './PathwayMemberships';
@@ -42,6 +44,12 @@ export default function EntityIsland() {
     {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
     <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
       {entity.type === 'Gene' && <a href={genePairPath(entity.label)}>Compare {entity.label} with another gene</a>}
+      {entity.type === 'Gene' && <button type="button" onClick={() => {
+        api.crossSource().then(cs => {
+          const doc = buildTargetDossierMarkdown(cs, entity.id);
+          if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
+        }).catch(() => {});
+      }}>Download target dossier (MD)</button>}
       <GeneReactionLink entrez={entity.ids?.entrez} />
       {!!interactions.length && <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a>}
       {pathwayLinks.map(link => <a key={link.url} href={link.url}>View in {link.label}</a>)}

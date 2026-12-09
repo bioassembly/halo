@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TargetWorkbench from '../components/TargetWorkbench';
+import { isPages, sitePath } from '../lib/site';
+---
+<BaseLayout title="Aging target workbench | HALO" wide description="Filter and prioritize all 1,060 human aging genes transparently across GenAge, CellAge, senescence expression signatures, LongevityMap human genetics, SIGNOR causal signaling, Reactome switchpoints and chemical modulators.">
+  <h1>Human aging target workbench</h1>
+  <p>Filter and rank all 1,060 human aging genes across ten independent, SHA-256-verified evidence layers without opaque black-box scores: GenAge, CellAge perturbations, CellAge expression meta-signatures, SenMayo in-vivo SASP (Saul et al., 2022), LongevityMap human longevity genetics, SIGNOR causal signaling, Reactome opposing-senescence reactions, curated chemical modulators (with DrugAge lifespan links), Open Targets 26.09 clinical drugs, tractability and safety liabilities, and NCBI ClinVar human clinical conditions.</p>
+  <div class="targets-page"><TargetWorkbench client:load /></div>
+  <noscript><p>Enable JavaScript for interactive filtering or download <a href={isPages ? sitePath('data/target-profiles.tsv') : sitePath('api/v1/export/cross-source/target-profiles.tsv')}>target-profiles.tsv</a>.</p></noscript>
+</BaseLayout>
+
+<style>
+  .targets-page :global(.target-presets) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; font-size: .86rem;
+  }
+  .targets-page :global(.target-presets span) { font-weight: 600; color: var(--subtle); }
+  .targets-page :global(.target-presets button) { font-size: .82rem; padding: 4px 9px; }
+  .targets-page :global(.target-filters) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end;
+    gap: 10px 14px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px;
+  }
+  .targets-page :global(.target-filters > label) { display: grid; gap: 4px; font-size: .86rem; font-weight: 600; min-width: 0; }
+  .targets-page :global(.target-filters :is(input[type=search], select)) { width: 100%; min-width: 0; font-weight: 400; }
+  .targets-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
+  .targets-page :global(.target-checks) {
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px;
+    padding-top: 6px; border-top: 1px solid var(--line); font-size: .86rem;
+  }
+  .targets-page :global(.target-checks label) { display: inline-flex; align-items: center; gap: 5px; }
+  .targets-page :global(.target-bar) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; margin: 14px 0 10px;
+  }
+  .targets-page :global(.target-bar p) { margin: 0; }
+  .targets-page :global(.target-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .9rem; }
+  .targets-page :global(.target-table) { font-size: .88rem; }
+  .targets-page :global(.target-table small) { display: block; font-weight: 400; color: var(--subtle); }
+  .targets-page :global(.sig-tag) { font-weight: 600; }
+  .targets-page :global(.sig-overexpressed) { color: #991b1b; }
+  .targets-page :global(.sig-underexpressed) { color: #1d4ed8; }
+  .targets-page :global(.da-badge) { color: #166534; font-weight: 600; }
+  .targets-page :global(.stage-tag) { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .76rem; font-weight: 700; }
+  .targets-page :global(.stage-approved) { background: #e8f7ee; color: #166534; }
+  .targets-page :global(.stage-clinical) { background: #e8f0fe; color: #1d4ed8; }
+  @media (max-width: 680px) {
+    .targets-page :global(.target-table :is(th, td)) { font-size: .81rem; padding: 6px 4px; }
+  }
+</style>

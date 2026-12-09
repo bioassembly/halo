@@ -1,6 +1,6 @@
-import { biogrid, cellage, genage } from '../../../data/sources/manifest.json';
+import { biogrid, cellage, drugage, genage, signor } from '../../../data/sources/manifest.json';
 import citations from '../data/cellage-papers.json';
-import type { EntityDetail, StudyPair } from './api';
+import type { CausalInteraction, CausalPolarity, ChemicalModulator, CrossSourceIndex, EntityDetail, StudyPair } from './api';
 import { pathwayById, pathways } from './atlasPathways';
 import type { ReactionIndex } from './reactionSearch';
 
@@ -153,7 +153,108 @@ function consecutiveReactions(
     || x.participant.localeCompare(y.participant, 'en'));
 }
 
-export function compareGenes(left: EntityDetail, right: EntityDetail, index: ReactionIndex, studies: StudyPair[]) {
+export interface CausalPathStep {
+  from: string;
+  to: string;
+  polarity: CausalPolarity;
+  mechanisms: string[];
+  residues: string[];
+  direct: boolean;
+  pmids: string[];
+}
+
+export interface CausalPath {
+  hops: number;
+  nodes: string[];
+  net_effect: CausalPolarity;
+  steps: CausalPathStep[];
+}
+
+function netPathPolarity(steps: CausalInteraction[]): CausalPolarity {
+  let sign = 1;
+  for (const step of steps) {
+    if (step.polarity === 'activates') continue;
+    if (step.polarity === 'inhibits') sign = -sign;
+    else if (step.polarity === 'mixed') return 'mixed';
+    else return 'unknown';
+  }
+  return sign > 0 ? 'activates' : 'inhibits';
+}
+
+export function shortestCausalPaths(
+  edges: CausalInteraction[],
+  sourceId: string,
+  targetId: string,
+  maxHops = 3,
+  maxPaths = 5,
+): CausalPath[] {
+  if (!edges.length || sourceId === targetId) return [];
+  const adj = new Map<string, CausalInteraction[]>();
+  for (const edge of edges) {
+    let list = adj.get(edge.from_id);
+    if (!list) { list = []; adj.set(edge.from_id, list); }
+    list.push(edge);
+  }
+  const queue: [string, CausalInteraction[]][] = [[sourceId, []]];
+  const found: CausalInteraction[][] = [];
+  let shortest: number | undefined;
+  const bestDepth = new Map<string, number>([[sourceId, 0]]);
+
+  for (let head = 0; head < queue.length; head++) {
+    const [node, path] = queue[head];
+    const depth = path.length;
+    if ((shortest !== undefined && depth >= shortest) || depth >= maxHops) continue;
+    const visited = new Set([sourceId, ...path.map(s => s.to_id)]);
+    for (const edge of adj.get(node) ?? []) {
+      const next = edge.to_id;
+      if (visited.has(next)) continue;
+      const nextPath = [...path, edge];
+      if (next === targetId) {
+        shortest = nextPath.length;
+        found.push(nextPath);
+        continue;
+      }
+      const prev = bestDepth.get(next);
+      if (prev === undefined || depth + 1 <= prev) {
+        bestDepth.set(next, depth + 1);
+        queue.push([next, nextPath]);
+      }
+    }
+  }
+
+  found.sort((x, y) => {
+    const dx = Number(!x.every(s => s.direct)) - Number(!y.every(s => s.direct));
+    if (dx !== 0) return dx;
+    const minP = Math.min(...y.map(s => s.pmids.length)) - Math.min(...x.map(s => s.pmids.length));
+    if (minP !== 0) return minP;
+    const sumP = y.reduce((n, s) => n + s.pmids.length, 0) - x.reduce((n, s) => n + s.pmids.length, 0);
+    if (sumP !== 0) return sumP;
+    return [x[0].from, ...x.map(s => s.to)].join('>').localeCompare([y[0].from, ...y.map(s => s.to)].join('>'));
+  });
+
+  return found.slice(0, maxPaths).map(steps => ({
+    hops: steps.length,
+    nodes: [steps[0].from, ...steps.map(s => s.to)],
+    net_effect: netPathPolarity(steps),
+    steps: steps.map(s => ({
+      from: s.from,
+      to: s.to,
+      polarity: s.polarity,
+      mechanisms: s.mechanisms,
+      residues: s.residues,
+      direct: s.direct,
+      pmids: s.pmids.slice(0, 3),
+    })),
+  }));
+}
+
+export function compareGenes(
+  left: EntityDetail,
+  right: EntityDetail,
+  index: ReactionIndex,
+  studies: StudyPair[],
+  cross?: CrossSourceIndex,
+) {
   const genes = [geneStudies(left), geneStudies(right)];
   const [a, b] = genes;
   const pmids = new Set(genes.flatMap(gene => gene.observations.flatMap(row => row.pmid ?? [])));
@@ -194,6 +295,16 @@ export function compareGenes(left: EntityDetail, right: EntityDetail, index: Rea
   }
   const assayMethods = Object.fromEntries([...methodCounts.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])));
 
+  const allCausal = cross?.causal_interactions ?? [];
+  const directCausal = allCausal.filter(
+    edge => (edge.from_id === a.id && edge.to_id === b.id) || (edge.from_id === b.id && edge.to_id === a.id),
+  );
+  const pathsAB = shortestCausalPaths(allCausal, a.id, b.id, 3, 5);
+  const pathsBA = shortestCausalPaths(allCausal, b.id, a.id, 3, 5);
+  const chemicalModulators: ChemicalModulator[] = (cross?.chemical_modulators ?? []).filter(
+    row => row.gene_id === a.id || row.gene_id === b.id,
+  );
+
   return {
     organism: 'Homo sapiens',
     sources: {
@@ -201,6 +312,8 @@ export function compareGenes(left: EntityDetail, right: EntityDetail, index: Rea
       biogrid: { release: biogrid.build, url: biogrid.archive_url },
       cellage: { build: cellage.build, url: cellage.url },
       reactome: { release: index.release, diagram_count: Object.keys(index.diagrams).length, assignments: index.assignmentSource },
+      signor: { release: signor.build, url: signor.url, license: signor.license },
+      drugage: { build: drugage.build, url: drugage.url, license: drugage.license },
     },
     genes,
     senescence_alignment: {
@@ -227,6 +340,12 @@ export function compareGenes(left: EntityDetail, right: EntityDetail, index: Rea
     papers_in_both_sources: studies.filter(study => study.relation_id === pair?.id),
     shared_reactions: shared,
     consecutive_reactions: consecutive,
+    causal_interactions: directCausal,
+    causal_paths: {
+      a_to_b: pathsAB,
+      b_to_a: pathsBA,
+    },
+    chemical_modulators: chemicalModulators,
   };
 }
 

@@ -5,7 +5,7 @@ import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout title="Compare aging genes | HALO" description="Compare two human aging genes across physical interaction assays, pathway reactions and cellular senescence studies.">
   <h1>Compare aging genes</h1>
-  <p>Compare two human genes across BioGRID physical assays, Reactome reactions, CellAge cell contexts and GenAge records, or browse cross-source pair directories below.</p>
+  <p>Compare two human genes across BioGRID physical assays, SIGNOR directed causal signaling and multi-hop paths, Reactome reactions, chemical modulators, CellAge cell contexts and GenAge records, or browse cross-source directories below.</p>
   <div class="gene-pairs"><GenePairs client:load /></div>
   <noscript><p>Enable JavaScript for the comparison or <a href={isPages ? sitePath('data/study-pairs.json') : sitePath('api/v1/export/study-pairs')}>open the study pair data</a>.</p></noscript>
 </BaseLayout>
@@ -53,6 +53,15 @@ import { isPages, sitePath } from '../lib/site';
   .gene-pairs :global(.shared-paper) { padding: 8px 0; }
   .gene-pairs :global(.cell-paper) { margin-top: 3px; font-weight: 400; }
   .gene-pairs :global(.cell-observation + .cell-observation) { margin-top: 8px; }
+  .gene-pairs :global(.pol-tag) { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .gene-pairs :global(.pol-inhibits) { background: #fdecec; color: #991b1b; }
+  .gene-pairs :global(.pol-activates) { background: #e8f7ee; color: #166534; }
+  .gene-pairs :global(.pol-mixed) { background: #f8e8fb; color: #86198f; }
+  .gene-pairs :global(.pol-unknown) { background: #eef2f5; color: #475569; }
+  .gene-pairs :global(.causal-paths) { margin-top: 10px; }
+  .gene-pairs :global(.step-inhibits) { color: #991b1b; font-style: normal; }
+  .gene-pairs :global(.step-activates) { color: #166534; font-style: normal; }
+  .gene-pairs :global(.step-mixed) { color: #86198f; font-style: normal; }
   .gene-pairs :global(.data-table) { overflow-wrap: break-word; }
   @media (max-width: 560px) {
     .gene-pairs :global(.pair-form) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

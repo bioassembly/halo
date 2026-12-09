@@ -5,7 +5,7 @@ import mark from '../assets/halo.svg';
 export interface Props { title?: string; description?: string; wide?: boolean; }
 const { title = 'HALO | Aging research knowledge graph', description = 'A knowledge graph for focused aging research and AI-accelerated discovery.', wide = false } = Astro.props;
 const navigation = [
-  ['/explorer/', 'Genes'], ['/compare/', 'Gene pairs'], ['/reactions/', 'Reactions'], ['/search/', 'Search records'], ['/dashboard/', 'Coverage'],
+  ['/explorer/', 'Genes'], ['/targets/', 'Targets'], ['/cascade/', 'Cascade'], ['/crosstalk/', 'Crosstalk'], ['/compare/', 'Gene pairs'], ['/enrich/', 'Enrich'], ['/reactions/', 'Reactions'], ['/search/', 'Search records'], ['/dashboard/', 'Coverage'],
   ['/export/', 'Export'], ...(!isPages ? [['/admin/', 'Curation']] : [])
 ];
 ---

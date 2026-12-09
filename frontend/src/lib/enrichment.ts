@@ -1,0 +1,470 @@
+import type {
+  CausalInteraction,
+  ChemicalModulator,
+  CrossSourceIndex,
+  GapCandidate,
+  GeneProfile,
+  MapSnapshot,
+} from './api';
+import { resolveGene } from './reactionGenes';
+
+export interface EnrichmentRow {
+  id: string;
+  name: string;
+  overlap: number;
+  background: number;
+  fold_enrichment: number;
+  p_value: number;
+  fdr: number;
+  genes: string[];
+}
+
+export interface SwitchpointHit {
+  id: string;
+  name: string;
+  diagram: string;
+  glyph: string;
+  matched_genes: string[];
+  matched_induces: string[];
+  matched_inhibits: string[];
+  total_induces: number;
+  total_inhibits: number;
+}
+
+export interface InternalPhysicalPair {
+  relation_id: string;
+  genes: [string, string];
+  assays: number;
+  papers: number;
+}
+
+export interface SenMayoBenchmark {
+  panel_size: number;
+  atlas_panel_overlap: number;
+  total_matched: number;
+  atlas_matched: {
+    symbol: string;
+    id: string;
+    state: string;
+    classification: string;
+    cellage_effect: string | null;
+    clinical_stage: string | null;
+  }[];
+  external_sasp_matched: {
+    symbol: string;
+    state: string;
+    classification: string;
+  }[];
+}
+
+export interface UpstreamRegulatorHit {
+  symbol: string;
+  id: string;
+  in_query: boolean;
+  total_hits: number;
+  activates_genes: string[];
+  inhibits_genes: string[];
+  mixed_genes: string[];
+}
+
+export interface RepurposingCompoundHit {
+  compound: string;
+  db: string;
+  compound_id: string;
+  drugage: ChemicalModulator['drugage'];
+  targets: { symbol: string; polarity: CausalInteraction['polarity'] }[];
+  decreased_genes: string[];
+  increased_genes: string[];
+  conflicting_genes: string[];
+  total_directional: number;
+}
+
+export interface GeneSetEnrichment {
+  background: { universe_size: number; description: string };
+  input_count: number;
+  matched_count: number;
+  matched_genes: GeneProfile[];
+  unmatched_terms: string[];
+  senescence_enrichment: EnrichmentRow[];
+  genage_basis_enrichment: EnrichmentRow[];
+  process_enrichment: EnrichmentRow[];
+  switchpoint_reactions: SwitchpointHit[];
+  gap_candidates_hit: GapCandidate[];
+  internal_causal_edges: CausalInteraction[];
+  internal_physical_pairs: InternalPhysicalPair[];
+  chemical_modulators: ChemicalModulator[];
+  upstream_regulators: UpstreamRegulatorHit[];
+  repurposing_compounds: RepurposingCompoundHit[];
+  senmayo_benchmark: SenMayoBenchmark;
+}
+
+// Precompute log-factorials up to 1,200 for exact double-precision hypergeometric p-values.
+const logFact: number[] = [0];
+for (let i = 1; i <= 1200; i++) {
+  logFact[i] = logFact[i - 1] + Math.log(i);
+}
+
+function logChoose(n: number, k: number): number {
+  if (k < 0 || k > n) return -Infinity;
+  return logFact[n] - logFact[k] - logFact[n - k];
+}
+
+export function fisherRightTail(overlap: number, setSize: number, querySize: number, universe: number): number {
+  if (overlap <= 0 || setSize <= 0 || querySize <= 0 || universe <= 0) return 1;
+  const maxK = Math.min(setSize, querySize);
+  const logDenom = logChoose(universe, querySize);
+  const terms: number[] = [];
+  let maxLog = -Infinity;
+  for (let k = overlap; k <= maxK; k++) {
+    const val = logChoose(setSize, k) + logChoose(universe - setSize, querySize - k) - logDenom;
+    terms.push(val);
+    if (val > maxLog) maxLog = val;
+  }
+  if (!Number.isFinite(maxLog)) return 0;
+  let sum = 0;
+  for (const val of terms) sum += Math.exp(val - maxLog);
+  return Math.min(1, Math.exp(maxLog) * sum);
+}
+
+export function benjaminiHochberg(pValues: number[]): number[] {
+  const m = pValues.length;
+  if (!m) return [];
+  const indexed = pValues.map((p, i) => ({ p, i })).sort((a, b) => a.p - b.p);
+  const out = new Array<number>(m).fill(1);
+  let running = 1;
+  for (let r = m - 1; r >= 0; r--) {
+    const rank = r + 1;
+    running = Math.min(running, (indexed[r].p * m) / rank);
+    out[indexed[r].i] = Math.min(1, running);
+  }
+  return out;
+}
+
+export function parseGeneInput(raw: string): string[] {
+  const tokens: string[] = [];
+  const seen = new Set<string>();
+  for (const piece of raw.split(/[\s,;\t]+/)) {
+    const clean = piece.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      tokens.push(clean);
+    }
+  }
+  return tokens;
+}
+
+export function computeGeneSetEnrichment(
+  rawTerms: string[],
+  cross: CrossSourceIndex,
+  map?: MapSnapshot,
+): GeneSetEnrichment {
+  const profiles = cross.gene_profiles;
+  const universe = Object.keys(profiles).length;
+  const byId = new Map<string, string>();
+  for (const [entrez, prof] of Object.entries(profiles)) {
+    byId.set(prof.id.toLowerCase(), entrez);
+    byId.set(prof.symbol.toLowerCase(), entrez);
+    byId.set(entrez, entrez);
+  }
+
+  const matchedEntrez = new Set<string>();
+  const unmatched: string[] = [];
+  for (const token of rawTerms) {
+    const direct = byId.get(token.toLowerCase()) ?? resolveGene(token);
+    if (direct && profiles[direct]) matchedEntrez.add(direct);
+    else unmatched.push(token);
+  }
+
+  const matchedGenes = [...matchedEntrez]
+    .map(e => profiles[e])
+    .sort((a, b) => a.symbol.localeCompare(b.symbol, 'en'));
+  const matchedIds = new Set(matchedGenes.map(g => g.id));
+  const matchedSyms = new Set(matchedGenes.map(g => g.symbol));
+  const qSize = matchedEntrez.size;
+
+  const scoreGroups = (groups: [string, string, Set<string>][]): EnrichmentRow[] => {
+    const rows = groups.map(([id, name, bgSet]) => {
+      const overlapIds = [...matchedEntrez]
+        .filter(e => bgSet.has(e))
+        .sort((a, b) => profiles[a].symbol.localeCompare(profiles[b].symbol, 'en'));
+      const k = overlapIds.length;
+      const m = bgSet.size;
+      const expected = universe && qSize ? (qSize * m) / universe : 0;
+      const fold = expected > 0 ? Math.round((k / expected) * 100) / 100 : 0;
+      const pValue = qSize && k ? fisherRightTail(k, m, qSize, universe) : 1;
+      return {
+        id,
+        name,
+        overlap: k,
+        background: m,
+        fold_enrichment: fold,
+        p_value: pValue,
+        fdr: 1,
+        genes: overlapIds.map(e => profiles[e].symbol),
+      };
+    });
+    const qvals = benjaminiHochberg(rows.map(r => r.p_value));
+    rows.forEach((row, idx) => { row.fdr = qvals[idx]; });
+    return rows.sort((a, b) => a.p_value - b.p_value || b.overlap - a.overlap || a.name.localeCompare(b.name, 'en'));
+  };
+
+  const allEntries = Object.entries(profiles);
+  const senescenceEnrichment = scoreGroups([
+    ['induces', 'Induces cellular senescence (CellAge)', new Set(allEntries.filter(([, p]) => p.cellage_effect === 'Induces').map(([e]) => e))],
+    ['inhibits', 'Inhibits cellular senescence (CellAge)', new Set(allEntries.filter(([, p]) => p.cellage_effect === 'Inhibits').map(([e]) => e))],
+    ['unclear', 'Unclear senescence effect (CellAge)', new Set(allEntries.filter(([, p]) => p.cellage_effect === 'Unclear' || p.cellage_effect === 'Mixed').map(([e]) => e))],
+    ['non_cancer', 'Tested in non-cancer cells (CellAge)', new Set(allEntries.filter(([, p]) => p.cellage_cancer === 'No').map(([e]) => e))],
+    ['cancer', 'Tested in cancer cells (CellAge)', new Set(allEntries.filter(([, p]) => p.cellage_cancer === 'Yes').map(([e]) => e))],
+    ['genage', 'Listed in GenAge Human', new Set(allEntries.filter(([, p]) => Boolean(p.genage_basis)).map(([e]) => e))],
+    ['genage_only', 'GenAge Human without CellAge record', new Set(allEntries.filter(([, p]) => Boolean(p.genage_basis && !p.cellage_effect)).map(([e]) => e))],
+    ['senmayo', 'SenMayo in-vivo SASP signature (Saul et al., 2022)', new Set(allEntries.filter(([, p]) => Boolean(p.senmayo)).map(([e]) => e))],
+  ]);
+
+  const basisSets = new Map<string, Set<string>>();
+  for (const [entrez, prof] of allEntries) {
+    if (!prof.genage_basis) continue;
+    for (const part of prof.genage_basis.split(',')) {
+      const tag = part.trim();
+      if (!tag) continue;
+      let set = basisSets.get(tag);
+      if (!set) { set = new Set(); basisSets.set(tag, set); }
+      set.add(entrez);
+    }
+  }
+  const genageBasisEnrichment = scoreGroups(
+    [...basisSets.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([tag, set]) => [tag, `GenAge basis: ${tag}`, set]),
+  );
+
+  const procSets = new Map<string, Set<string>>();
+  for (const [entrez, prof] of allEntries) {
+    for (const pid of prof.processes) {
+      let set = procSets.get(pid);
+      if (!set) { set = new Set(); procSets.set(pid, set); }
+      set.add(entrez);
+    }
+  }
+  const processEnrichment = scoreGroups(
+    cross.processes.map(p => [p.id, p.name, procSets.get(p.id) ?? new Set<string>()]),
+  );
+
+  const switchpointsHit: SwitchpointHit[] = [];
+  for (const rxn of cross.switchpoint_reactions) {
+    const members = [...rxn.induces, ...rxn.inhibits, ...rxn.unclear, ...rxn.genage_only];
+    const hits = [...new Set(members.filter(sym => matchedSyms.has(sym)))].sort();
+    if (!hits.length) continue;
+    switchpointsHit.push({
+      id: rxn.id,
+      name: rxn.name,
+      diagram: rxn.diagram,
+      glyph: rxn.glyph,
+      matched_genes: hits,
+      matched_induces: rxn.induces.filter(sym => matchedSyms.has(sym)).sort(),
+      matched_inhibits: rxn.inhibits.filter(sym => matchedSyms.has(sym)).sort(),
+      total_induces: rxn.induces.length,
+      total_inhibits: rxn.inhibits.length,
+    });
+  }
+  switchpointsHit.sort((a, b) =>
+    Number(b.matched_induces.length > 0 && b.matched_inhibits.length > 0)
+      - Number(a.matched_induces.length > 0 && a.matched_inhibits.length > 0)
+    || b.matched_genes.length - a.matched_genes.length
+    || a.name.localeCompare(b.name, 'en'),
+  );
+
+  const gapHits = cross.gap_candidates.filter(row => matchedEntrez.has(row.entrez));
+  const internalCausal = (cross.causal_interactions ?? []).filter(
+    edge => matchedIds.has(edge.from_id) && matchedIds.has(edge.to_id),
+  );
+
+  const entityLabels = new Map((map?.entities ?? []).map(e => [e.id, e.label]));
+  const internalPhysical: InternalPhysicalPair[] = [];
+  for (const rel of map?.relations ?? []) {
+    if (rel.extraction_method !== 'biogrid_release') continue;
+    if (matchedIds.has(rel.from) && matchedIds.has(rel.to)) {
+      const pair = [entityLabels.get(rel.from) ?? rel.from, entityLabels.get(rel.to) ?? rel.to].sort() as [string, string];
+      internalPhysical.push({
+        relation_id: rel.id,
+        genes: pair,
+        assays: rel.records,
+        papers: rel.publications,
+      });
+    }
+  }
+  internalPhysical.sort((a, b) => b.papers - a.papers || b.assays - a.assays || a.genes[0].localeCompare(b.genes[0]));
+
+  const chemicalModulators = (cross.chemical_modulators ?? []).filter(row => matchedIds.has(row.gene_id));
+
+  // Upstream 1-hop SIGNOR master regulators & 2-hop compound reversibility
+  const edgeSign = (pol: CausalInteraction['polarity']) => (pol === 'activates' ? 1 : pol === 'inhibits' ? -1 : 0);
+  const stateOf = (signs: Set<number>): 'increased' | 'decreased' | 'conflicting' => {
+    if (signs.has(0) || (signs.has(1) && signs.has(-1))) return 'conflicting';
+    if (signs.has(1)) return 'increased';
+    if (signs.has(-1)) return 'decreased';
+    return 'conflicting';
+  };
+
+  const adj = new Map<string, CausalInteraction[]>();
+  const regMap = new Map<string, { symbol: string; id: string; act: Set<string>; inh: Set<string>; mix: Set<string> }>();
+  for (const edge of cross.causal_interactions ?? []) {
+    let list = adj.get(edge.from_id);
+    if (!list) { list = []; adj.set(edge.from_id, list); }
+    list.push(edge);
+    if (matchedIds.has(edge.to_id)) {
+      let entry = regMap.get(edge.from_id);
+      if (!entry) {
+        entry = { symbol: edge.from, id: edge.from_id, act: new Set(), inh: new Set(), mix: new Set() };
+        regMap.set(edge.from_id, entry);
+      }
+      if (edge.polarity === 'activates') entry.act.add(edge.to);
+      else if (edge.polarity === 'inhibits') entry.inh.add(edge.to);
+      else entry.mix.add(edge.to);
+    }
+  }
+  const upstreamRegulators: UpstreamRegulatorHit[] = [];
+  for (const entry of regMap.values()) {
+    const act = [...entry.act].sort();
+    const inh = [...entry.inh].sort();
+    const mix = [...entry.mix].sort();
+    const total = act.length + inh.length + mix.length;
+    if (total < 2 && qSize >= 4) continue;
+    upstreamRegulators.push({
+      symbol: entry.symbol,
+      id: entry.id,
+      in_query: matchedIds.has(entry.id),
+      total_hits: total,
+      activates_genes: act,
+      inhibits_genes: inh,
+      mixed_genes: mix,
+    });
+  }
+  upstreamRegulators.sort((a, b) => b.total_hits - a.total_hits || b.activates_genes.length - a.activates_genes.length || a.symbol.localeCompare(b.symbol));
+
+  const symById = new Map(Object.values(profiles).map(p => [p.id, p.symbol]));
+  const byCmp = new Map<string, ChemicalModulator[]>();
+  for (const m of cross.chemical_modulators ?? []) {
+    let list = byCmp.get(m.compound);
+    if (!list) { list = []; byCmp.set(m.compound, list); }
+    list.push(m);
+  }
+  const repurposingCompounds: RepurposingCompoundHit[] = [];
+  if (qSize >= 2) {
+    for (const [cname, mods] of byCmp.entries()) {
+      const seedIds = new Set(mods.map(m => m.gene_id));
+      const stMap = new Map<string, 'increased' | 'decreased' | 'conflicting'>();
+      for (const m of mods) stMap.set(m.gene_id, stateOf(new Set([edgeSign(m.polarity)])));
+      const rs = new Map<string, Set<number>>();
+      const hop1 = new Set<string>();
+      const addSig = (nid: string, sig: number) => {
+        let s = rs.get(nid);
+        if (!s) { s = new Set(); rs.set(nid, s); }
+        s.add(sig);
+      };
+      for (const m of mods) {
+        const s0 = edgeSign(m.polarity);
+        for (const e of adj.get(m.gene_id) ?? []) {
+          if (!seedIds.has(e.to_id)) {
+            hop1.add(e.to_id);
+            addSig(e.to_id, s0 * edgeSign(e.polarity));
+          }
+        }
+      }
+      for (const nid of hop1) {
+        const nsigns = rs.get(nid) ?? new Set([0]);
+        for (const e of adj.get(nid) ?? []) {
+          if (!seedIds.has(e.to_id) && !hop1.has(e.to_id)) {
+            const es = edgeSign(e.polarity);
+            for (const ns of nsigns) addSig(e.to_id, ns * es);
+          }
+        }
+      }
+      for (const [nid, signs] of rs.entries()) stMap.set(nid, stateOf(signs));
+      const dec: string[] = [], inc: string[] = [], conf: string[] = [];
+      for (const nid of matchedIds) {
+        const sym = symById.get(nid);
+        const st = stMap.get(nid);
+        if (!sym || !st) continue;
+        if (st === 'decreased') dec.push(sym);
+        else if (st === 'increased') inc.push(sym);
+        else conf.push(sym);
+      }
+      if (dec.length + inc.length < 2) continue;
+      dec.sort(); inc.sort(); conf.sort();
+      repurposingCompounds.push({
+        compound: cname,
+        db: mods[0].db,
+        compound_id: mods[0].compound_id,
+        drugage: mods[0].drugage,
+        targets: mods.map(m => ({ symbol: m.gene, polarity: m.polarity })),
+        decreased_genes: dec,
+        increased_genes: inc,
+        conflicting_genes: conf,
+        total_directional: dec.length + inc.length,
+      });
+    }
+    repurposingCompounds.sort((a, b) =>
+      b.decreased_genes.length - a.decreased_genes.length
+      || b.total_directional - a.total_directional
+      || Number(!a.drugage) - Number(!b.drugage)
+      || a.compound.localeCompare(b.compound),
+    );
+  }
+
+  const rawUpper = new Set(rawTerms.map(t => t.trim().toUpperCase()).filter(Boolean));
+  const matchedSymsUpper = new Set([...matchedSyms].map(s => s.toUpperCase()));
+  const panel = cross.senmayo_panel ?? [];
+  const atlasMatchedSm: SenMayoBenchmark['atlas_matched'] = [];
+  const externalMatchedSm: SenMayoBenchmark['external_sasp_matched'] = [];
+  for (const entry of panel) {
+    const symUp = entry.symbol.toUpperCase();
+    const haloUp = (entry.halo_symbol ?? '').toUpperCase();
+    const hit = rawUpper.has(symUp) || (haloUp && matchedSymsUpper.has(haloUp)) || (entry.entrez && matchedEntrez.has(entry.entrez));
+    if (!hit) continue;
+    if (entry.entrez && profiles[entry.entrez]) {
+      const prof = profiles[entry.entrez];
+      atlasMatchedSm.push({
+        symbol: entry.halo_symbol ?? entry.symbol,
+        id: prof.id,
+        state: entry.state,
+        classification: entry.classification,
+        cellage_effect: prof.cellage_effect,
+        clinical_stage: prof.clinical?.max_clinical_stage ?? null,
+      });
+    } else {
+      externalMatchedSm.push({
+        symbol: entry.symbol,
+        state: entry.state,
+        classification: entry.classification,
+      });
+    }
+  }
+
+  return {
+    background: {
+      universe_size: universe,
+      description: "Conditional on HALO's 1,060 human aging and cellular senescence atlas genes (exact one-sided Fisher test with Benjamini-Hochberg FDR).",
+    },
+    input_count: rawTerms.length,
+    matched_count: qSize,
+    matched_genes: matchedGenes,
+    unmatched_terms: unmatched,
+    senescence_enrichment: senescenceEnrichment,
+    genage_basis_enrichment: genageBasisEnrichment,
+    process_enrichment: processEnrichment,
+    switchpoint_reactions: switchpointsHit.slice(0, 30),
+    gap_candidates_hit: gapHits,
+    internal_causal_edges: internalCausal,
+    internal_physical_pairs: internalPhysical,
+    chemical_modulators: chemicalModulators,
+    upstream_regulators: upstreamRegulators.slice(0, 15),
+    repurposing_compounds: repurposingCompounds.slice(0, 15),
+    senmayo_benchmark: {
+      panel_size: panel.length,
+      atlas_panel_overlap: panel.filter(e => Boolean(e.entrez)).length,
+      total_matched: atlasMatchedSm.length + externalMatchedSm.length,
+      atlas_matched: atlasMatchedSm,
+      external_sasp_matched: externalMatchedSm,
+    },
+  };
+}

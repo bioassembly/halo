@@ -860,12 +860,20 @@ async function inspectLayouts(page, base) {
     assert.ok(radialBox.above && radialBox.below && radialBox.left && radialBox.right, 'MTOR partners should surround the center on all sides');
     await atlas.getByText('BioGRID physical association', {exact:true}).waitFor();
     assert.equal(await atlas.locator('[data-relationship] path[transform]').count(), 0, 'Atlas associations acquired directional arrowheads');
+    const legendGroup = map.getByRole('group', {name:'Filter diagram highlight by interaction line type'});
+    await legendGroup.getByRole('button', {name:/^Inhibits \(\d+\)$/}).waitFor();
+    await legendGroup.getByRole('button', {name:/^Activates \(\d+\)$/}).waitFor();
+    assert.ok(await atlas.locator('[data-interaction-kind="inhibits"]').count() > 0, 'MTOR should show distinct inhibits edges');
+    assert.ok(await atlas.locator('[data-interaction-kind="activates"]').count() > 0, 'MTOR should show distinct activates edges');
+    await legendGroup.getByRole('button', {name:/^Inhibits \(\d+\)$/}).click();
+    await legendGroup.getByRole('button', {name:'Show all', exact:true}).click();
     const interactionSelect = map.getByLabel('Interaction type');
     await interactionSelect.selectOption('shared-reaction');
     await map.getByText('5 connections shown', {exact:true}).waitFor();
     assert.equal(await connections.locator('tbody tr').count(), 5);
     await connections.getByRole('button', {name:'Preview MTOR and RPTOR'}).click();
     const rptorPreview = map.getByRole('region', {name:'Selected interaction'});
+    await rptorPreview.getByText('Directed causal signaling (SIGNOR 4.0)', {exact:true}).waitFor();
     await rptorPreview.getByText('Shared Reactome reactions (15)', {exact:true}).waitFor();
     await rptorPreview.getByText(/Opposite to MTOR/).waitFor();
     await rptorPreview.getByRole('button', {name:'Clear pair preview'}).click();
@@ -1044,11 +1052,24 @@ async function inspectLayouts(page, base) {
     const graph = JSON.parse(fs.readFileSync(await saved.path(), 'utf8'));
     assert.equal(graph.relations.length, 8188);
     assert.ok(graph.relations.every(r => r.curator_status === 'source_curated' && r.tenant_id == null));
+    const crateHref = await page.getByRole('link', {name:'RO-Crate 1.1 metadata', exact:true}).getAttribute('href');
+    const crateJson = await (await page.request.get(new URL(crateHref, base).href)).json();
+    assert.equal(crateJson['@context'], 'https://w3id.org/ro/crate/1.1/context');
+    assert.ok(crateJson['@graph'].some(n => n['@id'] === 'age-disease-proxies.tsv' && n.sha256));
     for (const [label, expectedRows] of [
+      ['target-profiles.tsv', 1060],
+      ['clinical-tractability.tsv', 1060],
+      ['senmayo-sasp.tsv', 125],
+      ['age-disease-proxies.tsv', 1155],
+      ['causal-interactions.tsv', 2545],
+      ['chemical-modulators.tsv', 325],
+      ['compound-hallmark-screen.tsv', 226],
       ['opposing-reaction-pairs.tsv', 116],
       ['senescence-gap-candidates.tsv', 44],
       ['switchpoint-reactions.tsv', 296],
       ['process-bridges.tsv', 1111],
+      ['feedback-loops.tsv', 225],
+      ['causal-paradoxes.tsv', 784],
     ]) {
       const href = await page.getByRole('link', {name:label, exact:true}).getAttribute('href');
       const text = await (await page.request.get(new URL(href, base).href)).text();
@@ -1073,6 +1094,13 @@ async function inspectLayouts(page, base) {
       }
     }
     await page.goto(new URL('?node=gene%3Aatf6&layer=aging', base).href);
+    const [dossierDl] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', {name:'Download target dossier (MD)', exact:true}).click(),
+    ]);
+    const dossierMd = fs.readFileSync(await dossierDl.path(), 'utf8');
+    assert.match(dossierMd, /# HALO Translational Target Validation Dossier: ATF6/);
+    assert.match(dossierMd, /gnomAD evolutionary constraint/);
     await map.getByRole('button', {name:'Preview ATF6 and Cellular senescence'}).click();
     const senescence = map.getByRole('region', {name:'Selected relationship'});
     await senescence.getByText('6 observations from 2 papers.', {exact:true}).waitFor();
@@ -1088,6 +1116,67 @@ async function inspectLayouts(page, base) {
     await cellageRecord.and(page.locator(':focus')).waitFor();
     await require('./check-reactions.cjs')(page, base);
     await require('./check-gene-pairs.cjs')(page, base);
+    await page.goto(new URL('enrich/', base).href);
+    await page.getByRole('button', {name:/DNA damage and p53 checkpoint/}).click();
+    await page.getByText(/Matched 10 of 10 input terms/).waitFor();
+    await page.getByRole('table', {name:'Reactome aging process enrichment'}).getByText('Cellular Senescence', {exact:true}).waitFor();
+    await page.getByRole('heading', {name:/Internal SIGNOR directed causal subnetwork/}).waitFor();
+    await page.getByRole('link', {name:'Highlight matched genes on Atlas', exact:true}).waitFor();
+    const [enrichGml] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', {name:'Download subnetwork (GraphML)', exact:true}).click(),
+    ]);
+    const enrichGmlText = fs.readFileSync(await enrichGml.path(), 'utf8');
+    assert.match(enrichGmlText, /<graphml/);
+    assert.match(enrichGmlText, /SIGNOR_causal/);
+    await page.getByRole('button', {name:/SenMayo in-vivo SASP panel/}).click();
+    await page.getByRole('heading', {name:/SenMayo in-vivo SASP benchmark \(16 of 125 matched\)/}).waitFor();
+    await page.getByRole('heading', {name:/2-hop compound directional reversibility and repurposing/}).waitFor();
+    await page.getByRole('heading', {name:/Upstream SIGNOR master regulators/}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Enrich page overflows');
+    await page.goto(new URL('targets/', base).href);
+    await page.getByText(/1,060 human aging targets/).waitFor();
+    await page.getByRole('button', {name:'SenMayo in-vivo SASP targets with clinical drugs'}).click();
+    await page.getByText(/15 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'IL6', exact:true}).waitFor();
+    await page.getByRole('button', {name:'Approved-drug, non-essential targets with human genetics'}).click();
+    await page.getByText(/21 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'TERT', exact:true}).waitFor();
+    await page.getByRole('button', {name:'Human genetics + non-cancer senescence + compound'}).click();
+    await page.getByText(/12 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'MTOR', exact:true}).waitFor();
+    await page.getByRole('link', {name:'Enrich cohort (12)', exact:true}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Targets page overflows');
+    await page.goto(new URL('cascade/?gene=MTOR&action=inhibit', base).href);
+    await page.getByText(/Reaches 124 downstream aging genes/).waitFor();
+    await page.getByRole('img', {name:'Signed causal perturbation cascade diagram'}).waitFor();
+    await page.getByText(/Detected 7 signed feedback loops/).waitFor();
+    await page.getByRole('button', {name:'Rapamycin (sirolimus)', exact:true}).click();
+    await page.getByText(/HAGR DrugAge \(Rapamycin\)/).waitFor();
+    await page.getByRole('tab', {name:'Combination (2-arm synergy)', exact:true}).click();
+    await page.getByText(/Combined reach: 326 aging genes/).waitFor();
+    await page.getByRole('img', {name:'Dual-arm combination perturbation overlap diagram'}).waitFor();
+    const [comboGml] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', {name:'Download subnetwork (GraphML)', exact:true}).click(),
+    ]);
+    assert.match(fs.readFileSync(await comboGml.path(), 'utf8'), /<graphml/);
+    await page.getByRole('tab', {name:/Compound screener/}).click();
+    await page.getByRole('table', {name:'Curated SIGNOR compound screening table'}).waitFor();
+    await page.getByRole('button', {name:'Best orthogonal partners for sirolimus', exact:true}).click();
+    await page.getByText(/Orthogonal partner screen for sirolimus/).waitFor();
+    await page.getByRole('rowheader', {name:/wortmannin/i}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Cascade page overflows');
+    await page.goto(new URL('crosstalk/', base).href);
+    await page.getByRole('table', {name:'14 by 14 inter-hallmark crosstalk matrix'}).waitFor();
+    await page.getByRole('button', {name:'Signed feedback loops (225)'}).click();
+    await page.getByText('225 signed feedback loops.').waitFor();
+    await page.getByRole('button', {name:'Causal-vs-senescence paradoxes (784)'}).click();
+    await page.getByText('784 causal-senescence paradoxs.').or(page.getByText('784 causal-senescence paradoxes.')).waitFor();
+    await page.getByRole('button', {name:'Age-related disease proxies (12)'}).click();
+    await page.getByRole('table', {name:'14 aging hallmarks by 12 age-related disease proxies matrix'}).waitFor();
+    await page.getByRole('heading', {name:/Pleiotropic multi-disease aging targets \(138 genes/}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Crosstalk page overflows');
     await inspectLayouts(page, base);
     assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
     assert.deepEqual(errors, []);

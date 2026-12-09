@@ -33,8 +33,13 @@ for (const pathway of diagrams.pathways) {
     <h2>Data sources</h2>
     <p><a href="https://reactome.org/">Reactome</a> supplies pathway assignments and reactions.
       The gene atlas uses <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> catalogue entries,
-      <a href="https://genomics.senescence.info/cells/">CellAge</a> senescence studies and
-      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> physical associations.
+      <a href="https://genomics.senescence.info/cells/">CellAge</a> senescence studies,
+      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> physical associations,
+      <a href="https://signor.uniroma2.it/">SIGNOR</a> directed causal signaling,
+      <a href="https://genomics.senescence.info/drugs/">DrugAge</a>,
+      <a href="https://genomics.senescence.info/longevity/">LongevityMap</a>,
+      <a href="https://platform.opentargets.org/">Open Targets</a> clinical tractability and
+      <a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> human conditions.
       <a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Graph methods</a>
     </p>
     {!isPages && <p>Curators can review proposals in the <a href={sitePath('admin/')}>curation queue</a>.</p>}
@@ -144,12 +149,31 @@ for (const pathway of diagrams.pathways) {
   .home-map :global(.graph-stage > p) { padding: 8px 16px; }
   .home-map :global(.filter-empty) { overflow-wrap: anywhere; }
   .home-map :global(.atlas-pathway-links) { padding-left: 18px; margin: 8px 0 0; font-size: .86rem; }
-  .home-map :global(.line-key) { display: inline-block; width: 18px; margin-right: 5px; vertical-align: middle; border-top: 2px solid #677d90; }
-  .home-map :global(.line-key.cellage) { border-top: 2px dotted #2c7391; }
-  .home-map :global(.line-key.genage) { border-top: 2px dashed #ad661c; }
-  .home-map :global(.line-key.interaction) { border-color: #72569c; }
-  .home-map :global(.line-key.reactome) { border-color: #1f5482; }
+  .home-map :global(.line-key) { display: inline-block; width: 20px; margin-right: 6px; vertical-align: middle; border-top: 2.4px solid #677d90; }
+  .home-map :global(.line-key.inhibits) { border-top: 2.5px dashed #c81e1e; }
+  .home-map :global(.line-key.activates) { border-top: 2.5px solid #15803d; }
+  .home-map :global(.line-key.mixed) { border-top: 2.5px dashed #a21caf; }
+  .home-map :global(.line-key.catalysis), .home-map :global(.line-key.reactome) { border-top: 2.4px solid #1d4ed8; }
+  .home-map :global(.line-key.biochemical) { border-top: 2.2px dashed #d97706; }
+  .home-map :global(.line-key.direct) { border-top: 2.2px dashed #6d28d9; }
+  .home-map :global(.line-key.complex), .home-map :global(.line-key.interaction) { border-top: 2px dotted #7b8b99; }
+  .home-map :global(.line-key.cellage) { border-top: 2px dotted #0f766e; }
+  .home-map :global(.line-key.genage) { border-top: 2px dashed #a16207; }
+  .home-map :global(.inspector-causal) { margin: 8px 0; padding: 8px 10px; background: white; border: 1px solid var(--line); border-radius: 3px; font-size: .84rem; }
+  .home-map :global(.inspector-causal summary) { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .home-map :global(.inspector-causal ul) { list-style: none; margin: 6px 0 2px; padding: 0; }
+  .home-map :global(.inspector-causal li) { margin-bottom: 6px; line-height: 1.4; }
+  .home-map :global(.inspector-causal small) { display: block; color: var(--subtle); font-size: .78rem; }
+  .home-map :global(.causal-subhead) { font-weight: 600; color: var(--ink); margin: 8px 0 4px; font-size: .82rem; }
+  .home-map :global(.inline-gene-btn) { padding: 0 3px; border: 0; background: transparent; color: var(--link); font-weight: 600; text-decoration: underline; }
+  .home-map :global(.pol-tag) { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .home-map :global(.pol-inhibits) { background: #fdecec; color: #991b1b; }
+  .home-map :global(.pol-activates) { background: #e8f7ee; color: #166534; }
+  .home-map :global(.pol-mixed) { background: #f8e8fb; color: #86198f; }
+  .home-map :global(.pol-unknown) { background: #eef2f5; color: #475569; }
   .home-map :global(.inspector-summary) { font-size: .84rem; color: var(--subtle); margin-top: 2px; }
+  .home-map :global(.inspector-primary-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+  .home-map :global(.dossier-btn) { font-size: .82rem; padding: 3px 8px; }
   .home-map :global(.partner-detail) { color: var(--subtle); font-size: .78rem; }
   .home-map :global(.pair-preview .inline-method) { display: inline; font-size: inherit; color: inherit; }
   .home-map :global(.pair-reactions) { margin: 8px 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: .84rem; }

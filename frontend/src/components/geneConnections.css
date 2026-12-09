@@ -1,12 +1,40 @@
-.radial-figure { margin: 0; padding: 8px 0 12px; min-width: 0; }
+.radial-figure { margin: 0; padding: 6px 0 10px; min-width: 0; }
 .radial-toolbar {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 6px 14px; padding: 0 16px 8px;
+  gap: 4px 12px; padding: 0 16px 6px;
 }
-.radial-readout { margin: 0; font-size: .86rem; color: var(--subtle); max-width: 72ch; }
+.radial-readout { margin: 0; font-size: .84rem; color: var(--subtle); max-width: 78ch; }
 .radial-zoom { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; color: var(--subtle); }
-.radial-zoom button { min-width: 32px; min-height: 32px; padding: 2px 8px; }
+.radial-zoom button { min-width: 30px; min-height: 30px; padding: 2px 8px; }
+.radial-legend {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 6px 16px 8px;
+  background: var(--wash);
+  border-top: 1px solid var(--line);
+}
+.radial-legend-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  font-size: .82rem; color: var(--ink);
+}
+.legend-heading { font-weight: 700; color: var(--subtle); margin-right: 2px; }
+.legend-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px 3px 6px;
+  background: #fff;
+  border: 1px solid #cbd7dc;
+  border-radius: 999px;
+  font-size: .8rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.legend-chip:hover { border-color: var(--focus); background: var(--selection); }
+.legend-chip.active { border-color: #18334b; background: #e3f0f4; font-weight: 700; box-shadow: inset 0 0 0 1px #18334b; }
+.legend-line-svg { display: block; flex: none; }
+.legend-reset { font-size: .78rem; padding: 2px 8px; }
+.radial-node-legend { gap: 6px 14px; }
+.node-swatch { display: inline-flex; align-items: center; gap: 5px; color: var(--subtle); font-size: .8rem; }
+.node-swatch i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 .radial-plot { overflow: auto; max-height: min(74vh, 48rem); border-top: 1px solid var(--line); }
 @media (max-width: 620px) {
-  .radial-toolbar { padding-inline: 12px; }
+  .radial-toolbar, .radial-legend { padding-inline: 12px; }
 }

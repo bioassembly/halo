@@ -1,0 +1,113 @@
+import type { CrossSourceIndex, GeneProfile } from './api';
+import { computeCrosstalkAnalysis } from './crosstalk';
+
+export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymbol: string): { symbol: string; markdown: string } | null {
+  const needle = geneIdOrSymbol.trim().toLowerCase();
+  let entrez = '';
+  let prof: GeneProfile | undefined;
+  for (const [ent, p] of Object.entries(cross.gene_profiles)) {
+    if (p.id.toLowerCase() === needle || p.symbol.toLowerCase() === needle || ent.toLowerCase() === needle) {
+      entrez = ent;
+      prof = p;
+      break;
+    }
+  }
+  if (!prof) return null;
+
+  const sym = prof.symbol;
+  const gid = prof.id;
+  const procNames = new Map(cross.processes.map(p => [p.id, p.name]));
+  const clin = prof.clinical;
+  const lm = prof.longevitymap;
+  const sig = prof.expression_signature;
+  const sm = prof.senmayo;
+  const ageDis = prof.age_diseases ?? [];
+
+  const causalOut = (cross.causal_interactions ?? []).filter(e => e.from_id === gid);
+  const causalIn = (cross.causal_interactions ?? []).filter(e => e.to_id === gid);
+  const chemicals = (cross.chemical_modulators ?? []).filter(c => c.gene_id === gid);
+  const switchpoints = cross.switchpoint_reactions.filter(
+    rxn => [...rxn.induces, ...rxn.inhibits, ...rxn.unclear, ...rxn.genage_only].includes(sym),
+  );
+  const loops = computeCrosstalkAnalysis(cross).feedbackLoops.filter(lp => lp.nodes.includes(sym)).slice(0, 6);
+
+  const mods = [clin?.sm_tractable && 'Small molecule', clin?.ab_tractable && 'Antibody', clin?.protac_tractable && 'PROTAC'].filter(Boolean) as string[];
+  const essTxt = clin?.is_essential === true ? 'Essential in human cells' : clin?.is_essential === false ? 'Non-essential in human cells' : 'Not assessed';
+  const loeuf = clin?.gnomad_loeuf;
+  const loeufNote = loeuf != null
+    ? `${loeuf.toFixed(3)} (${loeuf < 0.35 ? 'strongly LoF-constrained (<0.35)' : loeuf < 0.6 ? 'moderately constrained' : 'LoF-tolerant'})`
+    : 'Not assessed';
+
+  const lines: string[] = [
+    `# HALO Translational Target Validation Dossier: ${sym}`,
+    '',
+    `- **HALO ID:** \`${gid}\` | **NCBI Gene ID:** \`${entrez}\` | **Ensembl ID:** \`${clin?.ensembl_id ?? 'n/a'}\``,
+    `- **Evidence coverage:** \`${prof.layer_count ?? 0}/10\` independent SHA-256-verified source layers`,
+    `- **Reactome aging processes (${prof.processes.length}):** ${prof.processes.map(pid => procNames.get(pid) ?? pid).join(', ') || 'None in the 14 selected processes'}`,
+    '',
+    '## 1. Aging and Cellular Senescence Biology',
+    `- **GenAge Human (build 21):** ${prof.genage_basis ?? 'Not listed'}`,
+    `- **CellAge perturbation (build 3):** ${prof.cellage_effect ?? 'No record'}${prof.cellage_cancer ? ` (cancer cell context: ${prof.cellage_cancer})` : ''}`,
+    `- **CellAge expression meta-signature:** ${sig ? `${sig.direction} (p = ${sig.p_value.toExponential(2)})` : 'Not differentially expressed in CellSignatures'}`,
+    `- **SenMayo in-vivo SASP signature (Saul et al., 2022, CC BY 4.0):** ${sm ? `${sm.state} (${sm.classification})` : 'Not in the 125-gene SenMayo panel'}`,
+    `- **Opposing-senescence Reactome switchpoint reactions:** ${switchpoints.length}${switchpoints.length ? ` (e.g., ${switchpoints.slice(0, 4).map(r => r.name).join(', ')})` : ''}`,
+    '',
+    '## 2. Human Genetics and Age-Related Clinical Disease Proxies',
+    `- **LongevityMap human longevity studies (build 3):** ${lm ? `${lm.significant} significant of ${lm.studies} studies (${lm.populations.slice(0, 4).join(', ')}; PMIDs: ${lm.pmids.slice(0, 5).join(', ')})` : 'No human longevity association study recorded'}`,
+    `- **NCBI ClinVar human clinical conditions:** ${clin?.clinvar_count ? `${clin.clinvar_count} conditions (${clin.clinvar_diseases.join('; ')})` : 'No gene-condition record in ClinVar'}`,
+    `- **Open Targets 26.09 age-related disease proxies (strictly genetic or clinical, ${ageDis.length} of 12):**`,
+  ];
+
+  if (ageDis.length) {
+    for (const d of ageDis) {
+      const tags = [d.g !== null ? `genetics=${d.g.toFixed(2)}` : '', d.c !== null ? `clinical=${d.c.toFixed(2)}` : ''].filter(Boolean);
+      lines.push(`  - ${d.name} (${tags.join(', ')})`);
+    }
+  } else {
+    lines.push('  - None across the 12 canonical age-related diseases (genetic/clinical filter)');
+  }
+
+  lines.push(
+    '',
+    '## 3. Druggability, Translational Safety and Wet-Lab Tool Readiness',
+    `- **Open Targets clinical stage:** ${clin?.max_clinical_stage ?? 'No clinical-stage drug'} (${clin?.clinical_drug_count ?? 0} drugs)`,
+    `- **Top clinical drugs:** ${clin?.top_drugs.length ? clin.top_drugs.map(d => `${d.name} (${d.stage})`).join(', ') : 'None'}`,
+    `- **Modality tractability:** ${mods.join(', ') || 'None flagged'}`,
+    `- **DepMap CRISPR essentiality:** ${essTxt}`,
+    `- **gnomAD evolutionary constraint (LOEUF):** ${loeufNote}`,
+    `- **Human cancer-driver flag (Open Targets / IntOGen):** ${clin?.is_cancer_driver ? 'YES (review oncology risk)' : 'No'}`,
+    `- **Curated safety liabilities (${clin?.safety_liability_count ?? 0}):** ${clin?.safety_events.join(', ') || 'None recorded'}`,
+    `- **Subcellular accessibility:** secreted=${clin?.is_secreted ? 'YES' : 'NO'}, membrane=${clin?.is_membrane ? 'YES' : 'NO'}${clin?.subcellular_locations?.length ? ` (${clin.subcellular_locations.join(', ')})` : ''}`,
+    `- **Mouse ortholog max sequence identity:** ${clin?.mouse_ortholog_pct != null ? `${clin.mouse_ortholog_pct}%` : 'n/a'}`,
+    `- **High-quality selective wet-lab chemical probes (${clin?.hq_probes?.length ?? 0}):** ${clin?.hq_probes?.join(', ') || 'None listed in Chemical Probes Portal / Open Targets'}`,
+    `- **SIGNOR chemical modulators (${chemicals.length}):** ${chemicals.length ? chemicals.slice(0, 6).map(c => `${c.compound} (${c.polarity}${c.drugage ? `; DrugAge ${c.drugage.significant_increases}/${c.drugage.assays} sig+` : ''})`).join('; ') : 'None in SIGNOR 4.0'}`,
+    '',
+    '## 4. Directed SIGNOR 4.0 Causal Signaling and Feedback Loops',
+    `- **BioGRID multi-validated physical partners:** ${prof.biogrid_partners}`,
+    `- **SIGNOR directed causal degree:** ${causalIn.length} upstream regulators, ${causalOut.length} downstream aging targets`,
+  );
+
+  if (causalIn.length) {
+    lines.push('- **Top upstream regulators:** ' + causalIn.slice(0, 8).map(e => `${e.from} ${e.polarity} ${sym}${e.mechanisms[0] ? ` (${e.mechanisms[0]})` : ''}`).join('; '));
+  }
+  if (causalOut.length) {
+    lines.push('- **Top downstream aging targets:** ' + causalOut.slice(0, 8).map(e => `${sym} ${e.polarity} ${e.to}${e.mechanisms[0] ? ` (${e.mechanisms[0]})` : ''}`).join('; '));
+  }
+  if (loops.length) {
+    lines.push(`- **Signed feedback loops involving ${sym} (${loops.length} shown):**`);
+    for (const lp of loops) {
+      lines.push(`  - [${lp.loop_type}] ${lp.nodes.join(' -> ')}`);
+    }
+  } else {
+    lines.push(`- **Signed feedback loops involving ${sym}:** None (2-to-3-node cycles in SIGNOR 4.0)`);
+  }
+
+  lines.push(
+    '',
+    '## 5. Sources and Research-Use Notice',
+    'Generated deterministically from HALO pinned releases: GenAge 21 (CC BY 3.0), CellAge 3 & CellSignatures (CC BY 3.0), SenMayo 2022 (CC BY 4.0), LongevityMap 3 (CC BY 3.0), DrugAge 5 (CC BY 3.0), BioGRID 4.4.244 (MIT), Reactome 98 (CC0), SIGNOR 4.0 (CC BY 4.0), Open Targets Platform 26.09 (CC0 1.0) and NCBI ClinVar (Public Domain). Research catalogue only; not for clinical decision-making.',
+    '',
+  );
+
+  return { symbol: sym, markdown: lines.join('\n') };
+}
