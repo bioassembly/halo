@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, type EntityDetail } from '../lib/api';
 import { buildTargetDossierMarkdown } from '../lib/dossier';
 import { downloadText } from '../lib/download';
+import { readShortlist, subscribeShortlist, toggleShortlistGene } from '../lib/shortlist';
 import pathways from '../data/pathways.json';
 import EvidenceList from './EvidenceList';
 import PathwayMemberships from './PathwayMemberships';
@@ -14,6 +15,11 @@ export default function EntityIsland() {
   const [error, setError] = useState('');
   const [partner, setPartner] = useState('');
   const [agingFilter, setAgingFilter] = useState('');
+  const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    setPinnedIds(new Set(readShortlist().map(g => g.id)));
+    return subscribeShortlist(items => setPinnedIds(new Set(items.map(g => g.id))));
+  }, []);
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) { setError('Select a gene in the explorer.'); return; }
@@ -43,7 +49,19 @@ export default function EntityIsland() {
     <div className="entity-heading"><h1>{entity.label}</h1>
     {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
     <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
+      {entity.type === 'Gene' && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Simulate {entity.label} cascade</a>}
+      {entity.type === 'Gene' && <a href={sitePath(`targets/?q=${encodeURIComponent(entity.label)}`)}>View in target workbench</a>}
       {entity.type === 'Gene' && <a href={genePairPath(entity.label)}>Compare {entity.label} with another gene</a>}
+      {entity.type === 'Gene' && (
+        <button
+          type="button"
+          className={pinnedIds.has(entity.id) ? 'pin-btn pinned' : 'pin-btn'}
+          aria-pressed={pinnedIds.has(entity.id)}
+          onClick={() => toggleShortlistGene({ id: entity.id, symbol: entity.label })}
+        >
+          {pinnedIds.has(entity.id) ? 'Pinned in shortlist' : 'Pin to shortlist'}
+        </button>
+      )}
       {entity.type === 'Gene' && <button type="button" onClick={() => {
         api.crossSource().then(cs => {
           const doc = buildTargetDossierMarkdown(cs, entity.id);

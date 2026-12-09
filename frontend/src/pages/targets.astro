@@ -20,8 +20,26 @@ import { isPages, sitePath } from '../lib/site';
     display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end;
     gap: 10px 14px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px;
   }
-  .targets-page :global(.target-filters > label) { display: grid; gap: 4px; font-size: .86rem; font-weight: 600; min-width: 0; }
+  .targets-page :global(.target-filters > label), .targets-page :global(.more-filters-grid > label) { display: grid; gap: 4px; font-size: .86rem; font-weight: 600; min-width: 0; }
   .targets-page :global(.target-filters :is(input[type=search], select)) { width: 100%; min-width: 0; font-weight: 400; }
+  .targets-page :global(.more-filters) {
+    grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--line);
+  }
+  .targets-page :global(.more-filters summary) {
+    cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--link);
+    display: inline-flex; align-items: center; gap: 7px; list-style: none;
+  }
+  .targets-page :global(.more-filters summary::-webkit-details-marker) { display: none; }
+  .targets-page :global(.more-filters summary::before) { content: '\25B8'; font-size: .78rem; transition: transform .12s ease; }
+  .targets-page :global(.more-filters[open] summary::before) { transform: rotate(90deg); }
+  .targets-page :global(.adv-badge) {
+    padding: 1px 7px; border-radius: 999px; background: var(--selection);
+    border: 1px solid #b8d3dc; font-size: .76rem; color: var(--link);
+  }
+  .targets-page :global(.more-filters-grid) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end;
+    gap: 10px 14px; margin: 10px 0;
+  }
   .targets-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
   .targets-page :global(.target-checks) {
     grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px;

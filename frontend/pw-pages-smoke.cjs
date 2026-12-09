@@ -1061,6 +1061,9 @@ async function inspectLayouts(page, base) {
       ['clinical-tractability.tsv', 1060],
       ['senmayo-sasp.tsv', 125],
       ['age-disease-proxies.tsv', 1155],
+      ['mouse-knockouts.tsv', 891],
+      ['tissue-expression.tsv', 1058],
+      ['clinical-indications.tsv', 255],
       ['causal-interactions.tsv', 2545],
       ['chemical-modulators.tsv', 325],
       ['compound-hallmark-screen.tsv', 226],
@@ -1101,6 +1104,8 @@ async function inspectLayouts(page, base) {
     const dossierMd = fs.readFileSync(await dossierDl.path(), 'utf8');
     assert.match(dossierMd, /# HALO Translational Target Validation Dossier: ATF6/);
     assert.match(dossierMd, /gnomAD evolutionary constraint/);
+    assert.match(dossierMd, /Human organ expression window/);
+    assert.match(dossierMd, /Mammalian mouse knockout model/);
     await map.getByRole('button', {name:'Preview ATF6 and Cellular senescence'}).click();
     const senescence = map.getByRole('region', {name:'Selected relationship'});
     await senescence.getByText('6 observations from 2 papers.', {exact:true}).waitFor();
@@ -1133,6 +1138,10 @@ async function inspectLayouts(page, base) {
     await page.getByRole('heading', {name:/SenMayo in-vivo SASP benchmark \(16 of 125 matched\)/}).waitFor();
     await page.getByRole('heading', {name:/2-hop compound directional reversibility and repurposing/}).waitFor();
     await page.getByRole('heading', {name:/Upstream SIGNOR master regulators/}).waitFor();
+    await page.getByRole('tab', {name:'Bidirectional DEG signature (Up + Down)', exact:true}).click();
+    await page.getByRole('button', {name:/mTOR hyperactivation vs autophagy/}).click();
+    await page.getByRole('heading', {name:/Bidirectional 2-hop causal compound reversal/}).waitFor();
+    await page.getByRole('heading', {name:/Bidirectional upstream SIGNOR master switch regulators/}).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Enrich page overflows');
     await page.goto(new URL('targets/', base).href);
     await page.getByText(/1,060 human aging targets/).waitFor();
@@ -1144,9 +1153,23 @@ async function inspectLayouts(page, base) {
     await page.getByRole('link', {name:'TERT', exact:true}).waitFor();
     await page.getByRole('button', {name:'Human genetics + non-cancer senescence + compound'}).click();
     await page.getByText(/12 human aging targets/).waitFor();
+    await page.getByRole('region', {name:'Active filters'}).getByRole('button', {name:/Remove filter LongevityMap/}).waitFor();
     await page.getByRole('link', {name:'MTOR', exact:true}).waitFor();
+    await page.getByRole('button', {name:'Pin', exact:true}).first().click();
+    await page.getByRole('button', {name:'Shortlist (1)', exact:true}).click();
+    const slDialog = page.getByRole('dialog', {name:'Pinned target shortlist'});
+    await slDialog.waitFor();
+    const [slMd] = await Promise.all([
+      page.waitForEvent('download'),
+      slDialog.getByRole('button', {name:'Combined dossiers (MD)', exact:true}).click(),
+    ]);
+    assert.match(fs.readFileSync(await slMd.path(), 'utf8'), /# HALO Combined Translational Target Dossier Packet/);
+    await slDialog.getByRole('button', {name:'Clear all', exact:true}).click();
+    await slDialog.getByRole('button', {name:'Close shortlist', exact:true}).click();
     await page.getByRole('link', {name:'Enrich cohort (12)', exact:true}).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Targets page overflows');
+    await page.goto(new URL('targets/?disease=MONDO_0004975', base).href);
+    await page.getByRole('region', {name:'Active filters'}).getByRole('button', {name:/Alzheimer/}).waitFor();
     await page.goto(new URL('cascade/?gene=MTOR&action=inhibit', base).href);
     await page.getByText(/Reaches 124 downstream aging genes/).waitFor();
     await page.getByRole('img', {name:'Signed causal perturbation cascade diagram'}).waitFor();
@@ -1177,6 +1200,21 @@ async function inspectLayouts(page, base) {
     await page.getByRole('table', {name:'14 aging hallmarks by 12 age-related disease proxies matrix'}).waitFor();
     await page.getByRole('heading', {name:/Pleiotropic multi-disease aging targets \(138 genes/}).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Crosstalk page overflows');
+    await page.getByRole('button', {name:/Quick jump/}).click();
+    const qjDialog = page.getByRole('dialog', {name:'Quick jump across HALO'});
+    await qjDialog.waitFor();
+    await qjDialog.getByRole('searchbox').fill('rapamycin');
+    await qjDialog.getByRole('link', {name:/sirolimus/i}).waitFor();
+    await qjDialog.getByRole('searchbox').fill('alzheimer');
+    await qjDialog.getByRole('link', {name:/Alzheimer/i}).waitFor();
+    await qjDialog.getByRole('button', {name:'Close quick jump'}).click();
+    await page.getByRole('button', {name:'? Guide', exact:true}).click();
+    const guideDialog = page.getByRole('dialog', {name:'HALO research guide and glossary'});
+    await guideDialog.waitFor();
+    await guideDialog.getByRole('tab', {name:/Metrics glossary/}).click();
+    await guideDialog.getByRole('searchbox').fill('LOEUF');
+    await guideDialog.getByText(/Loss-of-function intolerance upper bound/).waitFor();
+    await guideDialog.getByRole('button', {name:'Close research guide'}).click();
     await inspectLayouts(page, base);
     assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
     assert.deepEqual(errors, []);

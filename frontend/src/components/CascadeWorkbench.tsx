@@ -466,6 +466,12 @@ export default function CascadeWorkbench() {
       </button>
     </div>
 
+    <p className="mode-guide">
+      {tab === 'single' && <><strong>Single perturbation:</strong> Pick a gene or curated drug to simulate 1-to-2-hop downstream SIGNOR signaling, senescence balance and feedback loops.</>}
+      {tab === 'combo' && <><strong>Combination (2-arm synergy):</strong> Compare two simultaneous perturbations to find convergent targets, opposing buffers and intercepted feedback loops.</>}
+      {tab === 'screen' && <><strong>Compound screener:</strong> Rank all {compoundOptions.length} SIGNOR compounds by aging hallmark reach, or pick an anchor drug to find orthogonal loop-canceling partners.</>}
+    </p>
+
     {tab === 'single' ? <>
       <div className="cascade-presets">
         <span>Presets:</span>
@@ -547,6 +553,14 @@ export default function CascadeWorkbench() {
             <p className="cascade-caveat">{result.disclaimer}</p>
           </div>
           <div className="cascade-actions">
+            {result.mode === 'compound' && result.compound && (
+              <button type="button" onClick={() => {
+                setTab('screen');
+                setScreenAnchor(result.compound!.compound);
+                setScreenSort('loops');
+                syncScreenUrl(result.compound!.compound);
+              }}>Find orthogonal partners</button>
+            )}
             {topGenes.length > 0 && <>
               <a href={sitePath('enrich/?genes=' + encodeURIComponent(topGenes.join(',')))}>Enrich cascade genes</a>
               <a href={atlasSelectionPath(topIds, true)}>Highlight on Atlas</a>
@@ -557,7 +571,15 @@ export default function CascadeWorkbench() {
           </div>
         </div>
 
-        <CascadeDiagram result={result} />
+        <nav className="section-jump" aria-label="Jump to cascade section">
+          <span>Jump to:</span>
+          <a href="#cascade-diagram-wrap">Cascade diagram</a>
+          <a href="#sen-balance-title">Senescence balance</a>
+          <a href="#loops-title">Feedback loops ({result.summary.feedback_loops})</a>
+          <a href="#affected-heading">Downstream genes ({result.affected.length})</a>
+        </nav>
+
+        <div id="cascade-diagram-wrap"><CascadeDiagram result={result} /></div>
 
         <div className="cascade-grid">
           <section aria-labelledby="sen-balance-title">

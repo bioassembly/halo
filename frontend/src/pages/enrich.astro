@@ -11,8 +11,21 @@ import { isPages, sitePath } from '../lib/site';
 </BaseLayout>
 
 <style>
-  .enrich-page { max-width: 1020px; }
-  .enrich-page :global(.enrich-form) { display: grid; gap: 8px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px; }
+  .enrich-page { max-width: 1080px; }
+  .enrich-page :global(.enrich-tabs) {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px;
+  }
+  .enrich-page :global(.enrich-tabs button[role="tab"]) {
+    padding: 6px 14px; font-weight: 600; border: 1px solid var(--line); background: #fff; border-radius: var(--radius);
+  }
+  .enrich-page :global(.enrich-tabs button[aria-selected="true"]) {
+    background: var(--selection); border-color: var(--focus); color: var(--link);
+  }
+  .enrich-page :global(.sig-inputs) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;
+  }
+  .enrich-page :global(.sig-inputs > div) { display: grid; gap: 5px; min-width: 0; }
+  .enrich-page :global(.enrich-form) { display: grid; gap: 8px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius); }
   .enrich-page :global(.enrich-form label) { font-weight: 600; }
   .enrich-page :global(.enrich-form textarea) { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--control-border); border-radius: 3px; background: #fff; color: var(--ink); resize: vertical; }
   .enrich-page :global(.enrich-controls) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }

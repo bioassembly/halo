@@ -72,6 +72,21 @@ const formats = [
         <td><a href={isPages ? sitePath('data/age-disease-proxies.tsv') : sitePath('api/v1/export/cross-source/age-disease-proxies.tsv')} download="age-disease-proxies.tsv">age-disease-proxies.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Mammalian mouse knockout phenotypes (IMPC/MGI via Open Targets)</th>
+        <td>Strictly non-human mouse knockout bridge covering 891 of 1,060 HALO genes: developmental lethality (390 lethal vs 501 viable), extended lifespan (9), premature aging/shortened life (213), organ systems and exemplar knockout phenotypes.</td>
+        <td><a href={isPages ? sitePath('data/mouse-knockouts.tsv') : sitePath('api/v1/export/cross-source/mouse-knockouts.tsv')} download="mouse-knockouts.tsv">mouse-knockouts.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human baseline organ expression (GTEx via Open Targets)</th>
+        <td>Adult human baseline median TPM across 10 canonical aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin) for 1,058 of 1,060 HALO genes, classifying organ-specific (87), selective (69) and ubiquitous (880) target windows.</td>
+        <td><a href={isPages ? sitePath('data/tissue-expression.tsv') : sitePath('api/v1/export/cross-source/tissue-expression.tsv')} download="tissue-expression.tsv">tissue-expression.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Clinical trial therapeutic-area precedence (Open Targets / ChEMBL)</th>
+        <td>All 255 clinical-stage HALO targets classified into non-oncology approved/Phase 4 (116), non-oncology Phase 1-3 (73), oncology-only caution (56) and unspecified (10) trial precedence.</td>
+        <td><a href={isPages ? sitePath('data/clinical-indications.tsv') : sitePath('api/v1/export/cross-source/clinical-indications.tsv')} download="clinical-indications.tsv">clinical-indications.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Directed causal signaling (SIGNOR 4.0)</th>
         <td>2,545 curated human protein-to-protein causal interactions across 708 aging genes with activates/inhibits polarity, mechanism, phosphorylation site, directness, PMIDs and BioGRID overlap.</td>
         <td><a href={isPages ? sitePath('data/causal-interactions.tsv') : sitePath('api/v1/export/cross-source/causal-interactions.tsv')} download="causal-interactions.tsv">causal-interactions.tsv</a></td>

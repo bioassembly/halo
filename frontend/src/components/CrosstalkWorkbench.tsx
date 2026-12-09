@@ -141,6 +141,23 @@ function HallmarkMatrixView({ analysis }: { analysis: CrosstalkAnalysis }) {
       </label>
     </div>
 
+    <div className="matrix-legend" aria-label="Matrix color scale">
+      <span>Color scale:</span>
+      {metric === 'net' ? <>
+        <span className="lg-swatch lg-neg" /> Net inhibiting
+        <span className="lg-swatch lg-mix" /> Balanced / mixed
+        <span className="lg-swatch lg-pos" /> Net activating
+      </> : metric === 'bridges' ? <>
+        <span className="lg-swatch lg-empty" /> 0 bridges
+        <span className="lg-swatch lg-blue-low" /> Few BioGRID bridges
+        <span className="lg-swatch lg-blue-high" /> High bridge density (max {maxVal})
+      </> : <>
+        <span className="lg-swatch lg-empty" /> 0 causal edges
+        <span className="lg-swatch lg-teal-low" /> Few edges
+        <span className="lg-swatch lg-teal-high" /> High causal flow (max {maxVal})
+      </>}
+    </div>
+
     <div className="table-scroll">
       <table className="matrix-table" aria-label="14 by 14 inter-hallmark crosstalk matrix">
         <thead>
@@ -196,7 +213,10 @@ function HallmarkMatrixView({ analysis }: { analysis: CrosstalkAnalysis }) {
       <p>
         <strong>{countLabel(selectedCell.causal_total, 'directed SIGNOR causal edge')}</strong>{' '}
         ({selectedCell.activates} activates, {selectedCell.inhibits} inhibits{selectedCell.mixed ? `, ${selectedCell.mixed} mixed` : ''}) and{' '}
-        <strong>{countLabel(selectedCell.physical_bridges, 'BioGRID cross-process physical bridge')}</strong>.
+        <strong>{countLabel(selectedCell.physical_bridges, 'BioGRID cross-process physical bridge')}</strong>.{' '}
+        <a href={sitePath(`targets/?process=${encodeURIComponent(selectedCell.from_process)}`)}>Filter {procNames.get(selectedCell.from_process)} in Targets</a>
+        {' | '}
+        <a href={sitePath(`targets/?process=${encodeURIComponent(selectedCell.to_process)}`)}>Filter {procNames.get(selectedCell.to_process)} in Targets</a>
       </p>
       {selectedCell.causal_edges.length > 0 && <div className="table-scroll">
         <table className="data-table" aria-label="Directed causal edges between selected hallmarks">
@@ -462,6 +482,13 @@ function DiseaseProxiesView({ analysis }: { analysis: CrosstalkAnalysis }) {
       </label>
     </div>
 
+    <div className="matrix-legend" aria-label="Disease matrix color scale">
+      <span>Color scale:</span>
+      <span className="lg-swatch lg-empty" /> 0 genes
+      <span className={`lg-swatch ${metric === 'clinical' ? 'lg-pos-low' : metric === 'genetic' ? 'lg-blue-low' : 'lg-teal-low'}`} /> Lower overlap
+      <span className={`lg-swatch ${metric === 'clinical' ? 'lg-pos' : metric === 'genetic' ? 'lg-blue-high' : 'lg-teal-high'}`} /> Higher overlap (max {maxVal} genes)
+    </div>
+
     <div className="table-scroll">
       <table className="matrix-table" aria-label="14 aging hallmarks by 12 age-related disease proxies matrix">
         <thead>
@@ -503,7 +530,14 @@ function DiseaseProxiesView({ analysis }: { analysis: CrosstalkAnalysis }) {
     {selectedCell && <div className="cell-inspector" role="region" aria-label="Selected hallmark and disease proxy details">
       <h3>{procNames.get(selectedCell.process_id)} in {disNames.get(selectedCell.disease_id)}</h3>
       <p>
-        <strong>{countLabel(selectedCell.total_genes, 'HALO gene')}</strong> with human genetic ({selectedCell.genetic_genes}) or clinical trial ({selectedCell.clinical_genes}) evidence in Open Targets 26.09.
+        <strong>{countLabel(selectedCell.total_genes, 'HALO gene')}</strong> with human genetic ({selectedCell.genetic_genes}) or clinical trial ({selectedCell.clinical_genes}) evidence in Open Targets 26.09.{' '}
+        <a href={sitePath(`targets/?disease=${encodeURIComponent(selectedCell.disease_id)}&process=${encodeURIComponent(selectedCell.process_id)}`)}>
+          Filter these genes in Targets
+        </a>
+        {' | '}
+        <a href={sitePath(`targets/?disease=${encodeURIComponent(selectedCell.disease_id)}`)}>
+          All {disNames.get(selectedCell.disease_id)} targets
+        </a>
       </p>
       {selectedCell.genes.length > 0 && <div className="table-scroll">
         <table className="data-table" aria-label="Genes linking selected aging hallmark to selected disease">

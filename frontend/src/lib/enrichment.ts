@@ -468,3 +468,306 @@ export function computeGeneSetEnrichment(
     },
   };
 }
+
+export interface BidirectionalCompoundHit {
+  compound: string;
+  db: string;
+  compound_id: string;
+  drugage: ChemicalModulator['drugage'];
+  targets: { symbol: string; polarity: CausalInteraction['polarity'] }[];
+  reverses_up: string[];
+  reverses_down: string[];
+  aggravates_up: string[];
+  aggravates_down: string[];
+  conflicting_genes: string[];
+  total_reversed: number;
+  total_aggravated: number;
+  net_reversal: number;
+  bidirectional: boolean;
+}
+
+export interface BidirectionalRegulatorHit {
+  symbol: string;
+  id: string;
+  role: 'signature_driver' | 'signature_repressor';
+  recommended_action: 'inhibit' | 'activate';
+  bidirectional: boolean;
+  net_alignment: number;
+  driver_score: number;
+  repressor_score: number;
+  activates_up: string[];
+  inhibits_down: string[];
+  inhibits_up: string[];
+  activates_down: string[];
+}
+
+export interface BidirectionalSignatureResult {
+  background: { universe_size: number; description: string };
+  summary: {
+    up_input: number;
+    down_input: number;
+    up_matched: number;
+    down_matched: number;
+    overlap_excluded: string[];
+    up_unmatched: string[];
+    down_unmatched: string[];
+    up_senmayo_matched: number;
+    down_senmayo_matched: number;
+    bidirectional_compounds: number;
+    total_reversing_compounds: number;
+    master_regulators_found: number;
+  };
+  up_enrichment: {
+    senescence: EnrichmentRow[];
+    processes: EnrichmentRow[];
+    senmayo_matched: number;
+  };
+  down_enrichment: {
+    senescence: EnrichmentRow[];
+    processes: EnrichmentRow[];
+    senmayo_matched: number;
+  };
+  reversing_compounds: BidirectionalCompoundHit[];
+  master_regulators: BidirectionalRegulatorHit[];
+}
+
+export function computeBidirectionalSignature(
+  upTerms: string[],
+  downTerms: string[],
+  cross: CrossSourceIndex,
+  map?: MapSnapshot,
+): BidirectionalSignatureResult {
+  const profiles = cross.gene_profiles;
+  const byTerm = new Map<string, string>();
+  for (const [entrez, prof] of Object.entries(profiles)) {
+    byTerm.set(prof.symbol.toLowerCase(), entrez);
+    byTerm.set(prof.id.toLowerCase(), entrez);
+    byTerm.set(entrez, entrez);
+  }
+  for (const entity of map?.entities ?? []) {
+    const entrez = entity.ids?.entrez;
+    if (!entrez || !profiles[entrez]) continue;
+    byTerm.set(entity.label.toLowerCase(), entrez);
+    for (const alias of entity.aliases ?? []) byTerm.set(alias.toLowerCase(), entrez);
+  }
+
+  const resolveList = (terms: string[]) => {
+    const matched = new Map<string, GeneProfile>();
+    const unmatched: string[] = [];
+    for (const tok of terms) {
+      const e = byTerm.get(tok.toLowerCase());
+      if (e && profiles[e]) matched.set(profiles[e].id, profiles[e]);
+      else unmatched.push(tok);
+    }
+    return { matched, unmatched };
+  };
+
+  const upRes = resolveList(upTerms);
+  const downRes = resolveList(downTerms);
+
+  const overlapIds = new Set([...upRes.matched.keys()].filter(id => downRes.matched.has(id)));
+  const overlapSyms = [...overlapIds].map(id => upRes.matched.get(id)!.symbol).sort();
+  const pureUpIds = new Set([...upRes.matched.keys()].filter(id => !overlapIds.has(id)));
+  const pureDownIds = new Set([...downRes.matched.keys()].filter(id => !overlapIds.has(id)));
+
+  const upPureSyms = [...pureUpIds].map(id => upRes.matched.get(id)!.symbol).sort();
+  const downPureSyms = [...pureDownIds].map(id => downRes.matched.get(id)!.symbol).sort();
+
+  const upEnr = computeGeneSetEnrichment(upPureSyms, cross, map);
+  const downEnr = computeGeneSetEnrichment(downPureSyms, cross, map);
+
+  const edgeSign = (pol: CausalInteraction['polarity']) => (pol === 'activates' ? 1 : pol === 'inhibits' ? -1 : 0);
+  const stateOf = (signs: Set<number>): 'increased' | 'decreased' | 'conflicting' => {
+    if (signs.has(0) || (signs.has(1) && signs.has(-1))) return 'conflicting';
+    if (signs.has(1)) return 'increased';
+    if (signs.has(-1)) return 'decreased';
+    return 'conflicting';
+  };
+
+  const adj = new Map<string, CausalInteraction[]>();
+  const regMap = new Map<string, {
+    symbol: string; id: string;
+    actUp: Set<string>; inhUp: Set<string>; actDn: Set<string>; inhDn: Set<string>;
+  }>();
+
+  for (const edge of cross.causal_interactions ?? []) {
+    let list = adj.get(edge.from_id);
+    if (!list) { list = []; adj.set(edge.from_id, list); }
+    list.push(edge);
+    if (pureUpIds.has(edge.to_id) || pureDownIds.has(edge.to_id)) {
+      let rec = regMap.get(edge.from_id);
+      if (!rec) {
+        rec = {
+          symbol: edge.from,
+          id: edge.from_id,
+          actUp: new Set(),
+          inhUp: new Set(),
+          actDn: new Set(),
+          inhDn: new Set(),
+        };
+        regMap.set(edge.from_id, rec);
+      }
+      if (pureUpIds.has(edge.to_id)) {
+        if (edge.polarity === 'activates') rec.actUp.add(edge.to);
+        else if (edge.polarity === 'inhibits') rec.inhUp.add(edge.to);
+      } else {
+        if (edge.polarity === 'activates') rec.actDn.add(edge.to);
+        else if (edge.polarity === 'inhibits') rec.inhDn.add(edge.to);
+      }
+    }
+  }
+
+  const masterRegulators: BidirectionalRegulatorHit[] = [];
+  for (const rec of regMap.values()) {
+    const actUp = [...rec.actUp].sort();
+    const inhUp = [...rec.inhUp].sort();
+    const actDn = [...rec.actDn].sort();
+    const inhDn = [...rec.inhDn].sort();
+    const driverScore = actUp.length + inhDn.length;
+    const repressorScore = inhUp.length + actDn.length;
+    if (Math.max(driverScore, repressorScore) < 2) continue;
+    const isDriver = driverScore >= repressorScore;
+    masterRegulators.push({
+      symbol: rec.symbol,
+      id: rec.id,
+      role: isDriver ? 'signature_driver' : 'signature_repressor',
+      recommended_action: isDriver ? 'inhibit' : 'activate',
+      bidirectional: isDriver ? (actUp.length > 0 && inhDn.length > 0) : (inhUp.length > 0 && actDn.length > 0),
+      net_alignment: isDriver ? driverScore - repressorScore : repressorScore - driverScore,
+      driver_score: driverScore,
+      repressor_score: repressorScore,
+      activates_up: actUp,
+      inhibits_down: inhDn,
+      inhibits_up: inhUp,
+      activates_down: actDn,
+    });
+  }
+  masterRegulators.sort((a, b) =>
+    Number(b.bidirectional) - Number(a.bidirectional)
+    || b.net_alignment - a.net_alignment
+    || Math.max(b.driver_score, b.repressor_score) - Math.max(a.driver_score, a.repressor_score)
+    || a.symbol.localeCompare(b.symbol),
+  );
+
+  const symById = new Map(Object.values(profiles).map(p => [p.id, p.symbol]));
+  const byCmp = new Map<string, ChemicalModulator[]>();
+  for (const m of cross.chemical_modulators ?? []) {
+    let list = byCmp.get(m.compound);
+    if (!list) { list = []; byCmp.set(m.compound, list); }
+    list.push(m);
+  }
+
+  const reversingCompounds: BidirectionalCompoundHit[] = [];
+  if (pureUpIds.size + pureDownIds.size >= 2) {
+    for (const [cname, mods] of byCmp.entries()) {
+      const seedIds = new Set(mods.map(m => m.gene_id));
+      const stMap = new Map<string, 'increased' | 'decreased' | 'conflicting'>();
+      for (const m of mods) stMap.set(m.gene_id, stateOf(new Set([edgeSign(m.polarity)])));
+      const rs = new Map<string, Set<number>>();
+      const hop1 = new Set<string>();
+      const addSig = (nid: string, sig: number) => {
+        let s = rs.get(nid);
+        if (!s) { s = new Set(); rs.set(nid, s); }
+        s.add(sig);
+      };
+      for (const m of mods) {
+        const s0 = edgeSign(m.polarity);
+        for (const e of adj.get(m.gene_id) ?? []) {
+          if (!seedIds.has(e.to_id)) {
+            hop1.add(e.to_id);
+            addSig(e.to_id, s0 * edgeSign(e.polarity));
+          }
+        }
+      }
+      for (const nid of hop1) {
+        const nsigns = rs.get(nid) ?? new Set([0]);
+        for (const e of adj.get(nid) ?? []) {
+          if (!seedIds.has(e.to_id) && !hop1.has(e.to_id)) {
+            const es = edgeSign(e.polarity);
+            for (const ns of nsigns) addSig(e.to_id, ns * es);
+          }
+        }
+      }
+      for (const [nid, signs] of rs.entries()) stMap.set(nid, stateOf(signs));
+
+      const revUp: string[] = [];
+      const revDn: string[] = [];
+      const aggUp: string[] = [];
+      const aggDn: string[] = [];
+      const conf: string[] = [];
+      for (const nid of pureUpIds) {
+        const st = stMap.get(nid);
+        const sym = symById.get(nid);
+        if (!st || !sym) continue;
+        if (st === 'decreased') revUp.push(sym);
+        else if (st === 'increased') aggUp.push(sym);
+        else conf.push(sym);
+      }
+      for (const nid of pureDownIds) {
+        const st = stMap.get(nid);
+        const sym = symById.get(nid);
+        if (!st || !sym) continue;
+        if (st === 'increased') revDn.push(sym);
+        else if (st === 'decreased') aggDn.push(sym);
+        else conf.push(sym);
+      }
+      const totRev = revUp.length + revDn.length;
+      const totAgg = aggUp.length + aggDn.length;
+      if (totRev < 2) continue;
+      revUp.sort(); revDn.sort(); aggUp.sort(); aggDn.sort(); conf.sort();
+      reversingCompounds.push({
+        compound: cname,
+        db: mods[0].db,
+        compound_id: mods[0].compound_id,
+        drugage: mods[0].drugage,
+        targets: mods.map(m => ({ symbol: m.gene, polarity: m.polarity })),
+        reverses_up: revUp,
+        reverses_down: revDn,
+        aggravates_up: aggUp,
+        aggravates_down: aggDn,
+        conflicting_genes: conf,
+        total_reversed: totRev,
+        total_aggravated: totAgg,
+        net_reversal: totRev - totAgg,
+        bidirectional: revUp.length > 0 && revDn.length > 0,
+      });
+    }
+    reversingCompounds.sort((a, b) =>
+      Number(b.bidirectional) - Number(a.bidirectional)
+      || b.net_reversal - a.net_reversal
+      || b.total_reversed - a.total_reversed
+      || Number(!a.drugage) - Number(!b.drugage)
+      || a.compound.localeCompare(b.compound),
+    );
+  }
+
+  return {
+    background: upEnr.background,
+    summary: {
+      up_input: upTerms.length,
+      down_input: downTerms.length,
+      up_matched: pureUpIds.size,
+      down_matched: pureDownIds.size,
+      overlap_excluded: overlapSyms,
+      up_unmatched: upRes.unmatched,
+      down_unmatched: downRes.unmatched,
+      up_senmayo_matched: upEnr.senmayo_benchmark.total_matched,
+      down_senmayo_matched: downEnr.senmayo_benchmark.total_matched,
+      bidirectional_compounds: reversingCompounds.filter(c => c.bidirectional).length,
+      total_reversing_compounds: reversingCompounds.length,
+      master_regulators_found: masterRegulators.length,
+    },
+    up_enrichment: {
+      senescence: upEnr.senescence_enrichment,
+      processes: upEnr.process_enrichment.filter(r => r.overlap > 0),
+      senmayo_matched: upEnr.senmayo_benchmark.total_matched,
+    },
+    down_enrichment: {
+      senescence: downEnr.senescence_enrichment,
+      processes: downEnr.process_enrichment.filter(r => r.overlap > 0),
+      senmayo_matched: downEnr.senmayo_benchmark.total_matched,
+    },
+    reversing_compounds: reversingCompounds.slice(0, 25),
+    master_regulators: masterRegulators.slice(0, 20),
+  };
+}

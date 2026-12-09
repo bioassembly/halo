@@ -3,6 +3,7 @@ import { api, type CrossSourceIndex, type Evidence, type GeneProfile } from '../
 import { assayMethods, assaysByPaper, countLabel } from '../lib/assays';
 import { buildTargetDossierMarkdown } from '../lib/dossier';
 import { downloadText } from '../lib/download';
+import { readShortlist, subscribeShortlist, toggleShortlistGene } from '../lib/shortlist';
 import {
   atlasFigure,
   enrichConnections,
@@ -51,6 +52,12 @@ export default function GraphMapIsland() {
   const returnTarget = useRef<HTMLElement | SVGElement | null>(null);
   const nextFocus = useRef<'gene' | 'network'>();
   const [networkOpened, setNetworkOpened] = useState(false);
+  const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    setPinnedIds(new Set(readShortlist().map(g => g.id)));
+    return subscribeShortlist(items => setPinnedIds(new Set(items.map(g => g.id))));
+  }, []);
 
   const focus = (requested: View, mode: 'push' | 'replace' | 'restore' = 'push') => {
     const index = model.current;
@@ -319,6 +326,16 @@ export default function GraphMapIsland() {
         </div>
         <div className="inspector-primary-actions">
           <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
+          {active.type === 'Gene' && (
+            <button
+              type="button"
+              className={pinnedIds.has(active.id) ? 'dossier-btn pin-btn pinned' : 'dossier-btn pin-btn'}
+              aria-pressed={pinnedIds.has(active.id)}
+              onClick={() => toggleShortlistGene({ id: active.id, symbol: active.label })}
+            >
+              {pinnedIds.has(active.id) ? 'Pinned in shortlist' : 'Pin to shortlist'}
+            </button>
+          )}
           {active.type === 'Gene' && cross && (
             <button
               type="button"
@@ -393,6 +410,12 @@ export default function GraphMapIsland() {
                 {anchorProfile.clinical.max_clinical_stage
                   ? `${anchorProfile.clinical.max_clinical_stage.replaceAll('_', ' ')} (${anchorProfile.clinical.clinical_drug_count} drugs)`
                   : 'No clinical drug'}
+                {anchorProfile.clinical.indication_scope && (
+                  <small>
+                    Trial scope: {anchorProfile.clinical.indication_scope.replaceAll('_', ' ')}
+                    {` (${anchorProfile.clinical.non_oncology_drug_count ?? 0} non-oncology, ${anchorProfile.clinical.oncology_only_drug_count ?? 0} oncology-only)`}
+                  </small>
+                )}
                 {anchorProfile.clinical.top_drugs.length > 0 && (
                   <small>Top drugs: {anchorProfile.clinical.top_drugs.map(d => `${d.name} (${d.stage.replaceAll('_', ' ')})`).join(', ')}</small>
                 )}
@@ -427,6 +450,32 @@ export default function GraphMapIsland() {
               {(anchorProfile.age_diseases?.length ?? 0) > 0 && <li>
                 <strong>Age-related disease proxies ({anchorProfile.age_diseases!.length}):</strong>{' '}
                 {anchorProfile.age_diseases!.map(d => `${d.name} (${[d.g !== null && 'genetics', d.c !== null && 'clinical'].filter(Boolean).join('+')})`).join('; ')}
+              </li>}
+              {anchorProfile.mouse_ko && <li>
+                <strong>Mouse KO model (IMPC/MGI, non-human):</strong>{' '}
+                {anchorProfile.mouse_ko.developmental_lethal ? 'Developmentally lethal' : 'Viable adult KO'}
+                {anchorProfile.mouse_ko.lifespan_extended ? ' | Extended lifespan' : anchorProfile.mouse_ko.premature_aging_or_short_life ? ' | Premature aging/short life' : ''}
+                {' '}({anchorProfile.mouse_ko.phenotype_count} phenotypes)
+                {anchorProfile.mouse_ko.top_phenotypes.length > 0 && <small>{anchorProfile.mouse_ko.top_phenotypes.slice(0, 3).join('; ')}</small>}
+              </li>}
+              {anchorProfile.tissue_expression && <li>
+                <strong>Human organ expression (GTEx):</strong>{' '}
+                {anchorProfile.tissue_expression.breadth.replaceAll('_', ' ')} ({anchorProfile.tissue_expression.expressed_organs}/10 organs)
+                {anchorProfile.tissue_expression.top_organ ? `; top: ${anchorProfile.tissue_expression.top_organ} (${anchorProfile.tissue_expression.top_organ_tpm} TPM)` : ''}
+                <div className="organ-bars" aria-label="Human GTEx median TPM across 10 aging organs">
+                  {Object.entries(anchorProfile.tissue_expression.organs)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5)
+                    .map(([org, tpm]) => {
+                      const maxTpm = Math.max(1, anchorProfile.tissue_expression!.top_organ_tpm);
+                      const pct = Math.min(100, Math.round((tpm / maxTpm) * 100));
+                      return <div key={org} className="organ-bar-row">
+                        <span className="organ-name">{org}</span>
+                        <span className="organ-track"><span className="organ-fill" style={{ width: `${pct}%` }} /></span>
+                        <span className="organ-val">{tpm.toFixed(1)}</span>
+                      </div>;
+                    })}
+                </div>
               </li>}
             </ul>
           </details>

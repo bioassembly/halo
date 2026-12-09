@@ -19,6 +19,23 @@ import { isPages, sitePath } from '../lib/site';
   .crosstalk-page :global(.matrix-head p) { margin: 0; color: var(--subtle); max-width: 72ch; }
   .crosstalk-page :global(.metric-select) { display: grid; gap: 3px; font-size: .86rem; font-weight: 600; }
   .crosstalk-page :global(.metric-select select) { font-weight: 400; }
+  .crosstalk-page :global(.matrix-legend) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+    margin: 0 0 10px; font-size: .82rem; color: var(--subtle);
+  }
+  .crosstalk-page :global(.lg-swatch) {
+    display: inline-block; width: 14px; height: 14px; border-radius: 3px;
+    border: 1px solid var(--line); vertical-align: middle; margin-right: -6px;
+  }
+  .crosstalk-page :global(.lg-empty) { background: #fff; }
+  .crosstalk-page :global(.lg-teal-low) { background: rgba(43, 95, 115, 0.24); }
+  .crosstalk-page :global(.lg-teal-high) { background: rgba(43, 95, 115, 0.85); }
+  .crosstalk-page :global(.lg-blue-low) { background: rgba(29, 78, 216, 0.24); }
+  .crosstalk-page :global(.lg-blue-high) { background: rgba(29, 78, 216, 0.85); }
+  .crosstalk-page :global(.lg-pos-low) { background: rgba(21, 128, 61, 0.24); }
+  .crosstalk-page :global(.lg-pos) { background: rgba(21, 128, 61, 0.8); }
+  .crosstalk-page :global(.lg-neg) { background: rgba(200, 30, 30, 0.78); }
+  .crosstalk-page :global(.lg-mix) { background: rgba(162, 28, 175, 0.3); }
   .crosstalk-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
   .crosstalk-page :global(.matrix-table) { border-collapse: collapse; font-size: .78rem; width: 100%; }
   .crosstalk-page :global(.matrix-table th), .crosstalk-page :global(.matrix-table td) { border: 1px solid var(--line); padding: 2px; text-align: center; }

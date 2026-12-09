@@ -71,6 +71,13 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     '',
     '## 3. Druggability, Translational Safety and Wet-Lab Tool Readiness',
     `- **Open Targets clinical stage:** ${clin?.max_clinical_stage ?? 'No clinical-stage drug'} (${clin?.clinical_drug_count ?? 0} drugs)`,
+    `- **Clinical therapeutic-area scope (non-oncology vs oncology-only):** ${
+      clin?.indication_scope
+        ? `${clin.indication_scope.replaceAll('_', ' ')} (${clin.non_oncology_drug_count ?? 0} non-oncology vs ${clin.oncology_only_drug_count ?? 0} oncology-only drugs)${
+            clin.non_oncology_areas?.length ? `; non-oncology areas: ${clin.non_oncology_areas.join(', ')}` : ''
+          }`
+        : 'No clinical trial precedence'
+    }`,
     `- **Top clinical drugs:** ${clin?.top_drugs.length ? clin.top_drugs.map(d => `${d.name} (${d.stage})`).join(', ') : 'None'}`,
     `- **Modality tractability:** ${mods.join(', ') || 'None flagged'}`,
     `- **DepMap CRISPR essentiality:** ${essTxt}`,
@@ -78,7 +85,31 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     `- **Human cancer-driver flag (Open Targets / IntOGen):** ${clin?.is_cancer_driver ? 'YES (review oncology risk)' : 'No'}`,
     `- **Curated safety liabilities (${clin?.safety_liability_count ?? 0}):** ${clin?.safety_events.join(', ') || 'None recorded'}`,
     `- **Subcellular accessibility:** secreted=${clin?.is_secreted ? 'YES' : 'NO'}, membrane=${clin?.is_membrane ? 'YES' : 'NO'}${clin?.subcellular_locations?.length ? ` (${clin.subcellular_locations.join(', ')})` : ''}`,
+    `- **Human organ expression window (GTEx via Open Targets 26.09):** ${
+      prof.tissue_expression
+        ? `${prof.tissue_expression.breadth.replaceAll('_', ' ')} (${prof.tissue_expression.expressed_organs}/10 aging organs >= 1 TPM)${
+            prof.tissue_expression.top_organ ? `; top organ: ${prof.tissue_expression.top_organ} (${prof.tissue_expression.top_organ_tpm} TPM)` : ''
+          }${
+            prof.tissue_expression.enriched_organs.length ? `; enriched in: ${prof.tissue_expression.enriched_organs.join(', ')}` : ''
+          }`
+        : 'Not available in GTEx'
+    }`,
     `- **Mouse ortholog max sequence identity:** ${clin?.mouse_ortholog_pct != null ? `${clin.mouse_ortholog_pct}%` : 'n/a'}`,
+    `- **Mammalian mouse knockout model (IMPC/MGI via Open Targets 26.09, strictly non-human):** ${
+      prof.mouse_ko
+        ? `${prof.mouse_ko.phenotype_count} phenotypes across ${prof.mouse_ko.model_count} models; ${
+            prof.mouse_ko.developmental_lethal
+              ? 'DEVELOPMENTALLY LETHAL (consider inducible/conditional Cre or chemical probe)'
+              : 'viable adult knockout'
+          }${
+            prof.mouse_ko.lifespan_extended
+              ? `; EXTENDED LIFESPAN (${prof.mouse_ko.aging_lifespan_phenotypes.join(', ')})`
+              : prof.mouse_ko.premature_aging_or_short_life
+                ? `; premature aging/short life (${prof.mouse_ko.aging_lifespan_phenotypes.slice(0, 3).join(', ')})`
+                : ''
+          }${prof.mouse_ko.top_phenotypes.length ? `; exemplars: ${prof.mouse_ko.top_phenotypes.slice(0, 4).join(', ')}` : ''}`
+        : 'No IMPC/MGI mouse knockout phenotype recorded'
+    }`,
     `- **High-quality selective wet-lab chemical probes (${clin?.hq_probes?.length ?? 0}):** ${clin?.hq_probes?.join(', ') || 'None listed in Chemical Probes Portal / Open Targets'}`,
     `- **SIGNOR chemical modulators (${chemicals.length}):** ${chemicals.length ? chemicals.slice(0, 6).map(c => `${c.compound} (${c.polarity}${c.drugage ? `; DrugAge ${c.drugage.significant_increases}/${c.drugage.assays} sig+` : ''})`).join('; ') : 'None in SIGNOR 4.0'}`,
     '',

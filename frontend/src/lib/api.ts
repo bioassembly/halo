@@ -140,6 +140,12 @@ export interface ClinicalProfile {
   tissue_specificity?: number | null;
   mouse_ortholog_pct?: number | null;
   subcellular_locations?: string[];
+  indication_scope?: 'non_oncology_approved' | 'non_oncology_clinical' | 'oncology_only' | 'unspecified' | string;
+  non_oncology_max_stage?: string | null;
+  non_oncology_drug_count?: number;
+  oncology_only_drug_count?: number;
+  non_oncology_areas?: string[];
+  top_non_oncology_drugs?: string[];
 }
 
 export interface SenMayoAnnotation {
@@ -171,6 +177,28 @@ export interface AgeDiseaseMeta {
   clinical_count: number;
 }
 
+export interface MouseKnockoutProfile {
+  phenotype_count: number;
+  model_count: number;
+  has_mortality_aging: boolean;
+  developmental_lethal: boolean;
+  lifespan_extended: boolean;
+  premature_aging_or_short_life: boolean;
+  organ_systems: string[];
+  aging_lifespan_phenotypes: string[];
+  lethality_phenotypes: string[];
+  top_phenotypes: string[];
+}
+
+export interface TissueExpressionProfile {
+  breadth: 'organ_specific' | 'selective' | 'ubiquitous' | 'low_baseline' | string;
+  expressed_organs: number;
+  top_organ: string | null;
+  top_organ_tpm: number;
+  enriched_organs: string[];
+  organs: Record<string, number>;
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -192,6 +220,8 @@ export interface GeneProfile {
   chemical_count?: number;
   has_drugage?: boolean;
   clinical?: ClinicalProfile | null;
+  mouse_ko?: MouseKnockoutProfile | null;
+  tissue_expression?: TissueExpressionProfile | null;
   layer_count?: number;
 }
 
