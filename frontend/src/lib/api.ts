@@ -210,6 +210,80 @@ export interface PlasmaBiomarkerProfile {
   sources: string[];
 }
 
+export interface ClinicalTrialSample {
+  nct: string;
+  status: string;
+  phase: string;
+  scope: 'AGING' | 'AGE_DISEASE' | string;
+  drug: string;
+  title: string;
+}
+
+export interface ClinicalTrialStopNote {
+  nct: string;
+  category: 'safety_toxicity' | 'lack_of_efficacy' | 'enrollment_accrual' | 'funding_business' | 'other' | string;
+  drug: string;
+  reason: string;
+}
+
+export interface ClinicalTrialsProfile {
+  matched_drugs: string[];
+  total_trials: number;
+  aging_specific_trials: number;
+  active_trials: number;
+  completed_trials: number;
+  stopped_trials: number;
+  safety_stopped: number;
+  efficacy_stopped: number;
+  enrollment_or_funding_stopped: number;
+  max_phase: string | null;
+  sample_ncts: ClinicalTrialSample[];
+  why_stopped_samples: ClinicalTrialStopNote[];
+}
+
+export interface CausalAgingGeneticsProfile {
+  tier: 'causal_mr' | 'gwas_coloc' | 'exploratory_exwas' | string;
+  study_count: number;
+  smr_mode: string | null;
+  smr_z: number | null;
+  smr_p: number | null;
+  smr_fdr: number | null;
+  heidi_p: number | null;
+  smr_direction: 'protective_higher_expr' | 'damaging_higher_expr' | string | null;
+  smr_tissues: string[];
+  age_expr_dir: 'up_with_age' | 'down_with_age' | string | null;
+  age_shift_role: 'damaging_shift' | 'adaptive_shift' | string | null;
+  epigenetic_clocks: string[];
+  epigenetic_best_p: number | null;
+  epigenetic_mqtl_pph4: number | null;
+  proteomic_g2g_rank: number | null;
+  proteomic_g2g_score: number | null;
+  proteomic_g2g_signal: string | null;
+  proteomic_g2g_qtl: string[];
+  exwas_beta: number | null;
+  exwas_p: number | null;
+  exwas_mask: string | null;
+}
+
+export interface DrugMoaEntry {
+  name: string;
+  action: string;
+  stage: string;
+}
+
+export interface DrugMoaProfile {
+  direction: 'inhibitor_only' | 'agonist_only' | 'bidirectional' | 'modulator_other' | string;
+  inhibitor_count: number;
+  agonist_count: number;
+  other_count: number;
+  action_types: string[];
+  top_inhibitors: DrugMoaEntry[];
+  top_agonists: DrugMoaEntry[];
+  smr_alignment?: 'concordant' | 'discordant' | 'bidirectional_choice' | null;
+  plasma_alignment?: 'counter_aging' | 'pro_aging_caution' | 'bidirectional_choice' | null;
+  senescence_alignment?: 'anti_senescence_aligned' | 'pro_senescence_caution' | 'bidirectional_choice' | null;
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -234,6 +308,9 @@ export interface GeneProfile {
   mouse_ko?: MouseKnockoutProfile | null;
   tissue_expression?: TissueExpressionProfile | null;
   plasma_biomarker?: PlasmaBiomarkerProfile | null;
+  clinical_trials?: ClinicalTrialsProfile | null;
+  causal_genetics?: CausalAgingGeneticsProfile | null;
+  drug_moa?: DrugMoaProfile | null;
   layer_count?: number;
 }
 
@@ -317,6 +394,12 @@ export interface DrugAgeSummary {
   max_avg_change_percent: number | null;
   species: string[];
   itp: boolean;
+  itp_cohorts?: number;
+  itp_sig_increases?: number;
+  itp_sig_decreases?: number;
+  itp_male_best_pct?: number | null;
+  itp_female_best_pct?: number | null;
+  itp_verdict?: 'positive' | 'sex_dimorphic' | 'decreased' | 'non_significant' | null;
 }
 
 export interface ChemicalModulator {

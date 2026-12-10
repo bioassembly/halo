@@ -1,0 +1,121 @@
+entrez	symbol	evidence_tier	study_count	smr_mode	smr_z	smr_p	smr_fdr	heidi_p	smr_direction	smr_tissues	age_expr_dir	age_shift_role	epigenetic_clocks	epigenetic_best_p	epigenetic_mqtl_pph4	proteomic_g2g_rank	proteomic_g2g_score	proteomic_g2g_signal	proteomic_g2g_qtl	exwas_beta	exwas_p	exwas_mask
+47	ACLY	exploratory_exwas	1																	0.556	3.90e-02	MISS_REVEL0_7
+10551	AGR2	exploratory_exwas	1																	-1.615	2.70e-02	HC_PTV
+408	ARRB1	gwas_coloc	1										Horvath IEAA		0.966							
+84971	ATG4D	exploratory_exwas	1																	-1.199	3.80e-02	HC_PTV
+472	ATM	gwas_coloc	1										Horvath IEAA	5.35e-08								
+598	BCL2L1	causal_mr	1	Trans	-3.052	2.27e-03	0.0032		damaging_higher_expr	whole-blood	up_with_age	damaging_shift										
+602	BCL3	causal_mr	1	Cis	3.590	3.30e-04	0.0098	0.0162	protective_higher_expr	whole-blood												
+274	BIN1	gwas_coloc	1										Horvath IEAA		0.880							
+672	BRCA1	gwas_coloc	1													7	3.18	17:41351104_AT_A	Exp-GWAS-			
+83990	BRIP1	exploratory_exwas	1																	-0.716	2.50e-02	HC_PTV
+26580	BSCL2	exploratory_exwas	1																	1.403	3.60e-02	HC_PTV
+699	BUB1	gwas_coloc	1										GrimAge	2.06e-06								
+773	CACNA1A	exploratory_exwas	1																	0.337	4.80e-02	MISS_REVEL0_5
+826	CAPNS1	exploratory_exwas	1																	-1.902	4.40e-03	HC_PTV
+947	CD34	gwas_coloc	1										Horvath IEAA		0.988							
+1030	CDKN2B	causal_mr	1	Cis	3.401	6.72e-04	0.0164	0.6284	protective_higher_expr	whole-blood	up_with_age	adaptive_shift										
+493856	CISD2	gwas_coloc	1										Hannum	1.73e-07								
+11113	CIT	exploratory_exwas	1																	-1.572	1.50e-02	MISS_REVEL0_7
+8192	CLPP	exploratory_exwas	1																	1.881	1.00e-02	MISS_REVEL0_5
+1523	CUX1	gwas_coloc	1										Horvath IEAA		0.969							
+1718	DHCR24	gwas_coloc	1										GrimAge		0.832							
+11083	DIDO1	gwas_coloc	1										Horvath IEAA		0.957							
+1736	DKC1	exploratory_exwas	1																	-2.598	4.10e-05	MISS_REVEL0_7
+10395	DLC1	exploratory_exwas	1																	-1.068	3.00e-03	MISS_REVEL0_5
+1786	DNMT1	exploratory_exwas	1																	0.704	6.70e-03	MISS_REVEL0_5
+1788	DNMT3A	exploratory_exwas	1																	-1.095	3.70e-02	HC_PTV
+1848	DUSP6	gwas_coloc	1										Horvath IEAA		0.846							
+1950	EGF	exploratory_exwas	1																	1.558	4.30e-03	HC_PTV
+1956	EGFR	exploratory_exwas	1																	1.162	2.70e-02	MISS_REVEL0_7
+10919	EHMT2	exploratory_exwas	1																	-0.721	4.90e-02	MISS_REVEL0_5
+1978	EIF4EBP1	exploratory_exwas	1																	1.722	1.90e-02	MISS_REVEL0_5
+2023	ENO1	gwas_coloc	1										Horvath IEAA		0.992							
+57089	ENTPD7	gwas_coloc	1										PhenoAge	1.80e-07								
+2057	EPOR	exploratory_exwas	1																	-1.023	4.10e-02	HC_PTV
+8074	FGF23	gwas_coloc	1										PhenoAge	1.54e-06								
+2353	FOS	gwas_coloc	1										GrimAge		0.938							
+2309	FOXO3	causal_mr	1	Cis	-4.721	2.35e-06	0.0001	0.0164	damaging_higher_expr	whole-blood	up_with_age	damaging_shift										
+27086	FOXP1	gwas_coloc	1										Hannum|Horvath IEAA		0.916							
+2395	FXN	exploratory_exwas	1																	-0.690	2.10e-02	MISS_REVEL0_5
+9518	GDF15	gwas_coloc	1													22	0.73	rs12710316		-1.165	2.80e-03	MISS_REVEL0_7
+8833	GMPS	exploratory_exwas	1																	1.270	4.50e-02	MISS_REVEL0_7
+27232	GNMT	exploratory_exwas	1																	1.681	2.20e-02	HC_PTV
+3156	HMGCR	gwas_coloc	1										GrimAge		0.973							
+3178	HNRNPA1	exploratory_exwas	1																	1.082	4.00e-02	MISS_REVEL0_5
+3217	HOXB7	gwas_coloc	1										Horvath IEAA|PhenoAge		0.914							
+3303	HSPA1A	gwas_coloc	1										GrimAge|Hannum		0.996							
+3480	IGF1R	causal_mr	1	Trans	3.089	2.01e-03	0.0032		protective_higher_expr	whole-blood	down_with_age	damaging_shift										
+3609	ILF3	causal_mr	1	Cis	2.999	2.71e-03	0.0282	0.9397	protective_higher_expr	whole-blood	down_with_age	damaging_shift										
+8821	INPP4B	gwas_coloc	1										DNAm PAI-1	5.15e-08								
+3665	IRF7	exploratory_exwas	1																	-0.966	1.50e-02	MISS_REVEL0_5
+3691	ITGB4	exploratory_exwas	1																	0.367	1.40e-02	MISS_REVEL0_5
+3710	ITPR3	gwas_coloc	1													35	0.68	rs2281819				
+50618	ITSN2	exploratory_exwas	1																	-1.071	3.00e-02	HC_PTV
+3738	KCNA3	gwas_coloc	1										GrimAge		0.966							
+84678	KDM2B	gwas_coloc	1										GrimAge		0.969							
+23135	KDM6B	gwas_coloc	1										PhenoAge	2.30e-06								
+9365	KL	exploratory_exwas	1																	-1.177	3.80e-02	HC_PTV
+3958	LGALS3	gwas_coloc	1										Horvath IEAA	1.56e-06								
+8379	MAD1L1	gwas_coloc	1										DNAm PAI-1|Hannum	1.50e-07	0.882							
+5605	MAP2K2	gwas_coloc	1										PhenoAge	5.51e-31								
+4145	MATK	exploratory_exwas	1																	-1.021	2.10e-02	MISS_REVEL0_5
+4222	MEOX1	gwas_coloc	1													61	0.21	17:41351104_AT_A	Exp-GWAS+			
+4482	MSRA	exploratory_exwas	1																	-1.049	7.40e-04	MISS_REVEL0_7
+4485	MST1	exploratory_exwas	1																	-0.929	4.60e-02	HC_PTV
+4585	MUC4	gwas_coloc	2										GrimAge		0.979					1.715	1.00e-02	MISS_REVEL0_5
+4638	MYLK	gwas_coloc	1										GrimAge		0.991							
+4077	NBR1	gwas_coloc	1													8	2.70	17:41351104_AT_A	Exp-GWAS+			
+10397	NDRG1	causal_mr	1	Trans	3.048	2.30e-03	0.0032		protective_higher_expr	whole-blood	up_with_age	adaptive_shift										
+4734	NEDD4	exploratory_exwas	1																	-0.944	2.10e-02	MISS_REVEL0_7
+4779	NFE2L1	exploratory_exwas	1																	-0.913	2.90e-02	MISS_REVEL0_5
+4790	NFKB1	gwas_coloc	1										Hannum	2.31e-07								
+4791	NFKB2	exploratory_exwas	1																	1.469	4.50e-02	MISS_REVEL0_5
+4521	NUDT1	gwas_coloc	1										DNAm PAI-1	3.15e-22								
+4968	OGG1	exploratory_exwas	1																	-0.770	1.40e-02	MISS_REVEL0_7
+4998	ORC1	exploratory_exwas	1																	-0.641	3.10e-02	MISS_REVEL0_7
+11315	PARK7	exploratory_exwas	1																	-1.061	1.30e-02	MISS_REVEL0_5
+22984	PDCD11	exploratory_exwas	1																	1.238	1.90e-02	HC_PTV
+26227	PHGDH	gwas_coloc	1										DNAm PAI-1|PhenoAge	1.54e-10								
+5286	PIK3C2A	exploratory_exwas	1																	0.495	3.40e-02	MISS_REVEL0_5
+5291	PIK3CB	gwas_coloc	1										Horvath IEAA	1.09e-07								
+23533	PIK3R5	exploratory_exwas	1																	1.294	1.80e-02	MISS_REVEL0_7
+5292	PIM1	gwas_coloc	1										GrimAge		0.965							
+5587	PRKD1	exploratory_exwas	1																	0.878	4.70e-02	HC_PTV
+5071	PRKN	exploratory_exwas	1																	-0.620	3.20e-02	HC_PTV
+5770	PTPN1	exploratory_exwas	1																	-0.908	4.50e-02	MISS_REVEL0_5
+5781	PTPN11	exploratory_exwas	1																	1.187	2.90e-02	MISS_REVEL0_7
+5814	PURB	gwas_coloc	1										PhenoAge	9.59e-10	0.980							
+5909	RAP1GAP	exploratory_exwas	1																	0.758	4.00e-02	MISS_REVEL0_7
+83937	RASSF4	exploratory_exwas	1																	1.016	2.90e-02	HC_PTV
+5933	RBL1	exploratory_exwas	1																	-0.388	2.60e-02	MISS_REVEL0_5
+55544	RBM38	causal_mr	1	Trans	-3.104	1.91e-03	0.0032		damaging_higher_expr	whole-blood												
+9401	RECQL4	exploratory_exwas	1																	0.596	8.90e-03	HC_PTV
+23378	RRP8	exploratory_exwas	1																	1.787	3.10e-03	MISS_REVEL0_7
+6285	S100B	gwas_coloc	1										GrimAge		0.913							
+8991	SELENBP1	causal_mr	1	Trans	-3.429	6.05e-04	0.0032		damaging_higher_expr	whole-blood												
+23411	SIRT1	exploratory_exwas	1																	1.405	3.50e-02	MISS_REVEL0_5
+23410	SIRT3	exploratory_exwas	1																	0.826	3.20e-02	HC_PTV
+51548	SIRT6	gwas_coloc	1										PhenoAge	3.12e-07								
+4091	SMAD6	gwas_coloc	2										GrimAge		0.972					1.319	2.90e-03	HC_PTV
+6597	SMARCA4	causal_mr	1	Cis	-2.914	3.57e-03	0.0369	0.4333	damaging_higher_expr	skin-not-sun-exposed-suprapubic|skin-sun-exposed-lower-leg												
+6598	SMARCB1	exploratory_exwas	1																	1.439	1.50e-02	MISS_REVEL0_5
+10592	SMC2	exploratory_exwas	1																	-0.627	1.60e-02	MISS_REVEL0_7
+8651	SOCS1	gwas_coloc	1										GrimAge		0.955							
+8835	SOCS2	gwas_coloc	1										GrimAge		0.968							
+8470	SORBS2	exploratory_exwas	1																	1.082	4.70e-02	MISS_REVEL0_5
+9043	SPAG9	exploratory_exwas	1																	-0.703	4.20e-02	MISS_REVEL0_5
+8877	SPHK1	exploratory_exwas	1																	1.174	1.70e-02	HC_PTV
+6776	STAT5A	exploratory_exwas	1																	-1.280	3.40e-02	MISS_REVEL0_7
+7015	TERT	gwas_coloc	1										Hannum|Horvath IEAA|PhenoAge	9.13e-12								
+7040	TGFB1	exploratory_exwas	1																	-0.743	2.60e-03	MISS_REVEL0_5
+8914	TIMELESS	exploratory_exwas	1																	-0.748	2.50e-02	MISS_REVEL0_5
+7097	TLR2	exploratory_exwas	1																	1.527	2.60e-02	MISS_REVEL0_5
+8741	TNFSF13	gwas_coloc	1													40	0.23	rs2269460	Exp-GWAS+			
+8940	TOP3B	exploratory_exwas	1																	1.357	2.50e-02	MISS_REVEL0_7
+7157	TP53	gwas_coloc	1													30	0.72	rs2269460	Exp-GWAS-	-0.792	2.90e-03	MISS_REVEL0_5
+57646	USP28	causal_mr	1	Cis	4.570	4.88e-06	0.0007	0.2362	protective_higher_expr	whole-blood												
+55813	UTP6	exploratory_exwas	1																	-1.467	1.30e-02	MISS_REVEL0_5
+7472	WNT2	exploratory_exwas	1																	-1.390	2.80e-03	MISS_REVEL0_7
+7490	WT1	exploratory_exwas	1																	-1.432	3.70e-03	MISS_REVEL0_5
+7508	XPC	exploratory_exwas	1																	0.914	9.20e-03	MISS_REVEL0_5

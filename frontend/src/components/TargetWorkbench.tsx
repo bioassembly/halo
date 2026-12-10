@@ -54,6 +54,9 @@ interface FilterState {
   mouseKo: '' | 'any' | 'viable' | 'lethal' | 'extended_lifespan' | 'premature_aging' | 'mortality_aging';
   organ: string;
   plasma: '' | 'any' | 'age_associated' | 'increases' | 'decreases' | 'organ_clock' | 'protage';
+  trials: '' | 'any' | 'aging_specific' | 'active' | 'stopped' | 'safety_stopped' | 'efficacy_stopped';
+  causalGenetics: '' | 'any' | 'causal_mr' | 'damaging_shift' | 'adaptive_shift' | 'epigenetic_clock' | 'proteomic_gwas' | 'exploratory_exwas';
+  moa: '' | 'inhibitor' | 'agonist' | 'bidirectional' | 'plasma_aligned' | 'smr_aligned';
   sort: SortKey;
 }
 
@@ -80,6 +83,9 @@ const defaultFilters: FilterState = {
   mouseKo: '',
   organ: '',
   plasma: '',
+  trials: '',
+  causalGenetics: '',
+  moa: '',
   sort: 'layers',
 };
 
@@ -115,6 +121,14 @@ const presets: { label: string; apply: () => Partial<FilterState> }[] = [
   {
     label: 'Clinical targets with blood-accessible plasma aging biomarkers',
     apply: () => ({ clinicalStage: 'non_oncology_clinical', plasma: 'age_associated', nonEssentialOnly: true, sort: 'clinical' }),
+  },
+  {
+    label: 'Direct aging clinical trials (ClinicalTrials.gov)',
+    apply: () => ({ trials: 'aging_specific', sort: 'clinical' }),
+  },
+  {
+    label: 'Human causal aging genetics (SMR or clock GWAS)',
+    apply: () => ({ causalGenetics: 'causal_mr', sort: 'layers' }),
   },
 ];
 
@@ -154,6 +168,9 @@ export default function TargetWorkbench() {
     const clinParam = params.get('clinical')?.trim();
     const smParam = params.get('senmayo')?.trim();
     const plasmaParam = params.get('plasma')?.trim();
+    const trialsParam = params.get('trials')?.trim();
+    const cgParam = params.get('causal_genetics')?.trim();
+    const moaParam = params.get('moa')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -172,6 +189,25 @@ export default function TargetWorkbench() {
     ) {
       patch.plasma = plasmaParam;
     }
+    if (
+      trialsParam === 'any' || trialsParam === 'aging_specific' || trialsParam === 'active'
+      || trialsParam === 'stopped' || trialsParam === 'safety_stopped' || trialsParam === 'efficacy_stopped'
+    ) {
+      patch.trials = trialsParam;
+    }
+    if (
+      cgParam === 'any' || cgParam === 'causal_mr' || cgParam === 'damaging_shift'
+      || cgParam === 'adaptive_shift' || cgParam === 'epigenetic_clock'
+      || cgParam === 'proteomic_gwas' || cgParam === 'exploratory_exwas'
+    ) {
+      patch.causalGenetics = cgParam;
+    }
+    if (
+      moaParam === 'inhibitor' || moaParam === 'agonist' || moaParam === 'bidirectional'
+      || moaParam === 'plasma_aligned' || moaParam === 'smr_aligned'
+    ) {
+      patch.moa = moaParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -187,6 +223,9 @@ export default function TargetWorkbench() {
         clinical: next.clinicalStage,
         senmayo: next.senmayo,
         plasma: next.plasma,
+        trials: next.trials,
+        causal_genetics: next.causalGenetics,
+        moa: next.moa,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -269,6 +308,27 @@ export default function TargetWorkbench() {
       if (filters.plasma === 'decreases' && pb?.direction !== 'decreases') return false;
       if (filters.plasma === 'organ_clock' && !pb?.organ_clock) return false;
       if (filters.plasma === 'protage' && !pb?.protage) return false;
+      const ct = row.clinical_trials;
+      if (filters.trials === 'any' && !ct) return false;
+      if (filters.trials === 'aging_specific' && !((ct?.aging_specific_trials ?? 0) > 0)) return false;
+      if (filters.trials === 'active' && !((ct?.active_trials ?? 0) > 0)) return false;
+      if (filters.trials === 'stopped' && !((ct?.stopped_trials ?? 0) > 0)) return false;
+      if (filters.trials === 'safety_stopped' && !((ct?.safety_stopped ?? 0) > 0)) return false;
+      if (filters.trials === 'efficacy_stopped' && !((ct?.efficacy_stopped ?? 0) > 0)) return false;
+      const cg = row.causal_genetics;
+      if (filters.causalGenetics === 'any' && !cg) return false;
+      if (filters.causalGenetics === 'causal_mr' && cg?.tier !== 'causal_mr') return false;
+      if (filters.causalGenetics === 'damaging_shift' && cg?.age_shift_role !== 'damaging_shift') return false;
+      if (filters.causalGenetics === 'adaptive_shift' && cg?.age_shift_role !== 'adaptive_shift') return false;
+      if (filters.causalGenetics === 'epigenetic_clock' && !(cg?.epigenetic_clocks?.length)) return false;
+      if (filters.causalGenetics === 'proteomic_gwas' && cg?.proteomic_g2g_score == null) return false;
+      if (filters.causalGenetics === 'exploratory_exwas' && cg?.exwas_p == null) return false;
+      const dm = row.drug_moa;
+      if (filters.moa === 'inhibitor' && !(dm && (dm.direction === 'inhibitor_only' || dm.direction === 'bidirectional'))) return false;
+      if (filters.moa === 'agonist' && !(dm && (dm.direction === 'agonist_only' || dm.direction === 'bidirectional'))) return false;
+      if (filters.moa === 'bidirectional' && dm?.direction !== 'bidirectional') return false;
+      if (filters.moa === 'plasma_aligned' && !(dm && (dm.plasma_alignment === 'counter_aging' || dm.plasma_alignment === 'bidirectional_choice'))) return false;
+      if (filters.moa === 'smr_aligned' && !(dm && (dm.smr_alignment === 'concordant' || dm.smr_alignment === 'bidirectional_choice'))) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -375,6 +435,9 @@ export default function TargetWorkbench() {
     filters.mouseKo,
     filters.organ,
     filters.plasma,
+    filters.trials,
+    filters.causalGenetics,
+    filters.moa,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -400,6 +463,9 @@ export default function TargetWorkbench() {
   if (filters.mouseKo) activeChips.push({ key: 'mko', label: `Mouse KO: ${filters.mouseKo.replaceAll('_', ' ')}`, clear: () => update({ mouseKo: '' }) });
   if (filters.organ) activeChips.push({ key: 'org', label: `Human organ: ${filters.organ.replaceAll('_', ' ')}`, clear: () => update({ organ: '' }) });
   if (filters.plasma) activeChips.push({ key: 'pl', label: `Plasma biomarker: ${filters.plasma.replaceAll('_', ' ')}`, clear: () => update({ plasma: '' }) });
+  if (filters.trials) activeChips.push({ key: 'tr', label: `Clinical trials: ${filters.trials.replaceAll('_', ' ')}`, clear: () => update({ trials: '' }) });
+  if (filters.causalGenetics) activeChips.push({ key: 'cg', label: `Causal aging genetics: ${filters.causalGenetics.replaceAll('_', ' ')}`, clear: () => update({ causalGenetics: '' }) });
+  if (filters.moa) activeChips.push({ key: 'moa', label: `Drug MoA: ${filters.moa.replaceAll('_', ' ')}`, clear: () => update({ moa: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -535,6 +601,39 @@ export default function TargetWorkbench() {
               <option value="organ_clock">Organ plasma aging clock ({allTargets.filter(r => r.plasma_biomarker?.organ_clock).length})</option>
               <option value="protage">UKB ProtAge mortality clock ({allTargets.filter(r => r.plasma_biomarker?.protage).length})</option>
               <option value="any">Any plasma-measured protein ({allTargets.filter(r => r.plasma_biomarker).length})</option>
+            </select>
+          </label>
+          <label>Aging clinical trials (ClinicalTrials.gov)
+            <select value={filters.trials} onChange={e => update({ trials: e.target.value as FilterState['trials'] })}>
+              <option value="">Any</option>
+              <option value="aging_specific">Direct aging / frailty trials ({allTargets.filter(r => (r.clinical_trials?.aging_specific_trials ?? 0) > 0).length})</option>
+              <option value="active">Active / recruiting trials ({allTargets.filter(r => (r.clinical_trials?.active_trials ?? 0) > 0).length})</option>
+              <option value="stopped">Has terminated / withdrawn trial ({allTargets.filter(r => (r.clinical_trials?.stopped_trials ?? 0) > 0).length})</option>
+              <option value="safety_stopped">Stopped for safety / toxicity ({allTargets.filter(r => (r.clinical_trials?.safety_stopped ?? 0) > 0).length})</option>
+              <option value="efficacy_stopped">Stopped for lack of efficacy ({allTargets.filter(r => (r.clinical_trials?.efficacy_stopped ?? 0) > 0).length})</option>
+              <option value="any">Any matched aging / age-disease trial ({allTargets.filter(r => r.clinical_trials).length})</option>
+            </select>
+          </label>
+          <label>Human causal aging genetics (CC BY 4.0)
+            <select value={filters.causalGenetics} onChange={e => update({ causalGenetics: e.target.value as FilterState['causalGenetics'] })}>
+              <option value="">Any</option>
+              <option value="causal_mr">SMR-HEIDI causal longevity MR ({allTargets.filter(r => r.causal_genetics?.tier === 'causal_mr').length})</option>
+              <option value="damaging_shift">Damaging age-expression shift ({allTargets.filter(r => r.causal_genetics?.age_shift_role === 'damaging_shift').length})</option>
+              <option value="adaptive_shift">Adaptive / protective age shift ({allTargets.filter(r => r.causal_genetics?.age_shift_role === 'adaptive_shift').length})</option>
+              <option value="epigenetic_clock">Epigenetic clock GWAS / mQTL ({allTargets.filter(r => r.causal_genetics?.epigenetic_clocks?.length).length})</option>
+              <option value="proteomic_gwas">UKB proteomic-age G2G ({allTargets.filter(r => r.causal_genetics?.proteomic_g2g_score != null).length})</option>
+              <option value="exploratory_exwas">Exploratory UKB ExWAS p &lt; 0.05 ({allTargets.filter(r => r.causal_genetics?.exwas_p != null).length})</option>
+              <option value="any">Any human causal aging genetics ({allTargets.filter(r => r.causal_genetics).length})</option>
+            </select>
+          </label>
+          <label>Clinical drug MoA &amp; direction (ChEMBL)
+            <select value={filters.moa} onChange={e => update({ moa: e.target.value as FilterState['moa'] })}>
+              <option value="">Any</option>
+              <option value="inhibitor">Has clinical inhibitor / antagonist ({allTargets.filter(r => r.drug_moa?.direction === 'inhibitor_only' || r.drug_moa?.direction === 'bidirectional').length})</option>
+              <option value="agonist">Has clinical agonist / activator ({allTargets.filter(r => r.drug_moa?.direction === 'agonist_only' || r.drug_moa?.direction === 'bidirectional').length})</option>
+              <option value="bidirectional">Bidirectional (both inhibitor and agonist, {allTargets.filter(r => r.drug_moa?.direction === 'bidirectional').length})</option>
+              <option value="plasma_aligned">Counter-aging vs human plasma trajectory ({allTargets.filter(r => r.drug_moa?.plasma_alignment === 'counter_aging' || r.drug_moa?.plasma_alignment === 'bidirectional_choice').length})</option>
+              <option value="smr_aligned">Concordant with Timmers 2020 SMR ({allTargets.filter(r => r.drug_moa?.smr_alignment === 'concordant' || r.drug_moa?.smr_alignment === 'bidirectional_choice').length})</option>
             </select>
           </label>
         </div>
@@ -695,6 +794,16 @@ export default function TargetWorkbench() {
                   {selectedTarget.clinical.indication_scope && (
                     <div><dt>Trial scope</dt><dd>{selectedTarget.clinical.indication_scope.replaceAll('_', ' ')} ({selectedTarget.clinical.non_oncology_drug_count ?? 0} non-onc, {selectedTarget.clinical.oncology_only_drug_count ?? 0} onc-only)</dd></div>
                   )}
+                  {selectedTarget.drug_moa && (
+                    <div>
+                      <dt>Drug MoA polarity</dt>
+                      <dd>
+                        {selectedTarget.drug_moa.direction.replaceAll('_', ' ')} ({selectedTarget.drug_moa.inhibitor_count} inh, {selectedTarget.drug_moa.agonist_count} act)
+                        {selectedTarget.drug_moa.plasma_alignment ? `, plasma: ${selectedTarget.drug_moa.plasma_alignment.replaceAll('_', ' ')}` : ''}
+                        {selectedTarget.drug_moa.smr_alignment ? `, SMR: ${selectedTarget.drug_moa.smr_alignment.replaceAll('_', ' ')}` : ''}
+                      </dd>
+                    </div>
+                  )}
                   {selectedTarget.clinical.top_drugs.length > 0 && (
                     <div><dt>Top drugs</dt><dd>{selectedTarget.clinical.top_drugs.slice(0, 4).map(d => d.name).join(', ')}</dd></div>
                   )}
@@ -769,6 +878,69 @@ export default function TargetWorkbench() {
                   )}
                   {selectedTarget.plasma_biomarker.protage && (
                     <div><dt>UKB ProtAge</dt><dd>{selectedTarget.plasma_biomarker.protage20 ? 'ProtAge20 core mortality biomarker' : 'ProtAge clock protein'}</dd></div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.clinical_trials && (
+              <section className="td-section">
+                <h3>ClinicalTrials.gov aging trials</h3>
+                <dl className="td-dl">
+                  <div>
+                    <dt>Interventional trials</dt>
+                    <dd>
+                      {selectedTarget.clinical_trials.total_trials} total ({selectedTarget.clinical_trials.aging_specific_trials} aging-specific, {selectedTarget.clinical_trials.active_trials} active, {selectedTarget.clinical_trials.completed_trials} completed, {selectedTarget.clinical_trials.stopped_trials} stopped)
+                    </dd>
+                  </div>
+                  {(selectedTarget.clinical_trials.safety_stopped > 0 || selectedTarget.clinical_trials.efficacy_stopped > 0) && (
+                    <div>
+                      <dt>Failure flags</dt>
+                      <dd>
+                        {[
+                          selectedTarget.clinical_trials.safety_stopped > 0 && `${selectedTarget.clinical_trials.safety_stopped} safety/toxicity`,
+                          selectedTarget.clinical_trials.efficacy_stopped > 0 && `${selectedTarget.clinical_trials.efficacy_stopped} lack of efficacy`,
+                        ].filter(Boolean).join(', ')}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.clinical_trials.why_stopped_samples.length > 0 && (
+                    <div>
+                      <dt>Stop reason</dt>
+                      <dd>
+                        <a href={`https://clinicaltrials.gov/study/${selectedTarget.clinical_trials.why_stopped_samples[0].nct}`} target="_blank" rel="noreferrer">
+                          {selectedTarget.clinical_trials.why_stopped_samples[0].nct}
+                        </a>
+                        {` (${selectedTarget.clinical_trials.why_stopped_samples[0].drug}): ${selectedTarget.clinical_trials.why_stopped_samples[0].reason}`}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.causal_genetics && (
+              <section className="td-section">
+                <h3>Human causal aging genetics</h3>
+                <dl className="td-dl">
+                  <div><dt>Evidence tier</dt><dd>{selectedTarget.causal_genetics.tier.replaceAll('_', ' ')}</dd></div>
+                  {selectedTarget.causal_genetics.smr_direction && selectedTarget.causal_genetics.smr_z != null && (
+                    <div>
+                      <dt>Timmers 2020 SMR</dt>
+                      <dd>
+                        {selectedTarget.causal_genetics.smr_mode} Z={selectedTarget.causal_genetics.smr_z >= 0 ? '+' : ''}{selectedTarget.causal_genetics.smr_z.toFixed(2)} ({selectedTarget.causal_genetics.smr_direction.replaceAll('_', ' ')})
+                        {selectedTarget.causal_genetics.age_shift_role ? `, ${selectedTarget.causal_genetics.age_shift_role.replaceAll('_', ' ')}` : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.causal_genetics.epigenetic_clocks.length > 0 && (
+                    <div><dt>Epigenetic clocks</dt><dd>{selectedTarget.causal_genetics.epigenetic_clocks.join(', ')}</dd></div>
+                  )}
+                  {selectedTarget.causal_genetics.proteomic_g2g_score != null && (
+                    <div><dt>UKB proteomic G2G</dt><dd>Rank {selectedTarget.causal_genetics.proteomic_g2g_rank} (score {selectedTarget.causal_genetics.proteomic_g2g_score.toFixed(2)})</dd></div>
+                  )}
+                  {selectedTarget.causal_genetics.exwas_p != null && selectedTarget.causal_genetics.exwas_beta != null && (
+                    <div><dt>UKB ExWAS (nominal)</dt><dd>{selectedTarget.causal_genetics.exwas_mask} beta={selectedTarget.causal_genetics.exwas_beta >= 0 ? '+' : ''}{selectedTarget.causal_genetics.exwas_beta.toFixed(2)} (p={selectedTarget.causal_genetics.exwas_p.toExponential(1)})</dd></div>
                   )}
                 </dl>
               </section>

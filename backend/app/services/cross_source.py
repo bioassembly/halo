@@ -35,6 +35,10 @@ CROSS_SOURCE_TABLES = (
     "tissue-expression",
     "clinical-indications",
     "plasma-biomarkers",
+    "clinical-trials",
+    "causal-aging-genetics",
+    "nia-itp-outcomes",
+    "drug-moa",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -118,13 +122,16 @@ def _drugage_index() -> dict[str, dict]:
         sig_pos = 0
         species: set[str] = set()
         pmids: set[str] = set()
-        itp = False
+        itp_cohorts = 0
+        itp_sig_pos = 0
+        itp_sig_neg = 0
+        itp_male_changes: list[float] = []
+        itp_female_changes: list[float] = []
         for row in rows:
             sp = (row.get("species") or "").strip()
             if sp:
                 species.add(sp)
-            if (row.get("ITP") or "").strip().lower() == "yes":
-                itp = True
+            is_itp = (row.get("ITP") or "").strip().lower() == "yes"
             pmid = (row.get("pubmed_id") or "").strip()
             if pmid.isdigit():
                 pmids.add(pmid)
@@ -137,18 +144,118 @@ def _drugage_index() -> dict[str, dict]:
                     pct = None
             if pct is not None:
                 changes.append(pct)
-            if (row.get("avg_lifespan_significance") or "").strip().upper() == "S" and pct is not None and pct > 0:
+            sig_flag = (row.get("avg_lifespan_significance") or "").strip().upper()
+            if sig_flag == "S" and pct is not None and pct > 0:
                 sig_pos += 1
+            if is_itp:
+                itp_cohorts += 1
+                if sig_flag == "S" and pct is not None:
+                    if pct > 0:
+                        itp_sig_pos += 1
+                    elif pct < 0:
+                        itp_sig_neg += 1
+                sex = (row.get("gender") or "").strip().lower()
+                if pct is not None:
+                    if sex.startswith("m"):
+                        itp_male_changes.append(pct)
+                    elif sex.startswith("f"):
+                        itp_female_changes.append(pct)
+        itp_verdict = None
+        if itp_cohorts > 0:
+            if itp_sig_pos > 0 and itp_sig_neg > 0:
+                itp_verdict = "sex_dimorphic"
+            elif itp_sig_pos > 0:
+                itp_verdict = "positive"
+            elif itp_sig_neg > 0:
+                itp_verdict = "decreased"
+            else:
+                itp_verdict = "non_significant"
         summary[key] = {
             "name": rows[0]["compound_name"].strip(),
             "assays": len(rows),
             "significant_increases": sig_pos,
             "max_avg_change_percent": round(max(changes), 1) if changes else None,
             "species": sorted(species),
-            "itp": itp,
+            "itp": itp_cohorts > 0,
+            "itp_cohorts": itp_cohorts,
+            "itp_sig_increases": itp_sig_pos,
+            "itp_sig_decreases": itp_sig_neg,
+            "itp_male_best_pct": round(max(itp_male_changes), 1) if itp_male_changes else None,
+            "itp_female_best_pct": round(max(itp_female_changes), 1) if itp_female_changes else None,
+            "itp_verdict": itp_verdict,
             "pmids": sorted(pmids, key=int)[:5],
         }
     return summary
+
+
+@lru_cache(maxsize=1)
+def _nia_itp_outcomes() -> list[dict]:
+    """Summarize all 54 multi-site NIA ITP UM-HET3 mouse cohorts flagged inside DrugAge 5 (CC BY 3.0)."""
+    manifest = source_manifest()
+    meta = manifest.get("drugage")
+    if not meta:
+        return []
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    for row in source_rows(meta, ","):
+        if (row.get("ITP") or "").strip().lower() != "yes":
+            continue
+        name = (row.get("compound_name") or "").strip()
+        if name:
+            grouped[name].append(row)
+
+    order = {"positive": 0, "sex_dimorphic": 1, "non_significant": 2, "decreased": 3}
+    out: list[dict] = []
+    for name, rows in grouped.items():
+        sig_pos = 0
+        sig_neg = 0
+        male_pcts: list[float] = []
+        female_pcts: list[float] = []
+        all_pcts: list[float] = []
+        pmids: set[str] = set()
+        for row in rows:
+            pmid = (row.get("pubmed_id") or "").strip()
+            if pmid.isdigit():
+                pmids.add(pmid)
+            raw_pct = (row.get("avg_lifespan_change_percent") or "").strip()
+            pct = None
+            if raw_pct:
+                try:
+                    pct = float(raw_pct)
+                except ValueError:
+                    pct = None
+            if pct is not None:
+                all_pcts.append(pct)
+                sex = (row.get("gender") or "").strip().lower()
+                if sex.startswith("m"):
+                    male_pcts.append(pct)
+                elif sex.startswith("f"):
+                    female_pcts.append(pct)
+            if (row.get("avg_lifespan_significance") or "").strip().upper() == "S" and pct is not None:
+                if pct > 0:
+                    sig_pos += 1
+                elif pct < 0:
+                    sig_neg += 1
+        if sig_pos > 0 and sig_neg > 0:
+            verdict = "sex_dimorphic"
+        elif sig_pos > 0:
+            verdict = "positive"
+        elif sig_neg > 0:
+            verdict = "decreased"
+        else:
+            verdict = "non_significant"
+        out.append({
+            "compound": name,
+            "verdict": verdict,
+            "cohorts": len(rows),
+            "sig_increases": sig_pos,
+            "sig_decreases": sig_neg,
+            "male_best_pct": round(max(male_pcts), 1) if male_pcts else None,
+            "female_best_pct": round(max(female_pcts), 1) if female_pcts else None,
+            "max_pct": round(max(all_pcts), 1) if all_pcts else None,
+            "pmids": sorted(pmids, key=int),
+        })
+    out.sort(key=lambda r: (order.get(r["verdict"], 9), -(r["max_pct"] if r["max_pct"] is not None else -999), r["compound"]))
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -463,6 +570,187 @@ def _plasma_biomarkers_by_entrez() -> dict[str, dict]:
     return out
 
 
+def _parse_sample_ncts(raw: str) -> list[dict]:
+    out: list[dict] = []
+    for item in (raw or "").split(";;"):
+        if not item or "[" not in item or not item.endswith("]"):
+            continue
+        nct, rest = item.split("[", 1)
+        parts = rest[:-1].split("|", 4)
+        if len(parts) < 5:
+            continue
+        out.append({
+            "nct": nct,
+            "status": parts[0],
+            "phase": parts[1],
+            "scope": parts[2],
+            "drug": parts[3],
+            "title": parts[4],
+        })
+    return out
+
+
+def _parse_why_stopped(raw: str) -> list[dict]:
+    out: list[dict] = []
+    for item in (raw or "").split(";;"):
+        if not item or "[" not in item or "]: " not in item:
+            continue
+        head, reason = item.split("]: ", 1)
+        if "[" not in head:
+            continue
+        nct, meta = head.split("[", 1)
+        parts = meta.split("|", 1)
+        out.append({
+            "nct": nct,
+            "category": parts[0],
+            "drug": parts[1] if len(parts) > 1 else "",
+            "reason": reason,
+        })
+    return out
+
+
+@lru_cache(maxsize=1)
+def _clinical_trials_by_entrez() -> dict[str, dict]:
+    """Load ClinicalTrials.gov v2 (Public Domain) interventional aging/age-disease trial outcomes."""
+    manifest = source_manifest()
+    meta = manifest.get("clinical_trials")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "matched_drugs": [x for x in row["matched_drugs"].split("|") if x],
+            "total_trials": int(row["total_trials"]),
+            "aging_specific_trials": int(row["aging_specific_trials"]),
+            "active_trials": int(row["active_trials"]),
+            "completed_trials": int(row["completed_trials"]),
+            "stopped_trials": int(row["stopped_trials"]),
+            "safety_stopped": int(row["safety_stopped"]),
+            "efficacy_stopped": int(row["efficacy_stopped"]),
+            "enrollment_or_funding_stopped": int(row["enrollment_or_funding_stopped"]),
+            "max_phase": row["max_phase"] or None,
+            "sample_ncts": _parse_sample_ncts(row["sample_ncts"]),
+            "why_stopped_samples": _parse_why_stopped(row["why_stopped_samples"]),
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _causal_aging_genetics_by_entrez() -> dict[str, dict]:
+    """Load CC BY 4.0 human causal aging genetics (Timmers 2020 SMR, McCartney 2021 clocks, Morseburg 2025 UKB)."""
+    manifest = source_manifest()
+    meta = manifest.get("causal_aging_genetics")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "tier": row["evidence_tier"],
+            "study_count": int(row["study_count"]),
+            "smr_mode": row["smr_mode"] or None,
+            "smr_z": float(row["smr_z"]) if row["smr_z"] else None,
+            "smr_p": float(row["smr_p"]) if row["smr_p"] else None,
+            "smr_fdr": float(row["smr_fdr"]) if row["smr_fdr"] else None,
+            "heidi_p": float(row["heidi_p"]) if row["heidi_p"] else None,
+            "smr_direction": row["smr_direction"] or None,
+            "smr_tissues": [x for x in row["smr_tissues"].split("|") if x],
+            "age_expr_dir": row["age_expr_dir"] or None,
+            "age_shift_role": row["age_shift_role"] or None,
+            "epigenetic_clocks": [x for x in row["epigenetic_clocks"].split("|") if x],
+            "epigenetic_best_p": float(row["epigenetic_best_p"]) if row["epigenetic_best_p"] else None,
+            "epigenetic_mqtl_pph4": float(row["epigenetic_mqtl_pph4"]) if row["epigenetic_mqtl_pph4"] else None,
+            "proteomic_g2g_rank": int(row["proteomic_g2g_rank"]) if row["proteomic_g2g_rank"] else None,
+            "proteomic_g2g_score": float(row["proteomic_g2g_score"]) if row["proteomic_g2g_score"] else None,
+            "proteomic_g2g_signal": row["proteomic_g2g_signal"] or None,
+            "proteomic_g2g_qtl": [x for x in row["proteomic_g2g_qtl"].split("|") if x],
+            "exwas_beta": float(row["exwas_beta"]) if row["exwas_beta"] else None,
+            "exwas_p": float(row["exwas_p"]) if row["exwas_p"] else None,
+            "exwas_mask": row["exwas_mask"] or None,
+        }
+    return out
+
+
+def _parse_moa_drugs(raw: str) -> list[dict]:
+    out: list[dict] = []
+    for item in (raw or "").split(";;"):
+        if not item or "[" not in item or not item.endswith("]"):
+            continue
+        name, rest = item.split("[", 1)
+        parts = rest[:-1].split("|", 1)
+        out.append({
+            "name": name,
+            "action": parts[0],
+            "stage": parts[1] if len(parts) > 1 else "",
+        })
+    return out
+
+
+@lru_cache(maxsize=1)
+def _drug_moa_by_entrez() -> dict[str, dict]:
+    """Load Open Targets 26.09 / ChEMBL (CC0 1.0) clinical drug mechanism-of-action directionality."""
+    manifest = source_manifest()
+    meta = manifest.get("drug_moa")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "direction": row["moa_direction"],
+            "inhibitor_count": int(row["inhibitor_count"]),
+            "agonist_count": int(row["agonist_count"]),
+            "other_count": int(row["other_moa_count"]),
+            "action_types": [x for x in row["action_types"].split("|") if x],
+            "top_inhibitors": _parse_moa_drugs(row["top_inhibitors"]),
+            "top_agonists": _parse_moa_drugs(row["top_agonists"]),
+        }
+    return out
+
+
+def _annotate_moa_alignment(moa: dict | None, pb: dict | None, cg: dict | None, cellage_effect: str | None) -> dict | None:
+    if not moa:
+        return None
+    d = moa["direction"]
+    has_inh = d in ("inhibitor_only", "bidirectional")
+    has_act = d in ("agonist_only", "bidirectional")
+
+    smr_alignment = None
+    if cg and cg.get("smr_direction"):
+        want_inh = cg["smr_direction"] == "damaging_higher_expr"
+        if d == "bidirectional":
+            smr_alignment = "bidirectional_choice"
+        elif (want_inh and has_inh) or (not want_inh and has_act):
+            smr_alignment = "concordant"
+        elif has_inh or has_act:
+            smr_alignment = "discordant"
+
+    plasma_alignment = None
+    if pb and pb.get("direction") in ("increases", "decreases"):
+        want_inh = pb["direction"] == "increases"
+        if d == "bidirectional":
+            plasma_alignment = "bidirectional_choice"
+        elif (want_inh and has_inh) or (not want_inh and has_act):
+            plasma_alignment = "counter_aging"
+        elif has_inh or has_act:
+            plasma_alignment = "pro_aging_caution"
+
+    senescence_alignment = None
+    if cellage_effect in ("Induces", "Inhibits"):
+        want_inh = cellage_effect == "Induces"
+        if d == "bidirectional":
+            senescence_alignment = "bidirectional_choice"
+        elif (want_inh and has_inh) or (not want_inh and has_act):
+            senescence_alignment = "anti_senescence_aligned"
+        elif has_inh or has_act:
+            senescence_alignment = "pro_senescence_caution"
+
+    return {
+        **moa,
+        "smr_alignment": smr_alignment,
+        "plasma_alignment": plasma_alignment,
+        "senescence_alignment": senescence_alignment,
+    }
+
+
 @lru_cache(maxsize=1)
 def _signor_rows() -> tuple[list[dict], list[dict]]:
     manifest = source_manifest()
@@ -568,6 +856,12 @@ def _build_signor_layers(
                     "max_avg_change_percent": da["max_avg_change_percent"],
                     "species": da["species"],
                     "itp": da["itp"],
+                    "itp_cohorts": da["itp_cohorts"],
+                    "itp_sig_increases": da["itp_sig_increases"],
+                    "itp_sig_decreases": da["itp_sig_decreases"],
+                    "itp_male_best_pct": da["itp_male_best_pct"],
+                    "itp_female_best_pct": da["itp_female_best_pct"],
+                    "itp_verdict": da["itp_verdict"],
                 }
                 if da else None
             ),
@@ -878,6 +1172,9 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     mouse_ko_map = _mouse_knockouts_by_entrez()
     tissue_map = _tissue_expression_by_entrez()
     plasma_map = _plasma_biomarkers_by_entrez()
+    trials_map = _clinical_trials_by_entrez()
+    causal_gen_map = _causal_aging_genetics_by_entrez()
+    drug_moa_map = _drug_moa_by_entrez()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -946,6 +1243,14 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["mouse_ko"] = mouse_ko_map.get(entrez)
         prof["tissue_expression"] = tissue_map.get(entrez)
         prof["plasma_biomarker"] = plasma_map.get(entrez)
+        prof["clinical_trials"] = trials_map.get(entrez)
+        prof["causal_genetics"] = causal_gen_map.get(entrez)
+        prof["drug_moa"] = _annotate_moa_alignment(
+            drug_moa_map.get(entrez),
+            prof["plasma_biomarker"],
+            prof["causal_genetics"],
+            prof["cellage_effect"],
+        )
         prof["layer_count"] = layer_count
 
     return {
@@ -1016,6 +1321,41 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "age_associated": sum(1 for v in plasma_map.values() if v["direction"] in ("increases", "decreases", "protage_only")),
                 "organ_clock": sum(1 for v in plasma_map.values() if v["organ_clock"]),
                 "protage": sum(1 for v in plasma_map.values() if v["protage"]),
+            },
+            "clinical_trials": {
+                "release": manifest["clinical_trials"]["build"],
+                "license": manifest["clinical_trials"]["license"],
+                "genes": len(trials_map),
+                "aging_specific_genes": sum(1 for v in trials_map.values() if v["aging_specific_trials"] > 0),
+                "stopped_genes": sum(1 for v in trials_map.values() if v["stopped_trials"] > 0),
+                "safety_stopped_genes": sum(1 for v in trials_map.values() if v["safety_stopped"] > 0),
+                "efficacy_stopped_genes": sum(1 for v in trials_map.values() if v["efficacy_stopped"] > 0),
+            },
+            "causal_aging_genetics": {
+                "release": manifest["causal_aging_genetics"]["build"],
+                "license": manifest["causal_aging_genetics"]["license"],
+                "genes": len(causal_gen_map),
+                "causal_mr": sum(1 for v in causal_gen_map.values() if v["tier"] == "causal_mr"),
+                "gwas_coloc": sum(1 for v in causal_gen_map.values() if v["tier"] == "gwas_coloc"),
+                "exploratory_exwas": sum(1 for v in causal_gen_map.values() if v["tier"] == "exploratory_exwas"),
+                "damaging_shifts": sum(1 for v in causal_gen_map.values() if v["age_shift_role"] == "damaging_shift"),
+                "adaptive_shifts": sum(1 for v in causal_gen_map.values() if v["age_shift_role"] == "adaptive_shift"),
+            },
+            "nia_itp": {
+                "compounds": len(_nia_itp_outcomes()),
+                "cohorts": sum(r["cohorts"] for r in _nia_itp_outcomes()),
+                "positive": sum(1 for r in _nia_itp_outcomes() if r["verdict"] == "positive"),
+                "sex_dimorphic": sum(1 for r in _nia_itp_outcomes() if r["verdict"] == "sex_dimorphic"),
+                "non_significant": sum(1 for r in _nia_itp_outcomes() if r["verdict"] == "non_significant"),
+                "decreased": sum(1 for r in _nia_itp_outcomes() if r["verdict"] == "decreased"),
+            },
+            "drug_moa": {
+                "release": manifest["drug_moa"]["build"],
+                "license": manifest["drug_moa"]["license"],
+                "genes": len(drug_moa_map),
+                "inhibitor_only": sum(1 for v in drug_moa_map.values() if v["direction"] == "inhibitor_only"),
+                "agonist_only": sum(1 for v in drug_moa_map.values() if v["direction"] == "agonist_only"),
+                "bidirectional": sum(1 for v in drug_moa_map.values() if v["direction"] == "bidirectional"),
             },
         },
         "processes": processes,
@@ -1992,7 +2332,7 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 "|".join(clin.get("non_oncology_areas", [])),
                 "|".join(clin.get("top_non_oncology_drugs", [])),
             ])
-    else:  # plasma-biomarkers
+    elif table == "plasma-biomarkers":
         writer.writerow([
             "gene_symbol", "ncbi_gene_id", "age_direction", "age_beta", "age_qval",
             "organ_clock", "organ_clock_coef", "protage", "protage20", "sources",
@@ -2010,6 +2350,100 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 "YES" if pb["protage"] else "NO",
                 "YES" if pb["protage20"] else "NO",
                 "|".join(pb["sources"]),
+            ])
+    elif table == "clinical-trials":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "matched_drugs", "total_trials", "aging_specific_trials",
+            "active_trials", "completed_trials", "stopped_trials", "safety_stopped",
+            "efficacy_stopped", "enrollment_or_funding_stopped", "max_phase",
+            "sample_nct_ids", "why_stopped_samples",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            ct = prof.get("clinical_trials")
+            if not ct:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, "|".join(ct["matched_drugs"]),
+                ct["total_trials"], ct["aging_specific_trials"], ct["active_trials"],
+                ct["completed_trials"], ct["stopped_trials"], ct["safety_stopped"],
+                ct["efficacy_stopped"], ct["enrollment_or_funding_stopped"],
+                ct["max_phase"] or "",
+                "|".join(s["nct"] for s in ct["sample_ncts"]),
+                "|".join(f"{w['nct']}({w['category']}): {w['reason']}" for w in ct["why_stopped_samples"]),
+            ])
+    elif table == "causal-aging-genetics":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "evidence_tier", "study_count",
+            "smr_mode", "smr_z", "smr_fdr", "heidi_p", "smr_direction", "age_expr_dir", "age_shift_role",
+            "epigenetic_clocks", "epigenetic_best_p", "epigenetic_mqtl_pph4",
+            "proteomic_g2g_rank", "proteomic_g2g_score", "proteomic_g2g_qtl",
+            "exwas_beta", "exwas_p", "exwas_mask",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            cg = prof.get("causal_genetics")
+            if not cg:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, cg["tier"], cg["study_count"],
+                cg["smr_mode"] or "",
+                f"{cg['smr_z']:.3f}" if cg["smr_z"] is not None else "",
+                f"{cg['smr_fdr']:.4f}" if cg["smr_fdr"] is not None else "",
+                f"{cg['heidi_p']:.4f}" if cg["heidi_p"] is not None else "",
+                cg["smr_direction"] or "", cg["age_expr_dir"] or "", cg["age_shift_role"] or "",
+                "|".join(cg["epigenetic_clocks"]),
+                f"{cg['epigenetic_best_p']:.2e}" if cg["epigenetic_best_p"] is not None else "",
+                f"{cg['epigenetic_mqtl_pph4']:.3f}" if cg["epigenetic_mqtl_pph4"] is not None else "",
+                cg["proteomic_g2g_rank"] if cg["proteomic_g2g_rank"] is not None else "",
+                f"{cg['proteomic_g2g_score']:.2f}" if cg["proteomic_g2g_score"] is not None else "",
+                "|".join(cg["proteomic_g2g_qtl"]),
+                f"{cg['exwas_beta']:.3f}" if cg["exwas_beta"] is not None else "",
+                f"{cg['exwas_p']:.2e}" if cg["exwas_p"] is not None else "",
+                cg["exwas_mask"] or "",
+            ])
+    elif table == "nia-itp-outcomes":
+        # Cross-link each ITP compound to matched HALO SIGNOR or Open Targets gene targets
+        canon = _compound_canon_map()
+        signor_targets: dict[str, set[str]] = defaultdict(set)
+        for ch in payload["chemical_modulators"]:
+            k = canon.get(ch["compound"].casefold(), ch["compound"].casefold())
+            signor_targets[k].add(ch["gene"])
+        ot_targets: dict[str, set[str]] = defaultdict(set)
+        for prof in payload["gene_profiles"].values():
+            clin = prof.get("clinical") or {}
+            for d in clin.get("top_drugs", []):
+                dn = d["name"].casefold()
+                ot_targets[canon.get(dn, dn)].add(prof["symbol"])
+        aliases = {"rapamycin": "sirolimus", "nordihydroguaiaretic acid": "masoprocol"}
+        writer.writerow([
+            "compound", "verdict", "um_het3_cohorts", "sig_increases", "sig_decreases",
+            "female_best_pct", "male_best_pct", "matched_halo_genes", "pmids",
+        ])
+        for row in _nia_itp_outcomes():
+            cl = row["compound"].casefold().replace("\u2010", "-")
+            keys = {cl, canon.get(cl, cl), aliases.get(cl, cl)}
+            genes = sorted({g for k in keys for g in (signor_targets.get(k, set()) | ot_targets.get(k, set()))})
+            writer.writerow([
+                row["compound"], row["verdict"], row["cohorts"], row["sig_increases"], row["sig_decreases"],
+                f"{row['female_best_pct']:+.1f}" if row["female_best_pct"] is not None else "",
+                f"{row['male_best_pct']:+.1f}" if row["male_best_pct"] is not None else "",
+                "|".join(genes), "|".join(row["pmids"]),
+            ])
+    else:  # drug-moa
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "moa_direction", "inhibitor_count", "agonist_count",
+            "other_count", "action_types", "plasma_alignment", "smr_alignment", "senescence_alignment",
+            "top_inhibitors", "top_agonists",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            dm = prof.get("drug_moa")
+            if not dm:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, dm["direction"], dm["inhibitor_count"], dm["agonist_count"],
+                dm["other_count"], "|".join(dm["action_types"]),
+                dm.get("plasma_alignment") or "", dm.get("smr_alignment") or "", dm.get("senescence_alignment") or "",
+                "|".join(f"{d['name']}({d['action']})" for d in dm["top_inhibitors"]),
+                "|".join(f"{d['name']}({d['action']})" for d in dm["top_agonists"]),
             ])
     return buf.getvalue()
 
@@ -2039,6 +2473,9 @@ def filter_targets(
     mouse_ko: str = "",
     organ: str = "",
     plasma: str = "",
+    trials: str = "",
+    causal_genetics: str = "",
+    moa: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -2145,6 +2582,45 @@ def filter_targets(
         if plasma == "organ_clock" and not (pb and pb["organ_clock"]):
             continue
         if plasma == "protage" and not (pb and pb["protage"]):
+            continue
+        ct = prof.get("clinical_trials")
+        if trials == "any" and not ct:
+            continue
+        if trials == "aging_specific" and not (ct and ct["aging_specific_trials"] > 0):
+            continue
+        if trials == "active" and not (ct and ct["active_trials"] > 0):
+            continue
+        if trials == "stopped" and not (ct and ct["stopped_trials"] > 0):
+            continue
+        if trials == "safety_stopped" and not (ct and ct["safety_stopped"] > 0):
+            continue
+        if trials == "efficacy_stopped" and not (ct and ct["efficacy_stopped"] > 0):
+            continue
+        cg = prof.get("causal_genetics")
+        if causal_genetics == "any" and not cg:
+            continue
+        if causal_genetics == "causal_mr" and not (cg and cg["tier"] == "causal_mr"):
+            continue
+        if causal_genetics == "damaging_shift" and not (cg and cg["age_shift_role"] == "damaging_shift"):
+            continue
+        if causal_genetics == "adaptive_shift" and not (cg and cg["age_shift_role"] == "adaptive_shift"):
+            continue
+        if causal_genetics == "epigenetic_clock" and not (cg and cg["epigenetic_clocks"]):
+            continue
+        if causal_genetics == "proteomic_gwas" and not (cg and cg["proteomic_g2g_score"] is not None):
+            continue
+        if causal_genetics == "exploratory_exwas" and not (cg and cg["exwas_p"] is not None):
+            continue
+        dm = prof.get("drug_moa")
+        if moa == "inhibitor" and not (dm and dm["direction"] in ("inhibitor_only", "bidirectional")):
+            continue
+        if moa == "agonist" and not (dm and dm["direction"] in ("agonist_only", "bidirectional")):
+            continue
+        if moa == "bidirectional" and not (dm and dm["direction"] == "bidirectional"):
+            continue
+        if moa == "plasma_aligned" and not (dm and dm.get("plasma_alignment") in ("counter_aging", "bidirectional_choice")):
+            continue
+        if moa == "smr_aligned" and not (dm and dm.get("smr_alignment") in ("concordant", "bidirectional_choice")):
             continue
         if needle and not any(
             needle in str(val).casefold()
@@ -3094,6 +3570,16 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
         ),
         "- **Top clinical drugs:** "
         + (", ".join(f"{d['name']} ({d['stage']})" for d in clin.get("top_drugs", [])) or "None"),
+        "- **Clinical drug MoA direction (Open Targets 26.09 / ChEMBL):** "
+        + (
+            (
+                f"{prof['drug_moa']['direction'].replace('_', ' ')} "
+                f"({prof['drug_moa']['inhibitor_count']} inhibitors/antagonists, {prof['drug_moa']['agonist_count']} agonists/activators)"
+                + (f"; plasma direction alignment: {prof['drug_moa']['plasma_alignment'].replace('_', ' ')}" if prof["drug_moa"].get("plasma_alignment") else "")
+                + (f"; human SMR alignment: {prof['drug_moa']['smr_alignment'].replace('_', ' ')}" if prof["drug_moa"].get("smr_alignment") else "")
+            )
+            if prof.get("drug_moa") else "No clinical drug mechanism of action recorded"
+        ),
         f"- **Modality tractability:** {', '.join(mods) or 'None flagged'}",
         f"- **DepMap CRISPR essentiality:** {ess_txt}",
         f"- **gnomAD evolutionary constraint (LOEUF):** {loeuf_note}",
@@ -3117,6 +3603,51 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
                 + ("; UKB ProtAge20 core mortality biomarker" if prof["plasma_biomarker"]["protage20"] else ("; UKB ProtAge clock protein" if prof["plasma_biomarker"]["protage"] else ""))
             )
             if prof.get("plasma_biomarker") else "Not quantified in Oh 2023 / UKB ProtAge human plasma panels"
+        ),
+        "- **Human aging clinical trials (ClinicalTrials.gov v2, Public Domain):** "
+        + (
+            (
+                f"{prof['clinical_trials']['total_trials']} interventional trials "
+                f"({prof['clinical_trials']['aging_specific_trials']} direct aging/frailty/older-adult, "
+                f"{prof['clinical_trials']['active_trials']} active, {prof['clinical_trials']['completed_trials']} completed, "
+                f"{prof['clinical_trials']['stopped_trials']} stopped"
+                + (f", {prof['clinical_trials']['safety_stopped']} safety-stopped" if prof["clinical_trials"]["safety_stopped"] else "")
+                + (f", {prof['clinical_trials']['efficacy_stopped']} efficacy-stopped" if prof["clinical_trials"]["efficacy_stopped"] else "")
+                + "); drugs: "
+                + ", ".join(prof["clinical_trials"]["matched_drugs"][:5])
+                + (
+                    "; stop notes: "
+                    + "; ".join(f"{w['nct']} [{w['category']}]: {w['reason']}" for w in prof["clinical_trials"]["why_stopped_samples"][:2])
+                    if prof["clinical_trials"]["why_stopped_samples"] else ""
+                )
+            )
+            if prof.get("clinical_trials") else "No matched interventional aging/age-disease trials on ClinicalTrials.gov"
+        ),
+        "- **Human causal aging genetics (Timmers 2020 SMR, McCartney 2021 clocks, Morseburg 2025 UKB; CC BY 4.0):** "
+        + (
+            (
+                f"tier={prof['causal_genetics']['tier']}"
+                + (
+                    f"; SMR-HEIDI {prof['causal_genetics']['smr_mode']} Z={prof['causal_genetics']['smr_z']:+.2f} "
+                    f"(FDR={prof['causal_genetics']['smr_fdr']:.4f}, {prof['causal_genetics']['smr_direction'].replace('_', ' ')}"
+                    + (f", age-shift={prof['causal_genetics']['age_shift_role'].replace('_', ' ')}" if prof["causal_genetics"]["age_shift_role"] else "")
+                    + ")"
+                    if prof["causal_genetics"]["smr_direction"] else ""
+                )
+                + (
+                    f"; epigenetic clock GWAS/mQTL: {', '.join(prof['causal_genetics']['epigenetic_clocks'])}"
+                    if prof["causal_genetics"]["epigenetic_clocks"] else ""
+                )
+                + (
+                    f"; UKB proteomic-age G2G rank {prof['causal_genetics']['proteomic_g2g_rank']} (score {prof['causal_genetics']['proteomic_g2g_score']:.2f})"
+                    if prof["causal_genetics"]["proteomic_g2g_score"] is not None else ""
+                )
+                + (
+                    f"; exploratory UKB ExWAS {prof['causal_genetics']['exwas_mask']} beta={prof['causal_genetics']['exwas_beta']:+.2f} (nominal p={prof['causal_genetics']['exwas_p']:.2e})"
+                    if prof["causal_genetics"]["exwas_p"] is not None else ""
+                )
+            )
+            if prof.get("causal_genetics") else "No signal in Timmers 2020 / McCartney 2021 / Morseburg 2025 human aging genetics"
         ),
         f"- **Mouse ortholog max sequence identity:** {str(clin['mouse_ortholog_pct']) + '%' if clin.get('mouse_ortholog_pct') is not None else 'n/a'}",
         "- **Mammalian mouse knockout model (IMPC/MGI via Open Targets 26.09, strictly non-human):** "

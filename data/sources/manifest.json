@@ -266,5 +266,66 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "438 HALO human aging genes quantified in circulating human blood plasma: 306 statistically significant with chronological age across 3,774 healthy humans (111 increasing, 195 decreasing, q < 0.05), 23 Oh 2023 organ-enriched plasma clock proteins, and 14 UK Biobank Olink ProtAge mortality clock proteins (3 in ProtAge20)."
+  },
+  "clinical_trials": {
+    "title": "ClinicalTrials.gov interventional aging and age-related disease trial outcomes",
+    "publisher": "U.S. National Library of Medicine (ClinicalTrials.gov REST API v2)",
+    "build": "2026-12",
+    "release_date": "2026-12-10",
+    "url": "https://clinicaltrials.gov/",
+    "api_url": "https://clinicaltrials.gov/api/v2/studies",
+    "file": "clinical_trials.tsv",
+    "sha256": "64405861e56b24263764737fb05e17b8b4a2f716c94fdc044a788c25f9419aad",
+    "rows": 124,
+    "citation": "U.S. National Library of Medicine, ClinicalTrials.gov Registry and Results Database (REST API v2)",
+    "license": "Public Domain (U.S. Government Work)",
+    "license_url": "https://clinicaltrials.gov/about-site/terms-conditions",
+    "selection": "124 HALO aging targets linked via Open Targets 26.09 clinical drugs and direct SIGNOR 4.0 small-molecule modulators to verified interventional trials in aging/senescence/frailty/older adults (85 targets) and major age-related diseases, including structured termination causes (14 safety/toxicity, 29 lack of efficacy) and NCT IDs."
+  },
+  "causal_aging_genetics": {
+    "title": "Human causal aging genetics: multivariate longevity SMR-HEIDI, epigenetic-clock GWAS/mQTL and UKB proteomic-aging genetics",
+    "publisher": "Timmers et al. (Nature Communications 2020), McCartney et al. (Genome Biology 2021) and Morseburg et al. (npj Aging 2025)",
+    "build": "2020-2025",
+    "release_date": "2025-03-01",
+    "url": "https://www.nature.com/articles/s41467-020-17312-3",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-020-17312-3/MediaObjects/41467_2020_17312_MOESM8_ESM.xlsx",
+    "archive_sha256": "d25a174493aa7c8401af1b8616a906d714f8aac5a6676a8d8b0898c7a5f06370",
+    "secondary_archive_urls": [
+      "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-020-17312-3/MediaObjects/41467_2020_17312_MOESM9_ESM.xlsx",
+      "https://static-content.springer.com/esm/art%3A10.1186%2Fs13059-021-02398-9/MediaObjects/13059_2021_2398_MOESM2_ESM.xlsx",
+      "https://static-content.springer.com/esm/art%3A10.1038%2Fs41514-025-00205-4/MediaObjects/41514_2025_205_MOESM2_ESM.xlsx"
+    ],
+    "secondary_archive_sha256s": [
+      "5cce434e629443e9be8e7c13ea232e61e66bc5e1049c9614aede79bf83b86a73",
+      "eb34d8ef0806b33598f904f5175c7d03f8be75deb3a4e7cf5cda768a6656ff30",
+      "1507e8392fd9186032551dd5020aff3c17291782f018d50ae26270f97b6d20e9"
+    ],
+    "file": "causal_aging_genetics.tsv",
+    "sha256": "61fc5a052a3c1884cb940514f141ce71c0dc1eb9039d3e8ed1b9760ae2adcb38",
+    "rows": 120,
+    "citation": "Timmers et al. (2020), Multivariate genomic scan implicates novel loci and haem metabolism in human ageing (Nature Communications); McCartney et al. (2021), Genome-wide association studies identify 137 genetic loci for DNA methylation biomarkers of aging (Genome Biology); Morseburg et al. (2025), Genetic determinants of proteomic aging (npj Aging)",
+    "doi": "10.1038/s41467-020-17312-3",
+    "secondary_dois": [
+      "10.1186/s13059-021-02398-9",
+      "10.1038/s41514-025-00205-4"
+    ],
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "120 HALO human aging genes with open-license human genetic aging evidence: 11 FDR-significant SMR-HEIDI Mendelian randomization genes for multivariate healthspan/lifespan/longevity (including damaging vs adaptive age-expression shift classification), 46 genome-wide significant epigenetic-clock GWAS/mQTL colocalization (GrimAge, PhenoAge, Hannum, Horvath IEAA) or UKB proteomic-aging GWAS-to-Genes loci, and 63 exploratory nominal UKB rare-variant ExWAS genes (p < 0.05, explicitly flagged as non-Bonferroni)."
+  },
+  "drug_moa": {
+    "title": "Open Targets Platform / ChEMBL clinical drug mechanism-of-action directionality",
+    "publisher": "Open Targets Consortium / ChEMBL",
+    "build": "26.09",
+    "release_date": "2026-09-01",
+    "url": "https://platform.opentargets.org/",
+    "file": "drug_moa.tsv",
+    "sha256": "740c838598a2c88692add7d052a46bb6c02dffc04402f2acab595fde9f2a415b",
+    "rows": 255,
+    "citation": "Ochoa et al. (2023), The next-generation Open Targets Platform: reimagined, redesigned, rebuilt",
+    "doi": "10.1093/nar/gkac1046",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "selection": "All 255 clinical-stage HALO targets annotated with target-specific ChEMBL mechanism-of-action polarity (205 inhibitor/antagonist-only, 14 agonist/activator-only, 28 bidirectional with both clinical inhibitors and agonists, and 8 non-directional modulators)."
   }
 }

@@ -37,6 +37,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.app.services.cross_source import (  # noqa: E402
+    _nia_itp_outcomes,
     causal_cascade,
     cross_source_index,
     enrich_bidirectional_signature,
@@ -222,6 +223,32 @@ def run_benchmark() -> dict:
         if p.get("plasma_biomarker") and p["plasma_biomarker"]["direction"] in ("increases", "decreases", "protage_only")
     ]
     s6 = [p for p in s5 if p.get("mouse_ko") and not p["mouse_ko"]["developmental_lethal"]]
+    s7 = [
+        p for p in s6
+        if not (
+            p.get("clinical_trials")
+            and (p["clinical_trials"]["safety_stopped"] > 0 or p["clinical_trials"]["efficacy_stopped"] > 0)
+        )
+    ]
+    s8 = [
+        p for p in s7
+        if p.get("drug_moa") and p["drug_moa"].get("plasma_alignment") in ("counter_aging", "bidirectional_choice")
+    ]
+    dropped_by_trials = [
+        {
+            "symbol": p["symbol"],
+            "safety_stopped": p["clinical_trials"]["safety_stopped"],
+            "efficacy_stopped": p["clinical_trials"]["efficacy_stopped"],
+            "sample_stop": (
+                f"{p['clinical_trials']['why_stopped_samples'][0]['nct']} "
+                f"({p['clinical_trials']['why_stopped_samples'][0]['drug']}): "
+                f"{p['clinical_trials']['why_stopped_samples'][0]['reason']}"
+                if p["clinical_trials"]["why_stopped_samples"] else ""
+            ),
+        }
+        for p in s6
+        if p not in s7
+    ]
 
     funnel = [
         {"stage": "All HALO human aging genes (GenAge + CellAge)", "count": len(s0)},
@@ -231,6 +258,8 @@ def run_benchmark() -> dict:
         {"stage": "+ Zero safety liabilities and non-cancer driver", "count": len(s4)},
         {"stage": "+ Age-associated human blood plasma biomarker (Oh 2023 / UKB ProtAge)", "count": len(s5)},
         {"stage": "+ Viable adult mouse KO model (IMPC/MGI, non-human)", "count": len(s6)},
+        {"stage": "+ Zero safety/efficacy clinical trial stops (ClinicalTrials.gov v2)", "count": len(s7)},
+        {"stage": "+ Drug MoA direction counter-aging vs human plasma (ChEMBL / Oh 2023)", "count": len(s8)},
     ]
 
     exemplar_candidates = [
@@ -239,13 +268,36 @@ def run_benchmark() -> dict:
             "layers": p["layer_count"],
             "indication_scope": p["clinical"]["indication_scope"],
             "top_drug": p["clinical"]["top_drugs"][0]["name"] if p["clinical"]["top_drugs"] else None,
+            "moa_direction": p["drug_moa"]["direction"] if p.get("drug_moa") else None,
+            "plasma_alignment": p["drug_moa"].get("plasma_alignment") if p.get("drug_moa") else None,
             "plasma_direction": p["plasma_biomarker"]["direction"],
             "plasma_organ_clock": p["plasma_biomarker"]["organ_clock"],
             "protage": p["plasma_biomarker"]["protage"],
             "age_diseases": p["age_disease_count"],
+            "causal_genetics": (
+                p["causal_genetics"]["tier"]
+                + (f" ({', '.join(p['causal_genetics']['epigenetic_clocks'])})" if p["causal_genetics"]["epigenetic_clocks"] else "")
+                if p.get("causal_genetics") else None
+            ),
+            "trials_total": p["clinical_trials"]["total_trials"] if p.get("clinical_trials") else 0,
         }
-        for p in sorted(s6, key=lambda x: (-x["layer_count"], -x["age_disease_count"], x["symbol"]))
+        for p in sorted(s7, key=lambda x: (
+            0 if (x.get("drug_moa") or {}).get("plasma_alignment") in ("counter_aging", "bidirectional_choice") else 1,
+            -x["layer_count"],
+            -x["age_disease_count"],
+            x["symbol"],
+        ))
     ]
+
+    itp_rows = _nia_itp_outcomes()
+    nia_itp_summary = {
+        "total_compounds": len(itp_rows),
+        "total_cohorts": sum(r["cohorts"] for r in itp_rows),
+        "positive": [r for r in itp_rows if r["verdict"] == "positive"],
+        "sex_dimorphic": [r for r in itp_rows if r["verdict"] == "sex_dimorphic"],
+        "non_significant_count": sum(1 for r in itp_rows if r["verdict"] == "non_significant"),
+        "decreased": [r for r in itp_rows if r["verdict"] == "decreased"],
+    }
 
     return {
         "sources": payload["sources"],
@@ -255,9 +307,11 @@ def run_benchmark() -> dict:
             "matched_names": sorted(r["compound"] for r in drugage_rows),
             "metrics": metrics,
         },
+        "nia_itp_ground_truth": nia_itp_summary,
         "signature_reversal_benchmarks": signatures,
         "translational_target_funnel": {
             "stages": funnel,
+            "dropped_by_clinical_trials": dropped_by_trials,
             "final_candidates": exemplar_candidates,
         },
     }
@@ -266,6 +320,7 @@ def run_benchmark() -> dict:
 def render_markdown(res: dict) -> str:
     da = res["drugage_compound_enrichment"]
     m = da["metrics"]
+    itp = res["nia_itp_ground_truth"]
     sig = res["signature_reversal_benchmarks"]
     fn = res["translational_target_funnel"]
 
@@ -297,6 +352,26 @@ def render_markdown(res: dict) -> str:
     lines.extend([
         "",
         "> **Empirical interpretation:** Across all 226 SIGNOR compounds that already act on HALO aging genes, raw 2-hop cascade breadth or reach does **not** separate the 11 DrugAge 5 compounds from the remaining 215 SIGNOR modulators (AUROC 0.43 to 0.52, all p > 0.38). Many non-DrugAge SIGNOR modulators are closely related PI3K/mTOR/MAPK inhibitors (such as `dactolisib`, `Temsirolimus`, `Ku-0063794`, `VX-745`) that have not yet been tested in DrugAge, while several DrugAge hits (`creatine`, `chloramphenicol`, `cortisone`) have sparse SIGNOR annotation. This null result directly motivates HALO's core design: **ranking compounds by network degree alone is insufficient; context-specific signed signature reversal (Section 2) paired with human clinical safety and biomarker filters (Section 3) is required.**",
+        "",
+        "### 1B. NIA Interventions Testing Program (ITP) Multi-Site Mouse Ground Truth (Non-Human)",
+        "",
+        f"Within HAGR DrugAge build 5, **{itp['total_compounds']} compounds** across **{itp['total_cohorts']} multi-site UM-HET3 mouse cohorts** were tested by the NIH/NIA Interventions Testing Program (Jackson Lab, UMich, UTHSCSA): **{len(itp['positive'])} positive**, **{len(itp['sex_dimorphic'])} sex-dimorphic** ("
+        + ", ".join(
+            f"`{r['compound']}`: M {r['male_best_pct']:+.0f}%, F {r['female_best_pct']:+.0f}%"
+            for r in itp["sex_dimorphic"]
+        )
+        + f"), **{itp['non_significant_count']} non-significant**, and **{len(itp['decreased'])} decreased** ("
+        + ", ".join(f"`{r['compound']}`" for r in itp["decreased"])
+        + ").",
+        "",
+        "- **NIA ITP positive compounds:** "
+        + ", ".join(
+            f"**{r['compound']}** (M {r['male_best_pct']:+.0f}%, F {r['female_best_pct']:+.0f}%)"
+            if r["male_best_pct"] is not None and r["female_best_pct"] is not None
+            else f"**{r['compound']}**"
+            for r in itp["positive"]
+        ),
+        "- **Notable NIA ITP non-significant results (filtering hype from reproducible mammalian lifespan extension):** `Metformin` (F 0% NS, M +7% NS in UM-HET3 mice despite worm/inbred-mouse hits), `Resveratrol`, `Fisetin`, `Curcumin`, `Nicotinamide riboside`, `Alpha-ketoglutarate`, `Green tea extract`, `MitoQ`, `Simvastatin`, `TM5441` (PAI-1 inhibitor) and `MIF098` (CD74/MIF antagonist).",
         "",
         "## 2. Aging Transcriptomic Signature Reversal Benchmarks",
         "",
@@ -350,10 +425,24 @@ def render_markdown(res: dict) -> str:
 
     lines.extend([
         "",
-        f"### Final Tier-1 Candidates ({len(fn['final_candidates'])} genes passing all 7 criteria)",
+        f"### ClinicalTrials.gov Failure Catch ({len(fn['dropped_by_clinical_trials'])} candidates excluded at Stage 8)",
         "",
-        "| Gene | Layers | Clinical scope | Exemplar drug | Human plasma aging | Age diseases (of 12) |",
-        "|---|---:|---|---|---|---:|",
+    ])
+    for d in fn["dropped_by_clinical_trials"]:
+        flags = ", ".join(
+            x for x in [
+                f"{d['safety_stopped']} safety/toxicity" if d["safety_stopped"] else "",
+                f"{d['efficacy_stopped']} lack of efficacy" if d["efficacy_stopped"] else "",
+            ] if x
+        )
+        lines.append(f"- **{d['symbol']}** ({flags}): {d['sample_stop']}")
+
+    lines.extend([
+        "",
+        f"### Final Tier-1 Candidates ({len(fn['final_candidates'])} genes passing Stages 1-8; top 5 also pass Stage 9 MoA-vs-plasma concordance)",
+        "",
+        "| Gene | Layers | Clinical scope | Drug MoA & plasma fit | Human plasma aging | Causal aging genetics | Age diseases |",
+        "|---|---:|---|---|---|---|---:|",
     ])
     for c in fn["final_candidates"][:20]:
         plasma_txt = c["plasma_direction"].replace("_", " ")
@@ -361,8 +450,12 @@ def render_markdown(res: dict) -> str:
             plasma_txt += f" ({c['plasma_organ_clock']} clock)"
         if c["protage"]:
             plasma_txt += " [ProtAge]"
+        cg_txt = c["causal_genetics"].replace("_", " ") if c["causal_genetics"] else "none"
+        moa_txt = (c["moa_direction"] or "n/a").replace("_", " ")
+        if c.get("plasma_alignment"):
+            moa_txt += f" ({c['plasma_alignment'].replace('_', ' ')})"
         lines.append(
-            f"| **{c['symbol']}** | {c['layers']}/10 | {c['indication_scope'].replace('_', ' ')} | {c['top_drug'] or 'n/a'} | {plasma_txt} | {c['age_diseases']} |"
+            f"| **{c['symbol']}** | {c['layers']}/10 | {c['indication_scope'].replace('_', ' ')} | {moa_txt} | {plasma_txt} | {cg_txt} | {c['age_diseases']} |"
         )
 
     lines.extend([

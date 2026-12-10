@@ -16,6 +16,13 @@ Compares the **11 HAGR DrugAge 5 lifespan-extending compounds** mapped into SIGN
 
 > **Empirical interpretation:** Across all 226 SIGNOR compounds that already act on HALO aging genes, raw 2-hop cascade breadth or reach does **not** separate the 11 DrugAge 5 compounds from the remaining 215 SIGNOR modulators (AUROC 0.43 to 0.52, all p > 0.38). Many non-DrugAge SIGNOR modulators are closely related PI3K/mTOR/MAPK inhibitors (such as `dactolisib`, `Temsirolimus`, `Ku-0063794`, `VX-745`) that have not yet been tested in DrugAge, while several DrugAge hits (`creatine`, `chloramphenicol`, `cortisone`) have sparse SIGNOR annotation. This null result directly motivates HALO's core design: **ranking compounds by network degree alone is insufficient; context-specific signed signature reversal (Section 2) paired with human clinical safety and biomarker filters (Section 3) is required.**
 
+### 1B. NIA Interventions Testing Program (ITP) Multi-Site Mouse Ground Truth (Non-Human)
+
+Within HAGR DrugAge build 5, **54 compounds** across **164 multi-site UM-HET3 mouse cohorts** were tested by the NIH/NIA Interventions Testing Program (Jackson Lab, UMich, UTHSCSA): **11 positive**, **2 sex-dimorphic** (`16-alpha-hydroxyestradiol`: M +15%, F -7%, `Canagliflozin`: M +14%, F +1%), **38 non-significant**, and **3 decreased** (`4-phenylbutyrate`, `Mycophenolic acid`, `Nebivolol`).
+
+- **NIA ITP positive compounds:** **Rapamycin** (M +23%, F +26%), **Acarbose** (M +22%, F +5%), **17‐alpha‐estradiol** (M +19%, F +1%), **Captopril** (M +14%, F +5%), **Astaxanthin** (M +12%, F +3%), **Nordihydroguaiaretic acid** (M +12%, F +0%), **(R/S)-1,3-butanediol** (M +9%, F +1%), **Aspirin** (M +8%, F +1%), **Meclizine** (M +8%, F +3%), **Protandim** (M +7%, F +3%), **Glycine** (M +6%, F +4%)
+- **Notable NIA ITP non-significant results (filtering hype from reproducible mammalian lifespan extension):** `Metformin` (F 0% NS, M +7% NS in UM-HET3 mice despite worm/inbred-mouse hits), `Resveratrol`, `Fisetin`, `Curcumin`, `Nicotinamide riboside`, `Alpha-ketoglutarate`, `Green tea extract`, `MitoQ`, `Simvastatin`, `TM5441` (PAI-1 inhibitor) and `MIF098` (CD74/MIF antagonist).
+
 ## 2. Aging Transcriptomic Signature Reversal Benchmarks
 
 ### A. mTOR Hyperactivation vs Autophagy Signature (Bidirectional Up + Down)
@@ -46,24 +53,29 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | + Zero safety liabilities and non-cancer driver | **66** | 6.2% |
 | + Age-associated human blood plasma biomarker (Oh 2023 / UKB ProtAge) | **23** | 2.2% |
 | + Viable adult mouse KO model (IMPC/MGI, non-human) | **13** | 1.2% |
+| + Zero safety/efficacy clinical trial stops (ClinicalTrials.gov v2) | **10** | 0.9% |
+| + Drug MoA direction counter-aging vs human plasma (ChEMBL / Oh 2023) | **5** | 0.5% |
 
-### Final Tier-1 Candidates (13 genes passing all 7 criteria)
+### ClinicalTrials.gov Failure Catch (3 candidates excluded at Stage 8)
 
-| Gene | Layers | Clinical scope | Exemplar drug | Human plasma aging | Age diseases (of 12) |
-|---|---:|---|---|---|---:|
-| **CTGF** | 6/10 | non oncology clinical | PAMREVLUMAB | decreases | 2 |
-| **DPP4** | 5/10 | non oncology approved | EVOGLIPTIN | decreases | 6 |
-| **MIF** | 5/10 | non oncology approved | IMALUMAB | increases | 0 |
-| **MAPT** | 4/10 | non oncology clinical | BEPRANEMAB | decreases | 7 |
-| **IL1R1** | 4/10 | non oncology approved | AMG-108 | increases | 5 |
-| **TYK2** | 4/10 | non oncology approved | DELGOCITINIB | decreases | 4 |
-| **BLK** | 4/10 | non oncology clinical | ENMD-981693 | decreases | 3 |
-| **NGF** | 4/10 | non oncology approved | TANEZUMAB | increases | 2 |
-| **TLR2** | 4/10 | non oncology clinical | TOMARALIMAB | increases | 2 |
-| **PLA2G2A** | 3/10 | non oncology clinical | VARESPLADIB METHYL | increases | 2 |
-| **CD40LG** | 3/10 | non oncology clinical | DAPIROLIZUMAB PEGOL | decreases | 1 |
-| **ELN** | 3/10 | non oncology clinical | VONAPANITASE | protage only [ProtAge] | 1 |
-| **AKR1B1** | 3/10 | non oncology approved | CAFICRESTAT | increases | 0 |
+- **CTGF** (1 lack of efficacy): NCT03955146 (PAMREVLUMAB): Study did not meet its primary endpoint.
+- **MAPT** (1 lack of efficacy): NCT03712787 (TILAVONEMAB): Discontinued because of lack of efficacy in the parent study (Study M15-566; NCT02880956).
+- **NGF** (1 safety/toxicity): NCT03285646 (FASINUMAB): Due to implementation of an urgent safety measure, enrollment and dosing in R475-PN-1612 was stopped; enrolled participants entered the 2...
+
+### Final Tier-1 Candidates (10 genes passing Stages 1-8; top 5 also pass Stage 9 MoA-vs-plasma concordance)
+
+| Gene | Layers | Clinical scope | Drug MoA & plasma fit | Human plasma aging | Causal aging genetics | Age diseases |
+|---|---:|---|---|---|---|---:|
+| **MIF** | 5/10 | non oncology approved | inhibitor only (counter aging) | increases | none | 0 |
+| **IL1R1** | 4/10 | non oncology approved | inhibitor only (counter aging) | increases | none | 5 |
+| **TLR2** | 4/10 | non oncology clinical | inhibitor only (counter aging) | increases | exploratory exwas | 2 |
+| **PLA2G2A** | 3/10 | non oncology clinical | inhibitor only (counter aging) | increases | none | 2 |
+| **AKR1B1** | 3/10 | non oncology approved | inhibitor only (counter aging) | increases | none | 0 |
+| **DPP4** | 5/10 | non oncology approved | inhibitor only (pro aging caution) | decreases | none | 6 |
+| **TYK2** | 4/10 | non oncology approved | inhibitor only (pro aging caution) | decreases | none | 4 |
+| **BLK** | 4/10 | non oncology clinical | inhibitor only (pro aging caution) | decreases | none | 3 |
+| **CD40LG** | 3/10 | non oncology clinical | inhibitor only (pro aging caution) | decreases | none | 1 |
+| **ELN** | 3/10 | non oncology clinical | modulator other | protage only [ProtAge] | none | 1 |
 
 ## Reproducing This Report
 

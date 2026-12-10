@@ -15,7 +15,10 @@ type ProfileTab = 'overview' | 'network' | 'clinical' | 'expression';
 function formatStage(stage: string | null | undefined) {
   if (!stage) return '';
   if (stage === 'APPROVAL') return 'Approved drug';
-  return stage.replaceAll('_', ' ').replace(/^PHASE/i, 'Phase');
+  return stage
+    .replaceAll('_', ' ')
+    .replace(/^EARLY PHASE\s*(\d)/i, 'Early Phase $1')
+    .replace(/^PHASE\s*(\d)/i, 'Phase $1');
 }
 
 function initialTabFromHash(): ProfileTab {
@@ -116,8 +119,11 @@ export default function EntityIsland() {
   const mko = profile?.mouse_ko ?? null;
   const tex = profile?.tissue_expression ?? null;
   const pb = profile?.plasma_biomarker ?? null;
+  const ct = profile?.clinical_trials ?? null;
+  const cg = profile?.causal_genetics ?? null;
+  const dm = profile?.drug_moa ?? null;
   const causalTotal = causal.outgoing.length + causal.incoming.length;
-  const hasClinicalTab = Boolean(cl || (profile?.age_diseases?.length ?? 0) > 0 || profile?.longevitymap);
+  const hasClinicalTab = Boolean(cl || ct || (profile?.age_diseases?.length ?? 0) > 0 || profile?.longevitymap);
   const hasExpressionTab = Boolean(tex || mko || pb || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
 
   const modalities = cl
@@ -273,6 +279,20 @@ export default function EntityIsland() {
                   <dt>LongevityMap</dt>
                   <dd>{profile.longevitymap ? `${profile.longevitymap.significant} significant of ${profile.longevitymap.studies} studies` : 'No human study'}</dd>
                 </div>
+                {cg && (
+                  <div>
+                    <dt>Causal aging genetics</dt>
+                    <dd>
+                      {cg.tier === 'causal_mr'
+                        ? `SMR-HEIDI MR (${cg.age_shift_role ? cg.age_shift_role.replaceAll('_', ' ') : cg.smr_direction?.replaceAll('_', ' ')})`
+                        : cg.epigenetic_clocks.length > 0
+                          ? `Clock GWAS/mQTL (${cg.epigenetic_clocks.slice(0, 2).join(', ')})`
+                          : cg.proteomic_g2g_score != null
+                            ? `UKB proteomic-age G2G (rank ${cg.proteomic_g2g_rank})`
+                            : `Exploratory UKB ExWAS (p=${cg.exwas_p?.toExponential(1)})`}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </section>
 
@@ -348,6 +368,76 @@ export default function EntityIsland() {
               )}
             </section>
           </div>
+        )}
+
+        {isGene && cg && (
+          <section className="section-block" aria-label="Human causal aging genetics">
+            <h2>Human causal aging genetics (CC BY 4.0)</h2>
+            <p className="section-note">
+              Strictly human genetic evidence separating causal aging drivers from adaptive shifts across Timmers 2020 (Nature Communications SMR-HEIDI), McCartney 2021 (Genome Biology epigenetic clocks) and Morseburg 2025 (npj Aging UK Biobank).
+            </p>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                <div>
+                  <dt>Evidence tier</dt>
+                  <dd>
+                    {cg.tier === 'causal_mr'
+                      ? 'FDR-significant Mendelian randomization (SMR-HEIDI)'
+                      : cg.tier === 'gwas_coloc'
+                        ? 'Genome-wide significant aging clock GWAS / colocalization'
+                        : 'Exploratory nominal UKB rare-variant ExWAS (not exome-wide Bonferroni significant)'}
+                  </dd>
+                </div>
+                {cg.smr_direction && cg.smr_z != null && (
+                  <div>
+                    <dt>Multivariate longevity SMR (Timmers 2020)</dt>
+                    <dd>
+                      {cg.smr_mode} Z={cg.smr_z >= 0 ? '+' : ''}{cg.smr_z.toFixed(2)}
+                      {cg.smr_fdr != null ? `, FDR=${cg.smr_fdr.toFixed(4)}` : ''}
+                      {cg.heidi_p != null ? `, HEIDI P=${cg.heidi_p.toFixed(3)}` : ''}
+                      {` (${cg.smr_direction === 'protective_higher_expr' ? 'higher expression protective' : 'higher expression damaging'})`}
+                    </dd>
+                  </div>
+                )}
+                {cg.age_shift_role && (
+                  <div>
+                    <dt>Age-related expression shift</dt>
+                    <dd>
+                      {cg.age_expr_dir?.replaceAll('_', ' ')} ({cg.age_shift_role === 'damaging_shift' ? 'damaging age shift: moves against survival' : 'adaptive / compensatory shift: moves toward survival'})
+                    </dd>
+                  </div>
+                )}
+                {cg.epigenetic_clocks.length > 0 && (
+                  <div>
+                    <dt>Epigenetic clock genetics (McCartney 2021)</dt>
+                    <dd>
+                      {cg.epigenetic_clocks.join(', ')}
+                      {cg.epigenetic_best_p != null ? ` (MAGMA P=${cg.epigenetic_best_p.toExponential(1)})` : ''}
+                      {cg.epigenetic_mqtl_pph4 != null ? ` (mQTL colocalization PP.H4=${cg.epigenetic_mqtl_pph4.toFixed(2)})` : ''}
+                    </dd>
+                  </div>
+                )}
+                {cg.proteomic_g2g_score != null && (
+                  <div>
+                    <dt>UKB proteomic-age G2G (Morseburg 2025)</dt>
+                    <dd>
+                      Rank {cg.proteomic_g2g_rank}, score {cg.proteomic_g2g_score.toFixed(2)}
+                      {cg.proteomic_g2g_signal ? ` at ${cg.proteomic_g2g_signal}` : ''}
+                      {cg.proteomic_g2g_qtl.length ? ` (${cg.proteomic_g2g_qtl.join(', ')})` : ''}
+                    </dd>
+                  </div>
+                )}
+                {cg.exwas_p != null && cg.exwas_beta != null && (
+                  <div>
+                    <dt>UKB rare-variant ExWAS (exploratory)</dt>
+                    <dd>
+                      {cg.exwas_mask}: beta={cg.exwas_beta >= 0 ? '+' : ''}{cg.exwas_beta.toFixed(2)} proteomic-age yr (nominal P={cg.exwas_p.toExponential(1)})
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </section>
         )}
 
         <section className="section-block">
@@ -464,7 +554,12 @@ export default function EntityIsland() {
                       </td>
                       <td>
                         {chem.drugage
-                          ? `${chem.drugage.significant_increases}/${chem.drugage.assays} lifespan-extending assays (${chem.drugage.species.slice(0, 3).join(', ')})`
+                          ? (
+                            <>
+                              {chem.drugage.significant_increases}/{chem.drugage.assays} lifespan-extending assays ({chem.drugage.species.slice(0, 3).join(', ')})
+                              {chem.drugage.itp_verdict ? `; NIA ITP: ${chem.drugage.itp_verdict.replaceAll('_', ' ')}` : ''}
+                            </>
+                          )
                           : <span className="muted">Not in DrugAge</span>}
                       </td>
                     </tr>
@@ -522,6 +617,16 @@ export default function EntityIsland() {
                       <dd>{cl.indication_scope.replaceAll('_', ' ')} ({cl.non_oncology_drug_count ?? 0} non-onc, {cl.oncology_only_drug_count ?? 0} onc-only)</dd>
                     </div>
                   )}
+                  {dm && (
+                    <div>
+                      <dt>Drug MoA polarity</dt>
+                      <dd>
+                        {dm.direction.replaceAll('_', ' ')} ({dm.inhibitor_count} inh, {dm.agonist_count} act)
+                        {dm.plasma_alignment ? `; plasma: ${dm.plasma_alignment.replaceAll('_', ' ')}` : ''}
+                        {dm.smr_alignment ? `; SMR: ${dm.smr_alignment.replaceAll('_', ' ')}` : ''}
+                      </dd>
+                    </div>
+                  )}
                   <div><dt>Modalities</dt><dd>{modalities.length ? modalities.join(', ') : 'None flagged'}</dd></div>
                   {!!cl.hq_probes?.length && <div><dt>HQ chemical probes</dt><dd>{cl.hq_probes.join(', ')}</dd></div>}
                 </dl>
@@ -556,6 +661,64 @@ export default function EntityIsland() {
                 <div className="chip-list">
                   {cl.clinvar_diseases.map(cond => <span key={cond} className="soft-chip">{cond}</span>)}
                 </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {ct && (
+          <section className="section-block" aria-label="ClinicalTrials.gov aging trial outcomes">
+            <h2>Aging and age-disease clinical trials (ClinicalTrials.gov)</h2>
+            <p className="section-note">
+              {ct.total_trials} verified interventional {ct.total_trials === 1 ? 'trial' : 'trials'} across {ct.matched_drugs.join(', ')}:{' '}
+              {ct.aging_specific_trials} direct aging/frailty/older-adult, {ct.active_trials} active/recruiting, {ct.completed_trials} completed, {ct.stopped_trials} terminated/withdrawn
+              {ct.safety_stopped > 0 ? ` (${ct.safety_stopped} safety/toxicity)` : ''}
+              {ct.efficacy_stopped > 0 ? ` (${ct.efficacy_stopped} lack of efficacy)` : ''}.
+            </p>
+            {ct.why_stopped_samples.length > 0 && (
+              <div className="ov-card" style={{ marginBottom: 14 }}>
+                <h2>Reported stop reasons (whyStopped)</h2>
+                <ul className="causal-list">
+                  {ct.why_stopped_samples.map(w => (
+                    <li key={`${w.nct}-${w.drug}`}>
+                      <span className={`pol-tag ${w.category === 'safety_toxicity' || w.category === 'lack_of_efficacy' ? 'pol-inhibits' : 'pol-mixed'}`}>
+                        {w.category.replaceAll('_', ' ')}
+                      </span>
+                      <a href={`https://clinicaltrials.gov/study/${w.nct}`} target="_blank" rel="noreferrer"><strong>{w.nct}</strong></a>
+                      <span>({w.drug}): {w.reason}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {ct.sample_ncts.length > 0 && (
+              <div className="table-scroll">
+                <table className="data-table" aria-label={`ClinicalTrials.gov studies for ${entity.label}`}>
+                  <thead>
+                    <tr>
+                      <th scope="col">NCT ID</th>
+                      <th scope="col">Drug</th>
+                      <th scope="col">Scope</th>
+                      <th scope="col">Phase</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Trial title</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ct.sample_ncts.map(s => (
+                      <tr key={`${s.nct}-${s.drug}`}>
+                        <th scope="row">
+                          <a href={`https://clinicaltrials.gov/study/${s.nct}`} target="_blank" rel="noreferrer">{s.nct}</a>
+                        </th>
+                        <td>{s.drug}</td>
+                        <td>{s.scope === 'AGING' ? 'Direct aging' : 'Age disease'}</td>
+                        <td>{formatStage(s.phase) || s.phase}</td>
+                        <td>{s.status.replaceAll('_', ' ').toLowerCase()}</td>
+                        <td>{s.title}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>

@@ -87,9 +87,24 @@ const formats = [
         <td><a href={isPages ? sitePath('data/clinical-indications.tsv') : sitePath('api/v1/export/cross-source/clinical-indications.tsv')} download="clinical-indications.tsv">clinical-indications.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Clinical drug mechanism-of-action directionality (Open Targets / ChEMBL)</th>
+        <td>All 255 clinical-stage HALO targets annotated with ChEMBL inhibitor/antagonist vs agonist/activator counts (205 inhibitor-only, 14 agonist-only, 28 bidirectional, 8 modulators) and automated direction alignment against human plasma aging and Timmers 2020 SMR.</td>
+        <td><a href={isPages ? sitePath('data/drug-moa.tsv') : sitePath('api/v1/export/cross-source/drug-moa.tsv')} download="drug-moa.tsv">drug-moa.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Human plasma aging biomarkers (Oh 2023 + UKB ProtAge)</th>
         <td>438 HALO genes quantified in circulating human blood plasma (CC BY 4.0): 306 age-associated trajectories across 3,774 healthy humans (111 increasing, 195 decreasing, q &lt; 0.05), 23 organ-enriched plasma clock proteins and 14 UK Biobank ProtAge mortality clock biomarkers.</td>
         <td><a href={isPages ? sitePath('data/plasma-biomarkers.tsv') : sitePath('api/v1/export/cross-source/plasma-biomarkers.tsv')} download="plasma-biomarkers.tsv">plasma-biomarkers.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
+        <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
+        <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human causal aging genetics (Timmers 2020 + McCartney 2021 + Morseburg 2025)</th>
+        <td>120 HALO genes with CC BY 4.0 human genetic aging evidence: 11 FDR-significant SMR-HEIDI Mendelian randomization genes (damaging vs adaptive age shifts), 46 epigenetic-clock GWAS/mQTL or UKB proteomic-aging G2G loci, and 63 exploratory nominal UKB rare-variant ExWAS genes.</td>
+        <td><a href={isPages ? sitePath('data/causal-aging-genetics.tsv') : sitePath('api/v1/export/cross-source/causal-aging-genetics.tsv')} download="causal-aging-genetics.tsv">causal-aging-genetics.tsv</a></td>
       </tr>
       <tr>
         <th scope="row">Directed causal signaling (SIGNOR 4.0)</th>
@@ -100,6 +115,11 @@ const formats = [
         <th scope="row">Chemical modulators (SIGNOR and DrugAge)</th>
         <td>325 curated human chemical-to-aging-gene interactions across 226 compounds and 146 genes, cross-referenced with HAGR DrugAge build 5 model-organism lifespan assays where matched.</td>
         <td><a href={isPages ? sitePath('data/chemical-modulators.tsv') : sitePath('api/v1/export/cross-source/chemical-modulators.tsv')} download="chemical-modulators.tsv">chemical-modulators.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">NIA ITP multi-site mouse lifespan outcomes (non-human)</th>
+        <td>All 54 compounds across 164 multi-site UM-HET3 mouse cohorts flagged in HAGR DrugAge build 5 (positive, sex-dimorphic, non-significant and decreased verdicts, male/female best % change, PMIDs and matched HALO gene targets).</td>
+        <td><a href={isPages ? sitePath('data/nia-itp-outcomes.tsv') : sitePath('api/v1/export/cross-source/nia-itp-outcomes.tsv')} download="nia-itp-outcomes.tsv">nia-itp-outcomes.tsv</a></td>
       </tr>
       <tr>
         <th scope="row">Compound-to-hallmark repurposing screen</th>

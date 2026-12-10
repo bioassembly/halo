@@ -535,6 +535,16 @@ export default function CascadeWorkbench() {
               <p className="drugage-note">
                 HAGR DrugAge ({result.compound.drugage.name}): {result.compound.drugage.significant_increases} of {result.compound.drugage.assays} model-organism assays increased lifespan
                 {result.compound.drugage.max_avg_change_percent !== null ? ` (max +${result.compound.drugage.max_avg_change_percent}%)` : ''} in {result.compound.drugage.species.join(', ')}.
+                {result.compound.drugage.itp_verdict && (
+                  <>
+                    {' '}NIA ITP multi-site UM-HET3 mice:{' '}
+                    <strong>{result.compound.drugage.itp_verdict.replaceAll('_', ' ')}</strong>
+                    {` (${result.compound.drugage.itp_sig_increases ?? 0}/${result.compound.drugage.itp_cohorts ?? 0} significant cohorts`
+                      + (result.compound.drugage.itp_female_best_pct != null ? `, F best ${result.compound.drugage.itp_female_best_pct >= 0 ? '+' : ''}${result.compound.drugage.itp_female_best_pct}%` : '')
+                      + (result.compound.drugage.itp_male_best_pct != null ? `, M best ${result.compound.drugage.itp_male_best_pct >= 0 ? '+' : ''}${result.compound.drugage.itp_male_best_pct}%` : '')
+                      + ')'}.
+                  </>
+                )}
               </p>
             )}
             <p className="cascade-stats" role="status">

@@ -113,6 +113,10 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "tissue-expression": 1058,
         "clinical-indications": 255,
         "plasma-biomarkers": 438,
+        "clinical-trials": 124,
+        "causal-aging-genetics": 120,
+        "nia-itp-outcomes": 54,
+        "drug-moa": 255,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -129,7 +133,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
     crate = json.loads(crate_path.read_text(encoding="utf-8"))
     assert crate["@context"] == "https://w3id.org/ro/crate/1.1/context"
     file_ids = {node["@id"] for node in crate["@graph"] if node.get("@type") == "File"}
-    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv", "plasma-biomarkers.tsv"} <= file_ids
+    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv", "plasma-biomarkers.tsv", "clinical-trials.tsv", "causal-aging-genetics.tsv"} <= file_ids
     for table in CROSS_SOURCE_TABLES:
         assert (output / f"{table}.tsv").is_file()
         rows = list(csv.DictReader((output / f"{table}.tsv").open(encoding="utf-8"), delimiter="\t"))
@@ -621,3 +625,57 @@ def test_plasma_biomarkers_layer():
     assert pd["measured"] >= 50
     assert pd["age_associated"] >= 30
     assert len(pd["top_readouts"]) >= 4
+
+
+def test_clinical_trials_and_causal_aging_genetics_layers():
+    client = TestClient(app)
+    ct_all = client.get("/api/v1/targets", params={"trials": "any", "limit": 200})
+    assert ct_all.status_code == 200
+    assert ct_all.json()["total"] == 124
+    mtor_row = next(r for r in ct_all.json()["rows"] if r["symbol"] == "MTOR")
+    assert mtor_row["clinical_trials"]["aging_specific_trials"] >= 10
+    assert mtor_row["clinical_trials"]["efficacy_stopped"] >= 1
+    assert any(w["nct"] == "NCT04139915" and w["category"] == "lack_of_efficacy" for w in mtor_row["clinical_trials"]["why_stopped_samples"])
+
+    ct_saf = client.get("/api/v1/targets", params={"trials": "safety_stopped", "limit": 50})
+    assert ct_saf.status_code == 200
+    assert ct_saf.json()["total"] == 14
+    assert any(r["symbol"] == "IKBKB" for r in ct_saf.json()["rows"])
+
+    cg_all = client.get("/api/v1/targets", params={"causal_genetics": "any", "limit": 200})
+    assert cg_all.status_code == 200
+    assert cg_all.json()["total"] == 120
+
+    cg_mr = client.get("/api/v1/targets", params={"causal_genetics": "causal_mr", "limit": 50})
+    assert cg_mr.status_code == 200
+    assert cg_mr.json()["total"] == 11
+    by_sym = {r["symbol"]: r["causal_genetics"] for r in cg_mr.json()["rows"]}
+    assert by_sym["BCL2L1"]["age_shift_role"] == "damaging_shift"
+    assert by_sym["CDKN2B"]["age_shift_role"] == "adaptive_shift"
+
+    cg_epi = client.get("/api/v1/targets", params={"causal_genetics": "epigenetic_clock", "limit": 100})
+    assert cg_epi.status_code == 200
+    assert any(r["symbol"] == "ATM" and "Horvath IEAA" in r["causal_genetics"]["epigenetic_clocks"] for r in cg_epi.json()["rows"])
+
+    dossier_mtor = client.get("/api/v1/targets/MTOR/dossier").json()
+    assert "ClinicalTrials.gov v2" in dossier_mtor["markdown"]
+    assert "NCT04139915" in dossier_mtor["markdown"]
+
+    dossier_cdkn2b = client.get("/api/v1/targets/CDKN2B/dossier").json()
+    assert "Timmers 2020 SMR" in dossier_cdkn2b["markdown"]
+    assert "adaptive shift" in dossier_cdkn2b["markdown"]
+
+    siro = client.get("/api/v1/cascade", params={"compound": "sirolimus"}).json()
+    assert siro["compound"]["drugage"]["itp_verdict"] == "positive"
+    metf = client.get("/api/v1/cascade", params={"compound": "metformin"}).json()
+    assert metf["compound"]["drugage"]["itp_verdict"] == "non_significant"
+
+    moa_ag = client.get("/api/v1/targets", params={"moa": "agonist", "limit": 100})
+    assert moa_ag.status_code == 200
+    assert moa_ag.json()["total"] == 42  # 14 agonist_only + 28 bidirectional
+    moa_smr = client.get("/api/v1/targets", params={"moa": "smr_aligned", "limit": 20})
+    assert moa_smr.status_code == 200
+    assert any(r["symbol"] == "BCL2L1" and r["drug_moa"]["smr_alignment"] == "concordant" for r in moa_smr.json()["rows"])
+    moa_pl = client.get("/api/v1/targets", params={"moa": "plasma_aligned", "limit": 200})
+    assert moa_pl.status_code == 200
+    assert any(r["symbol"] == "IL1R1" and r["drug_moa"]["plasma_alignment"] == "counter_aging" for r in moa_pl.json()["rows"])

@@ -79,6 +79,15 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
         : 'No clinical trial precedence'
     }`,
     `- **Top clinical drugs:** ${clin?.top_drugs.length ? clin.top_drugs.map(d => `${d.name} (${d.stage})`).join(', ') : 'None'}`,
+    `- **Clinical drug MoA direction (Open Targets 26.09 / ChEMBL):** ${
+      prof.drug_moa
+        ? `${prof.drug_moa.direction.replaceAll('_', ' ')} (${prof.drug_moa.inhibitor_count} inhibitors/antagonists, ${prof.drug_moa.agonist_count} agonists/activators)${
+            prof.drug_moa.plasma_alignment ? `; plasma direction alignment: ${prof.drug_moa.plasma_alignment.replaceAll('_', ' ')}` : ''
+          }${
+            prof.drug_moa.smr_alignment ? `; human SMR alignment: ${prof.drug_moa.smr_alignment.replaceAll('_', ' ')}` : ''
+          }`
+        : 'No clinical drug mechanism of action recorded'
+    }`,
     `- **Modality tractability:** ${mods.join(', ') || 'None flagged'}`,
     `- **DepMap CRISPR essentiality:** ${essTxt}`,
     `- **gnomAD evolutionary constraint (LOEUF):** ${loeufNote}`,
@@ -108,6 +117,42 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
                 : ''
           }`
         : 'Not quantified in Oh 2023 / UKB ProtAge human plasma panels'
+    }`,
+    `- **Human aging clinical trials (ClinicalTrials.gov v2, Public Domain):** ${
+      prof.clinical_trials
+        ? `${prof.clinical_trials.total_trials} interventional trials (${prof.clinical_trials.aging_specific_trials} direct aging/frailty/older-adult, ${prof.clinical_trials.active_trials} active, ${prof.clinical_trials.completed_trials} completed, ${prof.clinical_trials.stopped_trials} stopped${
+            prof.clinical_trials.safety_stopped ? `, ${prof.clinical_trials.safety_stopped} safety-stopped` : ''
+          }${
+            prof.clinical_trials.efficacy_stopped ? `, ${prof.clinical_trials.efficacy_stopped} efficacy-stopped` : ''
+          }); drugs: ${prof.clinical_trials.matched_drugs.slice(0, 5).join(', ')}${
+            prof.clinical_trials.why_stopped_samples.length
+              ? `; stop notes: ${prof.clinical_trials.why_stopped_samples.slice(0, 2).map(w => `${w.nct} [${w.category}]: ${w.reason}`).join('; ')}`
+              : ''
+          }`
+        : 'No matched interventional aging/age-disease trials on ClinicalTrials.gov'
+    }`,
+    `- **Human causal aging genetics (Timmers 2020 SMR, McCartney 2021 clocks, Morseburg 2025 UKB; CC BY 4.0):** ${
+      prof.causal_genetics
+        ? `tier=${prof.causal_genetics.tier}${
+            prof.causal_genetics.smr_direction && prof.causal_genetics.smr_z != null
+              ? `; SMR-HEIDI ${prof.causal_genetics.smr_mode} Z=${prof.causal_genetics.smr_z >= 0 ? '+' : ''}${prof.causal_genetics.smr_z.toFixed(2)} (${prof.causal_genetics.smr_direction.replaceAll('_', ' ')}${
+                  prof.causal_genetics.age_shift_role ? `, age-shift=${prof.causal_genetics.age_shift_role.replaceAll('_', ' ')}` : ''
+                })`
+              : ''
+          }${
+            prof.causal_genetics.epigenetic_clocks.length
+              ? `; epigenetic clock GWAS/mQTL: ${prof.causal_genetics.epigenetic_clocks.join(', ')}`
+              : ''
+          }${
+            prof.causal_genetics.proteomic_g2g_score != null
+              ? `; UKB proteomic-age G2G rank ${prof.causal_genetics.proteomic_g2g_rank} (score ${prof.causal_genetics.proteomic_g2g_score.toFixed(2)})`
+              : ''
+          }${
+            prof.causal_genetics.exwas_p != null && prof.causal_genetics.exwas_beta != null
+              ? `; exploratory UKB ExWAS ${prof.causal_genetics.exwas_mask} beta=${prof.causal_genetics.exwas_beta >= 0 ? '+' : ''}${prof.causal_genetics.exwas_beta.toFixed(2)} (nominal p=${prof.causal_genetics.exwas_p.toExponential(2)})`
+              : ''
+          }`
+        : 'No signal in Timmers 2020 / McCartney 2021 / Morseburg 2025 human aging genetics'
     }`,
     `- **Mouse ortholog max sequence identity:** ${clin?.mouse_ortholog_pct != null ? `${clin.mouse_ortholog_pct}%` : 'n/a'}`,
     `- **Mammalian mouse knockout model (IMPC/MGI via Open Targets 26.09, strictly non-human):** ${
