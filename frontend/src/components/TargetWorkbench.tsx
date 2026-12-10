@@ -672,7 +672,7 @@ export default function TargetWorkbench() {
           <div className="gd-body">
             <div className="sl-actions">
               <a className="sl-primary-link" href={sitePath(`?view=atlas&node=${encodeURIComponent(selectedTarget.id)}`)}>Open on Atlas</a>
-              <a className="sl-link" href={sitePath(`cascade/?gene=${encodeURIComponent(selectedTarget.symbol)}&action=inhibit`)}>Simulate cascade</a>
+              <a className="sl-link" href={sitePath(`cascade/?gene=${encodeURIComponent(selectedTarget.symbol)}&action=inhibit`)}>Trace signaling</a>
               <a className="sl-link" href={entityPath(selectedTarget.id)}>Full records</a>
               <button
                 type="button"

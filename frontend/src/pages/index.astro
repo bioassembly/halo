@@ -31,26 +31,35 @@ for (const pathway of diagrams.pathways) {
   </div>
   <div class="map-notes">
     <h2>Data sources</h2>
-    <p><a href="https://reactome.org/">Reactome</a> supplies pathway assignments and reactions.
-      The atlas joins <a href="https://genomics.senescence.info/genes/human.html">GenAge</a> catalogue entries,
-      <a href="https://genomics.senescence.info/cells/">CellAge</a> senescence perturbations and expression signatures,
-      <a href="https://www.nature.com/articles/s41467-022-32552-1">SenMayo</a> in-vivo SASP,
-      <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a> physical associations,
-      <a href="https://signor.uniroma2.it/">SIGNOR</a> directed causal signaling,
-      <a href="https://genomics.senescence.info/drugs/">DrugAge</a>,
-      <a href="https://genomics.senescence.info/longevity/">LongevityMap</a>,
-      <a href="https://platform.opentargets.org/">Open Targets</a> clinical drugs, age-related disease proxies, GTEx organs, mouse knockouts and LOEUF, and
-      <a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> human conditions.
-      <a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Graph methods</a>
-    </p>
+    <ul class="source-list">
+      <li><a href="https://reactome.org/">Reactome</a>: pathway assignments, diagrams and reactions</li>
+      <li><a href="https://genomics.senescence.info/genes/human.html">GenAge</a>: human aging gene catalogue</li>
+      <li><a href="https://genomics.senescence.info/cells/">CellAge</a>: cellular senescence studies and expression signatures</li>
+      <li><a href="https://www.nature.com/articles/s41467-022-32552-1">SenMayo</a>: human in-vivo SASP panel</li>
+      <li><a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID</a>: multi-validated physical associations</li>
+      <li><a href="https://signor.uniroma2.it/">SIGNOR</a>: directed signaling edges and chemical modulators</li>
+      <li><a href="https://genomics.senescence.info/drugs/">DrugAge</a>: model-organism lifespan assays (non-human)</li>
+      <li><a href="https://genomics.senescence.info/longevity/">LongevityMap</a>: human longevity genetic variants</li>
+      <li><a href="https://platform.opentargets.org/">Open Targets</a>: clinical drugs, 12 age diseases, GTEx organs, LOEUF and mouse knockouts</li>
+      <li><a href="https://www.nature.com/articles/s41586-023-06802-1">Oh 2023 &amp; UKB ProtAge</a>: human plasma aging trajectories and organ clocks</li>
+      <li><a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a>: human gene-condition records</li>
+    </ul>
+    <p class="source-more"><a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Graph methods</a></p>
     {!isPages && <p>Curators can review proposals in the <a href={sitePath('admin/')}>curation queue</a>.</p>}
     <CiteHalo />
   </div>
 </BaseLayout>
 
 <style>
-  .map-notes { border-top: 1px solid var(--line); margin: 24px 0 0; max-width: 960px; }
+  .map-notes { border-top: 1px solid var(--line); margin: 28px 0 0; padding-top: 20px; max-width: 1080px; }
   .map-notes > p { max-width: 76ch; }
+  .source-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px;
+    margin: 8px 0 12px; padding-left: 18px; font-size: .9rem; color: var(--subtle);
+  }
+  .source-list a { font-weight: 600; }
+  .source-more { margin: 0 0 18px; font-size: .88rem; }
+  @media (max-width: 720px) { .source-list { grid-template-columns: 1fr; } }
   .home-map :global(.graph-views) { gap: 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 15px; }
   .home-map :global(.graph-views a) { padding: 7px 2px; color: var(--subtle); text-decoration: none; border-bottom: 2px solid transparent; }
   .home-map :global(.graph-views a[aria-current="page"]) { color: var(--link); border-color: currentColor; font-weight: 600; }

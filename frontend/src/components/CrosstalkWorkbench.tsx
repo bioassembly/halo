@@ -302,7 +302,7 @@ function FeedbackLoopsView({ analysis }: { analysis: CrosstalkAnalysis }) {
         <thead><tr>
           <th scope="col">Loop type</th>
           <th scope="col">Directed cycle</th>
-          <th scope="col">Hallmarks and cascade</th>
+          <th scope="col">Hallmarks and signaling</th>
         </tr></thead>
         <tbody>{shown.slice(0, limit).map((loop, idx) => <tr key={`${loop.nodes.join('-')}-${idx}`}>
           <th scope="row">
@@ -321,7 +321,7 @@ function FeedbackLoopsView({ analysis }: { analysis: CrosstalkAnalysis }) {
           </td>
           <td>
             {loop.processes.length > 0 ? loop.processes.map(pid => procNames.get(pid) ?? pid).join(', ') : 'Outside 14 processes'}
-            <small><a href={sitePath(`cascade/?gene=${encodeURIComponent(loop.nodes[0])}&action=inhibit`)}>Simulate {loop.nodes[0]} cascade</a></small>
+            <small><a href={sitePath(`cascade/?gene=${encodeURIComponent(loop.nodes[0])}&action=inhibit`)}>Trace {loop.nodes[0]} signaling</a></small>
           </td>
         </tr>)}</tbody>
       </table>

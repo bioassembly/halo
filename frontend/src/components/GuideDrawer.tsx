@@ -21,7 +21,7 @@ const recipes: Recipe[] = [
         text: 'Expand "More evidence filters" to require Non-essential (DepMap), Zero safety liabilities, or Viable adult Mouse KO.',
       },
       {
-        text: 'Click "Cascade" or "Dossier" on any ranked row (such as IL6 or TERT) to trace signaling ripples or download a Markdown report.',
+        text: 'Click "Details" on any ranked row (such as IL6 or TERT) to trace downstream signaling or download a Markdown report.',
         label: 'Inspect IL6 on Atlas',
         href: sitePath('?view=atlas&node=gene%3Ail6'),
       },
@@ -32,12 +32,12 @@ const recipes: Recipe[] = [
     goal: 'See why a geroprotector triggers compensatory feedback and rank orthogonal combination partners.',
     steps: [
       {
-        text: 'Simulate Rapamycin (sirolimus) across 2 signed SIGNOR hops to map its 315 downstream genes and 28 feedback loops.',
-        label: 'Simulate Rapamycin',
+        text: 'Trace Rapamycin (sirolimus) across 2 signed SIGNOR hops to map its 315 downstream genes and 28 feedback loops.',
+        label: 'Trace Rapamycin',
         href: sitePath('cascade/?compound=sirolimus'),
       },
       {
-        text: 'Screen all 226 compounds for orthogonal partners whose cascades intercept and counter sirolimus feedback loops.',
+        text: 'Screen all 226 compounds for orthogonal partners whose signaling paths intercept and counter sirolimus feedback loops.',
         label: 'Rank orthogonal partners',
         href: sitePath('cascade/?tab=screen&anchor=sirolimus'),
       },
@@ -61,7 +61,7 @@ const recipes: Recipe[] = [
         text: 'Inspect "Bidirectional 2-hop causal compound reversal" for drugs predicted to decrease Up genes AND increase Down genes.',
       },
       {
-        text: 'Check "Master switch regulators" and click Inhibit or Activate to validate the full downstream cascade.',
+        text: 'Check "Master switch regulators" and click Inhibit or Activate to inspect the full downstream signaling path.',
       },
     ],
   },

@@ -439,14 +439,14 @@ export default function CascadeWorkbench() {
       ))}
     </datalist>
 
-    <div className="cascade-tabs" role="tablist" aria-label="Perturbation analysis mode">
+    <div className="cascade-tabs" role="tablist" aria-label="Signaling analysis mode">
       <button
         type="button"
         role="tab"
         aria-selected={tab === 'single'}
         onClick={() => { setTab('single'); syncSingleUrl(mode, gene, compound, action, depth); }}
       >
-        Single perturbation
+        Single gene or drug
       </button>
       <button
         type="button"
@@ -454,7 +454,7 @@ export default function CascadeWorkbench() {
         aria-selected={tab === 'combo'}
         onClick={() => { setTab('combo'); syncComboUrl(armA, armB, depth); }}
       >
-        Combination (2-arm synergy)
+        Drug combination
       </button>
       <button
         type="button"
@@ -462,7 +462,7 @@ export default function CascadeWorkbench() {
         aria-selected={tab === 'screen'}
         onClick={() => { setTab('screen'); syncScreenUrl(screenAnchor); }}
       >
-        Compound screener ({compoundOptions.length})
+        Compound screen ({compoundOptions.length})
       </button>
     </div>
 
@@ -487,9 +487,9 @@ export default function CascadeWorkbench() {
         ))}
       </div>
 
-      <div className="cascade-controls" role="region" aria-label="Perturbation parameters">
-        <div className="mode-toggle" role="group" aria-label="Perturbation source">
-          <button type="button" aria-pressed={mode === 'gene'} onClick={() => { setMode('gene'); syncSingleUrl('gene', gene, compound, action, depth); }}>Gene perturbation</button>
+      <div className="cascade-controls" role="region" aria-label="Signaling parameters">
+        <div className="mode-toggle" role="group" aria-label="Input source">
+          <button type="button" aria-pressed={mode === 'gene'} onClick={() => { setMode('gene'); syncSingleUrl('gene', gene, compound, action, depth); }}>Gene</button>
           <button type="button" aria-pressed={mode === 'compound'} onClick={() => { setMode('compound'); syncSingleUrl('compound', gene, compound, action, depth); }}>Curated compound</button>
         </div>
 
@@ -497,7 +497,7 @@ export default function CascadeWorkbench() {
           <label>Target gene
             <input type="search" value={gene} list="cascade-genes" onChange={e => { setGene(e.target.value); syncSingleUrl('gene', e.target.value, compound, action, depth); }} />
           </label>
-          <label>Perturbation
+          <label>Direction
             <select value={action} onChange={e => { const a = e.target.value as 'inhibit' | 'activate'; setAction(a); syncSingleUrl('gene', gene, compound, a, depth); }}>
               <option value="inhibit">Inhibit / knock down (−)</option>
               <option value="activate">Activate / overexpress (+)</option>
@@ -509,10 +509,10 @@ export default function CascadeWorkbench() {
           </label>
         )}
 
-        <label>Cascade depth
+        <label>Path depth
           <select value={depth} onChange={e => { const d = Number(e.target.value) as 1 | 2; setDepth(d); syncSingleUrl(mode, gene, compound, action, d); }}>
             <option value={1}>1 hop (direct targets)</option>
-            <option value={2}>2 hops (secondary ripple)</option>
+            <option value={2}>2 hops (downstream)</option>
           </select>
         </label>
 
@@ -565,7 +565,7 @@ export default function CascadeWorkbench() {
               }}>Find orthogonal partners</button>
             )}
             {topGenes.length > 0 && <>
-              <a href={sitePath('enrich/?genes=' + encodeURIComponent(topGenes.join(',')))}>Enrich cascade genes</a>
+              <a href={sitePath('enrich/?genes=' + encodeURIComponent(topGenes.join(',')))}>Enrich reached genes</a>
               <a href={atlasSelectionPath(topIds, true)}>Highlight on Atlas</a>
             </>}
             <button type="button" onClick={exportSingleGraphML}>Download subnetwork (GraphML)</button>
@@ -678,7 +678,7 @@ export default function CascadeWorkbench() {
         ))}
       </div>
 
-      <div className="combo-controls" role="region" aria-label="Combination perturbation parameters">
+      <div className="combo-controls" role="region" aria-label="Drug combination parameters">
         <ArmEditor
           title="Arm A"
           arm={armA}
@@ -690,7 +690,7 @@ export default function CascadeWorkbench() {
           onChange={next => { setArmB(next); syncComboUrl(armA, next, depth); }}
         />
         <div className="combo-shared-opts">
-          <label>Cascade depth
+          <label>Path depth
             <select value={depth} onChange={e => { const d = Number(e.target.value) as 1 | 2; setDepth(d); syncComboUrl(armA, armB, d); }}>
               <option value={1}>1 hop</option>
               <option value={2}>2 hops</option>
@@ -1077,7 +1077,7 @@ function ComboDiagram({ result }: { result: ComboCascadeResult }) {
     </div>
     <div className="table-scroll">
       <svg ref={svgRef} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
-        aria-label="Dual-arm combination perturbation overlap diagram" fontFamily="Arial, Helvetica, sans-serif">
+        aria-label="Drug combination overlap diagram" fontFamily="Arial, Helvetica, sans-serif">
         <rect width="100%" height="100%" fill="#fff" />
         <text x={armAX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#18334b">Arm A</text>
         <text x={convX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#166534">Convergent ({result.summary.convergent})</text>
@@ -1134,7 +1134,7 @@ function ComboDiagram({ result }: { result: ComboCascadeResult }) {
           <rect x={285} y={-9} width={12} height={10} rx={2} fill="#fff7ed" stroke="#c2410c" strokeWidth={1.5} />
           <text x={302} y={0}>Opposing / buffering (A/B)</text>
           <text x={475} y={0} fill="#52656d">Bold outline = feedback-loop node</text>
-          <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO combination cascade from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
+          <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO combination signaling from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
         </g>
       </svg>
     </div>
@@ -1231,14 +1231,14 @@ function CascadeDiagram({ result }: { result: CascadeResult }) {
   return <figure className="cascade-figure">
     <div className="cascade-figure-head">
       <span>Signed signaling preview (top {hop1.length} hop-1 and {hop2.length} hop-2 targets)</span>
-      <button type="button" onClick={downloadSvg}>Download cascade (SVG)</button>
+      <button type="button" onClick={downloadSvg}>Download diagram (SVG)</button>
     </div>
     <div className="table-scroll">
       <svg ref={svgRef} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
-        aria-label="Signed causal perturbation cascade diagram" fontFamily="Arial, Helvetica, sans-serif">
+        aria-label="Signed signaling diagram" fontFamily="Arial, Helvetica, sans-serif">
         <rect width="100%" height="100%" fill="#fff" />
         <text x={colX[seedIdx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">
-          {result.mode === 'compound' ? 'Curated targets' : 'Perturbed seed'}
+          {result.mode === 'compound' ? 'Curated targets' : 'Starting gene'}
         </text>
         {result.mode === 'compound' && <text x={colX[0]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Compound</text>}
         {hop1.length > 0 && <text x={colX[hop1Idx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Hop 1</text>}
@@ -1292,7 +1292,7 @@ function CascadeDiagram({ result }: { result: CascadeResult }) {
           <text x={452} y={0}>SIGNOR activates (+)</text>
           <line x1={585} x2={611} y1={-4} y2={-4} stroke="#c81e1e" strokeWidth={2} strokeDasharray="7 3 2 3" />
           <text x={617} y={0}>SIGNOR inhibits (−)</text>
-          <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO causal cascade from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
+          <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO signed signaling from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
         </g>
       </svg>
     </div>

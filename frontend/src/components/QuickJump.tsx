@@ -31,23 +31,23 @@ const coreWorkflows: JumpItem[] = [
   {
     id: 'wf-cascade',
     group: 'Workflows',
-    title: 'Simulate perturbation cascade (Rapamycin / MTOR)',
-    subtitle: 'Trace 1-to-2-hop signed SIGNOR causal ripples, senescence balance and feedback loops',
+    title: 'Trace downstream signaling (Rapamycin / MTOR)',
+    subtitle: 'Follow 1-to-2-hop signed SIGNOR signaling effects, senescence balance and feedback loops',
     href: sitePath('cascade/?compound=sirolimus'),
-    keywords: 'cascade perturbation simulate inhibit activate mtor rapamycin sirolimus downstream signaling',
+    keywords: 'signaling effects simulate inhibit activate mtor rapamycin sirolimus downstream cascade',
   },
   {
     id: 'wf-combo',
     group: 'Workflows',
-    title: 'Combination 2-arm synergy simulator',
-    subtitle: 'Test two drugs or genes together (convergent hits, opposing targets and loop interception)',
+    title: 'Drug combination overlap',
+    subtitle: 'Compare two drugs or genes together for convergent targets, opposing effects and loop interception',
     href: sitePath('cascade/?tab=combo'),
     keywords: 'combination combo synergy dual two arm drug rapamycin trametinib metformin feedback loop',
   },
   {
     id: 'wf-screen',
     group: 'Workflows',
-    title: '226-compound hallmark screener and partner finder',
+    title: '226-compound screen and partner finder',
     subtitle: 'Rank all 226 curated SIGNOR compounds by hallmark breadth or orthogonal loop cancellation',
     href: sitePath('cascade/?tab=screen&anchor=sirolimus'),
     keywords: 'compound screen screener repurposing orthogonal partner drugage lifespan 226',
@@ -190,7 +190,7 @@ export default function QuickJump() {
             subtitle: parts.join(' | ') || `NCBI ${entrez}`,
             href: sitePath(`?view=atlas&node=${encodeURIComponent(prof.id)}`),
             actions: [
-              { label: 'Cascade', href: sitePath(`cascade/?gene=${encodeURIComponent(prof.symbol)}&action=inhibit`) },
+              { label: 'Signaling', href: sitePath(`cascade/?gene=${encodeURIComponent(prof.symbol)}&action=inhibit`) },
               { label: 'Targets', href: sitePath(`targets/?q=${encodeURIComponent(prof.symbol)}`) },
               { label: 'Records', href: entityPath(prof.id) },
             ],
@@ -312,7 +312,7 @@ export default function QuickJump() {
       aria-expanded={open}
       onClick={openModal}
     >
-      <span className="qj-label">Search</span>
+      <span className="qj-label">Jump</span>
       <kbd className="qj-kbd">Ctrl K</kbd>
     </button>
 

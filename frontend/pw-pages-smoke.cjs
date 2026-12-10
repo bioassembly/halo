@@ -847,6 +847,11 @@ async function inspectLayouts(page, base) {
     await map.getByLabel('Find a gene or graph node').fill('FRAP1');
     await map.getByRole('button', {name:'Find'}).click();
     assert.equal(new URL(page.url()).searchParams.get('node'), 'gene:mtor');
+    await page.goto(new URL('?node=gene%3Afoxa1', base).href);
+    await page.getByRole('heading', {name:/FOXA1 connections/}).waitFor();
+    const foxa1Anchor = atlas.locator('[data-molecule="gene:foxa1"]');
+    assert.equal(await foxa1Anchor.getAttribute('data-senescence-group'), 'induces', 'FOXA1 center node must use induces senescence color group');
+    assert.equal(await foxa1Anchor.locator('rect').getAttribute('stroke'), '#c44d34', 'FOXA1 center box stroke must match Induces senescence (#c44d34)');
     await page.goto(new URL('?node=gene%3Amtor', base).href);
     await page.getByRole('heading', {name:/MTOR connections/}).waitFor();
     await map.getByText('29 connections shown', {exact:true}).waitFor();
@@ -1034,7 +1039,7 @@ async function inspectLayouts(page, base) {
     await page.goBack();
     await page.getByText(/Showing 1–20 of/).waitFor();
 
-    const searchUrl = await page.getByRole('link', {name:'Search records', exact:true}).getAttribute('href');
+    const searchUrl = await page.getByRole('link', {name:'Search', exact:true}).getAttribute('href');
     const allowSearchScript = await openBeforeIslandLoads(page, new URL(searchUrl, base).href, 'SearchIsland');
     const query = page.getByLabel('Gene or research question');
     assert.ok(await query.isDisabled(), 'Search accepted input before its script loaded');
@@ -1202,19 +1207,19 @@ async function inspectLayouts(page, base) {
     await page.getByRole('region', {name:'Active filters'}).getByRole('button', {name:/Alzheimer/}).waitFor();
     await page.goto(new URL('cascade/?gene=MTOR&action=inhibit', base).href);
     await page.getByText(/Reaches 124 downstream aging genes/).waitFor();
-    await page.getByRole('img', {name:'Signed causal perturbation cascade diagram'}).waitFor();
+    await page.getByRole('img', {name:'Signed signaling diagram'}).waitFor();
     await page.getByText(/Detected 7 signed feedback loops/).waitFor();
     await page.getByRole('button', {name:'Rapamycin (sirolimus)', exact:true}).click();
     await page.getByText(/HAGR DrugAge \(Rapamycin\)/).waitFor();
-    await page.getByRole('tab', {name:'Combination (2-arm synergy)', exact:true}).click();
+    await page.getByRole('tab', {name:'Drug combination', exact:true}).click();
     await page.getByText(/Combined reach: 326 aging genes/).waitFor();
-    await page.getByRole('img', {name:'Dual-arm combination perturbation overlap diagram'}).waitFor();
+    await page.getByRole('img', {name:'Drug combination overlap diagram'}).waitFor();
     const [comboGml] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', {name:'Download subnetwork (GraphML)', exact:true}).click(),
     ]);
     assert.match(fs.readFileSync(await comboGml.path(), 'utf8'), /<graphml/);
-    await page.getByRole('tab', {name:/Compound screener/}).click();
+    await page.getByRole('tab', {name:/Compound screen/}).click();
     await page.getByRole('table', {name:'Curated SIGNOR compound screening table'}).waitFor();
     await page.getByRole('button', {name:'Best orthogonal partners for sirolimus', exact:true}).click();
     await page.getByText(/Orthogonal partner screen for sirolimus/).waitFor();

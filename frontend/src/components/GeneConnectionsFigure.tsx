@@ -135,16 +135,19 @@ const sectorRank: Record<NodeGroup, number> = {
   gene: 5,
 };
 
-function nodeGroup(detail: ConnectionDetail): NodeGroup {
-  const { entity } = detail.connection;
-  if (entity.type !== 'Gene') return 'record';
-  const profile = detail.partnerProfile;
+function profileNodeGroup(profile?: GeneProfile): NodeGroup {
   if (!profile) return 'gene';
   if (profile.cellage_effect === 'Induces') return 'induces';
   if (profile.cellage_effect === 'Inhibits') return 'inhibits';
   if (profile.cellage_effect) return 'unclear';
   if (profile.genage_basis) return 'genage-only';
   return 'gene';
+}
+
+function nodeGroup(detail: ConnectionDetail): NodeGroup {
+  const { entity } = detail.connection;
+  if (entity.type !== 'Gene') return 'record';
+  return profileNodeGroup(detail.partnerProfile);
 }
 
 function formatReactionRoles(detail: ConnectionDetail) {
@@ -388,11 +391,15 @@ export default function GeneConnectionsFigure({
     [edgeCounts],
   );
 
+  const anchorGroup: NodeGroup = anchor.type === 'Gene' ? profileNodeGroup(anchorProfile) : 'record';
+  const anchorPalette = nodePalette[anchorGroup];
+
   const activeNodeGroups = useMemo(() => {
     const order: NodeGroup[] = ['induces', 'inhibits', 'unclear', 'genage-only', 'record'];
     const present = new Set(layout.nodes.map(n => n.group));
+    if (anchor.type === 'Gene') present.add(anchorGroup);
     return order.filter(k => present.has(k));
-  }, [layout.nodes]);
+  }, [layout.nodes, anchor.type, anchorGroup]);
 
   const activeLegendFilter = legendFocus && activeEdgeKinds.includes(legendFocus) ? legendFocus : '';
   const hasBioGrid = layout.nodes.some(n => n.detail.connection.link.kind === 'interaction');
@@ -462,7 +469,7 @@ export default function GeneConnectionsFigure({
         )}
       </div>
       {activeNodeGroups.length > 0 && <div className="radial-legend-row radial-node-legend">
-        <span className="legend-heading">Partner genes:</span>
+        <span className="legend-heading">Genes:</span>
         {activeNodeGroups.map(group => {
           const p = nodePalette[group];
           return <span className="node-swatch" key={group}>
@@ -561,7 +568,6 @@ export default function GeneConnectionsFigure({
           {layout.nodes.map(node => {
             const { entity, link } = node.detail.connection;
             const palette = nodePalette[node.group];
-            const edgeStyle = edgePalette[node.edgeKind];
             const isHighlighted = link.id === active || link.id === hoveredId;
             const matchesLegend = !activeLegendFilter || node.edgeKind === activeLegendFilter;
             const dimmed = (hoveredId && hoveredId !== link.id) || !matchesLegend;
@@ -578,8 +584,8 @@ export default function GeneConnectionsFigure({
                   width={layout.pillW} height={layout.pillH}
                   rx={node.group === 'record' ? 2 : 6}
                   fill={palette.fill}
-                  stroke={isHighlighted ? '#18334b' : (node.edgeKind === 'inhibits' || node.edgeKind === 'activates' ? edgeStyle.color : palette.stroke)}
-                  strokeWidth={isHighlighted ? 2.5 : (node.edgeKind === 'inhibits' || node.edgeKind === 'activates' ? 1.8 : 1.3)} />
+                  stroke={isHighlighted ? '#18334b' : palette.stroke}
+                  strokeWidth={isHighlighted ? 2.5 : 1.5} />
                 <text x={node.x} y={node.y - 2.5} textAnchor="middle" fontSize={count > 14 ? 11 : 12} fontWeight={700} fill="#18334b">{label}</text>
                 <text x={node.x} y={node.y + 10.5} textAnchor="middle" fontSize={9.4} fontWeight={node.detail.causalLinks.length ? 700 : 500} fill={sub.color}>{sub.text}</text>
               </g>;
@@ -626,13 +632,13 @@ export default function GeneConnectionsFigure({
         </g>
 
         {/* Focal center gene node */}
-        <g data-molecule={anchor.id}>
+        <g data-molecule={anchor.id} data-senescence-group={anchorGroup}>
           <rect x={layout.cx - 64} y={layout.cy - 23} width={128} height={46} rx={8}
-            fill="#eaf4f6" stroke="#2b5f73" strokeWidth={2.5} />
+            fill={anchorPalette.fill} stroke={anchorPalette.stroke} strokeWidth={2.6} />
           <text x={layout.cx} y={anchorSub ? layout.cy - 2 : layout.cy + 5}
             textAnchor="middle" fontSize={14} fontWeight={700} fill="#18334b">{anchor.label}</text>
           {anchorSub && <text x={layout.cx} y={layout.cy + 13}
-            textAnchor="middle" fontSize={10} fill="#365360">{anchorSub}</text>}
+            textAnchor="middle" fontSize={10} fill={anchorPalette.stroke} fontWeight={600}>{anchorSub}</text>}
         </g>
 
         {/* Compact self-contained SVG legend for downloaded figures */}
@@ -657,9 +663,9 @@ export default function GeneConnectionsFigure({
           })}
           {activeNodeGroups.length > 0 && (() => {
             const baseY = 33 + edgeLegendRows * 20 + 6;
-            let cursorX = 112;
+            let cursorX = 82;
             return <g transform={`translate(0 ${baseY})`}>
-              <text x={0} y={0} fontSize={10.5} fontWeight={700} fill="#2b3d45">Partner gene color:</text>
+              <text x={0} y={0} fontSize={10.5} fontWeight={700} fill="#2b3d45">Gene color:</text>
               {activeNodeGroups.map(group => {
                 const p = nodePalette[group];
                 const x = cursorX;

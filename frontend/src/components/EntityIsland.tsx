@@ -195,7 +195,7 @@ export default function EntityIsland() {
           <button type="button" onClick={downloadDossier}>Download target dossier (MD)</button>
         )}
         <a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
-        {isGene && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Simulate {entity.label} cascade</a>}
+        {isGene && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Trace {entity.label} signaling</a>}
         {isGene && <a href={genePairPath(entity.label)}>Compare {entity.label} with another gene</a>}
         {isGene && <a href={sitePath(`targets/?q=${encodeURIComponent(entity.label)}`)}>View in target workbench</a>}
       </div>

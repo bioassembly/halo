@@ -442,13 +442,13 @@ export default function GeneEnrichWorkbench() {
         <section aria-labelledby="enrich-repurposing">
           <h2 id="enrich-repurposing">2-hop compound directional reversibility and repurposing ({result.repurposing_compounds.length})</h2>
           {result.repurposing_compounds.length > 0 ? <>
-            <p>Curated SIGNOR 4.0 compounds whose 1-to-2-hop signed causal cascades reach multiple genes in your input list, ordered by predicted downregulation (useful for identifying candidate suppressors of upregulated DEG or SASP lists).</p>
+            <p>Curated SIGNOR 4.0 compounds whose 1-to-2-hop signaling paths reach multiple genes in your input list, ordered by predicted downregulation (useful for identifying candidate suppressors of upregulated DEG or SASP lists).</p>
             <div className="table-scroll"><table className="data-table" aria-labelledby="enrich-repurposing">
               <thead><tr>
                 <th scope="col">Compound</th>
                 <th scope="col">Predicted decreased in list</th>
                 <th scope="col">Predicted increased in list</th>
-                <th scope="col">Simulate</th>
+                <th scope="col">Signaling</th>
               </tr></thead>
               <tbody>{result.repurposing_compounds.slice(0, 12).map(cmp => <tr key={cmp.compound}>
                 <th scope="row">
@@ -463,7 +463,7 @@ export default function GeneEnrichWorkbench() {
                   <strong>{cmp.increased_genes.length}</strong>
                   {cmp.increased_genes.length > 0 && <small>{cmp.increased_genes.join(', ')}</small>}
                 </td>
-                <td><a href={sitePath(`cascade/?compound=${encodeURIComponent(cmp.compound)}&depth=2`)}>Cascade</a></td>
+                <td><a href={sitePath(`cascade/?compound=${encodeURIComponent(cmp.compound)}&depth=2`)}>View signaling</a></td>
               </tr>)}</tbody>
             </table></div>
           </> : <p>No curated SIGNOR compound reaches at least two genes in this list across 1-to-2 signed causal hops.</p>}
@@ -476,7 +476,7 @@ export default function GeneEnrichWorkbench() {
               <th scope="col">Upstream regulator</th>
               <th scope="col">Activates in list</th>
               <th scope="col">Inhibits in list</th>
-              <th scope="col">Perturbation</th>
+              <th scope="col">Direction</th>
             </tr></thead>
             <tbody>{result.upstream_regulators.slice(0, 12).map(reg => <tr key={reg.id}>
               <th scope="row">

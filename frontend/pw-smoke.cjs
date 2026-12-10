@@ -55,8 +55,8 @@ async function serverURL() {
     await page.getByRole('link', {name:'Open records for FOXO3', exact:true}).click();
     await page.getByRole('link', {name:'PMID 15741276'}).waitFor();
     assert.match(await page.locator('main').innerText(), /model,human_link/);
-    await page.getByRole('link', {name:'Search records', exact:true}).click();
-    assert.equal(await page.getByRole('link', {name:'Search records', exact:true}).getAttribute('aria-current'), 'page');
+    await page.getByRole('link', {name:'Search', exact:true}).click();
+    assert.equal(await page.getByRole('link', {name:'Search', exact:true}).getAttribute('aria-current'), 'page');
     await page.getByLabel('Gene or research question').fill('MTOR');
     await page.getByRole('button', {name:'Search', exact:true}).click();
     await page.getByRole('link', {name:'PMID 31219803'}).waitFor();
@@ -75,7 +75,7 @@ async function serverURL() {
     const record = page.locator(new URL(href, base).hash);
     await record.locator('a[href*="pubmed.ncbi.nlm.nih.gov"]').waitFor();
     await record.and(page.locator(':focus')).waitFor();
-    await page.getByRole('link', {name:'Search records', exact:true}).click();
+    await page.getByRole('link', {name:'Search', exact:true}).click();
     await page.getByLabel('Gene or research question').fill('no-such-gene-abc123');
     await page.getByRole('button', {name:'Search', exact:true}).click();
     await page.getByText('No records match this search.').waitFor();
