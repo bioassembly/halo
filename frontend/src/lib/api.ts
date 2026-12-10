@@ -199,6 +199,17 @@ export interface TissueExpressionProfile {
   organs: Record<string, number>;
 }
 
+export interface PlasmaBiomarkerProfile {
+  direction: 'increases' | 'decreases' | 'invariant' | 'protage_only' | string;
+  age_beta: number | null;
+  age_qval: number | null;
+  organ_clock: string | null;
+  organ_clock_coef: number | null;
+  protage: boolean;
+  protage20: boolean;
+  sources: string[];
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -222,6 +233,7 @@ export interface GeneProfile {
   clinical?: ClinicalProfile | null;
   mouse_ko?: MouseKnockoutProfile | null;
   tissue_expression?: TissueExpressionProfile | null;
+  plasma_biomarker?: PlasmaBiomarkerProfile | null;
   layer_count?: number;
 }
 

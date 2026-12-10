@@ -112,6 +112,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "mouse-knockouts": 891,
         "tissue-expression": 1058,
         "clinical-indications": 255,
+        "plasma-biomarkers": 438,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -128,7 +129,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
     crate = json.loads(crate_path.read_text(encoding="utf-8"))
     assert crate["@context"] == "https://w3id.org/ro/crate/1.1/context"
     file_ids = {node["@id"] for node in crate["@graph"] if node.get("@type") == "File"}
-    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv"} <= file_ids
+    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv", "plasma-biomarkers.tsv"} <= file_ids
     for table in CROSS_SOURCE_TABLES:
         assert (output / f"{table}.tsv").is_file()
         rows = list(csv.DictReader((output / f"{table}.tsv").open(encoding="utf-8"), delimiter="\t"))
@@ -589,3 +590,34 @@ def test_bidirectional_signature_api():
     assert body["summary"]["bidirectional_compounds"] >= 1
     assert body["summary"]["master_regulators_found"] >= 1
     assert any(r["bidirectional"] for r in body["reversing_compounds"])
+
+
+def test_plasma_biomarkers_layer():
+    client = TestClient(app)
+    res_all = client.get("/api/v1/targets", params={"plasma": "any", "limit": 5})
+    assert res_all.status_code == 200
+    assert res_all.json()["total"] == 438
+
+    res_inc = client.get("/api/v1/targets", params={"plasma": "increases", "limit": 200})
+    assert res_inc.status_code == 200
+    assert res_inc.json()["total"] == 111
+    assert any(r["symbol"] == "GDF15" and r["plasma_biomarker"]["protage20"] for r in res_inc.json()["rows"])
+
+    res_clk = client.get("/api/v1/targets", params={"plasma": "organ_clock", "limit": 50})
+    assert res_clk.status_code == 200
+    assert res_clk.json()["total"] == 23
+    assert any(r["symbol"] == "KL" and r["plasma_biomarker"]["organ_clock"] == "Kidney" for r in res_clk.json()["rows"])
+
+    res_pa = client.get("/api/v1/targets", params={"plasma": "protage", "limit": 50})
+    assert res_pa.status_code == 200
+    assert res_pa.json()["total"] == 14
+
+    dossier = client.get("/api/v1/targets/GDF15/dossier").json()
+    assert "Oh 2023 Nature + UKB ProtAge 2024" in dossier["markdown"]
+    assert "ProtAge20" in dossier["markdown"]
+
+    cascade = client.get("/api/v1/cascade", params={"compound": "sirolimus"}).json()
+    pd = cascade["summary"]["plasma_pd_readouts"]
+    assert pd["measured"] >= 50
+    assert pd["age_associated"] >= 30
+    assert len(pd["top_readouts"]) >= 4

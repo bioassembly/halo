@@ -94,6 +94,21 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
           }`
         : 'Not available in GTEx'
     }`,
+    `- **Human plasma aging biomarker (Oh 2023 Nature + UKB ProtAge 2024, CC BY 4.0):** ${
+      prof.plasma_biomarker
+        ? `${prof.plasma_biomarker.direction.replaceAll('_', ' ')} with human age in blood plasma${
+            prof.plasma_biomarker.age_qval != null && prof.plasma_biomarker.age_beta != null
+              ? ` (beta=${prof.plasma_biomarker.age_beta >= 0 ? '+' : ''}${prof.plasma_biomarker.age_beta.toFixed(4)}, q=${prof.plasma_biomarker.age_qval.toExponential(2)})`
+              : ''
+          }${prof.plasma_biomarker.organ_clock ? `; organ plasma clock: ${prof.plasma_biomarker.organ_clock}` : ''}${
+            prof.plasma_biomarker.protage20
+              ? '; UKB ProtAge20 core mortality biomarker'
+              : prof.plasma_biomarker.protage
+                ? '; UKB ProtAge clock protein'
+                : ''
+          }`
+        : 'Not quantified in Oh 2023 / UKB ProtAge human plasma panels'
+    }`,
     `- **Mouse ortholog max sequence identity:** ${clin?.mouse_ortholog_pct != null ? `${clin.mouse_ortholog_pct}%` : 'n/a'}`,
     `- **Mammalian mouse knockout model (IMPC/MGI via Open Targets 26.09, strictly non-human):** ${
       prof.mouse_ko

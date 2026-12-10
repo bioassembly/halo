@@ -246,5 +246,25 @@
     "license": "CC0 1.0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "selection": "All 255 clinical-stage HALO targets classified by therapeutic-area trial precedence: non-oncology approved/Phase 4 (116), non-oncology Phase 1-3 (73), oncology-only caution (56) and unspecified (10)."
+  },
+  "plasma_biomarkers": {
+    "title": "Human plasma proteomic aging trajectories and organ aging clocks (Oh 2023 + UK Biobank ProtAge 2024)",
+    "publisher": "Oh et al. (Nature 2023) and Argentieri et al. (Nature Medicine 2024)",
+    "build": "2023-2024",
+    "release_date": "2024-08-08",
+    "url": "https://www.nature.com/articles/s41586-023-06802-1",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-023-06802-1/MediaObjects/41586_2023_6802_MOESM5_ESM.xlsx",
+    "archive_sha256": "8eac3d7045fbd46b16440cefea605cc47f6f0fefd1ee98cc3756719f243b775e",
+    "secondary_archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41591-024-03164-7/MediaObjects/41591_2024_3164_MOESM3_ESM.xlsx",
+    "secondary_archive_sha256": "89d8a380108d6e8dc12e19dcaba73c2faf6121204fbf4b2a1dbcaa2d23682eee",
+    "file": "plasma_biomarkers.tsv",
+    "sha256": "268351519a39a30841768da6ea61f5130b516768bf40549af81c61ed392ea5fe",
+    "rows": 438,
+    "citation": "Oh et al. (2023), Organ aging signatures in the plasma proteome track health and disease (Nature); Argentieri et al. (2024), Proteomic aging clock predicts mortality and risk of common age-related diseases in diverse populations (Nature Medicine)",
+    "doi": "10.1038/s41586-023-06802-1",
+    "secondary_doi": "10.1038/s41591-024-03164-7",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "438 HALO human aging genes quantified in circulating human blood plasma: 306 statistically significant with chronological age across 3,774 healthy humans (111 increasing, 195 decreasing, q < 0.05), 23 Oh 2023 organ-enriched plasma clock proteins, and 14 UK Biobank Olink ProtAge mortality clock proteins (3 in ProtAge20)."
   }
 }

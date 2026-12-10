@@ -34,6 +34,7 @@ CROSS_SOURCE_TABLES = (
     "mouse-knockouts",
     "tissue-expression",
     "clinical-indications",
+    "plasma-biomarkers",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -436,6 +437,28 @@ def _clinical_indications_by_entrez() -> dict[str, dict]:
             "oncology_only_drug_count": int(row["oncology_only_drug_count"]),
             "non_oncology_areas": [x for x in row["non_oncology_areas"].split("|") if x],
             "top_non_oncology_drugs": [x for x in row["top_non_oncology_drugs"].split("|") if x],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _plasma_biomarkers_by_entrez() -> dict[str, dict]:
+    """Load CC BY 4.0 human plasma aging trajectories (Oh 2023 Nature + Argentieri 2024 Nat Med)."""
+    manifest = source_manifest()
+    meta = manifest.get("plasma_biomarkers")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez_id"]] = {
+            "direction": row["age_direction"],
+            "age_beta": float(row["age_beta"]) if row["age_beta"] else None,
+            "age_qval": float(row["age_qval"]) if row["age_qval"] else None,
+            "organ_clock": row["organ_clock"] or None,
+            "organ_clock_coef": float(row["organ_clock_coef"]) if row["organ_clock_coef"] else None,
+            "protage": row["protage"] == "1",
+            "protage20": row["protage20"] == "1",
+            "sources": [x for x in row["sources"].split(";") if x],
         }
     return out
 
@@ -854,6 +877,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     clin_ind_map = _clinical_indications_by_entrez()
     mouse_ko_map = _mouse_knockouts_by_entrez()
     tissue_map = _tissue_expression_by_entrez()
+    plasma_map = _plasma_biomarkers_by_entrez()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -921,6 +945,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         )
         prof["mouse_ko"] = mouse_ko_map.get(entrez)
         prof["tissue_expression"] = tissue_map.get(entrez)
+        prof["plasma_biomarker"] = plasma_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -983,6 +1008,14 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "release": manifest["clinical_indications"]["build"],
                 "license": manifest["clinical_indications"]["license"],
                 "genes": len(clin_ind_map),
+            },
+            "plasma_biomarkers": {
+                "release": manifest["plasma_biomarkers"]["build"],
+                "license": manifest["plasma_biomarkers"]["license"],
+                "genes": len(plasma_map),
+                "age_associated": sum(1 for v in plasma_map.values() if v["direction"] in ("increases", "decreases", "protage_only")),
+                "organ_clock": sum(1 for v in plasma_map.values() if v["organ_clock"]),
+                "protage": sum(1 for v in plasma_map.values() if v["protage"]),
             },
         },
         "processes": processes,
@@ -1942,7 +1975,7 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 te["top_organ"] or "", te["top_organ_tpm"], "|".join(te["enriched_organs"]),
                 *(te["organs"][org] for org in _TISSUE_ORGANS),
             ])
-    else:  # clinical-indications
+    elif table == "clinical-indications":
         writer.writerow([
             "gene_symbol", "ncbi_gene_id", "indication_scope", "non_oncology_max_stage",
             "non_oncology_drug_count", "oncology_only_drug_count",
@@ -1958,6 +1991,25 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 clin.get("non_oncology_drug_count", 0), clin.get("oncology_only_drug_count", 0),
                 "|".join(clin.get("non_oncology_areas", [])),
                 "|".join(clin.get("top_non_oncology_drugs", [])),
+            ])
+    else:  # plasma-biomarkers
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "age_direction", "age_beta", "age_qval",
+            "organ_clock", "organ_clock_coef", "protage", "protage20", "sources",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            pb = prof.get("plasma_biomarker")
+            if not pb:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, pb["direction"],
+                f"{pb['age_beta']:.6f}" if pb["age_beta"] is not None else "",
+                f"{pb['age_qval']:.3e}" if pb["age_qval"] is not None else "",
+                pb["organ_clock"] or "",
+                f"{pb['organ_clock_coef']:.4f}" if pb["organ_clock_coef"] is not None else "",
+                "YES" if pb["protage"] else "NO",
+                "YES" if pb["protage20"] else "NO",
+                "|".join(pb["sources"]),
             ])
     return buf.getvalue()
 
@@ -1986,6 +2038,7 @@ def filter_targets(
     has_drugage: bool = False,
     mouse_ko: str = "",
     organ: str = "",
+    plasma: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -2080,6 +2133,19 @@ def filter_targets(
         elif organ in _TISSUE_ORGANS:
             if not (te and (organ in te["enriched_organs"] or te["top_organ"] == organ)):
                 continue
+        pb = prof.get("plasma_biomarker")
+        if plasma == "any" and not pb:
+            continue
+        if plasma == "age_associated" and not (pb and pb["direction"] in ("increases", "decreases", "protage_only")):
+            continue
+        if plasma == "increases" and not (pb and pb["direction"] == "increases"):
+            continue
+        if plasma == "decreases" and not (pb and pb["direction"] == "decreases"):
+            continue
+        if plasma == "organ_clock" and not (pb and pb["organ_clock"]):
+            continue
+        if plasma == "protage" and not (pb and pb["protage"]):
+            continue
         if needle and not any(
             needle in str(val).casefold()
             for val in (
@@ -2370,6 +2436,7 @@ def causal_cascade(
                 for s in p
             ])
 
+        pb = prof.get("plasma_biomarker")
         affected.append({
             "id": nid,
             "symbol": prof["symbol"],
@@ -2380,6 +2447,9 @@ def causal_cascade(
             "cellage_cancer": prof["cellage_cancer"],
             "expression_signature": prof["expression_signature"]["direction"] if prof.get("expression_signature") else None,
             "longevitymap_significant": prof["longevitymap"]["significant"] if prof.get("longevitymap") else 0,
+            "plasma_direction": pb["direction"] if pb else None,
+            "plasma_organ_clock": pb["organ_clock"] if pb else None,
+            "plasma_protage": pb["protage"] if pb else False,
             "processes": prof["processes"],
             "paths": paths_out,
         })
@@ -2412,6 +2482,17 @@ def causal_cascade(
     ]
     switchpoints.sort(key=lambda r: (-len(r["matched_genes"]), r["name"]))
 
+    plasma_measured = [r for r in affected if r["plasma_direction"]]
+    plasma_age_hits = [r for r in plasma_measured if r["plasma_direction"] in ("increases", "decreases", "protage_only")]
+    plasma_counter = []
+    plasma_pro = []
+    for r in plasma_age_hits:
+        pdir, st = r["plasma_direction"], r["predicted_state"]
+        if (pdir == "increases" and st == "decreased") or (pdir == "decreases" and st == "increased"):
+            plasma_counter.append(r)
+        elif (pdir == "increases" and st == "increased") or (pdir == "decreases" and st == "decreased"):
+            plasma_pro.append(r)
+
     return {
         "mode": seed_mode,
         "action": action if seed_mode == "gene" else "compound",
@@ -2429,6 +2510,22 @@ def causal_cascade(
             "conflicting": sum(r["predicted_state"] == "conflicting" for r in affected),
             "feedback_loops": len(feedback_loops),
             "senescence_balance": senescence_balance,
+            "plasma_pd_readouts": {
+                "measured": len(plasma_measured),
+                "age_associated": len(plasma_age_hits),
+                "counter_aging": len(plasma_counter),
+                "pro_aging": len(plasma_pro),
+                "top_readouts": [
+                    {
+                        "symbol": r["symbol"],
+                        "predicted_state": r["predicted_state"],
+                        "plasma_direction": r["plasma_direction"],
+                        "organ_clock": r["plasma_organ_clock"],
+                        "protage": r["plasma_protage"],
+                    }
+                    for r in (plasma_counter + plasma_pro)[:8]
+                ],
+            },
         },
         "reached_processes": reached_processes,
         "switchpoint_reactions": switchpoints[:20],
@@ -3010,6 +3107,16 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
             + (f"; top organ: {prof['tissue_expression']['top_organ']} ({prof['tissue_expression']['top_organ_tpm']} TPM)" if prof["tissue_expression"]["top_organ"] else "")
             + (f"; enriched in: {', '.join(prof['tissue_expression']['enriched_organs'])}" if prof["tissue_expression"]["enriched_organs"] else "")
             if prof.get("tissue_expression") else "Not available in GTEx"
+        ),
+        "- **Human plasma aging biomarker (Oh 2023 Nature + UKB ProtAge 2024, CC BY 4.0):** "
+        + (
+            (
+                f"{prof['plasma_biomarker']['direction'].replace('_', ' ')} with human age in blood plasma"
+                + (f" (beta={prof['plasma_biomarker']['age_beta']:+.4f}, q={prof['plasma_biomarker']['age_qval']:.2e})" if prof["plasma_biomarker"]["age_qval"] is not None else "")
+                + (f"; organ plasma clock: {prof['plasma_biomarker']['organ_clock']}" if prof["plasma_biomarker"]["organ_clock"] else "")
+                + ("; UKB ProtAge20 core mortality biomarker" if prof["plasma_biomarker"]["protage20"] else ("; UKB ProtAge clock protein" if prof["plasma_biomarker"]["protage"] else ""))
+            )
+            if prof.get("plasma_biomarker") else "Not quantified in Oh 2023 / UKB ProtAge human plasma panels"
         ),
         f"- **Mouse ortholog max sequence identity:** {str(clin['mouse_ortholog_pct']) + '%' if clin.get('mouse_ortholog_pct') is not None else 'n/a'}",
         "- **Mammalian mouse knockout model (IMPC/MGI via Open Targets 26.09, strictly non-human):** "

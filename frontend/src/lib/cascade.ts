@@ -40,6 +40,9 @@ export interface CascadeAffectedGene {
   cellage_cancer: string | null;
   expression_signature: string | null;
   longevitymap_significant: number;
+  plasma_direction?: string | null;
+  plasma_organ_clock?: string | null;
+  plasma_protage?: boolean;
   processes: string[];
   paths: CascadeStep[][];
 }
@@ -71,6 +74,19 @@ export interface CascadeResult {
       inhibits_increased: number;
       inhibits_decreased: number;
       conflicting: number;
+    };
+    plasma_pd_readouts?: {
+      measured: number;
+      age_associated: number;
+      counter_aging: number;
+      pro_aging: number;
+      top_readouts: {
+        symbol: string;
+        predicted_state: PredictedState;
+        plasma_direction: string;
+        organ_clock: string | null;
+        protage: boolean;
+      }[];
     };
   };
   reached_processes: { id: string; name: string; count: number }[];
@@ -310,6 +326,7 @@ export function computeCausalCascade(
       return path.map(toStep);
     });
 
+    const pb = prof.plasma_biomarker;
     affected.push({
       id: nid,
       symbol: prof.symbol,
@@ -320,6 +337,9 @@ export function computeCausalCascade(
       cellage_cancer: prof.cellage_cancer,
       expression_signature: prof.expression_signature?.direction ?? null,
       longevitymap_significant: prof.longevitymap?.significant ?? 0,
+      plasma_direction: pb?.direction ?? null,
+      plasma_organ_clock: pb?.organ_clock ?? null,
+      plasma_protage: pb?.protage ?? false,
       processes: prof.processes,
       paths,
     });
@@ -349,6 +369,19 @@ export function computeCausalCascade(
     .filter(r => r.matched_genes.length >= 2)
     .sort((a, b) => b.matched_genes.length - a.matched_genes.length || a.name.localeCompare(b.name));
 
+  const plasmaMeasured = affected.filter(r => Boolean(r.plasma_direction));
+  const plasmaAgeHits = plasmaMeasured.filter(
+    r => r.plasma_direction === 'increases' || r.plasma_direction === 'decreases' || r.plasma_direction === 'protage_only',
+  );
+  const plasmaCounter = plasmaAgeHits.filter(
+    r => (r.plasma_direction === 'increases' && r.predicted_state === 'decreased')
+      || (r.plasma_direction === 'decreases' && r.predicted_state === 'increased'),
+  );
+  const plasmaPro = plasmaAgeHits.filter(
+    r => (r.plasma_direction === 'increases' && r.predicted_state === 'increased')
+      || (r.plasma_direction === 'decreases' && r.predicted_state === 'decreased'),
+  );
+
   return {
     mode: seedMode,
     action: seedMode === 'gene' ? action : 'compound',
@@ -366,6 +399,19 @@ export function computeCausalCascade(
       conflicting: affected.filter(r => r.predicted_state === 'conflicting').length,
       feedback_loops: loops.length,
       senescence_balance: balance,
+      plasma_pd_readouts: {
+        measured: plasmaMeasured.length,
+        age_associated: plasmaAgeHits.length,
+        counter_aging: plasmaCounter.length,
+        pro_aging: plasmaPro.length,
+        top_readouts: [...plasmaCounter, ...plasmaPro].slice(0, 8).map(r => ({
+          symbol: r.symbol,
+          predicted_state: r.predicted_state,
+          plasma_direction: r.plasma_direction!,
+          organ_clock: r.plasma_organ_clock ?? null,
+          protage: Boolean(r.plasma_protage),
+        })),
+      },
     },
     reached_processes: reachedProcesses,
     switchpoint_reactions: switchpoints.slice(0, 20),

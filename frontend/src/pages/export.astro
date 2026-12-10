@@ -87,6 +87,11 @@ const formats = [
         <td><a href={isPages ? sitePath('data/clinical-indications.tsv') : sitePath('api/v1/export/cross-source/clinical-indications.tsv')} download="clinical-indications.tsv">clinical-indications.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Human plasma aging biomarkers (Oh 2023 + UKB ProtAge)</th>
+        <td>438 HALO genes quantified in circulating human blood plasma (CC BY 4.0): 306 age-associated trajectories across 3,774 healthy humans (111 increasing, 195 decreasing, q &lt; 0.05), 23 organ-enriched plasma clock proteins and 14 UK Biobank ProtAge mortality clock biomarkers.</td>
+        <td><a href={isPages ? sitePath('data/plasma-biomarkers.tsv') : sitePath('api/v1/export/cross-source/plasma-biomarkers.tsv')} download="plasma-biomarkers.tsv">plasma-biomarkers.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Directed causal signaling (SIGNOR 4.0)</th>
         <td>2,545 curated human protein-to-protein causal interactions across 708 aging genes with activates/inhibits polarity, mechanism, phosphorylation site, directness, PMIDs and BioGRID overlap.</td>
         <td><a href={isPages ? sitePath('data/causal-interactions.tsv') : sitePath('api/v1/export/cross-source/causal-interactions.tsv')} download="causal-interactions.tsv">causal-interactions.tsv</a></td>
