@@ -14,7 +14,7 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'connections' | 'senescence' | 'source';
+type ColorMode = 'connections' | 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal';
 
 const colorLegend: Record<Exclude<ColorMode, 'connections'>, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
@@ -27,6 +27,31 @@ const colorLegend: Record<Exclude<ColorMode, 'connections'>, { key: string; labe
     { key: 'both', label: 'GenAge and CellAge', fill: '#5e4b8b', stroke: '#413263' },
     { key: 'genage-only', label: 'GenAge only', fill: '#c08218', stroke: '#895b0d' },
     { key: 'cellage-only', label: 'CellAge only', fill: '#1d6f7a', stroke: '#134d55' },
+  ],
+  clinical: [
+    { key: 'non-onc-approved', label: 'Non-oncology approved', fill: '#15803d', stroke: '#0f5c2c' },
+    { key: 'non-onc-clinical', label: 'Non-oncology Phase 1-3', fill: '#2563eb', stroke: '#1d4ed8' },
+    { key: 'oncology-only', label: 'Oncology-only clinical', fill: '#d97706', stroke: '#9a5204' },
+    { key: 'preclinical', label: 'Preclinical', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  plasma: [
+    { key: 'increases', label: 'Increases with age', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'decreases', label: 'Decreases with age', fill: '#1d6f7a', stroke: '#134d55' },
+    { key: 'invariant', label: 'Invariant / ProtAge', fill: '#7b568a', stroke: '#583b64' },
+    { key: 'unmeasured', label: 'Not in plasma panel', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  trials: [
+    { key: 'stopped-flag', label: 'Safety / efficacy stopped', fill: '#c81e1e', stroke: '#8b1414' },
+    { key: 'aging-trial', label: 'Direct aging trial', fill: '#15803d', stroke: '#0f5c2c' },
+    { key: 'age-disease', label: 'Age-disease trial', fill: '#2563eb', stroke: '#1d4ed8' },
+    { key: 'no-trial', label: 'No matched trial', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  causal: [
+    { key: 'damaging-mr', label: 'Damaging SMR', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'protective-mr', label: 'Protective / adaptive SMR', fill: '#15803d', stroke: '#0f5c2c' },
+    { key: 'clock-gwas', label: 'Clock GWAS / UKB G2G', fill: '#6d28d9', stroke: '#4c1d95' },
+    { key: 'exwas', label: 'Exploratory ExWAS', fill: '#c08218', stroke: '#895b0d' },
+    { key: 'none', label: 'No signal', fill: '#dce4e8', stroke: '#9aaab4' },
   ],
 };
 
@@ -45,9 +70,31 @@ function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: nu
     key = profile.cellage_effect === 'Induces' ? 'induces'
       : profile.cellage_effect === 'Inhibits' ? 'inhibits'
       : profile.cellage_effect ? 'unclear' : 'genage-only';
-  } else {
+  } else if (mode === 'source') {
     key = profile.genage_basis && profile.cellage_effect ? 'both'
       : profile.genage_basis ? 'genage-only' : 'cellage-only';
+  } else if (mode === 'clinical') {
+    const scope = profile.clinical?.indication_scope;
+    key = scope === 'non_oncology_approved' ? 'non-onc-approved'
+      : scope === 'non_oncology_clinical' ? 'non-onc-clinical'
+      : scope === 'oncology_only' ? 'oncology-only'
+      : (profile.clinical?.clinical_drug_count ?? 0) > 0 ? 'non-onc-clinical' : 'preclinical';
+  } else if (mode === 'plasma') {
+    const dir = profile.plasma_biomarker?.direction;
+    key = dir === 'increases' ? 'increases'
+      : dir === 'decreases' ? 'decreases'
+      : profile.plasma_biomarker ? 'invariant' : 'unmeasured';
+  } else if (mode === 'trials') {
+    const ct = profile.clinical_trials;
+    key = ct && (ct.safety_stopped > 0 || ct.efficacy_stopped > 0) ? 'stopped-flag'
+      : ct && ct.aging_specific_trials > 0 ? 'aging-trial'
+      : ct ? 'age-disease' : 'no-trial';
+  } else {
+    const cg = profile.causal_genetics;
+    key = cg?.tier === 'causal_mr'
+      ? (cg.smr_direction === 'damaging_higher_expr' ? 'damaging-mr' : 'protective-mr')
+      : cg?.tier === 'gwas_coloc' ? 'clock-gwas'
+      : cg?.tier === 'exploratory_exwas' ? 'exwas' : 'none';
   }
   const swatch = palette.find(item => item.key === key) ?? palette[0];
   return { group: swatch.key, fill: swatch.fill, stroke: swatch.stroke, strokeWidth: degree ? .7 : 1.1 };
@@ -493,6 +540,10 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
             <option value="connections">Connections</option>
             <option value="senescence">Senescence effect</option>
             <option value="source">Database coverage</option>
+            <option value="clinical">Clinical druggability</option>
+            <option value="plasma">Blood plasma aging</option>
+            <option value="trials">Aging clinical trials</option>
+            <option value="causal">Causal aging genetics</option>
           </select>
         </label>
         <label htmlFor="network-label-mode">Gene labels

@@ -1,5 +1,5 @@
 import './geneConnections.css';
-import { useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Entity, GeneProfile } from '../lib/api';
 import { countLabel } from '../lib/assays';
 import { downloadText } from '../lib/download';
@@ -243,6 +243,10 @@ interface PositionedNode {
   strokeWidth: number;
 }
 
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 4;
+const DRAG_THRESHOLD = 6;
+
 export default function GeneConnectionsFigure({
   anchor,
   anchorProfile,
@@ -260,12 +264,146 @@ export default function GeneConnectionsFigure({
 }) {
   const id = useId();
   const svgRef = useRef<SVGSVGElement>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ id: number; x: number; y: number; left: number; top: number }>();
+  const draggedRef = useRef(false);
+
   const [hoveredId, setHoveredId] = useState('');
+  const [selectedFsId, setSelectedFsId] = useState('');
   const [legendFocus, setLegendFocus] = useState<EdgeVisual | ''>('');
   const [zoom, setZoom] = useState(1);
+  const [rotationDeg, setRotationDeg] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [findQuery, setFindQuery] = useState('');
+
+  // Reset per-gene view controls when switching anchor gene (keep fullscreen active for seamless 360 browsing).
+  useEffect(() => {
+    setHoveredId('');
+    setSelectedFsId('');
+    setRotationDeg(0);
+    setFindQuery('');
+    setZoom(1);
+    plotRef.current?.scrollTo(0, 0);
+  }, [anchor.id]);
+
+  // Lock background scroll and add keyboard shortcuts while in fullscreen mode.
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsFullscreen(false);
+        return;
+      }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setZoom(z => Math.min(MAX_ZOOM, Math.round((z + (z < 1 ? 0.25 : 0.5)) * 100) / 100));
+      } else if (e.key === '-') {
+        e.preventDefault();
+        setZoom(z => Math.max(MIN_ZOOM, Math.round((z - (z <= 1 ? 0.25 : 0.5)) * 100) / 100));
+      } else if (e.key === '[') {
+        e.preventDefault();
+        setRotationDeg(r => (r - 30) % 360);
+      } else if (e.key === ']') {
+        e.preventDefault();
+        setRotationDeg(r => (r + 30) % 360);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setZoom(1);
+        setRotationDeg(0);
+        setFindQuery('');
+        setSelectedFsId('');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isFullscreen]);
+
+  const applyZoom = useCallback((nextZoom: number) => {
+    const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(nextZoom * 100) / 100));
+    const el = plotRef.current;
+    if (el) {
+      const prev = zoom;
+      const wasFitted = prev <= 1;
+      const cx = el.scrollLeft + el.clientWidth / 2;
+      const cy = el.scrollTop + el.clientHeight / 2;
+      const ratio = clamped / prev;
+      setZoom(clamped);
+      requestAnimationFrame(() => {
+        if (wasFitted && clamped > 1) {
+          el.scrollTo({
+            left: Math.max(0, (el.scrollWidth - el.clientWidth) / 2),
+            top: Math.max(0, (el.scrollHeight - el.clientHeight) / 2),
+          });
+        } else {
+          el.scrollTo({
+            left: Math.max(0, cx * ratio - el.clientWidth / 2),
+            top: Math.max(0, cy * ratio - el.clientHeight / 2),
+          });
+        }
+      });
+    } else {
+      setZoom(clamped);
+    }
+  }, [zoom]);
+
+  const stepZoomIn = useCallback(() => {
+    const step = zoom < 1 ? 0.25 : 0.5;
+    applyZoom(zoom + step);
+  }, [zoom, applyZoom]);
+
+  const stepZoomOut = useCallback(() => {
+    const step = zoom <= 1 ? 0.25 : 0.5;
+    applyZoom(zoom - step);
+  }, [zoom, applyZoom]);
+
+  const resetCanvas = useCallback(() => {
+    setZoom(1);
+    setRotationDeg(0);
+    setFindQuery('');
+    setSelectedFsId('');
+    requestAnimationFrame(() => plotRef.current?.scrollTo(0, 0));
+  }, []);
+
+  // Wheel zoom: direct scroll zooms in fullscreen; Ctrl/Cmd+wheel (or trackpad pinch) zooms inline.
+  useEffect(() => {
+    const el = plotRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!isFullscreen && !e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      setZoom(prev => {
+        const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round((prev + delta) * 100) / 100));
+        if (next === prev) return prev;
+        const rect = el.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const ratio = next / prev;
+        requestAnimationFrame(() => {
+          el.scrollTo({
+            left: Math.max(0, (el.scrollLeft + px) * ratio - px),
+            top: Math.max(0, (el.scrollTop + py) * ratio - py),
+          });
+        });
+        return next;
+      });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [isFullscreen]);
 
   const count = details.length;
   const radialHub = count > 36;
+  const rotRad = (rotationDeg * Math.PI) / 180;
 
   const layout = useMemo(() => {
     const visualPriority = (d: ConnectionDetail) => {
@@ -309,7 +447,7 @@ export default function GeneConnectionsFigure({
 
       const placeRing = (ring: ConnectionDetail[], rx: number, ry: number, phase: number, ringNum: 1 | 2) => {
         ring.forEach((detail, idx) => {
-          const angle = -Math.PI / 2 + phase + (2 * Math.PI * idx) / Math.max(1, ring.length);
+          const angle = -Math.PI / 2 + phase + rotRad + (2 * Math.PI * idx) / Math.max(1, ring.length);
           const pubs = detail.connection.link.publications;
           const boost = edgePalette[detail.edgeVisual].widthBoost ?? 0;
           placed.push({
@@ -349,7 +487,7 @@ export default function GeneConnectionsFigure({
     const cx = radius + labelBand + 20;
     const cy = radius + labelBand + 34;
     items.forEach((detail, idx) => {
-      const angle = -Math.PI / 2 + (2 * Math.PI * idx) / count;
+      const angle = -Math.PI / 2 + rotRad + (2 * Math.PI * idx) / count;
       const pubs = detail.connection.link.publications;
       const boost = edgePalette[detail.edgeVisual].widthBoost ?? 0;
       placed.push({
@@ -378,7 +516,7 @@ export default function GeneConnectionsFigure({
       plotHeight: Math.ceil(cy + radius + labelBand + 16),
       nodes: placed,
     };
-  }, [details, count, radialHub]);
+  }, [details, count, radialHub, rotRad]);
 
   const edgeCounts = useMemo(() => {
     const counts = new Map<EdgeVisual, number>();
@@ -391,7 +529,16 @@ export default function GeneConnectionsFigure({
     [edgeCounts],
   );
 
-  const anchorGroup: NodeGroup = anchor.type === 'Gene' ? profileNodeGroup(anchorProfile) : 'record';
+  const anchorGroup: NodeGroup = useMemo(() => {
+    if (anchor.type !== 'Gene') return 'record';
+    if (anchorProfile) return profileNodeGroup(anchorProfile);
+    const cellageLink = details.find(d => d.connection.link.kind === 'cellage')?.connection.link;
+    if (cellageLink?.effect === 'Induces') return 'induces';
+    if (cellageLink?.effect === 'Inhibits') return 'inhibits';
+    if (cellageLink) return 'unclear';
+    if (details.some(d => d.connection.link.kind === 'genage')) return 'genage-only';
+    return 'gene';
+  }, [anchor.type, anchorProfile, details]);
   const anchorPalette = nodePalette[anchorGroup];
 
   const activeNodeGroups = useMemo(() => {
@@ -402,11 +549,32 @@ export default function GeneConnectionsFigure({
   }, [layout.nodes, anchor.type, anchorGroup]);
 
   const activeLegendFilter = legendFocus && activeEdgeKinds.includes(legendFocus) ? legendFocus : '';
+  const findNeedle = findQuery.trim().toLowerCase();
+  const findMatches = useMemo(
+    () => (findNeedle ? layout.nodes.filter(n => n.detail.connection.entity.label.toLowerCase().includes(findNeedle)) : []),
+    [findNeedle, layout.nodes],
+  );
+  const focusPartnerNode = useCallback((node: PositionedNode) => {
+    const el = plotRef.current;
+    if (el && zoom > 1) {
+      el.scrollTo({
+        left: Math.max(0, node.x * zoom - el.clientWidth / 2),
+        top: Math.max(0, node.y * zoom - el.clientHeight / 2),
+        behavior: 'smooth',
+      });
+    }
+    if (isFullscreen) {
+      setSelectedFsId(node.detail.connection.link.id);
+    }
+  }, [zoom, isFullscreen]);
   const hasBioGrid = layout.nodes.some(n => n.detail.connection.link.kind === 'interaction');
   const legendCols = layout.width >= 680 ? 2 : 1;
   const edgeLegendRows = Math.ceil(activeEdgeKinds.length / legendCols);
   const figureHeight = layout.plotHeight + 48 + edgeLegendRows * 20 + (activeNodeGroups.length ? 26 : 0);
   const hovered = layout.nodes.find(n => n.detail.connection.link.id === hoveredId)?.detail;
+  const fsSelected = isFullscreen && selectedFsId
+    ? layout.nodes.find(n => n.detail.connection.link.id === selectedFsId)?.detail
+    : undefined;
 
   const anchorSub = anchorProfile?.cellage_effect === 'Induces'
     ? 'induces senescence'
@@ -416,6 +584,7 @@ export default function GeneConnectionsFigure({
 
   const title = `${anchor.label} connections`;
   const source = 'HALO gene atlas (SIGNOR 4.0, BioGRID 4.4.244, GenAge 21, CellAge 3, Reactome 98)';
+  const isModified = zoom !== 1 || rotationDeg !== 0 || Boolean(findNeedle);
 
   const save = () => {
     if (!svgRef.current) return;
@@ -428,22 +597,100 @@ export default function GeneConnectionsFigure({
     downloadText(new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8', filename);
   };
 
-  const scaledWidth = zoom > 1 ? Math.round(layout.width * zoom) : undefined;
-  const scaledHeight = zoom > 1 ? Math.round(figureHeight * zoom) : undefined;
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const el = plotRef.current;
+    if (!el) return;
+    dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: el.scrollLeft, top: el.scrollTop };
+    draggedRef.current = false;
+  };
 
-  return <figure className="research-figure radial-figure">
+  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const start = dragRef.current;
+    const el = plotRef.current;
+    if (!start || !el || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!draggedRef.current) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      draggedRef.current = true;
+      el.setAttribute('data-panning', '');
+      try {
+        el.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+      setHoveredId('');
+    }
+    el.scrollTo(start.left - dx, start.top - dy);
+  };
+
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.id !== event.pointerId) return;
+    dragRef.current = undefined;
+    plotRef.current?.removeAttribute('data-panning');
+  };
+
+  const handleEdgeSelect = (linkId: string) => {
+    if (isFullscreen) {
+      setSelectedFsId(prev => prev === linkId ? '' : linkId);
+    } else {
+      onEdge(linkId);
+    }
+  };
+
+  const scaledWidth = zoom !== 1 ? Math.round(layout.width * zoom) : undefined;
+  const scaledHeight = zoom !== 1 ? Math.round(figureHeight * zoom) : undefined;
+
+  return <figure
+    className={`research-figure radial-figure${isFullscreen ? ' is-fullscreen' : ''}`}
+    role={isFullscreen ? 'dialog' : undefined}
+    aria-modal={isFullscreen || undefined}
+    aria-label={isFullscreen ? `${anchor.label} interactive 360-degree connection map` : undefined}
+    data-fullscreen={isFullscreen ? 'true' : undefined}
+  >
     <div className="radial-toolbar">
       <p className="radial-readout" aria-live="polite">
         {hovered
           ? hoverSummary(anchor, anchorProfile, hovered)
-          : 'Line style and badge show interaction mechanism (SIGNOR causal sign, Reactome role or BioGRID assay). Click a legend item to highlight one type, or click a line to inspect source records.'}
+          : findNeedle
+            ? `${countLabel(findMatches.length, 'partner')} matching "${findQuery.trim()}"${findMatches.length ? ' (press Enter to jump to match)' : ''}.`
+            : 'Click a legend line to filter, drag to pan, rotate 360°, or click a gene or line to inspect.'}
       </p>
-      {radialHub && <div className="radial-zoom" role="group" aria-label="Connection diagram zoom">
-        <button type="button" aria-label="Zoom in connections" disabled={zoom >= 2.5} onClick={() => setZoom(z => Math.min(2.5, +(z + 0.5).toFixed(1)))}>+</button>
-        <button type="button" aria-label="Zoom out connections" disabled={zoom <= 1} onClick={() => setZoom(z => Math.max(1, +(z - 0.5).toFixed(1)))}>−</button>
-        <span>{Math.round(zoom * 100)}%</span>
-        {zoom > 1 && <button type="button" onClick={() => setZoom(1)}>Reset</button>}
-      </div>}
+      <div className="radial-controls-bar">
+        {(isFullscreen || count > 18) && (
+          <input
+            type="search"
+            className="radial-find-input"
+            aria-label="Spotlight partner gene"
+            placeholder="Spotlight partner..."
+            value={findQuery}
+            onChange={e => setFindQuery(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && findMatches.length > 0) {
+                e.preventDefault();
+                focusPartnerNode(findMatches[0]);
+              }
+            }}
+          />
+        )}
+        <div className="radial-zoom" role="group" aria-label="Connection diagram zoom">
+          <button type="button" aria-label="Zoom in connections" title="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={stepZoomIn}>+</button>
+          <button type="button" aria-label="Zoom out connections" title="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={stepZoomOut}>−</button>
+          <span className="radial-zoom-pct">{Math.round(zoom * 100)}%</span>
+          <button type="button" aria-label="Rotate diagram counter-clockwise" title="Rotate -30 degrees" onClick={() => setRotationDeg(r => (r - 30) % 360)}>↺</button>
+          <button type="button" aria-label="Rotate diagram clockwise" title="Rotate +30 degrees" onClick={() => setRotationDeg(r => (r + 30) % 360)}>↻</button>
+          {isModified && <button type="button" onClick={resetCanvas}>Reset</button>}
+          <button
+            type="button"
+            className="radial-fs-btn"
+            aria-pressed={isFullscreen}
+            onClick={() => setIsFullscreen(prev => !prev)}
+          >
+            {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          </button>
+        </div>
+      </div>
     </div>
 
     <div className="radial-legend" aria-label="Interaction line and node legend">
@@ -480,14 +727,37 @@ export default function GeneConnectionsFigure({
       </div>}
     </div>
 
-    <div className={`research-figure-plot radial-plot${zoom > 1 ? ' research-figure-wide' : ''}`}>
+    <div
+      ref={plotRef}
+      className={`research-figure-plot radial-plot${zoom > 1 ? ' research-figure-wide' : ''}`}
+      onPointerDown={startDrag}
+      onPointerMove={moveDrag}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
+      onClickCapture={e => {
+        if (draggedRef.current && e.detail !== 0) {
+          draggedRef.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
       <svg
         ref={svgRef}
         className="research-figure-svg"
         width={scaledWidth ?? layout.width}
         height={scaledHeight ?? figureHeight}
         viewBox={`0 0 ${layout.width} ${figureHeight}`}
-        style={zoom === 1 ? { width: 'auto', maxWidth: `min(100%, ${layout.width}px)`, maxHeight: 'min(65vh, 41rem)', height: 'auto', margin: '0 auto' } : undefined}
+        style={zoom <= 1 ? {
+          width: 'auto',
+          maxWidth: zoom === 1 ? `min(100%, ${layout.width}px)` : `min(${Math.round(zoom * 100)}%, ${Math.round(layout.width * zoom)}px)`,
+          maxHeight: isFullscreen
+            ? (zoom === 1 ? 'calc(100vh - 180px)' : `calc((100vh - 180px) * ${zoom})`)
+            : (zoom === 1 ? 'min(65vh, 41rem)' : `calc(min(65vh, 41rem) * ${zoom})`),
+          height: 'auto',
+          margin: '0 auto',
+        } : undefined}
         aria-labelledby={`${id}-title ${id}-source`}
         role="group"
         fontFamily="Arial, Helvetica, sans-serif"
@@ -495,25 +765,31 @@ export default function GeneConnectionsFigure({
         onPointerLeave={() => setHoveredId('')}
       >
         <title id={`${id}-title`}>{title}</title>
-        <desc id={`${id}-source`}>{source}. BioGRID physical associations are undirected; SIGNOR annotations provide directed causal inhibition or activation where curated.</desc>
+        <desc id={`${id}-source`}>{source}</desc>
         <rect width="100%" height="100%" fill="#fff" />
-        <text x={20} y={24} fontSize={14} fontWeight={700}>{title}</text>
-        <text x={layout.width - 20} y={24} fontSize={11} fill="#52656d" textAnchor="end">
-          {countLabel(count, 'connection')} (360° layout)
+
+        <text x={20} y={24} fontSize={13.5} fontWeight={700} fill="#18334b">{title}</text>
+        <text x={layout.width - 20} y={24} textAnchor="end" fontSize={11} fill="#52656d">
+          {countLabel(count, 'connection')} (360° layout{rotationDeg ? `, ${rotationDeg}°` : ''})
         </text>
 
-        {layout.mode === 'circos' && <circle cx={layout.cx} cy={layout.cy} r={layout.radius} fill="none" stroke="#edf2f4" strokeWidth={1} />}
+        {/* Subtle circular guides */}
+        {layout.mode === 'circos' && (
+          <circle cx={layout.cx} cy={layout.cy} r={layout.radius} fill="none" stroke="#e4edf1" strokeWidth={1} />
+        )}
 
-        {/* Spokes: draw muted co-complex lines first, causal inhibition/activation lines on top */}
+        {/* Mechanism-encoded radial edges */}
         <g>
-          {[...layout.nodes]
+          {layout.nodes
+            .slice()
             .sort((a, b) => edgeOrder.indexOf(b.edgeKind) - edgeOrder.indexOf(a.edgeKind))
             .map(node => {
-              const { link, entity } = node.detail.connection;
+              const { entity, link } = node.detail.connection;
               const style = edgePalette[node.edgeKind];
-              const current = link.id === active || link.id === hoveredId;
+              const current = link.id === active || link.id === hoveredId || (isFullscreen && link.id === selectedFsId);
               const matchesLegend = !activeLegendFilter || node.edgeKind === activeLegendFilter;
-              const dimmed = (hoveredId && hoveredId !== link.id) || !matchesLegend;
+              const matchesSearch = !findNeedle || entity.label.toLowerCase().includes(findNeedle);
+              const dimmed = (hoveredId && hoveredId !== link.id) || !matchesLegend || !matchesSearch;
               const path = `M ${layout.cx} ${layout.cy} L ${node.x.toFixed(1)} ${node.y.toFixed(1)}`;
               const detailText = interactionDetailText(node.detail);
               const ariaLabel = `${relationLabel(link)} between ${anchor.label} and ${entity.label}${detailText ? ' (' + detailText + ')' : ''}`;
@@ -535,10 +811,10 @@ export default function GeneConnectionsFigure({
               return <g key={link.id} data-relationship={link.id} data-interaction-kind={node.edgeKind}
                 role="button" tabIndex={0} aria-label={ariaLabel} aria-current={link.id === active || undefined}
                 className="figure-action"
-                onClick={() => onEdge(link.id)}
+                onClick={() => handleEdgeSelect(link.id)}
                 onPointerEnter={() => setHoveredId(link.id)}
                 onFocus={() => setHoveredId(link.id)}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEdge(link.id); } }}>
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleEdgeSelect(link.id); } }}>
                 <title>{hoverSummary(anchor, anchorProfile, node.detail)}</title>
                 <path d={path} fill="none" stroke="transparent" strokeWidth={layout.mode === 'circos' ? 8 : 14} />
                 <path className="figure-mark" d={path} fill="none" stroke={style.color}
@@ -568,16 +844,18 @@ export default function GeneConnectionsFigure({
           {layout.nodes.map(node => {
             const { entity, link } = node.detail.connection;
             const palette = nodePalette[node.group];
-            const isHighlighted = link.id === active || link.id === hoveredId;
+            const isHighlighted = link.id === active || link.id === hoveredId || (isFullscreen && link.id === selectedFsId)
+              || (Boolean(findNeedle) && entity.label.toLowerCase().includes(findNeedle));
             const matchesLegend = !activeLegendFilter || node.edgeKind === activeLegendFilter;
-            const dimmed = (hoveredId && hoveredId !== link.id) || !matchesLegend;
+            const matchesSearch = !findNeedle || entity.label.toLowerCase().includes(findNeedle);
+            const dimmed = (hoveredId && hoveredId !== link.id) || !matchesLegend || !matchesSearch;
             const clickable = entity.id !== anchor.id;
 
             if (layout.mode === 'pills') {
               const sub = pillSubtext(anchor.id, node.detail);
               const shortName = link.kind === 'cellage' ? 'CellAge' : link.kind === 'genage' ? 'GenAge' : entity.label;
               const label = shortName.length > 13 ? shortName.slice(0, 12) + '…' : shortName;
-              const pill = <g opacity={dimmed ? 0.25 : 1}>
+              const pill = <g opacity={dimmed ? 0.2 : 1}>
                 <title>{hoverSummary(anchor, anchorProfile, node.detail)}</title>
                 <rect className="figure-mark"
                   x={node.x - layout.pillW / 2} y={node.y - layout.pillH / 2}
@@ -609,7 +887,7 @@ export default function GeneConnectionsFigure({
             return <g key={node.id} data-molecule={node.id} data-senescence-group={node.group}
               role={clickable ? 'button' : undefined} tabIndex={clickable ? 0 : undefined}
               aria-label={entity.label} className={clickable ? 'figure-action' : undefined}
-              opacity={dimmed ? 0.22 : 1}
+              opacity={dimmed ? 0.18 : 1}
               onClick={clickable ? () => onNode(entity.id) : undefined}
               onPointerEnter={() => setHoveredId(link.id)}
               onFocus={() => setHoveredId(link.id)}
@@ -680,6 +958,29 @@ export default function GeneConnectionsFigure({
         </g>
       </svg>
     </div>
-    <button type="button" className="figure-download" onClick={save}>Download figure (SVG)</button>
+
+    {fsSelected && (
+      <div className="radial-fs-selection" role="region" aria-label="Selected connection summary">
+        <p>{hoverSummary(anchor, anchorProfile, fsSelected)}</p>
+        {fsSelected.connection.entity.id !== anchor.id && (
+          <button type="button" onClick={() => onNode(fsSelected.connection.entity.id)}>
+            Center on {fsSelected.connection.entity.label}
+          </button>
+        )}
+        <button type="button" onClick={() => { setIsFullscreen(false); onEdge(fsSelected.connection.link.id); }}>
+          Inspect evidence
+        </button>
+        <button type="button" onClick={() => setSelectedFsId('')}>Dismiss</button>
+      </div>
+    )}
+
+    <div className="radial-footer-bar">
+      <p className="radial-hint">
+        {isFullscreen
+          ? 'Scroll to zoom, drag to pan, click any gene to recenter, press Esc to exit fullscreen.'
+          : 'Ctrl+scroll to zoom, drag to pan, or open Fullscreen.'}
+      </p>
+      <button type="button" className="figure-download" onClick={save}>Download figure (SVG)</button>
+    </div>
   </figure>;
 }

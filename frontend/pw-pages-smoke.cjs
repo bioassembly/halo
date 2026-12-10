@@ -839,6 +839,13 @@ async function inspectLayouts(page, base) {
     await pathway.getByRole('heading', {name:'Telomere extension', exact:true}).waitFor();
     await page.goto(new URL('?view=atlas', base).href);
     await network.waitFor();
+    const colorModeSelect = map.getByLabel('Color genes by');
+    await colorModeSelect.selectOption('trials');
+    await map.locator('[data-gene="gene:mtor"][data-color-group="stopped-flag"]').waitFor();
+    await colorModeSelect.selectOption('causal');
+    await map.locator('[data-gene="gene:bcl2l1"][data-color-group="damaging-mr"]').waitFor();
+    await map.locator('[data-gene="gene:cdkn2b"][data-color-group="protective-mr"]').waitFor();
+    await colorModeSelect.selectOption('connections');
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     const panelBounds = await map.boundingBox();
     const findBounds = await map.getByRole('button', {name:'Find'}).boundingBox();
@@ -904,10 +911,21 @@ async function inspectLayouts(page, base) {
     assert.ok(mycHeight < 1450, 'High-degree hub MYC should stay compact in radial layout (got ' + mycHeight + ')');
     await page.getByRole('button', {name:'Zoom in connections'}).click();
     await page.getByRole('group', {name:'Connection diagram zoom'}).getByText('150%', {exact:true}).waitFor();
+    await page.getByRole('button', {name:'Rotate diagram clockwise'}).click();
+    await atlas.getByText(/360° layout, 30°/).waitFor();
+    await page.getByRole('button', {name:'Fullscreen', exact:true}).click();
+    const fsDialog = page.locator('figure[data-fullscreen="true"]');
+    await fsDialog.waitFor();
+    await fsDialog.getByRole('button', {name:'Exit fullscreen', exact:true}).waitFor();
+    await fsDialog.getByLabel('Spotlight partner gene').fill('TP53');
+    await page.keyboard.press('Escape');
+    assert.equal(await fsDialog.count(), 0, 'Escape should exit fullscreen radial view');
     await page.getByRole('button', {name:'Reset', exact:true}).click();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'MYC radial hub overflows');
     await page.goto(new URL('?node=gene%3Amtor', base).href);
     await map.getByText('29 connections shown', {exact:true}).waitFor();
+    await map.getByRole('button', {name:'Fullscreen', exact:true}).waitFor();
+    await map.getByRole('button', {name:'Zoom in connections'}).waitFor();
     await map.getByRole('button', {name:'Back to gene network'}).click();
     await network.waitFor();
     assert.equal(new URL(page.url()).searchParams.get('view'), 'atlas');
@@ -1090,7 +1108,11 @@ async function inspectLayouts(page, base) {
       ['mouse-knockouts.tsv', 891],
       ['tissue-expression.tsv', 1058],
       ['clinical-indications.tsv', 255],
+      ['drug-moa.tsv', 255],
       ['plasma-biomarkers.tsv', 438],
+      ['clinical-trials.tsv', 124],
+      ['causal-aging-genetics.tsv', 120],
+      ['nia-itp-outcomes.tsv', 54],
       ['causal-interactions.tsv', 2545],
       ['chemical-modulators.tsv', 325],
       ['compound-hallmark-screen.tsv', 226],
@@ -1205,6 +1227,19 @@ async function inspectLayouts(page, base) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Targets page overflows');
     await page.goto(new URL('targets/?disease=MONDO_0004975', base).href);
     await page.getByRole('region', {name:'Active filters'}).getByRole('button', {name:/Alzheimer/}).waitFor();
+    await page.goto(new URL('targets/?trials=safety_stopped', base).href);
+    await page.getByText(/14 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'IKBKB', exact:true}).waitFor();
+    await page.goto(new URL('targets/?causal_genetics=causal_mr', base).href);
+    await page.getByText(/11 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'BCL2L1', exact:true}).waitFor();
+    await page.goto(new URL('entity/?id=gene%3Amtor', base).href);
+    await page.getByRole('tab', {name:/Clinical & safety/}).click();
+    await page.getByRole('heading', {name:'Aging and age-disease clinical trials (ClinicalTrials.gov)'}).waitFor();
+    await page.getByRole('link', {name:'NCT04139915', exact:true}).first().waitFor();
+    await page.goto(new URL('entity/?id=gene%3Acdkn2b', base).href);
+    await page.getByRole('heading', {name:'Human causal aging genetics (CC BY 4.0)'}).waitFor();
+    await page.getByText(/adaptive \/ compensatory shift/).waitFor();
     await page.goto(new URL('cascade/?gene=MTOR&action=inhibit', base).href);
     await page.getByText(/Reaches 124 downstream aging genes/).waitFor();
     await page.getByRole('img', {name:'Signed signaling diagram'}).waitFor();
