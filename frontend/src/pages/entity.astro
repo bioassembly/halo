@@ -2,7 +2,83 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntityIsland from '../components/EntityIsland.tsx';
 ---
-<BaseLayout title="HALO | Gene records">
-  <EntityIsland client:load />
+<BaseLayout title="HALO | Gene profile">
+  <div class="entity-page"><EntityIsland client:load /></div>
   <noscript><p>Entity detail needs JavaScript (API island).</p></noscript>
 </BaseLayout>
+
+<style>
+  .entity-page :global(.entity-header) { padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+  .entity-page :global(.entity-title-row) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+  .entity-page :global(.entity-title-row h1) { margin: 0; font-size: 1.8rem; }
+  .entity-page :global(.entity-subtitle) { margin: 4px 0 0; color: var(--subtle); font-size: .95rem; }
+  .entity-page :global(.entity-badges) { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+  .entity-page :global(.e-badge) {
+    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+    font-size: .78rem; font-weight: 600; background: var(--wash); border: 1px solid var(--line); color: var(--ink);
+  }
+  .entity-page :global(.e-badge.approved) { background: #eaf7ef; border-color: #bfe4cc; color: #166534; }
+  .entity-page :global(.e-badge.clinical) { background: #edf3fe; border-color: #c5d9fc; color: #1d4ed8; }
+  .entity-page :global(.e-badge.caution) { background: #fef3eb; border-color: #f4cfb4; color: #9a3412; }
+  .entity-page :global(.e-badge.model) { background: #f6f4fa; border-color: #dcd4ea; color: #4c3b6e; }
+  .entity-page :global(.entity-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0; font-size: .88rem; }
+  .entity-page :global(.entity-actions button) { padding: 5px 11px; font-size: .85rem; }
+  .entity-page :global(.entity-secondary-links) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 10px 0 0; font-size: .86rem; color: var(--subtle); }
+  .entity-page :global(.entity-meta-row) { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 12px 0 0; font-size: .86rem; }
+  .entity-page :global(.entity-meta-row details) { margin: 0; }
+  .entity-page :global(.entity-meta-row summary) { cursor: pointer; color: var(--subtle); font-weight: 500; }
+  .entity-page :global(.entity-meta-row summary:hover) { color: var(--ink); }
+  .entity-page :global(.entity-id-dl) { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 4px; font-size: .84rem; }
+  .entity-page :global(.entity-id-dl > div) { display: flex; gap: 6px; }
+  .entity-page :global(.entity-id-dl dt) { color: var(--subtle); font-weight: 600; }
+  .entity-page :global(.entity-id-dl dd) { margin: 0; }
+  .entity-page :global(.overview-grid) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0 24px;
+  }
+  .entity-page :global(.ov-card) {
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff;
+  }
+  .entity-page :global(.ov-card h2) {
+    margin: 0 0 10px; font-size: .8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--subtle);
+  }
+  .entity-page :global(.ov-dl) { display: grid; gap: 6px; margin: 0; font-size: .88rem; }
+  .entity-page :global(.ov-dl > div) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .entity-page :global(.ov-dl dt) { color: var(--subtle); font-weight: 500; flex: 0 0 auto; }
+  .entity-page :global(.ov-dl dd) { margin: 0; text-align: right; color: var(--ink); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+  .entity-page :global(.section-block) { margin: 22px 0; }
+  .entity-page :global(.section-block > h2) { margin: 0 0 8px; font-size: 1.12rem; }
+  .entity-page :global(.section-note) { margin: 0 0 12px; font-size: .88rem; color: var(--subtle); max-width: 72ch; }
+  .entity-page :global(.causal-columns) { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 12px 0; }
+  .entity-page :global(.causal-box) { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff; }
+  .entity-page :global(.causal-box h3) { margin: 0 0 10px; font-size: .94rem; }
+  .entity-page :global(.causal-list) { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .87rem; }
+  .entity-page :global(.causal-list li) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .entity-page :global(.causal-list li:last-child) { border-bottom: 0; padding-bottom: 0; }
+  .entity-page :global(.pol-tag) { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: .74rem; font-weight: 600; }
+  .entity-page :global(.pol-activates) { background: #eaf7ef; color: #166534; }
+  .entity-page :global(.pol-inhibits) { background: #fdeeee; color: #991b1b; }
+  .entity-page :global(.pol-mixed), .entity-page :global(.pol-unknown) { background: var(--wash); color: var(--subtle); }
+  .entity-page :global(.table-scroll) { position: relative; overflow-x: auto; max-width: 100%; }
+  .entity-page :global(.model-banner) {
+    padding: 10px 14px; border-left: 3px solid #7b568a; background: #faf8fc;
+    border-radius: 0 var(--radius) var(--radius) 0; font-size: .86rem; color: var(--subtle); margin: 0 0 14px;
+  }
+  .entity-page :global(.chip-list) { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .entity-page :global(.soft-chip) {
+    padding: 2px 8px; border-radius: 999px; background: var(--wash); border: 1px solid var(--line);
+    font-size: .8rem; color: var(--ink);
+  }
+  .entity-page :global(.text-btn) {
+    background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline;
+    text-underline-offset: 2px; font-size: inherit;
+  }
+  .entity-page :global(.text-btn:hover) { background: none; color: var(--ink); }
+  @media (max-width: 720px) {
+    .entity-page :global(.overview-grid) { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .entity-page :global(.ov-dl > div) { flex-direction: column; gap: 2px; }
+    .entity-page :global(.ov-dl dd) { text-align: left; }
+  }
+</style>

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile } from '../lib/api';
-import { countLabel } from '../lib/assays';
 import { buildTargetDossierMarkdown } from '../lib/dossier';
 import { downloadText } from '../lib/download';
 import { readShortlist, subscribeShortlist, toggleShortlistGene } from '../lib/shortlist';
@@ -12,10 +11,6 @@ interface TargetRow extends GeneProfile {
 
 type SortKey = 'layers' | 'clinical' | 'causal' | 'longevitymap' | 'switchpoints' | 'biogrid' | 'symbol';
 const pageSize = 30;
-const tsvUrl = isPages ? sitePath('data/target-profiles.tsv') : sitePath('api/v1/export/cross-source/target-profiles.tsv');
-const clinTsvUrl = isPages ? sitePath('data/clinical-tractability.tsv') : sitePath('api/v1/export/cross-source/clinical-tractability.tsv');
-const senmayoTsvUrl = isPages ? sitePath('data/senmayo-sasp.tsv') : sitePath('api/v1/export/cross-source/senmayo-sasp.tsv');
-const diseaseTsvUrl = isPages ? sitePath('data/age-disease-proxies.tsv') : sitePath('api/v1/export/cross-source/age-disease-proxies.tsv');
 
 function serializeTsv(rows: (string | number | null | undefined)[][]) {
   return rows.map(fields => fields.map(v => {
@@ -58,6 +53,7 @@ interface FilterState {
   hasDrugAge: boolean;
   mouseKo: '' | 'any' | 'viable' | 'lethal' | 'extended_lifespan' | 'premature_aging' | 'mortality_aging';
   organ: string;
+  plasma: '' | 'any' | 'age_associated' | 'increases' | 'decreases' | 'organ_clock' | 'protage';
   sort: SortKey;
 }
 
@@ -83,6 +79,7 @@ const defaultFilters: FilterState = {
   hasDrugAge: false,
   mouseKo: '',
   organ: '',
+  plasma: '',
   sort: 'layers',
 };
 
@@ -115,12 +112,18 @@ const presets: { label: string; apply: () => Partial<FilterState> }[] = [
     label: 'DrugAge-linked targets in opposing switchpoints',
     apply: () => ({ hasSwitchpoint: true, hasDrugAge: true, sort: 'switchpoints' }),
   },
+  {
+    label: 'Clinical targets with blood-accessible plasma aging biomarkers',
+    apply: () => ({ clinicalStage: 'non_oncology_clinical', plasma: 'age_associated', nonEssentialOnly: true, sort: 'clinical' }),
+  },
 ];
 
 export default function TargetWorkbench() {
   const [data, setData] = useState<CrossSourceIndex>();
   const [failed, setFailed] = useState(false);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
+  const [presetKey, setPresetKey] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [limit, setLimit] = useState(pageSize);
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
 
@@ -128,6 +131,15 @@ export default function TargetWorkbench() {
     setPinnedIds(new Set(readShortlist().map(g => g.id)));
     return subscribeShortlist(items => setPinnedIds(new Set(items.map(g => g.id))));
   }, []);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedId]);
 
   useEffect(() => {
     let active = true;
@@ -141,6 +153,7 @@ export default function TargetWorkbench() {
     const procParam = params.get('process')?.trim();
     const clinParam = params.get('clinical')?.trim();
     const smParam = params.get('senmayo')?.trim();
+    const plasmaParam = params.get('plasma')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -152,6 +165,12 @@ export default function TargetWorkbench() {
     }
     if (smParam === 'any' || smParam === 'Secreted' || smParam === 'Transmembrane' || smParam === 'Intracellular') {
       patch.senmayo = smParam;
+    }
+    if (
+      plasmaParam === 'any' || plasmaParam === 'age_associated' || plasmaParam === 'increases'
+      || plasmaParam === 'decreases' || plasmaParam === 'organ_clock' || plasmaParam === 'protage'
+    ) {
+      patch.plasma = plasmaParam;
     }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
@@ -167,6 +186,7 @@ export default function TargetWorkbench() {
         process: next.process,
         clinical: next.clinicalStage,
         senmayo: next.senmayo,
+        plasma: next.plasma,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -242,6 +262,13 @@ export default function TargetWorkbench() {
       } else if (filters.organ) {
         if (!(te && (te.enriched_organs.includes(filters.organ) || te.top_organ === filters.organ))) return false;
       }
+      const pb = row.plasma_biomarker;
+      if (filters.plasma === 'any' && !pb) return false;
+      if (filters.plasma === 'age_associated' && !(pb && (pb.direction === 'increases' || pb.direction === 'decreases' || pb.direction === 'protage_only'))) return false;
+      if (filters.plasma === 'increases' && pb?.direction !== 'increases') return false;
+      if (filters.plasma === 'decreases' && pb?.direction !== 'decreases') return false;
+      if (filters.plasma === 'organ_clock' && !pb?.organ_clock) return false;
+      if (filters.plasma === 'protage' && !pb?.protage) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -291,6 +318,11 @@ export default function TargetWorkbench() {
     });
     return out;
   }, [allTargets, filters]);
+
+  const selectedTarget = useMemo(
+    () => (selectedId ? allTargets.find(t => t.id === selectedId) : undefined),
+    [allTargets, selectedId],
+  );
 
   const exportFiltered = () => {
     const header = [
@@ -342,6 +374,7 @@ export default function TargetWorkbench() {
     filters.hasDrugAge,
     filters.mouseKo,
     filters.organ,
+    filters.plasma,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -366,66 +399,69 @@ export default function TargetWorkbench() {
   if (filters.hasDrugAge) activeChips.push({ key: 'da', label: 'Has DrugAge compound', clear: () => update({ hasDrugAge: false }) });
   if (filters.mouseKo) activeChips.push({ key: 'mko', label: `Mouse KO: ${filters.mouseKo.replaceAll('_', ' ')}`, clear: () => update({ mouseKo: '' }) });
   if (filters.organ) activeChips.push({ key: 'org', label: `Human organ: ${filters.organ.replaceAll('_', ' ')}`, clear: () => update({ organ: '' }) });
+  if (filters.plasma) activeChips.push({ key: 'pl', label: `Plasma biomarker: ${filters.plasma.replaceAll('_', ' ')}`, clear: () => update({ plasma: '' }) });
 
   return <div className="targets-shell">
-    <p className="mode-guide">
-      <strong>Start fast:</strong> Pick a research preset below or filter by search, clinical stage, age disease or hallmark. Open <em>More evidence filters</em> for genetics, senescence, safety and probe rules.
-    </p>
-    <div className="target-presets">
-      <span>Research presets:</span>
-      {presets.map(preset => (
-        <button key={preset.label} type="button" onClick={() => update({ ...defaultFilters, ...preset.apply() })}>
-          {preset.label}
-        </button>
-      ))}
-      <button type="button" onClick={() => update(defaultFilters)}>Reset filters</button>
-    </div>
-
     <div className="target-filters" role="region" aria-label="Target filter criteria">
-      <label>Gene, drug, ClinVar disease or population
-        <input type="search" value={filters.q} placeholder="e.g. FOXO3, Werner, NAVITOCLAX" onChange={e => update({ q: e.target.value })} />
+      <label>Search
+        <input type="search" value={filters.q} placeholder="Gene, drug or disease..." onChange={e => { setPresetKey(''); update({ q: e.target.value }); }} />
+      </label>
+      <label>Preset view
+        <select
+          aria-label="Preset view"
+          value={presetKey}
+          onChange={e => {
+            const val = e.target.value;
+            setPresetKey(val);
+            const hit = presets.find(p => p.label === val);
+            update(hit ? { ...defaultFilters, ...hit.apply() } : defaultFilters);
+          }}
+        >
+          <option value="">All targets ({allTargets.length})</option>
+          {presets.map(p => <option key={p.label} value={p.label}>{p.label}</option>)}
+        </select>
       </label>
       <label>Clinical drugs &amp; tractability (Open Targets)
-        <select value={filters.clinicalStage} onChange={e => update({ clinicalStage: e.target.value as FilterState['clinicalStage'] })}>
+        <select value={filters.clinicalStage} onChange={e => { setPresetKey(''); update({ clinicalStage: e.target.value as FilterState['clinicalStage'] }); }}>
           <option value="">Any ({allTargets.length})</option>
-          <option value="approved">Approved drug ({allTargets.filter(r => r.clinical?.max_clinical_stage === 'APPROVAL').length})</option>
           <option value="non_oncology_approved">Non-oncology approved / Ph4 ({allTargets.filter(r => r.clinical?.indication_scope === 'non_oncology_approved').length})</option>
           <option value="non_oncology_clinical">Any non-oncology clinical ({allTargets.filter(r => r.clinical?.indication_scope === 'non_oncology_approved' || r.clinical?.indication_scope === 'non_oncology_clinical').length})</option>
-          <option value="oncology_only">Oncology-only clinical caution ({allTargets.filter(r => r.clinical?.indication_scope === 'oncology_only').length})</option>
+          <option value="approved">Approved drug ({allTargets.filter(r => r.clinical?.max_clinical_stage === 'APPROVAL').length})</option>
           <option value="clinical">Clinical-stage drug ({allTargets.filter(r => (r.clinical?.clinical_drug_count ?? 0) > 0).length})</option>
+          <option value="oncology_only">Oncology-only caution ({allTargets.filter(r => r.clinical?.indication_scope === 'oncology_only').length})</option>
           <option value="sm_tractable">Small-molecule tractable ({allTargets.filter(r => r.clinical?.sm_tractable).length})</option>
           <option value="ab_tractable">Antibody tractable ({allTargets.filter(r => r.clinical?.ab_tractable).length})</option>
         </select>
       </label>
-      <label>Age-related disease proxy (Open Targets)
-        <select value={filters.disease} onChange={e => update({ disease: e.target.value })}>
+      <label>Age-related disease
+        <select value={filters.disease} onChange={e => { setPresetKey(''); update({ disease: e.target.value }); }}>
           <option value="">Any</option>
-          <option value="multi3">Pleiotropic: 3+ age diseases ({allTargets.filter(r => (r.age_disease_count ?? 0) >= 3).length})</option>
-          <option value="any">Any of 12 age diseases ({allTargets.filter(r => (r.age_disease_count ?? 0) > 0).length})</option>
+          <option value="multi3">3+ age diseases ({allTargets.filter(r => (r.age_disease_count ?? 0) >= 3).length})</option>
+          <option value="any">Any of 12 diseases ({allTargets.filter(r => (r.age_disease_count ?? 0) > 0).length})</option>
           {(data.age_diseases ?? []).map(d => <option key={d.id} value={d.id}>{d.name} ({d.gene_count})</option>)}
         </select>
       </label>
-      <label>Reactome aging process
-        <select value={filters.process} onChange={e => update({ process: e.target.value })}>
-          <option value="">All 14 processes</option>
+      <label>Hallmark
+        <select value={filters.process} onChange={e => { setPresetKey(''); update({ process: e.target.value }); }}>
+          <option value="">All 14 hallmarks</option>
           {data.processes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </label>
       <label>Sort by
         <select value={filters.sort} onChange={e => update({ sort: e.target.value as SortKey })}>
-          <option value="layers">Evidence layers (10-layer coverage)</option>
-          <option value="clinical">Clinical drug stage and count</option>
-          <option value="causal">SIGNOR causal targets (out-degree)</option>
-          <option value="longevitymap">LongevityMap significant studies</option>
-          <option value="switchpoints">Opposing-senescence reactions</option>
-          <option value="biogrid">BioGRID physical partners</option>
-          <option value="symbol">Gene symbol (A to Z)</option>
+          <option value="layers">Evidence layers</option>
+          <option value="clinical">Clinical stage</option>
+          <option value="causal">SIGNOR targets</option>
+          <option value="longevitymap">LongevityMap studies</option>
+          <option value="switchpoints">Switchpoint reactions</option>
+          <option value="biogrid">BioGRID partners</option>
+          <option value="symbol">Symbol (A to Z)</option>
         </select>
       </label>
 
       <details className="more-filters">
         <summary>
-          More evidence filters (genetics, senescence, SASP, safety and probes)
+          More filters
           {advancedCount > 0 && <span className="adv-badge">{advancedCount} active</span>}
         </summary>
         <div className="more-filters-grid">
@@ -490,6 +526,17 @@ export default function TargetWorkbench() {
               <option value="skin">Skin enriched</option>
             </select>
           </label>
+          <label>Human plasma aging biomarker (Oh / UKB)
+            <select value={filters.plasma} onChange={e => update({ plasma: e.target.value as FilterState['plasma'] })}>
+              <option value="">Any</option>
+              <option value="age_associated">Age-associated in plasma ({allTargets.filter(r => r.plasma_biomarker && r.plasma_biomarker.direction !== 'invariant').length})</option>
+              <option value="increases">Increases with age in plasma ({allTargets.filter(r => r.plasma_biomarker?.direction === 'increases').length})</option>
+              <option value="decreases">Decreases with age in plasma ({allTargets.filter(r => r.plasma_biomarker?.direction === 'decreases').length})</option>
+              <option value="organ_clock">Organ plasma aging clock ({allTargets.filter(r => r.plasma_biomarker?.organ_clock).length})</option>
+              <option value="protage">UKB ProtAge mortality clock ({allTargets.filter(r => r.plasma_biomarker?.protage).length})</option>
+              <option value="any">Any plasma-measured protein ({allTargets.filter(r => r.plasma_biomarker).length})</option>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -509,30 +556,26 @@ export default function TargetWorkbench() {
 
     {activeChips.length > 0 && (
       <div className="active-chips" role="region" aria-label="Active filters">
-        <span>Active filters:</span>
         {activeChips.map(chip => (
-          <button key={chip.key} type="button" className="filter-chip" onClick={chip.clear} aria-label={`Remove filter ${chip.label}`}>
+          <button key={chip.key} type="button" className="filter-chip" onClick={() => { setPresetKey(''); chip.clear(); }} aria-label={`Remove filter ${chip.label}`}>
             {chip.label} <span aria-hidden="true">x</span>
           </button>
         ))}
-        <button type="button" onClick={() => update(defaultFilters)}>Clear all</button>
+        <button type="button" onClick={() => { setPresetKey(''); update(defaultFilters); }}>Reset</button>
       </div>
     )}
 
     <div className="target-bar">
-      <p role="status"><strong>{countLabel(filtered.length, 'human aging target')}</strong> matched across 10 independent source layers.</p>
+      <p role="status"><strong>{filtered.length.toLocaleString('en-US')} human aging {filtered.length === 1 ? 'target' : 'targets'}</strong></p>
       <div className="target-actions">
         {filtered.length > 0 && filtered.length <= 60 && (
           <>
             <a href={sitePath('enrich/?genes=' + encodeURIComponent(cohortSymbols.join(',')))}>Enrich cohort ({cohortSymbols.length})</a>
-            <a href={atlasSelectionPath(cohortIds, true)}>View cohort on Atlas</a>
+            <a href={atlasSelectionPath(cohortIds, true)}>View on Atlas</a>
           </>
         )}
-        <button type="button" disabled={!filtered.length} onClick={exportFiltered}>Download filtered (TSV)</button>
-        <a href={tsvUrl} download="target-profiles.tsv">All profiles (TSV)</a>
-        <a href={clinTsvUrl} download="clinical-tractability.tsv">Clinical table (TSV)</a>
-        <a href={senmayoTsvUrl} download="senmayo-sasp.tsv">SenMayo SASP (TSV)</a>
-        <a href={diseaseTsvUrl} download="age-disease-proxies.tsv">Age diseases (TSV)</a>
+        <button type="button" disabled={!filtered.length} onClick={exportFiltered}>Export TSV</button>
+        <a href={sitePath('export/')}>All tables</a>
       </div>
     </div>
 
@@ -541,10 +584,11 @@ export default function TargetWorkbench() {
         <thead><tr>
           <th scope="col">Gene</th>
           <th scope="col">Layers</th>
-          <th scope="col">Clinical drugs &amp; safety (Open Targets)</th>
-          <th scope="col">Human genetics &amp; ClinVar</th>
-          <th scope="col">Senescence &amp; expression</th>
-          <th scope="col">Causal &amp; compounds</th>
+          <th scope="col">Clinical status</th>
+          <th scope="col">Aging &amp; SASP</th>
+          <th scope="col">Genetics &amp; safety</th>
+          <th scope="col">Organ &amp; model</th>
+          <th scope="col" aria-label="Actions"></th>
         </tr></thead>
         <tbody>{filtered.slice(0, limit).map(row => {
           const cl = row.clinical;
@@ -552,8 +596,52 @@ export default function TargetWorkbench() {
           return <tr key={row.id}>
             <th scope="row">
               <a href={sitePath(`?view=atlas&node=${encodeURIComponent(row.id)}`)}>{row.symbol}</a>
-              <small>NCBI {row.entrez}{row.genage_basis ? ` | GenAge: ${row.genage_basis}` : ''}</small>
-              <div className="row-actions">
+              <small>NCBI {row.entrez}</small>
+            </th>
+            <td><strong>{row.layer_count ?? 0}</strong><small>of 10</small></td>
+            <td>
+              {cl && cl.clinical_drug_count > 0 ? <>
+                <span className={`stage-tag ${cl.indication_scope === 'oncology_only' ? 'stage-caution' : cl.max_clinical_stage === 'APPROVAL' ? 'stage-approved' : 'stage-clinical'}`}>
+                  {formatStage(cl.max_clinical_stage) || 'Clinical'} ({cl.clinical_drug_count})
+                </span>
+                <small>
+                  {cl.indication_scope === 'oncology_only'
+                    ? 'Oncology-only'
+                    : cl.indication_scope === 'non_oncology_approved'
+                      ? 'Non-oncology approved'
+                      : cl.top_drugs[0]?.name ?? 'Clinical'}
+                </small>
+              </> : <>
+                <span>{mods.length ? mods.join(', ') : 'Preclinical'}</span>
+                <small>{cl?.hq_probes?.length ? `${cl.hq_probes.length} HQ probe${cl.hq_probes.length === 1 ? '' : 's'}` : 'No clinical drug'}</small>
+              </>}
+            </td>
+            <td>
+              <span>{row.cellage_effect ? `${row.cellage_effect} (${row.cellage_cancer === 'No' ? 'non-cancer' : row.cellage_cancer === 'Yes' ? 'cancer' : 'mixed'})` : (row.genage_basis ? `GenAge: ${row.genage_basis}` : 'Atlas')}</span>
+              <small>
+                {row.senmayo
+                  ? `SenMayo ${row.senmayo.state}`
+                  : row.expression_signature
+                    ? `${row.expression_signature.direction} in senescence`
+                    : `${row.causal_out ?? 0} causal targets`}
+              </small>
+            </td>
+            <td>
+              <span>
+                {row.longevitymap ? `LM ${row.longevitymap.significant}/${row.longevitymap.studies}` : 'No LM'}
+                {(row.age_disease_count ?? 0) > 0 ? `, ${row.age_disease_count} age dis.` : ''}
+              </span>
+              <small>
+                {cl?.is_essential === true ? 'Essential' : cl?.is_essential === false ? 'Non-essential' : 'n/a'}
+                {cl?.gnomad_loeuf != null ? `, LOEUF ${cl.gnomad_loeuf.toFixed(2)}` : ''}
+              </small>
+            </td>
+            <td>
+              <span>{row.tissue_expression?.top_organ ? `${row.tissue_expression.top_organ} (${row.tissue_expression.breadth.replaceAll('_', ' ')})` : 'n/a'}</span>
+              <small>{row.mouse_ko ? `Mouse KO: ${row.mouse_ko.developmental_lethal ? 'lethal' : 'viable'}` : 'No mouse KO'}</small>
+            </td>
+            <td>
+              <div className="target-row-btns">
                 <button
                   type="button"
                   className={pinnedIds.has(row.id) ? 'pin-btn pinned' : 'pin-btn'}
@@ -562,80 +650,144 @@ export default function TargetWorkbench() {
                 >
                   {pinnedIds.has(row.id) ? 'Pinned' : 'Pin'}
                 </button>
-                <a href={sitePath(`cascade/?gene=${encodeURIComponent(row.symbol)}&action=inhibit`)}>Cascade</a>
-                <a href={entityPath(row.id)}>Records</a>
-                <button type="button" onClick={() => {
-                  const doc = buildTargetDossierMarkdown(data, row.id);
-                  if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
-                }}>Dossier</button>
+                <button type="button" onClick={() => setSelectedId(row.id)}>Details</button>
               </div>
-            </th>
-            <td><strong>{row.layer_count ?? 0}/10</strong></td>
-            <td>
-              {cl && cl.clinical_drug_count > 0 ? <>
-                <span className={`stage-tag ${cl.max_clinical_stage === 'APPROVAL' ? 'stage-approved' : 'stage-clinical'}`}>
-                  {formatStage(cl.max_clinical_stage) || 'Clinical'} ({cl.clinical_drug_count})
-                </span>
-                {cl.indication_scope === 'oncology_only' && <small>Oncology-only trials (chronic caution)</small>}
-                {cl.indication_scope === 'non_oncology_approved' && <small>Non-oncology approved ({cl.non_oncology_drug_count} drugs)</small>}
-                {cl.indication_scope === 'non_oncology_clinical' && <small>Non-oncology clinical ({cl.non_oncology_drug_count} drugs)</small>}
-                {cl.top_drugs.length > 0 && <small>{cl.top_drugs.slice(0, 2).map(d => d.name).join(', ')}</small>}
-              </> : <small>{mods.length ? `Tractable: ${mods.join(', ')}` : 'No clinical drug'}</small>}
-              {cl && <small>
-                {cl.is_essential === true ? 'DepMap essential' : cl.is_essential === false ? 'Non-essential' : 'Essentiality n/a'}
-                {cl.gnomad_loeuf != null ? `; LOEUF ${cl.gnomad_loeuf.toFixed(2)}` : ''}
-                {cl.safety_liability_count > 0 ? `; ${cl.safety_liability_count} safety flag${cl.safety_liability_count === 1 ? '' : 's'}` : '; 0 safety flags'}
-              </small>}
-              {cl && (cl.hq_probes?.length ?? 0) > 0 && (
-                <small>HQ probes: {cl.hq_probes!.slice(0, 2).join(', ')}</small>
-              )}
-              {row.mouse_ko && (
-                <small>
-                  Mouse KO (IMPC/MGI): {row.mouse_ko.developmental_lethal ? 'Lethal' : 'Viable'}
-                  {row.mouse_ko.lifespan_extended ? ' | Extended life' : row.mouse_ko.premature_aging_or_short_life ? ' | Short life/aging' : ''}
-                  {` (${row.mouse_ko.phenotype_count} phen.)`}
-                </small>
-              )}
-              {row.tissue_expression && (
-                <small>
-                  GTEx: {row.tissue_expression.breadth.replaceAll('_', ' ')}
-                  {row.tissue_expression.top_organ ? ` | Top: ${row.tissue_expression.top_organ} (${row.tissue_expression.top_organ_tpm} TPM)` : ''}
-                </small>
-              )}
-            </td>
-            <td>
-              {row.longevitymap ? <>
-                <strong>LM: {row.longevitymap.significant} sig</strong> / {row.longevitymap.studies}
-              </> : <small>No LongevityMap</small>}
-              {cl && cl.clinvar_count > 0 && (
-                <small>ClinVar ({cl.clinvar_count}): {cl.clinvar_diseases.slice(0, 2).join('; ')}</small>
-              )}
-              {(row.age_diseases?.length ?? 0) > 0 && (
-                <small>Age diseases ({row.age_diseases!.length}): {row.age_diseases!.slice(0, 3).map(d => d.name).join(', ')}</small>
-              )}
-            </td>
-            <td>
-              {row.cellage_effect
-                ? <span>{row.cellage_effect} ({row.cellage_cancer === 'No' ? 'non-cancer' : row.cellage_cancer === 'Yes' ? 'cancer' : 'mixed'})</span>
-                : <small>No CellAge study</small>}
-              {row.expression_signature && (
-                <small className={`sig-tag sig-${row.expression_signature.direction}`}>
-                  {row.expression_signature.direction} (p={formatP(row.expression_signature.p_value)})
-                </small>
-              )}
-              {row.senmayo && (
-                <small className="da-badge">SenMayo SASP: {row.senmayo.state}</small>
-              )}
-            </td>
-            <td>
-              <span>SIGNOR: {row.causal_in ?? 0} in, {row.causal_out ?? 0} out</span>
-              <small>{row.switchpoint_count ?? 0} switchpoints; {row.chemical_count ?? 0} SIGNOR chem</small>
-              {row.has_drugage && <small className="da-badge">DrugAge lifespan compound</small>}
             </td>
           </tr>;
         })}</tbody>
       </table></div>
-      {limit < filtered.length && <p><button type="button" onClick={() => setLimit(limit + pageSize)}>Show more targets ({filtered.length - limit} remaining)</button></p>}
+      {limit < filtered.length && <p><button type="button" onClick={() => setLimit(limit + pageSize)}>Show more ({filtered.length - limit} remaining)</button></p>}
     </> : <p>No targets match all selected criteria.</p>}
+
+    {selectedTarget && (
+      <div className="gd-backdrop" role="presentation" onClick={e => { if (e.target === e.currentTarget) setSelectedId(null); }}>
+        <aside className="gd-panel" role="dialog" aria-modal="true" aria-label={`Target profile for ${selectedTarget.symbol}`}>
+          <div className="gd-head">
+            <div>
+              <h2>{selectedTarget.symbol}</h2>
+              <p>NCBI {selectedTarget.entrez} | {selectedTarget.layer_count ?? 0}/10 human evidence layers</p>
+            </div>
+            <button type="button" className="qj-close" onClick={() => setSelectedId(null)} aria-label="Close target details">Close</button>
+          </div>
+          <div className="gd-body">
+            <div className="sl-actions">
+              <a className="sl-primary-link" href={sitePath(`?view=atlas&node=${encodeURIComponent(selectedTarget.id)}`)}>Open on Atlas</a>
+              <a className="sl-link" href={sitePath(`cascade/?gene=${encodeURIComponent(selectedTarget.symbol)}&action=inhibit`)}>Simulate cascade</a>
+              <a className="sl-link" href={entityPath(selectedTarget.id)}>Full records</a>
+              <button
+                type="button"
+                className={pinnedIds.has(selectedTarget.id) ? 'pin-btn pinned' : 'pin-btn'}
+                onClick={() => toggleShortlistGene({ id: selectedTarget.id, symbol: selectedTarget.symbol })}
+              >
+                {pinnedIds.has(selectedTarget.id) ? 'Pinned' : 'Pin'}
+              </button>
+              <button type="button" onClick={() => {
+                const doc = buildTargetDossierMarkdown(data, selectedTarget.id);
+                if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
+              }}>Dossier (MD)</button>
+            </div>
+
+            {selectedTarget.clinical && (
+              <section className="td-section">
+                <h3>Clinical &amp; safety</h3>
+                <dl className="td-dl">
+                  <div><dt>Max stage</dt><dd>{formatStage(selectedTarget.clinical.max_clinical_stage) || 'Preclinical'} ({selectedTarget.clinical.clinical_drug_count} drugs)</dd></div>
+                  {selectedTarget.clinical.indication_scope && (
+                    <div><dt>Trial scope</dt><dd>{selectedTarget.clinical.indication_scope.replaceAll('_', ' ')} ({selectedTarget.clinical.non_oncology_drug_count ?? 0} non-onc, {selectedTarget.clinical.oncology_only_drug_count ?? 0} onc-only)</dd></div>
+                  )}
+                  {selectedTarget.clinical.top_drugs.length > 0 && (
+                    <div><dt>Top drugs</dt><dd>{selectedTarget.clinical.top_drugs.slice(0, 4).map(d => d.name).join(', ')}</dd></div>
+                  )}
+                  <div><dt>DepMap / LOEUF</dt><dd>{selectedTarget.clinical.is_essential === true ? 'Essential' : selectedTarget.clinical.is_essential === false ? 'Non-essential' : 'n/a'}{selectedTarget.clinical.gnomad_loeuf != null ? `, LOEUF ${selectedTarget.clinical.gnomad_loeuf.toFixed(3)}` : ''}</dd></div>
+                  <div><dt>Safety flags</dt><dd>{selectedTarget.clinical.safety_liability_count > 0 ? selectedTarget.clinical.safety_events.join(', ') : 'None recorded'}</dd></div>
+                  {(selectedTarget.clinical.hq_probes?.length ?? 0) > 0 && (
+                    <div><dt>HQ probes</dt><dd>{selectedTarget.clinical.hq_probes!.join(', ')}</dd></div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            <section className="td-section">
+              <h3>Human genetics &amp; diseases</h3>
+              <dl className="td-dl">
+                <div><dt>LongevityMap</dt><dd>{selectedTarget.longevitymap ? `${selectedTarget.longevitymap.significant} significant / ${selectedTarget.longevitymap.studies} studies` : 'None'}</dd></div>
+                <div><dt>ClinVar</dt><dd>{selectedTarget.clinical?.clinvar_count ? selectedTarget.clinical.clinvar_diseases.join('; ') : 'None'}</dd></div>
+                <div><dt>Age diseases</dt><dd>{selectedTarget.age_diseases?.length ? selectedTarget.age_diseases.map(d => d.name).join(', ') : 'None'}</dd></div>
+              </dl>
+            </section>
+
+            <section className="td-section">
+              <h3>Aging, senescence &amp; signaling</h3>
+              <dl className="td-dl">
+                <div><dt>GenAge</dt><dd>{selectedTarget.genage_basis || 'Not listed'}</dd></div>
+                <div><dt>CellAge</dt><dd>{selectedTarget.cellage_effect ? `${selectedTarget.cellage_effect} (${selectedTarget.cellage_cancer === 'No' ? 'non-cancer' : selectedTarget.cellage_cancer === 'Yes' ? 'cancer' : 'mixed'})` : 'None'}</dd></div>
+                {selectedTarget.expression_signature && (
+                  <div><dt>Expression</dt><dd>{selectedTarget.expression_signature.direction} (p={formatP(selectedTarget.expression_signature.p_value)})</dd></div>
+                )}
+                {selectedTarget.senmayo && (
+                  <div><dt>SenMayo SASP</dt><dd>{selectedTarget.senmayo.state} ({selectedTarget.senmayo.classification})</dd></div>
+                )}
+                <div><dt>SIGNOR / DrugAge</dt><dd>{selectedTarget.causal_in ?? 0} in, {selectedTarget.causal_out ?? 0} out; {selectedTarget.chemical_count ?? 0} chemicals{selectedTarget.has_drugage ? ' (DrugAge)' : ''}</dd></div>
+              </dl>
+            </section>
+
+            {selectedTarget.tissue_expression && (
+              <section className="td-section">
+                <h3>Human organ expression (GTEx)</h3>
+                <p className="muted" style={{ margin: '0 0 8px', fontSize: '.84rem' }}>
+                  {selectedTarget.tissue_expression.breadth.replaceAll('_', ' ')} ({selectedTarget.tissue_expression.expressed_organs}/10 aging organs &gt;= 1 TPM)
+                </p>
+                <div className="organ-bars">
+                  {Object.entries(selectedTarget.tissue_expression.organs)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 6)
+                    .map(([org, tpm]) => {
+                      const pct = Math.min(100, Math.round((tpm / Math.max(1, selectedTarget.tissue_expression!.top_organ_tpm)) * 100));
+                      return <div key={org} className="organ-bar-row">
+                        <span className="organ-name">{org}</span>
+                        <span className="organ-track"><span className="organ-fill" style={{ width: `${pct}%` }} /></span>
+                        <span className="organ-val">{tpm.toFixed(1)}</span>
+                      </div>;
+                    })}
+                </div>
+              </section>
+            )}
+
+            {selectedTarget.plasma_biomarker && (
+              <section className="td-section">
+                <h3>Human plasma aging biomarker</h3>
+                <dl className="td-dl">
+                  <div>
+                    <dt>Trajectory with age</dt>
+                    <dd>
+                      {selectedTarget.plasma_biomarker.direction.replaceAll('_', ' ')}
+                      {selectedTarget.plasma_biomarker.age_qval != null ? ` (q=${selectedTarget.plasma_biomarker.age_qval.toExponential(1)})` : ''}
+                    </dd>
+                  </div>
+                  {selectedTarget.plasma_biomarker.organ_clock && (
+                    <div><dt>Organ plasma clock</dt><dd>{selectedTarget.plasma_biomarker.organ_clock}</dd></div>
+                  )}
+                  {selectedTarget.plasma_biomarker.protage && (
+                    <div><dt>UKB ProtAge</dt><dd>{selectedTarget.plasma_biomarker.protage20 ? 'ProtAge20 core mortality biomarker' : 'ProtAge clock protein'}</dd></div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.mouse_ko && (
+              <section className="td-section">
+                <h3>Mouse knockout model (IMPC/MGI, non-human)</h3>
+                <dl className="td-dl">
+                  <div><dt>Viability</dt><dd>{selectedTarget.mouse_ko.developmental_lethal ? 'Developmentally lethal (use inducible Cre)' : 'Viable adult KO'}</dd></div>
+                  {selectedTarget.mouse_ko.lifespan_extended && <div><dt>Lifespan</dt><dd>Extended lifespan</dd></div>}
+                  {selectedTarget.mouse_ko.premature_aging_or_short_life && <div><dt>Aging</dt><dd>{selectedTarget.mouse_ko.aging_lifespan_phenotypes.slice(0, 3).join(', ')}</dd></div>}
+                  <div><dt>Exemplars</dt><dd>{selectedTarget.mouse_ko.top_phenotypes.slice(0, 4).join('; ')}</dd></div>
+                </dl>
+              </section>
+            )}
+          </div>
+        </aside>
+      </div>
+    )}
   </div>;
 }

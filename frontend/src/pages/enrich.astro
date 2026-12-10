@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GeneEnrichWorkbench from '../components/GeneEnrichWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Gene-set enrichment | HALO" description="Test a list of human genes for senescence polarity, GenAge inclusion basis, Reactome aging processes, opposing switchpoint reactions, SIGNOR causal edges and curated chemical modulators.">
-  <h1>Aging and senescence gene-set enrichment</h1>
-  <p>Paste differentially expressed genes, CRISPR hits or candidate aging targets to test enrichment across HALO's 1,060-gene atlas, inspect internal SIGNOR causal signaling and find curated chemical modulators.</p>
+<BaseLayout title="Gene-set enrichment | HALO" description="Analyze human gene lists or Up/Down DEG signatures for aging enrichment, causal subnetworks and reversing compounds.">
+  <h1>Gene-set enrichment</h1>
+  <p>Analyze human gene lists or Up/Down DEG signatures for aging enrichment, causal networks and reversing compounds.</p>
   <div class="enrich-page"><GeneEnrichWorkbench client:load /></div>
   <noscript><p>Enable JavaScript to run enrichment in the browser, or download <a href={isPages ? sitePath('data/cross-source.json') : sitePath('api/v1/export/cross-source')}>cross-source.json</a>.</p></noscript>
 </BaseLayout>
@@ -13,13 +13,13 @@ import { isPages, sitePath } from '../lib/site';
 <style>
   .enrich-page { max-width: 1080px; }
   .enrich-page :global(.enrich-tabs) {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px;
+    display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
   }
   .enrich-page :global(.enrich-tabs button[role="tab"]) {
-    padding: 6px 14px; font-weight: 600; border: 1px solid var(--line); background: #fff; border-radius: var(--radius);
+    padding: 8px 2px; font-weight: 500; border: 0; border-bottom: 2px solid transparent; background: transparent; border-radius: 0; color: var(--subtle);
   }
   .enrich-page :global(.enrich-tabs button[aria-selected="true"]) {
-    background: var(--selection); border-color: var(--focus); color: var(--link);
+    background: transparent; border-color: var(--link); color: var(--link); font-weight: 600;
   }
   .enrich-page :global(.sig-inputs) {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;
@@ -35,8 +35,9 @@ import { isPages, sitePath } from '../lib/site';
   .enrich-page :global(.enrich-summary-bar) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px 20px; padding: 12px 14px; background: var(--selection); border: 1px solid var(--line); border-radius: 3px; }
   .enrich-page :global(.enrich-status) { margin: 0 0 4px; }
   .enrich-page :global(.enrich-method), .enrich-page :global(.enrich-unmatched) { margin: 0 0 4px; font-size: .86rem; color: var(--subtle); max-width: 72ch; }
-  .enrich-page :global(.enrich-actions) { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .enrich-page :global(.action-link) { display: inline-block; padding: 6px 10px; background: #fff; border: 1px solid var(--control-border); border-radius: 3px; text-decoration: none; font-weight: 600; font-size: .9rem; }
+  .enrich-page :global(.enrich-actions) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .enrich-page :global(.enrich-actions button), .enrich-page :global(.action-link) { padding: 5px 10px; font-size: .84rem; border-radius: var(--radius); }
+  .enrich-page :global(.action-link) { display: inline-block; background: #fff; border: 1px solid var(--control-border); text-decoration: none; font-weight: 600; }
   .enrich-page :global(.enrich-results section) { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
   .enrich-page :global(.enrich-results h2) { margin: 0 0 8px; }
   .enrich-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }

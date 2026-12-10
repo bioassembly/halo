@@ -150,12 +150,52 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
   }, [pathwayGenes, graph, visibleAtlasGenes]);
   const comparisonId = useMemo(() => {
     const symbol = comparisonQuery.trim().toLowerCase();
-    return symbol ? pathwayGenes.find(gene => gene.label.toLowerCase() === symbol)?.id : undefined;
-  }, [comparisonQuery, pathwayGenes]);
+    if (!symbol) return undefined;
+    return pathwayGenes.find(gene => gene.label.toLowerCase() === symbol)?.id
+      ?? [...highlighted, ...hiddenGenes].find(id => graph.entities.get(id)?.label.toLowerCase() === symbol);
+  }, [comparisonQuery, pathwayGenes, highlighted, hiddenGenes, graph]);
   const comparisonHidden = !!comparisonId && hiddenGenes.has(comparisonId);
+  const comparisonHighlighted = !!comparisonId && !comparisonHidden && highlighted.has(comparisonId);
   const comparisonOptions = useMemo(() => pathwayGenes.map(gene => <option key={gene.id} value={gene.label} />), [pathwayGenes]);
   const highlightedNames = useMemo(() => genes.filter(gene => highlighted.has(gene.id)).map(gene => gene.label), [genes, highlighted]);
   const hiddenNames = useMemo(() => pathwayGenes.filter(gene => hiddenGenes.has(gene.id)).map(gene => gene.label), [pathwayGenes, hiddenGenes]);
+  const allHighlightedGenes = useMemo(
+    () => [...highlighted]
+      .map(id => graph.entities.get(id))
+      .filter((gene): gene is NonNullable<typeof gene> => Boolean(gene && gene.type === 'Gene'))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+    [graph, highlighted],
+  );
+  const allHiddenGenes = useMemo(
+    () => [...hiddenGenes]
+      .map(id => graph.entities.get(id))
+      .filter((gene): gene is NonNullable<typeof gene> => Boolean(gene && gene.type === 'Gene'))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+    [graph, hiddenGenes],
+  );
+  const clearHighlights = () => {
+    changeHighlights(new Set(), false);
+    if (comparisonId && highlighted.has(comparisonId)) setComparisonQuery('');
+  };
+  const removeHighlight = (id: string) => {
+    const next = new Set(highlighted);
+    next.delete(id);
+    changeHighlights(next, only);
+    if (comparisonId === id) setComparisonQuery('');
+  };
+  const restoreHidden = (id?: string) => {
+    if (!id) {
+      setHiddenGenes(new Set());
+      if (comparisonId && hiddenGenes.has(comparisonId)) setComparisonQuery('');
+      return;
+    }
+    setHiddenGenes(prev => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    if (comparisonId === id) setComparisonQuery('');
+  };
   const width = Math.max(160, size.width);
   const overview = useMemo(() => networkFigure(genes, pairs, width), [genes, pairs, width]);
   const getSpacedFigure = useMemo(() => {
@@ -373,10 +413,19 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
       <div>
         <label htmlFor="network-comparison-gene">Highlight or hide a gene</label>
         <input id="network-comparison-gene" list="network-comparison-options" placeholder="Symbol" autoComplete="off"
-          value={comparisonQuery} onChange={e => setComparisonQuery(e.target.value)} />
+          value={comparisonQuery} onChange={e => setComparisonQuery(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && comparisonId && !comparisonHidden) {
+              e.preventDefault();
+              changeHighlights(toggleGene(highlighted, comparisonId), only);
+            } else if (e.key === 'Escape') {
+              setComparisonQuery('');
+            }
+          }} />
         <datalist id="network-comparison-options">{comparisonOptions}</datalist>
         <button type="button" disabled={!comparisonId || comparisonHidden}
-          aria-pressed={!!comparisonId && !comparisonHidden && highlighted.has(comparisonId)}
+          aria-pressed={comparisonHighlighted}
+          title={comparisonHighlighted ? 'Click to remove highlight' : 'Highlight gene on the map'}
           onClick={() => comparisonId && changeHighlights(toggleGene(highlighted, comparisonId), only)}>Highlight</button>
         <button type="button" disabled={!comparisonId}
           onClick={() => comparisonId && setHiddenGenes(ids => toggleGene(ids, comparisonId))}>
@@ -384,13 +433,55 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
         </button>
         {highlighted.size > 0 && <button type="button" onClick={() => changeHighlights(highlighted, !only)}>
           {only ? 'Show all genes in view' : 'Show only highlighted genes'}</button>}
+        {highlighted.size > 0 && <button type="button" className="net-reset-btn" onClick={clearHighlights}>
+          Clear highlights</button>}
+        {hiddenGenes.size > 0 && <button type="button" className="net-reset-btn" onClick={() => restoreHidden()}>
+          Restore hidden</button>}
         {highlightedNames.length === 2 && <a href={genePairPath(highlightedNames[0], highlightedNames[1])}>
           Compare {highlightedNames.join(' and ')}</a>}
       </div>
-      <p role="status">{[
-        highlightedNames.length ? 'Highlighted ' + highlightedNames.join(', ') : '',
-        hiddenNames.length ? 'Hidden ' + hiddenNames.join(', ') : ''
-      ].filter(Boolean).join(' · ')}</p>
+      <div className="network-status-row">
+        <p role="status">{[
+          highlightedNames.length
+            ? 'Highlighted ' + highlightedNames.join(', ')
+            : allHighlightedGenes.length
+              ? 'Highlighted outside view: ' + allHighlightedGenes.map(g => g.label).join(', ')
+              : '',
+          hiddenNames.length ? 'Hidden ' + hiddenNames.join(', ') : '',
+        ].filter(Boolean).join('; ')}</p>
+        {(allHighlightedGenes.length > 0 || allHiddenGenes.length > 0) && (
+          <div className="network-active-chips" role="group" aria-label="Remove highlighted or hidden genes">
+            {allHighlightedGenes.slice(0, 12).map(gene => (
+              <button
+                key={`hl-${gene.id}`}
+                type="button"
+                className="net-chip net-chip-hl"
+                aria-label={`Remove highlight for ${gene.label}`}
+                onClick={() => removeHighlight(gene.id)}
+              >
+                {gene.label} <span aria-hidden="true">&times;</span>
+              </button>
+            ))}
+            {allHighlightedGenes.length > 12 && (
+              <span className="net-chip-more">+{allHighlightedGenes.length - 12} more</span>
+            )}
+            {allHiddenGenes.slice(0, 12).map(gene => (
+              <button
+                key={`hd-${gene.id}`}
+                type="button"
+                className="net-chip net-chip-hd"
+                aria-label={`Restore hidden gene ${gene.label}`}
+                onClick={() => restoreHidden(gene.id)}
+              >
+                Hidden: {gene.label} <span aria-hidden="true">&times;</span>
+              </button>
+            ))}
+            {allHiddenGenes.length > 12 && (
+              <span className="net-chip-more">+{allHiddenGenes.length - 12} hidden</span>
+            )}
+          </div>
+        )}
+      </div>
     </div>
     <div className="network-heading">
       <div><h2 id="network-title">{title}</h2>
@@ -509,7 +600,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
           <button type="button" aria-label="Zoom out" aria-controls="network-plot"
             disabled={zoom === 1} onClick={() => zoomBy(-zoomStep)}>−</button>
           <span aria-live="polite">{Math.round(zoom * 100)}%</span>
-          <button type="button" aria-label="Reset view" aria-controls="network-plot" onClick={resetView}>Reset</button>
+          <button type="button" aria-label="Reset view" title="Reset zoom and pan" aria-controls="network-plot" onClick={resetView}>Reset</button>
         </div>
       </div>
     </div>

@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CrosstalkWorkbench from '../components/CrosstalkWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Hallmark crosstalk and feedback loops | HALO" wide description="Explore the 14 by 14 inter-hallmark SIGNOR causal signaling and BioGRID physical bridge matrix, 225 global signed causal feedback loops and 784 causal-vs-senescence paradoxes.">
-  <h1>Inter-hallmark crosstalk, feedback loops and paradoxes</h1>
-  <p>Move beyond siloed aging hallmarks by auditing directed SIGNOR causal flow and BioGRID physical bridges across all 14 Reactome aging processes, inspecting global 2-node and 3-node signed feedback loops and separating cell-context mismatches from true causal-vs-senescence paradoxes.</p>
+<BaseLayout title="Hallmark crosstalk | HALO" wide description="Explore inter-hallmark signaling, signed feedback loops, senescence paradoxes and age-related disease proxies.">
+  <h1>Hallmark crosstalk</h1>
+  <p>Inspect directed inter-hallmark signaling, signed feedback loops, senescence paradoxes and 12 age-related diseases.</p>
   <div class="crosstalk-page"><CrosstalkWorkbench client:load /></div>
   <noscript><p>Enable JavaScript for interactive crosstalk exploration or download <a href={isPages ? sitePath('data/feedback-loops.tsv') : sitePath('api/v1/export/cross-source/feedback-loops.tsv')}>feedback-loops.tsv</a>.</p></noscript>
 </BaseLayout>

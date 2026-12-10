@@ -23,46 +23,7 @@ for (const pathway of diagrams.pathways) {
 }
 ---
 <BaseLayout wide>
-  <div class="home-head">
-    <div>
-      <h1>Aging genes and pathways</h1>
-      <p class="home-subtitle">Explore 1,060 human aging genes across 12 open-license datasets, or jump straight to a research workbench below (press Ctrl+K anytime).</p>
-    </div>
-  </div>
-  <details class="task-launcher" id="halo-task-launcher" open>
-    <summary>Start by research question (5 analytical workbenches)</summary>
-    <div class="launcher-grid">
-      <a class="launcher-card" href={sitePath('targets/')}>
-        <strong>1. Triage druggable targets</strong>
-        <span>Filter 1,060 genes by Open Targets clinical drugs, LongevityMap genetics, SenMayo SASP, LOEUF and safety.</span>
-      </a>
-      <a class="launcher-card" href={sitePath('cascade/')}>
-        <strong>2. Simulate causal cascades</strong>
-        <span>Perturb a gene, drug or 2-drug combo to trace 1-to-2-hop SIGNOR ripples and feedback loops.</span>
-      </a>
-      <a class="launcher-card" href={sitePath('crosstalk/')}>
-        <strong>3. Audit hallmark crosstalk</strong>
-        <span>Inspect 14x14 hallmark signaling, 225 feedback loops, 784 paradoxes and 12 age-related diseases.</span>
-      </a>
-      <a class="launcher-card" href={sitePath('enrich/')}>
-        <strong>4. Analyze a gene list</strong>
-        <span>Paste DEGs or CRISPR hits for Fisher + BH-FDR enrichment and 2-hop reversing compounds.</span>
-      </a>
-      <a class="launcher-card" href={sitePath('compare/')}>
-        <strong>5. Compare two genes</strong>
-        <span>Trace shortest signed causal paths, shared Reactome switchpoints and BioGRID assays.</span>
-      </a>
-    </div>
-  </details>
-  <script is:inline>
-    (() => {
-      const p = new URLSearchParams(location.search);
-      if (p.has('node') || p.has('pathway') || p.has('step') || p.has('molecule') || p.has('reactome')) {
-        const el = document.getElementById('halo-task-launcher');
-        if (el) el.removeAttribute('open');
-      }
-    })();
-  </script>
+  <h1>Aging genes and pathways</h1>
   <div class="home-map">
     <ResearchGraphIsland pathwayCount={pathways.pathways.length} diagramCount={diagrams.pathways.length}
       sourceDiagramCount={Object.keys(figures).length} excerptReactions={excerptReactions} client:load />
@@ -78,7 +39,7 @@ for (const pathway of diagrams.pathways) {
       <a href="https://signor.uniroma2.it/">SIGNOR</a> directed causal signaling,
       <a href="https://genomics.senescence.info/drugs/">DrugAge</a>,
       <a href="https://genomics.senescence.info/longevity/">LongevityMap</a>,
-      <a href="https://platform.opentargets.org/">Open Targets</a> clinical drugs, age-related disease proxies, LOEUF and wet-lab probes, and
+      <a href="https://platform.opentargets.org/">Open Targets</a> clinical drugs, age-related disease proxies, GTEx organs, mouse knockouts and LOEUF, and
       <a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> human conditions.
       <a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Graph methods</a>
     </p>
@@ -88,28 +49,6 @@ for (const pathway of diagrams.pathways) {
 </BaseLayout>
 
 <style>
-  .home-head h1 { margin-bottom: 4px; }
-  .home-subtitle { margin: 0 0 12px; color: var(--subtle); font-size: .92rem; max-width: 82ch; }
-  .task-launcher {
-    margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--radius);
-    background: var(--wash); padding: 8px 12px;
-  }
-  .task-launcher summary {
-    cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--ink);
-    list-style-position: outside; margin-left: 14px;
-  }
-  .launcher-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 8px; margin-top: 10px;
-  }
-  .launcher-card {
-    display: grid; gap: 3px; padding: 9px 11px; background: #fff;
-    border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none;
-    transition: border-color .12s ease, background-color .12s ease;
-  }
-  .launcher-card:hover { border-color: var(--focus); background: var(--selection); }
-  .launcher-card strong { font-size: .9rem; color: var(--link); }
-  .launcher-card span { font-size: .8rem; line-height: 1.38; color: var(--subtle); }
   .map-notes { border-top: 1px solid var(--line); margin: 24px 0 0; max-width: 960px; }
   .map-notes > p { max-width: 76ch; }
   .home-map :global(.graph-views) { gap: 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 15px; }

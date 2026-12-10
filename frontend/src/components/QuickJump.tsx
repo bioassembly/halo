@@ -307,11 +307,12 @@ export default function QuickJump() {
       ref={triggerRef}
       type="button"
       className="quick-jump-trigger"
+      aria-label="Quick jump search"
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={openModal}
     >
-      <span className="qj-label">Quick jump</span>
+      <span className="qj-label">Search</span>
       <kbd className="qj-kbd">Ctrl K</kbd>
     </button>
 

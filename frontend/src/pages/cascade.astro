@@ -3,22 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CascadeWorkbench from '../components/CascadeWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Causal perturbation cascade | HALO" wide description="Simulate inhibiting or activating any human aging gene or applying a curated chemical modulator to trace 1-to-2-hop signed SIGNOR causal cascades, downstream senescence polarity balance and feedback loops.">
-  <h1>Signed causal perturbation cascade</h1>
-  <p>Trace 1-to-2-hop downstream causal ripples across human aging genes from inhibiting or activating a target gene, or from applying a curated SIGNOR chemical modulator (with HAGR DrugAge lifespan links). Inspect predicted downstream directions, conflicting paths, CellAge senescence polarity shifts and feedback loops.</p>
+<BaseLayout title="Causal cascade | HALO" wide description="Simulate 1-to-2-hop signed SIGNOR causal ripples from a gene, compound or two-arm combination.">
+  <h1>Perturbation cascade</h1>
+  <p>Simulate 1-to-2-hop signed SIGNOR causal ripples from a gene, compound or two-arm combination.</p>
   <div class="cascade-page"><CascadeWorkbench client:load /></div>
   <noscript><p>Enable JavaScript to simulate signed causal cascades, or download <a href={isPages ? sitePath('data/causal-interactions.tsv') : sitePath('api/v1/export/cross-source/causal-interactions.tsv')}>causal-interactions.tsv</a>.</p></noscript>
 </BaseLayout>
 
 <style>
   .cascade-page :global(.cascade-tabs) {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px;
+    display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
   }
   .cascade-page :global(.cascade-tabs button[role="tab"]) {
-    padding: 6px 14px; font-weight: 600; border: 1px solid var(--line); background: #fff; border-radius: 3px;
+    padding: 8px 2px; font-weight: 500; border: 0; border-bottom: 2px solid transparent; background: transparent; border-radius: 0; color: var(--subtle);
   }
   .cascade-page :global(.cascade-tabs button[aria-selected="true"]) {
-    background: var(--selection); border-color: var(--focus); color: var(--link);
+    background: transparent; border-color: var(--link); color: var(--link); font-weight: 600;
   }
   .cascade-page :global(.combo-controls) {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;

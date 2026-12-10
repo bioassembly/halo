@@ -3,30 +3,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TargetWorkbench from '../components/TargetWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Aging target workbench | HALO" wide description="Filter and prioritize all 1,060 human aging genes transparently across GenAge, CellAge, senescence expression signatures, LongevityMap human genetics, SIGNOR causal signaling, Reactome switchpoints and chemical modulators.">
-  <h1>Human aging target workbench</h1>
-  <p>Filter and rank all 1,060 human aging genes across ten independent, SHA-256-verified evidence layers without opaque black-box scores: GenAge, CellAge perturbations, CellAge expression meta-signatures, SenMayo in-vivo SASP (Saul et al., 2022), LongevityMap human longevity genetics, SIGNOR causal signaling, Reactome opposing-senescence reactions, curated chemical modulators (with DrugAge lifespan links), Open Targets 26.09 clinical drugs, tractability and safety liabilities, and NCBI ClinVar human clinical conditions.</p>
+<BaseLayout title="Aging targets | HALO" wide description="Filter and compare all 1,060 human aging genes across aging biology, human genetics, clinical drugs, organ expression and mouse knockout models.">
+  <h1>Aging targets</h1>
+  <p>Filter 1,060 human aging genes across aging biology, human genetics, clinical drugs, GTEx organs and mouse models.</p>
   <div class="targets-page"><TargetWorkbench client:load /></div>
   <noscript><p>Enable JavaScript for interactive filtering or download <a href={isPages ? sitePath('data/target-profiles.tsv') : sitePath('api/v1/export/cross-source/target-profiles.tsv')}>target-profiles.tsv</a>.</p></noscript>
 </BaseLayout>
 
 <style>
-  .targets-page :global(.target-presets) {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; font-size: .86rem;
-  }
-  .targets-page :global(.target-presets span) { font-weight: 600; color: var(--subtle); }
-  .targets-page :global(.target-presets button) { font-size: .82rem; padding: 4px 9px; }
   .targets-page :global(.target-filters) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end;
-    gap: 10px 14px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); align-items: end;
+    gap: 12px 14px; padding: 14px 16px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
   }
-  .targets-page :global(.target-filters > label), .targets-page :global(.more-filters-grid > label) { display: grid; gap: 4px; font-size: .86rem; font-weight: 600; min-width: 0; }
-  .targets-page :global(.target-filters :is(input[type=search], select)) { width: 100%; min-width: 0; font-weight: 400; }
-  .targets-page :global(.more-filters) {
-    grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--line);
+  .targets-page :global(.target-filters > label), .targets-page :global(.more-filters-grid > label) {
+    display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--subtle); min-width: 0;
   }
+  .targets-page :global(.target-filters :is(input[type=search], select)) { width: 100%; min-width: 0; font-weight: 400; font-size: .9rem; color: var(--ink); }
+  .targets-page :global(.more-filters) { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--line); }
   .targets-page :global(.more-filters summary) {
-    cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--link);
+    cursor: pointer; font-weight: 600; font-size: .85rem; color: var(--link);
     display: inline-flex; align-items: center; gap: 7px; list-style: none;
   }
   .targets-page :global(.more-filters summary::-webkit-details-marker) { display: none; }
@@ -34,34 +29,46 @@ import { isPages, sitePath } from '../lib/site';
   .targets-page :global(.more-filters[open] summary::before) { transform: rotate(90deg); }
   .targets-page :global(.adv-badge) {
     padding: 1px 7px; border-radius: 999px; background: var(--selection);
-    border: 1px solid #b8d3dc; font-size: .76rem; color: var(--link);
+    border: 1px solid #c3dbe3; font-size: .75rem; color: var(--link);
   }
   .targets-page :global(.more-filters-grid) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end;
-    gap: 10px 14px; margin: 10px 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); align-items: end;
+    gap: 10px 14px; margin: 12px 0;
   }
-  .targets-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
+  .targets-page :global(.table-scroll) { position: relative; overflow-x: auto; max-width: 100%; }
   .targets-page :global(.target-checks) {
-    grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px;
-    padding-top: 6px; border-top: 1px solid var(--line); font-size: .86rem;
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 18px;
+    padding-top: 10px; border-top: 1px solid var(--line); font-size: .85rem;
   }
-  .targets-page :global(.target-checks label) { display: inline-flex; align-items: center; gap: 5px; }
+  .targets-page :global(.target-checks label) { display: inline-flex; align-items: center; gap: 6px; }
   .targets-page :global(.target-bar) {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px 16px; margin: 14px 0 10px;
+    gap: 8px 16px; margin: 18px 0 10px; font-size: .9rem;
   }
-  .targets-page :global(.target-bar p) { margin: 0; }
-  .targets-page :global(.target-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .9rem; }
-  .targets-page :global(.target-table) { font-size: .88rem; }
-  .targets-page :global(.target-table small) { display: block; font-weight: 400; color: var(--subtle); }
-  .targets-page :global(.sig-tag) { font-weight: 600; }
+  .targets-page :global(.target-bar p) { margin: 0; color: var(--subtle); }
+  .targets-page :global(.target-bar strong) { color: var(--ink); }
+  .targets-page :global(.target-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .88rem; }
+  .targets-page :global(.target-table) { font-size: .9rem; }
+  .targets-page :global(.target-table th[scope="row"]) { font-weight: 600; }
+  .targets-page :global(.target-table small) { display: block; font-weight: 400; font-size: .81rem; color: var(--subtle); margin-top: 2px; }
+  .targets-page :global(.target-gene-cell) { display: flex; align-items: center; gap: 8px; }
+  .targets-page :global(.target-row-btns) { display: flex; align-items: center; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+  .targets-page :global(.target-row-btns button) { padding: 3px 9px; font-size: .8rem; }
   .targets-page :global(.sig-overexpressed) { color: #991b1b; }
   .targets-page :global(.sig-underexpressed) { color: #1d4ed8; }
   .targets-page :global(.da-badge) { color: #166534; font-weight: 600; }
-  .targets-page :global(.stage-tag) { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .76rem; font-weight: 700; }
-  .targets-page :global(.stage-approved) { background: #e8f7ee; color: #166534; }
-  .targets-page :global(.stage-clinical) { background: #e8f0fe; color: #1d4ed8; }
+  .targets-page :global(.stage-tag) { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: .76rem; font-weight: 600; }
+  .targets-page :global(.stage-approved) { background: #eaf7ef; color: #166534; }
+  .targets-page :global(.stage-clinical) { background: #edf3fe; color: #1d4ed8; }
+  .targets-page :global(.stage-caution) { background: #fef3eb; color: #9a3412; }
+  .targets-page :global(.td-section) { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .targets-page :global(.td-section:last-child) { border-bottom: 0; }
+  .targets-page :global(.td-section h3) { margin: 0 0 8px; font-size: .92rem; color: var(--subtle); text-transform: uppercase; letter-spacing: .04em; }
+  .targets-page :global(.td-dl) { display: grid; gap: 6px; margin: 0; font-size: .88rem; }
+  .targets-page :global(.td-dl > div) { display: flex; justify-content: space-between; gap: 12px; }
+  .targets-page :global(.td-dl dt) { font-weight: 500; color: var(--subtle); }
+  .targets-page :global(.td-dl dd) { margin: 0; text-align: right; color: var(--ink); font-weight: 500; max-width: 62%; }
   @media (max-width: 680px) {
-    .targets-page :global(.target-table :is(th, td)) { font-size: .81rem; padding: 6px 4px; }
+    .targets-page :global(.target-table :is(th, td)) { font-size: .82rem; padding: 8px 6px; }
   }
 </style>

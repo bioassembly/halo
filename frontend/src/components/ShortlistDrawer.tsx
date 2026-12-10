@@ -105,16 +105,18 @@ export default function ShortlistDrawer() {
   const symbols = items.map(i => i.symbol);
   const ids = items.map(i => i.id);
 
+  if (!items.length && !open) return null;
+
   return <>
     <button
       ref={triggerRef}
       type="button"
-      className={items.length > 0 ? 'shortlist-trigger has-items' : 'shortlist-trigger'}
+      className="shortlist-trigger"
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={() => setOpen(true)}
     >
-      Shortlist{items.length > 0 ? ` (${items.length})` : ''}
+      Shortlist ({items.length})
     </button>
 
     {open && (

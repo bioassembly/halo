@@ -326,6 +326,19 @@ async function checkAtlasComparison(page, size) {
     assert.deepEqual(await marked(), ['gene:egfr', 'gene:tp53'], 'Pathway filtering lost the comparison');
     await activate('Highlight');
     assert.deepEqual(await marked(), ['gene:egfr'], 'Highlight should toggle off');
+    await page.getByRole('button', {name:'Show only highlighted genes', exact:true}).click();
+    assert.equal(await plot.locator('[data-gene]').count(), 1, 'Show only highlighted should narrow the atlas');
+    assert.equal(new URL(page.url()).searchParams.get('scope'), 'highlighted');
+    await page.getByRole('button', {name:'Clear highlights', exact:true}).click();
+    assert.deepEqual(await marked(), [], 'Clear highlights should remove all highlights');
+    assert.equal(await plot.locator('[data-gene]').count(), 1060, 'Clear highlights should restore all atlas genes');
+    assert.equal(new URL(page.url()).searchParams.get('highlight'), null, 'Clear highlights should remove highlight URL params');
+    assert.equal(new URL(page.url()).searchParams.get('scope'), null, 'Clear highlights should remove scope URL param');
+    await compare.fill('TP53');
+    await activate('Highlight');
+    assert.deepEqual(await marked(), ['gene:tp53']);
+    await page.getByRole('button', {name:'Remove highlight for TP53', exact:true}).click();
+    assert.deepEqual(await marked(), [], 'Clicking highlight chip remove should unhighlight TP53');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Comparison controls overflow on ' + size);
   } finally {
     if (touch) {
@@ -988,6 +1001,14 @@ async function inspectLayouts(page, base) {
     assert.equal(new URL(pathwayLink, base).href, new URL('?pathway=mtor&molecule=mtor', base).href);
     await page.getByLabel('Filter aging records').selectOption('genage_release');
     assert.equal(await page.getByRole('link', {name:'PMID 31219803'}).count(), 0);
+    await page.getByRole('tab', {name:/Clinical & safety/}).click();
+    await page.getByRole('heading', {name:/Clinical drugs & tractability/}).waitFor();
+    await page.getByRole('tab', {name:/Expression & mouse model/}).click();
+    await page.getByRole('heading', {name:/Human organ expression across 10 aging tissues/}).waitFor();
+    await page.getByRole('heading', {name:/Mammalian mouse knockout model/}).waitFor();
+    await page.getByRole('tab', {name:/Network & signaling/}).click();
+    await page.getByRole('heading', {name:/SIGNOR 4\.0 directed causal signaling/}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Entity profile page overflows');
     assert.equal(new URL(page.url()).pathname, new URL('entity/', base).pathname);
 
     await page.goto(new URL('explorer/', base).href);
@@ -1064,6 +1085,7 @@ async function inspectLayouts(page, base) {
       ['mouse-knockouts.tsv', 891],
       ['tissue-expression.tsv', 1058],
       ['clinical-indications.tsv', 255],
+      ['plasma-biomarkers.tsv', 438],
       ['causal-interactions.tsv', 2545],
       ['chemical-modulators.tsv', 325],
       ['compound-hallmark-screen.tsv', 226],
@@ -1125,6 +1147,7 @@ async function inspectLayouts(page, base) {
     await page.getByRole('button', {name:/DNA damage and p53 checkpoint/}).click();
     await page.getByText(/Matched 10 of 10 input terms/).waitFor();
     await page.getByRole('table', {name:'Reactome aging process enrichment'}).getByText('Cellular Senescence', {exact:true}).waitFor();
+    await page.getByRole('tab', {name:/Causal network/}).click();
     await page.getByRole('heading', {name:/Internal SIGNOR directed causal subnetwork/}).waitFor();
     await page.getByRole('link', {name:'Highlight matched genes on Atlas', exact:true}).waitFor();
     const [enrichGml] = await Promise.all([
@@ -1135,23 +1158,30 @@ async function inspectLayouts(page, base) {
     assert.match(enrichGmlText, /<graphml/);
     assert.match(enrichGmlText, /SIGNOR_causal/);
     await page.getByRole('button', {name:/SenMayo in-vivo SASP panel/}).click();
+    await page.getByRole('tab', {name:'Enrichment & SASP', exact:true}).click();
     await page.getByRole('heading', {name:/SenMayo in-vivo SASP benchmark \(16 of 125 matched\)/}).waitFor();
+    await page.getByRole('tab', {name:/Drugs & regulators/}).click();
     await page.getByRole('heading', {name:/2-hop compound directional reversibility and repurposing/}).waitFor();
     await page.getByRole('heading', {name:/Upstream SIGNOR master regulators/}).waitFor();
     await page.getByRole('tab', {name:'Bidirectional DEG signature (Up + Down)', exact:true}).click();
     await page.getByRole('button', {name:/mTOR hyperactivation vs autophagy/}).click();
     await page.getByRole('heading', {name:/Bidirectional 2-hop causal compound reversal/}).waitFor();
+    await page.getByRole('tab', {name:/Master regulators/}).click();
     await page.getByRole('heading', {name:/Bidirectional upstream SIGNOR master switch regulators/}).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Enrich page overflows');
     await page.goto(new URL('targets/', base).href);
     await page.getByText(/1,060 human aging targets/).waitFor();
-    await page.getByRole('button', {name:'SenMayo in-vivo SASP targets with clinical drugs'}).click();
+    const presetSelect = page.getByLabel('Preset view', {exact:true});
+    await presetSelect.selectOption('SenMayo in-vivo SASP targets with clinical drugs');
     await page.getByText(/15 human aging targets/).waitFor();
     await page.getByRole('link', {name:'IL6', exact:true}).waitFor();
-    await page.getByRole('button', {name:'Approved-drug, non-essential targets with human genetics'}).click();
+    await page.getByRole('button', {name:'Details', exact:true}).first().click();
+    await page.getByRole('dialog', {name:/Target profile for/}).waitFor();
+    await page.getByRole('button', {name:'Close target details', exact:true}).click();
+    await presetSelect.selectOption('Approved-drug, non-essential targets with human genetics');
     await page.getByText(/21 human aging targets/).waitFor();
     await page.getByRole('link', {name:'TERT', exact:true}).waitFor();
-    await page.getByRole('button', {name:'Human genetics + non-cancer senescence + compound'}).click();
+    await presetSelect.selectOption('Human genetics + non-cancer senescence + compound');
     await page.getByText(/12 human aging targets/).waitFor();
     await page.getByRole('region', {name:'Active filters'}).getByRole('button', {name:/Remove filter LongevityMap/}).waitFor();
     await page.getByRole('link', {name:'MTOR', exact:true}).waitFor();

@@ -466,12 +466,6 @@ export default function CascadeWorkbench() {
       </button>
     </div>
 
-    <p className="mode-guide">
-      {tab === 'single' && <><strong>Single perturbation:</strong> Pick a gene or curated drug to simulate 1-to-2-hop downstream SIGNOR signaling, senescence balance and feedback loops.</>}
-      {tab === 'combo' && <><strong>Combination (2-arm synergy):</strong> Compare two simultaneous perturbations to find convergent targets, opposing buffers and intercepted feedback loops.</>}
-      {tab === 'screen' && <><strong>Compound screener:</strong> Rank all {compoundOptions.length} SIGNOR compounds by aging hallmark reach, or pick an anchor drug to find orthogonal loop-canceling partners.</>}
-    </p>
-
     {tab === 'single' ? <>
       <div className="cascade-presets">
         <span>Presets:</span>
@@ -549,6 +543,15 @@ export default function CascadeWorkbench() {
               <strong className="st-down">{result.summary.decreased} predicted decreased</strong>,{' '}
               <strong className="st-conflict">{result.summary.conflicting} conflicting</strong>.{' '}
               Detected <strong>{countLabel(result.summary.feedback_loops, 'signed feedback loop')}</strong>.
+              {result.summary.plasma_pd_readouts && result.summary.plasma_pd_readouts.age_associated > 0 && (
+                <>
+                  {' '}Reaches <strong>{result.summary.plasma_pd_readouts.age_associated}</strong> age-associated human plasma biomarkers
+                  ({result.summary.plasma_pd_readouts.counter_aging} counter-aging, {result.summary.plasma_pd_readouts.pro_aging} pro-aging
+                  {result.summary.plasma_pd_readouts.top_readouts.length > 0
+                    ? `: ${result.summary.plasma_pd_readouts.top_readouts.slice(0, 5).map(r => r.symbol).join(', ')}`
+                    : ''}).
+                </>
+              )}
             </p>
             <p className="cascade-caveat">{result.disclaimer}</p>
           </div>
@@ -570,14 +573,6 @@ export default function CascadeWorkbench() {
             <button type="button" onClick={() => downloadText(JSON.stringify(result, null, 2) + '\n', 'application/json', 'halo-causal-cascade.json')}>Download JSON</button>
           </div>
         </div>
-
-        <nav className="section-jump" aria-label="Jump to cascade section">
-          <span>Jump to:</span>
-          <a href="#cascade-diagram-wrap">Cascade diagram</a>
-          <a href="#sen-balance-title">Senescence balance</a>
-          <a href="#loops-title">Feedback loops ({result.summary.feedback_loops})</a>
-          <a href="#affected-heading">Downstream genes ({result.affected.length})</a>
-        </nav>
 
         <div id="cascade-diagram-wrap"><CascadeDiagram result={result} /></div>
 

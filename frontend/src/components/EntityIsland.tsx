@@ -1,6 +1,6 @@
-import { entityPath, genePairPath, sitePath } from "../lib/site";
-import { useEffect, useState } from 'react';
-import { api, type EntityDetail } from '../lib/api';
+import { entityPath, genePairPath, sitePath } from '../lib/site';
+import { useEffect, useMemo, useState } from 'react';
+import { api, type CrossSourceIndex, type EntityDetail } from '../lib/api';
 import { buildTargetDossierMarkdown } from '../lib/dossier';
 import { downloadText } from '../lib/download';
 import { readShortlist, subscribeShortlist, toggleShortlistGene } from '../lib/shortlist';
@@ -10,29 +10,93 @@ import PathwayMemberships from './PathwayMemberships';
 import GeneReactionLink from './GeneReactionLink';
 import InteractionRecords from './InteractionRecords';
 
+type ProfileTab = 'overview' | 'network' | 'clinical' | 'expression';
+
+function formatStage(stage: string | null | undefined) {
+  if (!stage) return '';
+  if (stage === 'APPROVAL') return 'Approved drug';
+  return stage.replaceAll('_', ' ').replace(/^PHASE/i, 'Phase');
+}
+
+function initialTabFromHash(): ProfileTab {
+  if (typeof location === 'undefined') return 'overview';
+  if (location.hash === '#physical-interactions' || location.hash.startsWith('#record-biogrid-')) {
+    return 'network';
+  }
+  return 'overview';
+}
+
 export default function EntityIsland() {
   const [detail, setDetail] = useState<EntityDetail | null>(null);
+  const [cross, setCross] = useState<CrossSourceIndex | null>(null);
   const [error, setError] = useState('');
+  const [tab, setTab] = useState<ProfileTab>(initialTabFromHash);
   const [partner, setPartner] = useState('');
   const [agingFilter, setAgingFilter] = useState('');
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+
   useEffect(() => {
     setPinnedIds(new Set(readShortlist().map(g => g.id)));
     return subscribeShortlist(items => setPinnedIds(new Set(items.map(g => g.id))));
   }, []);
+
   useEffect(() => {
     const id = new URLSearchParams(location.search).get('id');
     if (!id) { setError('Select a gene in the explorer.'); return; }
-    api.entity(id).then(setDetail).catch(e => setError(e instanceof Error ? e.message : 'Unable to load gene records.'));
+    let active = true;
+    api.entity(id)
+      .then(result => {
+        if (!active) return;
+        setDetail(result);
+        if (location.hash.startsWith('#record-')) {
+          const rid = location.hash.slice('#record-'.length);
+          const rel = result.relations.find(r => r.id === rid);
+          if (rel?.extraction_method === 'biogrid_release') setTab('network');
+        }
+      })
+      .catch(e => { if (active) setError(e instanceof Error ? e.message : 'Unable to load gene records.'); });
+    if (id.startsWith('gene:')) {
+      api.crossSource()
+        .then(cs => { if (active) setCross(cs); })
+        .catch(() => {});
+    }
+    return () => { active = false; };
   }, []);
+
   useEffect(() => {
     if (detail && location.hash.startsWith('#record-')) {
       document.getElementById(location.hash.slice(1))?.focus();
     }
-  }, [detail]);
-  if (error) return <p role="alert">{error} <a href={sitePath("explorer/")}>Browse genes</a></p>;
-  if (!detail) return <p>Loading gene records…</p>;
-  const { entity, relations } = detail;
+  }, [detail, tab]);
+
+  const entity = detail?.entity;
+  const profile = useMemo(() => {
+    if (!entity || entity.type !== 'Gene' || !cross) return undefined;
+    const entrez = entity.ids?.entrez;
+    if (entrez && cross.gene_profiles[entrez]) return cross.gene_profiles[entrez];
+    return Object.values(cross.gene_profiles).find(p => p.id === entity.id);
+  }, [entity, cross]);
+
+  const causal = useMemo(() => {
+    if (!entity || entity.type !== 'Gene' || !cross?.causal_interactions) {
+      return { outgoing: [], incoming: [] };
+    }
+    return {
+      outgoing: cross.causal_interactions.filter(c => c.from_id === entity.id),
+      incoming: cross.causal_interactions.filter(c => c.to_id === entity.id),
+    };
+  }, [entity, cross]);
+
+  const chemicals = useMemo(() => {
+    if (!entity || entity.type !== 'Gene' || !cross?.chemical_modulators) return [];
+    return cross.chemical_modulators.filter(c => c.gene_id === entity.id);
+  }, [entity, cross]);
+
+  if (error) return <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>;
+  if (!detail || !entity) return <p role="status">Loading gene records...</p>;
+
+  const { relations } = detail;
+  const isGene = entity.type === 'Gene';
   const pathwayLinks = pathways.pathways.flatMap(pathway => {
     const molecule = pathway.nodes.find(node => node.gene === entity.id);
     return molecule ? [{ label: pathway.title, url: sitePath(`?pathway=${pathway.id}&molecule=${molecule.id}`) }] : [];
@@ -42,63 +106,573 @@ export default function EntityIsland() {
   const agingShown = aging.filter(r => !agingFilter || (agingFilter === 'genage_release'
     ? r.extraction_method === agingFilter : r.evidence.some(e => e.reported_effect === agingFilter)));
   const interactions = relations.filter(r => r.extraction_method === 'biogrid_release').map(r => ({
-    relation: r, other: r.from === entity.id ? r.to : r.from
+    relation: r, other: r.from === entity.id ? r.to : r.from,
   })).sort((a, b) => detail.labels[a.other].localeCompare(detail.labels[b.other]));
-  const shown = interactions.filter(item => detail.labels[item.other].toLowerCase().includes(partner.trim().toLowerCase()));
+  const shownInteractions = interactions.filter(item =>
+    detail.labels[item.other].toLowerCase().includes(partner.trim().toLowerCase()),
+  );
+
+  const cl = profile?.clinical ?? null;
+  const mko = profile?.mouse_ko ?? null;
+  const tex = profile?.tissue_expression ?? null;
+  const pb = profile?.plasma_biomarker ?? null;
+  const causalTotal = causal.outgoing.length + causal.incoming.length;
+  const hasClinicalTab = Boolean(cl || (profile?.age_diseases?.length ?? 0) > 0 || profile?.longevitymap);
+  const hasExpressionTab = Boolean(tex || mko || pb || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
+
+  const modalities = cl
+    ? [cl.sm_tractable && 'Small molecule', cl.ab_tractable && 'Antibody', cl.protac_tractable && 'PROTAC'].filter(Boolean)
+    : [];
+
+  const sortedOrgans = tex
+    ? Object.entries(tex.organs).sort((a, b) => b[1] - a[1])
+    : [];
+  const maxOrganTpm = tex ? Math.max(1, tex.top_organ_tpm) : 1;
+
+  const downloadDossier = () => {
+    const run = (cs: CrossSourceIndex) => {
+      const doc = buildTargetDossierMarkdown(cs, entity.id);
+      if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
+    };
+    if (cross) run(cross);
+    else api.crossSource().then(run).catch(() => {});
+  };
+
   return <>
-    <div className="entity-heading"><h1>{entity.label}</h1>
-    {(entity.name || !!entity.aliases?.length) && <p>{entity.name} {!!entity.aliases?.length && '(also listed as ' + entity.aliases.join(', ') + ')'}</p>}
-    <p className="entity-links"><a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
-      {entity.type === 'Gene' && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Simulate {entity.label} cascade</a>}
-      {entity.type === 'Gene' && <a href={sitePath(`targets/?q=${encodeURIComponent(entity.label)}`)}>View in target workbench</a>}
-      {entity.type === 'Gene' && <a href={genePairPath(entity.label)}>Compare {entity.label} with another gene</a>}
-      {entity.type === 'Gene' && (
-        <button
-          type="button"
-          className={pinnedIds.has(entity.id) ? 'pin-btn pinned' : 'pin-btn'}
-          aria-pressed={pinnedIds.has(entity.id)}
-          onClick={() => toggleShortlistGene({ id: entity.id, symbol: entity.label })}
-        >
-          {pinnedIds.has(entity.id) ? 'Pinned in shortlist' : 'Pin to shortlist'}
-        </button>
+    <header className="entity-header">
+      <div className="entity-title-row">
+        <h1>{entity.label}</h1>
+      </div>
+      {(entity.name || !!entity.aliases?.length) && (
+        <p className="entity-subtitle">
+          {entity.name}
+          {!!entity.aliases?.length && ` (aliases: ${entity.aliases.join(', ')})`}
+        </p>
       )}
-      {entity.type === 'Gene' && <button type="button" onClick={() => {
-        api.crossSource().then(cs => {
-          const doc = buildTargetDossierMarkdown(cs, entity.id);
-          if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
-        }).catch(() => {});
-      }}>Download target dossier (MD)</button>}
-      <GeneReactionLink entrez={entity.ids?.entrez} />
-      {!!interactions.length && <a href="#physical-interactions">Physical interactions ({interactions.length} partners)</a>}
-      {pathwayLinks.map(link => <a key={link.url} href={link.url}>View in {link.label}</a>)}
-    </p>
-    </div>
-    <details><summary>Identifiers</summary><dl>{Object.entries({HALO: entity.id, ...entity.ids}).map(([k,v]) =>
-      <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
-    {entity.type === 'Gene' && <PathwayMemberships entrez={entity.ids?.entrez} />}
-    <h2>Aging records ({aging.length})</h2>
-    {!!effects.length && <label className="evidence-filter">Filter aging records <select value={agingFilter} onChange={event => setAgingFilter(event.target.value)}>
-      <option value="">All aging records</option>
-      {aging.some(r => r.extraction_method === 'genage_release') && <option value="genage_release">GenAge catalogue</option>}
-      {effects.map(effect => <option key={effect} value={effect}>{effect === 'Unclear' ? 'Unclear effect' : `${effect} senescence`}</option>)}
-    </select></label>}
-    {!aging.length && <p>No published aging records for this entity.</p>}
-    {agingShown.map(r => <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card aging-card">
-      <p><a href={entityPath(r.from)}>{detail.labels[r.from]}</a> {r.type.toLowerCase().replaceAll('_', ' ')}{' '}
-        <a href={entityPath(r.to)}>{detail.labels[r.to]}</a></p>
-      <p className="muted">{r.curator_status === 'source_curated' ? 'Curated by the source database' : 'Approved in HALO'}{r.confidence != null && ', curator score ' + r.confidence}</p>
-      <EvidenceList evidence={r.evidence} />
-      <small>Record <code>{r.id}</code></small>
-    </article>)}
-    {entity.type === 'Gene' && <section id="physical-interactions">
-      <h2>Physical interactions</h2>
-      <p>BioGRID records physical associations between gene products. The experimental method determines whether an observation shows binding, co-complex membership or another form of association.</p>
-      {!!interactions.length ? <>
-        <label className="evidence-filter">Filter by partner gene <input type="search" value={partner} onChange={event => setPartner(event.target.value)} /></label>
-        {!shown.length && <p>No matching partners.</p>}
-        {shown.map(({ relation, other }) => <InteractionRecords key={relation.id} relation={relation}
-          labels={detail.labels} partnerId={other} initialOpen={location.hash === '#record-' + relation.id} />)}
-      </> : <p>No BioGRID partners in this release.</p>}
-    </section>}
+      {isGene && profile && (
+        <div className="entity-badges" aria-label="Gene translational summary">
+          <span className="e-badge">{profile.layer_count ?? 0}/10 human layers</span>
+          {cl && cl.clinical_drug_count > 0 ? (
+            <span className={`e-badge ${cl.indication_scope === 'oncology_only' ? 'caution' : cl.max_clinical_stage === 'APPROVAL' ? 'approved' : 'clinical'}`}>
+              {cl.indication_scope === 'non_oncology_approved'
+                ? 'Non-oncology approved'
+                : cl.indication_scope === 'oncology_only'
+                  ? 'Oncology-only clinical'
+                  : formatStage(cl.max_clinical_stage) || 'Clinical'} ({cl.clinical_drug_count})
+            </span>
+          ) : (
+            <span className="e-badge">Preclinical</span>
+          )}
+          {profile.cellage_effect && (
+            <span className="e-badge">
+              {profile.cellage_effect} senescence{profile.cellage_cancer === 'No' ? ' (non-cancer)' : profile.cellage_cancer === 'Yes' ? ' (cancer)' : ''}
+            </span>
+          )}
+          {profile.senmayo && <span className="e-badge">SenMayo SASP: {profile.senmayo.state}</span>}
+          {pb && pb.direction !== 'invariant' && (
+            <span className="e-badge">
+              Plasma: {pb.direction === 'increases' ? 'rises with age' : pb.direction === 'decreases' ? 'falls with age' : 'UKB ProtAge'}
+              {pb.organ_clock ? ` (${pb.organ_clock})` : ''}
+            </span>
+          )}
+          {tex?.top_organ && <span className="e-badge">{tex.breadth.replaceAll('_', ' ')} ({tex.expressed_organs}/10 organs)</span>}
+          {mko && <span className="e-badge model">Mouse KO: {mko.developmental_lethal ? 'lethal' : 'viable'}</span>}
+        </div>
+      )}
+
+      <div className="entity-actions">
+        {isGene && (
+          <button
+            type="button"
+            className={pinnedIds.has(entity.id) ? 'pin-btn pinned' : 'pin-btn'}
+            aria-pressed={pinnedIds.has(entity.id)}
+            onClick={() => toggleShortlistGene({ id: entity.id, symbol: entity.label })}
+          >
+            {pinnedIds.has(entity.id) ? 'Pinned in shortlist' : 'Pin to shortlist'}
+          </button>
+        )}
+        {isGene && (
+          <button type="button" onClick={downloadDossier}>Download target dossier (MD)</button>
+        )}
+        <a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
+        {isGene && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Simulate {entity.label} cascade</a>}
+        {isGene && <a href={genePairPath(entity.label)}>Compare {entity.label} with another gene</a>}
+        {isGene && <a href={sitePath(`targets/?q=${encodeURIComponent(entity.label)}`)}>View in target workbench</a>}
+      </div>
+
+      <div className="entity-secondary-links">
+        <GeneReactionLink entrez={entity.ids?.entrez} />
+        {isGene && !!interactions.length && (
+          <button
+            type="button"
+            className="text-btn"
+            onClick={() => {
+              setTab('network');
+              requestAnimationFrame(() => document.getElementById('physical-interactions')?.scrollIntoView({ behavior: 'smooth' }));
+            }}
+          >
+            Physical interactions ({interactions.length} partners)
+          </button>
+        )}
+        {pathwayLinks.map(link => <a key={link.url} href={link.url}>View in {link.label}</a>)}
+      </div>
+
+      <div className="entity-meta-row">
+        <details>
+          <summary>Identifiers</summary>
+          <dl className="entity-id-dl">
+            {Object.entries({ HALO: entity.id, ...entity.ids }).map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </details>
+        {isGene && <PathwayMemberships entrez={entity.ids?.entrez} />}
+      </div>
+    </header>
+
+    {isGene && (
+      <div className="sub-tabs" role="tablist" aria-label="Gene profile sections">
+        <button type="button" role="tab" aria-selected={tab === 'overview'} onClick={() => setTab('overview')}>
+          Overview &amp; aging ({aging.length})
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'network'} onClick={() => setTab('network')}>
+          Network &amp; signaling ({causalTotal + interactions.length})
+        </button>
+        {hasClinicalTab && (
+          <button type="button" role="tab" aria-selected={tab === 'clinical'} onClick={() => setTab('clinical')}>
+            Clinical &amp; safety{cl?.clinical_drug_count ? ` (${cl.clinical_drug_count})` : ''}
+          </button>
+        )}
+        {hasExpressionTab && (
+          <button type="button" role="tab" aria-selected={tab === 'expression'} onClick={() => setTab('expression')}>
+            Expression &amp; mouse model
+          </button>
+        )}
+      </div>
+    )}
+
+    {(!isGene || tab === 'overview') && (
+      <>
+        {isGene && profile && (
+          <div className="overview-grid" aria-label="Translational profile summary">
+            <section className="ov-card">
+              <h2>Aging &amp; senescence</h2>
+              <dl className="ov-dl">
+                <div><dt>GenAge basis</dt><dd>{profile.genage_basis ?? 'Not listed'}</dd></div>
+                <div>
+                  <dt>CellAge perturbation</dt>
+                  <dd>
+                    {profile.cellage_effect
+                      ? `${profile.cellage_effect}${profile.cellage_cancer === 'No' ? ' (non-cancer)' : profile.cellage_cancer === 'Yes' ? ' (cancer)' : ''}`
+                      : 'No record'}
+                  </dd>
+                </div>
+                <div><dt>Senescence expression</dt><dd>{profile.expression_signature ? profile.expression_signature.direction : 'Not significant'}</dd></div>
+                <div><dt>SenMayo SASP</dt><dd>{profile.senmayo ? `${profile.senmayo.state} (${profile.senmayo.classification})` : 'Not in panel'}</dd></div>
+                <div>
+                  <dt>LongevityMap</dt>
+                  <dd>{profile.longevitymap ? `${profile.longevitymap.significant} significant of ${profile.longevitymap.studies} studies` : 'No human study'}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="ov-card">
+              <h2>Clinical &amp; tractability</h2>
+              <dl className="ov-dl">
+                <div>
+                  <dt>Clinical drugs</dt>
+                  <dd>{cl && cl.clinical_drug_count > 0 ? `${formatStage(cl.max_clinical_stage) || 'Clinical'} (${cl.clinical_drug_count})` : 'None'}</dd>
+                </div>
+                {cl?.indication_scope && (
+                  <div>
+                    <dt>Trial scope</dt>
+                    <dd>{cl.indication_scope.replaceAll('_', ' ')}</dd>
+                  </div>
+                )}
+                <div><dt>Modalities</dt><dd>{modalities.length ? modalities.join(', ') : 'None flagged'}</dd></div>
+                <div><dt>Wet-lab HQ probes</dt><dd>{cl?.hq_probes?.length ? cl.hq_probes.slice(0, 3).join(', ') : 'None'}</dd></div>
+                <div><dt>SIGNOR chemicals</dt><dd>{chemicals.length}{profile.has_drugage ? ' (includes DrugAge)' : ''}</dd></div>
+              </dl>
+            </section>
+
+            <section className="ov-card">
+              <h2>Safety &amp; disease genetics</h2>
+              <dl className="ov-dl">
+                <div>
+                  <dt>DepMap essentiality</dt>
+                  <dd>{cl?.is_essential === true ? 'Essential in human cells' : cl?.is_essential === false ? 'Non-essential' : 'Not assessed'}</dd>
+                </div>
+                <div><dt>gnomAD LOEUF</dt><dd>{cl?.gnomad_loeuf != null ? cl.gnomad_loeuf.toFixed(2) : 'n/a'}</dd></div>
+                <div><dt>Safety liabilities</dt><dd>{cl ? cl.safety_liability_count : 0}{cl?.is_cancer_driver ? ' (cancer driver)' : ''}</dd></div>
+                <div><dt>Age-related diseases</dt><dd>{profile.age_diseases?.length ? `${profile.age_diseases.length} of 12 indications` : 'None'}</dd></div>
+                <div><dt>ClinVar conditions</dt><dd>{cl?.clinvar_count ?? 0}</dd></div>
+              </dl>
+            </section>
+
+            <section className="ov-card">
+              <h2>Human organs &amp; mouse KO</h2>
+              <dl className="ov-dl">
+                <div>
+                  <dt>GTEx breadth</dt>
+                  <dd>{tex ? `${tex.breadth.replaceAll('_', ' ')} (${tex.expressed_organs}/10 organs)` : 'n/a'}</dd>
+                </div>
+                {pb && (
+                  <div>
+                    <dt>Blood plasma aging</dt>
+                    <dd>
+                      {pb.direction.replaceAll('_', ' ')}
+                      {pb.organ_clock ? ` (${pb.organ_clock} clock)` : ''}
+                      {pb.protage20 ? ', ProtAge20' : pb.protage ? ', ProtAge' : ''}
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Mouse KO (non-human)</dt>
+                  <dd>
+                    {mko
+                      ? `${mko.developmental_lethal ? 'Developmentally lethal' : 'Viable adult KO'}${mko.lifespan_extended ? ', extended lifespan' : mko.premature_aging_or_short_life ? ', premature aging' : ''}`
+                      : 'No IMPC/MGI record'}
+                  </dd>
+                </div>
+              </dl>
+              {sortedOrgans.length > 0 && (
+                <div className="organ-bars" aria-label="Top human GTEx aging organs">
+                  {sortedOrgans.slice(0, 3).map(([organ, tpm]) => (
+                    <div key={organ} className="organ-bar-row">
+                      <span className="organ-name">{organ}</span>
+                      <span className="organ-track"><span className="organ-fill" style={{ width: `${Math.min(100, Math.round((tpm / maxOrganTpm) * 100))}%` }} /></span>
+                      <span className="organ-val">{tpm.toFixed(1)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        <section className="section-block">
+          <h2>Aging records ({aging.length})</h2>
+          {!!effects.length && (
+            <label className="evidence-filter">Filter aging records{' '}
+              <select value={agingFilter} onChange={event => setAgingFilter(event.target.value)}>
+                <option value="">All aging records</option>
+                {aging.some(r => r.extraction_method === 'genage_release') && <option value="genage_release">GenAge catalogue</option>}
+                {effects.map(effect => <option key={effect} value={effect}>{effect === 'Unclear' ? 'Unclear effect' : `${effect} senescence`}</option>)}
+              </select>
+            </label>
+          )}
+          {!aging.length && <p className="muted">No published aging records for this entity.</p>}
+          {agingShown.map(r => (
+            <article key={r.id} id={'record-' + r.id} tabIndex={-1} className="card aging-card">
+              <p>
+                <a href={entityPath(r.from)}>{detail.labels[r.from]}</a> {r.type.toLowerCase().replaceAll('_', ' ')}{' '}
+                <a href={entityPath(r.to)}>{detail.labels[r.to]}</a>
+              </p>
+              <p className="muted">
+                {r.curator_status === 'source_curated' ? 'Curated by the source database' : 'Approved in HALO'}
+                {r.confidence != null && ', curator score ' + r.confidence}
+              </p>
+              <EvidenceList evidence={r.evidence} />
+              <small>Record <code>{r.id}</code></small>
+            </article>
+          ))}
+        </section>
+      </>
+    )}
+
+    {isGene && tab === 'network' && (
+      <>
+        {causalTotal > 0 && (
+          <section className="section-block">
+            <h2>SIGNOR 4.0 directed causal signaling ({causalTotal})</h2>
+            <p className="section-note">
+              Curated signed causal signaling edges involving {entity.label}.{' '}
+              {causal.outgoing.length > 0 && (
+                <>
+                  <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Simulate inhibiting {entity.label}</a>
+                  {' or '}
+                  <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=activate`)}>activating {entity.label}</a>.
+                </>
+              )}
+            </p>
+            <div className="causal-columns">
+              <div className="causal-box">
+                <h3>{entity.label} regulates ({causal.outgoing.length})</h3>
+                {causal.outgoing.length > 0 ? (
+                  <ul className="causal-list">
+                    {causal.outgoing.slice(0, 30).map(edge => (
+                      <li key={`out-${edge.to_id}`}>
+                        <span className={`pol-tag pol-${edge.polarity}`}>{edge.polarity}</span>
+                        <a href={entityPath(edge.to_id)}><strong>{edge.to}</strong></a>
+                        {(edge.mechanisms.length > 0 || edge.residues.length > 0) && (
+                          <small>{[edge.mechanisms[0], edge.residues.slice(0, 2).join(', ')].filter(Boolean).join(' at ')}</small>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="muted">No curated outgoing SIGNOR targets in HALO.</p>}
+              </div>
+              <div className="causal-box">
+                <h3>Regulators of {entity.label} ({causal.incoming.length})</h3>
+                {causal.incoming.length > 0 ? (
+                  <ul className="causal-list">
+                    {causal.incoming.slice(0, 30).map(edge => (
+                      <li key={`in-${edge.from_id}`}>
+                        <a href={entityPath(edge.from_id)}><strong>{edge.from}</strong></a>
+                        <span className={`pol-tag pol-${edge.polarity}`}>{edge.polarity}</span>
+                        <span>{entity.label}</span>
+                        {(edge.mechanisms.length > 0 || edge.residues.length > 0) && (
+                          <small>{[edge.mechanisms[0], edge.residues.slice(0, 2).join(', ')].filter(Boolean).join(' at ')}</small>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="muted">No curated upstream SIGNOR regulators in HALO.</p>}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {chemicals.length > 0 && (
+          <section className="section-block">
+            <h2>Chemical modulators ({chemicals.length})</h2>
+            <p className="section-note">
+              Compounds modulating {entity.label} in SIGNOR 4.0. Any linked HAGR DrugAge lifespan results reflect non-human model organisms.
+            </p>
+            <div className="table-scroll">
+              <table className="data-table" aria-label={`Chemical modulators of ${entity.label}`}>
+                <thead>
+                  <tr>
+                    <th scope="col">Compound</th>
+                    <th scope="col">Action</th>
+                    <th scope="col">Mechanism / reference</th>
+                    <th scope="col">DrugAge (non-human)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {chemicals.map(chem => (
+                    <tr key={`${chem.compound}-${chem.gene_id}`}>
+                      <th scope="row">
+                        <a href={sitePath(`cascade/?compound=${encodeURIComponent(chem.compound)}`)}>{chem.compound}</a>
+                      </th>
+                      <td><span className={`pol-tag pol-${chem.polarity}`}>{chem.polarity}</span></td>
+                      <td>
+                        {chem.mechanisms.join(', ') || 'Direct modulation'}
+                        {chem.pmids[0] && (
+                          <> (<a href={`https://pubmed.ncbi.nlm.nih.gov/${chem.pmids[0]}/`} target="_blank" rel="noreferrer">PMID {chem.pmids[0]}</a>)</>
+                        )}
+                      </td>
+                      <td>
+                        {chem.drugage
+                          ? `${chem.drugage.significant_increases}/${chem.drugage.assays} lifespan-extending assays (${chem.drugage.species.slice(0, 3).join(', ')})`
+                          : <span className="muted">Not in DrugAge</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        <section id="physical-interactions" className="section-block">
+          <h2>Physical interactions ({interactions.length})</h2>
+          <p className="section-note">
+            BioGRID records physical associations between gene products. The experimental method determines whether an observation shows binding, co-complex membership or another form of association.
+          </p>
+          {!!interactions.length ? (
+            <>
+              <label className="evidence-filter">Filter by partner gene{' '}
+                <input type="search" value={partner} onChange={event => setPartner(event.target.value)} />
+              </label>
+              {!shownInteractions.length && <p className="muted">No matching partners.</p>}
+              {shownInteractions.map(({ relation, other }) => (
+                <InteractionRecords
+                  key={relation.id}
+                  relation={relation}
+                  labels={detail.labels}
+                  partnerId={other}
+                  initialOpen={location.hash === '#record-' + relation.id}
+                />
+              ))}
+            </>
+          ) : <p className="muted">No BioGRID partners in this release.</p>}
+        </section>
+      </>
+    )}
+
+    {isGene && tab === 'clinical' && hasClinicalTab && (
+      <>
+        {cl && (
+          <section className="section-block">
+            <h2>Clinical drugs &amp; tractability (Open Targets 26.09)</h2>
+            <p className="section-note">
+              Target record{' '}
+              <a href={`https://platform.opentargets.org/target/${cl.ensembl_id}`} target="_blank" rel="noreferrer">{cl.ensembl_id}</a>
+              {' '}joining ChEMBL clinical trial precedence, non-oncology trial scope, chemical probes and safety flags.
+            </p>
+            <div className="overview-grid">
+              <div className="ov-card">
+                <h2>Drugs &amp; trial scope</h2>
+                <dl className="ov-dl">
+                  <div><dt>Max clinical stage</dt><dd>{cl.max_clinical_stage ? `${formatStage(cl.max_clinical_stage)} (${cl.clinical_drug_count} drugs)` : 'No clinical drug'}</dd></div>
+                  {cl.indication_scope && (
+                    <div>
+                      <dt>Indication scope</dt>
+                      <dd>{cl.indication_scope.replaceAll('_', ' ')} ({cl.non_oncology_drug_count ?? 0} non-onc, {cl.oncology_only_drug_count ?? 0} onc-only)</dd>
+                    </div>
+                  )}
+                  <div><dt>Modalities</dt><dd>{modalities.length ? modalities.join(', ') : 'None flagged'}</dd></div>
+                  {!!cl.hq_probes?.length && <div><dt>HQ chemical probes</dt><dd>{cl.hq_probes.join(', ')}</dd></div>}
+                </dl>
+                {cl.top_drugs.length > 0 && (
+                  <div className="chip-list" aria-label="Top clinical drugs">
+                    {cl.top_drugs.map(d => (
+                      <span key={d.id} className="soft-chip">{d.name} ({formatStage(d.stage)})</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="ov-card">
+                <h2>Human safety &amp; constraint</h2>
+                <dl className="ov-dl">
+                  <div><dt>DepMap essentiality</dt><dd>{cl.is_essential === true ? 'Essential in human cells' : cl.is_essential === false ? 'Non-essential' : 'Not assessed'}</dd></div>
+                  <div><dt>gnomAD LOEUF</dt><dd>{cl.gnomad_loeuf != null ? cl.gnomad_loeuf.toFixed(3) : 'n/a'}</dd></div>
+                  <div><dt>Cancer driver flag</dt><dd>{cl.is_cancer_driver ? 'Flagged human cancer driver' : 'Not flagged'}</dd></div>
+                  <div><dt>Safety liabilities</dt><dd>{cl.safety_liability_count}</dd></div>
+                </dl>
+                {cl.safety_events.length > 0 && (
+                  <div className="chip-list" aria-label="Safety events">
+                    {cl.safety_events.map(ev => <span key={ev} className="soft-chip">{ev}</span>)}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {cl.clinvar_diseases.length > 0 && (
+              <div className="ov-card">
+                <h2>ClinVar human Mendelian conditions ({cl.clinvar_count})</h2>
+                <div className="chip-list">
+                  {cl.clinvar_diseases.map(cond => <span key={cond} className="soft-chip">{cond}</span>)}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {(profile?.age_diseases?.length ?? 0) > 0 && (
+          <section className="section-block">
+            <h2>Age-related disease proxies ({profile!.age_diseases!.length} of 12)</h2>
+            <p className="section-note">Open Targets 26.09 human genetic and clinical trial association scores for 12 canonical late-life indications.</p>
+            <div className="table-scroll">
+              <table className="data-table" aria-label={`Age-related disease associations for ${entity.label}`}>
+                <thead>
+                  <tr>
+                    <th scope="col">Disease</th>
+                    <th scope="col">Human genetics score</th>
+                    <th scope="col">Clinical trial score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {profile!.age_diseases!.map(d => (
+                    <tr key={d.id}>
+                      <th scope="row"><a href={sitePath(`targets/?disease=${encodeURIComponent(d.id)}`)}>{d.name}</a></th>
+                      <td>{d.g != null ? d.g.toFixed(3) : <span className="muted">None</span>}</td>
+                      <td>{d.c != null ? d.c.toFixed(3) : <span className="muted">None</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </>
+    )}
+
+    {isGene && tab === 'expression' && hasExpressionTab && (
+      <>
+        {tex && (
+          <section className="section-block">
+            <h2>Human organ expression across 10 aging tissues (GTEx)</h2>
+            <p className="section-note">
+              Breadth: <strong>{tex.breadth.replaceAll('_', ' ')}</strong> ({tex.expressed_organs} of 10 aging organs &gt;= 1 TPM)
+              {tex.top_organ ? `, highest in ${tex.top_organ} (${tex.top_organ_tpm.toFixed(1)} median TPM).` : '.'}
+              {cl?.subcellular_locations?.length ? ` Subcellular localization: ${cl.subcellular_locations.join(', ')}.` : ''}
+            </p>
+            <div className="ov-card">
+              <div className="organ-bars" aria-label="Human GTEx median TPM across 10 aging organs">
+                {sortedOrgans.map(([organ, tpm]) => (
+                  <div key={organ} className="organ-bar-row">
+                    <span className="organ-name">{organ}</span>
+                    <span className="organ-track">
+                      <span className="organ-fill" style={{ width: `${Math.min(100, Math.round((tpm / maxOrganTpm) * 100))}%` }} />
+                    </span>
+                    <span className="organ-val">{tpm.toFixed(1)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {pb && (
+          <section className="section-block">
+            <h2>Circulating human plasma aging biomarker</h2>
+            <p className="section-note">
+              Quantified in adult human blood plasma (Oh et al. 2023 Nature, N=3,774 healthy humans, CC BY 4.0{pb.protage ? '; cross-validated in Argentieri et al. 2024 UK Biobank ProtAge, N=45,441, CC BY 4.0' : ''}).
+            </p>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                <div><dt>Age trajectory in blood</dt><dd>{pb.direction.replaceAll('_', ' ')}</dd></div>
+                {pb.age_beta != null && pb.age_qval != null && (
+                  <div><dt>Healthy human aging slope</dt><dd>beta {pb.age_beta >= 0 ? '+' : ''}{pb.age_beta.toFixed(5)}, q={pb.age_qval.toExponential(2)}</dd></div>
+                )}
+                {pb.organ_clock && (
+                  <div><dt>Organ plasma clock</dt><dd>{pb.organ_clock}{pb.organ_clock_coef != null ? ` (weight ${pb.organ_clock_coef >= 0 ? '+' : ''}${pb.organ_clock_coef.toFixed(3)})` : ''}</dd></div>
+                )}
+                {pb.protage && (
+                  <div><dt>UK Biobank ProtAge</dt><dd>{pb.protage20 ? 'ProtAge20 core mortality clock protein' : 'ProtAge 204-protein mortality clock'}</dd></div>
+                )}
+              </dl>
+            </div>
+          </section>
+        )}
+
+        {mko && (
+          <section className="section-block">
+            <h2>Mammalian mouse knockout model (IMPC / MGI)</h2>
+            <p className="model-banner">
+              Non-human model-organism evidence (Mus musculus). Keep mouse knockout viability and lifespan effects separate from human clinical genetics.
+            </p>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                <div><dt>Viability</dt><dd>{mko.developmental_lethal ? 'Developmentally lethal (preweaning/embryonic)' : 'Viable adult knockout'}</dd></div>
+                <div>
+                  <dt>Aging &amp; lifespan phenotype</dt>
+                  <dd>
+                    {mko.lifespan_extended
+                      ? 'Extended lifespan recorded'
+                      : mko.premature_aging_or_short_life
+                        ? 'Premature aging or shortened lifespan recorded'
+                        : mko.has_mortality_aging
+                          ? 'Mortality/aging phenotype recorded'
+                          : 'No lifespan phenotype recorded'}
+                  </dd>
+                </div>
+                <div><dt>Recorded phenotypes</dt><dd>{mko.phenotype_count} terms across {mko.model_count} mouse models</dd></div>
+                {cl?.mouse_ortholog_pct != null && <div><dt>Mouse ortholog sequence identity</dt><dd>{cl.mouse_ortholog_pct}%</dd></div>}
+                {mko.organ_systems.length > 0 && <div><dt>Affected organ systems</dt><dd>{mko.organ_systems.join(', ')}</dd></div>}
+              </dl>
+              {mko.top_phenotypes.length > 0 && (
+                <div className="chip-list" aria-label="Mouse knockout phenotypes">
+                  {mko.top_phenotypes.map(ph => <span key={ph} className="soft-chip">{ph}</span>)}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+      </>
+    )}
   </>;
 }

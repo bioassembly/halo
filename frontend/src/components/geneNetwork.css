@@ -11,8 +11,19 @@
 .network-comparison input { width: 15ch; }
 .network-comparison :is(input, button) { min-height: 36px; }
 .network-comparison button[aria-pressed="true"] { border-color: #794477; color: #794477; font-weight: 600; }
-.network-comparison p { margin: 4px 0 0; color: var(--subtle); overflow-wrap: anywhere; }
-.network-comparison p:empty { margin: 0; }
+.network-comparison p { margin: 0; color: var(--subtle); overflow-wrap: anywhere; font-size: .83rem; }
+.network-comparison p:empty { display: none; }
+.network-status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.network-status-row:has(p:empty):not(:has(.network-active-chips)) { display: none; }
+.network-active-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.network-comparison button.net-chip { min-height: 26px; padding: 2px 8px; border-radius: 999px; font-size: .78rem; line-height: 1.2; display: inline-flex; align-items: center; gap: 4px; }
+.network-comparison button.net-chip-hl { background: #f8f2f8; border-color: #c9a7c8; color: #633361; font-weight: 600; }
+.network-comparison button.net-chip-hl:hover { background: #f0e3f0; border-color: #794477; }
+.network-comparison button.net-chip-hd { background: var(--wash); border-color: var(--line); color: var(--subtle); }
+.network-comparison button.net-chip-hd:hover { color: var(--ink); border-color: var(--accent); }
+.net-chip-more { font-size: .78rem; color: var(--subtle); }
+.network-comparison button.net-reset-btn { color: var(--ink); background: #fff; border-color: var(--control-border); }
+.network-comparison button.net-reset-btn:hover { background: var(--wash); border-color: var(--focus); color: var(--link); }
 .network-heading { align-items: flex-start; padding-block: 13px 5px; flex-wrap: wrap; }
 .network-heading h2 { margin: 0 0 3px; font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; }
 .network-display { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: 6px 16px; max-width: 100%; }

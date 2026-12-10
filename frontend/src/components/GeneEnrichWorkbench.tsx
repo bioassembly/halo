@@ -68,6 +68,8 @@ export default function GeneEnrichWorkbench() {
   const [map, setMap] = useState<MapSnapshot>();
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<'single' | 'signature'>('single');
+  const [singleView, setSingleView] = useState<'enrichment' | 'drugs' | 'network' | 'clinical'>('enrichment');
+  const [sigView, setSigView] = useState<'compounds' | 'regulators' | 'enrichment'>('compounds');
   const [input, setInput] = useState('');
   const [submitted, setSubmitted] = useState<string[]>([]);
   const [upInput, setUpInput] = useState('');
@@ -218,12 +220,6 @@ export default function GeneEnrichWorkbench() {
       </button>
     </div>
 
-    <p className="mode-guide">
-      {tab === 'single'
-        ? <><strong>Single gene list:</strong> Paste candidate genes, CRISPR hits or SASP panels for Fisher + BH-FDR enrichment, internal SIGNOR causal subnetwork and 2-hop reversing compounds.</>
-        : <><strong>Bidirectional DEG signature:</strong> Paste both Up-regulated and Down-regulated RNA-seq genes to compare opposing senescence polarity and score all 226 SIGNOR compounds for true two-sided signature reversal.</>}
-    </p>
-
     {tab === 'single' ? <>
     <form className="enrich-form" onSubmit={e => { e.preventDefault(); runAnalysis(input); }}>
       <label htmlFor="enrich-input">Human gene list (symbols, aliases or NCBI Gene IDs)</label>
@@ -269,25 +265,22 @@ export default function GeneEnrichWorkbench() {
       </div>
 
       {result.matched_count > 0 && <>
-        <div className="kpi-strip" aria-label="Enrichment summary metrics">
-          <div className="kpi-card"><strong>{result.matched_count} / {result.input_count}</strong><span>Genes matched in HALO</span></div>
-          <div className="kpi-card"><strong>{result.senmayo_benchmark.total_matched} / {result.senmayo_benchmark.panel_size}</strong><span>SenMayo in-vivo SASP</span></div>
-          <div className="kpi-card"><strong>{result.internal_causal_edges.length}</strong><span>Internal SIGNOR causal edges</span></div>
-          <div className="kpi-card"><strong>{result.repurposing_compounds.length}</strong><span>2-hop repurposing drugs</span></div>
-          <div className="kpi-card"><strong>{result.upstream_regulators.length}</strong><span>Upstream master regulators</span></div>
+        <div className="sub-tabs" role="tablist" aria-label="Enrichment results">
+          <button type="button" role="tab" aria-selected={singleView === 'enrichment'} onClick={() => setSingleView('enrichment')}>
+            Enrichment &amp; SASP
+          </button>
+          <button type="button" role="tab" aria-selected={singleView === 'drugs'} onClick={() => setSingleView('drugs')}>
+            Drugs &amp; regulators ({result.repurposing_compounds.length})
+          </button>
+          <button type="button" role="tab" aria-selected={singleView === 'network'} onClick={() => setSingleView('network')}>
+            Causal network ({result.internal_causal_edges.length})
+          </button>
+          <button type="button" role="tab" aria-selected={singleView === 'clinical'} onClick={() => setSingleView('clinical')}>
+            Clinical &amp; direct chemicals
+          </button>
         </div>
-        <nav className="section-jump" aria-label="Jump to enrichment section">
-          <span>Jump to:</span>
-          {result.senmayo_benchmark.total_matched > 0 && <a href="#enrich-senmayo">SenMayo SASP ({result.senmayo_benchmark.total_matched})</a>}
-          <a href="#enrich-senescence">Senescence polarity</a>
-          <a href="#enrich-processes">Reactome hallmarks</a>
-          <a href="#enrich-repurposing">2-hop drug repurposing ({result.repurposing_compounds.length})</a>
-          <a href="#enrich-regulators">Master regulators ({result.upstream_regulators.length})</a>
-          <a href="#enrich-causal">Internal causal ({result.internal_causal_edges.length})</a>
-          <a href="#enrich-clinical">Clinical &amp; ClinVar</a>
-          <a href="#enrich-chemicals">Direct chemicals ({result.chemical_modulators.length})</a>
-        </nav>
 
+        {singleView === 'enrichment' && <>
         {result.senmayo_benchmark.total_matched > 0 && (
           <section aria-labelledby="enrich-senmayo">
             <h2 id="enrich-senmayo">
@@ -337,7 +330,9 @@ export default function GeneEnrichWorkbench() {
           <h2 id="enrich-processes">Reactome aging processes (14 selected processes)</h2>
           <EnrichmentTable rows={result.process_enrichment.filter(r => r.overlap > 0)} label="Reactome aging process enrichment" emptyText="No matched genes are assigned to the 14 selected Reactome aging processes." />
         </section>
+        </>}
 
+        {singleView === 'network' && <>
         <section aria-labelledby="enrich-causal">
           <h2 id="enrich-causal">Internal SIGNOR directed causal subnetwork ({result.internal_causal_edges.length})</h2>
           {result.internal_causal_edges.length > 0 ? <>
@@ -394,7 +389,9 @@ export default function GeneEnrichWorkbench() {
             <a href={entityPath(gap.id)}><strong>{gap.symbol}</strong></a> (GenAge basis: {gap.inclusion_basis}; co-reacts with {countLabel(gap.co_reaction_partners.length, 'CellAge partner')}, e.g. {gap.co_reaction_partners.slice(0, 3).map(p => p.symbol).join(', ')})
           </li>)}</ul>
         </section>}
+        </>}
 
+        {singleView === 'clinical' && <>
         <section aria-labelledby="enrich-clinical">
           <h2 id="enrich-clinical">Clinical druggability and ClinVar diseases in matched genes</h2>
           {(() => {
@@ -418,7 +415,30 @@ export default function GeneEnrichWorkbench() {
             </table></div>;
           })()}
         </section>
+        <section aria-labelledby="enrich-chemicals">
+          <h2 id="enrich-chemicals">Curated chemical modulators targeting matched genes ({result.chemical_modulators.length})</h2>
+          {result.chemical_modulators.length > 0 ? <div className="table-scroll"><table className="data-table" aria-labelledby="enrich-chemicals">
+            <thead><tr>
+              <th scope="col">Compound</th>
+              <th scope="col">Human target (SIGNOR)</th>
+              <th scope="col">Model-organism lifespan (DrugAge)</th>
+            </tr></thead>
+            <tbody>{result.chemical_modulators.slice(0, 25).map(chem => <tr key={`${chem.compound}-${chem.gene_id}`}>
+              <th scope="row">{chem.compound}<small>{chem.db}: {chem.compound_id}</small></th>
+              <td>
+                <span className={`pol-tag pol-${chem.polarity}`}>{chem.polarity}</span>{' '}
+                <a href={entityPath(chem.gene_id)}>{chem.gene}</a>
+                {chem.pmids[0] && <small><a href={paperUrl(chem.pmids[0])} target="_blank" rel="noreferrer">PMID {chem.pmids[0]}</a></small>}
+              </td>
+              <td>{chem.drugage
+                ? `${chem.drugage.name}: ${chem.drugage.significant_increases}/${chem.drugage.assays} sig+ assays (${chem.drugage.species.slice(0, 3).join(', ')})`
+                : 'Not in DrugAge'}</td>
+            </tr>)}</tbody>
+          </table></div> : <p>No curated SIGNOR chemical modulators match these genes.</p>}
+        </section>
+        </>}
 
+        {singleView === 'drugs' && <>
         <section aria-labelledby="enrich-repurposing">
           <h2 id="enrich-repurposing">2-hop compound directional reversibility and repurposing ({result.repurposing_compounds.length})</h2>
           {result.repurposing_compounds.length > 0 ? <>
@@ -473,28 +493,7 @@ export default function GeneEnrichWorkbench() {
             </tr>)}</tbody>
           </table></div> : <p>No upstream SIGNOR regulator hits multiple genes in this input list.</p>}
         </section>
-
-        <section aria-labelledby="enrich-chemicals">
-          <h2 id="enrich-chemicals">Curated chemical modulators targeting matched genes ({result.chemical_modulators.length})</h2>
-          {result.chemical_modulators.length > 0 ? <div className="table-scroll"><table className="data-table" aria-labelledby="enrich-chemicals">
-            <thead><tr>
-              <th scope="col">Compound</th>
-              <th scope="col">Human target (SIGNOR)</th>
-              <th scope="col">Model-organism lifespan (DrugAge)</th>
-            </tr></thead>
-            <tbody>{result.chemical_modulators.slice(0, 25).map(chem => <tr key={`${chem.compound}-${chem.gene_id}`}>
-              <th scope="row">{chem.compound}<small>{chem.db}: {chem.compound_id}</small></th>
-              <td>
-                <span className={`pol-tag pol-${chem.polarity}`}>{chem.polarity}</span>{' '}
-                <a href={entityPath(chem.gene_id)}>{chem.gene}</a>
-                {chem.pmids[0] && <small><a href={paperUrl(chem.pmids[0])} target="_blank" rel="noreferrer">PMID {chem.pmids[0]}</a></small>}
-              </td>
-              <td>{chem.drugage
-                ? `${chem.drugage.name}: ${chem.drugage.significant_increases}/${chem.drugage.assays} sig+ assays (${chem.drugage.species.slice(0, 3).join(', ')})`
-                : 'Not in DrugAge'}</td>
-            </tr>)}</tbody>
-          </table></div> : <p>No curated SIGNOR chemical modulators match these genes.</p>}
-        </section>
+        </>}
       </>}
     </div>}
     </> : <>
@@ -556,23 +555,19 @@ export default function GeneEnrichWorkbench() {
           </div>
         </div>
 
-        <div className="kpi-strip" aria-label="Bidirectional signature metrics">
-          <div className="kpi-card"><strong>{sigResult.summary.up_matched} Up / {sigResult.summary.down_matched} Down</strong><span>Matched in HALO</span></div>
-          <div className="kpi-card"><strong>{sigResult.summary.bidirectional_compounds}</strong><span>Two-sided reversing drugs</span></div>
-          <div className="kpi-card"><strong>{sigResult.summary.total_reversing_compounds}</strong><span>Total reversing compounds</span></div>
-          <div className="kpi-card"><strong>{sigResult.summary.master_regulators_found}</strong><span>Master switch regulators</span></div>
-          <div className="kpi-card"><strong>{sigResult.summary.up_senmayo_matched} Up / {sigResult.summary.down_senmayo_matched} Down</strong><span>SenMayo SASP hits</span></div>
+        <div className="sub-tabs" role="tablist" aria-label="Signature results">
+          <button type="button" role="tab" aria-selected={sigView === 'compounds'} onClick={() => setSigView('compounds')}>
+            Compound reversal ({sigResult.reversing_compounds.length})
+          </button>
+          <button type="button" role="tab" aria-selected={sigView === 'regulators'} onClick={() => setSigView('regulators')}>
+            Master regulators ({sigResult.master_regulators.length})
+          </button>
+          <button type="button" role="tab" aria-selected={sigView === 'enrichment'} onClick={() => setSigView('enrichment')}>
+            Up vs Down enrichment
+          </button>
         </div>
 
-        <nav className="section-jump" aria-label="Jump to signature section">
-          <span>Jump to:</span>
-          <a href="#sig-compounds">Bidirectional compound reversal ({sigResult.reversing_compounds.length})</a>
-          <a href="#sig-regulators">Master switch regulators ({sigResult.master_regulators.length})</a>
-          <a href="#sig-up-enr">Up-regulated enrichment</a>
-          <a href="#sig-down-enr">Down-regulated enrichment</a>
-        </nav>
-
-        <section aria-labelledby="sig-compounds">
+        {sigView === 'compounds' && <section aria-labelledby="sig-compounds">
           <h2 id="sig-compounds">Bidirectional 2-hop causal compound reversal ({sigResult.reversing_compounds.length})</h2>
           {sigResult.reversing_compounds.length > 0 ? <div className="table-scroll"><table className="data-table" aria-labelledby="sig-compounds">
             <thead><tr>
@@ -610,9 +605,9 @@ export default function GeneEnrichWorkbench() {
               <td><a href={sitePath(`cascade/?compound=${encodeURIComponent(cmp.compound)}&depth=2`)}>Cascade</a></td>
             </tr>)}</tbody>
           </table></div> : <p>No curated SIGNOR compound reverses at least two signature genes across 1-to-2 causal hops.</p>}
-        </section>
+        </section>}
 
-        <section aria-labelledby="sig-regulators">
+        {sigView === 'regulators' && <section aria-labelledby="sig-regulators">
           <h2 id="sig-regulators">Bidirectional upstream SIGNOR master switch regulators ({sigResult.master_regulators.length})</h2>
           {sigResult.master_regulators.length > 0 ? <div className="table-scroll"><table className="data-table" aria-labelledby="sig-regulators">
             <thead><tr>
@@ -648,8 +643,9 @@ export default function GeneEnrichWorkbench() {
               </td>
             </tr>)}</tbody>
           </table></div> : <p>No upstream SIGNOR regulator aligns with at least two signature genes.</p>}
-        </section>
+        </section>}
 
+        {sigView === 'enrichment' && <>
         <section aria-labelledby="sig-up-enr">
           <h2 id="sig-up-enr">Up-regulated arm enrichment ({sigResult.summary.up_matched} genes)</h2>
           <EnrichmentTable rows={sigResult.up_enrichment.senescence.filter(r => r.overlap > 0)} label="Up-regulated senescence enrichment" emptyText="No matched up-regulated genes." />
@@ -667,6 +663,7 @@ export default function GeneEnrichWorkbench() {
             <EnrichmentTable rows={sigResult.down_enrichment.processes} label="Down-regulated Reactome hallmark enrichment" />
           </>}
         </section>
+        </>}
       </div>}
     </>}
   </div>;
