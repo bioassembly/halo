@@ -176,6 +176,7 @@ async function checkAtlasPan(page, size) {
       `Zoom moved the visible center in ${mode} on ${size} (from ${anchor} to ${afterZoom})`);
     return {initial, zoomed};
   };
+  assert.match(await plot.locator('svg').evaluate(svg => getComputedStyle(svg).cursor), /^url\(.+, default$/);
   const {initial, zoomed} = await checkCenterAnchor('Overview');
   await controls.getByText('125%', {exact:true}).waitFor();
   assert.match(await plot.locator('svg').evaluate(svg => getComputedStyle(svg).cursor), /^url\(.+, grab$/);
@@ -883,8 +884,29 @@ async function inspectLayouts(page, base) {
     });
     assert.ok(radialBox.height < 950, 'MTOR radial figure should stay compact without tall vertical overflow');
     assert.ok(radialBox.above && radialBox.below && radialBox.left && radialBox.right, 'MTOR partners should surround the center on all sides');
-    await atlas.getByText('BioGRID physical association', {exact:true}).waitFor();
+    assert.match(await map.locator('.radial-canvas').evaluate(el => getComputedStyle(el).cursor), /^url\(.+, grab$/, 'Gene connections canvas should use black hand cursor');
+    const [radialSvgDl] = await Promise.all([
+      page.waitForEvent('download'),
+      map.getByRole('button', {name:'Download figure (SVG)'}).click(),
+    ]);
+    assert.match(fs.readFileSync(await radialSvgDl.path(), 'utf8'), /BioGRID physical association/);
     assert.equal(await atlas.locator('[data-relationship] path[transform]').count(), 0, 'Atlas associations acquired directional arrowheads');
+    const canvasBox = await map.locator('.radial-canvas').boundingBox();
+    await page.mouse.move(canvasBox.x + 18, canvasBox.y + 18);
+    await page.mouse.down();
+    await page.mouse.move(canvasBox.x + 78, canvasBox.y + 42, {steps: 5});
+    await page.mouse.up();
+    const panXAfter = Number(await atlas.locator('.radial-camera').getAttribute('data-pan-x'));
+    assert.ok(panXAfter > 10, 'Dragging radial canvas at 100% zoom should pan smoothly (got panX=' + panXAfter + ')');
+    await map.getByRole('button', {name:'Reset', exact:true}).click();
+    const firstPartner = atlas.locator('[data-molecule^="partner-"]').first();
+    const pBox = await firstPartner.boundingBox();
+    await page.mouse.move(pBox.x + pBox.width / 2, pBox.y + pBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(pBox.x + pBox.width / 2 + 45, pBox.y + pBox.height / 2 + 30, {steps: 5});
+    await page.mouse.up();
+    assert.equal(await firstPartner.getAttribute('data-moved'), 'true', 'Dragging a partner node should reposition it');
+    await map.getByRole('button', {name:'Reset', exact:true}).click();
     const legendGroup = map.getByRole('group', {name:'Filter diagram highlight by interaction line type'});
     await legendGroup.getByRole('button', {name:/^Inhibits \(\d+\)$/}).waitFor();
     await legendGroup.getByRole('button', {name:/^Activates \(\d+\)$/}).waitFor();
@@ -912,12 +934,14 @@ async function inspectLayouts(page, base) {
     await page.getByRole('button', {name:'Zoom in connections'}).click();
     await page.getByRole('group', {name:'Connection diagram zoom'}).getByText('150%', {exact:true}).waitFor();
     await page.getByRole('button', {name:'Rotate diagram clockwise'}).click();
-    await atlas.getByText(/360° layout, 30°/).waitFor();
+    await map.locator('.radial-meta-pill').getByText(/360° layout, 30°/).waitFor();
     await page.getByRole('button', {name:'Fullscreen', exact:true}).click();
     const fsDialog = page.locator('figure[data-fullscreen="true"]');
     await fsDialog.waitFor();
-    await fsDialog.getByRole('button', {name:'Exit fullscreen', exact:true}).waitFor();
+    await fsDialog.getByRole('button', {name:'Exit fullscreen', exact:true}).first().waitFor();
     await fsDialog.getByLabel('Spotlight partner gene').fill('TP53');
+    await fsDialog.getByLabel('Spotlight partner gene').press('Enter');
+    await fsDialog.getByRole('region', {name:'Selected connection summary'}).waitFor();
     await page.keyboard.press('Escape');
     assert.equal(await fsDialog.count(), 0, 'Escape should exit fullscreen radial view');
     await page.getByRole('button', {name:'Reset', exact:true}).click();
@@ -1107,6 +1131,7 @@ async function inspectLayouts(page, base) {
       ['age-disease-proxies.tsv', 1155],
       ['mouse-knockouts.tsv', 891],
       ['tissue-expression.tsv', 1058],
+      ['single-cell-expression.tsv', 1058],
       ['clinical-indications.tsv', 255],
       ['drug-moa.tsv', 255],
       ['plasma-biomarkers.tsv', 438],
@@ -1240,6 +1265,10 @@ async function inspectLayouts(page, base) {
     await page.goto(new URL('entity/?id=gene%3Acdkn2b', base).href);
     await page.getByRole('heading', {name:'Human causal aging genetics (CC BY 4.0)'}).waitFor();
     await page.getByText(/adaptive \/ compensatory shift/).waitFor();
+    await page.goto(new URL('entity/?id=gene%3Abcl2l1', base).href);
+    await page.getByRole('tab', {name:/Expression & mouse model/}).click();
+    await page.getByRole('heading', {name:'Human single-cell cell-type expression (HPA 26.0, CC BY 4.0)'}).waitFor();
+    await page.getByText('platelets', {exact:true}).waitFor();
     await page.goto(new URL('cascade/?gene=MTOR&action=inhibit', base).href);
     await page.getByText(/Reaches 124 downstream aging genes/).waitFor();
     await page.getByRole('img', {name:'Signed signaling diagram'}).waitFor();

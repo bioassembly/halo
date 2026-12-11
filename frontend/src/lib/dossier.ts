@@ -103,6 +103,13 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
           }`
         : 'Not available in GTEx'
     }`,
+    `- **Human single-cell cell-type specificity (HPA 26.0, 155 cell types, CC BY 4.0):** ${
+      prof.single_cell
+        ? `${prof.single_cell.breadth.replaceAll('_', ' ')} (Tau=${prof.single_cell.tau.toFixed(3)}, detected in ${prof.single_cell.detected_cell_types}/${prof.single_cell.total_cell_types} cell types; dominant lineage: ${prof.single_cell.dominant_lineage.replaceAll('_', ' ')})${
+            prof.single_cell.top_cell_type ? `; top cell: ${prof.single_cell.top_cell_type} (${prof.single_cell.top_ncpm.toFixed(1)} nCPM)` : ''
+          }; cardiomyocytes=${(prof.single_cell.cells.cardiomyocytes ?? 0).toFixed(1)}, brain neurons=${(prof.single_cell.cells.brain_neurons ?? 0).toFixed(1)} nCPM`
+        : 'Not mapped in HPA 26.0 single-cell atlas'
+    }`,
     `- **Human plasma aging biomarker (Oh 2023 Nature + UKB ProtAge 2024, CC BY 4.0):** ${
       prof.plasma_biomarker
         ? `${prof.plasma_biomarker.direction.replaceAll('_', ' ')} with human age in blood plasma${

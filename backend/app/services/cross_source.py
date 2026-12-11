@@ -39,6 +39,7 @@ CROSS_SOURCE_TABLES = (
     "causal-aging-genetics",
     "nia-itp-outcomes",
     "drug-moa",
+    "single-cell-expression",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -751,6 +752,58 @@ def _annotate_moa_alignment(moa: dict | None, pb: dict | None, cg: dict | None, 
     }
 
 
+_SINGLE_CELL_CANONICAL = (
+    "fibroblasts",
+    "macrophages",
+    "t_cells",
+    "vascular_endothelial",
+    "microglia",
+    "brain_neurons",
+    "cardiomyocytes",
+    "hepatocytes",
+    "adipocytes",
+    "alveolar_t2",
+)
+
+
+def _parse_top_cells(raw: str) -> list[dict]:
+    out: list[dict] = []
+    for item in (raw or "").split(";;"):
+        if not item or "[" not in item or not item.endswith("]"):
+            continue
+        cell, val = item.split("[", 1)
+        try:
+            ncpm = float(val[:-1])
+        except ValueError:
+            ncpm = 0.0
+        out.append({"cell": cell, "ncpm": ncpm})
+    return out
+
+
+@lru_cache(maxsize=1)
+def _single_cell_by_entrez() -> dict[str, dict]:
+    """Load Human Protein Atlas 26.0 (CC BY 4.0) single-cell cell-type expression across 155 cell types."""
+    manifest = source_manifest()
+    meta = manifest.get("single_cell_expression")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        cells = {col: float(row[col]) for col in _SINGLE_CELL_CANONICAL}
+        out[row["entrez"]] = {
+            "tau": float(row["tau"]),
+            "breadth": row["breadth"],
+            "detected_cell_types": int(row["detected_cell_types"]),
+            "total_cell_types": int(row["total_cell_types"]),
+            "dominant_lineage": row["dominant_lineage"],
+            "top_cell_type": row["top_cell_type"] or None,
+            "top_ncpm": float(row["top_ncpm"]),
+            "top_cells": _parse_top_cells(row["top_5_cells"]),
+            "cells": cells,
+        }
+    return out
+
+
 @lru_cache(maxsize=1)
 def _signor_rows() -> tuple[list[dict], list[dict]]:
     manifest = source_manifest()
@@ -1175,6 +1228,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     trials_map = _clinical_trials_by_entrez()
     causal_gen_map = _causal_aging_genetics_by_entrez()
     drug_moa_map = _drug_moa_by_entrez()
+    single_cell_map = _single_cell_by_entrez()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -1251,6 +1305,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             prof["causal_genetics"],
             prof["cellage_effect"],
         )
+        prof["single_cell"] = single_cell_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -1356,6 +1411,15 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "inhibitor_only": sum(1 for v in drug_moa_map.values() if v["direction"] == "inhibitor_only"),
                 "agonist_only": sum(1 for v in drug_moa_map.values() if v["direction"] == "agonist_only"),
                 "bidirectional": sum(1 for v in drug_moa_map.values() if v["direction"] == "bidirectional"),
+            },
+            "single_cell_expression": {
+                "release": manifest["single_cell_expression"]["build"],
+                "license": manifest["single_cell_expression"]["license"],
+                "genes": len(single_cell_map),
+                "cell_types": 155,
+                "cell_type_specific": sum(1 for v in single_cell_map.values() if v["breadth"] == "cell_type_specific"),
+                "lineage_enriched": sum(1 for v in single_cell_map.values() if v["breadth"] == "lineage_enriched"),
+                "broad": sum(1 for v in single_cell_map.values() if v["breadth"] == "broad"),
             },
         },
         "processes": processes,
@@ -2428,7 +2492,7 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 f"{row['male_best_pct']:+.1f}" if row["male_best_pct"] is not None else "",
                 "|".join(genes), "|".join(row["pmids"]),
             ])
-    else:  # drug-moa
+    elif table == "drug-moa":
         writer.writerow([
             "gene_symbol", "ncbi_gene_id", "moa_direction", "inhibitor_count", "agonist_count",
             "other_count", "action_types", "plasma_alignment", "smr_alignment", "senescence_alignment",
@@ -2444,6 +2508,22 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 dm.get("plasma_alignment") or "", dm.get("smr_alignment") or "", dm.get("senescence_alignment") or "",
                 "|".join(f"{d['name']}({d['action']})" for d in dm["top_inhibitors"]),
                 "|".join(f"{d['name']}({d['action']})" for d in dm["top_agonists"]),
+            ])
+    else:  # single-cell-expression
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "tau", "breadth", "detected_cell_types", "total_cell_types",
+            "dominant_lineage", "top_cell_type", "top_ncpm",
+            *(f"{c}_ncpm" for c in _SINGLE_CELL_CANONICAL),
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            sc = prof.get("single_cell")
+            if not sc:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, f"{sc['tau']:.3f}", sc["breadth"],
+                sc["detected_cell_types"], sc["total_cell_types"], sc["dominant_lineage"],
+                sc["top_cell_type"] or "", f"{sc['top_ncpm']:.1f}",
+                *(f"{sc['cells'][c]:.1f}" for c in _SINGLE_CELL_CANONICAL),
             ])
     return buf.getvalue()
 
@@ -2476,6 +2556,7 @@ def filter_targets(
     trials: str = "",
     causal_genetics: str = "",
     moa: str = "",
+    single_cell: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -2621,6 +2702,16 @@ def filter_targets(
         if moa == "plasma_aligned" and not (dm and dm.get("plasma_alignment") in ("counter_aging", "bidirectional_choice")):
             continue
         if moa == "smr_aligned" and not (dm and dm.get("smr_alignment") in ("concordant", "bidirectional_choice")):
+            continue
+        sc = prof.get("single_cell")
+        if single_cell == "cell_type_specific" and not (sc and sc["breadth"] == "cell_type_specific"):
+            continue
+        if single_cell == "lineage_enriched" and not (sc and sc["breadth"] in ("cell_type_specific", "lineage_enriched")):
+            continue
+        if single_cell in ("immune", "stromal_fibroblast", "vascular", "neural", "cardiac_muscle", "metabolic_hepatic", "pulmonary", "renal", "stem_progenitor"):
+            if not (sc and sc["dominant_lineage"] == single_cell):
+                continue
+        if single_cell == "low_cardio_neuro" and not (sc and sc["cells"]["cardiomyocytes"] < 10.0 and sc["cells"]["brain_neurons"] < 10.0):
             continue
         if needle and not any(
             needle in str(val).casefold()
@@ -3593,6 +3684,17 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
             + (f"; top organ: {prof['tissue_expression']['top_organ']} ({prof['tissue_expression']['top_organ_tpm']} TPM)" if prof["tissue_expression"]["top_organ"] else "")
             + (f"; enriched in: {', '.join(prof['tissue_expression']['enriched_organs'])}" if prof["tissue_expression"]["enriched_organs"] else "")
             if prof.get("tissue_expression") else "Not available in GTEx"
+        ),
+        "- **Human single-cell cell-type specificity (HPA 26.0, 155 cell types, CC BY 4.0):** "
+        + (
+            (
+                f"{prof['single_cell']['breadth'].replace('_', ' ')} (Tau={prof['single_cell']['tau']:.3f}, "
+                f"detected in {prof['single_cell']['detected_cell_types']}/{prof['single_cell']['total_cell_types']} cell types; "
+                f"dominant lineage: {prof['single_cell']['dominant_lineage'].replace('_', ' ')})"
+                + (f"; top cell: {prof['single_cell']['top_cell_type']} ({prof['single_cell']['top_ncpm']:.1f} nCPM)" if prof["single_cell"]["top_cell_type"] else "")
+                + f"; cardiomyocytes={prof['single_cell']['cells']['cardiomyocytes']:.1f}, brain neurons={prof['single_cell']['cells']['brain_neurons']:.1f} nCPM"
+            )
+            if prof.get("single_cell") else "Not mapped in HPA 26.0 single-cell atlas"
         ),
         "- **Human plasma aging biomarker (Oh 2023 Nature + UKB ProtAge 2024, CC BY 4.0):** "
         + (

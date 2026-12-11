@@ -117,6 +117,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "causal-aging-genetics": 120,
         "nia-itp-outcomes": 54,
         "drug-moa": 255,
+        "single-cell-expression": 1058,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -679,3 +680,13 @@ def test_clinical_trials_and_causal_aging_genetics_layers():
     moa_pl = client.get("/api/v1/targets", params={"moa": "plasma_aligned", "limit": 200})
     assert moa_pl.status_code == 200
     assert any(r["symbol"] == "IL1R1" and r["drug_moa"]["plasma_alignment"] == "counter_aging" for r in moa_pl.json()["rows"])
+
+    sc_spec = client.get("/api/v1/targets", params={"single_cell": "cell_type_specific", "limit": 200})
+    assert sc_spec.status_code == 200
+    assert sc_spec.json()["total"] == 126
+    sc_safe = client.get("/api/v1/targets", params={"single_cell": "low_cardio_neuro", "limit": 500})
+    assert sc_safe.status_code == 200
+    assert any(r["symbol"] == "TLR2" and r["single_cell"]["dominant_lineage"] == "immune" for r in sc_safe.json()["rows"])
+    dossier_bcl = client.get("/api/v1/targets/BCL2L1/dossier").json()
+    assert "HPA 26.0" in dossier_bcl["markdown"]
+    assert "platelets" in dossier_bcl["markdown"]

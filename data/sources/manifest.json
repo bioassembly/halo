@@ -327,5 +327,22 @@
     "license": "CC0 1.0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "selection": "All 255 clinical-stage HALO targets annotated with target-specific ChEMBL mechanism-of-action polarity (205 inhibitor/antagonist-only, 14 agonist/activator-only, 28 bidirectional with both clinical inhibitors and agonists, and 8 non-directional modulators)."
+  },
+  "single_cell_expression": {
+    "title": "Human Protein Atlas single-cell RNA cell-type specificity across 155 primary human cell types",
+    "publisher": "The Human Protein Atlas (HPA)",
+    "build": "26.0",
+    "release_date": "2026-10-01",
+    "url": "https://www.proteinatlas.org/humanproteome/single+cell+type",
+    "archive_url": "https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip",
+    "archive_sha256": "2fdc5094f0182400e6a611ddf66b1251a4c703e45ae0ef72196fae62452160de",
+    "file": "single_cell_expression.tsv",
+    "sha256": "406aafcd92bb03fedd7b6909d8b679a3399046f6e5924161ec94a712ead2463d",
+    "rows": 1058,
+    "citation": "Karlsson et al. (2021), A single-cell type transcriptomics map of human tissues (Science Advances)",
+    "doi": "10.1126/sciadv.abh2169",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "1,058 of 1,060 HALO human aging genes mapped by exact Ensembl Gene ID across 155 primary human cell types (nCPM), reporting log2 Yanai Tau specificity (126 cell-type specific, 207 lineage-enriched, 722 broad), dominant aging cell lineage, top 5 primary cell types and 10 canonical geroscience cell-type nCPM profiles."
   }
 }

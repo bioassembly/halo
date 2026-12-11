@@ -38,7 +38,7 @@
 .network-zoom span { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
 .network-viewport { width: 100%; min-width: 0; overflow: auto; scrollbar-gutter: stable; overscroll-behavior: contain; overflow-anchor: none; }
 .network-viewport:focus-visible { outline-offset: -2px; }
-.gene-network-svg { display: block; max-width: none; touch-action: pan-y pinch-zoom; user-select: none; }
+.gene-network-svg { display: block; max-width: none; touch-action: pan-y pinch-zoom; user-select: none; cursor: url('../assets/cursor-default.svg') 4 2, default; }
 .gene-network-svg[data-zoomed] { cursor: url('../assets/cursor-grab.svg') 12 12, grab; touch-action: pinch-zoom; }
 .gene-network-svg a { cursor: url('../assets/cursor-pointer.svg') 11 3, pointer; }
 .gene-network-svg[data-panning], .gene-network-svg[data-panning] a { cursor: url('../assets/cursor-grabbing.svg') 12 12, grabbing; }

@@ -69,6 +69,14 @@ import EntityIsland from '../components/EntityIsland.tsx';
     padding: 2px 8px; border-radius: 999px; background: var(--wash); border: 1px solid var(--line);
     font-size: .8rem; color: var(--ink);
   }
+  .entity-page :global(.cell-bar-row) {
+    display: grid; grid-template-columns: minmax(112px, 148px) minmax(44px, 1fr) 54px;
+    align-items: center; gap: 8px;
+  }
+  .entity-page :global(.cell-name) {
+    color: var(--subtle); font-size: .8rem; line-height: 1.25; min-width: 0;
+    overflow-wrap: break-word; text-transform: capitalize;
+  }
   .entity-page :global(.text-btn) {
     background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline;
     text-underline-offset: 2px; font-size: inherit;
@@ -80,5 +88,6 @@ import EntityIsland from '../components/EntityIsland.tsx';
   @media (max-width: 620px) {
     .entity-page :global(.ov-dl > div) { flex-direction: column; gap: 2px; }
     .entity-page :global(.ov-dl dd) { text-align: left; }
+    .entity-page :global(.cell-bar-row) { grid-template-columns: minmax(96px, 128px) minmax(40px, 1fr) 48px; gap: 6px; }
   }
 </style>

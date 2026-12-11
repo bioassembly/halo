@@ -57,6 +57,7 @@ interface FilterState {
   trials: '' | 'any' | 'aging_specific' | 'active' | 'stopped' | 'safety_stopped' | 'efficacy_stopped';
   causalGenetics: '' | 'any' | 'causal_mr' | 'damaging_shift' | 'adaptive_shift' | 'epigenetic_clock' | 'proteomic_gwas' | 'exploratory_exwas';
   moa: '' | 'inhibitor' | 'agonist' | 'bidirectional' | 'plasma_aligned' | 'smr_aligned';
+  singleCell: '' | 'cell_type_specific' | 'lineage_enriched' | 'immune' | 'stromal_fibroblast' | 'vascular' | 'neural' | 'cardiac_muscle' | 'metabolic_hepatic' | 'pulmonary' | 'renal' | 'stem_progenitor' | 'low_cardio_neuro';
   sort: SortKey;
 }
 
@@ -86,6 +87,7 @@ const defaultFilters: FilterState = {
   trials: '',
   causalGenetics: '',
   moa: '',
+  singleCell: '',
   sort: 'layers',
 };
 
@@ -171,6 +173,7 @@ export default function TargetWorkbench() {
     const trialsParam = params.get('trials')?.trim();
     const cgParam = params.get('causal_genetics')?.trim();
     const moaParam = params.get('moa')?.trim();
+    const scParam = params.get('single_cell')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -208,6 +211,14 @@ export default function TargetWorkbench() {
     ) {
       patch.moa = moaParam;
     }
+    if (
+      scParam === 'cell_type_specific' || scParam === 'lineage_enriched' || scParam === 'immune'
+      || scParam === 'stromal_fibroblast' || scParam === 'vascular' || scParam === 'neural'
+      || scParam === 'cardiac_muscle' || scParam === 'metabolic_hepatic' || scParam === 'pulmonary'
+      || scParam === 'renal' || scParam === 'stem_progenitor' || scParam === 'low_cardio_neuro'
+    ) {
+      patch.singleCell = scParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -226,6 +237,7 @@ export default function TargetWorkbench() {
         trials: next.trials,
         causal_genetics: next.causalGenetics,
         moa: next.moa,
+        single_cell: next.singleCell,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -329,6 +341,16 @@ export default function TargetWorkbench() {
       if (filters.moa === 'bidirectional' && dm?.direction !== 'bidirectional') return false;
       if (filters.moa === 'plasma_aligned' && !(dm && (dm.plasma_alignment === 'counter_aging' || dm.plasma_alignment === 'bidirectional_choice'))) return false;
       if (filters.moa === 'smr_aligned' && !(dm && (dm.smr_alignment === 'concordant' || dm.smr_alignment === 'bidirectional_choice'))) return false;
+      const sc = row.single_cell;
+      if (filters.singleCell === 'cell_type_specific' && sc?.breadth !== 'cell_type_specific') return false;
+      if (filters.singleCell === 'lineage_enriched' && sc?.breadth !== 'cell_type_specific' && sc?.breadth !== 'lineage_enriched') return false;
+      if (
+        (filters.singleCell === 'immune' || filters.singleCell === 'stromal_fibroblast' || filters.singleCell === 'vascular'
+          || filters.singleCell === 'neural' || filters.singleCell === 'cardiac_muscle' || filters.singleCell === 'metabolic_hepatic'
+          || filters.singleCell === 'pulmonary' || filters.singleCell === 'renal' || filters.singleCell === 'stem_progenitor')
+        && sc?.dominant_lineage !== filters.singleCell
+      ) return false;
+      if (filters.singleCell === 'low_cardio_neuro' && !(sc && (sc.cells.cardiomyocytes ?? 999) < 10 && (sc.cells.brain_neurons ?? 999) < 10)) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -438,6 +460,7 @@ export default function TargetWorkbench() {
     filters.trials,
     filters.causalGenetics,
     filters.moa,
+    filters.singleCell,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -466,6 +489,7 @@ export default function TargetWorkbench() {
   if (filters.trials) activeChips.push({ key: 'tr', label: `Clinical trials: ${filters.trials.replaceAll('_', ' ')}`, clear: () => update({ trials: '' }) });
   if (filters.causalGenetics) activeChips.push({ key: 'cg', label: `Causal aging genetics: ${filters.causalGenetics.replaceAll('_', ' ')}`, clear: () => update({ causalGenetics: '' }) });
   if (filters.moa) activeChips.push({ key: 'moa', label: `Drug MoA: ${filters.moa.replaceAll('_', ' ')}`, clear: () => update({ moa: '' }) });
+  if (filters.singleCell) activeChips.push({ key: 'sc', label: `Single-cell: ${filters.singleCell.replaceAll('_', ' ')}`, clear: () => update({ singleCell: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -634,6 +658,21 @@ export default function TargetWorkbench() {
               <option value="bidirectional">Bidirectional (both inhibitor and agonist, {allTargets.filter(r => r.drug_moa?.direction === 'bidirectional').length})</option>
               <option value="plasma_aligned">Counter-aging vs human plasma trajectory ({allTargets.filter(r => r.drug_moa?.plasma_alignment === 'counter_aging' || r.drug_moa?.plasma_alignment === 'bidirectional_choice').length})</option>
               <option value="smr_aligned">Concordant with Timmers 2020 SMR ({allTargets.filter(r => r.drug_moa?.smr_alignment === 'concordant' || r.drug_moa?.smr_alignment === 'bidirectional_choice').length})</option>
+            </select>
+          </label>
+          <label>Human single-cell specificity (HPA 26.0)
+            <select value={filters.singleCell} onChange={e => update({ singleCell: e.target.value as FilterState['singleCell'] })}>
+              <option value="">Any cell type</option>
+              <option value="cell_type_specific">Cell-type specific (Tau &gt;= 0.85, {allTargets.filter(r => r.single_cell?.breadth === 'cell_type_specific').length})</option>
+              <option value="lineage_enriched">Lineage-enriched or specific (Tau &gt;= 0.65, {allTargets.filter(r => r.single_cell?.breadth === 'cell_type_specific' || r.single_cell?.breadth === 'lineage_enriched').length})</option>
+              <option value="low_cardio_neuro">Low cardiomyocyte &amp; neuron baseline (&lt;10 nCPM, {allTargets.filter(r => r.single_cell && (r.single_cell.cells.cardiomyocytes ?? 999) < 10 && (r.single_cell.cells.brain_neurons ?? 999) < 10).length})</option>
+              <option value="immune">Immune / inflammaging lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'immune').length})</option>
+              <option value="stromal_fibroblast">Stromal / fibroblast lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'stromal_fibroblast').length})</option>
+              <option value="vascular">Vascular / endothelial lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'vascular').length})</option>
+              <option value="neural">Neural / CNS lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'neural').length})</option>
+              <option value="cardiac_muscle">Cardiac / muscle lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'cardiac_muscle').length})</option>
+              <option value="metabolic_hepatic">Hepatic / metabolic lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'metabolic_hepatic').length})</option>
+              <option value="stem_progenitor">Stem / progenitor lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'stem_progenitor').length})</option>
             </select>
           </label>
         </div>
@@ -859,6 +898,32 @@ export default function TargetWorkbench() {
                       </div>;
                     })}
                 </div>
+              </section>
+            )}
+
+            {selectedTarget.single_cell && (
+              <section className="td-section">
+                <h3>Human single-cell specificity (HPA 26.0)</h3>
+                <dl className="td-dl">
+                  <div>
+                    <dt>Specificity (Tau)</dt>
+                    <dd>
+                      {selectedTarget.single_cell.tau.toFixed(2)} ({selectedTarget.single_cell.breadth.replaceAll('_', ' ')}, {selectedTarget.single_cell.detected_cell_types}/{selectedTarget.single_cell.total_cell_types} cell types)
+                    </dd>
+                  </div>
+                  {selectedTarget.single_cell.top_cell_type && (
+                    <div>
+                      <dt>Peak cell type</dt>
+                      <dd>{selectedTarget.single_cell.top_cell_type} ({selectedTarget.single_cell.top_ncpm.toFixed(1)} nCPM)</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Vital-cell baseline</dt>
+                    <dd>
+                      Cardiomyocytes {(selectedTarget.single_cell.cells.cardiomyocytes ?? 0).toFixed(1)}, brain neurons {(selectedTarget.single_cell.cells.brain_neurons ?? 0).toFixed(1)} nCPM
+                    </dd>
+                  </div>
+                </dl>
               </section>
             )}
 

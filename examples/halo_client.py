@@ -17,7 +17,7 @@ from pathlib import Path
 
 
 class HaloClient:
-    """Read-only client for HALO's cross-source index and 21 RO-Crate 1.1 TSV tables."""
+    """Read-only client for HALO's cross-source index and 22 RO-Crate 1.1 TSV tables."""
 
     def __init__(self, base: str | Path = "https://bioassembly.github.io/halo/data") -> None:
         self._local: Path | None = Path(base) if Path(str(base)).exists() else None
@@ -105,6 +105,11 @@ def main() -> None:
     itp = client.table("nia-itp-outcomes")
     pos_itp = [r["compound"] for r in itp if r["verdict"] == "positive"]
     print(f"NIA ITP positive mouse interventions ({len(pos_itp)}):", pos_itp)
+
+    sc_rows = client.table("single-cell-expression")
+    bcl2l1 = client.gene("BCL2L1")
+    bcl_peak = (bcl2l1 or {}).get("single_cell", {}).get("top_cell_type", "n/a")
+    print(f"HPA 26.0 single-cell rows: {len(sc_rows)} (BCL2L1 peak cell type: {bcl_peak})")
 
 
 if __name__ == "__main__":

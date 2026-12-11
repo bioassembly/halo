@@ -40,7 +40,8 @@ for (const pathway of diagrams.pathways) {
       <li><a href="https://signor.uniroma2.it/">SIGNOR</a>: directed signaling edges and chemical modulators</li>
       <li><a href="https://genomics.senescence.info/drugs/">DrugAge</a>: model-organism lifespan assays (non-human)</li>
       <li><a href="https://genomics.senescence.info/longevity/">LongevityMap</a>: human longevity genetic variants</li>
-      <li><a href="https://platform.opentargets.org/">Open Targets</a>: clinical drugs, 12 age diseases, GTEx organs, LOEUF and mouse knockouts</li>
+      <li><a href="https://platform.opentargets.org/">Open Targets</a>: clinical drugs, MoA polarity, 12 age diseases, GTEx organs, LOEUF and mouse knockouts</li>
+      <li><a href="https://www.proteinatlas.org/humanproteome/single+cell+type">Human Protein Atlas 26.0</a>: single-cell expression across 155 primary human cell types</li>
       <li><a href="https://www.nature.com/articles/s41586-023-06802-1">Oh 2023 &amp; UKB ProtAge</a>: human plasma aging trajectories and organ clocks</li>
       <li><a href="https://clinicaltrials.gov/">ClinicalTrials.gov</a>: interventional aging trials, outcomes and stop reasons</li>
       <li><a href="https://www.nature.com/articles/s41467-020-17312-3">Timmers 2020, McCartney 2021 &amp; Morseburg 2025</a>: human aging SMR, epigenetic clocks and UKB ExWAS</li>
@@ -95,9 +96,9 @@ for (const pathway of diagrams.pathways) {
   .home-map :global(.has-selection .research-figure-plot) { max-height: min(60vh, 36rem); }
   .home-map :global(.has-selection .research-figure-plot.radial-plot) { max-height: min(76vh, 52rem); }
   .home-map :global(.figure-scroll) { padding: 0 14px 4px; color: var(--subtle); font-size: .84rem; }
-  .home-map :global(.research-figure-svg) { display: block; height: auto; max-width: 100%; margin: 0 auto; }
+  .home-map :global(.research-figure-svg:not(.radial-svg)) { display: block; height: auto; max-width: 100%; margin: 0 auto; }
   .home-map :global(.figure-title-export) { visibility: hidden; }
-  .home-map :global(.figure-action) { cursor: pointer; }
+  .home-map :global(.figure-action) { cursor: url('../assets/cursor-pointer.svg') 11 3, pointer; }
   .home-map :global(.figure-action:hover .figure-mark), .home-map :global(.figure-action:focus-visible .figure-mark) {
     stroke: var(--focus);
     stroke-width: 3;

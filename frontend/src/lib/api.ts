@@ -284,6 +284,18 @@ export interface DrugMoaProfile {
   senescence_alignment?: 'anti_senescence_aligned' | 'pro_senescence_caution' | 'bidirectional_choice' | null;
 }
 
+export interface SingleCellProfile {
+  tau: number;
+  breadth: 'cell_type_specific' | 'lineage_enriched' | 'broad' | 'not_detected' | string;
+  detected_cell_types: number;
+  total_cell_types: number;
+  dominant_lineage: string;
+  top_cell_type: string | null;
+  top_ncpm: number;
+  top_cells: { cell: string; ncpm: number }[];
+  cells: Record<string, number>;
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -311,6 +323,7 @@ export interface GeneProfile {
   clinical_trials?: ClinicalTrialsProfile | null;
   causal_genetics?: CausalAgingGeneticsProfile | null;
   drug_moa?: DrugMoaProfile | null;
+  single_cell?: SingleCellProfile | null;
   layer_count?: number;
 }
 

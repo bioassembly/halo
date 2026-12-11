@@ -122,9 +122,10 @@ export default function EntityIsland() {
   const ct = profile?.clinical_trials ?? null;
   const cg = profile?.causal_genetics ?? null;
   const dm = profile?.drug_moa ?? null;
+  const sc = profile?.single_cell ?? null;
   const causalTotal = causal.outgoing.length + causal.incoming.length;
   const hasClinicalTab = Boolean(cl || ct || (profile?.age_diseases?.length ?? 0) > 0 || profile?.longevitymap);
-  const hasExpressionTab = Boolean(tex || mko || pb || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
+  const hasExpressionTab = Boolean(tex || sc || mko || pb || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
 
   const modalities = cl
     ? [cl.sm_tractable && 'Small molecule', cl.ab_tractable && 'Antibody', cl.protac_tractable && 'PROTAC'].filter(Boolean)
@@ -336,6 +337,14 @@ export default function EntityIsland() {
                   <dt>GTEx breadth</dt>
                   <dd>{tex ? `${tex.breadth.replaceAll('_', ' ')} (${tex.expressed_organs}/10 organs)` : 'n/a'}</dd>
                 </div>
+                {sc && (
+                  <div>
+                    <dt>Single-cell (HPA)</dt>
+                    <dd>
+                      Tau {sc.tau.toFixed(2)} ({sc.top_cell_type ? `${sc.top_cell_type}` : sc.breadth.replaceAll('_', ' ')})
+                    </dd>
+                  </div>
+                )}
                 {pb && (
                   <div>
                     <dt>Blood plasma aging</dt>
@@ -774,6 +783,50 @@ export default function EntityIsland() {
                     <span className="organ-val">{tpm.toFixed(1)}</span>
                   </div>
                 ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {sc && (
+          <section className="section-block" aria-label="Human single-cell expression across 155 cell types">
+            <h2>Human single-cell cell-type expression (HPA 26.0, CC BY 4.0)</h2>
+            <p className="section-note">
+              Specificity: <strong>{sc.breadth.replaceAll('_', ' ')}</strong> (Tau {sc.tau.toFixed(3)}, detected &gt;= 5 nCPM in {sc.detected_cell_types} of {sc.total_cell_types} primary human cell types; dominant lineage: {sc.dominant_lineage.replaceAll('_', ' ')}).
+            </p>
+            <div className="overview-grid">
+              <div className="ov-card">
+                <h2>Top 5 expressing primary human cell types (nCPM)</h2>
+                <div className="organ-bars">
+                  {sc.top_cells.map(item => (
+                    <div key={item.cell} className="cell-bar-row">
+                      <span className="cell-name" title={item.cell}>{item.cell}</span>
+                      <span className="organ-track">
+                        <span className="organ-fill" style={{ width: `${Math.min(100, Math.round((item.ncpm / Math.max(1, sc.top_ncpm)) * 100))}%` }} />
+                      </span>
+                      <span className="organ-val">{item.ncpm.toFixed(1)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="ov-card">
+                <h2>10 canonical aging cell types (nCPM)</h2>
+                <div className="organ-bars">
+                  {Object.entries(sc.cells)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([cell, val]) => {
+                      const peak = Math.max(1, ...Object.values(sc.cells));
+                      return (
+                        <div key={cell} className="cell-bar-row">
+                          <span className="cell-name">{cell.replaceAll('_', ' ')}</span>
+                          <span className="organ-track">
+                            <span className="organ-fill" style={{ width: `${Math.min(100, Math.round((val / peak) * 100))}%` }} />
+                          </span>
+                          <span className="organ-val">{val.toFixed(1)}</span>
+                        </div>
+                      );
+                    })}
+                </div>
               </div>
             </div>
           </section>
