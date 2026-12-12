@@ -1,0 +1,247 @@
+.cascade-figure {
+  position: relative;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cascade-figure.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+
+.cascade-figure-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  background: var(--wash);
+  border-bottom: 1px solid var(--line);
+  font-size: .86rem;
+  color: var(--subtle);
+}
+
+.cascade-figure-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cascade-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 360px;
+  height: clamp(380px, 56vh, 540px);
+  overflow: hidden;
+  background-color: #fbfdfe;
+  background-image: radial-gradient(#d5e1e7 1px, transparent 1px);
+  background-size: 22px 22px;
+  user-select: none;
+  touch-action: none;
+  cursor: url('../assets/cursor-grab.svg') 12 12, grab;
+}
+
+.cascade-figure.is-fullscreen .cascade-canvas {
+  height: auto;
+  min-height: 0;
+}
+
+.cascade-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  cursor: url('../assets/cursor-grab.svg') 12 12, grab;
+}
+
+.cascade-canvas .cascade-node,
+.cascade-canvas .cascade-node * {
+  cursor: url('../assets/cursor-pointer.svg') 11 3, pointer !important;
+}
+
+.cascade-canvas[data-panning],
+.cascade-canvas[data-panning] * {
+  cursor: url('../assets/cursor-grabbing.svg') 12 12, grabbing !important;
+}
+
+.cascade-canvas .cascade-node:focus-visible {
+  outline: none;
+}
+
+.cascade-canvas .cascade-node:focus-visible rect {
+  stroke: #0f4c64;
+  stroke-width: 2.8px;
+}
+
+.cascade-dock {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #c9d8df;
+  box-shadow: 0 4px 14px rgba(17, 42, 58, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.cascade-dock button {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #18334b;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: url('../assets/cursor-pointer.svg') 11 3, pointer;
+}
+
+.cascade-dock button:hover {
+  background: #eaf4f6;
+}
+
+.cascade-dock-zoom {
+  min-width: 42px;
+  text-align: center;
+  font-size: .78rem;
+  font-weight: 600;
+  color: #52656d;
+  font-variant-numeric: tabular-nums;
+}
+
+.cascade-dock-sep {
+  width: 1px;
+  height: 16px;
+  background: #d5e1e7;
+  margin: 0 2px;
+}
+
+.cascade-inspector {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 22;
+  width: min(280px, calc(100% - 20px));
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #c6d6de;
+  box-shadow: 0 6px 18px rgba(17, 42, 58, 0.12);
+  backdrop-filter: blur(6px);
+  font-size: .83rem;
+  color: var(--ink);
+}
+
+.cascade-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cascade-inspector-head strong {
+  font-size: .92rem;
+  color: #18334b;
+}
+
+.cascade-inspector-close {
+  border: 0;
+  background: transparent;
+  color: var(--subtle);
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: url('../assets/cursor-pointer.svg') 11 3, pointer;
+}
+
+.cascade-inspector-close:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.cascade-inspector p {
+  margin: 2px 0;
+  color: var(--subtle);
+  line-height: 1.35;
+}
+
+.cascade-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.cascade-inspector-actions a,
+.cascade-inspector-actions button {
+  font-size: .8rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #c4d3da;
+  background: #f8fbfc;
+  color: #18334b;
+  text-decoration: none;
+  cursor: url('../assets/cursor-pointer.svg') 11 3, pointer;
+}
+
+.cascade-inspector-actions a:hover,
+.cascade-inspector-actions button:hover {
+  background: #eaf4f6;
+  border-color: #2b5f73;
+}
+
+.cascade-hint {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 15;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #d5e1e7;
+  font-size: .75rem;
+  color: #52656d;
+  pointer-events: none;
+}
+
+@media (max-width: 680px) {
+  .cascade-hint {
+    display: none;
+  }
+  .cascade-dock {
+    right: 8px;
+    bottom: 8px;
+    gap: 2px;
+    padding: 3px;
+  }
+  .cascade-dock button {
+    min-width: 24px;
+    height: 26px;
+    padding: 0 6px;
+    font-size: .78rem;
+  }
+}

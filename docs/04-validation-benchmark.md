@@ -64,18 +64,41 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 
 ### Final Tier-1 Candidates (10 genes passing Stages 1-8; top 5 also pass Stage 9 MoA-vs-plasma concordance)
 
-| Gene | Layers | Clinical scope | Drug MoA & plasma fit | Human plasma aging | Causal aging genetics | Age diseases |
-|---|---:|---|---|---|---|---:|
-| **MIF** | 5/10 | non oncology approved | inhibitor only (counter aging) | increases | none | 0 |
-| **IL1R1** | 4/10 | non oncology approved | inhibitor only (counter aging) | increases | none | 5 |
-| **TLR2** | 4/10 | non oncology clinical | inhibitor only (counter aging) | increases | exploratory exwas | 2 |
-| **PLA2G2A** | 3/10 | non oncology clinical | inhibitor only (counter aging) | increases | none | 2 |
-| **AKR1B1** | 3/10 | non oncology approved | inhibitor only (counter aging) | increases | none | 0 |
-| **DPP4** | 5/10 | non oncology approved | inhibitor only (pro aging caution) | decreases | none | 6 |
-| **TYK2** | 4/10 | non oncology approved | inhibitor only (pro aging caution) | decreases | none | 4 |
-| **BLK** | 4/10 | non oncology clinical | inhibitor only (pro aging caution) | decreases | none | 3 |
-| **CD40LG** | 3/10 | non oncology clinical | inhibitor only (pro aging caution) | decreases | none | 1 |
-| **ELN** | 3/10 | non oncology clinical | modulator other | protage only [ProtAge] | none | 1 |
+| Gene | Layers | Clinical scope | Drug MoA & plasma fit | Human plasma aging | AlphaFold v6 / PDB | Top single-cell (Cardio / Neuron nCPM) | Blood/GTEx aging mRNA |
+|---|---:|---|---|---|---|---|---|
+| **MIF** | 5/10 | non oncology approved | inhibitor only (counter aging) | increases | well ordered (pLDDT 98.6, 118 PDB) | parietal cells (17.8 / 26.7) | blood down Z=-9.6; **discordant vs plasma** |
+| **IL1R1** | 4/10 | non oncology approved | inhibitor only (counter aging) | increases | well ordered (pLDDT 83.9, 5 PDB) | neutrophils (7.7 / 2.0) | GTEx 1t |
+| **TLR2** | 4/10 | non oncology clinical | inhibitor only (counter aging) | increases | well ordered (pLDDT 87.9, 7 PDB) | neutrophils (0.6 / 0.6) | none |
+| **PLA2G2A** | 3/10 | non oncology clinical | inhibitor only (counter aging) | increases | well ordered (pLDDT 91.0, 17 PDB) | paneth cells (7.3 / 0.0) | GTEx 1t |
+| **AKR1B1** | 3/10 | non oncology approved | inhibitor only (counter aging) | increases | well ordered (pLDDT 98.3, 177 PDB) | syncytiotrophoblasts (42.8 / 23.2) | blood down Z=-9.4; **discordant vs plasma**; GTEx 2t |
+| **DPP4** | 5/10 | non oncology approved | inhibitor only (pro aging caution) | decreases | well ordered (pLDDT 96.2, 117 PDB) | prostatic glandular cells (57.3 / 4.4) | blood down Z=-11.7; GTEx 1t |
+| **TYK2** | 4/10 | non oncology approved | inhibitor only (pro aging caution) | decreases | well ordered (pLDDT 81.8, 52 PDB) | neutrophils (28.4 / 14.7) | GTEx 1t |
+| **BLK** | 4/10 | non oncology clinical | inhibitor only (pro aging caution) | decreases | well ordered (pLDDT 81.6, 0 PDB) | b-cells (0.0 / 0.3) | blood down Z=-11.9 |
+| **CD40LG** | 3/10 | non oncology clinical | inhibitor only (pro aging caution) | decreases | well ordered (pLDDT 82.6, 8 PDB) | t-cells (0.0 / 0.0) | none |
+| **ELN** | 3/10 | non oncology clinical | modulator other | protage only [ProtAge] | highly disordered (pLDDT 35.8, 0 PDB) | thymic myoid cells (2.6 / 16.9) | none |
+
+## 4. Multi-Omic Structural, Single-Cell and Compartment-Divergence Audit
+
+### 4A. 3D Structural Druggability (UniProtKB Swiss-Prot + AlphaFold DB v6, CC BY 4.0)
+
+- Coverage: **1057** of 1,060 HALO human proteins (**576** well-ordered, **313** mixed-domain, **159** highly disordered; **877** with experimental PDB structures).
+- **Stage-9 validation:** All 5 Stage-9 counter-aging candidates (`IL1R1`, `TLR2`, `AKR1B1`, `MIF`, `PLA2G2A`) independently score **well-ordered** with experimental PDB crystal/cryo-EM structures (`stage9_all_well_ordered=True`), whereas classic longevity transcription factors such as `FOXO3` are **69.1% intrinsically disordered** (mean pLDDT `50.7`, `7` PDB domains).
+
+### 4B. Single-Cell Toxicity Windows (Human Protein Atlas 26.0, 155 Cell Types, CC BY 4.0)
+
+- Coverage: **1058** of 1,060 HALO genes across 155 primary human cell types (**126** cell-type specific Tau >= 0.85, **207** lineage-enriched, **722** broad).
+- **Clinical toxicity benchmark:** `BCL2L1` (BCL-xL, navitoclax target) peaks in **`platelets`** at **`476.1 nCPM`** (Tau `0.325`), directly capturing the human clinical mechanism of navitoclax dose-limiting thrombocytopenia. By contrast, Stage-9 candidates such as `TLR2` and `PLA2G2A` maintain very low baseline cardiomyocyte and brain-neuron expression.
+
+### 4C. Blood mRNA vs Circulating Plasma Protein Aging Divergence (Peters 2015 + Yamamoto 2022 + Oh 2023)
+
+- Human aging transcriptomics coverage: **635** HALO genes (**122** Bonferroni-replicated in N=14,983 whole blood, **55** replicated in human cerebellum/frontal cortex, **98** with GTEx V8 age variance across >=3 tissues, **22** age-heteroscedastic). Strictly separated non-human dietary restriction orthologs (HAGR GenDR Build 4): **36** genes.
+- **Key empirical finding (compartment divergence):** Across the **40 HALO genes** that are both Bonferroni-replicated in human whole-blood mRNA (Peters 2015) and significantly age-associated in human blood plasma protein (Oh 2023), **23 (57.5%) move in opposite directions** (`6` concordant up, `11` concordant down, `23` discordant).
+- Notably, **two of the five Stage-9 counter-aging targets (`MIF` and `AKR1B1`)** increase in circulating human plasma with age yet **strongly decrease in human whole-blood mRNA and human brain mRNA** (`MIF`: blood Z=-9.56, cerebellum/frontal cortex down; `AKR1B1`: blood Z=-9.45, frontal cortex down), while `CDKN1A` (p21) increases in blood mRNA (Z=+7.16) yet decreases in circulating plasma. Treating leukocyte mRNA as a direct proxy for circulating plasma protein pharmacodynamics fails on more than half of replicated human aging biomarkers.
+
+### 4D. Human DNA Methylation Aging & All-Cause Mortality CpGs (Bernabeu 2023 + Horvath 2013)
+
+- Coverage: **453** of 1,060 HALO genes (**55** epigenome-wide significant all-cause mortality CpG genes in N=18,413 Generation Scotland `coxme` models, **23** Horvath 2013 pan-tissue 353-CpG clock genes including `PRKAA2` and `CLOCK`, **74** Bernabeu `cAge` clock genes, **265** linear age-EWAS genes and **289** non-linear `CpG^2` age-EWAS genes including `MTOR`, `MIF`, `CDKN1A` and `BCL2L1`).
+- Strongest human all-cause mortality DNA methylation loci in HALO: **NFE2L1** (`cg27050612:HR=0.12`), **RRM2** (`cg01695954:HR=0.19`), **HIPK2** (`cg25748521:HR=0.19`), **NADK** (`cg09182189:HR=0.19`), **GRK6** (`cg23327334:HR=0.19`), **HSPB1** (`cg07571951:HR=5.00`), **LMNA** (`cg18844158:HR=0.20`), **NCOR2** (`cg26905523:HR=0.21`).
 
 ## Reproducing This Report
 

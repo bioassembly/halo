@@ -52,8 +52,18 @@ import { isPages, sitePath } from '../lib/site';
   }
   .cascade-page :global(.cascade-controls > label) { display: grid; gap: 3px; font-size: .86rem; font-weight: 600; min-width: 0; }
   .cascade-page :global(.cascade-controls :is(input[type=search], select)) { font-weight: 400; min-width: 170px; max-width: 100%; }
-  .cascade-page :global(.mode-toggle) { display: inline-flex; gap: 4px; }
+  .cascade-page :global(.mode-toggle) { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .cascade-page :global(.mode-toggle button[aria-pressed="true"]) { background: var(--selection); border-color: var(--focus); font-weight: 700; color: var(--link); }
+  .cascade-page :global(.multi-target-builder) { flex: 1 1 100%; display: grid; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .cascade-page :global(.multi-preset-row) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .83rem; }
+  .cascade-page :global(.multi-preset-row span) { font-weight: 600; color: var(--subtle); }
+  .cascade-page :global(.multi-preset-row button) { font-size: .8rem; padding: 3px 8px; background: #fff; }
+  .cascade-page :global(.multi-target-rows) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cascade-page :global(.multi-target-row) { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+  .cascade-page :global(.multi-target-row select) { min-width: 105px; font-size: .82rem; padding: 3px 6px; }
+  .cascade-page :global(.multi-target-row input) { min-width: 115px; width: 120px; font-size: .82rem; padding: 3px 6px; }
+  .cascade-page :global(.multi-target-row button) { min-width: 26px; padding: 2px 6px; font-size: .84rem; }
+  .cascade-page :global(.multi-add-btn) { font-size: .82rem; padding: 4px 10px; background: #fff; }
   .cascade-page :global(.direct-check) { display: inline-flex !important; align-items: center; gap: 6px; padding-bottom: 6px; font-weight: 400 !important; }
   .cascade-page :global(.cascade-summary) {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px 20px;
@@ -67,11 +77,6 @@ import { isPages, sitePath } from '../lib/site';
   .cascade-page :global(.st-down) { color: #991b1b; }
   .cascade-page :global(.st-conflict) { color: #86198f; }
   .cascade-page :global(.cascade-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .9rem; }
-  .cascade-page :global(.cascade-figure) { margin: 14px 0; border: 1px solid var(--line); border-radius: 3px; background: #fff; }
-  .cascade-page :global(.cascade-figure-head) {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 8px 12px; background: var(--wash); border-bottom: 1px solid var(--line); font-size: .86rem; color: var(--subtle);
-  }
   .cascade-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
   .cascade-page :global(.cascade-grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 16px 0; }
   .cascade-page :global(.cascade-grid h3), .cascade-page :global(.cascade-grid h4) { margin: 0 0 8px; }

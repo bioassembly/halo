@@ -1,0 +1,131 @@
+"""Zero-dependency read-only Python client for HALO snapshots and RO-Crate 1.1 TSV tables."""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import urllib.request
+from pathlib import Path
+
+DEFAULT_REMOTE_BASE = "https://bioassembly.github.io/halo/data"
+
+
+class HaloClient:
+    """Query HALO's cross-source index and 25 RO-Crate 1.1 TSV tables locally or over HTTPS."""
+
+    def __init__(self, base: str | Path = DEFAULT_REMOTE_BASE, *, timeout: int = 30) -> None:
+        raw = str(base)
+        self._local: Path | None = Path(raw) if Path(raw).exists() else None
+        self._url: str = raw.rstrip("/")
+        self._timeout: int = timeout
+        self._cross_source: dict | None = None
+
+    def _read_text(self, rel_path: str) -> str:
+        if self._local is not None:
+            return (self._local / rel_path).read_text(encoding="utf-8")
+        req = urllib.request.Request(
+            f"{self._url}/{rel_path}",
+            headers={"User-Agent": "halo-aging-python/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+            return resp.read().decode("utf-8")
+
+    def cross_source(self) -> dict:
+        """Load and cache cross-source.json."""
+        if self._cross_source is None:
+            self._cross_source = json.loads(self._read_text("cross-source.json"))
+        return self._cross_source
+
+    def sources(self) -> dict:
+        """Return pinned source metadata from cross-source.json."""
+        return self.cross_source()["sources"]
+
+    def table(self, name: str) -> list[dict[str, str]]:
+        """Load any RO-Crate TSV table by stem (e.g. 'drug-moa', 'human-aging-transcriptomics')."""
+        fname = name if name.endswith(".tsv") else f"{name}.tsv"
+        return list(csv.DictReader(io.StringIO(self._read_text(fname)), delimiter="\t"))
+
+    def gene(self, symbol_or_entrez: str) -> dict | None:
+        """Return the full multi-omic profile for a human gene symbol or NCBI Gene ID."""
+        needle = symbol_or_entrez.strip().upper()
+        for entrez, prof in self.cross_source()["gene_profiles"].items():
+            if prof["symbol"].upper() == needle or entrez == needle:
+                return {"entrez": entrez, **prof}
+        return None
+
+    def query_targets(
+        self,
+        *,
+        non_oncology_only: bool = False,
+        non_essential_only: bool = False,
+        zero_safety_flags: bool = False,
+        plasma_aligned: bool = False,
+        no_trial_failures: bool = False,
+        causal_only: bool = False,
+        structure: str = "",
+        single_cell: str = "",
+        has_gendr: bool = False,
+        transcriptomics: str = "",
+        methylation: str = "",
+    ) -> list[dict]:
+        """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
+        out: list[dict] = []
+        for entrez, prof in self.cross_source()["gene_profiles"].items():
+            clin = prof.get("clinical") or {}
+            if non_oncology_only and clin.get("indication_scope") not in ("non_oncology_approved", "non_oncology_clinical"):
+                continue
+            if non_essential_only and clin.get("is_essential") is not False:
+                continue
+            if zero_safety_flags and (clin.get("safety_liability_count", 0) > 0 or clin.get("is_cancer_driver")):
+                continue
+            dm = prof.get("drug_moa") or {}
+            if plasma_aligned and dm.get("plasma_alignment") not in ("counter_aging", "bidirectional_choice"):
+                continue
+            ct = prof.get("clinical_trials") or {}
+            if no_trial_failures and (ct.get("safety_stopped", 0) > 0 or ct.get("efficacy_stopped", 0) > 0):
+                continue
+            if causal_only and not prof.get("causal_genetics"):
+                continue
+            st = prof.get("structure") or {}
+            if structure in ("well_ordered", "mixed_domain", "highly_disordered") and st.get("structural_class") != structure:
+                continue
+            if structure == "has_pdb" and not (st.get("pdb_count", 0) > 0):
+                continue
+            sc = prof.get("single_cell") or {}
+            if single_cell == "low_cardio_neuro":
+                cells = sc.get("cells") or {}
+                if not sc or cells.get("cardiomyocytes", 999.0) >= 10.0 or cells.get("brain_neurons", 999.0) >= 10.0:
+                    continue
+            elif single_cell and sc.get("breadth") != single_cell and sc.get("dominant_lineage") != single_cell:
+                continue
+            if has_gendr and not prof.get("gendr"):
+                continue
+            tx = prof.get("aging_transcriptomics") or {}
+            if transcriptomics == "replicated_blood" and not tx.get("blood_direction"):
+                continue
+            if transcriptomics in ("replicated_up", "replicated_down") and tx.get("blood_direction") != transcriptomics:
+                continue
+            if transcriptomics == "brain_aging" and not tx.get("brain_direction"):
+                continue
+            if transcriptomics == "gtex_multi_tissue" and tx.get("gtex_age_tissue_count", 0) < 3:
+                continue
+            if transcriptomics == "heteroscedastic" and not tx.get("age_heteroscedasticity"):
+                continue
+            if transcriptomics == "plasma_discordant" and tx.get("plasma_mrna_concordance") != "discordant":
+                continue
+            ep = prof.get("epigenetic_methylation") or {}
+            if methylation == "any" and not ep:
+                continue
+            if methylation == "mortality_ewas" and not (ep.get("mortality_cpgs", 0) > 0):
+                continue
+            if methylation == "horvath_clock" and not ep.get("horvath_cpgs"):
+                continue
+            if methylation == "cage_clock" and not (ep.get("cage_clock_count", 0) > 0):
+                continue
+            if methylation == "linear_age" and not (ep.get("linear_age_cpgs", 0) > 0):
+                continue
+            if methylation == "nonlinear_age" and not (ep.get("nonlinear_age_cpgs", 0) > 0):
+                continue
+            out.append({"entrez": entrez, **prof})
+        out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
+        return out

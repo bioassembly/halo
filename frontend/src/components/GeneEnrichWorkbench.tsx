@@ -1,10 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { api, type CrossSourceIndex, type MapSnapshot } from '../lib/api';
 import { countLabel } from '../lib/assays';
+import {
+  parseDegTable,
+  SAMPLE_DESEQ2_CSV,
+  splitDegSignature,
+  type ParsedDegTable,
+} from '../lib/degParser';
 import { downloadText } from '../lib/download';
 import {
   computeBidirectionalSignature,
   computeGeneSetEnrichment,
+  computeMultiOmicEnrichment,
   parseGeneInput,
   type EnrichmentRow,
 } from '../lib/enrichment';
@@ -75,6 +82,14 @@ export default function GeneEnrichWorkbench() {
   const [upInput, setUpInput] = useState('');
   const [downInput, setDownInput] = useState('');
   const [submittedSig, setSubmittedSig] = useState<{ up: string[]; down: string[] } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [degFile, setDegFile] = useState<{ name: string; table: ParsedDegTable } | null>(null);
+  const [degError, setDegError] = useState('');
+  const [degGeneCol, setDegGeneCol] = useState(0);
+  const [degLfcCol, setDegLfcCol] = useState(1);
+  const [degPCol, setDegPCol] = useState(-1);
+  const [minAbsLfc, setMinAbsLfc] = useState(0.5);
+  const [maxPadj, setMaxPadj] = useState(0.05);
 
   useEffect(() => {
     let active = true;
@@ -137,6 +152,53 @@ export default function GeneEnrichWorkbench() {
     if (down.length && down.length <= 40) url.searchParams.set('down', down.join(','));
     else url.searchParams.delete('down');
     history.replaceState(null, '', url);
+  };
+
+  const degPreview = useMemo(() => {
+    if (!degFile) return null;
+    return splitDegSignature(degFile.table, {
+      geneCol: degGeneCol,
+      lfcCol: degLfcCol,
+      pCol: degPCol,
+      minAbsLfc,
+      maxPadj,
+    });
+  }, [degFile, degGeneCol, degLfcCol, degPCol, minAbsLfc, maxPadj]);
+
+  const loadDegText = (name: string, raw: string) => {
+    const parsed = parseDegTable(raw);
+    if ('error' in parsed) {
+      setDegError(parsed.error);
+      setDegFile(null);
+      return;
+    }
+    setDegError('');
+    setDegFile({ name, table: parsed });
+    setDegGeneCol(parsed.detectedGeneCol);
+    setDegLfcCol(parsed.detectedLfcCol);
+    setDegPCol(parsed.detectedPCol);
+    const split = splitDegSignature(parsed, {
+      geneCol: parsed.detectedGeneCol,
+      lfcCol: parsed.detectedLfcCol,
+      pCol: parsed.detectedPCol,
+      minAbsLfc,
+      maxPadj,
+    });
+    if (split.up.length > 0 || split.down.length > 0) {
+      runSignature(split.up.join(', '), split.down.join(', '));
+    }
+  };
+
+  const handleDegFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      loadDegText(file.name, String(reader.result ?? ''));
+    };
+    reader.onerror = () => setDegError('Unable to read the selected file.');
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const result = useMemo(
@@ -330,6 +392,16 @@ export default function GeneEnrichWorkbench() {
           <h2 id="enrich-processes">Reactome aging processes (14 selected processes)</h2>
           <EnrichmentTable rows={result.process_enrichment.filter(r => r.overlap > 0)} label="Reactome aging process enrichment" emptyText="No matched genes are assigned to the 14 selected Reactome aging processes." />
         </section>
+
+        {cross && <section aria-labelledby="enrich-multiomic">
+          <h2 id="enrich-multiomic">Multi-omic human aging &amp; druggability overlap</h2>
+          <p>Exact Fisher enrichment across HALO&apos;s 1,060-gene atlas for circulating plasma biomarkers, human blood and brain aging mRNA, DNA methylation mortality and clock CpGs, causal aging genetics, AlphaFold v6 structural order and clinical druggability.</p>
+          <EnrichmentTable
+            rows={computeMultiOmicEnrichment(cross, result.matched_genes.map(g => g.symbol))}
+            label="Multi-omic human aging and biomarker enrichment"
+            emptyText="No multi-omic aging biomarker overlaps for this gene list."
+          />
+        </section>}
         </>}
 
         {singleView === 'network' && <>
@@ -498,6 +570,103 @@ export default function GeneEnrichWorkbench() {
     </div>}
     </> : <>
       <form className="enrich-form" onSubmit={e => { e.preventDefault(); runSignature(upInput, downInput); }}>
+        <div className="deg-import-bar" aria-label="Browser-local DEG CSV or TSV import">
+          <div className="deg-import-head">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+              aria-label="Import DESeq2, edgeR or Scanpy DEG table (CSV or TSV)"
+              onChange={handleDegFileChange}
+              hidden
+            />
+            <button
+              type="button"
+              className="example-btn"
+              disabled={!cross}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Import DEG table (CSV / TSV)
+            </button>
+            <button
+              type="button"
+              className="example-btn"
+              disabled={!cross}
+              onClick={() => loadDegText('sample_deseq2_aging.csv', SAMPLE_DESEQ2_CSV)}
+            >
+              Load sample DESeq2 CSV
+            </button>
+            <span className="deg-privacy-note">Parsed locally in your browser (DESeq2, edgeR, limma, Scanpy; no server upload).</span>
+          </div>
+          {degError && <p className="deg-error" role="alert">{degError}</p>}
+          {degFile && degPreview && (
+            <div className="deg-config">
+              <div className="deg-config-meta">
+                <strong>{degFile.name}</strong> ({degPreview.totalRows} rows):{' '}
+                <strong>{degPreview.up.length} Up</strong>, <strong>{degPreview.down.length} Down</strong> pass cutoffs.
+                <button
+                  type="button"
+                  className="deg-clear-btn"
+                  onClick={() => { setDegFile(null); setDegError(''); }}
+                >
+                  Close file
+                </button>
+              </div>
+              <div className="deg-config-controls">
+                <label>
+                  Gene
+                  <select value={degGeneCol} onChange={e => setDegGeneCol(Number(e.target.value))}>
+                    {degFile.table.headers.map((h, i) => <option key={`g-${i}`} value={i}>{h}</option>)}
+                  </select>
+                </label>
+                <label>
+                  log2FC
+                  <select value={degLfcCol} onChange={e => setDegLfcCol(Number(e.target.value))}>
+                    {degFile.table.headers.map((h, i) => <option key={`l-${i}`} value={i}>{h}</option>)}
+                  </select>
+                </label>
+                <label>
+                  FDR / p-val
+                  <select value={degPCol} onChange={e => setDegPCol(Number(e.target.value))}>
+                    <option value={-1}>None (ignore p-val)</option>
+                    {degFile.table.headers.map((h, i) => <option key={`p-${i}`} value={i}>{h}</option>)}
+                  </select>
+                </label>
+                <label>
+                  |log2FC| &gt;=
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                    value={minAbsLfc}
+                    onChange={e => setMinAbsLfc(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                </label>
+                {degPCol >= 0 && (
+                  <label>
+                    FDR &lt;=
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="1"
+                      value={maxPadj}
+                      onChange={e => setMaxPadj(Math.min(1, Math.max(0, Number(e.target.value) || 0.05)))}
+                    />
+                  </label>
+                )}
+                <button
+                  type="button"
+                  disabled={!cross || (degPreview.up.length === 0 && degPreview.down.length === 0)}
+                  onClick={() => runSignature(degPreview.up.join(', '), degPreview.down.join(', '))}
+                >
+                  Apply cutoffs
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
         <div className="sig-inputs">
           <div>
             <label htmlFor="sig-up-input">Up-regulated genes (e.g. increased in aging or senescence)</label>
@@ -663,6 +832,23 @@ export default function GeneEnrichWorkbench() {
             <EnrichmentTable rows={sigResult.down_enrichment.processes} label="Down-regulated Reactome hallmark enrichment" />
           </>}
         </section>
+
+        {cross && (() => {
+          const sigSyms = [...new Set([
+            ...sigResult.up_enrichment.senescence.flatMap(r => r.genes),
+            ...sigResult.down_enrichment.senescence.flatMap(r => r.genes),
+            ...sigResult.up_enrichment.processes.flatMap(r => r.genes),
+            ...sigResult.down_enrichment.processes.flatMap(r => r.genes),
+          ])];
+          return <section aria-labelledby="sig-multiomic">
+            <h2 id="sig-multiomic">Combined signature multi-omic human aging overlap</h2>
+            <EnrichmentTable
+              rows={computeMultiOmicEnrichment(cross, sigSyms)}
+              label="Signature multi-omic human aging enrichment"
+              emptyText="No multi-omic aging biomarker overlaps for this signature."
+            />
+          </section>;
+        })()}
         </>}
       </div>}
     </>}

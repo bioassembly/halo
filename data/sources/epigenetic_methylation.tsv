@@ -1,0 +1,454 @@
+entrez	symbol	epigenetic_tier	linear_age_cpgs	linear_direction	top_linear_cpg	nonlinear_age_cpgs	top_nonlinear_cpg	mortality_cpgs	top_mortality_cpg	mortality_max_abs_loghr	horvath_cpgs	cage_clock_count	cage_clock_cpgs
+25	ABL1	linear_age_ewas	1	hypomethylated	cg13083110:-1.76	1	cg21195763:-3.32	0				0	
+47	ACLY	linear_age_ewas	1	hypermethylated	cg14583225:+0.80	1	cg14583225:-2.01	0				0	
+111	ADCY5	linear_age_ewas	1	hypermethylated	cg08586168:+1.09	1	cg12793116:-0.63	0				0	
+207	AKT1	linear_age_ewas	2	hypermethylated	cg04820159:+0.77	1	cg04820159:-2.41	0				0	
+217	ALDH2	linear_age_ewas	2	hypomethylated	cg24823912:-1.81	0		0				0	
+274	BIN1	mortality_ewas	3	hypermethylated	cg17509462:+2.17	0		1	cg06021088:HR=0.42	0.8616		1	cg24750513
+332	BIRC5	nonlinear_age_ewas	0			1	cg24993238:-2.04	0				0	
+351	APP	linear_age_ewas	3	mixed	cg09925283:+1.25	0		0				0	
+375	ARF1	mortality_ewas	2	hypermethylated	cg05796981:+1.47	0		1	cg18882687:HR=0.50	0.6967		0	
+387	RHOA	nonlinear_age_ewas	0			1	cg00174179:-5.19	0				0	
+408	ARRB1	mortality_ewas	4	mixed	cg13035535:-1.87	0		2	cg01868616:HR=0.38	0.9555		0	
+427	ASAH1	clock_cpg	1	hypomethylated	cg23540819:-0.89	0		0				1	cg23540819
+444	ASPH	linear_age_ewas	2	hypomethylated	cg14266248:-1.39	0		0				0	
+467	ATF3	clock_cpg	1	hypomethylated	cg25386151:-0.75	0		0				1	cg25386151
+527	ATP6V0C	nonlinear_age_ewas	0			1	cg04939051:-2.11	0				0	
+558	AXL	nonlinear_age_ewas	0			1	cg20964856:-2.87	0				0	
+595	CCND1	clock_cpg	1	hypermethylated	cg11802013:+0.84	10	cg00347938:-6.79	0				1	cg02723533
+596	BCL2	mortality_ewas	9	hypomethylated	cg11099984:-1.76	0		1	cg01863731:HR=3.35	1.2102		0	
+598	BCL2L1	clock_cpg	2	mixed	cg13989999:+0.97	3	cg13989999:-0.94	0				2	cg08257293|cg13989999
+602	BCL3	mortality_ewas	0			1	cg26470501:-1.58	2	cg09383132:HR=0.31	1.1677		1	cg26470501
+604	BCL6	clock_cpg	2	hypermethylated	cg21705669:+1.70	3	cg10819062:-4.68	0				1	cg00480331
+627	BDNF	nonlinear_age_ewas	0			3	cg26949694:-7.49	0				0	
+641	BLM	linear_age_ewas	1	hypomethylated	cg27177335:-1.12	0		0				0	
+648	BMI1	clock_cpg	2	hypomethylated	cg17782713:-0.82	0		0				1	cg17782713
+652	BMP4	clock_cpg	4	hypermethylated	cg01873886:+1.76	0		0				3	cg01873886|cg04937184|cg08046044
+673	BRAF	linear_age_ewas	1	hypomethylated	cg20982537:-1.37	0		0				0	
+712	C1QA	nonlinear_age_ewas	0			3	cg04707338:-3.35	0				0	
+773	CACNA1A	nonlinear_age_ewas	0			3	cg13498519:-4.56	0				0	
+861	RUNX1	mortality_ewas	1	hypomethylated	cg27102101:-1.25	0		2	cg05612693:HR=0.36	1.0130		0	
+896	CCND3	mortality_ewas	0			2	cg00268927:-3.02	2	cg05568549:HR=0.21	1.5420		0	
+999	CDH1	clock_cpg	1	hypermethylated	cg20750889:+0.89	4	cg04398983:-5.09	0			cg17655614:+0.1566	0	
+1017	CDK2	nonlinear_age_ewas	0			1	cg12377256:-2.70	0				0	
+1021	CDK6	linear_age_ewas	4	mixed	cg20675152:+1.90	2	cg08311343:-1.84	0				0	
+1026	CDKN1A	nonlinear_age_ewas	0			1	cg01955533:-4.13	0				0	
+1071	CETP	clock_cpg	3	hypermethylated	cg16660091:+0.68	0		0				1	cg09889350
+1104	RCC1	linear_age_ewas	1	hypomethylated	cg12549954:-0.84	0		0				0	
+1152	CKB	clock_cpg	3	hypermethylated	cg03703356:+1.29	0		0				1	cg21845957
+1191	CLU	clock_cpg	2	hypermethylated	cg21111824:+1.51	1	cg25583241:-4.82	0				1	cg16292768
+1318	SLC31A2	nonlinear_age_ewas	0			1	cg03903882:-1.34	0				0	
+1385	CREB1	linear_age_ewas	1	hypomethylated	cg25158734:-1.76	0		0				0	
+1387	CREBBP	linear_age_ewas	3	mixed	cg03247739:-1.97	0		0				0	
+1457	CSNK2A1	linear_age_ewas	1	hypomethylated	cg04530248:-1.13	0		0				0	
+1489	CTF1	nonlinear_age_ewas	0			1	cg27355006:-2.13	0				0	
+1490	CTGF	linear_age_ewas	2	hypermethylated	cg01813033:+1.08	2	cg26565465:-1.33	0				0	
+1499	CTNNB1	linear_age_ewas	1	hypomethylated	cg05726118:-1.09	0		0				0	
+1508	CTSB	nonlinear_age_ewas	0			1	cg16687420:-1.27	0				0	
+1509	CTSD	mortality_ewas	0			1	cg21150390:-3.83	1	cg12729894:HR=0.38	0.9630		0	
+1523	CUX1	linear_age_ewas	9	mixed	cg24417971:+1.93	8	cg15600935:-10.02	0				0	
+1727	CYB5R3	linear_age_ewas	4	hypermethylated	cg27191921:+1.45	2	cg04242898:-1.84	0				0	
+1728	NQO1	clock_cpg	1	hypomethylated	cg09636661:-1.63	1	cg13663976:-3.81	0				1	cg09636661
+1788	DNMT3A	linear_age_ewas	2	mixed	cg03314052:-0.98	1	cg17207266:-4.65	0				0	
+1789	DNMT3B	linear_age_ewas	1	hypermethylated	cg22052056:+1.03	0		0				0	
+1820	ARID3A	clock_cpg	5	mixed	cg07790294:-1.31	0		0				1	cg02001279
+1845	DUSP3	linear_age_ewas	1	hypomethylated	cg06015382:-1.21	0		0				0	
+1848	DUSP6	nonlinear_age_ewas	0			1	cg20722088:-2.91	0				0	
+1859	DYRK1A	linear_age_ewas	2	mixed	cg05089897:-1.56	0		0				0	
+1894	ECT2	nonlinear_age_ewas	0			1	cg27119936:-2.45	0				0	
+1902	LPAR1	linear_age_ewas	1	hypermethylated	cg26501102:+1.75	0		0				0	
+1938	EEF2	linear_age_ewas	1	hypermethylated	cg18474153:+1.03	1	cg18474153:-0.95	0				0	
+1950	EGF	mortality_ewas	0			0		1	cg13379236:HR=2.51	0.9222		0	
+1956	EGFR	nonlinear_age_ewas	0			3	cg25076984:-3.27	0				0	
+1959	EGR2	linear_age_ewas	2	hypermethylated	cg03566822:+0.89	0		0				0	
+2022	ENG	nonlinear_age_ewas	0			1	cg05050341:-3.43	0				0	
+2023	ENO1	clock_cpg	1	hypomethylated	cg13785123:-1.30	0		0				1	cg13785123
+2042	EPHA3	nonlinear_age_ewas	0			1	cg01824625:-2.87	0				0	
+2057	EPOR	linear_age_ewas	2	hypermethylated	cg04857672:+1.91	1	cg08588175:-4.82	0				0	
+2064	ERBB2	nonlinear_age_ewas	0			2	cg26110224:-3.14	0				0	
+2067	ERCC1	nonlinear_age_ewas	0			1	cg15740759:-2.61	0				0	
+2074	ERCC6	nonlinear_age_ewas	0			2	cg22442391:-6.48	0				0	
+2099	ESR1	nonlinear_age_ewas	0			1	cg25565730:-5.10	0				0	
+2103	ESRRB	nonlinear_age_ewas	0			1	cg19872936:-1.38	0				0	
+2113	ETS1	mortality_ewas	3	mixed	cg18096774:+1.46	0		1	cg03295554:HR=0.59	0.5226		0	
+2114	ETS2	linear_age_ewas	4	hypermethylated	cg15892280:+1.56	0		0				0	
+2120	ETV6	mortality_ewas	3	hypermethylated	cg14693090:+1.93	1	cg07019303:-1.91	1	cg07986378:HR=0.25	1.3805		0	
+2146	EZH2	nonlinear_age_ewas	0			1	cg04376478:-0.79	0				0	
+2185	PTK2B	linear_age_ewas	2	hypomethylated	cg18861197:-0.84	0		0				0	
+2202	EFEMP1	nonlinear_age_ewas	0			2	cg25711779:-5.45	0				0	
+2297	FOXD1	linear_age_ewas	1	hypermethylated	cg16700086:+1.49	0		0				0	
+2308	FOXO1	linear_age_ewas	3	mixed	cg02622094:+1.25	0		0				0	
+2309	FOXO3	mortality_ewas	0			0		1	cg07491249:HR=3.11	1.1353		0	
+2321	FLT1	mortality_ewas	5	hypomethylated	cg12893271:-1.76	0		1	cg09965980:HR=0.45	0.8001		0	
+2353	FOS	linear_age_ewas	3	hypermethylated	cg23099476:+0.78	0		0				0	
+2395	FXN	clock_cpg	0			0		0			cg07158339:-0.6263	0	
+2475	MTOR	nonlinear_age_ewas	0			1	cg14103944:-5.59	0				0	
+2597	GAPDH	mortality_ewas	0			0		2	cg00252813:HR=0.21	1.5710		0	
+2626	GATA4	linear_age_ewas	1	hypermethylated	cg06704518:+1.04	1	cg25713705:-5.60	0				0	
+2690	GHR	mortality_ewas	2	hypermethylated	cg06254581:+0.82	0		1	cg01351601:HR=0.49	0.7216		0	
+2692	GHRHR	nonlinear_age_ewas	0			2	cg25489002:-2.47	0				0	
+2730	GCLM	nonlinear_age_ewas	0			1	cg00519063:-0.93	0				0	
+2791	GNG11	clock_cpg	1	hypomethylated	cg08038054:-1.03	0		0				1	cg08038054
+2868	GRK4	nonlinear_age_ewas	0			1	cg09318034:-1.52	0				0	
+2870	GRK6	mortality_ewas	0			0		1	cg23327334:HR=0.19	1.6433		0	
+2876	GPX1	linear_age_ewas	1	hypermethylated	cg18642234:+1.31	0		0				0	
+2879	GPX4	nonlinear_age_ewas	0			1	cg01613691:-1.14	0				0	
+2885	GRB2	linear_age_ewas	1	hypermethylated	cg19145477:+1.44	1	cg17632777:-0.62	0				0	
+2898	GRIK2	clock_cpg	1	hypermethylated	cg04708601:+0.87	7	cg06247406:-6.94	0				1	cg04708601
+2908	NR3C1	linear_age_ewas	1	hypermethylated	cg03857453:+1.12	2	cg12969488:-1.70	0				0	
+2937	GSS	nonlinear_age_ewas	0			1	cg24743943:-2.92	0				0	
+3036	HAS1	nonlinear_age_ewas	0			1	cg13944175:-3.68	0				0	
+3064	HTT	mortality_ewas	5	hypermethylated	cg08763102:+1.07	0		2	cg08763102:HR=0.26	1.3348		0	
+3084	NRG1	nonlinear_age_ewas	0			3	cg14598943:-5.84	0				0	
+3090	HIC1	clock_cpg	0			3	cg00138101:-6.83	0				1	cg13389502
+3091	HIF1A	linear_age_ewas	4	hypermethylated	cg21491092:+0.77	0		0				0	
+3096	HIVEP1	linear_age_ewas	1	hypomethylated	cg21718051:-1.74	0		0				0	
+3101	HK3	linear_age_ewas	1	hypomethylated	cg15357821:-0.97	0		0				0	
+3110	MNX1	linear_age_ewas	1	hypermethylated	cg12164596:+1.20	1	cg05744332:-2.12	0				0	
+3159	HMGA1	clock_cpg	2	hypermethylated	cg20294304:+1.54	0		0				1	cg20294304
+3178	HNRNPA1	mortality_ewas	2	hypermethylated	cg02583484:+1.26	0		1	cg02583484:HR=0.23	1.4671		1	cg02583484
+3205	HOXA9	nonlinear_age_ewas	0			1	cg09342060:-0.62	0				0	
+3221	HOXC4	clock_cpg	1	hypermethylated	cg22358580:+2.46	1	cg10366797:-3.97	0				1	cg22358580
+3276	PRMT1	mortality_ewas	3	hypermethylated	cg17417856:+1.25	2	cg19309676:-0.73	2	cg17417856:HR=0.30	1.2194		1	cg00711496
+3297	HSF1	nonlinear_age_ewas	0			1	cg20329047:-1.23	0				0	
+3306	HSPA2	nonlinear_age_ewas	0			3	cg10856875:-5.02	0				0	
+3313	HSPA9	linear_age_ewas	1	hypomethylated	cg15665244:-1.17	0		0				0	
+3315	HSPB1	mortality_ewas	0			0		1	cg07571951:HR=5.00	1.6086		1	cg07571951
+3320	HSP90AA1	linear_age_ewas	1	hypermethylated	cg02930969:+1.69	1	cg02930969:-5.09	0				0	
+3479	IGF1	linear_age_ewas	1	hypermethylated	cg20874044:+0.65	1	cg20874044:-1.72	0				0	
+3480	IGF1R	clock_cpg	7	hypermethylated	cg27534520:+2.12	2	cg05688739:-3.47	0				1	cg23900712
+3481	IGF2	clock_cpg	0			5	cg22956483:-5.20	0				1	cg19642877
+3485	IGFBP2	nonlinear_age_ewas	0			1	cg23059946:-0.71	0				0	
+3488	IGFBP5	linear_age_ewas	1	hypomethylated	cg14366738:-1.17	0		0				0	
+3490	IGFBP7	linear_age_ewas	1	hypomethylated	cg03958078:-1.41	0		0				0	
+3516	RBPJ	linear_age_ewas	1	hypomethylated	cg22992279:-2.51	0		0				0	
+3551	IKBKB	linear_age_ewas	1	hypermethylated	cg01305270:+1.07	1	cg01305270:-2.00	0				0	
+3630	INS	nonlinear_age_ewas	0			1	cg25601886:-2.63	0				0	
+3643	INSR	nonlinear_age_ewas	0			1	cg07545014:-2.00	0				0	
+3659	IRF1	nonlinear_age_ewas	0			1	cg26382286:-1.96	0				0	
+3663	IRF5	linear_age_ewas	1	hypermethylated	cg04086097:+1.06	1	cg14622669:-2.63	0				0	
+3667	IRS1	nonlinear_age_ewas	0			1	cg18018313:-2.42	0				0	
+3705	ITPK1	mortality_ewas	2	hypermethylated	cg23818603:+1.74	2	cg05049312:-1.42	1	cg05284742:HR=0.30	1.2035		0	
+3707	ITPKB	clock_cpg	2	hypermethylated	cg26827630:+1.16	0		0				1	cg12136950
+3708	ITPR1	mortality_ewas	8	mixed	cg27472156:+2.37	5	cg01538573:-3.88	2	cg26572459:HR=0.32	1.1287		1	cg24159247
+3709	ITPR2	nonlinear_age_ewas	0			2	cg20077668:-1.20	0				0	
+3732	CD82	mortality_ewas	1	hypermethylated	cg26284484:+2.11	1	cg03680322:-5.75	1	cg21108085:HR=0.37	0.9947		0	
+3791	KDR	nonlinear_age_ewas	0			2	cg07098391:-6.82	0				0	
+3833	KIFC1	linear_age_ewas	1	hypermethylated	cg03157610:+0.73	2	cg15924693:-3.32	0				0	
+3930	LBR	linear_age_ewas	2	hypomethylated	cg18740665:-1.56	1	cg14607642:-1.55	0				0	
+3934	LCN2	linear_age_ewas	1	hypomethylated	cg22438810:-1.38	3	cg04813211:-1.87	0				0	
+3952	LEP	clock_cpg	0			3	cg13381984:-1.27	0				1	cg13381984
+3953	LEPR	linear_age_ewas	1	hypermethylated	cg23688719:+0.94	2	cg16987305:-4.46	0				0	
+3984	LIMK1	mortality_ewas	0			0		1	cg00848997:HR=0.34	1.0893		0	
+4000	LMNA	mortality_ewas	4	mixed	cg23410250:+1.42	1	cg17718488:-5.62	2	cg18844158:HR=0.20	1.5872		1	cg22820188
+4017	LOXL2	clock_cpg	0			1	cg07963670:-0.83	0			cg05365729:+0.0529	0	
+4082	MARCKS	nonlinear_age_ewas	0			1	cg18668813:-6.51	0				0	
+4084	MXD1	linear_age_ewas	2	hypomethylated	cg06022673:-1.45	0		0				0	
+4087	SMAD2	clock_cpg	4	mixed	cg17243289:+1.75	0		0				1	cg17243289
+4088	SMAD3	mortality_ewas	0			4	cg21494626:-5.68	1	cg05438378:HR=0.47	0.7651		0	
+4094	MAF	nonlinear_age_ewas	0			1	cg11290608:-2.71	0				0	
+4137	MAPT	clock_cpg	1	hypomethylated	cg24612059:-0.68	0		0				1	cg24612059
+4145	MATK	nonlinear_age_ewas	0			1	cg17880816:-3.10	0				0	
+4162	MCAM	clock_cpg	0			0		0			cg21096399:+0.1197	0	
+4193	MDM2	linear_age_ewas	1	hypomethylated	cg12611405:-1.18	0		0				0	
+4212	MEIS2	linear_age_ewas	2	hypermethylated	cg16409367:+1.29	0		0				0	
+4217	MAP3K5	clock_cpg	3	mixed	cg20254998:+1.03	3	cg24417503:-4.42	0			cg15804973:-0.1082	1	cg15804973
+4221	MEN1	linear_age_ewas	2	hypermethylated	cg22897141:+1.06	1	cg10879244:-1.12	0				0	
+4222	MEOX1	nonlinear_age_ewas	0			2	cg01909364:-1.54	0				0	
+4282	MIF	nonlinear_age_ewas	0			1	cg04642813:-3.37	0				0	
+4286	MITF	nonlinear_age_ewas	0			1	cg24876892:-2.68	0				0	
+4311	MME	linear_age_ewas	1	hypomethylated	cg13902579:-1.03	0		0				0	
+4318	MMP9	linear_age_ewas	1	hypermethylated	cg02310296:+1.48	2	cg00182727:-6.59	0				0	
+4482	MSRA	linear_age_ewas	1	hypomethylated	cg10184640:-1.11	1	cg00834192:-4.41	0				0	
+4585	MUC4	clock_cpg	1	hypermethylated	cg18513344:+0.74	1	cg01563973:-2.55	0				1	cg18513344
+4598	MVK	nonlinear_age_ewas	0			1	cg04229097:-2.32	0				0	
+4638	MYLK	linear_age_ewas	1	hypermethylated	cg11359984:+0.91	0		0				0	
+4763	NF1	mortality_ewas	1	hypomethylated	cg20277616:-1.02	1	cg16919546:-5.18	1	cg00819417:HR=0.51	0.6742		0	
+4779	NFE2L1	mortality_ewas	0			0		1	cg27050612:HR=0.12	2.1175		0	
+4780	NFE2L2	nonlinear_age_ewas	0			1	cg25268435:-3.91	0				0	
+4791	NFKB2	nonlinear_age_ewas	0			1	cg18352555:-2.34	0				0	
+4792	NFKBIA	mortality_ewas	0			1	cg12915636:-2.30	2	cg04545963:HR=0.34	1.0694		0	
+4804	NGFR	linear_age_ewas	1	hypomethylated	cg17369032:-0.74	0		0				0	
+4814	NINJ1	clock_cpg	1	hypermethylated	cg13585029:+0.90	0		0				1	cg13585029
+4851	NOTCH1	clock_cpg	3	mixed	cg13876222:-1.46	1	cg14392677:-2.05	0				2	cg13876222|cg14334350
+4893	NRAS	linear_age_ewas	1	hypermethylated	cg05329651:+0.68	0		0				0	
+4976	OPA1	nonlinear_age_ewas	0			1	cg04134015:-1.53	0				0	
+4990	SIX6	nonlinear_age_ewas	0			2	cg14507337:-6.34	0				0	
+5015	OTX2	nonlinear_age_ewas	0			4	cg02036261:-6.77	0				0	
+5021	OXTR	nonlinear_age_ewas	0			1	cg17285225:-3.34	0				0	
+5052	PRDX1	nonlinear_age_ewas	0			2	cg06070002:-2.35	0				0	
+5054	SERPINE1	clock_cpg	1	hypermethylated	cg01975495:+0.65	0		0				1	cg01975495
+5069	PAPPA	nonlinear_age_ewas	0			1	cg15996768:-1.48	0				0	
+5105	PCK1	nonlinear_age_ewas	0			2	cg20810198:-1.90	0				0	
+5129	CDK18	nonlinear_age_ewas	0			2	cg26742436:-2.08	0				0	
+5155	PDGFB	clock_cpg	0			2	cg19353578:-1.23	0			cg19167673:-0.4704	0	
+5156	PDGFRA	linear_age_ewas	2	mixed	cg02170478:-1.13	2	cg14949775:-2.82	0				0	
+5159	PDGFRB	linear_age_ewas	1	hypomethylated	cg25613180:-1.95	0		0				0	
+5241	PGR	nonlinear_age_ewas	0			1	cg14772925:-4.03	0				0	
+5290	PIK3CA	clock_cpg	1	hypermethylated	cg13435326:+0.80	0		0				1	cg13435326
+5292	PIM1	mortality_ewas	1	hypermethylated	cg25325512:+0.85	0		2	cg19799178:HR=0.28	1.2726		1	cg25325512
+5295	PIK3R1	linear_age_ewas	3	hypomethylated	cg26076905:-2.01	0		0				0	
+5298	PI4KB	linear_age_ewas	1	hypomethylated	cg06122613:-1.49	1	cg14149172:-1.97	0				0	
+5307	PITX1	clock_cpg	0			1	cg04101060:-1.42	0				1	cg04101060
+5328	PLAU	linear_age_ewas	1	hypermethylated	cg15604346:+1.91	0		0				0	
+5336	PLCG2	linear_age_ewas	4	hypomethylated	cg00642565:-1.22	1	cg24395178:-2.70	0				0	
+5338	PLD2	mortality_ewas	0			1	cg18581607:-0.64	1	cg18581607:HR=1.89	0.6354		0	
+5347	PLK1	clock_cpg	0			0		0			cg26003813:-0.1928	0	
+5371	PML	clock_cpg	1	hypomethylated	cg18136895:-1.54	0		0				1	cg18136895
+5453	POU3F1	nonlinear_age_ewas	0			2	cg12622182:-2.40	0				0	
+5465	PPARA	linear_age_ewas	1	hypomethylated	cg16176787:-1.52	1	cg16176787:-6.04	0				0	
+5468	PPARG	linear_age_ewas	1	hypomethylated	cg16340410:-1.02	0		0				0	
+5469	MED1	linear_age_ewas	1	hypomethylated	cg10371155:-1.06	0		0				0	
+5495	PPM1B	clock_cpg	1	hypermethylated	cg19769080:+0.88	0		0				1	cg19769080
+5499	PPP1CA	nonlinear_age_ewas	0			1	cg14508295:-0.91	0				0	
+5518	PPP2R1A	nonlinear_age_ewas	0			1	cg04486136:-4.04	0				0	
+5563	PRKAA2	clock_cpg	0			0		0			cg06836772:-0.2380	0	
+5578	PRKCA	clock_cpg	5	mixed	cg27416204:+1.37	0		0				2	cg15519474|cg25909396
+5587	PRKD1	linear_age_ewas	1	hypermethylated	cg16117273:+0.70	0		0				0	
+5591	PRKDC	linear_age_ewas	2	hypomethylated	cg06180822:-1.64	0		0				0	
+5599	MAPK8	linear_age_ewas	1	hypermethylated	cg09304975:+0.98	0		0				0	
+5604	MAP2K1	linear_age_ewas	1	hypomethylated	cg21421087:-1.23	0		0				0	
+5605	MAP2K2	linear_age_ewas	1	hypomethylated	cg02333261:-1.15	0		0				0	
+5608	MAP2K6	nonlinear_age_ewas	0			2	cg02495853:-4.27	0				0	
+5629	PROX1	linear_age_ewas	1	hypomethylated	cg01902845:-1.21	2	cg04419315:-5.21	0				0	
+5747	PTK2	mortality_ewas	3	hypermethylated	cg16818781:+1.33	0		1	cg12075928:HR=0.46	0.7841		0	
+5770	PTPN1	linear_age_ewas	2	hypermethylated	cg00632415:+1.28	2	cg06482315:-2.34	0				0	
+5777	PTPN6	linear_age_ewas	1	hypomethylated	cg24437859:-1.57	0		0				0	
+5824	PEX19	nonlinear_age_ewas	0			1	cg17880320:-1.58	0				0	
+5830	PEX5	nonlinear_age_ewas	0			1	cg15754084:-1.83	0				0	
+5831	PYCR1	linear_age_ewas	1	hypermethylated	cg19202384:+1.16	0		0				0	
+5836	PYGL	linear_age_ewas	1	hypomethylated	cg21005104:-1.23	0		0				0	
+5885	RAD21	linear_age_ewas	2	hypermethylated	cg04061618:+1.43	1	cg04370983:-1.66	0				0	
+5887	RAD23B	linear_age_ewas	1	hypermethylated	cg08909407:+0.72	0		0				0	
+5893	RAD52	linear_age_ewas	2	hypomethylated	cg01663440:-0.99	3	cg14602222:-1.66	0				0	
+5909	RAP1GAP	nonlinear_age_ewas	0			2	cg01424901:-2.47	0				0	
+5915	RARB	nonlinear_age_ewas	0			1	cg23302436:-3.09	0				0	
+5925	RB1	mortality_ewas	5	hypermethylated	cg20294744:+1.17	0		2	cg15088912:HR=0.55	0.6023		1	cg03646329
+5933	RBL1	linear_age_ewas	1	hypomethylated	cg25864987:-0.84	0		0				0	
+5971	RELB	nonlinear_age_ewas	0			1	cg26773829:-3.58	0				0	
+5979	RET	nonlinear_age_ewas	0			1	cg21428874:-2.94	0				0	
+6041	RNASEL	nonlinear_age_ewas	0			1	cg02349066:-1.59	0				0	
+6117	RPA1	linear_age_ewas	1	hypomethylated	cg02868516:-1.44	0		0				0	
+6198	RPS6KB1	nonlinear_age_ewas	0			1	cg14935249:-5.19	0				0	
+6236	RRAD	linear_age_ewas	1	hypomethylated	cg22832802:-0.58	0		0				0	
+6241	RRM2	mortality_ewas	0			0		2	cg01695954:HR=0.19	1.6629		0	
+6299	SALL1	nonlinear_age_ewas	0			1	cg01679108:-2.23	0				0	
+6347	CCL2	linear_age_ewas	1	hypermethylated	cg17864156:+0.67	0		0				0	
+6422	SFRP1	clock_cpg	1	hypermethylated	cg10406295:+0.90	3	cg21517947:-5.76	0			cg02388150:+0.4260	0	
+6434	TRA2B	linear_age_ewas	3	hypomethylated	cg11341144:-1.42	0		0				0	
+6446	SGK1	linear_age_ewas	2	mixed	cg21834463:-1.77	0		0				0	
+6464	SHC1	linear_age_ewas	2	hypermethylated	cg12473916:+1.75	0		0				0	
+6502	SKP2	linear_age_ewas	2	hypomethylated	cg21184781:-1.55	1	cg02409169:-1.58	0				0	
+6595	SMARCA2	linear_age_ewas	2	hypomethylated	cg07074766:-2.24	1	cg08983190:-0.78	0				0	
+6597	SMARCA4	linear_age_ewas	1	hypomethylated	cg08315613:-2.01	0		0				0	
+6602	SMARCD1	nonlinear_age_ewas	0			1	cg18770857:-1.94	0				0	
+6623	SNCG	linear_age_ewas	2	mixed	cg08220966:-0.85	2	cg21012874:-2.04	0				0	
+6624	FSCN1	linear_age_ewas	1	hypermethylated	cg15246238:+0.81	1	cg15246238:-1.84	0				0	
+6647	SOD1	nonlinear_age_ewas	0			1	cg03173570:-0.87	0				0	
+6656	SOX1	linear_age_ewas	3	hypermethylated	cg19802138:+2.31	4	cg25476766:-5.93	0				0	
+6657	SOX2	clock_cpg	1	hypermethylated	cg25933341:+0.86	3	cg18148179:-5.56	0				1	cg25933341
+6660	SOX5	nonlinear_age_ewas	0			1	cg10541181:-0.81	0				0	
+6714	SRC	nonlinear_age_ewas	0			1	cg08316204:-0.97	0				0	
+6720	SREBF1	clock_cpg	1	hypermethylated	cg11024682:+0.91	1	cg11024682:-2.73	0				1	cg11024682
+6722	SRF	clock_cpg	1	hypermethylated	cg12269535:+0.87	2	cg13387216:-2.31	0				1	cg12269535
+6750	SST	clock_cpg	2	hypermethylated	cg00481951:+1.99	1	cg05121480:-4.99	0				1	cg25478614
+6774	STAT3	linear_age_ewas	2	mixed	cg03164379:-1.55	1	cg07780782:-2.40	0				0	
+6777	STAT5B	linear_age_ewas	2	hypermethylated	cg16377170:+1.32	1	cg19465320:-0.91	0				0	
+6786	STIM1	linear_age_ewas	2	hypermethylated	cg01013627:+1.03	0		0				0	
+6787	NEK4	nonlinear_age_ewas	0			1	cg06301181:-2.88	0				0	
+6789	STK4	nonlinear_age_ewas	0			1	cg26774373:-1.61	0				0	
+6829	SUPT5H	nonlinear_age_ewas	0			1	cg15098957:-2.96	0				0	
+6857	SYT1	nonlinear_age_ewas	0			2	cg15245095:-5.32	0				0	
+6876	TAGLN	nonlinear_age_ewas	0			1	cg26066917:-0.89	0				0	
+6908	TBP	nonlinear_age_ewas	0			1	cg24710073:-0.65	0				0	
+6926	TBX3	nonlinear_age_ewas	0			2	cg27630311:-6.58	0				0	
+6929	TCF3	linear_age_ewas	2	hypomethylated	cg15007470:-1.72	0		0				0	
+7003	TEAD1	clock_cpg	5	hypermethylated	cg04940570:+2.00	2	cg07897063:-3.86	0				1	cg04940570
+7014	TERF2	clock_cpg	1	hypomethylated	cg06469895:-1.08	0		0				1	cg06469895
+7015	TERT	nonlinear_age_ewas	0			1	cg11625005:-0.76	0				0	
+7020	TFAP2A	clock_cpg	2	hypermethylated	cg15918459:+1.67	2	cg19296641:-6.41	0				1	cg15219145
+7027	TFDP1	clock_cpg	5	hypomethylated	cg17359629:-1.73	1	cg07276358:-3.99	0				1	cg07804973
+7042	TGFB2	linear_age_ewas	1	hypomethylated	cg07810039:-0.87	0		0				0	
+7048	TGFBR2	nonlinear_age_ewas	0			1	cg24321706:-1.88	0				0	
+7101	NR2E1	nonlinear_age_ewas	0			2	cg08640634:-4.37	0				0	
+7124	TNF	clock_cpg	12	hypomethylated	cg01360627:-1.69	0		0				3	cg08553327|cg10717214|cg23384708
+7150	TOP1	clock_cpg	4	hypermethylated	cg12450835:+1.79	1	cg12450835:-1.94	0				1	cg17156534
+7158	TP53BP1	nonlinear_age_ewas	0			1	cg27340001:-2.77	0				0	
+7159	TP53BP2	linear_age_ewas	1	hypomethylated	cg03992323:-1.09	0		0				0	
+7161	TP73	clock_cpg	5	hypermethylated	cg17804348:+1.36	9	cg01915516:-6.24	0				4	cg00565688|cg01915516|cg17471939|cg17804348
+7174	TPP2	linear_age_ewas	1	hypermethylated	cg08048577:+0.61	0		0				0	
+7291	TWIST1	linear_age_ewas	1	hypermethylated	cg27013696:+1.40	0		0				0	
+7295	TXN	linear_age_ewas	1	hypermethylated	cg19102983:+1.41	0		0				0	
+7334	UBE2N	nonlinear_age_ewas	0			1	cg09216437:-2.29	0				0	
+7335	UBE2V1	clock_cpg	0			0		0			cg06926735:+0.0010	0	
+7350	UCP1	nonlinear_age_ewas	0			1	cg19346645:-3.93	0				0	
+7352	UCP3	linear_age_ewas	1	hypermethylated	cg13221767:+1.30	0		0				0	
+7421	VDR	mortality_ewas	0			0		1	cg05285969:HR=0.25	1.3848		0	
+7472	WNT2	nonlinear_age_ewas	0			1	cg01830294:-5.16	0				0	
+7477	WNT7B	linear_age_ewas	1	hypermethylated	cg02604522:+0.69	1	cg26674797:-3.67	0				0	
+7490	WT1	nonlinear_age_ewas	0			1	cg09695430:-0.86	0				0	
+7507	XPA	nonlinear_age_ewas	0			1	cg25851464:-1.03	0				0	
+7534	YWHAZ	linear_age_ewas	1	hypomethylated	cg25435020:-1.22	0		0				0	
+7703	PCGF2	nonlinear_age_ewas	0			1	cg21692159:-3.81	0				0	
+7832	BTG2	linear_age_ewas	1	hypermethylated	cg01798157:+0.91	0		0				0	
+7849	PAX8	linear_age_ewas	1	hypermethylated	cg19774992:+0.94	1	cg19774992:-2.38	0				0	
+8074	FGF23	linear_age_ewas	1	hypomethylated	cg07178945:-0.90	1	cg07178945:-3.83	0				0	
+8087	FXR1	linear_age_ewas	2	hypomethylated	cg18217016:-1.12	3	cg27324003:-4.49	0				0	
+8089	YEATS4	nonlinear_age_ewas	0			1	cg09939079:-2.40	0				0	
+8091	HMGA2	linear_age_ewas	1	hypomethylated	cg01422683:-1.61	1	cg23146197:-1.53	0				0	
+8099	CDK2AP1	linear_age_ewas	4	hypermethylated	cg01660796:+1.68	2	cg10502957:-2.95	0				0	
+8208	CHAF1B	clock_cpg	0			1	cg09009771:-3.24	0			cg13854874:+0.0496	0	
+8295	TRRAP	nonlinear_age_ewas	0			1	cg26035944:-2.64	0				0	
+8314	BAP1	nonlinear_age_ewas	0			1	cg18459223:-2.41	0				0	
+8317	CDC7	linear_age_ewas	1	hypermethylated	cg02688432:+0.84	0		0				0	
+8379	MAD1L1	mortality_ewas	4	mixed	cg02185182:-1.27	8	cg08712631:-4.32	1	cg00420390:HR=0.48	0.7272		1	cg23043544
+8470	SORBS2	nonlinear_age_ewas	0			2	cg15474796:-3.20	0				0	
+8553	BHLHE40	nonlinear_age_ewas	0			1	cg12574423:-2.29	0				0	
+8660	IRS2	linear_age_ewas	3	mixed	cg05404236:+2.03	0		0				0	
+8682	PEA15	linear_age_ewas	1	hypermethylated	cg22213142:+0.72	0		0				0	
+8727	CTNNAL1	linear_age_ewas	1	hypomethylated	cg05620953:-1.04	0		0				0	
+8741	TNFSF13	linear_age_ewas	3	hypermethylated	cg13358186:+1.64	0		0				0	
+8804	CREG1	linear_age_ewas	2	hypermethylated	cg17936236:+1.48	0		0				0	
+8821	INPP4B	mortality_ewas	1	hypermethylated	cg09641518:+0.75	2	cg23542770:-5.27	1	cg09641518:HR=0.63	0.4610		0	
+8835	SOCS2	clock_cpg	1	hypermethylated	cg07687131:+1.26	0		0				1	cg07687131
+8878	SQSTM1	nonlinear_age_ewas	0			1	cg06861426:-3.24	0				0	
+9020	MAP3K14	nonlinear_age_ewas	0			1	cg00146864:-2.46	0				0	
+9066	SYT7	linear_age_ewas	1	hypermethylated	cg12189835:+2.22	3	cg12693641:-4.63	0				0	
+9077	DIRAS3	clock_cpg	8	hypermethylated	cg20149168:+1.21	0		0			cg09118625:+0.3078|cg22901840:+0.0786	4	cg00448707|cg09118625|cg13697378|cg24871743
+9184	BUB3	nonlinear_age_ewas	0			1	cg23423227:-2.18	0				0	
+9212	AURKB	nonlinear_age_ewas	0			2	cg03114410:-2.20	0				0	
+9451	EIF2AK3	nonlinear_age_ewas	0			2	cg14502181:-2.83	0				0	
+9474	ATG5	clock_cpg	2	hypermethylated	cg14790600:+0.99	0		0				1	cg14790600
+9521	EEF1E1	nonlinear_age_ewas	0			1	cg18479922:-0.65	0				0	
+9575	CLOCK	clock_cpg	0			0		0			cg05960024:+0.0810	0	
+9611	NCOR1	clock_cpg	2	hypomethylated	cg08125503:-0.97	0		0				1	cg08125503
+9612	NCOR2	mortality_ewas	4	mixed	cg22820108:+1.56	3	cg01936957:-3.08	1	cg26905523:HR=0.21	1.5711		0	
+9653	HS2ST1	clock_cpg	1	hypermethylated	cg15900052:+0.97	1	cg15900052:-2.28	0				1	cg15900052
+9739	SETD1A	nonlinear_age_ewas	0			3	cg07359991:-1.99	0				0	
+9759	HDAC4	mortality_ewas	25	mixed	cg00116699:-2.42	4	cg00811567:-6.83	2	cg05870586:HR=0.36	1.0130		4	cg11550064|cg14615927|cg17285931|cg19324997
+9817	KEAP1	nonlinear_age_ewas	0			1	cg01586432:-4.67	0				0	
+9891	NUAK1	nonlinear_age_ewas	0			2	cg18849612:-2.73	0				0	
+9961	MVP	linear_age_ewas	1	hypomethylated	cg16625765:-1.96	1	cg15777760:-2.30	0				0	
+9978	RBX1	linear_age_ewas	1	hypermethylated	cg04898572:+1.44	0		0				0	
+10000	AKT3	clock_cpg	0			3	cg02212173:-1.51	0			cg11314684:-0.0762	0	
+10043	TOM1	linear_age_ewas	1	hypermethylated	cg19265370:+0.85	1	cg19265370:-2.04	0				0	
+10202	DHRS2	linear_age_ewas	1	hypermethylated	cg06646796:+1.51	1	cg03504042:-4.33	0				0	
+10220	GDF11	nonlinear_age_ewas	0			1	cg22950598:-1.52	0				0	
+10298	PAK4	linear_age_ewas	1	hypermethylated	cg12406027:+0.96	3	cg25650484:-1.67	0				0	
+10395	DLC1	nonlinear_age_ewas	0			1	cg03485669:-0.67	0				0	
+10397	NDRG1	linear_age_ewas	4	mixed	cg09912552:-1.90	1	cg13681195:-0.87	0				0	
+10413	YAP1	nonlinear_age_ewas	0			1	cg22073838:-3.50	0				0	
+10460	TACC3	linear_age_ewas	1	hypermethylated	cg02089348:+0.99	2	cg21505886:-3.68	0				0	
+10498	CARM1	nonlinear_age_ewas	0			1	cg16525470:-2.61	0				0	
+10514	MYBBP1A	nonlinear_age_ewas	0			1	cg19081503:-2.62	0				0	
+10524	KAT5	linear_age_ewas	1	hypermethylated	cg14273984:+1.18	1	cg24874776:-4.67	0				0	
+10535	RNASEH2A	nonlinear_age_ewas	0			1	cg24810836:-6.86	0				0	
+10555	AGPAT2	nonlinear_age_ewas	0			1	cg13669080:-1.67	0				0	
+10628	TXNIP	mortality_ewas	0			0		1	cg26974062:HR=0.54	0.6119		0	
+10654	PMVK	linear_age_ewas	1	hypermethylated	cg25006435:+2.11	0		0				0	
+10765	KDM5B	linear_age_ewas	1	hypermethylated	cg10540110:+1.10	0		0				0	
+10771	ZMYND11	linear_age_ewas	1	hypomethylated	cg21662081:-1.24	1	cg08828193:-1.60	0				0	
+10783	NEK6	linear_age_ewas	4	mixed	cg08960917:-1.38	3	cg21468416:-4.62	0				0	
+10891	PPARGC1A	nonlinear_age_ewas	0			1	cg24716152:-3.71	0				0	
+10919	EHMT2	nonlinear_age_ewas	0			1	cg19577206:-1.51	0				0	
+10950	BTG3	linear_age_ewas	1	hypomethylated	cg23018838:-0.82	1	cg16934894:-3.65	0				0	
+10979	FERMT2	linear_age_ewas	1	hypomethylated	cg27152028:-0.77	0		0				0	
+11083	DIDO1	linear_age_ewas	2	hypermethylated	cg15815827:+1.58	1	cg10006442:-1.44	0				0	
+11113	CIT	nonlinear_age_ewas	0			2	cg14132388:-2.70	0				0	
+11200	CHEK2	linear_age_ewas	1	hypermethylated	cg01646077:+1.32	0		0				0	
+22848	AAK1	clock_cpg	3	hypomethylated	cg21410897:-1.62	2	cg17101703:-2.15	0				1	cg17101703
+22925	PLA2R1	nonlinear_age_ewas	0			1	cg17998522:-1.57	0				0	
+22926	ATF6	nonlinear_age_ewas	0			1	cg23325838:-1.87	0				0	
+22983	MAST1	nonlinear_age_ewas	0			1	cg04543115:-0.57	0				0	
+23037	PDZD2	mortality_ewas	1	hypomethylated	cg13039251:-0.75	1	cg12321810:-1.02	1	cg13039251:HR=1.73	0.5501		1	cg13039251
+23291	FBXW11	mortality_ewas	1	hypomethylated	cg06214339:-1.61	0		1	cg00228712:HR=2.35	0.8557		0	
+23368	PPP1R13B	nonlinear_age_ewas	0			2	cg00662002:-3.29	0				0	
+23405	DICER1	nonlinear_age_ewas	0			1	cg24293739:-4.65	0				0	
+23468	CBX5	mortality_ewas	1	hypermethylated	cg21026639:+1.27	2	cg01856529:-2.77	1	cg21026639:HR=0.33	1.0980		0	
+23476	BRD4	linear_age_ewas	3	hypermethylated	cg20078972:+2.18	0		0				0	
+23492	CBX7	clock_cpg	1	hypomethylated	cg23124451:-0.93	0		0			cg23124451:-0.1189	0	
+23515	MORC3	linear_age_ewas	2	hypomethylated	cg01261013:-1.48	0		0				0	
+23533	PIK3R5	mortality_ewas	3	mixed	cg09302474:-1.39	0		3	cg22996023:HR=0.22	1.5238		0	
+23545	ATP6V0A2	linear_age_ewas	1	hypermethylated	cg17306339:+0.95	1	cg17306339:-0.95	0				0	
+23564	DDAH2	clock_cpg	2	hypermethylated	cg00124375:+1.08	0		0			cg18055007:+0.0379	0	
+23598	PATZ1	mortality_ewas	2	hypermethylated	cg03872831:+1.54	1	cg00930606:-1.56	1	cg13003054:HR=0.30	1.2155		0	
+25814	ATXN10	nonlinear_age_ewas	0			2	cg20269537:-4.02	0				0	
+26038	CHD5	mortality_ewas	3	hypermethylated	cg14995214:+1.09	1	cg13839957:-0.62	1	cg16758086:HR=3.73	1.3156		1	cg24151926
+26227	PHGDH	nonlinear_age_ewas	0			2	cg16246545:-2.32	0				0	
+26271	FBXO5	mortality_ewas	0			0		1	cg09298159:HR=0.54	0.6242		0	
+26298	EHF	linear_age_ewas	1	hypomethylated	cg20752373:-1.09	0		0				0	
+26524	LATS2	mortality_ewas	0			0		1	cg26422481:HR=0.34	1.0644		0	
+26580	BSCL2	nonlinear_age_ewas	0			1	cg03433986:-0.53	0				0	
+27043	PELP1	nonlinear_age_ewas	0			1	cg14389924:-4.31	0				0	
+27086	FOXP1	mortality_ewas	11	mixed	cg09001896:-1.58	7	cg17333269:-4.09	1	cg17415380:HR=0.30	1.2095		0	
+27287	VENTX	nonlinear_age_ewas	0			1	cg18727936:-2.83	0				0	
+27429	HTRA2	mortality_ewas	2	hypermethylated	cg02154074:+1.75	0		1	cg14377032:HR=0.27	1.2927	cg02154074:+0.0448	2	cg02154074|cg22039458
+28996	HIPK2	mortality_ewas	4	mixed	cg14526576:+1.10	2	cg10860042:-5.75	2	cg25748521:HR=0.19	1.6575		0	
+29128	UHRF1	linear_age_ewas	3	hypomethylated	cg24037821:-1.74	1	cg27607273:-1.66	0				0	
+29781	NCAPH2	nonlinear_age_ewas	0			2	cg19175761:-1.52	0				0	
+50488	MINK1	linear_age_ewas	2	hypermethylated	cg12916575:+0.73	0		0				0	
+50507	NOX4	clock_cpg	1	hypermethylated	cg14807319:+0.58	2	cg03793270:-3.62	0			cg17063929:-0.0020	0	
+50618	ITSN2	linear_age_ewas	1	hypomethylated	cg03536404:-0.97	0		0				0	
+51024	FIS1	linear_age_ewas	1	hypermethylated	cg01299997:+0.71	1	cg11806836:-1.39	0				0	
+51225	ABI3	linear_age_ewas	1	hypomethylated	cg11133963:-1.07	1	cg22960869:-3.17	0				0	
+51304	ZDHHC3	linear_age_ewas	2	hypomethylated	cg02688146:-2.16	1	cg25766774:-1.87	0				0	
+51374	ATRAID	nonlinear_age_ewas	0			1	cg06032713:-3.59	0				0	
+51474	LIMA1	linear_age_ewas	1	hypermethylated	cg16289723:+0.91	2	cg24245830:-4.56	0				0	
+51514	DTL	clock_cpg	0			2	cg02451670:-1.40	0				2	cg02451670|cg03938043
+51547	SIRT7	nonlinear_age_ewas	0			2	cg07855221:-1.68	0				0	
+51548	SIRT6	nonlinear_age_ewas	0			1	cg24152732:-1.88	0				0	
+51701	NLK	linear_age_ewas	1	hypermethylated	cg19963224:+0.73	0		0				0	
+51742	ARID4B	mortality_ewas	0			0		1	cg10597982:HR=0.61	0.4940		0	
+54206	ERRFI1	linear_age_ewas	1	hypermethylated	cg08537777:+1.11	0		0				0	
+54443	ANLN	linear_age_ewas	2	hypomethylated	cg17885507:-1.45	0		0				0	
+54541	DDIT4	clock_cpg	3	hypermethylated	cg20897136:+0.88	0		0				1	cg01839993
+54583	EGLN1	linear_age_ewas	1	hypermethylated	cg07040244:+1.76	0		0				0	
+54819	ZCCHC10	nonlinear_age_ewas	0			1	cg02492918:-1.50	0				0	
+54892	NCAPG2	nonlinear_age_ewas	0			1	cg01115432:-1.73	0				0	
+55038	CDCA4	nonlinear_age_ewas	0			1	cg10124993:-1.46	0				0	
+55170	PRMT6	linear_age_ewas	1	hypermethylated	cg07133347:+0.67	1	cg00944433:-1.87	0				0	
+55252	ASXL2	linear_age_ewas	1	hypomethylated	cg02562678:-0.99	0		0				0	
+55544	RBM38	linear_age_ewas	1	hypomethylated	cg16808301:-1.04	2	cg18062140:-3.11	0				0	
+55602	CDKN2AIP	nonlinear_age_ewas	0			2	cg14392551:-2.43	0				0	
+55612	FERMT1	nonlinear_age_ewas	0			1	cg07718903:-0.55	0				0	
+56648	EIF5A2	nonlinear_age_ewas	0			1	cg13575298:-0.64	0				0	
+57089	ENTPD7	nonlinear_age_ewas	0			1	cg26114100:-3.05	0				0	
+57337	SENP7	linear_age_ewas	1	hypomethylated	cg25701417:-1.70	0		0				0	
+57472	CNOT6	linear_age_ewas	1	hypermethylated	cg16245345:+0.69	1	cg16245345:-1.83	0				0	
+57492	ARID1B	linear_age_ewas	2	hypermethylated	cg01549576:+1.46	1	cg08516596:-1.99	0				0	
+57521	RPTOR	mortality_ewas	19	mixed	cg01498832:-1.86	9	cg15826479:-3.54	1	cg01561259:HR=1.74	0.5520		6	cg00143364|cg01498832|cg08939850|cg09977718|cg14343513
+64175	P3H1	clock_cpg	0			0		0			cg19044674:-0.0559	0	
+64506	CPEB1	clock_cpg	1	hypermethylated	cg27578811:+0.96	2	cg27142179:-3.11	0				1	cg27578811
+64798	DEPTOR	nonlinear_age_ewas	0			1	cg00484216:-5.93	0				0	
+64849	SLC13A3	linear_age_ewas	1	hypermethylated	cg00023197:+1.78	0		0				0	
+64919	BCL11B	nonlinear_age_ewas	0			1	cg20574436:-4.60	0				0	
+65220	NADK	mortality_ewas	6	hypermethylated	cg08937102:+1.77	5	cg08937102:-2.22	1	cg09182189:HR=0.19	1.6499		0	
+79621	RNASEH2B	nonlinear_age_ewas	0			1	cg01768755:-5.32	0				0	
+79671	NLRX1	linear_age_ewas	1	hypomethylated	cg24309139:-1.01	1	cg03029752:-1.56	0				0	
+79791	FBXO31	linear_age_ewas	1	hypermethylated	cg02609551:+0.91	0		0				0	
+79840	NHEJ1	linear_age_ewas	1	hypomethylated	cg07683636:-1.01	0		0				0	
+80198	MUS81	linear_age_ewas	1	hypomethylated	cg27305772:-1.03	1	cg07008502:-3.57	0				0	
+80824	DUSP16	linear_age_ewas	3	hypomethylated	cg23320499:-1.84	2	cg00442137:-2.48	0				0	
+83593	RASSF5	clock_cpg	0			0		0			cg24450312:-0.0015	0	
+83716	CRISPLD2	linear_age_ewas	4	hypomethylated	cg16468990:-0.81	1	cg17630596:-0.63	0				0	
+83719	YPEL3	linear_age_ewas	1	hypomethylated	cg19822755:-0.85	0		0				0	
+83931	STK40	clock_cpg	1	hypermethylated	cg09315264:+0.81	2	cg09315264:-1.07	0				1	cg09315264
+83937	RASSF4	clock_cpg	3	mixed	cg01486632:-1.03	1	cg11770664:-1.29	0			cg17324128:-0.5697	1	cg26002437
+84335	AKT1S1	linear_age_ewas	1	hypermethylated	cg08711674:+0.71	0		0				0	
+84444	DOT1L	mortality_ewas	0			0		1	cg27073066:HR=0.34	1.0729		0	
+84678	KDM2B	clock_cpg	3	mixed	cg09607584:-1.12	2	cg25482146:-2.20	0				1	cg25482146
+84971	ATG4D	clock_cpg	0			1	cg07769588:-0.93	0				1	cg07769588
+85442	KNDC1	clock_cpg	2	mixed	cg14494090:-0.88	3	cg20004827:-2.68	0				2	cg14494090|cg20004827
+90550	MCU	linear_age_ewas	2	mixed	cg20869070:-1.51	1	cg25404570:-2.56	0				0	
+94234	FOXQ1	nonlinear_age_ewas	0			1	cg26422161:-3.45	0				0	
+94241	TP53INP1	linear_age_ewas	1	hypermethylated	cg01824466:+0.81	0		0				0	
+112939	NACC1	nonlinear_age_ewas	0			1	cg16795266:-2.29	0				0	
+120892	LRRK2	linear_age_ewas	1	hypomethylated	cg10860819:-1.55	0		0				0	
+140823	ROMO1	nonlinear_age_ewas	0			1	cg01264365:-1.72	0				0	
+143903	LAYN	nonlinear_age_ewas	0			3	cg19188306:-5.35	0				0	
+157313	CDCA2	clock_cpg	0			0		0			cg21305265:-0.0454	0	
+203054	ADCK5	linear_age_ewas	1	hypermethylated	cg15681655:+0.70	0		0				0	
+220988	HNRNPA3	nonlinear_age_ewas	0			1	cg09633152:-1.73	0				0	
+221120	ALKBH3	clock_cpg	1	hypermethylated	cg26099549:+0.88	1	cg26985203:-0.67	0			cg22637507:-0.1614	0	
+282974	STK32C	nonlinear_age_ewas	0			1	cg02139338:-1.42	0				0	
+283455	KSR2	nonlinear_age_ewas	0			1	cg25003531:-4.30	0				0	

@@ -47,9 +47,14 @@ export interface CascadeAffectedGene {
   paths: CascadeStep[][];
 }
 
+export interface MultiTargetSpec {
+  gene: string;
+  action: 'inhibit' | 'activate';
+}
+
 export interface CascadeResult {
-  mode: 'gene' | 'compound';
-  action: 'inhibit' | 'activate' | 'compound';
+  mode: 'gene' | 'compound' | 'multi_target';
+  action: 'inhibit' | 'activate' | 'compound' | 'multi_target';
   depth: number;
   direct_only: boolean;
   compound: {
@@ -133,7 +138,7 @@ function toStep(e: CausalInteraction): CascadeStep {
 
 export function computeCausalCascade(
   cross: CrossSourceIndex,
-  opts: { gene?: string; compound?: string; action?: 'inhibit' | 'activate'; depth?: 1 | 2; directOnly?: boolean },
+  opts: { gene?: string; compound?: string; targets?: MultiTargetSpec[]; action?: 'inhibit' | 'activate'; depth?: 1 | 2; directOnly?: boolean },
 ): CascadeResult | { error: string } {
   const depth = opts.depth === 1 ? 1 : 2;
   const directOnly = Boolean(opts.directOnly);
@@ -156,10 +161,43 @@ export function computeCausalCascade(
   }
 
   const seeds: CascadeSeed[] = [];
-  let seedMode: 'gene' | 'compound' = 'gene';
+  let seedMode: 'gene' | 'compound' | 'multi_target' = 'gene';
   let compoundInfo: CascadeResult['compound'] = null;
 
-  if (opts.compound?.trim()) {
+  if (opts.targets && opts.targets.length > 0) {
+    seedMode = 'multi_target';
+    const cleaned = opts.targets.filter(t => t.gene.trim().length > 0);
+    if (!cleaned.length) return { error: 'Add at least one target gene to simulate a multi-target stack.' };
+    if (cleaned.length > 6) return { error: 'Custom multi-target perturbation supports at most 6 targets.' };
+    const bySeedId = new Map<string, CascadeSeed>();
+    for (const item of cleaned) {
+      const key = item.gene.trim().toLowerCase();
+      const hit = bySymbol.get(key) ?? byId.get(key) ?? (profiles[item.gene.trim()] ? [item.gene.trim(), profiles[item.gene.trim()]] as const : undefined);
+      if (!hit) return { error: `No atlas gene matches target "${item.gene.trim()}".` };
+      const [entrez, prof] = hit;
+      const initSign = item.action === 'activate' ? 1 : -1;
+      const existing = bySeedId.get(prof.id);
+      if (existing) {
+        if (existing.initial_sign !== initSign) {
+          existing.initial_sign = 0;
+          existing.initial_state = 'conflicting';
+          existing.polarity = 'mixed';
+        }
+        continue;
+      }
+      bySeedId.set(prof.id, {
+        id: prof.id,
+        symbol: prof.symbol,
+        entrez,
+        initial_sign: initSign,
+        initial_state: initSign < 0 ? 'decreased' : 'increased',
+        polarity: initSign < 0 ? 'inhibits' : 'activates',
+        mechanisms: [],
+        pmids: [],
+      });
+    }
+    seeds.push(...bySeedId.values());
+  } else if (opts.compound?.trim()) {
     seedMode = 'compound';
     const needle = opts.compound.trim().toLowerCase();
     const matches = (cross.chemical_modulators ?? []).filter(
@@ -384,7 +422,7 @@ export function computeCausalCascade(
 
   return {
     mode: seedMode,
-    action: seedMode === 'gene' ? action : 'compound',
+    action: seedMode === 'gene' ? action : seedMode,
     depth,
     direct_only: directOnly,
     compound: compoundInfo,
@@ -424,10 +462,11 @@ export function computeCausalCascade(
 export type ComboCategory = 'convergent' | 'opposing' | 'mixed_shared' | 'only_a' | 'only_b';
 
 export interface ComboArmSpec {
-  mode: 'gene' | 'compound';
+  mode: 'gene' | 'compound' | 'multi_target';
   gene: string;
   compound: string;
   action: 'inhibit' | 'activate';
+  targets?: MultiTargetSpec[];
 }
 
 export interface ComboLoopIntercept {
@@ -470,16 +509,16 @@ export interface ComboCascadeResult {
   direct_only: boolean;
   arm_a: {
     label: string;
-    mode: 'gene' | 'compound';
-    action: 'inhibit' | 'activate' | 'compound';
+    mode: CascadeResult['mode'];
+    action: CascadeResult['action'];
     compound: CascadeResult['compound'];
     seeds: CascadeSeed[];
     summary: CascadeResult['summary'];
   };
   arm_b: {
     label: string;
-    mode: 'gene' | 'compound';
-    action: 'inhibit' | 'activate' | 'compound';
+    mode: CascadeResult['mode'];
+    action: CascadeResult['action'];
     compound: CascadeResult['compound'];
     seeds: CascadeSeed[];
     summary: CascadeResult['summary'];
@@ -526,6 +565,7 @@ export function computeCombinationCascade(
   const resA = computeCausalCascade(cross, {
     gene: armA.mode === 'gene' ? armA.gene : undefined,
     compound: armA.mode === 'compound' ? armA.compound : undefined,
+    targets: armA.mode === 'multi_target' ? armA.targets : undefined,
     action: armA.action,
     depth,
     directOnly,
@@ -535,6 +575,7 @@ export function computeCombinationCascade(
   const resB = computeCausalCascade(cross, {
     gene: armB.mode === 'gene' ? armB.gene : undefined,
     compound: armB.mode === 'compound' ? armB.compound : undefined,
+    targets: armB.mode === 'multi_target' ? armB.targets : undefined,
     action: armB.action,
     depth,
     directOnly,
@@ -550,7 +591,9 @@ export function computeCombinationCascade(
   const armLabel = (res: CascadeResult) =>
     res.mode === 'compound' && res.compound
       ? res.compound.compound
-      : `${res.action === 'inhibit' ? 'Inhibit' : 'Activate'} ${res.seeds[0].symbol}`;
+      : res.mode === 'multi_target'
+        ? res.seeds.slice(0, 4).map(s => `${s.symbol}${s.initial_state === 'decreased' ? '-' : '+'}`).join(' + ')
+        : `${res.action === 'inhibit' ? 'Inhibit' : 'Activate'} ${res.seeds[0].symbol}`;
 
   const nodeMap = (res: CascadeResult) => {
     const out = new Map<string, { hop: number; state: PredictedState; paths: CascadeStep[][] }>();

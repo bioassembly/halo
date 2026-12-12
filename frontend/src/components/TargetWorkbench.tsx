@@ -58,6 +58,10 @@ interface FilterState {
   causalGenetics: '' | 'any' | 'causal_mr' | 'damaging_shift' | 'adaptive_shift' | 'epigenetic_clock' | 'proteomic_gwas' | 'exploratory_exwas';
   moa: '' | 'inhibitor' | 'agonist' | 'bidirectional' | 'plasma_aligned' | 'smr_aligned';
   singleCell: '' | 'cell_type_specific' | 'lineage_enriched' | 'immune' | 'stromal_fibroblast' | 'vascular' | 'neural' | 'cardiac_muscle' | 'metabolic_hepatic' | 'pulmonary' | 'renal' | 'stem_progenitor' | 'low_cardio_neuro';
+  structure: '' | 'well_ordered' | 'mixed_domain' | 'highly_disordered' | 'has_pdb' | 'kinase' | 'receptor_channel' | 'enzyme' | 'transcription_chromatin' | 'secreted_ligand' | 'chaperone';
+  hasGendr: boolean;
+  transcriptomics: '' | 'replicated_blood' | 'replicated_up' | 'replicated_down' | 'brain_aging' | 'gtex_multi_tissue' | 'heteroscedastic' | 'plasma_discordant';
+  methylation: '' | 'any' | 'mortality_ewas' | 'horvath_clock' | 'cage_clock' | 'linear_age' | 'hypermethylated' | 'hypomethylated' | 'nonlinear_age';
   sort: SortKey;
 }
 
@@ -88,6 +92,10 @@ const defaultFilters: FilterState = {
   causalGenetics: '',
   moa: '',
   singleCell: '',
+  structure: '',
+  hasGendr: false,
+  transcriptomics: '',
+  methylation: '',
   sort: 'layers',
 };
 
@@ -174,6 +182,10 @@ export default function TargetWorkbench() {
     const cgParam = params.get('causal_genetics')?.trim();
     const moaParam = params.get('moa')?.trim();
     const scParam = params.get('single_cell')?.trim();
+    const strParam = params.get('structure')?.trim();
+    const gdParam = params.get('has_gendr')?.trim();
+    const txParam = params.get('transcriptomics')?.trim();
+    const epParam = params.get('methylation')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -219,6 +231,30 @@ export default function TargetWorkbench() {
     ) {
       patch.singleCell = scParam;
     }
+    if (
+      strParam === 'well_ordered' || strParam === 'mixed_domain' || strParam === 'highly_disordered'
+      || strParam === 'has_pdb' || strParam === 'kinase' || strParam === 'receptor_channel'
+      || strParam === 'enzyme' || strParam === 'transcription_chromatin' || strParam === 'secreted_ligand'
+      || strParam === 'chaperone'
+    ) {
+      patch.structure = strParam;
+    }
+    if (gdParam === 'true' || gdParam === '1') {
+      patch.hasGendr = true;
+    }
+    if (
+      txParam === 'replicated_blood' || txParam === 'replicated_up' || txParam === 'replicated_down'
+      || txParam === 'brain_aging' || txParam === 'gtex_multi_tissue' || txParam === 'heteroscedastic'
+      || txParam === 'plasma_discordant'
+    ) {
+      patch.transcriptomics = txParam;
+    }
+    if (
+      epParam === 'any' || epParam === 'mortality_ewas' || epParam === 'horvath_clock' || epParam === 'cage_clock'
+      || epParam === 'linear_age' || epParam === 'hypermethylated' || epParam === 'hypomethylated' || epParam === 'nonlinear_age'
+    ) {
+      patch.methylation = epParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -238,6 +274,10 @@ export default function TargetWorkbench() {
         causal_genetics: next.causalGenetics,
         moa: next.moa,
         single_cell: next.singleCell,
+        structure: next.structure,
+        has_gendr: next.hasGendr ? '1' : '',
+        transcriptomics: next.transcriptomics,
+        methylation: next.methylation,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -351,6 +391,35 @@ export default function TargetWorkbench() {
         && sc?.dominant_lineage !== filters.singleCell
       ) return false;
       if (filters.singleCell === 'low_cardio_neuro' && !(sc && (sc.cells.cardiomyocytes ?? 999) < 10 && (sc.cells.brain_neurons ?? 999) < 10)) return false;
+      const st = row.structure;
+      if (
+        (filters.structure === 'well_ordered' || filters.structure === 'mixed_domain' || filters.structure === 'highly_disordered')
+        && st?.structural_class !== filters.structure
+      ) return false;
+      if (filters.structure === 'has_pdb' && !(st && st.pdb_count > 0)) return false;
+      if (
+        (filters.structure === 'kinase' || filters.structure === 'receptor_channel' || filters.structure === 'enzyme'
+          || filters.structure === 'transcription_chromatin' || filters.structure === 'secreted_ligand' || filters.structure === 'chaperone')
+        && st?.protein_class !== filters.structure
+      ) return false;
+      if (filters.hasGendr && !row.gendr) return false;
+      const tx = row.aging_transcriptomics;
+      if (filters.transcriptomics === 'replicated_blood' && !tx?.blood_direction) return false;
+      if (filters.transcriptomics === 'replicated_up' && tx?.blood_direction !== 'replicated_up') return false;
+      if (filters.transcriptomics === 'replicated_down' && tx?.blood_direction !== 'replicated_down') return false;
+      if (filters.transcriptomics === 'brain_aging' && !tx?.brain_direction) return false;
+      if (filters.transcriptomics === 'gtex_multi_tissue' && !(tx && tx.gtex_age_tissue_count >= 3)) return false;
+      if (filters.transcriptomics === 'heteroscedastic' && !tx?.age_heteroscedasticity) return false;
+      if (filters.transcriptomics === 'plasma_discordant' && tx?.plasma_mrna_concordance !== 'discordant') return false;
+      const ep = row.epigenetic_methylation;
+      if (filters.methylation === 'any' && !ep) return false;
+      if (filters.methylation === 'mortality_ewas' && !((ep?.mortality_cpgs ?? 0) > 0)) return false;
+      if (filters.methylation === 'horvath_clock' && !((ep?.horvath_cpgs?.length ?? 0) > 0)) return false;
+      if (filters.methylation === 'cage_clock' && !((ep?.cage_clock_count ?? 0) > 0)) return false;
+      if (filters.methylation === 'linear_age' && !((ep?.linear_age_cpgs ?? 0) > 0)) return false;
+      if (filters.methylation === 'hypermethylated' && ep?.linear_direction !== 'hypermethylated') return false;
+      if (filters.methylation === 'hypomethylated' && ep?.linear_direction !== 'hypomethylated') return false;
+      if (filters.methylation === 'nonlinear_age' && !((ep?.nonlinear_age_cpgs ?? 0) > 0)) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -461,6 +530,10 @@ export default function TargetWorkbench() {
     filters.causalGenetics,
     filters.moa,
     filters.singleCell,
+    filters.structure,
+    filters.hasGendr,
+    filters.transcriptomics,
+    filters.methylation,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -490,6 +563,10 @@ export default function TargetWorkbench() {
   if (filters.causalGenetics) activeChips.push({ key: 'cg', label: `Causal aging genetics: ${filters.causalGenetics.replaceAll('_', ' ')}`, clear: () => update({ causalGenetics: '' }) });
   if (filters.moa) activeChips.push({ key: 'moa', label: `Drug MoA: ${filters.moa.replaceAll('_', ' ')}`, clear: () => update({ moa: '' }) });
   if (filters.singleCell) activeChips.push({ key: 'sc', label: `Single-cell: ${filters.singleCell.replaceAll('_', ' ')}`, clear: () => update({ singleCell: '' }) });
+  if (filters.structure) activeChips.push({ key: 'st', label: `3D structure: ${filters.structure.replaceAll('_', ' ')}`, clear: () => update({ structure: '' }) });
+  if (filters.hasGendr) activeChips.push({ key: 'gd', label: 'GenDR dietary restriction (non-human)', clear: () => update({ hasGendr: false }) });
+  if (filters.transcriptomics) activeChips.push({ key: 'tx', label: `Aging mRNA: ${filters.transcriptomics.replaceAll('_', ' ')}`, clear: () => update({ transcriptomics: '' }) });
+  if (filters.methylation) activeChips.push({ key: 'ep', label: `DNA methylation: ${filters.methylation.replaceAll('_', ' ')}`, clear: () => update({ methylation: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -675,6 +752,45 @@ export default function TargetWorkbench() {
               <option value="stem_progenitor">Stem / progenitor lineage ({allTargets.filter(r => r.single_cell?.dominant_lineage === 'stem_progenitor').length})</option>
             </select>
           </label>
+          <label>3D structure &amp; family (AlphaFold v6 / UniProt)
+            <select value={filters.structure} onChange={e => update({ structure: e.target.value as FilterState['structure'] })}>
+              <option value="">Any structure</option>
+              <option value="well_ordered">Well-ordered (pLDDT &gt;= 75, &lt;25% disord., {allTargets.filter(r => r.structure?.structural_class === 'well_ordered').length})</option>
+              <option value="mixed_domain">Mixed order/disorder ({allTargets.filter(r => r.structure?.structural_class === 'mixed_domain').length})</option>
+              <option value="highly_disordered">Highly disordered (&gt;=50% or pLDDT &lt; 60, {allTargets.filter(r => r.structure?.structural_class === 'highly_disordered').length})</option>
+              <option value="has_pdb">Has experimental PDB structure ({allTargets.filter(r => (r.structure?.pdb_count ?? 0) > 0).length})</option>
+              <option value="kinase">Kinase ({allTargets.filter(r => r.structure?.protein_class === 'kinase').length})</option>
+              <option value="receptor_channel">Receptor / channel ({allTargets.filter(r => r.structure?.protein_class === 'receptor_channel').length})</option>
+              <option value="enzyme">Enzyme ({allTargets.filter(r => r.structure?.protein_class === 'enzyme').length})</option>
+              <option value="transcription_chromatin">Transcription / chromatin ({allTargets.filter(r => r.structure?.protein_class === 'transcription_chromatin').length})</option>
+              <option value="secreted_ligand">Secreted ligand ({allTargets.filter(r => r.structure?.protein_class === 'secreted_ligand').length})</option>
+            </select>
+          </label>
+          <label>Human aging mRNA (Peters 2015 + GTEx V8)
+            <select value={filters.transcriptomics} onChange={e => update({ transcriptomics: e.target.value as FilterState['transcriptomics'] })}>
+              <option value="">Any aging mRNA</option>
+              <option value="replicated_blood">Blood replicated (N=14,983, {allTargets.filter(r => Boolean(r.aging_transcriptomics?.blood_direction)).length})</option>
+              <option value="replicated_up">Blood mRNA increases with age ({allTargets.filter(r => r.aging_transcriptomics?.blood_direction === 'replicated_up').length})</option>
+              <option value="replicated_down">Blood mRNA decreases with age ({allTargets.filter(r => r.aging_transcriptomics?.blood_direction === 'replicated_down').length})</option>
+              <option value="brain_aging">Brain aging replicated (cerebellum / cortex, {allTargets.filter(r => Boolean(r.aging_transcriptomics?.brain_direction)).length})</option>
+              <option value="gtex_multi_tissue">GTEx V8 multi-tissue age variance (3+ tissues, {allTargets.filter(r => (r.aging_transcriptomics?.gtex_age_tissue_count ?? 0) >= 3).length})</option>
+              <option value="heteroscedastic">Age-heteroscedastic (variance drift, {allTargets.filter(r => Boolean(r.aging_transcriptomics?.age_heteroscedasticity)).length})</option>
+              <option value="plasma_discordant">Blood mRNA vs plasma protein discordant ({allTargets.filter(r => r.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length})</option>
+            </select>
+          </label>
+          <label>DNA methylation clocks &amp; EWAS (Bernabeu 2023 + Horvath)
+            <select value={filters.methylation} onChange={e => update({ methylation: e.target.value as FilterState['methylation'] })}>
+              <option value="">Any methylation status</option>
+              <option value="any">Any aging/mortality CpG ({allTargets.filter(r => Boolean(r.epigenetic_methylation)).length})</option>
+              <option value="mortality_ewas">All-cause mortality EWAS CpG (N=18,413, {allTargets.filter(r => (r.epigenetic_methylation?.mortality_cpgs ?? 0) > 0).length})</option>
+              <option value="horvath_clock">Horvath 2013 pan-tissue 353-CpG clock ({allTargets.filter(r => (r.epigenetic_methylation?.horvath_cpgs.length ?? 0) > 0).length})</option>
+              <option value="cage_clock">Bernabeu cAge clock CpG ({allTargets.filter(r => (r.epigenetic_methylation?.cage_clock_count ?? 0) > 0).length})</option>
+              <option value="linear_age">Linear age EWAS (p &lt; 3.6e-8, {allTargets.filter(r => (r.epigenetic_methylation?.linear_age_cpgs ?? 0) > 0).length})</option>
+              <option value="hypermethylated">Hypermethylated with age ({allTargets.filter(r => r.epigenetic_methylation?.linear_direction === 'hypermethylated').length})</option>
+              <option value="hypomethylated">Hypomethylated with age ({allTargets.filter(r => r.epigenetic_methylation?.linear_direction === 'hypomethylated').length})</option>
+              <option value="nonlinear_age">Non-linear CpG^2 age drift ({allTargets.filter(r => (r.epigenetic_methylation?.nonlinear_age_cpgs ?? 0) > 0).length})</option>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -688,6 +804,7 @@ export default function TargetWorkbench() {
           <label><input type="checkbox" checked={filters.hasSwitchpoint} onChange={e => update({ hasSwitchpoint: e.target.checked })} /> In switchpoint reaction</label>
           <label><input type="checkbox" checked={filters.hasChemical} onChange={e => update({ hasChemical: e.target.checked })} /> Has SIGNOR chemical</label>
           <label><input type="checkbox" checked={filters.hasDrugAge} onChange={e => update({ hasDrugAge: e.target.checked })} /> Has DrugAge compound</label>
+          <label><input type="checkbox" checked={filters.hasGendr} onChange={e => update({ hasGendr: e.target.checked })} /> GenDR dietary restriction (non-human, {allTargets.filter(r => Boolean(r.gendr)).length})</label>
         </div>
       </details>
     </div>
@@ -927,6 +1044,53 @@ export default function TargetWorkbench() {
               </section>
             )}
 
+            {selectedTarget.structure && (
+              <section className="td-section">
+                <h3>3D structural druggability (AlphaFold v6 / UniProt)</h3>
+                <dl className="td-dl">
+                  <div>
+                    <dt>Structural order</dt>
+                    <dd>
+                      {selectedTarget.structure.structural_class.replaceAll('_', ' ')} ({selectedTarget.structure.protein_class.replaceAll('_', ' ')}, {selectedTarget.structure.protein_length} aa)
+                    </dd>
+                  </div>
+                  {selectedTarget.structure.mean_plddt != null && selectedTarget.structure.disordered_pct != null && (
+                    <div>
+                      <dt>AlphaFold v{selectedTarget.structure.alphafold_version ?? 6}</dt>
+                      <dd>
+                        Mean pLDDT {selectedTarget.structure.mean_plddt.toFixed(1)}, disordered {(selectedTarget.structure.disordered_pct * 100).toFixed(1)}%
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Experimental PDBs</dt>
+                    <dd>
+                      {selectedTarget.structure.pdb_count} structures (
+                      <a href={`https://alphafold.ebi.ac.uk/entry/${selectedTarget.structure.uniprot_id}`} target="_blank" rel="noreferrer">
+                        AlphaFold {selectedTarget.structure.uniprot_id}
+                      </a>)
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.gendr && (
+              <section className="td-section">
+                <h3>Dietary restriction orthologs (HAGR GenDR 4, non-human)</h3>
+                <dl className="td-dl">
+                  <div>
+                    <dt>Model organisms</dt>
+                    <dd>{selectedTarget.gendr.species.join(', ')}</dd>
+                  </div>
+                  <div>
+                    <dt>DR manipulation genes</dt>
+                    <dd>{selectedTarget.gendr.model_genes.join(', ')}</dd>
+                  </div>
+                </dl>
+              </section>
+            )}
+
             {selectedTarget.plasma_biomarker && (
               <section className="td-section">
                 <h3>Human plasma aging biomarker</h3>
@@ -943,6 +1107,81 @@ export default function TargetWorkbench() {
                   )}
                   {selectedTarget.plasma_biomarker.protage && (
                     <div><dt>UKB ProtAge</dt><dd>{selectedTarget.plasma_biomarker.protage20 ? 'ProtAge20 core mortality biomarker' : 'ProtAge clock protein'}</dd></div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.aging_transcriptomics && (
+              <section className="td-section">
+                <h3>Human aging mRNA (Peters 2015 + GTEx V8)</h3>
+                <dl className="td-dl">
+                  {selectedTarget.aging_transcriptomics.blood_direction && selectedTarget.aging_transcriptomics.blood_meta_z != null && (
+                    <div>
+                      <dt>Whole blood (N=14,983)</dt>
+                      <dd>
+                        {selectedTarget.aging_transcriptomics.blood_direction.replaceAll('_', ' ')} (Z={selectedTarget.aging_transcriptomics.blood_meta_z >= 0 ? '+' : ''}{selectedTarget.aging_transcriptomics.blood_meta_z.toFixed(2)})
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.aging_transcriptomics.brain_regions.length > 0 && (
+                    <div>
+                      <dt>Human brain aging</dt>
+                      <dd>{selectedTarget.aging_transcriptomics.brain_regions.join(', ')}</dd>
+                    </div>
+                  )}
+                  {selectedTarget.aging_transcriptomics.gtex_age_tissue_count > 0 && (
+                    <div>
+                      <dt>GTEx V8 age variance</dt>
+                      <dd>
+                        {selectedTarget.aging_transcriptomics.gtex_age_tissue_count} tissues
+                        {selectedTarget.aging_transcriptomics.gtex_top_tissues.length > 0
+                          ? ` (${selectedTarget.aging_transcriptomics.gtex_top_tissues.slice(0, 2).map(t => `${t.tissue} R2=${t.age_r2.toFixed(2)}`).join(', ')})`
+                          : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.aging_transcriptomics.plasma_mrna_concordance && (
+                    <div>
+                      <dt>mRNA vs plasma protein</dt>
+                      <dd>
+                        {selectedTarget.aging_transcriptomics.plasma_mrna_concordance === 'discordant'
+                          ? 'Discordant (blood mRNA and plasma protein shift in opposite directions)'
+                          : selectedTarget.aging_transcriptomics.plasma_mrna_concordance.replaceAll('_', ' ')}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.epigenetic_methylation && (
+              <section className="td-section">
+                <h3>Human DNA methylation aging &amp; clocks (Bernabeu 2023 + Horvath 2013)</h3>
+                <dl className="td-dl">
+                  {selectedTarget.epigenetic_methylation.mortality_cpgs > 0 && (
+                    <div>
+                      <dt>All-cause mortality EWAS</dt>
+                      <dd>{selectedTarget.epigenetic_methylation.mortality_cpgs} CpGs (top {selectedTarget.epigenetic_methylation.top_mortality_cpg})</dd>
+                    </div>
+                  )}
+                  {selectedTarget.epigenetic_methylation.horvath_cpgs.length > 0 && (
+                    <div>
+                      <dt>Horvath 2013 clock</dt>
+                      <dd>{selectedTarget.epigenetic_methylation.horvath_cpgs.map(h => `${h.cpg} (${h.coef >= 0 ? '+' : ''}${h.coef.toFixed(3)})`).join(', ')}</dd>
+                    </div>
+                  )}
+                  {selectedTarget.epigenetic_methylation.linear_age_cpgs > 0 && (
+                    <div>
+                      <dt>Linear age EWAS</dt>
+                      <dd>{selectedTarget.epigenetic_methylation.linear_age_cpgs} CpGs ({selectedTarget.epigenetic_methylation.linear_direction}, top {selectedTarget.epigenetic_methylation.top_linear_cpg})</dd>
+                    </div>
+                  )}
+                  {selectedTarget.epigenetic_methylation.nonlinear_age_cpgs > 0 && (
+                    <div>
+                      <dt>Non-linear CpG^2 EWAS</dt>
+                      <dd>{selectedTarget.epigenetic_methylation.nonlinear_age_cpgs} CpGs (top {selectedTarget.epigenetic_methylation.top_nonlinear_cpg})</dd>
+                    </div>
                   )}
                 </dl>
               </section>

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type CausalPolarity, type CrossSourceIndex } from '../lib/api';
+import './cascadeDiagram.css';
 import { countLabel } from '../lib/assays';
 import {
   computeCausalCascade,
@@ -9,6 +10,7 @@ import {
   type ComboArmSpec,
   type ComboCascadeResult,
   type ComboCategory,
+  type MultiTargetSpec,
   type PredictedState,
   type ScreenSortKey,
 } from '../lib/cascade';
@@ -52,7 +54,78 @@ const comboPresets: { label: string; a: ComboArmSpec; b: ComboArmSpec }[] = [
     a: { mode: 'gene', gene: 'MTOR', compound: 'sirolimus', action: 'inhibit' },
     b: { mode: 'gene', gene: 'SIRT1', compound: 'metformin', action: 'activate' },
   },
+  {
+    label: 'Navitoclax (BCL2/BCL2L1) + Dasatinib-like (SRC/ABL1)',
+    a: {
+      mode: 'multi_target',
+      gene: 'BCL2',
+      compound: 'sirolimus',
+      action: 'inhibit',
+      targets: [{ gene: 'BCL2', action: 'inhibit' }, { gene: 'BCL2L1', action: 'inhibit' }],
+    },
+    b: {
+      mode: 'multi_target',
+      gene: 'SRC',
+      compound: 'trametinib',
+      action: 'inhibit',
+      targets: [{ gene: 'SRC', action: 'inhibit' }, { gene: 'ABL1', action: 'inhibit' }],
+    },
+  },
+  {
+    label: 'Rapamycin + Longevity stack (SIRT1+, PRKAA2+)',
+    a: { mode: 'compound', gene: 'MTOR', compound: 'sirolimus', action: 'inhibit' },
+    b: {
+      mode: 'multi_target',
+      gene: 'SIRT1',
+      compound: 'metformin',
+      action: 'activate',
+      targets: [{ gene: 'SIRT1', action: 'activate' }, { gene: 'PRKAA2', action: 'activate' }],
+    },
+  },
 ];
+
+const multiPresets: { label: string; targets: MultiTargetSpec[] }[] = [
+  {
+    label: 'Navitoclax senolytic (BCL2 + BCL2L1)',
+    targets: [{ gene: 'BCL2', action: 'inhibit' }, { gene: 'BCL2L1', action: 'inhibit' }],
+  },
+  {
+    label: 'Dasatinib-like (SRC + ABL1)',
+    targets: [{ gene: 'SRC', action: 'inhibit' }, { gene: 'ABL1', action: 'inhibit' }],
+  },
+  {
+    label: 'SASP kinase block (JAK2 + TYK2 + MAPK14)',
+    targets: [{ gene: 'JAK2', action: 'inhibit' }, { gene: 'TYK2', action: 'inhibit' }, { gene: 'MAPK14', action: 'inhibit' }],
+  },
+  {
+    label: 'Longevity stack (MTOR-, SIRT1+, PRKAA2+)',
+    targets: [{ gene: 'MTOR', action: 'inhibit' }, { gene: 'SIRT1', action: 'activate' }, { gene: 'PRKAA2', action: 'activate' }],
+  },
+];
+
+function encodeTargetsParam(list: MultiTargetSpec[]): string {
+  return list.filter(t => t.gene.trim()).map(t => `${t.action}:${t.gene.trim()}`).join(',');
+}
+
+function decodeTargetsParam(raw: string | null): MultiTargetSpec[] | null {
+  if (!raw?.trim()) return null;
+  const out: MultiTargetSpec[] = [];
+  for (const part of raw.split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const idx = trimmed.indexOf(':');
+    if (idx > 0) {
+      const head = trimmed.slice(0, idx).toLowerCase();
+      const sym = trimmed.slice(idx + 1).trim();
+      if (sym && (head === 'inhibit' || head === 'activate')) {
+        out.push({ gene: sym, action: head });
+      }
+    } else {
+      out.push({ gene: trimmed, action: 'inhibit' });
+    }
+  }
+  return out.length ? out.slice(0, 6) : null;
+}
 
 const paperUrl = (pmid: string) => 'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(pmid) + '/';
 
@@ -64,11 +137,17 @@ function serializeTsv(rows: (string | number | null | undefined)[][]) {
 }
 
 function encodeArmParam(arm: ComboArmSpec): string {
+  if (arm.mode === 'multi_target') return `stack:${encodeTargetsParam(arm.targets ?? [])}`;
   return arm.mode === 'compound' ? `compound:${arm.compound}` : `${arm.action}:${arm.gene}`;
 }
 
 function decodeArmParam(raw: string | null, fallback: ComboArmSpec): ComboArmSpec {
   if (!raw) return fallback;
+  if (raw.toLowerCase().startsWith('stack:')) {
+    const parsed = decodeTargetsParam(raw.slice(6));
+    if (parsed?.length) return { ...fallback, mode: 'multi_target', targets: parsed };
+    return fallback;
+  }
   const idx = raw.indexOf(':');
   if (idx < 1) return fallback;
   const head = raw.slice(0, idx).toLowerCase();
@@ -105,10 +184,11 @@ export default function CascadeWorkbench() {
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<'single' | 'combo' | 'screen'>('single');
 
-  // Single perturbation state
-  const [mode, setMode] = useState<'gene' | 'compound'>('gene');
+  // Single perturbation & custom multi-target state
+  const [mode, setMode] = useState<'gene' | 'compound' | 'multi_target'>('gene');
   const [gene, setGene] = useState('MTOR');
   const [compound, setCompound] = useState('sirolimus');
+  const [multiTargets, setMultiTargets] = useState<MultiTargetSpec[]>(multiPresets[0].targets);
   const [action, setAction] = useState<'inhibit' | 'activate'>('inhibit');
   const [depth, setDepth] = useState<1 | 2>(2);
   const [directOnly, setDirectOnly] = useState(false);
@@ -153,10 +233,14 @@ export default function CascadeWorkbench() {
         setScreenSort('loops');
       }
     } else {
+      const pTargets = decodeTargetsParam(params.get('targets'));
       const pComp = params.get('compound')?.trim();
       const pGene = params.get('gene')?.trim();
       const pAction = params.get('action');
-      if (pComp) {
+      if (pTargets) {
+        setMode('multi_target');
+        setMultiTargets(pTargets);
+      } else if (pComp) {
         setMode('compound');
         setCompound(pComp);
       } else if (pGene) {
@@ -168,15 +252,26 @@ export default function CascadeWorkbench() {
     return () => { active = false; };
   }, []);
 
-  const syncSingleUrl = (nextMode: 'gene' | 'compound', nextGene: string, nextCompound: string, nextAction: 'inhibit' | 'activate', nextDepth: 1 | 2) => {
+  const syncSingleUrl = (
+    nextMode: 'gene' | 'compound' | 'multi_target',
+    nextGene: string,
+    nextCompound: string,
+    nextAction: 'inhibit' | 'activate',
+    nextDepth: 1 | 2,
+    nextTargets: MultiTargetSpec[] = multiTargets,
+  ) => {
     const url = new URL(location.href);
     url.searchParams.delete('tab');
     url.searchParams.delete('a');
     url.searchParams.delete('b');
     url.searchParams.delete('gene');
     url.searchParams.delete('compound');
+    url.searchParams.delete('targets');
     url.searchParams.delete('action');
-    if (nextMode === 'compound') {
+    if (nextMode === 'multi_target') {
+      const encoded = encodeTargetsParam(nextTargets);
+      if (encoded) url.searchParams.set('targets', encoded);
+    } else if (nextMode === 'compound') {
       url.searchParams.set('compound', nextCompound);
     } else {
       url.searchParams.set('gene', nextGene);
@@ -234,11 +329,12 @@ export default function CascadeWorkbench() {
     return computeCausalCascade(cross, {
       gene: mode === 'gene' ? gene : undefined,
       compound: mode === 'compound' ? compound : undefined,
+      targets: mode === 'multi_target' ? multiTargets : undefined,
       action,
       depth,
       directOnly,
     });
-  }, [cross, tab, mode, gene, compound, action, depth, directOnly]);
+  }, [cross, tab, mode, gene, compound, multiTargets, action, depth, directOnly]);
 
   const result = computed && !('error' in computed) ? computed : undefined;
   const errorMsg = computed && 'error' in computed ? computed.error : '';
@@ -491,6 +587,7 @@ export default function CascadeWorkbench() {
         <div className="mode-toggle" role="group" aria-label="Input source">
           <button type="button" aria-pressed={mode === 'gene'} onClick={() => { setMode('gene'); syncSingleUrl('gene', gene, compound, action, depth); }}>Gene</button>
           <button type="button" aria-pressed={mode === 'compound'} onClick={() => { setMode('compound'); syncSingleUrl('compound', gene, compound, action, depth); }}>Curated compound</button>
+          <button type="button" aria-pressed={mode === 'multi_target'} onClick={() => { setMode('multi_target'); syncSingleUrl('multi_target', gene, compound, action, depth, multiTargets); }}>Multi-target stack</button>
         </div>
 
         {mode === 'gene' ? <>
@@ -503,10 +600,85 @@ export default function CascadeWorkbench() {
               <option value="activate">Activate / overexpress (+)</option>
             </select>
           </label>
-        </> : (
+        </> : mode === 'compound' ? (
           <label>Curated compound (SIGNOR / DrugAge)
             <input type="search" value={compound} list="cascade-compounds" onChange={e => { setCompound(e.target.value); syncSingleUrl('compound', gene, e.target.value, action, depth); }} />
           </label>
+        ) : (
+          <div className="multi-target-builder" aria-label="Custom multi-target polypharmacology builder">
+            <div className="multi-preset-row">
+              <span>Polypharmacology presets:</span>
+              {multiPresets.map(mp => (
+                <button
+                  key={mp.label}
+                  type="button"
+                  onClick={() => {
+                    setMultiTargets(mp.targets);
+                    syncSingleUrl('multi_target', gene, compound, action, depth, mp.targets);
+                    setHopFilter('');
+                    setStateFilter('');
+                  }}
+                >
+                  {mp.label}
+                </button>
+              ))}
+            </div>
+            <div className="multi-target-rows">
+              {multiTargets.map((row, idx) => (
+                <div key={`mt-${idx}`} className="multi-target-row">
+                  <select
+                    aria-label={`Target ${idx + 1} direction`}
+                    value={row.action}
+                    onChange={e => {
+                      const next = multiTargets.map((t, i) => i === idx ? { ...t, action: e.target.value as 'inhibit' | 'activate' } : t);
+                      setMultiTargets(next);
+                      syncSingleUrl('multi_target', gene, compound, action, depth, next);
+                    }}
+                  >
+                    <option value="inhibit">Inhibit (−)</option>
+                    <option value="activate">Activate (+)</option>
+                  </select>
+                  <input
+                    type="search"
+                    aria-label={`Target ${idx + 1} gene`}
+                    list="cascade-genes"
+                    placeholder="Gene symbol (e.g. BCL2)"
+                    value={row.gene}
+                    onChange={e => {
+                      const next = multiTargets.map((t, i) => i === idx ? { ...t, gene: e.target.value } : t);
+                      setMultiTargets(next);
+                      syncSingleUrl('multi_target', gene, compound, action, depth, next);
+                    }}
+                  />
+                  {multiTargets.length > 1 && (
+                    <button
+                      type="button"
+                      aria-label={`Remove target ${idx + 1}`}
+                      onClick={() => {
+                        const next = multiTargets.filter((_, i) => i !== idx);
+                        setMultiTargets(next);
+                        syncSingleUrl('multi_target', gene, compound, action, depth, next);
+                      }}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              ))}
+              {multiTargets.length < 6 && (
+                <button
+                  type="button"
+                  className="multi-add-btn"
+                  onClick={() => {
+                    const next = [...multiTargets, { gene: '', action: 'inhibit' as const }];
+                    setMultiTargets(next);
+                  }}
+                >
+                  + Add target
+                </button>
+              )}
+            </div>
+          </div>
         )}
 
         <label>Path depth
@@ -529,7 +701,9 @@ export default function CascadeWorkbench() {
             <h2 className="cascade-title">
               {result.mode === 'compound'
                 ? `${result.compound?.compound} (${result.compound?.db}: ${result.compound?.compound_id})`
-                : `${result.action === 'inhibit' ? 'Inhibit' : 'Activate'} ${result.seeds[0].symbol}`}
+                : result.mode === 'multi_target'
+                  ? `Custom multi-target stack (${result.seeds.map(s => `${s.initial_sign < 0 ? 'inhibit' : s.initial_sign > 0 ? 'activate' : 'mixed'} ${s.symbol}`).join(' + ')})`
+                  : `${result.action === 'inhibit' ? 'Inhibit' : 'Activate'} ${result.seeds[0].symbol}`}
             </h2>
             {result.compound?.drugage && (
               <p className="drugage-note">
@@ -584,7 +758,18 @@ export default function CascadeWorkbench() {
           </div>
         </div>
 
-        <div id="cascade-diagram-wrap"><CascadeDiagram result={result} /></div>
+        <div id="cascade-diagram-wrap">
+          <CascadeDiagram
+            result={result}
+            onFocusGene={sym => {
+              setTab('single');
+              setMode('gene');
+              setGene(sym);
+              setAction('inhibit');
+              syncSingleUrl('gene', sym, compound, 'inhibit', depth);
+            }}
+          />
+        </div>
 
         <div className="cascade-grid">
           <section aria-labelledby="sen-balance-title">
@@ -738,7 +923,16 @@ export default function CascadeWorkbench() {
           </div>
         </div>
 
-        <ComboDiagram result={comboResult} />
+        <ComboDiagram
+          result={comboResult}
+          onFocusGene={sym => {
+            setTab('single');
+            setMode('gene');
+            setGene(sym);
+            setAction('inhibit');
+            syncSingleUrl('gene', sym, compound, 'inhibit', depth);
+          }}
+        />
 
         <div className="cascade-grid">
           <section aria-labelledby="combo-intercept-title">
@@ -1020,15 +1214,38 @@ export default function CascadeWorkbench() {
 }
 
 function ArmEditor({ title, arm, onChange }: { title: string; arm: ComboArmSpec; onChange: (next: ComboArmSpec) => void }) {
+  const defaultStack: MultiTargetSpec[] = title === 'Arm A'
+    ? [{ gene: 'BCL2', action: 'inhibit' }, { gene: 'BCL2L1', action: 'inhibit' }]
+    : [{ gene: 'SRC', action: 'inhibit' }, { gene: 'ABL1', action: 'inhibit' }];
+  const encoded = encodeTargetsParam(arm.targets?.length ? arm.targets : defaultStack);
+  const [stackDraft, setStackDraft] = useState(encoded);
+  useEffect(() => {
+    setStackDraft(encoded);
+  }, [encoded]);
   return <fieldset className="arm-fieldset">
     <legend>{title}</legend>
     <div className="mode-toggle" role="group" aria-label={`${title} source`}>
       <button type="button" aria-pressed={arm.mode === 'compound'} onClick={() => onChange({ ...arm, mode: 'compound' })}>Compound</button>
       <button type="button" aria-pressed={arm.mode === 'gene'} onClick={() => onChange({ ...arm, mode: 'gene' })}>Gene</button>
+      <button type="button" aria-pressed={arm.mode === 'multi_target'} onClick={() => onChange({ ...arm, mode: 'multi_target', targets: arm.targets?.length ? arm.targets : defaultStack })}>Multi-target</button>
     </div>
     {arm.mode === 'compound' ? (
       <label>{title} compound
         <input type="search" value={arm.compound} list="cascade-compounds" onChange={e => onChange({ ...arm, compound: e.target.value })} />
+      </label>
+    ) : arm.mode === 'multi_target' ? (
+      <label>{title} targets (action:GENE, comma-separated)
+        <input
+          type="text"
+          value={stackDraft}
+          placeholder="inhibit:BCL2,inhibit:BCL2L1"
+          onChange={e => {
+            const raw = e.target.value;
+            setStackDraft(raw);
+            const parsed = decodeTargetsParam(raw);
+            if (parsed?.length) onChange({ ...arm, targets: parsed });
+          }}
+        />
       </label>
     ) : <>
       <label>{title} gene
@@ -1044,8 +1261,159 @@ function ArmEditor({ title, arm, onChange }: { title: string; arm: ComboArmSpec;
   </fieldset>;
 }
 
-function ComboDiagram({ result }: { result: ComboCascadeResult }) {
+function useDiagramCamera(width: number, height: number, resetKey: string) {
+  const canvasRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const zoomRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origX: number; origY: number; moved: boolean } | null>(null);
+  const movedRecentlyRef = useRef(false);
+
+  zoomRef.current = zoom;
+  panRef.current = pan;
+
+  useEffect(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, [resetKey]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isFullscreen]);
+
+  const clientToSvg = useCallback((clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    if (!svg) return { x: width / 2, y: height / 2 };
+    const rect = svg.getBoundingClientRect();
+    const scale = Math.min(rect.width / width, rect.height / height) || 1;
+    const renderW = width * scale;
+    const renderH = height * scale;
+    const ox = rect.left + (rect.width - renderW) / 2;
+    const oy = rect.top + (rect.height - renderH) / 2;
+    return {
+      x: (clientX - ox) / scale,
+      y: (clientY - oy) / scale,
+    };
+  }, [width, height]);
+
+  const zoomAt = useCallback((nextRaw: number, sx: number, sy: number) => {
+    const prevZoom = zoomRef.current;
+    const nextZoom = Math.max(0.5, Math.min(3, Math.round(nextRaw * 100) / 100));
+    if (nextZoom === prevZoom) return;
+    const cx = width / 2;
+    const cy = height / 2;
+    const prevPan = panRef.current;
+    const nextPanX = (sx - cx) - ((sx - cx - prevPan.x) / prevZoom) * nextZoom;
+    const nextPanY = (sy - cy) - ((sy - cy - prevPan.y) / prevZoom) * nextZoom;
+    setZoom(nextZoom);
+    setPan({ x: nextPanX, y: nextPanY });
+  }, [width, height]);
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      const pt = clientToSvg(e.clientX, e.clientY);
+      zoomAt(zoomRef.current * factor, pt.x, pt.y);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [clientToSvg, zoomAt]);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, .cascade-node, .cascade-dock, .cascade-inspector')) return;
+    const pt = clientToSvg(e.clientX, e.clientY);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: pt.x,
+      startY: pt.y,
+      origX: panRef.current.x,
+      origY: panRef.current.y,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsPanning(true);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const pt = clientToSvg(e.clientX, e.clientY);
+    const dx = pt.x - d.startX;
+    const dy = pt.y - d.startY;
+    if (Math.hypot(dx, dy) > 3) d.moved = true;
+    setPan({ x: d.origX + dx, y: d.origY + dy });
+  };
+
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    movedRecentlyRef.current = d.moved;
+    dragRef.current = null;
+    setIsPanning(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const cx = width / 2;
+  const cy = height / 2;
+  const cameraTransform = `translate(${(cx + pan.x).toFixed(2)} ${(cy + pan.y).toFixed(2)}) scale(${zoom.toFixed(3)}) translate(${(-cx).toFixed(2)} ${(-cy).toFixed(2)})`;
+
+  const exportCleanSvg = (filename: string) => {
+    if (!svgRef.current) return;
+    const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
+    clone.removeAttribute('style');
+    const cam = clone.querySelector('[data-camera-root]');
+    if (cam) cam.removeAttribute('transform');
+    const bg = clone.querySelector('[data-svg-bg]');
+    if (bg) bg.setAttribute('fill', '#ffffff');
+    downloadText(new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8', filename);
+  };
+
+  return {
+    canvasRef,
+    svgRef,
+    zoom,
+    isPanning,
+    isFullscreen,
+    setIsFullscreen,
+    cameraTransform,
+    movedRecentlyRef,
+    zoomIn: () => zoomAt(zoomRef.current + (zoomRef.current < 1 ? 0.25 : 0.35), cx, cy),
+    zoomOut: () => zoomAt(zoomRef.current - (zoomRef.current <= 1 ? 0.25 : 0.35), cx, cy),
+    reset: () => { setZoom(1); setPan({ x: 0, y: 0 }); },
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    exportCleanSvg,
+  };
+}
+
+function bezierLink(x1: number, y1: number, x2: number, y2: number): string {
+  const dx = (x2 - x1) * 0.45;
+  return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+}
+
+function ComboDiagram({ result, onFocusGene }: { result: ComboCascadeResult; onFocusGene: (symbol: string) => void }) {
   const convergent = result.genes.filter(g => g.category === 'convergent').slice(0, 8);
   const opposing = result.genes.filter(g => g.category === 'opposing').slice(0, 8);
   const rows = Math.max(convergent.length, opposing.length, 3);
@@ -1055,6 +1423,18 @@ function ComboDiagram({ result }: { result: ComboCascadeResult }) {
   const plotH = Math.max(210, topY + rows * rowGap + 24);
   const height = plotH + 46;
   const midY = topY + ((rows - 1) * rowGap) / 2;
+
+  const cam = useDiagramCamera(width, height, `${result.arm_a.label}|${result.arm_b.label}`);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHoveredId(null);
+    setPinnedId(null);
+  }, [result.arm_a.label, result.arm_b.label]);
+
+  const activeId = pinnedId ?? hoveredId;
+  const activeItem = activeId ? [...convergent, ...opposing].find(g => g.id === activeId) ?? null : null;
 
   const armAX = 105;
   const convX = 355;
@@ -1070,89 +1450,169 @@ function ComboDiagram({ result }: { result: ComboCascadeResult }) {
   const placedConv = placeCol(convergent, convX);
   const placedOpp = placeCol(opposing, oppX);
 
-  const downloadSvg = () => {
-    if (!svgRef.current) return;
-    const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
-    clone.removeAttribute('style');
-    downloadText(new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8', 'halo-combo-cascade.svg');
-  };
-
   const stateStroke = (s: PredictedState | null) =>
     s === 'increased' ? '#15803d' : s === 'decreased' ? '#c81e1e' : '#a21caf';
 
-  return <figure className="cascade-figure">
+  const selectNode = (id: string) => {
+    if (cam.movedRecentlyRef.current) return;
+    setPinnedId(prev => (prev === id ? null : id));
+  };
+
+  return <figure className={`cascade-figure${cam.isFullscreen ? ' is-fullscreen' : ''}`} data-fullscreen={cam.isFullscreen ? 'true' : undefined}>
     <div className="cascade-figure-head">
       <span>Combination overlap preview (top {convergent.length} convergent and {opposing.length} opposing/buffering genes)</span>
-      <button type="button" onClick={downloadSvg}>Download combination diagram (SVG)</button>
+      <div className="cascade-figure-head-actions">
+        <button type="button" onClick={() => cam.exportCleanSvg('halo-combo-cascade.svg')}>Download combination diagram (SVG)</button>
+        {cam.isFullscreen && (
+          <button type="button" onClick={() => cam.setIsFullscreen(false)}>Exit fullscreen</button>
+        )}
+      </div>
     </div>
-    <div className="table-scroll">
-      <svg ref={svgRef} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
+    <div
+      ref={cam.canvasRef}
+      className="cascade-canvas"
+      data-panning={cam.isPanning ? 'true' : undefined}
+      onPointerDown={cam.onPointerDown}
+      onPointerMove={cam.onPointerMove}
+      onPointerUp={cam.onPointerUp}
+      onPointerCancel={cam.onPointerUp}
+      onClick={e => {
+        if (!cam.movedRecentlyRef.current && !(e.target as HTMLElement | null)?.closest('.cascade-node, .cascade-inspector, .cascade-dock')) {
+          setPinnedId(null);
+        }
+      }}
+    >
+      <svg ref={cam.svgRef} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
         aria-label="Drug combination overlap diagram" fontFamily="Arial, Helvetica, sans-serif">
-        <rect width="100%" height="100%" fill="#fff" />
-        <text x={armAX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#18334b">Arm A</text>
-        <text x={convX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#166534">Convergent ({result.summary.convergent})</text>
-        <text x={oppX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#9a3412">Opposing / buffering ({result.summary.opposing})</text>
-        <text x={armBX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#18334b">Arm B</text>
+        <g data-camera-root="true" transform={cam.cameraTransform}>
+          <rect data-svg-bg="true" width={width} height={height} fill="transparent" />
+          <text x={armAX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#18334b">Arm A</text>
+          <text x={convX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#166534">Convergent ({result.summary.convergent})</text>
+          <text x={oppX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#9a3412">Opposing / buffering ({result.summary.opposing})</text>
+          <text x={armBX} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#18334b">Arm B</text>
 
-        {placedConv.map(({ item, x, y }) => <g key={`ce-${item.id}`}>
-          <line x1={armAX + 66} y1={midY} x2={x - 58} y2={y} stroke={stateStroke(item.arm_a_state)} strokeWidth={1.6} opacity={0.72} />
-          <line x1={armBX - 66} y1={midY} x2={x + 58} y2={y} stroke={stateStroke(item.arm_b_state)} strokeWidth={1.6} opacity={0.45} strokeDasharray="5 3" />
-        </g>)}
-        {placedOpp.map(({ item, x, y }) => <g key={`oe-${item.id}`}>
-          <line x1={armAX + 66} y1={midY} x2={x - 58} y2={y} stroke={stateStroke(item.arm_a_state)} strokeWidth={1.5} opacity={0.45} strokeDasharray="5 3" />
-          <line x1={armBX - 66} y1={midY} x2={x + 58} y2={y} stroke={stateStroke(item.arm_b_state)} strokeWidth={1.8} opacity={0.82} />
-        </g>)}
+          {placedConv.map(({ item, x, y }) => {
+            const dim = activeId != null && activeId !== item.id;
+            return <g key={`ce-${item.id}`} opacity={dim ? 0.18 : 1}>
+              <path d={bezierLink(armAX + 66, midY, x - 58, y)} fill="none" stroke={stateStroke(item.arm_a_state)} strokeWidth={activeId === item.id ? 2.4 : 1.6} opacity={0.78} />
+              <path d={bezierLink(x + 58, y, armBX - 66, midY)} fill="none" stroke={stateStroke(item.arm_b_state)} strokeWidth={activeId === item.id ? 2.4 : 1.6} opacity={0.55} strokeDasharray="5 3" />
+            </g>;
+          })}
+          {placedOpp.map(({ item, x, y }) => {
+            const dim = activeId != null && activeId !== item.id;
+            return <g key={`oe-${item.id}`} opacity={dim ? 0.18 : 1}>
+              <path d={bezierLink(armAX + 66, midY, x - 58, y)} fill="none" stroke={stateStroke(item.arm_a_state)} strokeWidth={activeId === item.id ? 2.4 : 1.5} opacity={0.52} strokeDasharray="5 3" />
+              <path d={bezierLink(x + 58, y, armBX - 66, midY)} fill="none" stroke={stateStroke(item.arm_b_state)} strokeWidth={activeId === item.id ? 2.5 : 1.8} opacity={0.85} />
+            </g>;
+          })}
 
-        <rect x={armAX - 66} y={midY - 22} width={132} height={44} rx={6} fill="#eaf4f6" stroke="#2b5f73" strokeWidth={2} />
-        <text x={armAX} y={midY - 2} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#18334b">
-          {result.arm_a.label.length > 16 ? result.arm_a.label.slice(0, 15) + '…' : result.arm_a.label}
-        </text>
-        <text x={armAX} y={midY + 13} textAnchor="middle" fontSize={9.5} fill="#52656d">
-          {result.arm_a.summary.total_reached} reached
-        </text>
-
-        <rect x={armBX - 66} y={midY - 22} width={132} height={44} rx={6} fill="#eef2ff" stroke="#3730a3" strokeWidth={2} />
-        <text x={armBX} y={midY - 2} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#1e1b4b">
-          {result.arm_b.label.length > 16 ? result.arm_b.label.slice(0, 15) + '…' : result.arm_b.label}
-        </text>
-        <text x={armBX} y={midY + 13} textAnchor="middle" fontSize={9.5} fill="#4338ca">
-          {result.arm_b.summary.total_reached} reached
-        </text>
-
-        {placedConv.map(({ item, x, y }) => {
-          const st = stateColors[item.arm_a_state ?? 'conflicting'];
-          return <g key={`cn-${item.id}`}>
-            <rect x={x - 58} y={y - 12} width={116} height={24} rx={5} fill={st.fill} stroke={st.stroke} strokeWidth={item.in_intercepted_loop ? 2.2 : 1.4} />
-            <text x={x} y={y + 3.5} textAnchor="middle" fontSize={10.5} fontWeight={700} fill={st.text}>
-              {item.symbol} ({item.arm_a_state === 'increased' ? '++' : '−−'})
-            </text>
-          </g>;
-        })}
-
-        {placedOpp.map(({ item, x, y }) => <g key={`on-${item.id}`}>
-          <rect x={x - 58} y={y - 12} width={116} height={24} rx={5} fill="#fff7ed" stroke="#c2410c" strokeWidth={item.in_intercepted_loop ? 2.2 : 1.5} />
-          <text x={x} y={y + 3.5} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#9a3412">
-            {item.symbol} ({item.arm_a_state === 'increased' ? '+/−' : '−/+'})
+          <rect x={armAX - 66} y={midY - 22} width={132} height={44} rx={6} fill="#eaf4f6" stroke="#2b5f73" strokeWidth={2} />
+          <text x={armAX} y={midY - 2} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#18334b">
+            {result.arm_a.label.length > 16 ? result.arm_a.label.slice(0, 15) + '…' : result.arm_a.label}
           </text>
-        </g>)}
+          <text x={armAX} y={midY + 13} textAnchor="middle" fontSize={9.5} fill="#52656d">
+            {result.arm_a.summary.total_reached} reached
+          </text>
 
-        <g transform={`translate(20 ${plotH + 14})`} fontSize={10.5} fill="#2b3d45">
-          <rect x={0} y={-9} width={12} height={10} rx={2} fill="#ecfdf3" stroke="#15803d" strokeWidth={1.5} />
-          <text x={17} y={0}>Both increase (++)</text>
-          <rect x={140} y={-9} width={12} height={10} rx={2} fill="#fef2f2" stroke="#c81e1e" strokeWidth={1.5} />
-          <text x={157} y={0}>Both decrease (−−)</text>
-          <rect x={285} y={-9} width={12} height={10} rx={2} fill="#fff7ed" stroke="#c2410c" strokeWidth={1.5} />
-          <text x={302} y={0}>Opposing / buffering (A/B)</text>
-          <text x={475} y={0} fill="#52656d">Bold outline = feedback-loop node</text>
-          <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO combination signaling from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
+          <rect x={armBX - 66} y={midY - 22} width={132} height={44} rx={6} fill="#eef2ff" stroke="#3730a3" strokeWidth={2} />
+          <text x={armBX} y={midY - 2} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#1e1b4b">
+            {result.arm_b.label.length > 16 ? result.arm_b.label.slice(0, 15) + '…' : result.arm_b.label}
+          </text>
+          <text x={armBX} y={midY + 13} textAnchor="middle" fontSize={9.5} fill="#4338ca">
+            {result.arm_b.summary.total_reached} reached
+          </text>
+
+          {placedConv.map(({ item, x, y }) => {
+            const st = stateColors[item.arm_a_state ?? 'conflicting'];
+            const dim = activeId != null && activeId !== item.id;
+            return <g
+              key={`cn-${item.id}`}
+              className="cascade-node"
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect ${item.symbol} convergent node`}
+              opacity={dim ? 0.35 : 1}
+              onMouseEnter={() => setHoveredId(item.id)}
+              onMouseLeave={() => setHoveredId(prev => (prev === item.id ? null : prev))}
+              onClick={() => selectNode(item.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode(item.id); } }}
+            >
+              <rect x={x - 58} y={y - 12} width={116} height={24} rx={5} fill={st.fill} stroke={st.stroke} strokeWidth={activeId === item.id ? 2.6 : item.in_intercepted_loop ? 2.2 : 1.4} />
+              <text x={x} y={y + 3.5} textAnchor="middle" fontSize={10.5} fontWeight={700} fill={st.text}>
+                {item.symbol} ({item.arm_a_state === 'increased' ? '++' : '−−'})
+              </text>
+            </g>;
+          })}
+
+          {placedOpp.map(({ item, x, y }) => {
+            const dim = activeId != null && activeId !== item.id;
+            return <g
+              key={`on-${item.id}`}
+              className="cascade-node"
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect ${item.symbol} opposing node`}
+              opacity={dim ? 0.35 : 1}
+              onMouseEnter={() => setHoveredId(item.id)}
+              onMouseLeave={() => setHoveredId(prev => (prev === item.id ? null : prev))}
+              onClick={() => selectNode(item.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode(item.id); } }}
+            >
+              <rect x={x - 58} y={y - 12} width={116} height={24} rx={5} fill="#fff7ed" stroke="#c2410c" strokeWidth={activeId === item.id ? 2.6 : item.in_intercepted_loop ? 2.2 : 1.5} />
+              <text x={x} y={y + 3.5} textAnchor="middle" fontSize={10.5} fontWeight={700} fill="#9a3412">
+                {item.symbol} ({item.arm_a_state === 'increased' ? '+/−' : '−/+'})
+              </text>
+            </g>;
+          })}
+
+          <g transform={`translate(20 ${plotH + 14})`} fontSize={10.5} fill="#2b3d45">
+            <rect x={0} y={-9} width={12} height={10} rx={2} fill="#ecfdf3" stroke="#15803d" strokeWidth={1.5} />
+            <text x={17} y={0}>Both increase (++)</text>
+            <rect x={140} y={-9} width={12} height={10} rx={2} fill="#fef2f2" stroke="#c81e1e" strokeWidth={1.5} />
+            <text x={157} y={0}>Both decrease (−−)</text>
+            <rect x={285} y={-9} width={12} height={10} rx={2} fill="#fff7ed" stroke="#c2410c" strokeWidth={1.5} />
+            <text x={302} y={0}>Opposing / buffering (A/B)</text>
+            <text x={475} y={0} fill="#52656d">Bold outline = feedback-loop node</text>
+            <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO combination signaling from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
+          </g>
         </g>
       </svg>
+
+      {activeItem && (
+        <div className="cascade-inspector" role="region" aria-label={`Details for ${activeItem.symbol}`}>
+          <div className="cascade-inspector-head">
+            <strong>{activeItem.symbol}</strong>
+            {pinnedId && (
+              <button type="button" className="cascade-inspector-close" onClick={() => setPinnedId(null)} aria-label="Close node details">x</button>
+            )}
+          </div>
+          <p>{comboCatLabels[activeItem.category]}{activeItem.in_intercepted_loop ? ' (intercepted feedback loop)' : ''}</p>
+          <p>Arm A: {activeItem.arm_a_state ?? 'none'} | Arm B: {activeItem.arm_b_state ?? 'none'}</p>
+          {activeItem.cellage_effect && <p>CellAge: {activeItem.cellage_effect} senescence</p>}
+          <div className="cascade-inspector-actions">
+            <a href={entityPath(activeItem.id)}>Open gene page</a>
+            <button type="button" onClick={() => { cam.setIsFullscreen(false); onFocusGene(activeItem.symbol); }}>Trace {activeItem.symbol}</button>
+          </div>
+        </div>
+      )}
+
+      <span className="cascade-hint">Drag to pan, scroll to zoom, click any gene node</span>
+
+      <div className="cascade-dock" role="toolbar" aria-label="Combination diagram camera controls">
+        <button type="button" onClick={cam.zoomOut} aria-label="Zoom out">-</button>
+        <span className="cascade-dock-zoom" aria-live="polite">{Math.round(cam.zoom * 100)}%</span>
+        <button type="button" onClick={cam.zoomIn} aria-label="Zoom in">+</button>
+        <span className="cascade-dock-sep" aria-hidden="true" />
+        <button type="button" onClick={cam.reset}>Reset</button>
+        <button type="button" onClick={() => cam.setIsFullscreen(v => !v)}>
+          {cam.isFullscreen ? 'Exit' : 'Fullscreen'}
+        </button>
+      </div>
     </div>
   </figure>;
 }
 
-function CascadeDiagram({ result }: { result: CascadeResult }) {
-  const svgRef = useRef<SVGSVGElement>(null);
+function CascadeDiagram({ result, onFocusGene }: { result: CascadeResult; onFocusGene: (symbol: string) => void }) {
   const hop1 = result.affected.filter(r => r.hop === 1).slice(0, 12);
   const hop1Ids = new Set(hop1.map(r => r.id));
   const hop2Pool = result.affected.filter(
@@ -1189,6 +1649,16 @@ function CascadeDiagram({ result }: { result: CascadeResult }) {
   const plotH = Math.max(220, topY + maxRows * rowGap + 24);
   const height = plotH + 46;
 
+  const resetKey = `${result.mode}|${result.action}|${result.seeds.map(s => s.symbol).join(',')}`;
+  const cam = useDiagramCamera(width, height, resetKey);
+  const [hoveredSym, setHoveredSym] = useState<string | null>(null);
+  const [pinnedSym, setPinnedSym] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHoveredSym(null);
+    setPinnedSym(null);
+  }, [resetKey]);
+
   const placeColumn = <T,>(items: T[], x: number) => {
     const span = (items.length - 1) * rowGap;
     const startY = topY + ((maxRows - 1) * rowGap - span) / 2;
@@ -1208,11 +1678,20 @@ function CascadeDiagram({ result }: { result: CascadeResult }) {
   placedHop1.forEach(n => posBySymbol.set(n.item.symbol, { x: n.x, y: n.y }));
   placedHop2.forEach(n => posBySymbol.set(n.item.symbol, { x: n.x, y: n.y }));
 
-  const drawnEdges: { key: string; x1: number; y1: number; x2: number; y2: number; polarity: CausalPolarity }[] = [];
+  const drawnEdges: { key: string; fromSym: string; toSym: string; x1: number; y1: number; x2: number; y2: number; polarity: CausalPolarity }[] = [];
   if (result.mode === 'compound' && result.compound) {
     const cy = topY + ((maxRows - 1) * rowGap) / 2;
     for (const s of placedSeeds) {
-      drawnEdges.push({ key: `cmp-${s.item.symbol}`, x1: colX[0] + 58, y1: cy, x2: s.x - 52, y2: s.y, polarity: s.item.polarity });
+      drawnEdges.push({
+        key: `cmp-${s.item.symbol}`,
+        fromSym: '__compound__',
+        toSym: s.item.symbol,
+        x1: colX[0] + 58,
+        y1: cy,
+        x2: s.x - 52,
+        y2: s.y,
+        polarity: s.item.polarity,
+      });
     }
   }
   const seen = new Set<string>();
@@ -1226,85 +1705,202 @@ function CascadeDiagram({ result }: { result: CascadeResult }) {
       const b = posBySymbol.get(step.to);
       if (a && b) {
         seen.add(k);
-        drawnEdges.push({ key: k, x1: a.x + 52, y1: a.y, x2: b.x - 52, y2: b.y, polarity: step.polarity });
+        drawnEdges.push({
+          key: k,
+          fromSym: step.from,
+          toSym: step.to,
+          x1: a.x + 52,
+          y1: a.y,
+          x2: b.x - 52,
+          y2: b.y,
+          polarity: step.polarity,
+        });
       }
     }
   }
 
-  const downloadSvg = () => {
-    if (!svgRef.current) return;
-    const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
-    clone.removeAttribute('style');
-    downloadText(new XMLSerializer().serializeToString(clone), 'image/svg+xml;charset=utf-8', 'halo-causal-cascade.svg');
+  const activeSym = pinnedSym ?? hoveredSym;
+  const connectedSyms = useMemo(() => {
+    if (!activeSym) return null;
+    const set = new Set<string>([activeSym]);
+    for (const e of drawnEdges) {
+      if (e.fromSym === activeSym) set.add(e.toSym);
+      if (e.toSym === activeSym) set.add(e.fromSym);
+    }
+    return set;
+  }, [activeSym, drawnEdges]);
+
+  const activeNodeInfo = useMemo(() => {
+    if (!activeSym) return null;
+    const aff = [...hop1, ...hop2].find(n => n.symbol === activeSym);
+    if (aff) {
+      return {
+        id: aff.id,
+        symbol: aff.symbol,
+        role: `Hop ${aff.hop} target (${stateColors[aff.predicted_state].label.toLowerCase()})`,
+        detail: aff.cellage_effect ? `CellAge: ${aff.cellage_effect} senescence` : 'No CellAge senescence annotation',
+      };
+    }
+    const seed = visibleSeeds.find(s => s.symbol === activeSym);
+    if (seed) {
+      return {
+        id: seed.id,
+        symbol: seed.symbol,
+        role: `Perturbed seed (${seed.initial_state})`,
+        detail: `Initial polarity: ${seed.polarity}`,
+      };
+    }
+    return null;
+  }, [activeSym, hop1, hop2, visibleSeeds]);
+
+  const selectNode = (sym: string) => {
+    if (cam.movedRecentlyRef.current) return;
+    setPinnedSym(prev => (prev === sym ? null : sym));
   };
 
-  return <figure className="cascade-figure">
+  return <figure className={`cascade-figure${cam.isFullscreen ? ' is-fullscreen' : ''}`} data-fullscreen={cam.isFullscreen ? 'true' : undefined}>
     <div className="cascade-figure-head">
       <span>Signed signaling preview (top {hop1.length} hop-1 and {hop2.length} hop-2 targets)</span>
-      <button type="button" onClick={downloadSvg}>Download diagram (SVG)</button>
+      <div className="cascade-figure-head-actions">
+        <button type="button" onClick={() => cam.exportCleanSvg('halo-causal-cascade.svg')}>Download diagram (SVG)</button>
+        {cam.isFullscreen && (
+          <button type="button" onClick={() => cam.setIsFullscreen(false)}>Exit fullscreen</button>
+        )}
+      </div>
     </div>
-    <div className="table-scroll">
-      <svg ref={svgRef} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
+    <div
+      ref={cam.canvasRef}
+      className="cascade-canvas"
+      data-panning={cam.isPanning ? 'true' : undefined}
+      onPointerDown={cam.onPointerDown}
+      onPointerMove={cam.onPointerMove}
+      onPointerUp={cam.onPointerUp}
+      onPointerCancel={cam.onPointerUp}
+      onClick={e => {
+        if (!cam.movedRecentlyRef.current && !(e.target as HTMLElement | null)?.closest('.cascade-node, .cascade-inspector, .cascade-dock')) {
+          setPinnedSym(null);
+        }
+      }}
+    >
+      <svg ref={cam.svgRef} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
         aria-label="Signed signaling diagram" fontFamily="Arial, Helvetica, sans-serif">
-        <rect width="100%" height="100%" fill="#fff" />
-        <text x={colX[seedIdx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">
-          {result.mode === 'compound' ? 'Curated targets' : 'Starting gene'}
-        </text>
-        {result.mode === 'compound' && <text x={colX[0]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Compound</text>}
-        {hop1.length > 0 && <text x={colX[hop1Idx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Hop 1</text>}
-        {hop2.length > 0 && <text x={colX[hop2Idx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Hop 2</text>}
+        <g data-camera-root="true" transform={cam.cameraTransform}>
+          <rect data-svg-bg="true" width={width} height={height} fill="transparent" />
+          <text x={colX[seedIdx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">
+            {result.mode === 'compound' ? 'Curated targets' : result.mode === 'multi_target' ? 'Perturbed targets' : 'Starting gene'}
+          </text>
+          {result.mode === 'compound' && <text x={colX[0]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Compound</text>}
+          {hop1.length > 0 && <text x={colX[hop1Idx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Hop 1</text>}
+          {hop2.length > 0 && <text x={colX[hop2Idx]} y={26} textAnchor="middle" fontSize={11} fontWeight={700} fill="#52656d">Hop 2</text>}
 
-        {drawnEdges.map(edge => {
-          const st = edgeColors[edge.polarity];
-          const mx = (edge.x1 + edge.x2) / 2;
-          const my = (edge.y1 + edge.y2) / 2;
-          return <g key={edge.key}>
-            <line x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2}
-              stroke={st.color} strokeWidth={1.8} strokeDasharray={st.dash} opacity={0.82} />
-            <circle cx={mx} cy={my} r={5.5} fill={st.color} />
-            <text x={mx} y={my + 3.2} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#fff">{st.badge}</text>
-          </g>;
-        })}
+          {drawnEdges.map(edge => {
+            const st = edgeColors[edge.polarity];
+            const mx = (edge.x1 + edge.x2) / 2;
+            const my = (edge.y1 + edge.y2) / 2;
+            const focused = activeSym != null && (edge.fromSym === activeSym || edge.toSym === activeSym);
+            const dim = activeSym != null && !focused;
+            return <g key={edge.key} opacity={dim ? 0.16 : 1}>
+              <path d={bezierLink(edge.x1, edge.y1, edge.x2, edge.y2)} fill="none"
+                stroke={st.color} strokeWidth={focused ? 2.5 : 1.7} strokeDasharray={st.dash} opacity={focused ? 0.96 : 0.8} />
+              <circle cx={mx} cy={my} r={5.5} fill={st.color} />
+              <text x={mx} y={my + 3.2} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#fff">{st.badge}</text>
+            </g>;
+          })}
 
-        {result.mode === 'compound' && result.compound && (() => {
-          const cy = topY + ((maxRows - 1) * rowGap) / 2;
-          const label = result.compound.compound.length > 14 ? result.compound.compound.slice(0, 13) + '…' : result.compound.compound;
-          return <g>
-            <rect x={colX[0] - 58} y={cy - 16} width={116} height={32} rx={6} fill="#eaf4f6" stroke="#2b5f73" strokeWidth={2} />
-            <text x={colX[0]} y={cy + 4} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#18334b">{label}</text>
-          </g>;
-        })()}
+          {result.mode === 'compound' && result.compound && (() => {
+            const cy = topY + ((maxRows - 1) * rowGap) / 2;
+            const label = result.compound.compound.length > 14 ? result.compound.compound.slice(0, 13) + '…' : result.compound.compound;
+            return <g>
+              <rect x={colX[0] - 58} y={cy - 16} width={116} height={32} rx={6} fill="#eaf4f6" stroke="#2b5f73" strokeWidth={2} />
+              <text x={colX[0]} y={cy + 4} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#18334b">{label}</text>
+            </g>;
+          })()}
 
-        {placedSeeds.map(({ item, x, y }) => {
-          const st = stateColors[item.initial_state];
-          return <g key={`seed-${item.id}`}>
-            <rect x={x - 52} y={y - 14} width={104} height={28} rx={5} fill={st.fill} stroke={st.stroke} strokeWidth={2.2} />
-            <text x={x} y={y + 4} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={st.text}>{item.symbol}</text>
-          </g>;
-        })}
+          {placedSeeds.map(({ item, x, y }) => {
+            const st = stateColors[item.initial_state];
+            const dim = connectedSyms != null && !connectedSyms.has(item.symbol);
+            return <g
+              key={`seed-${item.id}`}
+              className="cascade-node"
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect seed gene ${item.symbol}`}
+              opacity={dim ? 0.3 : 1}
+              onMouseEnter={() => setHoveredSym(item.symbol)}
+              onMouseLeave={() => setHoveredSym(prev => (prev === item.symbol ? null : prev))}
+              onClick={() => selectNode(item.symbol)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode(item.symbol); } }}
+            >
+              <rect x={x - 52} y={y - 14} width={104} height={28} rx={5} fill={st.fill} stroke={st.stroke} strokeWidth={activeSym === item.symbol ? 2.8 : 2.2} />
+              <text x={x} y={y + 4} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={st.text}>{item.symbol}</text>
+            </g>;
+          })}
 
-        {[...placedHop1, ...placedHop2].map(({ item, x, y }) => {
-          const st = stateColors[item.predicted_state];
-          return <g key={item.id}>
-            <rect x={x - 52} y={y - 13} width={104} height={26} rx={5} fill={st.fill} stroke={st.stroke} strokeWidth={1.5} />
-            <text x={x} y={y + 3.5} textAnchor="middle" fontSize={11} fontWeight={600} fill={st.text}>{item.symbol}</text>
-          </g>;
-        })}
+          {[...placedHop1, ...placedHop2].map(({ item, x, y }) => {
+            const st = stateColors[item.predicted_state];
+            const dim = connectedSyms != null && !connectedSyms.has(item.symbol);
+            return <g
+              key={item.id}
+              className="cascade-node"
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect downstream gene ${item.symbol}`}
+              opacity={dim ? 0.28 : 1}
+              onMouseEnter={() => setHoveredSym(item.symbol)}
+              onMouseLeave={() => setHoveredSym(prev => (prev === item.symbol ? null : prev))}
+              onClick={() => selectNode(item.symbol)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectNode(item.symbol); } }}
+            >
+              <rect x={x - 52} y={y - 13} width={104} height={26} rx={5} fill={st.fill} stroke={st.stroke} strokeWidth={activeSym === item.symbol ? 2.6 : 1.5} />
+              <text x={x} y={y + 3.5} textAnchor="middle" fontSize={11} fontWeight={600} fill={st.text}>{item.symbol}</text>
+            </g>;
+          })}
 
-        <g transform={`translate(20 ${plotH + 14})`} fontSize={10.5} fill="#2b3d45">
-          <rect x={0} y={-9} width={12} height={10} rx={2} fill="#ecfdf3" stroke="#15803d" strokeWidth={1.5} />
-          <text x={17} y={0}>Predicted increased</text>
-          <rect x={140} y={-9} width={12} height={10} rx={2} fill="#fef2f2" stroke="#c81e1e" strokeWidth={1.5} />
-          <text x={157} y={0}>Predicted decreased</text>
-          <rect x={285} y={-9} width={12} height={10} rx={2} fill="#faf5ff" stroke="#a21caf" strokeWidth={1.5} />
-          <text x={302} y={0}>Conflicting paths</text>
-          <line x1={420} x2={446} y1={-4} y2={-4} stroke="#15803d" strokeWidth={2} />
-          <text x={452} y={0}>SIGNOR activates (+)</text>
-          <line x1={585} x2={611} y1={-4} y2={-4} stroke="#c81e1e" strokeWidth={2} strokeDasharray="7 3 2 3" />
-          <text x={617} y={0}>SIGNOR inhibits (−)</text>
-          <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO signed signaling from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
+          <g transform={`translate(20 ${plotH + 14})`} fontSize={10.5} fill="#2b3d45">
+            <rect x={0} y={-9} width={12} height={10} rx={2} fill="#ecfdf3" stroke="#15803d" strokeWidth={1.5} />
+            <text x={17} y={0}>Predicted increased</text>
+            <rect x={140} y={-9} width={12} height={10} rx={2} fill="#fef2f2" stroke="#c81e1e" strokeWidth={1.5} />
+            <text x={157} y={0}>Predicted decreased</text>
+            <rect x={285} y={-9} width={12} height={10} rx={2} fill="#faf5ff" stroke="#a21caf" strokeWidth={1.5} />
+            <text x={302} y={0}>Conflicting paths</text>
+            <line x1={420} x2={446} y1={-4} y2={-4} stroke="#15803d" strokeWidth={2} />
+            <text x={452} y={0}>SIGNOR activates (+)</text>
+            <line x1={585} x2={611} y1={-4} y2={-4} stroke="#c81e1e" strokeWidth={2} strokeDasharray="7 3 2 3" />
+            <text x={617} y={0}>SIGNOR inhibits (−)</text>
+            <text x={0} y={20} fontSize={10} fill="#52656d">Source: HALO signed signaling from SIGNOR 4.0 (CC BY 4.0) and CellAge 3.</text>
+          </g>
         </g>
       </svg>
+
+      {activeNodeInfo && (
+        <div className="cascade-inspector" role="region" aria-label={`Details for ${activeNodeInfo.symbol}`}>
+          <div className="cascade-inspector-head">
+            <strong>{activeNodeInfo.symbol}</strong>
+            {pinnedSym && (
+              <button type="button" className="cascade-inspector-close" onClick={() => setPinnedSym(null)} aria-label="Close node details">x</button>
+            )}
+          </div>
+          <p>{activeNodeInfo.role}</p>
+          <p>{activeNodeInfo.detail}</p>
+          <div className="cascade-inspector-actions">
+            <a href={entityPath(activeNodeInfo.id)}>Open gene page</a>
+            <button type="button" onClick={() => { cam.setIsFullscreen(false); onFocusGene(activeNodeInfo.symbol); }}>Trace {activeNodeInfo.symbol}</button>
+          </div>
+        </div>
+      )}
+
+      <span className="cascade-hint">Drag to pan, scroll to zoom, click any gene node</span>
+
+      <div className="cascade-dock" role="toolbar" aria-label="Signaling diagram camera controls">
+        <button type="button" onClick={cam.zoomOut} aria-label="Zoom out">-</button>
+        <span className="cascade-dock-zoom" aria-live="polite">{Math.round(cam.zoom * 100)}%</span>
+        <button type="button" onClick={cam.zoomIn} aria-label="Zoom in">+</button>
+        <span className="cascade-dock-sep" aria-hidden="true" />
+        <button type="button" onClick={cam.reset}>Reset</button>
+        <button type="button" onClick={() => cam.setIsFullscreen(v => !v)}>
+          {cam.isFullscreen ? 'Exit' : 'Fullscreen'}
+        </button>
+      </div>
     </div>
   </figure>;
 }

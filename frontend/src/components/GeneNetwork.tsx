@@ -14,7 +14,7 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'connections' | 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal';
+type ColorMode = 'connections' | 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'methylation' | 'structure';
 
 const colorLegend: Record<Exclude<ColorMode, 'connections'>, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
@@ -53,6 +53,26 @@ const colorLegend: Record<Exclude<ColorMode, 'connections'>, { key: string; labe
     { key: 'exwas', label: 'Exploratory ExWAS', fill: '#c08218', stroke: '#895b0d' },
     { key: 'none', label: 'No signal', fill: '#dce4e8', stroke: '#9aaab4' },
   ],
+  transcriptomics: [
+    { key: 'blood-up', label: 'Blood mRNA up (N=14,983)', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'blood-down', label: 'Blood mRNA down (N=14,983)', fill: '#1d6f7a', stroke: '#134d55' },
+    { key: 'gtex-multi', label: 'GTEx V8 multi-tissue (3+)', fill: '#6d28d9', stroke: '#4c1d95' },
+    { key: 'gtex-other', label: 'GTEx 1-2 tissues / het.', fill: '#c08218', stroke: '#895b0d' },
+    { key: 'none', label: 'No aging mRNA signal', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  methylation: [
+    { key: 'mortality', label: 'All-cause mortality CpG', fill: '#c81e1e', stroke: '#8b1414' },
+    { key: 'clock', label: 'Horvath / cAge clock CpG', fill: '#6d28d9', stroke: '#4c1d95' },
+    { key: 'linear', label: 'Linear age EWAS', fill: '#2563eb', stroke: '#1d4ed8' },
+    { key: 'nonlinear', label: 'Non-linear CpG^2 EWAS', fill: '#0f766e', stroke: '#115e59' },
+    { key: 'none', label: 'No EWAS / clock CpG', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  structure: [
+    { key: 'well-ordered', label: 'Well-ordered (AlphaFold v6)', fill: '#15803d', stroke: '#0f5c2c' },
+    { key: 'mixed', label: 'Mixed order / disorder', fill: '#c08218', stroke: '#895b0d' },
+    { key: 'disordered', label: 'Highly disordered', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'none', label: 'No model', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
 };
 
 function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: number) {
@@ -89,12 +109,29 @@ function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: nu
     key = ct && (ct.safety_stopped > 0 || ct.efficacy_stopped > 0) ? 'stopped-flag'
       : ct && ct.aging_specific_trials > 0 ? 'aging-trial'
       : ct ? 'age-disease' : 'no-trial';
-  } else {
+  } else if (mode === 'causal') {
     const cg = profile.causal_genetics;
     key = cg?.tier === 'causal_mr'
       ? (cg.smr_direction === 'damaging_higher_expr' ? 'damaging-mr' : 'protective-mr')
       : cg?.tier === 'gwas_coloc' ? 'clock-gwas'
       : cg?.tier === 'exploratory_exwas' ? 'exwas' : 'none';
+  } else if (mode === 'transcriptomics') {
+    const tx = profile.aging_transcriptomics;
+    key = tx?.blood_direction === 'replicated_up' ? 'blood-up'
+      : tx?.blood_direction === 'replicated_down' ? 'blood-down'
+      : (tx?.gtex_age_tissue_count ?? 0) >= 3 ? 'gtex-multi'
+      : tx ? 'gtex-other' : 'none';
+  } else if (mode === 'methylation') {
+    const ep = profile.epigenetic_methylation;
+    key = (ep?.mortality_cpgs ?? 0) > 0 ? 'mortality'
+      : ep && (ep.horvath_cpgs.length > 0 || ep.cage_clock_count > 0) ? 'clock'
+      : (ep?.linear_age_cpgs ?? 0) > 0 ? 'linear'
+      : ep ? 'nonlinear' : 'none';
+  } else {
+    const st = profile.structure?.structural_class;
+    key = st === 'well_ordered' ? 'well-ordered'
+      : st === 'mixed_domain' ? 'mixed'
+      : st === 'highly_disordered' ? 'disordered' : 'none';
   }
   const swatch = palette.find(item => item.key === key) ?? palette[0];
   return { group: swatch.key, fill: swatch.fill, stroke: swatch.stroke, strokeWidth: degree ? .7 : 1.1 };
@@ -544,6 +581,9 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
             <option value="plasma">Blood plasma aging</option>
             <option value="trials">Aging clinical trials</option>
             <option value="causal">Causal aging genetics</option>
+            <option value="transcriptomics">Human aging mRNA</option>
+            <option value="methylation">DNA methylation clocks &amp; mortality</option>
+            <option value="structure">AlphaFold 3D structure</option>
           </select>
         </label>
         <label htmlFor="network-label-mode">Gene labels

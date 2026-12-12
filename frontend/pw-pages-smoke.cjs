@@ -846,6 +846,15 @@ async function inspectLayouts(page, base) {
     await colorModeSelect.selectOption('causal');
     await map.locator('[data-gene="gene:bcl2l1"][data-color-group="damaging-mr"]').waitFor();
     await map.locator('[data-gene="gene:cdkn2b"][data-color-group="protective-mr"]').waitFor();
+    await colorModeSelect.selectOption('transcriptomics');
+    await map.locator('[data-gene="gene:mif"][data-color-group="blood-down"]').waitFor();
+    await map.locator('[data-gene="gene:cdkn1a"][data-color-group="blood-up"]').waitFor();
+    await colorModeSelect.selectOption('methylation');
+    await map.locator('[data-gene="gene:foxo3"][data-color-group="mortality"]').waitFor();
+    await map.locator('[data-gene="gene:prkaa2"][data-color-group="clock"]').waitFor();
+    await colorModeSelect.selectOption('structure');
+    await map.locator('[data-gene="gene:mif"][data-color-group="well-ordered"]').waitFor();
+    await map.locator('[data-gene="gene:foxo3"][data-color-group="disordered"]').waitFor();
     await colorModeSelect.selectOption('connections');
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     const panelBounds = await map.boundingBox();
@@ -1134,6 +1143,10 @@ async function inspectLayouts(page, base) {
       ['single-cell-expression.tsv', 1058],
       ['clinical-indications.tsv', 255],
       ['drug-moa.tsv', 255],
+      ['structural-druggability.tsv', 1057],
+      ['gendr-dietary-restriction.tsv', 36],
+      ['human-aging-transcriptomics.tsv', 635],
+      ['epigenetic-methylation.tsv', 453],
       ['plasma-biomarkers.tsv', 438],
       ['clinical-trials.tsv', 124],
       ['causal-aging-genetics.tsv', 120],
@@ -1199,6 +1212,7 @@ async function inspectLayouts(page, base) {
     await page.getByRole('button', {name:/DNA damage and p53 checkpoint/}).click();
     await page.getByText(/Matched 10 of 10 input terms/).waitFor();
     await page.getByRole('table', {name:'Reactome aging process enrichment'}).getByText('Cellular Senescence', {exact:true}).waitFor();
+    await page.getByRole('table', {name:'Multi-omic human aging and biomarker enrichment'}).waitFor();
     await page.getByRole('tab', {name:/Causal network/}).click();
     await page.getByRole('heading', {name:/Internal SIGNOR directed causal subnetwork/}).waitFor();
     await page.getByRole('link', {name:'Highlight matched genes on Atlas', exact:true}).waitFor();
@@ -1216,6 +1230,9 @@ async function inspectLayouts(page, base) {
     await page.getByRole('heading', {name:/2-hop compound directional reversibility and repurposing/}).waitFor();
     await page.getByRole('heading', {name:/Upstream SIGNOR master regulators/}).waitFor();
     await page.getByRole('tab', {name:'Bidirectional DEG signature (Up + Down)', exact:true}).click();
+    await page.getByRole('button', {name:'Load sample DESeq2 CSV', exact:true}).click();
+    await page.locator('.deg-config-meta').getByText(/sample_deseq2_aging\.csv/).waitFor();
+    await page.locator('.deg-config-meta').getByText('10 Up', {exact:true}).waitFor();
     await page.getByRole('button', {name:/mTOR hyperactivation vs autophagy/}).click();
     await page.getByRole('heading', {name:/Bidirectional 2-hop causal compound reversal/}).waitFor();
     await page.getByRole('tab', {name:/Master regulators/}).click();
@@ -1258,10 +1275,26 @@ async function inspectLayouts(page, base) {
     await page.goto(new URL('targets/?causal_genetics=causal_mr', base).href);
     await page.getByText(/11 human aging targets/).waitFor();
     await page.getByRole('link', {name:'BCL2L1', exact:true}).waitFor();
+    await page.goto(new URL('targets/?transcriptomics=plasma_discordant', base).href);
+    await page.getByText(/23 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'MIF', exact:true}).waitFor();
+    await page.goto(new URL('entity/?id=gene%3Amif', base).href);
+    await page.getByRole('tab', {name:/Expression & mouse model/}).click();
+    await page.getByRole('heading', {name:'Human chronological aging transcriptomics (Peters 2015 + Yamamoto 2022, CC BY 4.0)'}).waitFor();
+    await page.getByText(/Compartment divergence/).waitFor();
+    await page.getByRole('heading', {name:'Human DNA methylation aging & mortality CpGs (Bernabeu 2023 + Horvath 2013, CC BY)'}).waitFor();
+    await page.goto(new URL('targets/?methylation=mortality_ewas', base).href);
+    await page.getByText(/55 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'FOXO3', exact:true}).waitFor();
     await page.goto(new URL('entity/?id=gene%3Amtor', base).href);
     await page.getByRole('tab', {name:/Clinical & safety/}).click();
     await page.getByRole('heading', {name:'Aging and age-disease clinical trials (ClinicalTrials.gov)'}).waitFor();
     await page.getByRole('link', {name:'NCT04139915', exact:true}).first().waitFor();
+    await page.getByRole('heading', {name:'3D structural druggability (UniProtKB + AlphaFold DB v6, CC BY 4.0)'}).waitFor();
+    await page.getByRole('link', {name:'P42345', exact:true}).waitFor();
+    await page.getByRole('tab', {name:/Expression & mouse model/}).click();
+    await page.getByRole('heading', {name:'Dietary restriction orthologs (HAGR GenDR Build 4)'}).waitFor();
+    await page.getByText(/let-363/).waitFor();
     await page.goto(new URL('entity/?id=gene%3Acdkn2b', base).href);
     await page.getByRole('heading', {name:'Human causal aging genetics (CC BY 4.0)'}).waitFor();
     await page.getByText(/adaptive \/ compensatory shift/).waitFor();
@@ -1272,12 +1305,29 @@ async function inspectLayouts(page, base) {
     await page.goto(new URL('cascade/?gene=MTOR&action=inhibit', base).href);
     await page.getByText(/Reaches 124 downstream aging genes/).waitFor();
     await page.getByRole('img', {name:'Signed signaling diagram'}).waitFor();
+    const cascadeCursor = await page.locator('.cascade-canvas').evaluate(el => getComputedStyle(el).cursor);
+    assert.match(cascadeCursor, /url\(/, 'Cascade diagram canvas should use custom black grab cursor');
+    const cascadeDock = page.getByRole('toolbar', {name:'Signaling diagram camera controls'});
+    await cascadeDock.getByRole('button', {name:'Zoom in'}).click();
+    await cascadeDock.getByText('135%', {exact:true}).waitFor();
+    await cascadeDock.getByRole('button', {name:'Fullscreen', exact:true}).click();
+    assert.equal(await page.locator('.cascade-figure').getAttribute('data-fullscreen'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.cascade-figure').getAttribute('data-fullscreen'), null);
+    await cascadeDock.getByRole('button', {name:'Reset', exact:true}).click();
+    await page.locator('.cascade-node').nth(2).click();
+    await page.locator('.cascade-inspector').getByRole('button', {name:'Close node details'}).click();
     await page.getByText(/Detected 7 signed feedback loops/).waitFor();
     await page.getByRole('button', {name:'Rapamycin (sirolimus)', exact:true}).click();
     await page.getByText(/HAGR DrugAge \(Rapamycin\)/).waitFor();
+    await page.getByRole('button', {name:'Multi-target stack', exact:true}).click();
+    await page.getByRole('button', {name:'Navitoclax senolytic (BCL2 + BCL2L1)', exact:true}).click();
+    await page.getByRole('heading', {name:/Custom multi-target stack \(inhibit BCL2 \+ inhibit BCL2L1\)/}).waitFor();
     await page.getByRole('tab', {name:'Drug combination', exact:true}).click();
     await page.getByText(/Combined reach: 326 aging genes/).waitFor();
     await page.getByRole('img', {name:'Drug combination overlap diagram'}).waitFor();
+    await page.getByRole('button', {name:'Navitoclax (BCL2/BCL2L1) + Dasatinib-like (SRC/ABL1)', exact:true}).click();
+    await page.getByRole('heading', {name:/BCL2- \+ BCL2L1- \+ SRC- \+ ABL1-/}).waitFor();
     const [comboGml] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', {name:'Download subnetwork (GraphML)', exact:true}).click(),

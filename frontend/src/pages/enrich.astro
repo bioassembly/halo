@@ -24,6 +24,23 @@ import { isPages, sitePath } from '../lib/site';
   .enrich-page :global(.sig-inputs) {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;
   }
+  .enrich-page :global(.deg-import-bar) {
+    display: grid; gap: 8px; padding: 9px 11px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .enrich-page :global(.deg-import-head) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  }
+  .enrich-page :global(.deg-privacy-note) { font-size: .82rem; color: var(--subtle); }
+  .enrich-page :global(.deg-error) { margin: 0; font-size: .84rem; color: #991b1b; }
+  .enrich-page :global(.deg-config) { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: .84rem; }
+  .enrich-page :global(.deg-config-meta) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .enrich-page :global(.deg-clear-btn) { margin-left: auto; font-size: .78rem; padding: 2px 8px; }
+  .enrich-page :global(.deg-config-controls) { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+  .enrich-page :global(.deg-config-controls label) { display: grid; gap: 3px; font-size: .79rem; font-weight: 600; color: var(--subtle); }
+  .enrich-page :global(.deg-config-controls select),
+  .enrich-page :global(.deg-config-controls input) { min-height: 30px; padding: 2px 7px; font-size: .82rem; }
+  .enrich-page :global(.deg-config-controls input[type="number"]) { width: 76px; }
+  .enrich-page :global(.deg-config-controls button) { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
   .enrich-page :global(.sig-inputs > div) { display: grid; gap: 5px; min-width: 0; }
   .enrich-page :global(.enrich-form) { display: grid; gap: 8px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius); }
   .enrich-page :global(.enrich-form label) { font-weight: 600; }

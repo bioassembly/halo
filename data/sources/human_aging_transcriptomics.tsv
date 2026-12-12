@@ -1,0 +1,636 @@
+entrez	symbol	blood_direction	blood_meta_z	blood_meta_p	brain_direction	brain_regions	immune_subsets	gtex_age_tissue_count	gtex_max_age_r2	gtex_top_tissues	age_heteroscedasticity	het_tissues
+2	A2M							2	0.0440	Whole Blood:0.044|Breast Mammary Tissue:0.036	NO	
+47	ACLY							2	0.1054	Lung:0.105|Thyroid:0.074	NO	
+111	ADCY5							1	0.1141	Adipose Subcutaneous:0.114	NO	
+142	PARP1	replicated_down	-11.477	1.721e-30				5	0.3756	Artery Aorta:0.376|Heart Left Ventricle:0.265|Esophagus Mucosa:0.257|Artery Tibial:0.201	NO	
+217	ALDH2							4	0.1405	Artery Tibial:0.141|Adrenal Gland:0.053|Artery Aorta:0.025|Esophagus Mucosa:0.002	NO	
+231	AKR1B1	replicated_down	-9.447	3.471e-21	down	frontal_cortex(down)	CD8+(-)	2	0.1098	Colon Transverse:0.110|Esophagus Muscularis:0.086	NO	
+274	BIN1	replicated_down	-9.042	1.540e-19	up	frontal_cortex(up)		2	0.0233	Esophagus Mucosa:0.023|Heart Left Ventricle:0.007	NO	
+308	ANXA5	replicated_up	8.596	8.265e-18	mixed	cerebellum(down)|frontal_cortex(up)	CD4+(+)	1	0.0090	Artery Coronary:0.009	NO	
+328	APEX1	replicated_down	-15.175	5.167e-52	down	cerebellum(down)|frontal_cortex(down)	CD4+(-)|CD8+(-)|CD14+ monocytes(-)|PBMCs(-)	0			NO	
+332	BIRC5							0			YES	Adipose Visceral Omentum
+348	APOE							1	0.0374	Muscle Skeletal:0.037	NO	
+367	AR							0			YES	Heart Atrial Appendage
+375	ARF1							4	0.0981	Esophagus Muscularis:0.098|Esophagus Mucosa:0.040|Nerve Tibial:0.019|Thyroid:0.002	NO	
+384	ARG2							1	0.1215	Esophagus Mucosa:0.121	NO	
+387	RHOA							4	0.3784	Esophagus Mucosa:0.378|Nerve Tibial:0.089|Thyroid:0.046|Artery Aorta:0.045	NO	
+392	ARHGAP1							1	0.0458	Thyroid:0.046	NO	
+408	ARRB1	replicated_up	7.369	1.723e-13	up	frontal_cortex(up)		1	0.1016	Lung:0.102	NO	
+427	ASAH1							2	0.1665	Heart Left Ventricle:0.167|Skin Sun Exposed Lower leg:0.044	NO	
+444	ASPH							3	0.1231	Heart Left Ventricle:0.123|Thyroid:0.053|Skin Sun Exposed Lower leg:0.015	NO	
+467	ATF3	replicated_up	7.155	8.381e-13				0			NO	
+472	ATM	replicated_down	-17.468	2.527e-68			CD8+(-)	3	0.0967	Heart Atrial Appendage:0.097|Muscle Skeletal:0.085|Stomach:0.017	NO	
+527	ATP6V0C							1	0.0584	Colon Transverse:0.058	NO	
+578	BAK1							2	0.3189	Adipose Visceral Omentum:0.319|Pancreas:0.036	NO	
+598	BCL2L1							2	0.0626	Artery Aorta:0.063|Skin Sun Exposed Lower leg:0.047	NO	
+604	BCL6	replicated_up	8.241	1.702e-16	up	cerebellum(up)|frontal_cortex(up)	CD4+(+)|CD8+(+)|CD14+ monocytes(+)	0			NO	
+627	BDNF							1	0.0148	Adipose Subcutaneous:0.015	NO	
+640	BLK	replicated_down	-11.886	1.398e-32			CD8+(-)	0			NO	
+644	BLVRA							1	0.0224	Artery Tibial:0.022	NO	
+648	BMI1							2	0.1805	Esophagus Muscularis:0.181|Cells Cultured fibroblasts:0.078	NO	
+694	BTG1							4	0.1289	Breast Mammary Tissue:0.129|Thyroid:0.041|Artery Coronary:0.036|Artery Aorta:0.009	NO	
+699	BUB1							1	0.0195	Liver:0.020	NO	
+826	CAPNS1	replicated_up	9.815	9.723e-23	up	frontal_cortex(up)	CD8+(+)|CD14+ monocytes(+)	2	0.0280	Liver:0.028|Whole Blood:0.009	NO	
+847	CAT							11	0.2026	Lung:0.203|Colon Transverse:0.106|Heart Left Ventricle:0.106|Artery Aorta:0.100	NO	
+857	CAV1							2	0.0390	Artery Tibial:0.039|Skin Not Sun Exposed Suprapubic:0.013	NO	
+861	RUNX1							2	0.0742	Esophagus Gastroesophageal Junction:0.074|Heart Left Ventricle:0.009	NO	
+890	CCNA2							1	0.1850	Colon Sigmoid:0.185	NO	
+940	CD28	replicated_down	-16.191	5.844e-59				1	0.0909	Breast Mammary Tissue:0.091	NO	
+947	CD34							1	0.0448	Adipose Subcutaneous:0.045	NO	
+990	CDC6							1	0.0417	Esophagus Mucosa:0.042	NO	
+993	CDC25A							1	0.0195	Nerve Tibial:0.019	NO	
+999	CDH1							2	0.0289	Thyroid:0.029|Skin Not Sun Exposed Suprapubic:0.021	NO	
+1017	CDK2							1	0.0302	Adipose Subcutaneous:0.030	NO	
+1019	CDK4	replicated_down	-10.841	2.211e-27	up	frontal_cortex(up)	CD8+(-)	2	0.0304	Colon Sigmoid:0.030|Nerve Tibial:0.012	NO	
+1021	CDK6	replicated_down	-11.998	3.647e-33	down	cerebellum(down)		0			NO	
+1026	CDKN1A	replicated_up	7.159	8.149e-13			CD4+(+)|CD8+(+)	0			NO	
+1027	CDKN1B							1	0.0305	Artery Tibial:0.031	NO	
+1028	CDKN1C	replicated_up	11.027	2.830e-28			CD14+ monocytes(+)|PBMCs(+)	2	0.1527	Nerve Tibial:0.153|Skin Not Sun Exposed Suprapubic:0.068	NO	
+1029	CDKN2A							2	0.1670	Stomach:0.167|Skin Sun Exposed Lower leg:0.113	NO	
+1030	CDKN2B							1	0.0705	Stomach:0.071	NO	
+1050	CEBPA	replicated_up	9.434	3.960e-21			CD8+(+)	0			NO	
+1051	CEBPB							1	0.0031	Skin Sun Exposed Lower leg:0.003	NO	
+1054	CEBPG							0			YES	Colon Transverse
+1147	CHUK							4	0.3052	Esophagus Mucosa:0.305|Adipose Visceral Omentum:0.241|Artery Aorta:0.207|Esophagus Gastroesophageal Junction:0.105	NO	
+1161	ERCC8							2	0.0725	Skin Not Sun Exposed Suprapubic:0.073|Thyroid:0.009	NO	
+1191	CLU							2	0.0320	Skin Sun Exposed Lower leg:0.032|Adrenal Gland:0.003	NO	
+1200	TPP1							1	0.2383	Whole Blood:0.238	NO	
+1318	SLC31A2	replicated_up	10.889	1.298e-27	mixed	cerebellum(down)|frontal_cortex(up)		5	0.0541	Heart Left Ventricle:0.054|Nerve Tibial:0.046|Artery Aorta:0.039|Lung:0.035	NO	
+1329	COX5B							1	0.2766	Colon Transverse:0.277	NO	
+1385	CREB1							2	0.0145	Thyroid:0.015|Esophagus Mucosa:0.014	NO	
+1432	MAPK14	replicated_up	9.658	4.550e-22				1	0.3137	Whole Blood:0.314	NO	
+1452	CSNK1A1							2	0.0887	Lung:0.089|Breast Mammary Tissue:0.053	NO	
+1454	CSNK1E							1	0.1377	Artery Aorta:0.138	NO	
+1457	CSNK2A1							2	0.1981	Esophagus Mucosa:0.198|Adipose Subcutaneous:0.122	NO	
+1462	VCAN	replicated_up	15.385	2.061e-53	down	cerebellum(down)	CD4+(+)|CD14+ monocytes(+)	2	0.1066	Esophagus Mucosa:0.107|Skin Not Sun Exposed Suprapubic:0.006	NO	
+1509	CTSD	replicated_up	8.218	2.077e-16			CD8+(+)	2	0.1024	Muscle Skeletal:0.102|Skin Sun Exposed Lower leg:0.057	NO	
+1523	CUX1							3	0.1676	Heart Left Ventricle:0.168|Adipose Subcutaneous:0.030|Whole Blood:0.007	NO	
+1536	CYBB	replicated_up	7.275	3.462e-13				0			NO	
+1610	DAO							1	0.0187	Artery Tibial:0.019	NO	
+1627	DBN1							2	0.0223	Adipose Visceral Omentum:0.022|Skin Not Sun Exposed Suprapubic:0.019	NO	
+1642	DDB1							6	0.3005	Colon Sigmoid:0.301|Esophagus Muscularis:0.209|Artery Aorta:0.195|Breast Mammary Tissue:0.106	NO	
+1643	DDB2							2	0.1044	Liver:0.104|Adrenal Gland:0.043	NO	
+1649	DDIT3							5	0.2126	Skin Not Sun Exposed Suprapubic:0.213|Breast Mammary Tissue:0.175|Artery Aorta:0.118|Colon Transverse:0.087	NO	
+1660	DHX9							1	0.3051	Esophagus Mucosa:0.305	NO	
+1718	DHCR24							2	0.0766	Muscle Skeletal:0.077|Nerve Tibial:0.047	NO	
+1727	CYB5R3							4	0.1878	Adrenal Gland:0.188|Nerve Tibial:0.097|Adipose Visceral Omentum:0.033|Pancreas:0.017	NO	
+1728	NQO1							1	0.0355	Heart Atrial Appendage:0.035	NO	
+1736	DKC1	replicated_down	-16.812	2.009e-63			PBMCs(-)	0			NO	
+1786	DNMT1	replicated_down	-10.232	1.427e-24				1	0.1266	Esophagus Mucosa:0.127	NO	
+1788	DNMT3A	replicated_down	-9.313	1.244e-20			CD8+(-)|PBMCs(-)	0			NO	
+1789	DNMT3B							1	0.0262	Lung:0.026	NO	
+1803	DPP4	replicated_down	-11.659	2.055e-31			CD8+(-)	1	0.0439	Nerve Tibial:0.044	NO	
+1820	ARID3A							1	0.1739	Whole Blood:0.174	NO	
+1843	DUSP1							1	0.0424	Colon Transverse:0.042	NO	
+1845	DUSP3	replicated_up	9.344	9.299e-21	down	frontal_cortex(down)		2	0.0411	Muscle Skeletal:0.041|Cells Cultured fibroblasts:0.022	NO	
+1869	E2F1							1	0.0077	Artery Tibial:0.008	NO	
+1871	E2F3							1	0.0951	Colon Sigmoid:0.095	NO	
+1902	LPAR1							1	0.0476	Lung:0.048	YES	Nerve Tibial
+1915	EEF1A1							1	0.1827	Esophagus Mucosa:0.183	NO	
+1938	EEF2	replicated_down	-12.914	3.732e-38	down	cerebellum(down)	CD8+(-)	1	0.0756	Esophagus Muscularis:0.076	NO	
+1956	EGFR							1	0.0259	Nerve Tibial:0.026	NO	
+1958	EGR1							0			YES	Muscle Skeletal
+1977	EIF4E							1	0.0364	Esophagus Gastroesophageal Junction:0.036	NO	
+1982	EIF4G2							2	0.3594	Esophagus Muscularis:0.359|Muscle Skeletal:0.164	NO	
+2023	ENO1							1	0.0660	Nerve Tibial:0.066	YES	Muscle Skeletal
+2033	EP300							2	0.2470	Esophagus Mucosa:0.247|Cells Cultured fibroblasts:0.090	NO	
+2034	EPAS1							1	0.0632	Cells Cultured fibroblasts:0.063	NO	
+2044	EPHA5							1	0.0187	Artery Coronary:0.019	NO	
+2057	EPOR							1	0.2501	Artery Aorta:0.250	NO	
+2059	EPS8							1	0.0085	Adipose Subcutaneous:0.008	NO	
+2064	ERBB2	replicated_up	15.040	4.009e-51	up	frontal_cortex(up)	CD14+ monocytes(+)	0			NO	
+2067	ERCC1							1	0.0979	Artery Tibial:0.098	NO	
+2072	ERCC4							1	0.0699	Artery Coronary:0.070	NO	
+2074	ERCC6							1	0.0661	Skin Not Sun Exposed Suprapubic:0.066	NO	
+2099	ESR1							2	0.1848	Esophagus Muscularis:0.185|Artery Tibial:0.013	NO	
+2113	ETS1	replicated_down	-17.081	2.038e-65			CD4+(-)|PBMCs(-)	1	0.0125	Skin Not Sun Exposed Suprapubic:0.012	NO	
+2114	ETS2							1	0.0613	Artery Aorta:0.061	NO	
+2120	ETV6	replicated_up	7.025	2.135e-12			CD8+(+)	0			NO	
+2130	EWSR1	replicated_down	-7.659	1.877e-14	up	cerebellum(up)|frontal_cortex(up)	PBMCs(-)	0			NO	
+2146	EZH2							2	0.0404	Skin Not Sun Exposed Suprapubic:0.040|Adrenal Gland:0.018	NO	
+2177	FANCD2							2	0.0379	Breast Mammary Tissue:0.038|Muscle Skeletal:0.018	NO	
+2185	PTK2B	replicated_up	7.515	5.674e-14	up	frontal_cortex(up)	CD14+ monocytes(+)|PBMCs(-)	2	0.2024	Whole Blood:0.202|Artery Tibial:0.023	NO	
+2224	FDPS							1	0.1276	Esophagus Mucosa:0.128	NO	
+2237	FEN1							2	0.2122	Esophagus Mucosa:0.212|Liver:0.022	NO	
+2260	FGFR1							1	0.1913	Lung:0.191	NO	
+2263	FGFR2							2	0.0667	Artery Aorta:0.067|Heart Atrial Appendage:0.038	NO	
+2308	FOXO1	replicated_down	-16.642	3.480e-62			CD8+(-)|CD14+ monocytes(+)	1	0.0110	Heart Left Ventricle:0.011	NO	
+2309	FOXO3							1	0.1383	Lung:0.138	NO	
+2321	FLT1							1	0.1447	Breast Mammary Tissue:0.145	NO	
+2353	FOS							1	0.2744	Whole Blood:0.274	NO	
+2395	FXN							1	0.1679	Lung:0.168	NO	
+2475	MTOR							1	0.2145	Adipose Subcutaneous:0.215	NO	
+2547	XRCC6							2	0.1342	Stomach:0.134|Artery Aorta:0.032	NO	
+2626	GATA4							1	0.0943	Heart Left Ventricle:0.094	NO	
+2697	GJA1							2	0.0344	Heart Left Ventricle:0.034|Skin Sun Exposed Lower leg:0.001	NO	
+2729	GCLC							1	0.0144	Breast Mammary Tissue:0.014	NO	
+2730	GCLM							1	0.0791	Heart Atrial Appendage:0.079	NO	
+2735	GLI1							1	0.0254	Artery Aorta:0.025	NO	
+2870	GRK6							1	0.2375	Adipose Visceral Omentum:0.237	NO	
+2876	GPX1	replicated_up	7.879	3.305e-15				0			NO	
+2879	GPX4							1	0.0972	Adipose Visceral Omentum:0.097	NO	
+2885	GRB2							2	0.0696	Artery Tibial:0.070|Lung:0.058	NO	
+2896	GRN							1	0.0834	Lung:0.083	NO	
+2898	GRIK2							2	0.3103	Nerve Tibial:0.310|Artery Tibial:0.110	NO	
+2908	NR3C1							1	0.0373	Adrenal Gland:0.037	NO	
+2926	GRSF1							2	0.2686	Esophagus Muscularis:0.269|Breast Mammary Tissue:0.106	NO	
+2931	GSK3A							1	0.2381	Artery Aorta:0.238	NO	
+2932	GSK3B							2	0.2161	Artery Tibial:0.216|Artery Coronary:0.208	NO	
+2936	GSR							8	0.3224	Colon Transverse:0.322|Muscle Skeletal:0.202|Esophagus Mucosa:0.172|Heart Atrial Appendage:0.111	NO	
+2937	GSS							1	0.0676	Heart Left Ventricle:0.068	NO	
+2941	GSTA4							2	0.0881	Breast Mammary Tissue:0.088|Colon Sigmoid:0.083	NO	
+2950	GSTP1							3	0.0777	Stomach:0.078|Thyroid:0.023|Colon Transverse:0.014	NO	
+3065	HDAC1	replicated_down	-6.937	4.011e-12	up	frontal_cortex(up)		0			NO	
+3066	HDAC2	replicated_down	-9.783	1.337e-22			CD8+(-)	3	0.1213	Heart Left Ventricle:0.121|Artery Coronary:0.052|Artery Aorta:0.043	NO	
+3070	HELLS							1	0.0369	Muscle Skeletal:0.037	NO	
+3084	NRG1	replicated_up	9.883	4.929e-23				2	0.2407	Nerve Tibial:0.241|Pancreas:0.001	NO	
+3091	HIF1A							1	0.1654	Breast Mammary Tissue:0.165	NO	
+3096	HIVEP1							1	0.0688	Adipose Visceral Omentum:0.069	NO	
+3101	HK3	replicated_up	10.125	4.280e-24			CD8+(+)	1	0.2035	Whole Blood:0.204	NO	
+3148	HMGB2	replicated_up	9.594	8.469e-22				1	0.0320	Adrenal Gland:0.032	NO	
+3156	HMGCR							4	0.3131	Colon Transverse:0.313|Muscle Skeletal:0.129|Thyroid:0.095|Breast Mammary Tissue:0.004	NO	
+3159	HMGA1							1	0.0417	Liver:0.042	NO	
+3182	HNRNPAB							3	0.4012	Adipose Visceral Omentum:0.401|Colon Sigmoid:0.250|Stomach:0.211	NO	
+3184	HNRNPD	replicated_down	-9.614	6.945e-22	up	cerebellum(up)|frontal_cortex(up)		1	0.0064	Skin Not Sun Exposed Suprapubic:0.006	NO	
+3205	HOXA9							1	0.0328	Esophagus Mucosa:0.033	NO	
+3217	HOXB7							1	0.0123	Skin Not Sun Exposed Suprapubic:0.012	NO	
+3221	HOXC4							1	0.0486	Colon Sigmoid:0.049	NO	
+3265	HRAS							1	0.0326	Muscle Skeletal:0.033	NO	
+3276	PRMT1	replicated_down	-7.475	7.724e-14	down	frontal_cortex(down)	CD14+ monocytes(-)	0			NO	
+3297	HSF1							1	0.0482	Skin Sun Exposed Lower leg:0.048	NO	
+3306	HSPA2							1	0.2151	Esophagus Muscularis:0.215	NO	
+3309	HSPA5							1	0.1905	Artery Aorta:0.191	NO	
+3312	HSPA8	replicated_down	-7.312	2.626e-13	down	cerebellum(down)|frontal_cortex(down)		0			NO	
+3313	HSPA9	replicated_down	-7.925	2.284e-15				6	0.3922	Esophagus Mucosa:0.392|Heart Left Ventricle:0.281|Esophagus Gastroesophageal Junction:0.244|Colon Sigmoid:0.234	NO	
+3315	HSPB1							1	0.0262	Breast Mammary Tissue:0.026	NO	
+3326	HSP90AB1	replicated_down	-18.716	3.643e-78			CD14+ monocytes(-)	1	0.0236	Esophagus Gastroesophageal Junction:0.024	NO	
+3329	HSPD1	replicated_down	-14.213	7.622e-46			CD4+(+)|PBMCs(-)	1	0.0046	Cells Cultured fibroblasts:0.005	NO	
+3397	ID1							1	0.0639	Skin Not Sun Exposed Suprapubic:0.064	NO	
+3458	IFNG	replicated_up	9.949	2.543e-23			CD4+(+)|CD8+(+)	0			NO	
+3481	IGF2							3	0.1960	Whole Blood:0.196|Adipose Subcutaneous:0.069|Artery Tibial:0.034	NO	
+3485	IGFBP2							2	0.2495	Artery Aorta:0.249|Artery Tibial:0.239	NO	
+3486	IGFBP3	replicated_up	16.257	1.984e-59			CD4+(+)|CD8+(+)	1	0.0029	Artery Aorta:0.003	NO	
+3490	IGFBP7	replicated_up	15.540	1.865e-54			PBMCs(+)	2	0.1554	Muscle Skeletal:0.155|Breast Mammary Tissue:0.053	NO	
+3516	RBPJ	replicated_up	9.733	2.185e-22	up	frontal_cortex(up)		3	0.0445	Breast Mammary Tissue:0.044|Skin Sun Exposed Lower leg:0.024|Lung:0.017	NO	
+3551	IKBKB							1	0.0290	Esophagus Mucosa:0.029	NO	
+3554	IL1R1							1	0.1893	Whole Blood:0.189	NO	
+3557	IL1RN							2	0.1273	Whole Blood:0.127|Breast Mammary Tissue:0.019	NO	
+3574	IL7							1	0.1445	Adipose Subcutaneous:0.145	NO	
+3575	IL7R	replicated_down	-18.902	1.099e-79			CD8+(-)|CD14+ monocytes(-)	2	0.1372	Artery Tibial:0.137|Muscle Skeletal:0.009	NO	
+3611	ILK	replicated_up	14.358	9.445e-47	up	frontal_cortex(up)	CD8+(+)	1	0.0241	Artery Coronary:0.024	YES	Artery Tibial
+3619	INCENP							1	0.0087	Artery Tibial:0.009	NO	
+3621	ING1							1	0.0308	Esophagus Mucosa:0.031	NO	
+3659	IRF1	replicated_up	7.762	8.371e-15			CD14+ monocytes(+)	1	0.0849	Cells Cultured fibroblasts:0.085	NO	
+3661	IRF3							2	0.3365	Esophagus Mucosa:0.336|Colon Sigmoid:0.238	NO	
+3665	IRF7							2	0.0771	Esophagus Gastroesophageal Junction:0.077|Cells Cultured fibroblasts:0.026	NO	
+3667	IRS1							3	0.1398	Thyroid:0.140|Whole Blood:0.020|Skin Sun Exposed Lower leg:0.011	NO	
+3690	ITGB3							1	0.0014	Heart Atrial Appendage:0.001	NO	
+3705	ITPK1							1	0.0467	Lung:0.047	NO	
+3707	ITPKB	replicated_down	-7.673	1.685e-14	up	cerebellum(up)|frontal_cortex(up)	CD8+(-)|CD14+ monocytes(+)	1	0.1057	Skin Sun Exposed Lower leg:0.106	NO	
+3709	ITPR2							2	0.0383	Lung:0.038|Whole Blood:0.014	NO	
+3717	JAK2							2	0.2121	Whole Blood:0.212|Adipose Subcutaneous:0.004	NO	
+3725	JUN							1	0.0100	Colon Transverse:0.010	NO	
+3732	CD82							1	0.1654	Whole Blood:0.165	NO	
+3768	KCNJ12							2	0.0297	Cells Cultured fibroblasts:0.030|Heart Left Ventricle:0.019	NO	
+3880	KRT19							2	0.0485	Nerve Tibial:0.048|Esophagus Mucosa:0.003	NO	
+3952	LEP							2	0.0404	Artery Aorta:0.040|Artery Tibial:0.024	NO	
+3953	LEPR							1	0.1957	Breast Mammary Tissue:0.196	NO	
+3958	LGALS3							1	0.0199	Adrenal Gland:0.020	NO	
+3984	LIMK1							1	0.0066	Pancreas:0.007	YES	Whole Blood
+4000	LMNA	replicated_up	11.872	1.646e-32	up	frontal_cortex(up)	CD4+(+)|CD14+ monocytes(+)|PBMCs(+)	2	0.0794	Pancreas:0.079|Muscle Skeletal:0.012	NO	
+4001	LMNB1							2	0.2865	Colon Transverse:0.286|Whole Blood:0.146	NO	
+4015	LOX							2	0.0423	Skin Sun Exposed Lower leg:0.042|Artery Tibial:0.016	NO	
+4077	NBR1							5	0.2348	Esophagus Muscularis:0.235|Heart Left Ventricle:0.210|Artery Tibial:0.210|Nerve Tibial:0.082	NO	
+4084	MXD1							2	0.1503	Whole Blood:0.150|Lung:0.037	NO	
+4086	SMAD1							4	0.0987	Esophagus Muscularis:0.099|Adrenal Gland:0.046|Colon Sigmoid:0.033|Adipose Subcutaneous:0.009	NO	
+4090	SMAD5							2	0.1006	Skin Not Sun Exposed Suprapubic:0.101|Artery Tibial:0.016	NO	
+4094	MAF	replicated_up	8.600	7.954e-18			CD4+(+)|PBMCs(+)	1	0.0095	Artery Aorta:0.010	NO	
+4145	MATK							1	0.0928	Nerve Tibial:0.093	NO	
+4149	MAX							2	0.1404	Colon Sigmoid:0.140|Stomach:0.027	NO	
+4190	MDH1							1	0.0091	Breast Mammary Tissue:0.009	NO	
+4192	MDK							2	0.2418	Artery Tibial:0.242|Lung:0.078	NO	
+4199	ME1							1	0.0270	Artery Tibial:0.027	NO	
+4200	ME2							3	0.1404	Heart Atrial Appendage:0.140|Artery Tibial:0.102|Esophagus Muscularis:0.047	NO	
+4205	MEF2A							1	0.0048	Cells Cultured fibroblasts:0.005	NO	
+4212	MEIS2							2	0.0413	Artery Tibial:0.041|Skin Sun Exposed Lower leg:0.004	NO	
+4217	MAP3K5	replicated_up	11.993	3.873e-33			CD4+(+)|CD8+(+)	1	0.1186	Adipose Subcutaneous:0.119	NO	
+4221	MEN1							1	0.0078	Nerve Tibial:0.008	NO	
+4222	MEOX1	replicated_up	7.687	1.506e-14			CD4+(+)|CD14+ monocytes(+)	0			NO	
+4282	MIF	replicated_down	-9.556	1.220e-21	down	cerebellum(down)|frontal_cortex(down)	CD14+ monocytes(-)	0			NO	
+4286	MITF							3	0.0521	Adrenal Gland:0.052|Artery Tibial:0.024|Breast Mammary Tissue:0.013	NO	
+4292	MLH1							1	0.0248	Esophagus Mucosa:0.025	NO	
+4311	MME							1	0.0160	Heart Left Ventricle:0.016	NO	
+4318	MMP9	replicated_up	9.735	2.145e-22				1	0.0161	Adipose Subcutaneous:0.016	NO	
+4482	MSRA							1	0.1211	Heart Left Ventricle:0.121	NO	
+4485	MST1							4	0.1388	Artery Tibial:0.139|Artery Coronary:0.080|Artery Aorta:0.013|Lung:0.005	NO	
+4493	MT1E	replicated_up	12.094	1.135e-33	up	cerebellum(up)|frontal_cortex(up)	CD4+(+)|CD14+ monocytes(+)	1	0.2449	Adipose Visceral Omentum:0.245	NO	
+4495	MT1G							1	0.1862	Adipose Visceral Omentum:0.186	YES	Cells Cultured fibroblasts
+4609	MYC	replicated_down	-27.203	5.960e-163			PBMCs(-)	0			NO	
+4613	MYCN							1	0.0460	Adipose Subcutaneous:0.046	NO	
+4615	MYD88	replicated_up	7.705	1.312e-14				1	0.2742	Adipose Visceral Omentum:0.274	NO	
+4638	MYLK							1	0.0175	Adipose Subcutaneous:0.018	NO	
+4683	NBN							1	0.0533	Skin Sun Exposed Lower leg:0.053	NO	
+4734	NEDD4							1	0.1419	Breast Mammary Tissue:0.142	NO	
+4750	NEK1							1	0.0060	Adipose Visceral Omentum:0.006	NO	
+4763	NF1							6	0.1900	Heart Left Ventricle:0.190|Artery Aorta:0.093|Thyroid:0.084|Esophagus Muscularis:0.063	NO	
+4779	NFE2L1							1	0.2702	Artery Tibial:0.270	NO	
+4780	NFE2L2							1	0.0247	Thyroid:0.025	NO	
+4790	NFKB1	replicated_down	-8.818	1.167e-18	up	cerebellum(up)|frontal_cortex(up)	CD8+(-)	4	0.3232	Esophagus Mucosa:0.323|Whole Blood:0.195|Colon Sigmoid:0.147|Muscle Skeletal:0.032	NO	
+4804	NGFR							1	0.0091	Artery Tibial:0.009	NO	
+4893	NRAS							3	0.2534	Adipose Visceral Omentum:0.253|Lung:0.185|Whole Blood:0.168	NO	
+4904	YBX1							1	0.0603	Heart Left Ventricle:0.060	NO	
+4968	OGG1							2	0.1260	Adipose Visceral Omentum:0.126|Artery Aorta:0.119	NO	
+4976	OPA1							6	0.4497	Artery Aorta:0.450|Esophagus Gastroesophageal Junction:0.407|Colon Transverse:0.404|Esophagus Muscularis:0.280	NO	
+4998	ORC1							1	0.0688	Esophagus Mucosa:0.069	NO	
+5037	PEBP1	replicated_down	-8.751	2.119e-18			CD8+(-)|CD14+ monocytes(-)	1	0.0296	Stomach:0.030	NO	
+5052	PRDX1							8	0.2587	Esophagus Mucosa:0.259|Thyroid:0.168|Adipose Visceral Omentum:0.111|Artery Tibial:0.091	NO	
+5054	SERPINE1							1	0.0710	Artery Aorta:0.071	NO	
+5062	PAK2							3	0.2189	Adipose Subcutaneous:0.219|Esophagus Gastroesophageal Junction:0.165|Artery Coronary:0.079	NO	
+5105	PCK1							0			YES	Breast Mammary Tissue
+5111	PCNA							3	0.1476	Esophagus Mucosa:0.148|Breast Mammary Tissue:0.030|Esophagus Muscularis:0.018	NO	
+5156	PDGFRA							2	0.0779	Nerve Tibial:0.078|Artery Tibial:0.022	NO	
+5159	PDGFRB	replicated_up	16.454	7.887e-61	up	frontal_cortex(up)	CD8+(+)	0			NO	
+5170	PDPK1							2	0.1953	Artery Tibial:0.195|Muscle Skeletal:0.032	NO	
+5241	PGR							2	0.2035	Heart Left Ventricle:0.203|Artery Tibial:0.043	NO	
+5243	ABCB1	replicated_down	-9.300	1.401e-20			CD4+(-)|CD8+(-)|CD14+ monocytes(+)	1	0.2455	Whole Blood:0.246	NO	
+5286	PIK3C2A							3	0.0386	Breast Mammary Tissue:0.039|Esophagus Muscularis:0.031|Artery Aorta:0.024	NO	
+5291	PIK3CB							2	0.2115	Esophagus Mucosa:0.212|Artery Tibial:0.189	NO	
+5292	PIM1							1	0.0562	Breast Mammary Tissue:0.056	NO	
+5295	PIK3R1							1	0.0139	Cells Cultured fibroblasts:0.014	NO	
+5298	PI4KB							1	0.1916	Muscle Skeletal:0.192	NO	
+5300	PIN1							1	0.0611	Nerve Tibial:0.061	NO	
+5320	PLA2G2A							1	0.1706	Nerve Tibial:0.171	NO	
+5328	PLAU							1	0.0820	Adipose Subcutaneous:0.082	NO	
+5336	PLCG2							1	0.0665	Esophagus Muscularis:0.067	NO	
+5338	PLD2							2	0.2054	Nerve Tibial:0.205|Whole Blood:0.023	NO	
+5460	POU5F1							3	0.1522	Whole Blood:0.152|Adipose Subcutaneous:0.032|Esophagus Muscularis:0.018	NO	
+5469	MED1							1	0.1713	Cells Cultured fibroblasts:0.171	NO	
+5495	PPM1B							2	0.0559	Lung:0.056|Liver:0.008	NO	
+5499	PPP1CA							6	0.4629	Whole Blood:0.463|Lung:0.457|Artery Coronary:0.168|Thyroid:0.146	NO	
+5563	PRKAA2							1	0.0327	Thyroid:0.033	NO	
+5578	PRKCA	replicated_down	-9.926	3.210e-23			CD8+(-)	1	0.0113	Artery Aorta:0.011	NO	
+5580	PRKCD							2	0.1497	Esophagus Mucosa:0.150|Thyroid:0.044	NO	
+5591	PRKDC							1	0.1633	Heart Left Ventricle:0.163	NO	
+5594	MAPK1	replicated_up	8.166	3.184e-16			CD8+(+)	1	0.2029	Artery Tibial:0.203	NO	
+5601	MAPK9							1	0.0969	Whole Blood:0.097	NO	
+5608	MAP2K6							3	0.2847	Whole Blood:0.285|Colon Transverse:0.181|Breast Mammary Tissue:0.020	NO	
+5625	PRODH							1	0.0485	Skin Sun Exposed Lower leg:0.048	NO	
+5629	PROX1							1	0.1745	Heart Left Ventricle:0.175	NO	
+5663	PSEN1							5	0.4101	Esophagus Mucosa:0.410|Adipose Visceral Omentum:0.111|Lung:0.066|Adrenal Gland:0.053	NO	
+5683	PSMA2							1	0.3594	Whole Blood:0.359	NO	
+5686	PSMA5							3	0.2369	Heart Left Ventricle:0.237|Nerve Tibial:0.081|Cells Cultured fibroblasts:0.041	NO	
+5689	PSMB1							1	0.0567	Artery Tibial:0.057	NO	
+5693	PSMB5							4	0.1737	Artery Tibial:0.174|Heart Atrial Appendage:0.091|Artery Coronary:0.053|Colon Sigmoid:0.036	NO	
+5728	PTEN							1	0.0203	Lung:0.020	NO	
+5747	PTK2							1	0.0501	Esophagus Mucosa:0.050	NO	
+5770	PTPN1							1	0.0375	Colon Transverse:0.038	NO	
+5781	PTPN11							1	0.2059	Esophagus Mucosa:0.206	NO	
+5814	PURB							2	0.2206	Muscle Skeletal:0.221|Cells Cultured fibroblasts:0.086	NO	
+5824	PEX19							3	0.4097	Adipose Subcutaneous:0.410|Esophagus Muscularis:0.205|Esophagus Mucosa:0.047	NO	
+5830	PEX5							1	0.0811	Artery Aorta:0.081	NO	
+5836	PYGL							1	0.2580	Whole Blood:0.258	NO	
+5885	RAD21							2	0.2338	Esophagus Mucosa:0.234|Skin Not Sun Exposed Suprapubic:0.117	NO	
+5887	RAD23B							2	0.2817	Artery Tibial:0.282|Skin Not Sun Exposed Suprapubic:0.075	NO	
+5888	RAD51							1	0.0549	Esophagus Mucosa:0.055	NO	
+5893	RAD52							7	0.3036	Esophagus Mucosa:0.304|Colon Sigmoid:0.180|Esophagus Muscularis:0.150|Stomach:0.136	NO	
+5894	RAF1							5	0.3773	Artery Tibial:0.377|Muscle Skeletal:0.227|Esophagus Gastroesophageal Junction:0.157|Heart Left Ventricle:0.114	NO	
+5915	RARB							2	0.0927	Lung:0.093|Muscle Skeletal:0.014	NO	
+5925	RB1							1	0.0158	Heart Left Ventricle:0.016	NO	
+5928	RBBP4							4	0.1865	Artery Aorta:0.187|Breast Mammary Tissue:0.140|Thyroid:0.122|Colon Sigmoid:0.063	NO	
+5933	RBL1							1	0.0385	Adipose Visceral Omentum:0.038	NO	
+5934	RBL2	replicated_down	-10.647	1.807e-26			CD8+(-)|CD14+ monocytes(-)|PBMCs(-)	3	0.1498	Esophagus Mucosa:0.150|Esophagus Muscularis:0.072|Artery Aorta:0.069	NO	
+5947	RBP1							1	0.0061	Lung:0.006	NO	
+5970	RELA							3	0.0486	Esophagus Mucosa:0.049|Pancreas:0.037|Skin Sun Exposed Lower leg:0.007	NO	
+5979	RET							1	0.0111	Skin Sun Exposed Lower leg:0.011	NO	
+6041	RNASEL							2	0.0395	Esophagus Mucosa:0.040|Cells Cultured fibroblasts:0.008	NO	
+6135	RPL11	replicated_down	-7.470	8.031e-14	up	frontal_cortex(up)		0			NO	
+6198	RPS6KB1	replicated_down	-7.647	2.063e-14	up	cerebellum(up)|frontal_cortex(up)		0			NO	
+6208	RPS14	replicated_down	-8.643	5.493e-18			CD8+(-)|CD14+ monocytes(-)	0			NO	
+6236	RRAD							1	0.0067	Muscle Skeletal:0.007	NO	
+6240	RRM1							2	0.3389	Esophagus Mucosa:0.339|Esophagus Muscularis:0.273	NO	
+6285	S100B							2	0.2136	Colon Sigmoid:0.214|Esophagus Mucosa:0.002	NO	
+6299	SALL1							1	0.0417	Thyroid:0.042	NO	
+6347	CCL2							2	0.0774	Breast Mammary Tissue:0.077|Nerve Tibial:0.037	NO	
+6391	SDHC							3	0.2060	Esophagus Muscularis:0.206|Colon Transverse:0.206|Cells Cultured fibroblasts:0.153	NO	
+6422	SFRP1							1	0.0154	Artery Aorta:0.015	NO	
+6426	SRSF1	replicated_down	-8.080	6.461e-16	up	frontal_cortex(up)	CD4+(+)|PBMCs(-)	3	0.2430	Skin Not Sun Exposed Suprapubic:0.243|Thyroid:0.090|Esophagus Gastroesophageal Junction:0.087	YES	Muscle Skeletal
+6428	SRSF3							2	0.4090	Whole Blood:0.409|Breast Mammary Tissue:0.280	NO	
+6434	TRA2B	replicated_down	-7.048	1.813e-12			PBMCs(-)	0			NO	
+6477	SIAH1							1	0.0798	Breast Mammary Tissue:0.080	NO	
+6502	SKP2							1	0.0172	Breast Mammary Tissue:0.017	NO	
+6597	SMARCA4							2	0.1311	Esophagus Gastroesophageal Junction:0.131|Heart Left Ventricle:0.034	NO	
+6598	SMARCB1							1	0.2191	Lung:0.219	NO	
+6602	SMARCD1							2	0.1507	Adipose Subcutaneous:0.151|Skin Sun Exposed Lower leg:0.007	NO	
+6615	SNAI1							0			YES	Breast Mammary Tissue
+6623	SNCG							1	0.1273	Muscle Skeletal:0.127	NO	
+6647	SOD1							2	0.1646	Cells Cultured fibroblasts:0.165|Heart Atrial Appendage:0.067	NO	
+6660	SOX5							1	0.0665	Adipose Subcutaneous:0.066	NO	
+6667	SP1							2	0.1029	Esophagus Muscularis:0.103|Thyroid:0.018	NO	
+6678	SPARC							1	0.0365	Esophagus Gastroesophageal Junction:0.036	NO	
+6688	SPI1							2	0.1745	Whole Blood:0.174|Lung:0.006	NO	
+6720	SREBF1	replicated_down	-10.411	2.215e-25	up	frontal_cortex(up)	CD8+(-)	1	0.0068	Artery Aorta:0.007	NO	
+6772	STAT1	replicated_up	11.724	9.628e-32	up	frontal_cortex(up)	CD14+ monocytes(+)	0			NO	
+6774	STAT3	replicated_up	7.791	6.642e-15	up	frontal_cortex(up)	CD14+ monocytes(+)	1	0.0316	Breast Mammary Tissue:0.032	NO	
+6776	STAT5A							1	0.3668	Adipose Visceral Omentum:0.367	NO	
+6777	STAT5B							2	0.0850	Adrenal Gland:0.085|Nerve Tibial:0.012	NO	
+6787	NEK4							2	0.1528	Heart Left Ventricle:0.153|Lung:0.095	NO	
+6789	STK4							1	0.0581	Heart Atrial Appendage:0.058	NO	
+6794	STK11							1	0.0274	Cells Cultured fibroblasts:0.027	NO	
+6829	SUPT5H							1	0.0528	Esophagus Muscularis:0.053	NO	
+6839	SUV39H1							0			YES	Adipose Subcutaneous
+6850	SYK							2	0.3753	Whole Blood:0.375|Lung:0.237	NO	
+6876	TAGLN	replicated_up	7.888	3.059e-15	up	cerebellum(up)|frontal_cortex(up)	CD4+(+)|CD14+ monocytes(+)	1	0.0173	Cells Cultured fibroblasts:0.017	YES	Thyroid
+6908	TBP							2	0.0909	Esophagus Mucosa:0.091|Adipose Visceral Omentum:0.057	NO	
+6909	TBX2							1	0.0285	Artery Aorta:0.029	NO	
+6924	ELOA							2	0.1173	Breast Mammary Tissue:0.117|Heart Left Ventricle:0.095	NO	
+6929	TCF3	replicated_down	-10.016	1.293e-23			CD8+(-)|PBMCs(-)	0			NO	
+6935	ZEB1	replicated_down	-8.309	9.662e-17				2	0.0297	Skin Sun Exposed Lower leg:0.030|Adipose Subcutaneous:0.004	NO	
+7003	TEAD1							1	0.2182	Esophagus Muscularis:0.218	NO	
+7004	TEAD4							1	0.0267	Cells Cultured fibroblasts:0.027	NO	
+7013	TERF1							1	0.0672	Adipose Visceral Omentum:0.067	NO	
+7014	TERF2							1	0.0389	Esophagus Mucosa:0.039	NO	
+7020	TFAP2A							1	0.0811	Stomach:0.081	NO	
+7040	TGFB1							1	0.0248	Breast Mammary Tissue:0.025	NO	
+7041	TGFB1I1							3	0.1029	Adipose Subcutaneous:0.103|Lung:0.058|Breast Mammary Tissue:0.021	NO	
+7046	TGFBR1							1	0.0659	Skin Not Sun Exposed Suprapubic:0.066	NO	
+7048	TGFBR2	replicated_down	-7.280	3.348e-13			CD4+(-)|CD8+(-)|PBMCs(-)	0			NO	
+7068	THRB							1	0.1776	Artery Tibial:0.178	NO	
+7099	TLR4							1	0.0191	Esophagus Muscularis:0.019	NO	
+7124	TNF	replicated_up	10.329	5.203e-25			CD4+(+)|CD14+ monocytes(+)	0			NO	
+7153	TOP2A							1	0.1536	Colon Transverse:0.154	NO	
+7155	TOP2B	replicated_down	-9.610	7.290e-22	down	cerebellum(down)|frontal_cortex(down)		3	0.3891	Artery Aorta:0.389|Heart Left Ventricle:0.230|Heart Atrial Appendage:0.171	NO	
+7156	TOP3A							2	0.2185	Whole Blood:0.218|Liver:0.066	NO	
+7157	TP53							2	0.1408	Lung:0.141|Colon Sigmoid:0.120	NO	
+7158	TP53BP1							5	0.1654	Heart Left Ventricle:0.165|Adipose Visceral Omentum:0.023|Thyroid:0.011|Liver:0.003	NO	
+7159	TP53BP2							2	0.1219	Cells Cultured fibroblasts:0.122|Esophagus Mucosa:0.032	NO	
+7161	TP73							1	0.0186	Artery Tibial:0.019	NO	
+7174	TPP2	replicated_down	-9.174	4.571e-20			PBMCs(-)	2	0.0711	Heart Left Ventricle:0.071|Esophagus Muscularis:0.014	NO	
+7175	TPR							1	0.4105	Artery Aorta:0.411	NO	
+7290	HIRA							1	0.0123	Esophagus Mucosa:0.012	NO	
+7295	TXN							3	0.2164	Colon Transverse:0.216|Adipose Visceral Omentum:0.184|Heart Atrial Appendage:0.023	NO	
+7297	TYK2							1	0.1015	Whole Blood:0.101	NO	
+7314	UBB							1	0.1076	Esophagus Mucosa:0.108	NO	
+7329	UBE2I							2	0.1600	Skin Not Sun Exposed Suprapubic:0.160|Breast Mammary Tissue:0.040	NO	
+7335	UBE2V1							1	0.1084	Whole Blood:0.108	NO	
+7336	UBE2V2							1	0.0198	Adipose Subcutaneous:0.020	NO	
+7337	UBE3A							3	0.3769	Esophagus Mucosa:0.377|Artery Tibial:0.367|Artery Aorta:0.222	NO	
+7341	SUMO1							1	0.2535	Esophagus Mucosa:0.253	NO	
+7376	NR1H2							1	0.0526	Esophagus Muscularis:0.053	NO	
+7398	USP1							2	0.3307	Esophagus Mucosa:0.331|Heart Left Ventricle:0.034	NO	
+7415	VCP							5	0.3688	Esophagus Mucosa:0.369|Heart Left Ventricle:0.227|Colon Sigmoid:0.148|Muscle Skeletal:0.127	NO	
+7421	VDR							1	0.0236	Pancreas:0.024	NO	
+7422	VEGFA							1	0.2854	Whole Blood:0.285	NO	
+7442	TRPV1							2	0.0138	Breast Mammary Tissue:0.014|Heart Atrial Appendage:0.012	NO	
+7465	WEE1							2	0.1021	Breast Mammary Tissue:0.102|Pancreas:0.028	NO	
+7486	WRN	replicated_down	-10.666	1.474e-26			CD14+ monocytes(-)|PBMCs(-)	3	0.2260	Esophagus Mucosa:0.226|Artery Aorta:0.064|Esophagus Muscularis:0.049	NO	
+7520	XRCC5							2	0.4468	Esophagus Mucosa:0.447|Adipose Subcutaneous:0.004	NO	
+7528	YY1							3	0.1622	Esophagus Muscularis:0.162|Breast Mammary Tissue:0.127|Cells Cultured fibroblasts:0.060	NO	
+7529	YWHAB							1	0.0345	Lung:0.034	NO	
+7534	YWHAZ							1	0.0612	Adipose Subcutaneous:0.061	NO	
+7703	PCGF2							1	0.0260	Breast Mammary Tissue:0.026	NO	
+7764	ZNF217							1	0.0963	Artery Tibial:0.096	NO	
+7913	DEK							2	0.0574	Artery Aorta:0.057|Heart Left Ventricle:0.034	NO	
+8087	FXR1	replicated_down	-8.231	1.851e-16	up	frontal_cortex(up)	CD8+(-)	1	0.0247	Adipose Visceral Omentum:0.025	NO	
+8099	CDK2AP1							1	0.0349	Skin Sun Exposed Lower leg:0.035	NO	
+8192	CLPP	replicated_down	-8.367	5.896e-17	down	cerebellum(down)|frontal_cortex(down)	CD14+ monocytes(-)	1	0.1548	Esophagus Muscularis:0.155	NO	
+8208	CHAF1B							1	0.0492	Esophagus Mucosa:0.049	NO	
+8289	ARID1A							5	0.1122	Cells Cultured fibroblasts:0.112|Esophagus Mucosa:0.038|Muscle Skeletal:0.032|Lung:0.013	NO	
+8314	BAP1							2	0.0467	Colon Transverse:0.047|Artery Coronary:0.043	NO	
+8317	CDC7							1	0.0158	Adrenal Gland:0.016	NO	
+8318	CDC45							1	0.0188	Esophagus Mucosa:0.019	NO	
+8405	SPOP							2	0.2987	Adipose Visceral Omentum:0.299|Muscle Skeletal:0.007	NO	
+8434	RECK							1	0.0824	Skin Sun Exposed Lower leg:0.082	NO	
+8480	RAE1							2	0.2533	Esophagus Mucosa:0.253|Colon Transverse:0.086	NO	
+8493	PPM1D							1	0.0034	Skin Sun Exposed Lower leg:0.003	NO	
+8509	NDST2							1	0.0152	Adipose Subcutaneous:0.015	NO	
+8550	MAPKAPK5							2	0.2725	Colon Transverse:0.272|Artery Aorta:0.053	NO	
+8553	BHLHE40	replicated_up	13.761	4.361e-43	up	cerebellum(up)		3	0.2715	Breast Mammary Tissue:0.271|Skin Not Sun Exposed Suprapubic:0.247|Artery Aorta:0.123	NO	
+8651	SOCS1							1	0.0467	Nerve Tibial:0.047	NO	
+8678	BECN1							2	0.3839	Esophagus Mucosa:0.384|Artery Aorta:0.239	NO	
+8682	PEA15							2	0.0980	Artery Coronary:0.098|Breast Mammary Tissue:0.062	NO	
+8741	TNFSF13							1	0.1928	Colon Transverse:0.193	NO	
+8804	CREG1							1	0.2120	Adrenal Gland:0.212	NO	
+8821	INPP4B							1	0.0108	Skin Sun Exposed Lower leg:0.011	NO	
+8833	GMPS							2	0.0273	Esophagus Muscularis:0.027|Esophagus Gastroesophageal Junction:0.010	NO	
+8835	SOCS2							2	0.1616	Breast Mammary Tissue:0.162|Esophagus Muscularis:0.009	NO	
+8838	CCN6							1	0.0084	Artery Tibial:0.008	NO	
+8851	CDK5R1							1	0.0128	Breast Mammary Tissue:0.013	NO	
+8877	SPHK1							1	0.1630	Artery Aorta:0.163	NO	
+8878	SQSTM1							4	0.0796	Artery Tibial:0.080|Muscle Skeletal:0.054|Colon Sigmoid:0.020|Esophagus Mucosa:0.009	NO	
+8888	MCM3AP							1	0.2036	Muscle Skeletal:0.204	NO	
+8991	SELENBP1							3	0.1140	Colon Sigmoid:0.114|Artery Tibial:0.046|Cells Cultured fibroblasts:0.022	YES	Adipose Visceral Omentum
+9020	MAP3K14							1	0.0156	Muscle Skeletal:0.016	NO	
+9060	PAPSS2	replicated_up	14.535	7.264e-48			CD14+ monocytes(+)	1	0.0282	Artery Aorta:0.028	NO	
+9064	MAP3K6							3	0.0464	Cells Cultured fibroblasts:0.046|Heart Left Ventricle:0.023|Artery Tibial:0.015	NO	
+9066	SYT7							2	0.1660	Colon Transverse:0.166|Colon Sigmoid:0.024	NO	
+9077	DIRAS3							1	0.0329	Heart Atrial Appendage:0.033	NO	
+9113	LATS1							1	0.0295	Thyroid:0.029	NO	
+9140	ATG12							3	0.1823	Skin Not Sun Exposed Suprapubic:0.182|Artery Aorta:0.160|Thyroid:0.032	NO	
+9184	BUB3							1	0.0953	Colon Transverse:0.095	NO	
+9194	SLC16A7							1	0.0808	Nerve Tibial:0.081	NO	
+9212	AURKB							1	0.1711	Colon Transverse:0.171	NO	
+9221	NOLC1	replicated_down	-10.005	1.447e-23				2	0.4132	Adipose Visceral Omentum:0.413|Heart Atrial Appendage:0.047	NO	
+9232	PTTG1	replicated_up	6.448	1.132e-10			CD4+(+)	1	0.0331	Liver:0.033	YES	Adipose Subcutaneous
+9241	NOG	replicated_down	-24.416	1.160e-131			CD4+(-)|CD8+(-)|PBMCs(-)	0			NO	
+9314	KLF4	replicated_up	8.845	9.153e-19				0			NO	
+9451	EIF2AK3	replicated_down	-8.621	6.646e-18			CD4+(-)	0			NO	
+9474	ATG5							2	0.3355	Artery Tibial:0.335|Esophagus Mucosa:0.224	NO	
+9518	GDF15							2	0.2223	Breast Mammary Tissue:0.222|Artery Aorta:0.213	NO	
+9519	TBPL1							1	0.0605	Colon Transverse:0.061	NO	
+9531	BAG3	replicated_down	-7.955	1.798e-15	up	cerebellum(up)|frontal_cortex(up)		1	0.1011	Muscle Skeletal:0.101	NO	
+9540	TP53I3	replicated_up	10.595	3.129e-26				0			NO	
+9575	CLOCK							2	0.2053	Heart Left Ventricle:0.205|Adipose Subcutaneous:0.169	NO	
+9584	RBM39							1	0.0023	Lung:0.002	NO	
+9611	NCOR1							2	0.1216	Colon Transverse:0.122|Esophagus Gastroesophageal Junction:0.075	NO	
+9635	CLCA2							1	0.0047	Skin Sun Exposed Lower leg:0.005	NO	
+9653	HS2ST1							2	0.0845	Artery Aorta:0.084|Esophagus Muscularis:0.037	NO	
+9682	KDM4A							2	0.2254	Lung:0.225|Esophagus Mucosa:0.022	NO	
+9700	ESPL1							3	0.1015	Cells Cultured fibroblasts:0.102|Artery Tibial:0.023|Skin Sun Exposed Lower leg:0.012	NO	
+9739	SETD1A							3	0.2217	Cells Cultured fibroblasts:0.222|Adipose Visceral Omentum:0.122|Muscle Skeletal:0.084	NO	
+9790	BMS1	replicated_down	-10.964	5.696e-28	up	cerebellum(up)|frontal_cortex(up)	PBMCs(-)	0			NO	
+9817	KEAP1							3	0.3420	Muscle Skeletal:0.342|Artery Tibial:0.254|Lung:0.157	NO	
+9891	NUAK1	replicated_up	17.597	2.579e-69			CD14+ monocytes(+)	0			NO	
+9961	MVP	replicated_up	9.435	3.900e-21	up	frontal_cortex(up)	CD4+(+)|CD14+ monocytes(+)	1	0.0243	Breast Mammary Tissue:0.024	NO	
+9966	TNFSF15							2	0.1588	Artery Tibial:0.159|Adipose Visceral Omentum:0.033	NO	
+9978	RBX1							1	0.0765	Heart Left Ventricle:0.076	NO	
+9988	DMTF1							2	0.1447	Esophagus Mucosa:0.145|Esophagus Gastroesophageal Junction:0.064	NO	
+10000	AKT3							1	0.0131	Breast Mammary Tissue:0.013	NO	
+10043	TOM1							1	0.0134	Nerve Tibial:0.013	NO	
+10048	RANBP9							1	0.0033	Adipose Visceral Omentum:0.003	NO	
+10095	ARPC1B							5	0.4463	Whole Blood:0.446|Lung:0.235|Pancreas:0.146|Esophagus Gastroesophageal Junction:0.139	NO	
+10131	TRAP1	replicated_down	-13.384	7.536e-41			CD8+(-)|CD14+ monocytes(-)|PBMCs(-)	1	0.1323	Esophagus Mucosa:0.132	NO	
+10135	NAMPT							1	0.0597	Breast Mammary Tissue:0.060	NO	
+10155	TRIM28	replicated_down	-9.754	1.779e-22	up	cerebellum(up)|frontal_cortex(up)	CD8+(-)	8	0.2206	Liver:0.221|Skin Not Sun Exposed Suprapubic:0.142|Esophagus Gastroesophageal Junction:0.131|Artery Aorta:0.082	NO	
+10202	DHRS2							1	0.0103	Breast Mammary Tissue:0.010	NO	
+10204	NUTF2							4	0.0850	Adipose Visceral Omentum:0.085|Liver:0.031|Skin Not Sun Exposed Suprapubic:0.026|Heart Atrial Appendage:0.005	NO	
+10213	PSMD14							1	0.0344	Skin Not Sun Exposed Suprapubic:0.034	NO	
+10220	GDF11							1	0.1365	Artery Aorta:0.137	NO	
+10229	COQ7							2	0.2069	Whole Blood:0.207|Esophagus Gastroesophageal Junction:0.142	NO	
+10269	ZMPSTE24							2	0.0842	Artery Tibial:0.084|Artery Coronary:0.025	NO	
+10342	TFG							2	0.1678	Muscle Skeletal:0.168|Adipose Visceral Omentum:0.003	NO	
+10395	DLC1							1	0.0573	Breast Mammary Tissue:0.057	NO	
+10399	RACK1	replicated_down	-7.842	4.422e-15	up	frontal_cortex(up)		0			NO	
+10413	YAP1							2	0.0773	Artery Tibial:0.077|Adipose Visceral Omentum:0.014	NO	
+10445	MCRS1							4	0.2099	Whole Blood:0.210|Lung:0.154|Artery Aorta:0.088|Nerve Tibial:0.032	NO	
+10498	CARM1							2	0.1256	Artery Aorta:0.126|Esophagus Muscularis:0.056	NO	
+10524	KAT5							3	0.3861	Esophagus Mucosa:0.386|Artery Coronary:0.054|Whole Blood:0.045	NO	
+10533	ATG7	replicated_up	9.833	8.088e-23			CD14+ monocytes(-)	0			NO	
+10555	AGPAT2	replicated_up	8.195	2.513e-16			CD4+(+)|CD8+(+)	3	0.4251	Whole Blood:0.425|Adipose Visceral Omentum:0.220|Skin Sun Exposed Lower leg:0.051	NO	
+10592	SMC2							1	0.0877	Esophagus Muscularis:0.088	NO	
+10608	MXD4							1	0.0915	Breast Mammary Tissue:0.091	NO	
+10654	PMVK							1	0.0552	Liver:0.055	NO	
+10765	KDM5B							1	0.0623	Liver:0.062	NO	
+10783	NEK6							2	0.0726	Whole Blood:0.073|Nerve Tibial:0.030	NO	
+10797	MTHFD2							1	0.1062	Liver:0.106	NO	
+10856	RUVBL2							1	0.0111	Breast Mammary Tissue:0.011	NO	
+10912	GADD45G							1	0.0362	Artery Aorta:0.036	NO	
+10919	EHMT2							1	0.0860	Lung:0.086	NO	
+10927	SPIN1							5	0.2970	Artery Tibial:0.297|Artery Aorta:0.065|Thyroid:0.063|Esophagus Muscularis:0.046	YES	Artery Tibial
+10950	BTG3							2	0.2177	Breast Mammary Tissue:0.218|Muscle Skeletal:0.049	NO	
+10989	IMMT							3	0.2351	Esophagus Mucosa:0.235|Heart Atrial Appendage:0.073|Muscle Skeletal:0.072	NO	
+11004	KIF2C							1	0.1114	Colon Transverse:0.111	NO	
+11009	IL24							1	0.0402	Artery Tibial:0.040	NO	
+11059	WWP1							3	0.3154	Artery Tibial:0.315|Nerve Tibial:0.093|Artery Coronary:0.017	NO	
+11069	RAPGEF4							1	0.0246	Muscle Skeletal:0.025	NO	
+11073	TOPBP1							1	0.2055	Whole Blood:0.205	NO	
+11083	DIDO1							3	0.2251	Breast Mammary Tissue:0.225|Colon Transverse:0.029|Skin Sun Exposed Lower leg:0.025	NO	
+11113	CIT							2	0.0595	Colon Sigmoid:0.060|Artery Tibial:0.018	NO	
+11164	NUDT5							1	0.1026	Adipose Subcutaneous:0.103	NO	
+11186	RASSF1	replicated_up	10.763	5.146e-27			CD4+(+)|CD8+(+)	4	0.1270	Whole Blood:0.127|Thyroid:0.100|Heart Atrial Appendage:0.071|Adipose Visceral Omentum:0.033	YES	Artery Tibial
+11197	WIF1							1	0.0808	Artery Tibial:0.081	NO	
+11200	CHEK2							2	0.0373	Colon Transverse:0.037|Stomach:0.002	NO	
+11235	PDCD10							2	0.2200	Whole Blood:0.220|Skin Not Sun Exposed Suprapubic:0.056	NO	
+11315	PARK7							2	0.1524	Heart Left Ventricle:0.152|Artery Tibial:0.143	NO	
+11331	PHB2							1	0.1175	Breast Mammary Tissue:0.117	NO	
+22848	AAK1							1	0.0103	Adipose Subcutaneous:0.010	NO	
+22925	PLA2R1							1	0.0607	Cells Cultured fibroblasts:0.061	NO	
+22926	ATF6							1	0.1494	Esophagus Muscularis:0.149	NO	
+22933	SIRT2							1	0.0271	Whole Blood:0.027	NO	
+23028	KDM1A	replicated_down	-10.164	2.883e-24	up	cerebellum(up)|frontal_cortex(up)		1	0.0511	Artery Aorta:0.051	NO	
+23081	KDM4C							2	0.4137	Whole Blood:0.414|Heart Left Ventricle:0.049	NO	
+23135	KDM6B							1	0.0162	Whole Blood:0.016	NO	
+23291	FBXW11							1	0.2038	Heart Left Ventricle:0.204	NO	
+23309	SIN3B							1	0.0210	Cells Cultured fibroblasts:0.021	NO	
+23368	PPP1R13B							2	0.1775	Skin Sun Exposed Lower leg:0.177|Muscle Skeletal:0.071	NO	
+23405	DICER1							3	0.0516	Colon Transverse:0.052|Artery Tibial:0.017|Adipose Visceral Omentum:0.017	NO	
+23411	SIRT1							1	0.0135	Cells Cultured fibroblasts:0.013	NO	
+23476	BRD4							2	0.1614	Lung:0.161|Breast Mammary Tissue:0.045	NO	
+23492	CBX7							1	0.0308	Esophagus Muscularis:0.031	NO	
+23512	SUZ12							1	0.0157	Artery Aorta:0.016	NO	
+23515	MORC3							1	0.0238	Muscle Skeletal:0.024	NO	
+23545	ATP6V0A2							3	0.0879	Adipose Visceral Omentum:0.088|Artery Aorta:0.047|Whole Blood:0.021	NO	
+23566	LPAR3							1	0.1719	Heart Left Ventricle:0.172	NO	
+23598	PATZ1							1	0.0442	Adrenal Gland:0.044	NO	
+23608	MKRN1							1	0.3162	Artery Tibial:0.316	NO	
+25842	ASF1A							2	0.1836	Thyroid:0.184|Adipose Subcutaneous:0.002	NO	
+25890	ABI3BP							4	0.1330	Esophagus Mucosa:0.133|Heart Left Ventricle:0.027|Cells Cultured fibroblasts:0.007|Skin Sun Exposed Lower leg:0.006	NO	
+25913	POT1							1	0.0263	Breast Mammary Tissue:0.026	NO	
+25942	SIN3A							1	0.0787	Esophagus Mucosa:0.079	NO	
+25989	ULK3							1	0.0243	Adrenal Gland:0.024	NO	
+26038	CHD5							3	0.0351	Artery Tibial:0.035|Esophagus Mucosa:0.027|Skin Sun Exposed Lower leg:0.002	NO	
+26118	WSB1							1	0.0342	Breast Mammary Tissue:0.034	NO	
+26227	PHGDH	replicated_down	-22.391	4.850e-111	up	frontal_cortex(up)	CD4+(-)|CD8+(-)|PBMCs(-)	1	0.1208	Colon Transverse:0.121	NO	
+26263	FBXO22							1	0.0086	Esophagus Muscularis:0.009	NO	
+26271	FBXO5							1	0.0503	Colon Transverse:0.050	NO	
+26272	FBXO4							2	0.1085	Muscle Skeletal:0.109|Heart Left Ventricle:0.009	NO	
+26524	LATS2							2	0.1445	Breast Mammary Tissue:0.144|Cells Cultured fibroblasts:0.000	NO	
+26580	BSCL2							2	0.2863	Muscle Skeletal:0.286|Skin Not Sun Exposed Suprapubic:0.041	NO	
+26959	HBP1							1	0.2606	Esophagus Mucosa:0.261	NO	
+27043	PELP1							1	0.0576	Artery Aorta:0.058	NO	
+27086	FOXP1							1	0.0477	Breast Mammary Tissue:0.048	YES	Muscle Skeletal
+27250	PDCD4	replicated_down	-9.690	3.337e-22			PBMCs(-)	0			NO	
+27287	VENTX							1	0.0668	Adrenal Gland:0.067	NO	
+27339	PRPF19	replicated_down	-7.403	1.332e-13	up	cerebellum(up)|frontal_cortex(up)	CD14+ monocytes(-)	4	0.2477	Esophagus Mucosa:0.248|Esophagus Gastroesophageal Junction:0.217|Colon Sigmoid:0.129|Breast Mammary Tissue:0.036	NO	
+28996	HIPK2							1	0.0097	Skin Sun Exposed Lower leg:0.010	NO	
+29110	TBK1							1	0.1437	Artery Aorta:0.144	NO	
+29117	BRD7							1	0.1986	Esophagus Muscularis:0.199	NO	
+29127	RACGAP1							1	0.1434	Whole Blood:0.143	NO	
+29128	UHRF1							0			YES	Adipose Visceral Omentum
+30816	ERVW-1							1	0.0600	Colon Sigmoid:0.060	NO	
+50484	RRM2B							1	0.0436	Heart Left Ventricle:0.044	NO	
+50507	NOX4							3	0.1339	Breast Mammary Tissue:0.134|Nerve Tibial:0.104|Artery Tibial:0.004	NO	
+50618	ITSN2							1	0.0237	Breast Mammary Tissue:0.024	NO	
+51225	ABI3	replicated_up	11.335	8.820e-30				0			NO	
+51304	ZDHHC3							1	0.1194	Adipose Visceral Omentum:0.119	NO	
+51374	ATRAID							1	0.0243	Esophagus Mucosa:0.024	NO	
+51474	LIMA1							2	0.0905	Esophagus Gastroesophageal Junction:0.091|Artery Aorta:0.040	NO	
+51514	DTL							1	0.0049	Esophagus Mucosa:0.005	NO	
+51547	SIRT7							1	0.0618	Breast Mammary Tissue:0.062	NO	
+51564	HDAC7							2	0.0939	Liver:0.094|Whole Blood:0.068	NO	
+51742	ARID4B							1	0.0141	Colon Transverse:0.014	NO	
+54206	ERRFI1							1	0.0351	Artery Aorta:0.035	NO	
+54487	DGCR8							1	0.2095	Skin Not Sun Exposed Suprapubic:0.210	NO	
+54541	DDIT4							2	0.0921	Artery Aorta:0.092|Lung:0.015	NO	
+54583	EGLN1							1	0.0160	Skin Sun Exposed Lower leg:0.016	NO	
+54708	MARCHF5							1	0.1450	Esophagus Mucosa:0.145	NO	
+54739	XAF1							3	0.1980	Adipose Visceral Omentum:0.198|Skin Sun Exposed Lower leg:0.041|Heart Atrial Appendage:0.008	NO	
+54888	NSUN2	replicated_down	-8.032	9.607e-16	up	cerebellum(up)		1	0.1699	Artery Aorta:0.170	NO	
+54930	HAUS4							1	0.0607	Cells Cultured fibroblasts:0.061	NO	
+55038	CDCA4							1	0.1083	Lung:0.108	NO	
+55054	ATG16L1							2	0.2744	Muscle Skeletal:0.274|Artery Aorta:0.127	NO	
+55062	WIPI1	replicated_up	11.005	3.609e-28	up	frontal_cortex(up)	CD4+(+)|CD8+(+)|CD14+ monocytes(+)	0			NO	
+55170	PRMT6	replicated_down	-8.685	3.794e-18	down	cerebellum(down)|frontal_cortex(down)	CD4+(-)|CD8+(-)	7	0.3672	Artery Aorta:0.367|Cells Cultured fibroblasts:0.196|Colon Sigmoid:0.186|Stomach:0.150	NO	
+55193	PBRM1							4	0.4270	Artery Tibial:0.427|Muscle Skeletal:0.086|Adipose Subcutaneous:0.085|Lung:0.024	NO	
+55355	HJURP							1	0.1370	Colon Transverse:0.137	NO	
+55544	RBM38							1	0.0608	Artery Tibial:0.061	NO	
+55602	CDKN2AIP							1	0.2252	Artery Tibial:0.225	NO	
+56674	TMEM9B							3	0.1655	Muscle Skeletal:0.165|Heart Atrial Appendage:0.061|Skin Not Sun Exposed Suprapubic:0.025	NO	
+57103	TIGAR							2	0.0528	Colon Transverse:0.053|Skin Not Sun Exposed Suprapubic:0.006	NO	
+57337	SENP7							2	0.0498	Skin Sun Exposed Lower leg:0.050|Cells Cultured fibroblasts:0.033	NO	
+57472	CNOT6							2	0.0231	Esophagus Muscularis:0.023|Artery Coronary:0.023	NO	
+57492	ARID1B							2	0.2089	Artery Tibial:0.209|Esophagus Muscularis:0.034	NO	
+57591	MRTFA							1	0.2680	Whole Blood:0.268	NO	
+57646	USP28							2	0.3305	Whole Blood:0.331|Cells Cultured fibroblasts:0.025	NO	
+57650	CIP2A							2	0.0215	Whole Blood:0.021|Liver:0.018	NO	
+57721	METTL14							1	0.0250	Adipose Visceral Omentum:0.025	NO	
+63967	CLSPN							1	0.1521	Esophagus Mucosa:0.152	YES	Skin Sun Exposed Lower leg
+64393	ZMAT3							2	0.1663	Whole Blood:0.166|Breast Mammary Tissue:0.117	NO	
+64400	AKTIP	replicated_down	-11.217	3.379e-29			CD8+(-)|PBMCs(-)	0			NO	
+64506	CPEB1							1	0.1677	Adipose Subcutaneous:0.168	NO	
+64682	ANAPC1	replicated_down	-9.956	2.385e-23	up	cerebellum(up)	CD8+(-)|CD14+ monocytes(-)	0			NO	
+64798	DEPTOR							1	0.0044	Whole Blood:0.004	NO	
+64919	BCL11B	replicated_down	-18.408	1.127e-75			CD8+(-)	0			NO	
+65018	PINK1							1	0.0867	Artery Aorta:0.087	NO	
+65220	NADK							7	0.2954	Adipose Subcutaneous:0.295|Nerve Tibial:0.271|Adipose Visceral Omentum:0.157|Colon Transverse:0.148	NO	
+79017	GGCT							2	0.2041	Adipose Subcutaneous:0.204|Nerve Tibial:0.097	NO	
+79621	RNASEH2B							4	0.0634	Artery Tibial:0.063|Esophagus Muscularis:0.010|Esophagus Mucosa:0.005|Thyroid:0.001	NO	
+79671	NLRX1							3	0.1403	Adipose Visceral Omentum:0.140|Lung:0.124|Stomach:0.013	NO	
+79791	FBXO31							1	0.0206	Artery Aorta:0.021	NO	
+79800	CARF							4	0.0909	Artery Tibial:0.091|Heart Left Ventricle:0.015|Esophagus Mucosa:0.008|Muscle Skeletal:0.001	NO	
+79840	NHEJ1							3	0.2635	Colon Transverse:0.263|Colon Sigmoid:0.059|Breast Mammary Tissue:0.005	NO	
+80019	UBTD1							1	0.3002	Whole Blood:0.300	NO	
+80198	MUS81							2	0.0288	Lung:0.029|Esophagus Muscularis:0.021	NO	
+81788	NUAK2							1	0.3258	Whole Blood:0.326	NO	
+81793	TLR10	replicated_down	-8.713	2.951e-18			CD14+ monocytes(-)	1	0.0511	Nerve Tibial:0.051	NO	
+83716	CRISPLD2	replicated_up	10.111	4.914e-24	up	frontal_cortex(up)	CD14+ monocytes(+)	2	0.0543	Lung:0.054|Heart Left Ventricle:0.020	NO	
+83719	YPEL3							1	0.0660	Stomach:0.066	NO	
+83931	STK40							1	0.0099	Artery Aorta:0.010	NO	
+83932	SPRTN							3	0.1658	Adipose Visceral Omentum:0.166|Esophagus Mucosa:0.146|Esophagus Gastroesophageal Junction:0.018	NO	
+83937	RASSF4	replicated_up	8.366	5.965e-17	up	frontal_cortex(up)	CD4+(+)|CD8+(+)	2	0.1193	Adipose Visceral Omentum:0.119|Esophagus Mucosa:0.019	NO	
+84289	ING5							2	0.0270	Artery Aorta:0.027|Nerve Tibial:0.008	NO	
+84335	AKT1S1							1	0.1971	Adipose Visceral Omentum:0.197	NO	
+84444	DOT1L							2	0.1117	Thyroid:0.112|Stomach:0.091	NO	
+84525	HOPX							2	0.0595	Muscle Skeletal:0.060|Adipose Subcutaneous:0.012	NO	
+84876	ORAI1							3	0.1269	Artery Aorta:0.127|Pancreas:0.062|Thyroid:0.006	NO	
+84971	ATG4D							1	0.0166	Thyroid:0.017	YES	Colon Transverse
+90550	MCU							1	0.0183	Artery Tibial:0.018	NO	
+91750	LIN52							2	0.0327	Esophagus Gastroesophageal Junction:0.033|Esophagus Muscularis:0.018	NO	
+92140	MTDH							2	0.2785	Esophagus Gastroesophageal Junction:0.279|Colon Sigmoid:0.128	NO	
+112939	NACC1							1	0.0107	Cells Cultured fibroblasts:0.011	NO	
+117581	TWIST2							1	0.0696	Nerve Tibial:0.070	NO	
+123169	LEO1	replicated_down	-7.916	2.462e-15	down	frontal_cortex(down)		0			NO	
+126129	CPT1C							1	0.0568	Esophagus Muscularis:0.057	NO	
+126308	MOB3A							2	0.0664	Colon Transverse:0.066|Heart Left Ventricle:0.060	NO	
+149420	PDIK1L							4	0.0493	Cells Cultured fibroblasts:0.049|Esophagus Gastroesophageal Junction:0.047|Skin Not Sun Exposed Suprapubic:0.047|Heart Left Ventricle:0.028	NO	
+150094	SIK1							3	0.0399	Whole Blood:0.040|Thyroid:0.008|Esophagus Gastroesophageal Junction:0.007	NO	
+157313	CDCA2							1	0.0538	Whole Blood:0.054	NO	
+203054	ADCK5							2	0.0784	Heart Left Ventricle:0.078|Esophagus Mucosa:0.072	NO	
+221120	ALKBH3							2	0.0131	Adrenal Gland:0.013|Esophagus Gastroesophageal Junction:0.010	NO	
+246175	CNOT6L							1	0.0379	Heart Atrial Appendage:0.038	NO	
+280636	SELENOH	replicated_down	-8.098	5.595e-16	down	frontal_cortex(down)	CD4+(-)|PBMCs(-)	0			NO	
+284119	CAVIN1							3	0.1080	Nerve Tibial:0.108|Whole Blood:0.030|Skin Not Sun Exposed Suprapubic:0.025	NO	
+286826	LIN9							1	0.0863	Heart Left Ventricle:0.086	NO	
+340485	ACER2							1	0.0874	Breast Mammary Tissue:0.087	NO	
+493856	CISD2							1	0.0117	Nerve Tibial:0.012	NO	
+493861	EID3							1	0.0495	Lung:0.050	NO	
+102724571	LNCTAM34A							1	0.0307	Lung:0.031	NO	

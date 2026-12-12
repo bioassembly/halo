@@ -771,3 +771,99 @@ export function computeBidirectionalSignature(
     master_regulators: masterRegulators.slice(0, 20),
   };
 }
+
+export function computeMultiOmicEnrichment(
+  cross: CrossSourceIndex,
+  matchedSymbols: string[],
+): EnrichmentRow[] {
+  const profiles = Object.values(cross.gene_profiles);
+  const universe = profiles.length;
+  const querySet = new Set(matchedSymbols.map(s => s.toUpperCase()));
+  const qSize = querySet.size;
+  if (qSize === 0 || universe === 0) return [];
+
+  const tracks: { id: string; name: string; test: (p: GeneProfile) => boolean }[] = [
+    {
+      id: 'plasma_age',
+      name: 'Human plasma aging biomarkers (Oh 2023 + UKB ProtAge)',
+      test: p => Boolean(p.plasma_biomarker && ['increases', 'decreases', 'protage_only'].includes(p.plasma_biomarker.direction)),
+    },
+    {
+      id: 'plasma_up',
+      name: 'Circulating plasma proteins increasing with age (Oh 2023)',
+      test: p => p.plasma_biomarker?.direction === 'increases',
+    },
+    {
+      id: 'plasma_down',
+      name: 'Circulating plasma proteins decreasing with age (Oh 2023)',
+      test: p => p.plasma_biomarker?.direction === 'decreases',
+    },
+    {
+      id: 'blood_mrna',
+      name: 'Whole-blood aging mRNA replicated (Peters 2015 N=14,983)',
+      test: p => Boolean(p.aging_transcriptomics?.blood_direction),
+    },
+    {
+      id: 'brain_mrna',
+      name: 'Human brain aging mRNA replicated (Peters 2015)',
+      test: p => Boolean(p.aging_transcriptomics?.brain_direction),
+    },
+    {
+      id: 'dnam_mortality',
+      name: 'DNA methylation all-cause mortality CpGs (Bernabeu 2023 N=18,413)',
+      test: p => (p.epigenetic_methylation?.mortality_cpgs ?? 0) > 0,
+    },
+    {
+      id: 'dnam_aging',
+      name: 'DNA methylation aging EWAS & clocks (Bernabeu 2023 + Horvath)',
+      test: p => Boolean(p.epigenetic_methylation),
+    },
+    {
+      id: 'causal_genetics',
+      name: 'Human causal aging genetics (SMR / Clock GWAS / UKB)',
+      test: p => Boolean(p.causal_genetics),
+    },
+    {
+      id: 'well_ordered_pdb',
+      name: 'Well-ordered 3D structures with PDBs (AlphaFold v6)',
+      test: p => p.structure?.structural_class === 'well_ordered' && (p.structure?.pdb_count ?? 0) > 0,
+    },
+    {
+      id: 'clinical_non_essential',
+      name: 'Clinical-stage DepMap non-essential drug targets (Open Targets)',
+      test: p => Boolean(p.clinical && p.clinical.clinical_drug_count > 0 && p.clinical.is_essential === false),
+    },
+  ];
+
+  const raw = tracks.map(tr => {
+    const bgGenes: string[] = [];
+    const hitGenes: string[] = [];
+    for (const p of profiles) {
+      if (!tr.test(p)) continue;
+      bgGenes.push(p.symbol);
+      if (querySet.has(p.symbol.toUpperCase())) hitGenes.push(p.symbol);
+    }
+    const bg = bgGenes.length;
+    const ov = hitGenes.length;
+    const expected = (bg * qSize) / universe;
+    const fold = expected > 0 ? ov / expected : 0;
+    const pval = fisherRightTail(ov, bg, qSize, universe);
+    hitGenes.sort();
+    return {
+      id: tr.id,
+      name: tr.name,
+      overlap: ov,
+      background: bg,
+      fold_enrichment: fold,
+      p_value: pval,
+      fdr: 1,
+      genes: hitGenes,
+    };
+  });
+
+  const fdrs = benjaminiHochberg(raw.map(r => r.p_value));
+  return raw
+    .map((r, i) => ({ ...r, fdr: fdrs[i] }))
+    .filter(r => r.overlap > 0)
+    .sort((a, b) => a.p_value - b.p_value || b.overlap - a.overlap);
+}

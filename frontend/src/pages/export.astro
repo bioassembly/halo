@@ -87,6 +87,26 @@ const formats = [
         <td><a href={isPages ? sitePath('data/single-cell-expression.tsv') : sitePath('api/v1/export/cross-source/single-cell-expression.tsv')} download="single-cell-expression.tsv">single-cell-expression.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">3D structural druggability (UniProtKB + AlphaFold DB v6)</th>
+        <td>1,057 of 1,060 HALO human proteins mapped to reviewed Swiss-Prot accessions and AlphaFold DB v6 (CC BY 4.0): global mean pLDDT, intrinsically disordered residue fraction, protein family classification, and experimental PDB crystal/cryo-EM structure counts (877 targets with PDBs).</td>
+        <td><a href={isPages ? sitePath('data/structural-druggability.tsv') : sitePath('api/v1/export/cross-source/structural-druggability.tsv')} download="structural-druggability.tsv">structural-druggability.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Dietary restriction orthologs (HAGR GenDR Build 4, non-human)</th>
+        <td>36 HALO human aging genes mapped by exact NCBI Gene ID to HAGR GenDR Build 4 evolutionary dietary-restriction genetic manipulation orthologs across C. elegans, D. melanogaster, M. musculus and S. cerevisiae (CC BY 3.0, strictly separated from human clinical genetics).</td>
+        <td><a href={isPages ? sitePath('data/gendr-dietary-restriction.tsv') : sitePath('api/v1/export/cross-source/gendr-dietary-restriction.tsv')} download="gendr-dietary-restriction.tsv">gendr-dietary-restriction.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human chronological aging transcriptomics (Peters 2015 + Yamamoto 2022)</th>
+        <td>635 HALO genes with human mRNA chronological aging evidence (CC BY 4.0): 122 Bonferroni-replicated whole-blood transcripts (N=14,983; 54 up, 68 down), 55 brain-replicated genes, 581 GTEx V8 27-tissue age-variance genes, 22 age-heteroscedastic genes, and blood-mRNA vs plasma-protein directional concordance (23 discordant).</td>
+        <td><a href={isPages ? sitePath('data/human-aging-transcriptomics.tsv') : sitePath('api/v1/export/cross-source/human-aging-transcriptomics.tsv')} download="human-aging-transcriptomics.tsv">human-aging-transcriptomics.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human DNA methylation aging &amp; mortality CpGs (Bernabeu 2023 + Horvath 2013)</th>
+        <td>453 HALO genes mapped to epigenome-wide significant (p &lt; 3.6e-8) human DNA methylation aging and all-cause mortality CpGs (Generation Scotland N=18,413, CC BY 4.0) plus Horvath 2013 pan-tissue 353-CpG clock weights (CC BY 2.0): 55 all-cause mortality genes, 23 Horvath clock genes, 74 cAge clock genes, 265 linear and 289 non-linear CpG^2 age-EWAS genes.</td>
+        <td><a href={isPages ? sitePath('data/epigenetic-methylation.tsv') : sitePath('api/v1/export/cross-source/epigenetic-methylation.tsv')} download="epigenetic-methylation.tsv">epigenetic-methylation.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Clinical trial therapeutic-area precedence (Open Targets / ChEMBL)</th>
         <td>All 255 clinical-stage HALO targets classified into non-oncology approved/Phase 4 (116), non-oncology Phase 1-3 (73), oncology-only caution (56) and unspecified (10) trial precedence.</td>
         <td><a href={isPages ? sitePath('data/clinical-indications.tsv') : sitePath('api/v1/export/cross-source/clinical-indications.tsv')} download="clinical-indications.tsv">clinical-indications.tsv</a></td>

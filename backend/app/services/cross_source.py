@@ -40,6 +40,10 @@ CROSS_SOURCE_TABLES = (
     "nia-itp-outcomes",
     "drug-moa",
     "single-cell-expression",
+    "structural-druggability",
+    "gendr-dietary-restriction",
+    "human-aging-transcriptomics",
+    "epigenetic-methylation",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -805,6 +809,135 @@ def _single_cell_by_entrez() -> dict[str, dict]:
 
 
 @lru_cache(maxsize=1)
+def _structural_druggability_by_entrez() -> dict[str, dict]:
+    """Load UniProtKB Swiss-Prot + AlphaFold DB v6 (CC BY 4.0) 3D structural metrics."""
+    manifest = source_manifest()
+    meta = manifest.get("structural_druggability")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "uniprot_id": row["uniprot_id"],
+            "protein_length": int(row["protein_length"]),
+            "protein_class": row["protein_class"],
+            "pdb_count": int(row["pdb_count"]),
+            "alphafold_id": row["alphafold_id"] or None,
+            "alphafold_version": int(row["alphafold_version"]) if row["alphafold_version"] else None,
+            "mean_plddt": float(row["mean_plddt"]) if row["mean_plddt"] else None,
+            "very_high_pct": float(row["very_high_pct"]) if row["very_high_pct"] else None,
+            "confident_pct": float(row["confident_pct"]) if row["confident_pct"] else None,
+            "low_pct": float(row["low_pct"]) if row["low_pct"] else None,
+            "disordered_pct": float(row["disordered_pct"]) if row["disordered_pct"] else None,
+            "structural_class": row["structural_class"],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _gendr_by_entrez() -> dict[str, dict]:
+    """Load HAGR GenDR Build 4 (CC BY 3.0) non-human dietary restriction orthologs."""
+    manifest = source_manifest()
+    meta = manifest.get("gendr_dietary_restriction")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        out[row["entrez"]] = {
+            "species_count": int(row["species_count"]),
+            "record_count": int(row["record_count"]),
+            "species": [s for s in row["species"].split("|") if s],
+            "model_genes": [g for g in row["model_genes"].split("|") if g],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _aging_transcriptomics_by_entrez() -> dict[str, dict]:
+    """Load Peters 2015 (N=14,983 blood/brain/immune) + Yamamoto 2022 (GTEx V8 27 tissues) CC BY 4.0 aging mRNA."""
+    manifest = source_manifest()
+    meta = manifest.get("human_aging_transcriptomics")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        top_tissues: list[dict] = []
+        for item in row["gtex_top_tissues"].split("|"):
+            if ":" not in item:
+                continue
+            tname, r2s = item.rsplit(":", 1)
+            try:
+                top_tissues.append({"tissue": tname, "age_r2": float(r2s)})
+            except ValueError:
+                continue
+        out[row["entrez"]] = {
+            "blood_direction": row["blood_direction"] or None,
+            "blood_meta_z": float(row["blood_meta_z"]) if row["blood_meta_z"] else None,
+            "blood_meta_p": float(row["blood_meta_p"]) if row["blood_meta_p"] else None,
+            "brain_direction": row["brain_direction"] or None,
+            "brain_regions": [r for r in row["brain_regions"].split("|") if r],
+            "immune_subsets": [s for s in row["immune_subsets"].split("|") if s],
+            "gtex_age_tissue_count": int(row["gtex_age_tissue_count"]),
+            "gtex_max_age_r2": float(row["gtex_max_age_r2"]) if row["gtex_max_age_r2"] else None,
+            "gtex_top_tissues": top_tissues,
+            "age_heteroscedasticity": row["age_heteroscedasticity"] == "YES",
+            "het_tissues": [t for t in row["het_tissues"].split("|") if t],
+        }
+    return out
+
+
+def _annotate_aging_transcriptomics(tx: dict | None, plasma: dict | None) -> dict | None:
+    """Attach blood-mRNA vs circulating-plasma-protein directional concordance."""
+    if not tx:
+        return None
+    concordance: str | None = None
+    bd = tx.get("blood_direction")
+    pd = plasma.get("direction") if plasma else None
+    if bd == "replicated_up" and pd == "increases":
+        concordance = "concordant_up"
+    elif bd == "replicated_down" and pd == "decreases":
+        concordance = "concordant_down"
+    elif (bd == "replicated_up" and pd == "decreases") or (bd == "replicated_down" and pd == "increases"):
+        concordance = "discordant"
+    return {**tx, "plasma_mrna_concordance": concordance}
+
+
+@lru_cache(maxsize=1)
+def _epigenetic_methylation_by_entrez() -> dict[str, dict]:
+    """Load Bernabeu 2023 (N=18,413 EWAS/mortality/cAge, CC BY 4.0) + Horvath 2013 (CC BY 2.0) CpG annotations."""
+    manifest = source_manifest()
+    meta = manifest.get("epigenetic_methylation")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        horvath_probes: list[dict] = []
+        for item in row["horvath_cpgs"].split("|"):
+            if ":" not in item:
+                continue
+            cpg, coef_s = item.split(":", 1)
+            try:
+                horvath_probes.append({"cpg": cpg, "coef": float(coef_s)})
+            except ValueError:
+                continue
+        out[row["entrez"]] = {
+            "tier": row["epigenetic_tier"],
+            "linear_age_cpgs": int(row["linear_age_cpgs"]),
+            "linear_direction": row["linear_direction"] or None,
+            "top_linear_cpg": row["top_linear_cpg"] or None,
+            "nonlinear_age_cpgs": int(row["nonlinear_age_cpgs"]),
+            "top_nonlinear_cpg": row["top_nonlinear_cpg"] or None,
+            "mortality_cpgs": int(row["mortality_cpgs"]),
+            "top_mortality_cpg": row["top_mortality_cpg"] or None,
+            "mortality_max_abs_loghr": float(row["mortality_max_abs_loghr"]) if row["mortality_max_abs_loghr"] else None,
+            "horvath_cpgs": horvath_probes,
+            "cage_clock_count": int(row["cage_clock_count"]),
+            "cage_clock_cpgs": [c for c in row["cage_clock_cpgs"].split("|") if c],
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
 def _signor_rows() -> tuple[list[dict], list[dict]]:
     manifest = source_manifest()
     meta = manifest.get("signor")
@@ -1229,6 +1362,10 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     causal_gen_map = _causal_aging_genetics_by_entrez()
     drug_moa_map = _drug_moa_by_entrez()
     single_cell_map = _single_cell_by_entrez()
+    structure_map = _structural_druggability_by_entrez()
+    gendr_map = _gendr_by_entrez()
+    tx_map = _aging_transcriptomics_by_entrez()
+    epi_map = _epigenetic_methylation_by_entrez()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -1306,6 +1443,10 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             prof["cellage_effect"],
         )
         prof["single_cell"] = single_cell_map.get(entrez)
+        prof["structure"] = structure_map.get(entrez)
+        prof["gendr"] = gendr_map.get(entrez)
+        prof["aging_transcriptomics"] = _annotate_aging_transcriptomics(tx_map.get(entrez), prof["plasma_biomarker"])
+        prof["epigenetic_methylation"] = epi_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -1420,6 +1561,45 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "cell_type_specific": sum(1 for v in single_cell_map.values() if v["breadth"] == "cell_type_specific"),
                 "lineage_enriched": sum(1 for v in single_cell_map.values() if v["breadth"] == "lineage_enriched"),
                 "broad": sum(1 for v in single_cell_map.values() if v["breadth"] == "broad"),
+            },
+            "structural_druggability": {
+                "release": manifest["structural_druggability"]["build"],
+                "license": manifest["structural_druggability"]["license"],
+                "genes": len(structure_map),
+                "well_ordered": sum(1 for v in structure_map.values() if v["structural_class"] == "well_ordered"),
+                "mixed_domain": sum(1 for v in structure_map.values() if v["structural_class"] == "mixed_domain"),
+                "highly_disordered": sum(1 for v in structure_map.values() if v["structural_class"] == "highly_disordered"),
+                "with_pdb": sum(1 for v in structure_map.values() if v["pdb_count"] > 0),
+            },
+            "gendr_dietary_restriction": {
+                "build": manifest["gendr_dietary_restriction"]["build"],
+                "license": manifest["gendr_dietary_restriction"]["license"],
+                "genes": len(gendr_map),
+            },
+            "human_aging_transcriptomics": {
+                "release": manifest["human_aging_transcriptomics"]["build"],
+                "license": manifest["human_aging_transcriptomics"]["license"],
+                "genes": len(tx_map),
+                "blood_replicated": sum(1 for v in tx_map.values() if v["blood_direction"]),
+                "blood_up": sum(1 for v in tx_map.values() if v["blood_direction"] == "replicated_up"),
+                "blood_down": sum(1 for v in tx_map.values() if v["blood_direction"] == "replicated_down"),
+                "brain_replicated": sum(1 for v in tx_map.values() if v["brain_direction"]),
+                "gtex_multi_tissue": sum(1 for v in tx_map.values() if v["gtex_age_tissue_count"] >= 3),
+                "heteroscedastic": sum(1 for v in tx_map.values() if v["age_heteroscedasticity"]),
+                "plasma_discordant": sum(
+                    1 for p in gene_profiles.values()
+                    if (p.get("aging_transcriptomics") or {}).get("plasma_mrna_concordance") == "discordant"
+                ),
+            },
+            "epigenetic_methylation": {
+                "release": manifest["epigenetic_methylation"]["build"],
+                "license": manifest["epigenetic_methylation"]["license"],
+                "genes": len(epi_map),
+                "mortality_ewas": sum(1 for v in epi_map.values() if v["mortality_cpgs"] > 0),
+                "horvath_clock": sum(1 for v in epi_map.values() if v["horvath_cpgs"]),
+                "cage_clock": sum(1 for v in epi_map.values() if v["cage_clock_count"] > 0),
+                "linear_age_ewas": sum(1 for v in epi_map.values() if v["linear_age_cpgs"] > 0),
+                "nonlinear_age_ewas": sum(1 for v in epi_map.values() if v["nonlinear_age_cpgs"] > 0),
             },
         },
         "processes": processes,
@@ -2509,7 +2689,7 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 "|".join(f"{d['name']}({d['action']})" for d in dm["top_inhibitors"]),
                 "|".join(f"{d['name']}({d['action']})" for d in dm["top_agonists"]),
             ])
-    else:  # single-cell-expression
+    elif table == "single-cell-expression":
         writer.writerow([
             "gene_symbol", "ncbi_gene_id", "tau", "breadth", "detected_cell_types", "total_cell_types",
             "dominant_lineage", "top_cell_type", "top_ncpm",
@@ -2524,6 +2704,84 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 sc["detected_cell_types"], sc["total_cell_types"], sc["dominant_lineage"],
                 sc["top_cell_type"] or "", f"{sc['top_ncpm']:.1f}",
                 *(f"{sc['cells'][c]:.1f}" for c in _SINGLE_CELL_CANONICAL),
+            ])
+    elif table == "structural-druggability":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "uniprot_id", "protein_length", "protein_class",
+            "pdb_count", "alphafold_id", "alphafold_version", "mean_plddt",
+            "very_high_pct", "confident_pct", "low_pct", "disordered_pct", "structural_class",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            st = prof.get("structure")
+            if not st:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, st["uniprot_id"], st["protein_length"], st["protein_class"],
+                st["pdb_count"], st["alphafold_id"] or "", st["alphafold_version"] or "",
+                f"{st['mean_plddt']:.2f}" if st["mean_plddt"] is not None else "",
+                f"{st['very_high_pct']:.3f}" if st["very_high_pct"] is not None else "",
+                f"{st['confident_pct']:.3f}" if st["confident_pct"] is not None else "",
+                f"{st['low_pct']:.3f}" if st["low_pct"] is not None else "",
+                f"{st['disordered_pct']:.3f}" if st["disordered_pct"] is not None else "",
+                st["structural_class"],
+            ])
+    elif table == "gendr-dietary-restriction":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "species_count", "record_count", "species", "model_genes",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            gd = prof.get("gendr")
+            if not gd:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, gd["species_count"], gd["record_count"],
+                "|".join(gd["species"]), "|".join(gd["model_genes"]),
+            ])
+    elif table == "human-aging-transcriptomics":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "blood_direction", "blood_meta_z", "blood_meta_p",
+            "brain_direction", "brain_regions", "immune_subsets",
+            "gtex_age_tissue_count", "gtex_max_age_r2", "gtex_top_tissues",
+            "age_heteroscedasticity", "het_tissues", "plasma_mrna_concordance",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            tx = prof.get("aging_transcriptomics")
+            if not tx:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, tx["blood_direction"] or "",
+                f"{tx['blood_meta_z']:.3f}" if tx["blood_meta_z"] is not None else "",
+                f"{tx['blood_meta_p']:.3e}" if tx["blood_meta_p"] is not None else "",
+                tx["brain_direction"] or "",
+                "|".join(tx["brain_regions"]),
+                "|".join(tx["immune_subsets"]),
+                tx["gtex_age_tissue_count"],
+                f"{tx['gtex_max_age_r2']:.4f}" if tx["gtex_max_age_r2"] is not None else "",
+                "|".join(f"{t['tissue']}:{t['age_r2']:.3f}" for t in tx["gtex_top_tissues"]),
+                "YES" if tx["age_heteroscedasticity"] else "NO",
+                "|".join(tx["het_tissues"]),
+                tx["plasma_mrna_concordance"] or "",
+            ])
+    else:  # epigenetic-methylation
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "epigenetic_tier",
+            "linear_age_cpgs", "linear_direction", "top_linear_cpg",
+            "nonlinear_age_cpgs", "top_nonlinear_cpg",
+            "mortality_cpgs", "top_mortality_cpg", "mortality_max_abs_loghr",
+            "horvath_cpgs", "cage_clock_count", "cage_clock_cpgs",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            ep = prof.get("epigenetic_methylation")
+            if not ep:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, ep["tier"],
+                ep["linear_age_cpgs"], ep["linear_direction"] or "", ep["top_linear_cpg"] or "",
+                ep["nonlinear_age_cpgs"], ep["top_nonlinear_cpg"] or "",
+                ep["mortality_cpgs"], ep["top_mortality_cpg"] or "",
+                f"{ep['mortality_max_abs_loghr']:.4f}" if ep["mortality_max_abs_loghr"] is not None else "",
+                "|".join(f"{h['cpg']}:{h['coef']:+.4f}" for h in ep["horvath_cpgs"]),
+                ep["cage_clock_count"], "|".join(ep["cage_clock_cpgs"]),
             ])
     return buf.getvalue()
 
@@ -2557,6 +2815,10 @@ def filter_targets(
     causal_genetics: str = "",
     moa: str = "",
     single_cell: str = "",
+    structure: str = "",
+    has_gendr: bool = False,
+    transcriptomics: str = "",
+    methylation: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -2713,6 +2975,48 @@ def filter_targets(
                 continue
         if single_cell == "low_cardio_neuro" and not (sc and sc["cells"]["cardiomyocytes"] < 10.0 and sc["cells"]["brain_neurons"] < 10.0):
             continue
+        st = prof.get("structure")
+        if structure in ("well_ordered", "mixed_domain", "highly_disordered") and not (st and st["structural_class"] == structure):
+            continue
+        if structure == "has_pdb" and not (st and st["pdb_count"] > 0):
+            continue
+        if structure in ("kinase", "receptor_channel", "enzyme", "transcription_chromatin", "secreted_ligand", "chaperone"):
+            if not (st and st["protein_class"] == structure):
+                continue
+        if has_gendr and not prof.get("gendr"):
+            continue
+        tx = prof.get("aging_transcriptomics")
+        if transcriptomics == "replicated_blood" and not (tx and tx["blood_direction"]):
+            continue
+        if transcriptomics == "replicated_up" and not (tx and tx["blood_direction"] == "replicated_up"):
+            continue
+        if transcriptomics == "replicated_down" and not (tx and tx["blood_direction"] == "replicated_down"):
+            continue
+        if transcriptomics == "brain_aging" and not (tx and tx["brain_direction"]):
+            continue
+        if transcriptomics == "gtex_multi_tissue" and not (tx and tx["gtex_age_tissue_count"] >= 3):
+            continue
+        if transcriptomics == "heteroscedastic" and not (tx and tx["age_heteroscedasticity"]):
+            continue
+        if transcriptomics == "plasma_discordant" and not (tx and tx.get("plasma_mrna_concordance") == "discordant"):
+            continue
+        ep = prof.get("epigenetic_methylation")
+        if methylation == "any" and not ep:
+            continue
+        if methylation == "mortality_ewas" and not (ep and ep["mortality_cpgs"] > 0):
+            continue
+        if methylation == "horvath_clock" and not (ep and ep["horvath_cpgs"]):
+            continue
+        if methylation == "cage_clock" and not (ep and ep["cage_clock_count"] > 0):
+            continue
+        if methylation == "linear_age" and not (ep and ep["linear_age_cpgs"] > 0):
+            continue
+        if methylation == "hypermethylated" and not (ep and ep["linear_direction"] == "hypermethylated"):
+            continue
+        if methylation == "hypomethylated" and not (ep and ep["linear_direction"] == "hypomethylated"):
+            continue
+        if methylation == "nonlinear_age" and not (ep and ep["nonlinear_age_cpgs"] > 0):
+            continue
         if needle and not any(
             needle in str(val).casefold()
             for val in (
@@ -2778,11 +3082,12 @@ def causal_cascade(
     *,
     gene: str = "",
     compound: str = "",
+    targets: str = "",
     action: str = "inhibit",
     depth: int = 2,
     direct_only: bool = False,
 ) -> dict:
-    """Propagate signed 1-to-2-hop SIGNOR causal perturbations from a gene or curated compound."""
+    """Propagate signed 1-to-2-hop SIGNOR causal perturbations from a gene, curated compound, or custom multi-target stack."""
     depth = max(1, min(2, depth))
     if action not in ("inhibit", "activate"):
         raise ValueError("action must be 'inhibit' or 'activate'")
@@ -2808,7 +3113,48 @@ def causal_cascade(
     seed_mode = "gene"
     compound_info = None
 
-    if compound.strip():
+    if targets.strip():
+        seed_mode = "multi_target"
+        raw_items = [item.strip() for item in targets.split(",") if item.strip()]
+        if not raw_items:
+            raise ValueError("Provide at least one target in 'targets' (e.g. 'inhibit:BCL2,inhibit:BCL2L1')")
+        if len(raw_items) > 6:
+            raise ValueError("Custom multi-target perturbation supports at most 6 targets")
+        by_seed_id: dict[str, dict] = {}
+        for item in raw_items:
+            if ":" in item:
+                head, tail = item.split(":", 1)
+                act = head.strip().lower()
+                sym = tail.strip()
+                if act not in ("inhibit", "activate"):
+                    raise ValueError(f"Target action must be 'inhibit' or 'activate', got '{act}'")
+            else:
+                act = action
+                sym = item
+            hit = lookup_gene(sym)
+            if not hit:
+                raise LookupError(f"No atlas gene matches target: {sym}")
+            entrez, prof = hit
+            init_sign = -1 if act == "inhibit" else 1
+            if prof["id"] in by_seed_id:
+                existing = by_seed_id[prof["id"]]
+                if existing["initial_sign"] != init_sign:
+                    existing["initial_sign"] = 0
+                    existing["initial_state"] = "conflicting"
+                    existing["polarity"] = "mixed"
+                continue
+            by_seed_id[prof["id"]] = {
+                "id": prof["id"],
+                "symbol": prof["symbol"],
+                "entrez": entrez,
+                "initial_sign": init_sign,
+                "initial_state": "decreased" if init_sign < 0 else "increased",
+                "polarity": "inhibits" if init_sign < 0 else "activates",
+                "mechanisms": [],
+                "pmids": [],
+            }
+        seeds.extend(by_seed_id.values())
+    elif compound.strip():
         seed_mode = "compound"
         needle = compound.strip().casefold()
         matches = [
@@ -2853,7 +3199,7 @@ def causal_cascade(
             "pmids": [],
         })
     else:
-        raise ValueError("Provide either 'gene' or 'compound'")
+        raise ValueError("Provide 'gene', 'compound', or 'targets'")
 
     seed_ids = {s["id"] for s in seeds}
     reached_hop: dict[str, int] = {}
@@ -3062,7 +3408,7 @@ def causal_cascade(
 
     return {
         "mode": seed_mode,
-        "action": action if seed_mode == "gene" else "compound",
+        "action": action if seed_mode == "gene" else seed_mode,
         "depth": depth,
         "direct_only": direct_only,
         "compound": compound_info,
@@ -3107,18 +3453,21 @@ def combination_cascade(
     *,
     a_gene: str = "",
     a_compound: str = "",
+    a_targets: str = "",
     a_action: str = "inhibit",
     b_gene: str = "",
     b_compound: str = "",
+    b_targets: str = "",
     b_action: str = "inhibit",
     depth: int = 2,
     direct_only: bool = False,
 ) -> dict:
-    """Compare two simultaneous signed SIGNOR perturbations to surface convergence, opposing buffering and feedback-loop interception."""
+    """Compare two simultaneous signed SIGNOR perturbations (single gene, compound, or custom multi-target stacks)."""
     arm_a = causal_cascade(
         payload,
         gene=a_gene,
         compound=a_compound,
+        targets=a_targets,
         action=a_action,
         depth=depth,
         direct_only=direct_only,
@@ -3127,6 +3476,7 @@ def combination_cascade(
         payload,
         gene=b_gene,
         compound=b_compound,
+        targets=b_targets,
         action=b_action,
         depth=depth,
         direct_only=direct_only,
@@ -3139,6 +3489,11 @@ def combination_cascade(
     def _arm_label(res: dict) -> str:
         if res["mode"] == "compound" and res["compound"]:
             return res["compound"]["compound"]
+        if res["mode"] == "multi_target":
+            return " + ".join(
+                f"{s['symbol']}{'-' if s['initial_state'] == 'decreased' else '+'}"
+                for s in res["seeds"][:4]
+            )
         return f"{res['action'].capitalize()} {res['seeds'][0]['symbol']}"
 
     def _node_map(res: dict) -> dict[str, dict]:
@@ -3678,6 +4033,27 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
         f"- **Curated safety liabilities ({clin.get('safety_liability_count', 0)}):** {', '.join(clin.get('safety_events', [])) or 'None recorded'}",
         f"- **Subcellular accessibility:** secreted={'YES' if clin.get('is_secreted') else 'NO'}, membrane={'YES' if clin.get('is_membrane') else 'NO'}"
         + (f" ({', '.join(clin.get('subcellular_locations', []))})" if clin.get("subcellular_locations") else ""),
+        "- **3D structural druggability (UniProtKB + AlphaFold DB v6, CC BY 4.0):** "
+        + (
+            (
+                f"{prof['structure']['structural_class'].replace('_', ' ')} ({prof['structure']['protein_class'].replace('_', ' ')}, "
+                f"{prof['structure']['protein_length']} aa, UniProt {prof['structure']['uniprot_id']})"
+                + (
+                    f"; AlphaFold v{prof['structure']['alphafold_version']} mean pLDDT={prof['structure']['mean_plddt']:.1f}, "
+                    f"disordered={prof['structure']['disordered_pct'] * 100:.1f}%"
+                    if prof["structure"]["mean_plddt"] is not None and prof["structure"]["disordered_pct"] is not None
+                    else ""
+                )
+                + f"; experimental PDB structures: {prof['structure']['pdb_count']}"
+            )
+            if prof.get("structure") else "Not mapped in UniProtKB / AlphaFold DB v6"
+        ),
+        "- **Dietary restriction orthologs (HAGR GenDR 4, non-human models, CC BY 3.0):** "
+        + (
+            f"{prof['gendr']['record_count']} manipulation records across {prof['gendr']['species_count']} species "
+            f"({', '.join(prof['gendr']['model_genes'][:4])})"
+            if prof.get("gendr") else "Not listed in HAGR GenDR 4"
+        ),
         "- **Human organ expression window (GTEx via Open Targets 26.09):** "
         + (
             f"{prof['tissue_expression']['breadth'].replace('_', ' ')} ({prof['tissue_expression']['expressed_organs']}/10 aging organs >= 1 TPM)"
@@ -3695,6 +4071,52 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
                 + f"; cardiomyocytes={prof['single_cell']['cells']['cardiomyocytes']:.1f}, brain neurons={prof['single_cell']['cells']['brain_neurons']:.1f} nCPM"
             )
             if prof.get("single_cell") else "Not mapped in HPA 26.0 single-cell atlas"
+        ),
+        "- **Human chronological aging mRNA (Peters 2015 N=14,983 blood/brain + Yamamoto 2022 GTEx V8 27 tissues, CC BY 4.0):** "
+        + (
+            (
+                "; ".join(
+                    part for part in (
+                        (
+                            f"whole blood {prof['aging_transcriptomics']['blood_direction'].replace('_', ' ')} "
+                            f"(Z={prof['aging_transcriptomics']['blood_meta_z']:+.2f})"
+                        )
+                        if prof["aging_transcriptomics"]["blood_direction"] else "",
+                        f"brain: {', '.join(prof['aging_transcriptomics']['brain_regions'])}"
+                        if prof["aging_transcriptomics"]["brain_regions"] else "",
+                        (
+                            f"GTEx V8 age variance in {prof['aging_transcriptomics']['gtex_age_tissue_count']} tissues "
+                            f"(max R2={prof['aging_transcriptomics']['gtex_max_age_r2']:.3f} in {prof['aging_transcriptomics']['gtex_top_tissues'][0]['tissue']})"
+                        )
+                        if prof["aging_transcriptomics"]["gtex_age_tissue_count"] > 0 and prof["aging_transcriptomics"]["gtex_top_tissues"] else "",
+                        f"age-heteroscedastic ({', '.join(prof['aging_transcriptomics']['het_tissues'][:3])})"
+                        if prof["aging_transcriptomics"]["age_heteroscedasticity"] else "",
+                        f"mRNA vs plasma protein: {prof['aging_transcriptomics']['plasma_mrna_concordance'].replace('_', ' ')}"
+                        if prof["aging_transcriptomics"].get("plasma_mrna_concordance") else "",
+                    )
+                    if part
+                )
+            )
+            if prof.get("aging_transcriptomics") else "No significant human aging mRNA signal in Peters 2015 or Yamamoto 2022"
+        ),
+        "- **Human DNA methylation aging & mortality CpGs (Bernabeu 2023 N=18,413 + Horvath 2013, CC BY):** "
+        + (
+            "; ".join(
+                part for part in (
+                    f"all-cause mortality EWAS: {prof['epigenetic_methylation']['mortality_cpgs']} CpGs (top {prof['epigenetic_methylation']['top_mortality_cpg']})"
+                    if prof["epigenetic_methylation"]["mortality_cpgs"] > 0 else "",
+                    f"Horvath 2013 pan-tissue clock: {', '.join(h['cpg'] for h in prof['epigenetic_methylation']['horvath_cpgs'])}"
+                    if prof["epigenetic_methylation"]["horvath_cpgs"] else "",
+                    f"Bernabeu cAge clock: {prof['epigenetic_methylation']['cage_clock_count']} CpGs"
+                    if prof["epigenetic_methylation"]["cage_clock_count"] > 0 else "",
+                    f"linear age EWAS: {prof['epigenetic_methylation']['linear_age_cpgs']} CpGs ({prof['epigenetic_methylation']['linear_direction']}, top {prof['epigenetic_methylation']['top_linear_cpg']})"
+                    if prof["epigenetic_methylation"]["linear_age_cpgs"] > 0 else "",
+                    f"non-linear CpG^2 age EWAS: {prof['epigenetic_methylation']['nonlinear_age_cpgs']} CpGs (top {prof['epigenetic_methylation']['top_nonlinear_cpg']})"
+                    if prof["epigenetic_methylation"]["nonlinear_age_cpgs"] > 0 else "",
+                )
+                if part
+            )
+            if prof.get("epigenetic_methylation") else "No epigenome-wide significant CpG recorded in Bernabeu 2023 or Horvath 2013"
         ),
         "- **Human plasma aging biomarker (Oh 2023 Nature + UKB ProtAge 2024, CC BY 4.0):** "
         + (

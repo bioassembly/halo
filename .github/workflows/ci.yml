@@ -30,9 +30,12 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: make test
-      - run: .venv/bin/ruff check backend
+      - run: .venv/bin/python scripts/verify_manifest.py
+      - run: .venv/bin/ruff check backend halo_aging scripts examples
       - run: pipx run --spec cffconvert==2.0.0 cffconvert --validate
       - run: make pages
+      - run: .venv/bin/python examples/halo_client.py --data-dir frontend/pages-dist/data
+      - run: .venv/bin/python -m halo_aging --data-dir frontend/pages-dist/data summary
       - run: node frontend/pw-pages-smoke.cjs
       - name: Check GitHub Pages configuration
         id: pages

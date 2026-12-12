@@ -118,6 +118,10 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "nia-itp-outcomes": 54,
         "drug-moa": 255,
         "single-cell-expression": 1058,
+        "structural-druggability": 1057,
+        "gendr-dietary-restriction": 36,
+        "human-aging-transcriptomics": 635,
+        "epigenetic-methylation": 453,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -282,6 +286,45 @@ def test_targets_api_filters_across_seven_source_layers():
     dossier_md = client.get("/api/v1/targets/MTOR/dossier", params={"format": "markdown"})
     assert dossier_md.status_code == 200
     assert "# HALO Translational Target Validation Dossier: MTOR" in dossier_md.text
+    assert "AlphaFold v6" in dossier_md.text
+    assert "GenDR 4" in dossier_md.text
+    ordered = client.get("/api/v1/targets", params={"structure": "well_ordered"}).json()
+    assert ordered["total"] == 576
+    assert any(r["symbol"] == "MTOR" for r in ordered["rows"])
+    ordered_mif = client.get("/api/v1/targets", params={"structure": "well_ordered", "q": "MIF"}).json()
+    assert any(r["symbol"] == "MIF" and r["structure"]["pdb_count"] > 100 for r in ordered_mif["rows"])
+    gendr = client.get("/api/v1/targets", params={"has_gendr": "true"}).json()
+    assert gendr["total"] == 36
+    assert {"MTOR", "SIRT1", "IGF1R"} <= {r["symbol"] for r in gendr["rows"]}
+    tx_blood = client.get("/api/v1/targets", params={"transcriptomics": "replicated_blood"}).json()
+    assert tx_blood["total"] == 122
+    tx_disc = client.get("/api/v1/targets", params={"transcriptomics": "plasma_discordant"}).json()
+    assert tx_disc["total"] == 23
+    assert {"MIF", "AKR1B1", "CDKN1A"} <= {r["symbol"] for r in tx_disc["rows"]}
+    tx_brain = client.get("/api/v1/targets", params={"transcriptomics": "brain_aging"}).json()
+    assert tx_brain["total"] == 55
+    tx_gtex = client.get("/api/v1/targets", params={"transcriptomics": "gtex_multi_tissue"}).json()
+    assert tx_gtex["total"] == 98
+    tx_het = client.get("/api/v1/targets", params={"transcriptomics": "heteroscedastic"}).json()
+    assert tx_het["total"] == 22
+    mif_dossier_md = client.get("/api/v1/targets/MIF/dossier", params={"format": "markdown"})
+    assert mif_dossier_md.status_code == 200
+    assert "mRNA vs plasma protein: discordant" in mif_dossier_md.text
+    ep_mort = client.get("/api/v1/targets", params={"methylation": "mortality_ewas"}).json()
+    assert ep_mort["total"] == 55
+    ep_mort_foxo3 = client.get("/api/v1/targets", params={"methylation": "mortality_ewas", "q": "FOXO3"}).json()
+    assert any(r["symbol"] == "FOXO3" and r["epigenetic_methylation"]["mortality_cpgs"] == 1 for r in ep_mort_foxo3["rows"])
+    ep_horvath = client.get("/api/v1/targets", params={"methylation": "horvath_clock"}).json()
+    assert ep_horvath["total"] == 23
+    assert any(r["symbol"] == "PRKAA2" for r in ep_horvath["rows"])
+    combo_multi = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_targets": "inhibit:BCL2,inhibit:BCL2L1", "b_targets": "inhibit:SRC,inhibit:ABL1"},
+    ).json()
+    assert combo_multi["arm_a"]["mode"] == "multi_target"
+    assert combo_multi["arm_b"]["mode"] == "multi_target"
+    assert "BCL2-" in combo_multi["arm_a"]["label"] and "SRC-" in combo_multi["arm_b"]["label"]
+    assert combo_multi["summary"]["union_genes"] > 20
     assert client.get("/api/v1/targets/no-such-gene/dossier").status_code == 404
     sm_tsv = client.get("/api/v1/export/cross-source/senmayo-sasp.tsv")
     assert sm_tsv.status_code == 200
@@ -315,6 +358,11 @@ def test_causal_cascade_api_propagates_signed_gene_and_compound_effects():
     assert rapa["mode"] == "compound"
     assert rapa["compound"]["drugage"]["name"] == "Rapamycin"
     assert rapa["summary"]["total_reached"] > 200
+
+    multi = client.get("/api/v1/cascade", params={"targets": "inhibit:BCL2,inhibit:BCL2L1", "depth": 2}).json()
+    assert multi["mode"] == "multi_target"
+    assert {s["symbol"] for s in multi["seeds"]} == {"BCL2", "BCL2L1"}
+    assert multi["summary"]["total_reached"] > 5
 
     assert client.get("/api/v1/cascade", params={"gene": "no-such-gene"}).status_code == 404
     assert client.get("/api/v1/cascade").status_code == 422

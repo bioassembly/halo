@@ -94,6 +94,20 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     `- **Human cancer-driver flag (Open Targets / IntOGen):** ${clin?.is_cancer_driver ? 'YES (review oncology risk)' : 'No'}`,
     `- **Curated safety liabilities (${clin?.safety_liability_count ?? 0}):** ${clin?.safety_events.join(', ') || 'None recorded'}`,
     `- **Subcellular accessibility:** secreted=${clin?.is_secreted ? 'YES' : 'NO'}, membrane=${clin?.is_membrane ? 'YES' : 'NO'}${clin?.subcellular_locations?.length ? ` (${clin.subcellular_locations.join(', ')})` : ''}`,
+    `- **3D structural druggability (UniProtKB + AlphaFold DB v6, CC BY 4.0):** ${
+      prof.structure
+        ? `${prof.structure.structural_class.replaceAll('_', ' ')} (${prof.structure.protein_class.replaceAll('_', ' ')}, ${prof.structure.protein_length} aa, UniProt ${prof.structure.uniprot_id})${
+            prof.structure.mean_plddt != null && prof.structure.disordered_pct != null
+              ? `; AlphaFold v${prof.structure.alphafold_version ?? 6} mean pLDDT=${prof.structure.mean_plddt.toFixed(1)}, disordered=${(prof.structure.disordered_pct * 100).toFixed(1)}%`
+              : ''
+          }; experimental PDB structures: ${prof.structure.pdb_count}`
+        : 'Not mapped in UniProtKB / AlphaFold DB v6'
+    }`,
+    `- **Dietary restriction orthologs (HAGR GenDR 4, non-human models, CC BY 3.0):** ${
+      prof.gendr
+        ? `${prof.gendr.record_count} manipulation records across ${prof.gendr.species_count} species (${prof.gendr.model_genes.slice(0, 4).join(', ')})`
+        : 'Not listed in HAGR GenDR 4'
+    }`,
     `- **Human organ expression window (GTEx via Open Targets 26.09):** ${
       prof.tissue_expression
         ? `${prof.tissue_expression.breadth.replaceAll('_', ' ')} (${prof.tissue_expression.expressed_organs}/10 aging organs >= 1 TPM)${
@@ -109,6 +123,48 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
             prof.single_cell.top_cell_type ? `; top cell: ${prof.single_cell.top_cell_type} (${prof.single_cell.top_ncpm.toFixed(1)} nCPM)` : ''
           }; cardiomyocytes=${(prof.single_cell.cells.cardiomyocytes ?? 0).toFixed(1)}, brain neurons=${(prof.single_cell.cells.brain_neurons ?? 0).toFixed(1)} nCPM`
         : 'Not mapped in HPA 26.0 single-cell atlas'
+    }`,
+    `- **Human chronological aging mRNA (Peters 2015 N=14,983 blood/brain + Yamamoto 2022 GTEx V8 27 tissues, CC BY 4.0):** ${
+      prof.aging_transcriptomics
+        ? [
+            prof.aging_transcriptomics.blood_direction && prof.aging_transcriptomics.blood_meta_z != null
+              ? `whole blood ${prof.aging_transcriptomics.blood_direction.replaceAll('_', ' ')} (Z=${prof.aging_transcriptomics.blood_meta_z >= 0 ? '+' : ''}${prof.aging_transcriptomics.blood_meta_z.toFixed(2)})`
+              : '',
+            prof.aging_transcriptomics.brain_regions.length
+              ? `brain: ${prof.aging_transcriptomics.brain_regions.join(', ')}`
+              : '',
+            prof.aging_transcriptomics.gtex_age_tissue_count > 0 && prof.aging_transcriptomics.gtex_top_tissues.length && prof.aging_transcriptomics.gtex_max_age_r2 != null
+              ? `GTEx V8 age variance in ${prof.aging_transcriptomics.gtex_age_tissue_count} tissues (max R2=${prof.aging_transcriptomics.gtex_max_age_r2.toFixed(3)} in ${prof.aging_transcriptomics.gtex_top_tissues[0].tissue})`
+              : '',
+            prof.aging_transcriptomics.age_heteroscedasticity
+              ? `age-heteroscedastic (${prof.aging_transcriptomics.het_tissues.slice(0, 3).join(', ')})`
+              : '',
+            prof.aging_transcriptomics.plasma_mrna_concordance
+              ? `mRNA vs plasma protein: ${prof.aging_transcriptomics.plasma_mrna_concordance.replaceAll('_', ' ')}`
+              : '',
+          ].filter(Boolean).join('; ')
+        : 'No significant human aging mRNA signal in Peters 2015 or Yamamoto 2022'
+    }`,
+    `- **Human DNA methylation aging & mortality CpGs (Bernabeu 2023 N=18,413 + Horvath 2013, CC BY):** ${
+      prof.epigenetic_methylation
+        ? [
+            prof.epigenetic_methylation.mortality_cpgs > 0
+              ? `all-cause mortality EWAS: ${prof.epigenetic_methylation.mortality_cpgs} CpGs (top ${prof.epigenetic_methylation.top_mortality_cpg ?? ''})`
+              : '',
+            prof.epigenetic_methylation.horvath_cpgs.length
+              ? `Horvath 2013 pan-tissue clock: ${prof.epigenetic_methylation.horvath_cpgs.map(h => h.cpg).join(', ')}`
+              : '',
+            prof.epigenetic_methylation.cage_clock_count > 0
+              ? `Bernabeu cAge clock: ${prof.epigenetic_methylation.cage_clock_count} CpGs`
+              : '',
+            prof.epigenetic_methylation.linear_age_cpgs > 0
+              ? `linear age EWAS: ${prof.epigenetic_methylation.linear_age_cpgs} CpGs (${prof.epigenetic_methylation.linear_direction ?? ''}, top ${prof.epigenetic_methylation.top_linear_cpg ?? ''})`
+              : '',
+            prof.epigenetic_methylation.nonlinear_age_cpgs > 0
+              ? `non-linear CpG^2 age EWAS: ${prof.epigenetic_methylation.nonlinear_age_cpgs} CpGs (top ${prof.epigenetic_methylation.top_nonlinear_cpg ?? ''})`
+              : '',
+          ].filter(Boolean).join('; ')
+        : 'No epigenome-wide significant CpG recorded in Bernabeu 2023 or Horvath 2013'
     }`,
     `- **Human plasma aging biomarker (Oh 2023 Nature + UKB ProtAge 2024, CC BY 4.0):** ${
       prof.plasma_biomarker

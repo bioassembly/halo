@@ -123,9 +123,13 @@ export default function EntityIsland() {
   const cg = profile?.causal_genetics ?? null;
   const dm = profile?.drug_moa ?? null;
   const sc = profile?.single_cell ?? null;
+  const st = profile?.structure ?? null;
+  const gd = profile?.gendr ?? null;
+  const tx = profile?.aging_transcriptomics ?? null;
+  const ep = profile?.epigenetic_methylation ?? null;
   const causalTotal = causal.outgoing.length + causal.incoming.length;
-  const hasClinicalTab = Boolean(cl || ct || (profile?.age_diseases?.length ?? 0) > 0 || profile?.longevitymap);
-  const hasExpressionTab = Boolean(tex || sc || mko || pb || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
+  const hasClinicalTab = Boolean(cl || st || ct || (profile?.age_diseases?.length ?? 0) > 0 || profile?.longevitymap);
+  const hasExpressionTab = Boolean(tex || sc || mko || gd || pb || tx || ep || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
 
   const modalities = cl
     ? [cl.sm_tractable && 'Small molecule', cl.ab_tractable && 'Antibody', cl.protac_tractable && 'PROTAC'].filter(Boolean)
@@ -675,6 +679,31 @@ export default function EntityIsland() {
           </section>
         )}
 
+        {st && (
+          <section className="section-block" aria-label="3D structural druggability">
+            <h2>3D structural druggability (UniProtKB + AlphaFold DB v6, CC BY 4.0)</h2>
+            <p className="section-note">
+              Reviewed human Swiss-Prot accession{' '}
+              <a href={`https://www.uniprot.org/uniprotkb/${st.uniprot_id}`} target="_blank" rel="noreferrer">{st.uniprot_id}</a>
+              {' '}and 3D predicted structure{' '}
+              <a href={`https://alphafold.ebi.ac.uk/entry/${st.uniprot_id}`} target="_blank" rel="noreferrer">{st.alphafold_id ?? `AF-${st.uniprot_id}-F1`}</a>.
+            </p>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                <div><dt>Structural order class</dt><dd>{st.structural_class.replaceAll('_', ' ')}</dd></div>
+                <div><dt>Protein family</dt><dd>{st.protein_class.replaceAll('_', ' ')} ({st.protein_length} aa)</dd></div>
+                {st.mean_plddt != null && (
+                  <div><dt>AlphaFold v{st.alphafold_version ?? 6} mean pLDDT</dt><dd>{st.mean_plddt.toFixed(1)} / 100</dd></div>
+                )}
+                {st.disordered_pct != null && (
+                  <div><dt>Intrinsically disordered (pLDDT &lt; 50)</dt><dd>{(st.disordered_pct * 100).toFixed(1)}%</dd></div>
+                )}
+                <div><dt>Experimental PDB structures</dt><dd>{st.pdb_count}</dd></div>
+              </dl>
+            </div>
+          </section>
+        )}
+
         {ct && (
           <section className="section-block" aria-label="ClinicalTrials.gov aging trial outcomes">
             <h2>Aging and age-disease clinical trials (ClinicalTrials.gov)</h2>
@@ -855,6 +884,110 @@ export default function EntityIsland() {
           </section>
         )}
 
+        {tx && (
+          <section className="section-block" aria-label="Human chronological aging transcriptomics">
+            <h2>Human chronological aging transcriptomics (Peters 2015 + Yamamoto 2022, CC BY 4.0)</h2>
+            <p className="section-note">
+              Human mRNA aging evidence combining whole-blood meta-analysis (N=14,983) plus brain and immune-subset replication (Peters et al. 2015, Nature Communications) with GTEx V8 27-tissue age variance explained and heteroscedasticity (Yamamoto et al. 2022, Nature Communications).
+            </p>
+            {tx.plasma_mrna_concordance === 'discordant' && pb && (
+              <p className="model-banner">
+                Compartment divergence: blood mRNA ({tx.blood_direction?.replaceAll('_', ' ')}, Z={tx.blood_meta_z != null ? `${tx.blood_meta_z >= 0 ? '+' : ''}${tx.blood_meta_z.toFixed(2)}` : 'n/a'}) and circulating plasma protein ({pb.direction.replaceAll('_', ' ')}) move in opposite directions with human age. Do not use whole-blood mRNA as a proxy for plasma protein pharmacodynamics for {entity.label}.
+              </p>
+            )}
+            <div className="overview-grid">
+              <div className="ov-card">
+                <h2>Whole blood, brain &amp; immune subsets (Peters 2015)</h2>
+                <dl className="ov-dl">
+                  <div>
+                    <dt>Whole-blood mRNA (N=14,983)</dt>
+                    <dd>
+                      {tx.blood_direction && tx.blood_meta_z != null
+                        ? `${tx.blood_direction.replaceAll('_', ' ')} (meta-Z ${tx.blood_meta_z >= 0 ? '+' : ''}${tx.blood_meta_z.toFixed(2)}${tx.blood_meta_p != null ? `, p=${tx.blood_meta_p.toExponential(1)}` : ''})`
+                        : 'Not Bonferroni-replicated in whole blood'}
+                    </dd>
+                  </div>
+                  {tx.brain_regions.length > 0 && (
+                    <div><dt>Human brain aging</dt><dd>{tx.brain_regions.join(', ')}</dd></div>
+                  )}
+                  {tx.immune_subsets.length > 0 && (
+                    <div><dt>Immune subset replication</dt><dd>{tx.immune_subsets.join(', ')}</dd></div>
+                  )}
+                  {tx.plasma_mrna_concordance && (
+                    <div>
+                      <dt>mRNA vs plasma concordance</dt>
+                      <dd>{tx.plasma_mrna_concordance.replaceAll('_', ' ')}</dd>
+                    </div>
+                  )}
+                  {tx.age_heteroscedasticity && (
+                    <div><dt>Age heteroscedasticity</dt><dd>Variance shifts with age in {tx.het_tissues.join(', ')}</dd></div>
+                  )}
+                </dl>
+              </div>
+              {tx.gtex_top_tissues.length > 0 && (
+                <div className="ov-card">
+                  <h2>GTEx V8 tissue age variance R2 ({tx.gtex_age_tissue_count} {tx.gtex_age_tissue_count === 1 ? 'tissue' : 'tissues'})</h2>
+                  <div className="organ-bars">
+                    {tx.gtex_top_tissues.map(item => (
+                      <div key={item.tissue} className="cell-bar-row">
+                        <span className="cell-name" title={item.tissue}>{item.tissue}</span>
+                        <span className="organ-track">
+                          <span className="organ-fill" style={{ width: `${Math.min(100, Math.round((item.age_r2 / Math.max(0.05, tx.gtex_max_age_r2 ?? 0.5)) * 100))}%` }} />
+                        </span>
+                        <span className="organ-val">{item.age_r2.toFixed(3)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {ep && (
+          <section className="section-block" aria-label="Human DNA methylation aging and epigenetic clocks">
+            <h2>Human DNA methylation aging &amp; mortality CpGs (Bernabeu 2023 + Horvath 2013, CC BY)</h2>
+            <p className="section-note">
+              Epigenome-wide significant (p &lt; 3.6e-8) chronological age, non-linear CpG^2 drift, relatedness-adjusted all-cause mortality probes (Generation Scotland N=18,413, CC BY 4.0) and Horvath 2013 353-CpG pan-tissue clock coefficients (CC BY 2.0).
+            </p>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                <div><dt>Epigenetic evidence tier</dt><dd>{ep.tier.replaceAll('_', ' ')}</dd></div>
+                {ep.mortality_cpgs > 0 && (
+                  <div>
+                    <dt>All-cause mortality EWAS (coxme)</dt>
+                    <dd>{ep.mortality_cpgs} significant {ep.mortality_cpgs === 1 ? 'CpG' : 'CpGs'} (top {ep.top_mortality_cpg})</dd>
+                  </div>
+                )}
+                {ep.horvath_cpgs.length > 0 && (
+                  <div>
+                    <dt>Horvath 2013 pan-tissue clock</dt>
+                    <dd>{ep.horvath_cpgs.map(h => `${h.cpg} (coef ${h.coef >= 0 ? '+' : ''}${h.coef.toFixed(4)})`).join(', ')}</dd>
+                  </div>
+                )}
+                {ep.cage_clock_count > 0 && (
+                  <div>
+                    <dt>Bernabeu cAge clock</dt>
+                    <dd>{ep.cage_clock_count} weighted {ep.cage_clock_count === 1 ? 'CpG' : 'CpGs'} ({ep.cage_clock_cpgs.join(', ')})</dd>
+                  </div>
+                )}
+                {ep.linear_age_cpgs > 0 && (
+                  <div>
+                    <dt>Linear age EWAS (N=18,413)</dt>
+                    <dd>{ep.linear_age_cpgs} {ep.linear_age_cpgs === 1 ? 'CpG' : 'CpGs'} ({ep.linear_direction}, top {ep.top_linear_cpg})</dd>
+                  </div>
+                )}
+                {ep.nonlinear_age_cpgs > 0 && (
+                  <div>
+                    <dt>Non-linear CpG^2 age EWAS</dt>
+                    <dd>{ep.nonlinear_age_cpgs} {ep.nonlinear_age_cpgs === 1 ? 'CpG' : 'CpGs'} (top {ep.top_nonlinear_cpg})</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </section>
+        )}
+
         {mko && (
           <section className="section-block">
             <h2>Mammalian mouse knockout model (IMPC / MGI)</h2>
@@ -885,6 +1018,21 @@ export default function EntityIsland() {
                   {mko.top_phenotypes.map(ph => <span key={ph} className="soft-chip">{ph}</span>)}
                 </div>
               )}
+            </div>
+          </section>
+        )}
+
+        {gd && (
+          <section className="section-block" aria-label="Dietary restriction orthologs">
+            <h2>Dietary restriction orthologs (HAGR GenDR Build 4)</h2>
+            <p className="model-banner">
+              Non-human evolutionary dietary restriction genetic manipulation orthologs (CC BY 3.0). Kept separate from human clinical genetics.
+            </p>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                <div><dt>Model organisms ({gd.species_count})</dt><dd>{gd.species.join(', ')}</dd></div>
+                <div><dt>Manipulation orthologs ({gd.record_count})</dt><dd>{gd.model_genes.join(', ')}</dd></div>
+              </dl>
             </div>
           </section>
         )}

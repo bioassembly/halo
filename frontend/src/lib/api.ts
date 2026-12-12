@@ -296,6 +296,58 @@ export interface SingleCellProfile {
   cells: Record<string, number>;
 }
 
+export interface StructuralDruggabilityProfile {
+  uniprot_id: string;
+  protein_length: number;
+  protein_class: string;
+  pdb_count: number;
+  alphafold_id: string | null;
+  alphafold_version: number | null;
+  mean_plddt: number | null;
+  very_high_pct: number | null;
+  confident_pct: number | null;
+  low_pct: number | null;
+  disordered_pct: number | null;
+  structural_class: 'well_ordered' | 'mixed_domain' | 'highly_disordered' | 'no_model';
+}
+
+export interface GenDrProfile {
+  species_count: number;
+  record_count: number;
+  species: string[];
+  model_genes: string[];
+}
+
+export interface AgingTranscriptomicsProfile {
+  blood_direction: 'replicated_up' | 'replicated_down' | null;
+  blood_meta_z: number | null;
+  blood_meta_p: number | null;
+  brain_direction: 'up' | 'down' | 'mixed' | null;
+  brain_regions: string[];
+  immune_subsets: string[];
+  gtex_age_tissue_count: number;
+  gtex_max_age_r2: number | null;
+  gtex_top_tissues: { tissue: string; age_r2: number }[];
+  age_heteroscedasticity: boolean;
+  het_tissues: string[];
+  plasma_mrna_concordance: 'concordant_up' | 'concordant_down' | 'discordant' | null;
+}
+
+export interface EpigeneticMethylationProfile {
+  tier: 'mortality_ewas' | 'clock_cpg' | 'linear_age_ewas' | 'nonlinear_age_ewas';
+  linear_age_cpgs: number;
+  linear_direction: 'hypermethylated' | 'hypomethylated' | 'mixed' | null;
+  top_linear_cpg: string | null;
+  nonlinear_age_cpgs: number;
+  top_nonlinear_cpg: string | null;
+  mortality_cpgs: number;
+  top_mortality_cpg: string | null;
+  mortality_max_abs_loghr: number | null;
+  horvath_cpgs: { cpg: string; coef: number }[];
+  cage_clock_count: number;
+  cage_clock_cpgs: string[];
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -324,6 +376,10 @@ export interface GeneProfile {
   causal_genetics?: CausalAgingGeneticsProfile | null;
   drug_moa?: DrugMoaProfile | null;
   single_cell?: SingleCellProfile | null;
+  structure?: StructuralDruggabilityProfile | null;
+  gendr?: GenDrProfile | null;
+  aging_transcriptomics?: AgingTranscriptomicsProfile | null;
+  epigenetic_methylation?: EpigeneticMethylationProfile | null;
   layer_count?: number;
 }
 

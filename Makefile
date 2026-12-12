@@ -25,6 +25,7 @@ frontend/dist/.halo-ready: frontend/node_modules/.halo-ready $(WEB_SOURCES)
 	touch $@
 
 test: setup
+	$(PY) scripts/verify_manifest.py
 	$(PY) -m pytest -q backend/tests scripts/test_polish.py
 	npm run --prefix frontend typecheck
 	npm run --prefix frontend smoke:browser

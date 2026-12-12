@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "halo-aging"
+dynamic = ["version"]
+description = "Zero-dependency Python client and CLI for HALO (Human Aging & Longevity Ontology) multi-omic datasets and RO-Crate snapshots."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "HALO Contributors" },
+]
+keywords = ["aging", "longevity", "geroscience", "senescence", "bioinformatics", "knowledge-graph", "ro-crate"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = []
+
+[project.optional-dependencies]
+server = [
+  "fastapi>=0.115,<0.116",
+  "uvicorn[standard]>=0.30,<0.31",
+  "pydantic>=2.9,<2.10",
+  "pydantic-settings>=2.5,<2.6",
+  "httpx>=0.27,<0.28",
+  "slowapi>=0.1.9",
+]
+dev = [
+  "pytest>=8.3,<8.4",
+  "ruff>=0.7,<0.8",
+  "rdflib>=7.6.0",
+]
+
+[project.urls]
+Homepage = "https://bioassembly.github.io/halo/"
+Repository = "https://github.com/bioassembly/halo"
+Issues = "https://github.com/bioassembly/halo/issues"
+
+[project.scripts]
+halo-aging = "halo_aging.cli:main"
+halo-mcp = "backend.app.services.mcp:serve_stdio"
+
+[tool.setuptools.dynamic]
+version = { file = "VERSION" }
+
+[tool.setuptools.packages.find]
+include = ["halo_aging*"]
