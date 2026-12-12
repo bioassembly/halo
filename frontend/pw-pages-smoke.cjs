@@ -1364,6 +1364,13 @@ async function inspectLayouts(page, base) {
     await guideDialog.getByRole('searchbox').fill('LOEUF');
     await guideDialog.getByText(/Loss-of-function intolerance upper bound/).waitFor();
     await guideDialog.getByRole('button', {name:'Close research guide'}).click();
+    await page.getByRole('link', {name:'Shiddharta Arya Anggoro Cen', exact:true}).waitFor();
+    await page.getByRole('button', {name:/Be Supporter!/}).click();
+    const supportDialog = page.getByRole('dialog', {name:'Support HALO'});
+    await supportDialog.waitFor();
+    await supportDialog.getByRole('button', {name:/DANA/}).click();
+    await page.locator('canvas[aria-label="DANA QR Code"][data-qr-ready="true"]').waitFor();
+    await page.getByRole('button', {name:'Close support dialog', exact:true}).click();
     await inspectLayouts(page, base);
     assert.ok(requests.every(url => url.startsWith(base.href)), 'Pages made a request outside its project path');
     assert.deepEqual(errors, []);

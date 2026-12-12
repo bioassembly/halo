@@ -2,6 +2,7 @@
 import GuideDrawer from '../components/GuideDrawer';
 import QuickJump from '../components/QuickJump';
 import ShortlistDrawer from '../components/ShortlistDrawer';
+import SupportModal from '../components/SupportModal';
 import { isPages, sitePath } from "../lib/site";
 import mark from '../assets/halo.svg';
 
@@ -185,6 +186,51 @@ const currentPath = normalizePath(Astro.url.pathname);
         color: var(--subtle); font-size: .82rem; font-weight: 500;
       }
       .guide-trigger:hover { color: var(--ink); border-color: var(--control-border); background: var(--wash); }
+      .support-trigger {
+        padding: 2px 9px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
+        color: var(--link); font-size: .82rem; font-weight: 600;
+      }
+      .support-trigger:hover { background: var(--selection); border-color: var(--focus); }
+      .sup-backdrop {
+        position: fixed; inset: 0; z-index: 1050; background: rgba(20, 34, 42, .42);
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+      }
+      .sup-modal {
+        width: min(440px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 10px;
+        box-shadow: 0 20px 50px rgba(15, 29, 36, .24); padding: 18px 20px 20px; color: var(--ink);
+      }
+      .sup-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
+      .sup-head h2 { margin: 0 0 3px; font-size: 1.1rem; }
+      .sup-head p { margin: 0; font-size: .84rem; color: var(--subtle); }
+      .sup-close {
+        min-width: 28px; height: 28px; padding: 0; border-radius: 6px;
+        color: var(--subtle); background: #fff; border: 1px solid var(--line); font-weight: 700;
+      }
+      .sup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .sup-card {
+        display: flex; flex-direction: column; align-items: center; gap: 5px;
+        padding: 14px 10px; border: 1px solid var(--line); border-radius: 8px;
+        background: var(--wash); color: var(--ink); text-decoration: none; text-align: center;
+      }
+      .sup-card:hover { background: var(--selection); border-color: var(--focus); text-decoration: none; }
+      .sup-card strong { font-size: .92rem; color: var(--ink); }
+      .sup-card small { font-size: .75rem; color: var(--subtle); }
+      .sup-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; border-radius: 10px; font-weight: 800; font-size: 1rem;
+      }
+      .sup-paypal { background: #e8f1fb; color: #003087; }
+      .sup-kofi { background: #fdecec; color: #c81e1e; }
+      .sup-dana { background: #e6f4ff; color: #008ceb; }
+      .sup-lp { background: #fef7d6; color: #9a6700; }
+      .sup-dana-body { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      .sup-canvas-wrap {
+        padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .sup-canvas-wrap canvas { display: block; border-radius: 4px; }
+      .sup-thanks { margin: 0; font-size: .84rem; color: var(--subtle); text-align: center; }
+      .sup-back { font-size: .83rem; padding: 5px 12px; }
 
       :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
       .skip-link { position: absolute; top: 8px; left: 16px; z-index: 1001; padding: 8px 12px; color: var(--ink); background: white; border: 1px solid var(--focus); border-radius: 4px; }
@@ -321,10 +367,15 @@ const currentPath = normalizePath(Astro.url.pathname);
     </header>
     <main id="main" class:list={{ wide }} tabindex="-1"><slot /></main>
     <footer class="site-footer">
-      <span>Hallmarks of Aging Linked Ontology</span>
+      <span>
+        © 2026 HALO | Developed by{' '}
+        <a href="https://www.linkedin.com/in/shiddharta-arya-anggoro-cen-8b3931317/" target="_blank" rel="noopener noreferrer">Shiddharta Arya Anggoro Cen</a>
+      </span>
       <span class="footer-links">
         <GuideDrawer client:load />
         <a href={sitePath("#citation")}>Cite HALO</a>
+        <a href="https://github.com/bioassembly/halo/issues/new" target="_blank" rel="noopener noreferrer">🧬 Report Problems</a>
+        <SupportModal client:load />
       </span>
     </footer>
   </body>

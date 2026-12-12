@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 1.0.0 (2026-12-12)
+
+- Add developer attribution (`Shiddharta Arya Anggoro Cen`), `Report Problems` link, and a `Be Supporter!` modal (`SupportModal.tsx`, `danaQrData.ts`) in the site footer with PayPal, Ko-fi, Liberapay, and a click-gated lazy `<canvas>` DANA QR renderer (no static QR image file or `<img>` tag).
 - Expand the Gene Atlas `Color genes by` menu (`GeneNetwork.tsx`) with three spatial multi-omic overlays (`Human aging mRNA`, `DNA methylation clocks & mortality`, and `AlphaFold 3D structure`), bringing the atlas to 10 color overlays covering all five human aging modalities with matching live and SVG export legends.
 - Add **Multi-Omic Human Aging & Druggability Overlap Enrichment** (`computeMultiOmicEnrichment`) inside `/enrich/` (both Single Gene List and Bidirectional DESeq2 DEG signature modes), computing exact Fisher exact + BH-FDR overlaps across plasma proteomics, blood/brain aging mRNA, DNA methylation mortality and clock CpGs, causal aging genetics, AlphaFold v6 structural order, and non-essential clinical drug targets.
 - Extend `/cascade/` **Drug combination** mode (`GET /api/v1/cascade/combo?a_targets=...&b_targets=...`, MCP `halo.combo_cascade`, `ArmEditor`) to support custom multi-target polypharmacology stacks on either arm (with presets such as `Navitoclax [BCL2/BCL2L1] + Dasatinib-like [SRC/ABL1]` and `Rapamycin + Longevity stack [SIRT1+, PRKAA2+]`).
@@ -58,9 +61,6 @@
 - Keep the map layout steady when scrollbars appear and use black hand cursors on the plot.
 - Browse all connections for the selected gene in the figure and table.
 - Inspect directed participant roles for ten steps in the simplified pathway diagrams, with links to the original Reactome diagrams.
-
-## 0.9.1 (2026-12-05)
-
 - Open the atlas on all 1,060 human genes and 6,932 reported physical associations. Filter by 178 Reactome pathways, inspect pathway memberships on gene records and download the selected network as SVG.
 - Browse 57 original Reactome diagrams from the pathway directory. Each pathway links to its own diagram or the nearest parent diagram. Select a reaction symbol to open its record, or use **Locate in diagram** to center the symbol at the drawing’s original scale. Download the source SVG, SBGN-ML or reaction JSON.
 - Search 1,248 diagram entries by atlas gene, event ID, reaction name or molecular participant. Follow a product to the next reaction or trace an input to its producer. Download the reaction index and 3,031 gene-to-reaction assignments.

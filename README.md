@@ -81,7 +81,7 @@ Cite the HALO version you used and the relevant source datasets. [Citation metad
 **APA 7**
 
 ```text
-Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.9.1) [Computer software]. https://github.com/bioassembly/halo/tree/v0.9.1
+Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 1.0.0) [Computer software]. https://github.com/bioassembly/halo/tree/v1.0.0
 ```
 
 **BibTeX**
@@ -91,8 +91,8 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 0.9.1) [C
   author = {{Bioassembly}},
   title = {{HALO: Hallmarks of Aging Linked Ontology}},
   year = {2026},
-  version = {0.9.1},
-  url = {https://github.com/bioassembly/halo/tree/v0.9.1}
+  version = {1.0.0},
+  url = {https://github.com/bioassembly/halo/tree/v1.0.0}
 }
 ```
 
@@ -108,4 +108,4 @@ Cite Ochoa et al. (2023) for Open Targets Platform clinical, tractability, DepMa
 
 ## Contributing and license
 
-The source code is MIT-licensed. Bundled HAGR data uses the terms in the source manifest. Use GitHub Issues to report a source error, suggest a study, or request a feature. The contribution guide covers development and releases. [Issues](https://github.com/bioassembly/halo/issues)  [MIT license](LICENSE)  [Contribution guide](CONTRIBUTING.md)  [Dataset terms](data/sources/manifest.json)
+HALO is developed by [Shiddharta Arya Anggoro Cen](https://www.linkedin.com/in/shiddharta-arya-anggoro-cen-8b3931317/) under Bioassembly. The source code is MIT-licensed. Bundled HAGR data uses the terms in the source manifest. Use GitHub Issues to report a source error, suggest a study, or request a feature. The contribution guide covers development and releases. [Issues](https://github.com/bioassembly/halo/issues)  [MIT license](LICENSE)  [Contribution guide](CONTRIBUTING.md)  [Dataset terms](data/sources/manifest.json)
