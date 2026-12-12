@@ -138,23 +138,24 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 1.0.0) [C
 
 Please also cite the upstream datasets relevant to your analysis (each record keeps its release date, license, and PMIDs in [data/sources/manifest.json](data/sources/manifest.json)):
 
-- **GenAge:** de Magalhaes and Toren (2024)
-- **CellAge:** Avelar et al. (2020)
-- **SenMayo:** Saul et al. (2022)
-- **BioGRID:** Oughtred et al. (2021)
-- **SIGNOR:** Lo Surdo et al. (2023)
-- **Reactome:** Milacic et al. (2024)
-- **DrugAge:** Barardo et al. (2017)
-- **LongevityMap:** Budovsky et al. (2013)
-- **Open Targets Platform:** Ochoa et al. (2023)
-- **Human Protein Atlas (single-cell expression):** Uhlen et al. (2015); Karlsson et al. (2021)
-- **UniProtKB and AlphaFold DB:** UniProt Consortium (2025); Varadi et al. (2024)
-- **Human aging transcriptomics:** Peters et al. (2015); Yamamoto et al. (2022)
-- **Human DNA methylation aging:** Bernabeu et al. (2023); Horvath (2013)
-- **Plasma proteomic aging biomarkers:** Oh et al. (2023); Argentieri et al. (2024)
-- **Causal aging genetics:** Timmers et al. (2020); McCartney et al. (2021); Morseburg et al. (2025)
-- **ClinicalTrials.gov:** ClinicalTrials.gov trial records
-- **ClinVar:** Landrum et al. (2020)
+- **[GenAge](https://genomics.senescence.info/genes/human.html):** de Magalhaes and Toren (2024), [doi:10.1093/nar/gkad927](https://doi.org/10.1093/nar/gkad927)
+- **[CellAge](https://genomics.senescence.info/cells/):** Avelar et al. (2020), [doi:10.1186/s13059-020-01990-9](https://doi.org/10.1186/s13059-020-01990-9)
+- **[SenMayo](https://www.nature.com/articles/s41467-022-32552-1):** Saul et al. (2022), [doi:10.1038/s41467-022-32552-1](https://doi.org/10.1038/s41467-022-32552-1)
+- **[BioGRID](https://thebiogrid.org/):** Oughtred et al. (2021), [doi:10.1002/pro.3978](https://doi.org/10.1002/pro.3978)
+- **[SIGNOR](https://signor.uniroma2.it/):** Lo Surdo et al. (2023), [doi:10.1093/nar/gkac883](https://doi.org/10.1093/nar/gkac883)
+- **[Reactome](https://reactome.org/):** Milacic et al. (2024), [doi:10.1093/nar/gkad1025](https://doi.org/10.1093/nar/gkad1025)
+- **[DrugAge](https://genomics.senescence.info/drugs/):** Barardo et al. (2017), [doi:10.1111/acel.12585](https://doi.org/10.1111/acel.12585)
+- **[LongevityMap](https://genomics.senescence.info/longevity/):** Budovsky et al. (2013), [doi:10.1016/j.tig.2013.08.003](https://doi.org/10.1016/j.tig.2013.08.003)
+- **[GenDR](https://genomics.senescence.info/diet/):** Wuttke et al. (2012), [doi:10.1371/journal.pgen.1002834](https://doi.org/10.1371/journal.pgen.1002834)
+- **[Open Targets Platform](https://platform.opentargets.org/):** Ochoa et al. (2023), [doi:10.1093/nar/gkac1046](https://doi.org/10.1093/nar/gkac1046)
+- **[Human Protein Atlas (single-cell expression)](https://www.proteinatlas.org/humanproteome/single+cell+type):** Uhlen et al. (2015), [doi:10.1126/science.1260419](https://doi.org/10.1126/science.1260419); Karlsson et al. (2021), [doi:10.1126/sciadv.abh2169](https://doi.org/10.1126/sciadv.abh2169)
+- **[UniProtKB](https://www.uniprot.org/) and [AlphaFold DB](https://alphafold.ebi.ac.uk/):** UniProt Consortium (2025), [doi:10.1093/nar/gkae1010](https://doi.org/10.1093/nar/gkae1010); Varadi et al. (2024), [doi:10.1093/nar/gkad1011](https://doi.org/10.1093/nar/gkad1011)
+- **Human aging transcriptomics:** Peters et al. (2015), [doi:10.1038/ncomms9570](https://doi.org/10.1038/ncomms9570); Yamamoto et al. (2022), [doi:10.1038/s41467-022-33509-0](https://doi.org/10.1038/s41467-022-33509-0)
+- **Human DNA methylation aging:** Bernabeu et al. (2023), [doi:10.1186/s13073-023-01161-y](https://doi.org/10.1186/s13073-023-01161-y); Horvath (2013), [doi:10.1186/gb-2013-14-10-r115](https://doi.org/10.1186/gb-2013-14-10-r115)
+- **Plasma proteomic aging biomarkers:** Oh et al. (2023), [doi:10.1038/s41586-023-06802-1](https://doi.org/10.1038/s41586-023-06802-1); Argentieri et al. (2024), [doi:10.1038/s41591-024-03164-7](https://doi.org/10.1038/s41591-024-03164-7)
+- **Causal aging genetics:** Timmers et al. (2020), [doi:10.1038/s41467-020-17312-3](https://doi.org/10.1038/s41467-020-17312-3); McCartney et al. (2021), [doi:10.1186/s13059-021-02398-9](https://doi.org/10.1186/s13059-021-02398-9); Morseburg et al. (2025), [doi:10.1038/s41514-025-00205-4](https://doi.org/10.1038/s41514-025-00205-4)
+- **[ClinicalTrials.gov](https://clinicaltrials.gov/):** U.S. National Library of Medicine ClinicalTrials.gov registry and REST API v2
+- **[ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/):** Landrum et al. (2020), [doi:10.1093/nar/gkz972](https://doi.org/10.1093/nar/gkz972)
 
 ---
 

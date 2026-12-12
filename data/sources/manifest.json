@@ -100,7 +100,7 @@
     "sha256": "1202393b6bc02c63115ef5b39fb7e438ef7252a9dbaf8721e101a2893abf013c",
     "rows": 550,
     "citation": "Budovsky et al. (2013), LongevityMap: a database of human genetic variants associated with longevity",
-    "doi": "10.18632/aging.100588",
+    "doi": "10.1016/j.tig.2013.08.003",
     "terms": "https://genomics.senescence.info/legal.html",
     "license": "CC BY 3.0",
     "license_url": "https://creativecommons.org/licenses/by/3.0/",
