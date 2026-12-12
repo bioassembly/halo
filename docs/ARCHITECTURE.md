@@ -33,5 +33,3 @@ These diagrams illustrate the core pipeline and GitHub Pages publishing flow (Gi
 - [Editable overview source (Graphviz)](diagrams/overview.dot)
 - [Editable deployment source (Graphviz)](diagrams/pages.dot)
 - [Source manifest and checksums](../data/sources/manifest.json)
-
-Earlier service-design diagrams are archived at [diagrams/topology.svg](diagrams/topology.svg) and [diagrams/ingestion.svg](diagrams/ingestion.svg).

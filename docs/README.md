@@ -12,11 +12,5 @@ If you are new to HALO, start with **[GUIDE.md](GUIDE.md)** and the top-level **
 | [03-competitive-landscape.md](03-competitive-landscape.md) | Comparison of HALO against Open Targets, GenAge/CellAge, Open Genes, Reactome, and STRING. |
 | [graph-design.md](graph-design.md) | Technical specification of the graph entities, relations, exact identifiers, and evidence schema. |
 | [DEPLOY.md](DEPLOY.md) | Running the local FastAPI server, Docker profile, and SQLite backup instructions. |
+| [atlas-improvements.md](atlas-improvements.md) | Visual review brief used by `make atlas-polish`. |
 | [legal/RUO.md](legal/RUO.md) | Research Use Only scope notice (source licenses and checksums live in [data/sources/manifest.json](../data/sources/manifest.json)). |
-
-## Historical planning & design notes
-
-These early-stage documents record the initial design exploration before HALO v1.0.0 was built. Keep them for historical context, and refer to the current guides above for live behavior.
-
-- [00-vision.md](00-vision.md), [01-scientific-foundation.md](01-scientific-foundation.md), [02-ontology-foundation.md](02-ontology-foundation.md), [04-mvp-roadmap.md](04-mvp-roadmap.md), [05-architecture-direction.md](05-architecture-direction.md)
-- [PRD.md](PRD.md), [DOD.md](DOD.md), [HARDENING.md](HARDENING.md), [LAUNCH.md](LAUNCH.md), [atlas-improvements.md](atlas-improvements.md)

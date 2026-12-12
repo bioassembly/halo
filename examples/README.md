@@ -1,6 +1,23 @@
 # HALO Reproducible Analysis Cookbooks
 
-Ready-to-run Python, R and MCP agent scripts backed by HALO's SHA-256-verified static TSV/JSON exports and stdio JSON-RPC server.
+Ready-to-run Python, R, CLI, and MCP agent scripts backed by HALO's SHA-256-verified static TSV/JSON exports and stdio JSON-RPC server.
+
+## 0. Installable Python client & CLI (`halo-aging` and `examples/halo_client.py`)
+
+Install HALO's zero-dependency Python package (`pip install -e .`) to use `HaloClient` and the `halo-aging` CLI directly from either a local `frontend/pages-dist/data` build or the live GitHub Pages snapshot:
+
+```bash
+pip install -e .
+halo-aging summary
+halo-aging gene FOXO3
+halo-aging query --non-oncology --non-essential --zero-safety --plasma-aligned --no-trial-failures
+```
+
+Or run the standalone helper script directly:
+
+```bash
+python3 examples/halo_client.py --data-dir frontend/pages-dist/data
+```
 
 ## 1. Python target triage and combination synergy (`python_target_triage.py`)
 
