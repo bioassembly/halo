@@ -1,82 +1,120 @@
 # <img src="frontend/src/assets/halo.svg" width="36" height="36" alt=""> HALO
 
-HALO is a knowledge graph for focused aging research and AI-accelerated discovery. It connects human genes to aging-related findings so researchers can quickly find the studies relevant to a specific question. [Open HALO](https://bioassembly.github.io/halo/)  [Explore FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)
+HALO (**Hallmarks of Aging Linked Ontology**) is an open web workbench and dataset for exploring human aging biology. It connects **1,060 human aging genes** across **24 verified public datasets**, letting you move from "what does this gene do in aging?" to "is there a safe, measurable drug or combination that targets it in humans?" with every claim linked to its original paper and database ID.
 
-The atlas opens on all 1,060 genes, with ten color overlays for connections, CellAge senescence effect, GenAge/CellAge database coverage, clinical druggability, blood plasma aging, aging clinical trials, causal aging genetics, human aging mRNA, DNA methylation clocks and mortality, and AlphaFold 3D structure. Select any gene to open an interactive, zoomable, rotatable, full-screenable 360-degree radial neighborhood diagram with distinct line styles, midpoint badges and an interactive legend separating curated SIGNOR inhibition (`−`) and activation (`+`), shared Reactome reactions (`○`), BioGRID assay categories (biochemical activity, direct binding/structural, affinity/co-complex), CellAge studies and GenAge listings, or choose a Reactome pathway to see its members and their reported associations. The pathway directory includes 57 original Reactome diagrams with searchable molecular inputs, outputs and regulators. Four simplified diagrams trace selected reactions in mTOR signaling, autophagy initiation, the DNA damage response and telomere extension. The original diagrams can be downloaded as SVG and SBGN-ML. [Research and graph design](docs/graph-design.md)  [Comparison with other resources](docs/03-competitive-landscape.md)
+**[Open HALO in your browser](https://bioassembly.github.io/halo/)** | **[Read the plain-English Explorer's Guide](docs/GUIDE.md)** | **[Try an example gene: FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)**
 
-**Targets**, **Cascade**, **Crosstalk**, **Gene pairs** and **Enrich** join twenty-four SHA-256-verified open datasets (GenAge, CellAge, CellSignatures, SenMayo, LongevityMap, DrugAge/NIA ITP, GenDR, BioGRID, Reactome, SIGNOR, Open Targets/GTEx/IMPC-MGI/ChEMBL, Human Protein Atlas 26.0 single-cell, UniProtKB + AlphaFold DB v6 3D structures, Peters 2015 + Yamamoto 2022 human chronological aging transcriptomics, Bernabeu 2023 + Horvath 2013 DNA methylation aging and mortality CpGs, Oh 2023 + UKB ProtAge plasma biomarkers, Timmers 2020 + McCartney 2021 + Morseburg 2025 causal aging genetics, ClinicalTrials.gov v2 and ClinVar) by exact identifiers and PMIDs so researchers can move from aging biology to mechanistic target triage without black-box scores:
+> New to aging biology or bioinformatics? Start with the [HALO Explorer's Guide & Glossary](docs/GUIDE.md). It walks through every page with real examples and explains terms like senescence, SASP, LOEUF, plasma clocks, and causal signaling in everyday English.
 
-- **Human aging target workbench (`/targets/`) and one-click target validation dossiers:** filter all 1,060 human aging genes across ten human evidence layers plus strictly separated GTEx human organ expression (`1,058` genes across 10 aging organs) and IMPC/MGI non-human mouse knockout models (`891` genes distinguishing 501 viable vs 390 developmentally lethal knockouts and 9 extended-lifespan models), using a streamlined primary filter bar, expandable advanced filters, removable active filter chips, per-row `Cascade`/`Records`/`Dossier` shortcuts and one-click Markdown target dossiers (`/api/v1/targets/{gene}/dossier`, MCP `halo.target_dossier`).
-- **Signed causal perturbation, combination synergy and 226-compound screener (`/cascade/`):** simulate inhibiting or activating any gene or applying a curated compound across 1-to-2-hop SIGNOR 4.0 causal paths, compare two simultaneous interventions in **Combination (2-arm synergy)** mode (`sirolimus + trametinib`, `everolimus + metformin`) or screen all 226 curated compounds in **Compound screener** mode to rank hallmark reach, SenMayo SASP suppression and orthogonal feedback-loop-canceling partners (for example, `wortmannin`, `dactolisib`, `chloroquine` and `etanercept` countering sirolimus feedback loops), with downloadable SVG diagrams and Cytoscape/Gephi GraphML, TSV and JSON exports.
-- **Hallmark crosstalk, feedback loops, paradoxes and age-related disease proxies (`/crosstalk/`):** inspect the 14x14 matrix of SIGNOR causal edges and BioGRID bridges between Reactome aging processes (172 populated process pairs), audit 225 global 2-to-3-node signed causal feedback loops (86 negative homeostatic, 125 positive bistable, 121 cross-process), review 784 SIGNOR-vs-CellAge polarity paradoxes separated by cell context and explore the 14x12 Hallmark-to-Age-Related-Disease matrix (1,155 strictly human genetic and clinical trial Open Targets 26.09 links across 559 genes and 12 age-related diseases, highlighting 138 pleiotropic multi-disease aging targets).
-- **Directed causal signaling (SIGNOR 4.0):** browse 2,545 curated human protein-to-protein causal interactions across 708 aging genes (1,459 activating, 1,011 inhibiting, 37 mixed; 953 directly annotating BioGRID physical pairs) with molecular mechanisms, phosphorylation sites and PMIDs.
-- **Opposing and concordant reaction pairs:** inspect 460 physically bound pairs that co-participate in the same Reactome reaction, including 116 pairs with opposite CellAge senescence effects (26 where both genes were tested in non-cancer cells, 26 in cancer cells and 64 across mixed cell contexts) and 157 concordant pairs.
-- **GenAge candidates absent from CellAge:** browse 44 GenAge Human genes with no CellAge senescence entry that both physically bind (BioGRID) and co-participate in Reactome reactions with CellAge genes (for example, RPA1 across 42 reactions with 17 physically bound CellAge partners, BLM across 31 reactions and H2AFX across 47 reactions), alongside 20 GenAge-only genes differentially expressed in CellAge Expression Signatures.
-- **Cross-process physical bridges:** filter 1,111 BioGRID physical pairs connecting genes in disjoint Reactome aging processes (such as BCL2 in Intrinsic Pathway for Apoptosis and BECN1 in Autophagy across 45 papers).
-- **Chemical modulators and DrugAge links:** inspect 325 curated human chemical-to-aging-gene interactions across 226 compounds and 146 genes from SIGNOR 4.0, cross-linked to HAGR DrugAge build 5 (11 compounds across 16 edges, including sirolimus/rapamycin on MTOR, everolimus on MTOR and metformin on PRKAA2) while keeping human protein modulation separate from model-organism lifespan assays.
-- **Same-paper pairs and two-gene comparison reports:** browse 49 pairs across 25 papers where BioGRID and CellAge cite the same publication (for example, Zhang et al. for ASF1A and HIRA), and open any pair for its GenAge inclusion basis, CellAge effect and cell-context alignment, direct SIGNOR causal edges and shortest multi-hop signed causal paths (up to 3 hops), BioGRID experimental methods and throughput, shared physical partners, shared Reactome reactions with GO assignment codes, consecutive SBGN diagram steps and curated chemical modulators. Each comparison has a shareable URL and a downloadable JSON report. [Zhang et al. (2005)](https://pubmed.ncbi.nlm.nih.gov/15621527/)
-- **Gene-set senescence enrichment, SenMayo benchmark and Bidirectional DEG signature reversal (`/enrich/`):** analyze a single gene list (exact one-sided Fisher + BH-FDR, 125-gene SenMayo SASP recognition, internal SIGNOR causal subnetwork, GraphML export, upstream master regulators and 2-hop reversing drugs) OR switch to **Bidirectional DEG signature (Up + Down)** mode (`POST /api/v1/enrich/signature`, MCP `halo.enrich_signature`) to test Up-regulated and Down-regulated RNA-seq lists simultaneously and rank all 226 SIGNOR compounds and master switch regulators for true two-sided causal signature reversal (for example, `wortmannin` net +11 and `everolimus`/`Temsirolimus` net +10 with zero aggravated hits on mTOR-vs-autophagy signatures).
-- **Guided navigation (`Ctrl+K` Quick jump and `? Guide` drawer):** move across any of the 1,060 genes, 226 compounds (including DrugAge aliases), 12 age-related diseases, 14 aging hallmarks or workbenches from any page using keyboard Quick jump (`Ctrl+K` or `/`), or open the `? Guide` drawer for step-by-step research recipes and a searchable plain-English metrics glossary.
+---
 
-## Coverage
+## Start here: a 5-minute tour
 
-| Bundled source | Records in HALO | Meaning of the connection |
-| --- | ---: | --- |
-| GenAge Human, build 21 | 307 | A human gene is listed in the candidate catalogue. The record retains the publisher's reasons for inclusion, which can include findings from other species. |
-| CellAge, build 3 | 949 | A human gene is associated with cellular senescence in a cited cell study. Each record retains the reported effect, senescence type, cancer-cell flag and PMID. |
-| CellAge Expression Signatures, build 1 | 1,259 | Senescence transcriptomic signatures across human cell types (190 matched to HALO genes by exact NCBI Gene ID: 57 overexpressed, 133 underexpressed). |
-| SenMayo in-vivo SASP panel, 2022 | 125 | Human in-vivo cellular senescence and SASP gene signature from Saul et al. (2022) with cellular state (83 secreted, 22 intracellular, 20 transmembrane), cross-linked to 33 HALO atlas genes and recognized across all 125 markers in `/enrich/`. |
-| HAGR LongevityMap, build 3 | 550 | Strictly human longevity genetic association studies covering 182 HALO genes (86 with at least one significant human study), with study counts, populations and PMIDs. |
-| BioGRID Multi-Validated Physical Interactions, 4.4.244 | 32,182 | Experimental records for 6,932 pairs of human gene products. Each retains its BioGRID identifier, PMID and experimental method. |
-| SIGNOR Human Causal Signaling, 4.0 | 4,281 | Strictly human (`TAX_ID 9606`), PMID-cited directed causal records: 3,904 protein-to-protein records (2,545 directed pairs across 708 genes) and 377 chemical-to-protein records (325 compound-gene edges across 226 compounds). |
-| HAGR DrugAge, build 5 | 3,423 | Curated model-organism lifespan assays across 1,046 compounds, cross-linked to 11 matched SIGNOR chemical modulators (16 edges) while kept separate from human protein regulation. |
-| Open Targets Platform, 26.09 | 1,060 | All 1,060 HALO genes mapped to Ensembl targets with modality tractability (693 small-molecule, 477 antibody, 979 PROTAC), clinical-stage drugs (255 genes, 108 approved), DepMap essentiality (852 non-essential, 198 essential) and curated safety liabilities (203 genes). |
-| Open Targets age-related disease proxies, 26.09 | 1,155 | Strictly human genetic (881) and clinical trial (327) target-disease links across 559 HALO genes and 12 canonical age-related diseases (Alzheimer, Parkinson, CAD, atherosclerosis, heart failure, T2D, IPF, osteoarthritis, osteoporosis, sarcopenia, CKD, AMD), excluding text-mining-only hits. |
-| Open Targets / GTEx baseline organ expression, 26.09 | 1,058 | Adult human baseline median TPM across 10 canonical aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin), classifying organ-specific (87), selective (69), ubiquitous (880) and low-baseline (22) target windows. |
-| Human Protein Atlas single-cell expression, 26.0 | 1,058 | Single-cell RNA nCPM across 155 primary human cell types (CC BY 4.0): log2 Yanai Tau specificity (126 cell-type specific, 207 lineage-enriched, 722 broad), dominant aging cell lineage, top 5 primary cell types and 10 canonical geroscience cell-type baselines. |
-| Human aging transcriptomics (Peters 2015 + Yamamoto 2022) | 635 | Human chronological aging mRNA (CC BY 4.0): 122 Bonferroni-replicated whole-blood transcripts (N=14,983; 54 up, 68 down), 55 brain-replicated genes, 581 GTEx V8 27-tissue age-variance genes (98 in >=3 tissues), 22 age-heteroscedastic genes, and blood-mRNA vs plasma-protein directional concordance (23/40 discordant). |
-| Human DNA methylation aging & mortality CpGs (Bernabeu 2023 + Horvath 2013) | 453 | Epigenome-wide significant (p < 3.6e-8) human DNA methylation aging and all-cause mortality CpGs (Generation Scotland N=18,413, CC BY 4.0) plus Horvath 2013 pan-tissue 353-CpG clock weights (CC BY 2.0): 55 all-cause mortality genes, 23 Horvath clock genes, 74 cAge clock genes, 265 linear and 289 non-linear CpG^2 age-EWAS genes. |
-| UniProtKB & AlphaFold DB v6 3D structures, 2026-12 | 1,057 | Reviewed human Swiss-Prot accessions and AlphaFold DB v6 models (CC BY 4.0): global mean pLDDT structural order (576 well-ordered, 313 mixed-domain, 159 highly disordered), intrinsically disordered fraction, protein family class and experimental PDB counts (877 targets with PDBs). |
-| HAGR GenDR dietary restriction, build 4 | 36 | Strictly non-human evolutionary dietary-restriction genetic manipulation orthologs mapped to HALO human genes across C. elegans, D. melanogaster, M. musculus and S. cerevisiae (CC BY 3.0). |
-| Open Targets / IMPC-MGI mouse knockouts, 26.09 | 891 | Strictly non-human mammalian knockout bridge separating viable adult KOs (501) from developmentally lethal KOs (390), extended lifespan models (9), premature aging/short life (213) and mortality/aging organ phenotypes (577). |
-| Open Targets / ChEMBL clinical indications, 26.09 | 255 | Therapeutic-area trial precedence across all 255 clinical-stage HALO targets separating non-oncology approved/Phase 4 (116) and non-oncology Phase 1-3 (73) from oncology-only caution targets (56). |
-| Open Targets / ChEMBL drug MoA polarity, 26.09 | 255 | Target-specific clinical mechanism-of-action directionality (205 inhibitor/antagonist-only, 14 agonist/activator-only, 28 bidirectional, 8 modulators) with automated concordance against human plasma aging and SMR causal direction. |
-| Oh 2023 + UKB ProtAge plasma biomarkers, 2023-2024 | 438 | Circulating human blood plasma aging trajectories across 3,774 healthy humans (111 increasing, 195 decreasing at q < 0.05), 23 organ-enriched plasma clock proteins and 14 UK Biobank ProtAge mortality clock proteins (3 in ProtAge20). |
-| ClinicalTrials.gov aging trial outcomes, 2026-12 | 124 | Interventional clinical trials across aging, frailty, senescence and major age-related diseases (85 targets with direct aging trials, 86 with stopped trials including 14 safety/toxicity and 29 lack-of-efficacy flags, structured `whyStopped` notes and NCT IDs). |
-| Human causal aging genetics (Timmers 2020 + McCartney 2021 + Morseburg 2025) | 120 | Strictly human CC BY 4.0 genetic aging evidence: 11 FDR-significant SMR-HEIDI Mendelian randomization genes separating damaging vs adaptive age shifts, 46 epigenetic-clock GWAS/mQTL or UKB proteomic-aging G2G loci, and 63 exploratory nominal UKB rare-variant ExWAS genes. |
-| NCBI ClinVar gene-condition links, 2026-12 | 1,669 | Exact NCBI Gene ID human disease associations across 522 HALO genes from `gene_condition_source_id`. |
-| Reactome, release 98 | 2,064 | Gene assignments to 178 pathways across 14 selected human processes. The pathway index retains the Reactome identifier and assignment code. |
-| Reactome reaction assignments, release 98 | 3,031 | Links between 332 atlas genes and 903 reactions in the selected human diagrams. |
+You do not need to install anything to explore HALO. Try any of these on the live site:
 
-GenAge and CellAge supply **1,060 distinct human genes**. BioGRID adds physical interactions between 885 of those genes, joined by NCBI Gene ID. Assays can report binding, co-complex membership or other forms of physical association. The individual paper establishes the experimental context and any relevance to aging. [GenAge human genes](https://genomics.senescence.info/genes/human.html)  [CellAge](https://genomics.senescence.info/cells/)  [BioGRID evidence codes](https://wiki.thebiogrid.org/doku.php/experimental_systems)
+1. **See the whole map of human aging ([Gene Atlas](https://bioassembly.github.io/halo/)):** Switch the `Color genes by` menu between *Clinical druggability*, *Blood plasma aging*, *DNA methylation clocks*, and *AlphaFold 3D structure*. Click any dot to open its zoomable, full-screenable 360-degree connection map.
+2. **Inspect a famous aging gene ([FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3) or [BCL2L1](https://bioassembly.github.io/halo/entity/?id=gene%3Abcl2l1)):** Browse four clean tabs covering aging studies, causal signaling, clinical drugs and safety, and organ/single-cell expression (for example, notice how `BCL2L1` peaks in human platelets, explaining why navitoclax causes low platelets in clinical trials).
+3. **Narrow 1,060 genes down to realistic drug targets ([Targets](https://bioassembly.github.io/halo/targets/)):** Filter for genes that have non-oncology clinical drugs, are non-essential in human cells, have zero safety flags, change in human blood plasma with age, and have no stopped clinical trials. Click any row to download a ready-to-read Markdown dossier.
+4. **Test a drug or two-drug combination ([Cascade](https://bioassembly.github.io/halo/cascade/)):** Trace what happens 1 to 2 signaling steps downstream of `sirolimus` (rapamycin), see which feedback loops push back against it, and test a 2-drug stack such as `sirolimus + trametinib`.
+5. **Analyze your own gene list or RNA-seq table ([Enrich](https://bioassembly.github.io/halo/enrich/)):** Paste a list of genes or load a `DESeq2` / `edgeR` / `Scanpy` CSV right in your browser (nothing is uploaded) to find aging pathways, SASP markers, and drugs predicted to reverse the signature.
 
-Of the 1,060 genes, 328 have assignments in these selected Reactome pathways. A gene can occur in several pathways and in both a parent process and its subpathways. The remaining 732 are also accessible in the network and gene explorer. Each pathway record identifies its own diagram or the nearest one in its Reactome ancestry. Across the 57 diagrams, 1,248 reaction entries are searchable by reaction name or participant. [Reactome downloads](https://reactome.org/download-data)
+Tip: Press **`Ctrl+K`** (or **`/`**) on any page to jump straight to any gene, drug, disease, or aging hallmark, or click **`? Guide`** in the footer for built-in walkthroughs.
 
-Open **Reactions** to search across all diagrams by event ID, name, molecular role, CellAge senescence opposition or atlas gene. Across the 903 reactions with atlas gene assignments, 296 contain both senescence-inducing and senescence-inhibiting CellAge genes, ordered by BioGRID physical links between opposing members. For example, TERT has seven reaction assignments. Open “Biogenesis and assembly of the telomerase RNP” to see its inputs, then follow the assembled complex to its recruitment at the chromosome end. The links between steps use the same molecular participant drawn in the original diagram. [Reactome telomerase assembly record](https://reactome.org/content/detail/R-HSA-164616)
+---
 
-Bundled records have status `source_curated` and a null confidence field. A BioGRID pair has one symmetric `INTERACTS_WITH` relation containing all imported records for the pair. The order of endpoints follows NCBI Gene ID. Consumers can use the `symmetric` field in JSON, CSV and the relation metadata in other exports. GraphML also marks these links as undirected.
+## What each page does
 
-HALO checks each bundled file's SHA-256 digest and row count before importing it. The manifest records the release dates, archive URLs, checksums, citations and reuse terms. [Source manifest](data/sources/manifest.json)
+| Page | Question it answers |
+| --- | --- |
+| **[Atlas (`/`)](https://bioassembly.github.io/halo/)** | How do all 1,060 human aging genes connect physically and causally, and how do they look across 10 multi-omic color overlays? |
+| **[Gene profile (`/entity/`)](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor)** | Everything HALO knows about one gene: aging studies, causal neighbors, drugs, trial failures, blood/mRNA/methylation trends, 3D structure, human cell types, and mouse knockouts. |
+| **[Targets (`/targets/`)](https://bioassembly.github.io/halo/targets/)** | Which aging genes are actually safe, well-structured, blood-trackable, and druggable in humans? Includes a persistent **Shortlist** drawer and one-click Markdown target dossiers. |
+| **[Cascade (`/cascade/`)](https://bioassembly.github.io/halo/cascade/)** | If I inhibit or activate a gene (or apply a drug or 2-drug stack), what shifts downstream across 1 to 2 curated signaling steps, and which feedback loops fight back? |
+| **[Crosstalk (`/crosstalk/`)](https://bioassembly.github.io/halo/crosstalk/)** | How do the 14 aging processes talk to each other, where are the 225 signaling feedback loops, and which genes link aging hallmarks to 12 major age-related diseases? |
+| **[Enrich (`/enrich/`)](https://bioassembly.github.io/halo/enrich/)** | Are my genes (or my Up + Down RNA-seq table) enriched for aging hallmarks, SenMayo SASP, or multi-omic aging markers, and which drugs reverse that pattern? |
+| **[Pathways & Reactions (`/pathways/`, `/reactions/`)](https://bioassembly.github.io/halo/pathways/)** | Explore 57 original Reactome biology diagrams, search 1,248 molecular reactions, and find places where senescence-inducing and senescence-inhibiting genes collide. |
+| **[Gene pairs (`/compare/`)](https://bioassembly.github.io/halo/compare/)** | Compare any two aging genes side by side: shared papers, direct or multi-hop causal paths, physical assays, and shared drugs. |
+| **[Export (`/export/`)](https://bioassembly.github.io/halo/export/)** | Download the entire checksummed graph and all 26 flat research tables in TSV, JSON, JSON-LD, GraphML, Cypher, Turtle, and RO-Crate 1.1 format. |
 
-## Download the graph
+---
 
-Download a machine-readable snapshot directly from GitHub Pages. The graph JSON includes the GenAge, CellAge and BioGRID entities, relations and source manifest. CSV has one line per source record and a 1-based `evidence_index` within each relation ID. The exporter also offers JSON-LD, GraphML, Cypher and Turtle. [Download JSON](https://bioassembly.github.io/halo/data/halo.json)  [Export page](https://bioassembly.github.io/halo/export/)
+## What data is inside
 
-The pathway assignments are also available as a flat TSV with one row per NCBI Gene ID and Reactome pathway ID. Join `ncbi_gene_id` to the gene’s `ids.entrez` field in the graph JSON. Each pathway record offers the source SBGN-ML and a reaction JSON download with typed participant roles. [Pathway assignments (TSV)](https://bioassembly.github.io/halo/data/pathway-memberships.tsv)
+HALO combines **24 open-license datasets** (all SHA-256-checked against [data/sources/manifest.json](data/sources/manifest.json)) and keeps **human evidence strictly separated from animal models**:
 
-The Export page also offers the complete reaction index, gene-to-reaction assignments and twenty-six cross-source research tables (`cross-source.json`, `target-profiles.tsv`, `clinical-tractability.tsv`, `clinical-indications.tsv`, `drug-moa.tsv`, `clinical-trials.tsv`, `causal-aging-genetics.tsv`, `plasma-biomarkers.tsv`, `age-disease-proxies.tsv`, `mouse-knockouts.tsv`, `tissue-expression.tsv`, `single-cell-expression.tsv`, `structural-druggability.tsv`, `gendr-dietary-restriction.tsv`, `human-aging-transcriptomics.tsv`, `epigenetic-methylation.tsv`, `senmayo-sasp.tsv`, `causal-interactions.tsv`, `chemical-modulators.tsv`, `nia-itp-outcomes.tsv`, `compound-hallmark-screen.tsv`, `feedback-loops.tsv`, `causal-paradoxes.tsv`, `opposing-reaction-pairs.tsv`, `senescence-gap-candidates.tsv`, `switchpoint-reactions.tsv` and `process-bridges.tsv`) directly from GitHub Pages. Each reaction occurrence carries its source diagram ID and reaction glyph. In the per-diagram JSON, `productUses` identifies the downstream reaction glyph and the participant glyph connecting the two steps.
+- **Aging gene & cellular senescence lists:** GenAge Human (307 genes), CellAge (949 senescence records), CellAge Expression Signatures (1,259 signatures), SenMayo in-vivo SASP panel (125 markers), and HAGR LongevityMap (550 human genetic studies).
+- **Protein networks & biochemical pathways:** Reactome release 98 (178 pathways, 57 original diagrams, 3,031 gene-to-reaction links), BioGRID physical interactions (32,182 assays across 6,932 pairs), and SIGNOR 4.0 directed human causal signaling (2,545 protein-to-protein pairs and 325 drug-to-protein edges across 226 compounds).
+- **Five human aging omics layers:** Human causal aging genetics (Timmers 2020 SMR-HEIDI, McCartney 2021 epigenetic clock GWAS, Morseburg 2025 UK Biobank), human aging mRNA (Peters 2015 whole blood/brain + Yamamoto 2022 GTEx 27 tissues), human blood plasma proteomics (Oh 2023 + UK Biobank ProtAge), DNA methylation aging and mortality CpGs (Bernabeu 2023 + Horvath 2013), and UniProtKB + AlphaFold DB v6 3D protein structures.
+- **Clinical drugs, safety & human cell types:** Open Targets 26.09 / ChEMBL drugs, indication scope, and mechanism direction, DepMap CRISPR essentiality, GTEx 10-organ expression, Human Protein Atlas 26.0 single-cell expression (155 primary human cell types), ClinicalTrials.gov v2 aging trial outcomes and stop reasons, Open Targets links to 12 age-related diseases, and NCBI ClinVar.
+- **Strictly separated non-human models:** IMPC/MGI mouse knockouts (891 genes, distinguishing viable vs. lethal knockouts), HAGR DrugAge build 5 including NIH/NIA Interventions Testing Program (ITP) multi-site mouse trials (54 compounds, 164 cohorts), and HAGR GenDR dietary restriction orthologs (36 genes).
 
-For AI agents and local scripts, HALO includes a read-only stdio JSON-RPC Model Context Protocol (MCP) server backed by the same pinned files (`python -m backend.app.services.mcp` or `halo-mcp`), exposing thirteen tools: `halo.search`, `halo.entity`, `halo.compare_genes`, `halo.enrich_genes`, `halo.enrich_signature`, `halo.targets`, `halo.target_dossier`, `halo.causal_cascade`, `halo.combo_cascade`, `halo.screen_compounds`, `halo.hallmark_crosstalk`, `halo.cross_source` and `halo.export`, plus an installable zero-dependency Python package and CLI (`pyproject.toml`, `halo_aging`, `python -m halo_aging`). Every static Pages snapshot also ships a FAIR **RO-Crate 1.1** descriptor (`ro-crate-metadata.json`) carrying SHA-256 digests and open-license metadata for all exported files, alongside ready-to-run Python (`examples/halo_client.py`), R and MCP scripts in [examples/](examples/README.md), a deterministic manifest auditor (`scripts/verify_manifest.py`) and a multi-omic validation benchmark ([docs/04-validation-benchmark.md](docs/04-validation-benchmark.md)).
+For plain-English explanations of what each dataset measures and how to interpret it, see [docs/GUIDE.md](docs/GUIDE.md#all-24-data-sources-in-plain-english).
 
-For a single gene pair, follow a paper’s assay count in the atlas or filter the pair's records by paper and experimental method. **Download assays (TSV)** includes every matching assay, its PMID, BioGRID ID, source release and the participant symbols in the order reported. In JSON-LD and Turtle, each public gene and relationship has a URL that opens its HALO record. [MTOR and RICTOR assays](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor#record-biogrid-2475-253260)
+---
 
-## How HALO works
+## Run HALO yourself
 
-The workflow diagrams trace the pinned data releases through the graph build, GitHub Pages deployment and browser search. [Architecture and diagrams](docs/ARCHITECTURE.md#workflow-diagrams)
+### 1. Browse online (zero setup)
+Open **[https://bioassembly.github.io/halo/](https://bioassembly.github.io/halo/)**. Every interactive tool works directly in the browser from the static snapshot.
+
+### 2. Query from Python or the command line (`halo-aging`)
+HALO includes a zero-dependency Python package and CLI that reads either a local build or the live GitHub Pages snapshot:
+
+```bash
+pip install -e .
+
+# See dataset counts and coverage
+halo-aging summary
+
+# Inspect one human aging gene across all layers
+halo-aging gene FOXO3
+
+# Find non-oncology, non-essential, zero-safety-flag, plasma-aligned targets
+halo-aging query --non-oncology --non-essential --zero-safety --plasma-aligned --no-trial-failures
+
+# Preview any of the 26 exported TSV tables (such as NIA ITP mouse lifespan outcomes)
+halo-aging table nia-itp-outcomes --limit 10
+```
+
+See [examples/README.md](examples/README.md) for copy-paste Python, base-R, and AI agent scripts.
+
+### 3. Run the local web app + FastAPI server
+Requires Python 3.11+ and Node.js 20+:
+
+```bash
+make run
+```
+
+Then open `http://127.0.0.1:8000`. Run `make pages` to build the static GitHub Pages bundle (`frontend/pages-dist/`), or `make test` to run manifest checksums, backend tests, TypeScript checks, and browser smoke tests.
+
+### 4. Connect an AI agent (MCP server)
+HALO ships a read-only stdio Model Context Protocol (MCP) server exposing 13 deterministic, citation-backed tools (`halo.search`, `halo.entity`, `halo.compare_genes`, `halo.enrich_genes`, `halo.enrich_signature`, `halo.targets`, `halo.target_dossier`, `halo.causal_cascade`, `halo.combo_cascade`, `halo.screen_compounds`, `halo.hallmark_crosstalk`, `halo.cross_source`, `halo.export`):
+
+```bash
+.venv/bin/python -m backend.app.services.mcp
+# or, after pip install -e .:
+halo-mcp
+```
+
+---
+
+## Documentation map
+
+| Document | Best for |
+| --- | --- |
+| **[docs/GUIDE.md](docs/GUIDE.md)** | First-time readers: plain-English tour of every page, glossary of biology/bioinformatics terms, and full dataset guide. |
+| **[docs/README.md](docs/README.md)** | Index of every file in `docs/` (separating current guides from historical planning drafts). |
+| **[docs/04-validation-benchmark.md](docs/04-validation-benchmark.md)** | Reproducible scientific evaluation: how HALO narrows 1,060 genes to 5 Tier-1 candidates, NIA ITP ground truth, and why blood mRNA and plasma protein disagree on 57.5% of genes. |
+| **[docs/03-competitive-landscape.md](docs/03-competitive-landscape.md)** | How HALO compares to Open Targets, GenAge/CellAge, Open Genes, Reactome, and STRING. |
+| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | How the data pipeline, static site, FastAPI server, Python client, and MCP server fit together. |
+| **[docs/graph-design.md](docs/graph-design.md)** | Detailed technical specification of the graph schema, identifiers, and evidence model. |
+| **[docs/DEPLOY.md](docs/DEPLOY.md)** | Local server configuration, Docker setup, and SQLite backups. |
+
+---
 
 ## Citation
 
-Cite the HALO version you used and the relevant source datasets. [Citation metadata](CITATION.cff)  [Release history](CHANGELOG.md)
+Cite the HALO version you used and the relevant source datasets. [Citation metadata](CITATION.cff) | [Release history](CHANGELOG.md)
 
 **APA 7**
 
@@ -96,16 +134,10 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 1.0.0) [C
 }
 ```
 
-## Data attribution
+Cite de Magalhaes and Toren (2024) for GenAge, Avelar et al. (2020) for CellAge, Saul et al. (2022) for SenMayo, Oughtred et al. (2021) for BioGRID, Lo Surdo et al. (2023) for SIGNOR, Milacic et al. (2024) for Reactome, Barardo et al. (2017) for DrugAge, Budovsky et al. (2013) for LongevityMap, Ochoa et al. (2023) for Open Targets Platform, Uhlen et al. (2015) / Karlsson et al. (2021) for Human Protein Atlas single-cell expression, UniProt Consortium (2025) / Varadi et al. (2024) for AlphaFold DB, Peters et al. (2015) and Yamamoto et al. (2022) for human aging transcriptomics, Bernabeu et al. (2023) and Horvath (2013) for human DNA methylation aging, Oh et al. (2023) and Argentieri et al. (2024) for plasma proteomic aging biomarkers, Timmers et al. (2020), McCartney et al. (2021) and Morseburg et al. (2025) for causal aging genetics, ClinicalTrials.gov for trial records, and Landrum et al. (2020) for ClinVar. Each source record keeps its release date, licence, and PMIDs in [data/sources/manifest.json](data/sources/manifest.json).
 
-GenAge, CellAge, CellSignatures, LongevityMap and DrugAge are maintained by the Human Ageing Genomic Resources, Genomics of Ageing and Rejuvenation Lab. HALO maps their released tables into graph and cross-source records. Cite de Magalhães et al. (2024) for HAGR, Avelar et al. (2020) for CellAge and CellSignatures, Budovsky et al. (2013) for LongevityMap and Barardo et al. (2017) for DrugAge. [HAGR publication](https://doi.org/10.1093/nar/gkad927)  [CellAge publication](https://doi.org/10.1186/s13059-020-01990-9)  [LongevityMap publication](https://doi.org/10.18632/aging.100588)  [DrugAge publication](https://doi.org/10.1111/acel.12585)  [HAGR terms](https://genomics.senescence.info/legal.html)  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
-
-Cite Stark et al. (2006) for BioGRID and the individual publications supplied with the interaction records. [BioGRID publication](https://doi.org/10.1093/nar/gkj109)  [BioGRID data license](data/sources/biogrid-license.txt)
-
-Cite Lo Surdo et al. (2023) for SIGNOR curated human causal signaling interactions. [SIGNOR publication](https://doi.org/10.1093/nar/gkac883)  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-
-Cite Ochoa et al. (2023) for Open Targets Platform clinical, tractability, DepMap essentiality, MoA and safety data, Karlsson et al. (2021) for Human Protein Atlas single-cell transcriptomics, Peters et al. (2015) and Yamamoto et al. (2022) for human whole-blood, brain and GTEx V8 27-tissue chronological aging transcriptomics, Bernabeu et al. (2023) and Horvath (2013) for human DNA methylation aging EWAS, all-cause mortality CpGs and the 353-CpG pan-tissue clock, Varadi et al. (2024) and UniProt Consortium (2025) for AlphaFold DB v6 and UniProtKB 3D structural annotations, Wuttke et al. (2012) for HAGR GenDR dietary restriction orthologs, Landrum et al. (2020) for NCBI ClinVar human gene-condition records, Saul et al. (2022) for the SenMayo human in-vivo senescence and SASP signature, Oh et al. (2023) and Argentieri et al. (2024) for human plasma aging trajectories and ProtAge clocks, Timmers et al. (2020), McCartney et al. (2021) and Morseburg et al. (2025) for human causal aging genetics, and ClinicalTrials.gov (U.S. National Library of Medicine) for interventional trial records. [Open Targets publication](https://doi.org/10.1093/nar/gkac1046)  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)  [HPA Single Cell](https://doi.org/10.1126/sciadv.abh2169)  [Peters 2015](https://doi.org/10.1038/ncomms9570)  [Yamamoto 2022](https://doi.org/10.1038/s41467-022-33509-0)  [Bernabeu 2023](https://doi.org/10.1186/s13073-023-01161-y)  [Horvath 2013](https://doi.org/10.1186/gb-2013-14-10-r115)  [AlphaFold DB](https://doi.org/10.1093/nar/gkad1011)  [GenDR](https://doi.org/10.1371/journal.pgen.1002834)  [ClinVar publication](https://doi.org/10.1093/nar/gkz972)  [ClinicalTrials.gov](https://clinicaltrials.gov/)  [SenMayo](https://doi.org/10.1038/s41467-022-32552-1)  [Oh 2023](https://doi.org/10.1038/s41586-023-06802-1)  [Argentieri 2024](https://doi.org/10.1038/s41591-024-03164-7)  [Timmers 2020](https://doi.org/10.1038/s41467-020-17312-3)  [McCartney 2021](https://doi.org/10.1186/s13059-021-02398-9)  [Morseburg 2025](https://doi.org/10.1038/s41514-025-00205-4)  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+---
 
 ## Contributing and license
 
-HALO is developed by [Shiddharta Arya Anggoro Cen](https://www.linkedin.com/in/shiddharta-arya-anggoro-cen-8b3931317/) under Bioassembly. The source code is MIT-licensed. Bundled HAGR data uses the terms in the source manifest. Use GitHub Issues to report a source error, suggest a study, or request a feature. The contribution guide covers development and releases. [Issues](https://github.com/bioassembly/halo/issues)  [MIT license](LICENSE)  [Contribution guide](CONTRIBUTING.md)  [Dataset terms](data/sources/manifest.json)
+Developed by [Shiddharta Arya Anggoro Cen](https://www.linkedin.com/in/shiddharta-arya-anggoro-cen-8b3931317/) (Bioassembly). The source code is MIT-licensed. Bundled HAGR datasets use CC BY 3.0, BioGRID uses the MIT License, SIGNOR and Human Protein Atlas and AlphaFold DB and human aging omics studies use CC BY 4.0, Open Targets and Reactome use CC0 1.0, and ClinicalTrials.gov and ClinVar are public domain; see [LICENSE](LICENSE), [data/sources/manifest.json](data/sources/manifest.json), and [docs/legal/RUO.md](docs/legal/RUO.md). Pull requests and issue reports are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).

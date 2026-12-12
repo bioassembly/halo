@@ -1,0 +1,224 @@
+# HALO Explorer's Guide & Plain-English Glossary
+
+This guide is for anyone opening HALO for the first time, whether you are a biologist, a software engineer, a student, or simply curious about aging research. It explains what HALO does, walks through every page with real examples, and translates every piece of biology and bioinformatics jargon into plain English.
+
+---
+
+## 1. The big idea: why HALO exists
+
+Aging biology does not suffer from a shortage of genes or theories. Scientists have already published thousands of papers linking more than **1,000 human genes** to lifespan, cellular aging, and age-related disease.
+
+The hard problem is **deciding what is actually worth testing in humans**. Most promising aging hits fail later for predictable reasons:
+
+- They worked in worms or yeast, or in a single mouse strain, but have weak or opposite effects in humans.
+- Blocking the gene kills healthy human cells or hits a toxic cell type (such as platelets, heart muscle, or brain neurons).
+- The protein has no rigid 3D pocket for a small-molecule drug to bind.
+- A drug targeting that protein already failed in a human clinical trial for toxicity or lack of efficacy.
+- Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
+- A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
+
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 24 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, and safety warnings yourself.
+
+---
+
+## 2. Page-by-page tour (with real examples)
+
+### A. Gene Atlas (`/`)
+**What it is:** An interactive map of all 1,060 human aging genes.
+
+**How to explore it:**
+1. Open the [Atlas](https://bioassembly.github.io/halo/). Each dot is a human gene linked to aging (from GenAge or CellAge).
+2. Use the **`Color genes by`** menu to recolor the entire map through 10 different lenses:
+   - *Connections* (how many physical partners a gene has)
+   - *Senescence effect* (induces vs. inhibits cellular senescence)
+   - *Database coverage* (in GenAge, CellAge, or both)
+   - *Clinical druggability* (approved drug, clinical trial, tractable, or not yet drugged)
+   - *Blood plasma aging* (increases or decreases in human blood with age)
+   - *Aging clinical trials* (active/completed trials vs. safety or efficacy stops)
+   - *Causal aging genetics* (human genetic studies separating damaging vs. adaptive shifts)
+   - *Human aging mRNA* (replicated blood/brain gene expression changes with age)
+   - *DNA methylation clocks & mortality* (epigenetic clock and mortality-linked genes)
+   - *AlphaFold 3D structure* (well-ordered protein vs. intrinsically disordered)
+3. **Click any gene** (for example, `MTOR` or `FOXO3`) to open its **360-degree radial connection viewer**. You can zoom, pan, rotate, search for a partner, drag nodes, or expand to **Fullscreen**.
+   - Solid colored lines with `+` or `-` badges show **directed causal signaling** (SIGNOR: A activates B, or A inhibits B).
+   - Dotted or dashed lines show **physical binding** (BioGRID: A and B physically touch in a lab assay) or **shared biochemical reactions** (Reactome).
+
+### B. Gene Profile (`/entity/`)
+**What it is:** A complete dossier for one gene, organized into four tabs so you are not overwhelmed by a single wall of text:
+
+1. **Overview & aging:** Why the gene is in HALO (GenAge, CellAge, SenMayo SASP, human longevity genetics, and causal Mendelian randomization).
+2. **Network & signaling:** Directed causal regulators upstream and downstream, physical partners, and BioGRID assay tables linked to PubMed.
+3. **Clinical & safety:** Approved or investigational drugs, whether the drugs are oncology-only or chronic non-oncology, drug direction (inhibitor vs. agonist), ClinicalTrials.gov aging trials (including `whyStopped` notes when a trial failed), DepMap essentiality, safety flags, ClinVar diseases, and AlphaFold 3D structural order.
+4. **Expression & mouse model:** Baseline expression across 10 human organs (GTEx), top 5 primary human cell types (Human Protein Atlas single-cell), blood/brain aging mRNA vs. plasma protein concordance, DNA methylation clock status, and strictly separated mouse knockout outcomes.
+
+**Good genes to try first:**
+- [`FOXO3`](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3): One of the most replicated human longevity genes, yet AlphaFold shows it is 69.1% intrinsically disordered (hard to drug directly with a small molecule).
+- [`BCL2L1`](https://bioassembly.github.io/halo/entity/?id=gene%3Abcl2l1): Target of the senolytic drug navitoclax. Look at the *Expression & mouse model* tab: its single-cell expression peaks in **platelets** (476.1 nCPM), directly showing why navitoclax causes dose-limiting low platelets in human trials.
+- [`IL1R1`](https://bioassembly.github.io/halo/entity/?id=gene%3Ail1r1): Passes all 9 stages of HALO's human translational filter (approved non-oncology inhibitor, non-essential, zero safety flags, increases in aging human plasma, well-ordered 3D structure, viable mouse knockout).
+
+### C. Target Workbench (`/targets/`)
+**What it is:** A filterable table of all 1,060 genes for finding safe, druggable human aging targets.
+
+**Try this 30-second filter chain:**
+1. Open [Targets](https://bioassembly.github.io/halo/targets/).
+2. Use the **`Preset view`** dropdown or combine filters:
+   - Clinical drugs: *Non-oncology approved/clinical*
+   - Essentiality: *Non-essential (DepMap)*
+   - Safety: *Zero safety liabilities*
+   - Plasma aging: *Age-associated plasma biomarker*
+   - Clinical trials: *No safety/efficacy stops*
+   - Drug direction: *Counter-aging vs. plasma*
+3. You just narrowed 1,060 genes down to **5 Tier-1 candidates** (`MIF`, `IL1R1`, `TLR2`, `PLA2G2A`, `AKR1B1`).
+4. Click **`Details`** on any row to open the slide-out drawer, **`Pin`** to save genes into your persistent **`Shortlist`** in the top bar, or **`Dossier`** to download a clean Markdown target validation report.
+
+### D. Perturbation & Combinations (`/cascade/`)
+**What it is:** A causal signaling simulator built on SIGNOR 4.0.
+
+**Three modes you can try:**
+1. **Single perturbation (gene or drug):** Pick a drug like `sirolimus` (rapamycin) or a gene like `MTOR` (Inhibit) to trace what activates or inhibits 1 to 2 steps downstream, which aging hallmarks are reached, which blood plasma biomarkers move, and which **feedback loops** push back. The SVG diagram supports pan, zoom, fullscreen, and clickable nodes.
+2. **Drug combination (2-arm synergy):** Compare two interventions at the same time (or build multi-target drug stacks), such as `sirolimus + trametinib` or `Navitoclax [BCL2/BCL2L1] + Dasatinib-like [SRC/ABL1]`. HALO highlights where the two arms reinforce each other, where they clash, and where Arm B intercepts Arm A's rebound loops.
+3. **Compound screener:** Ranks all 226 curated SIGNOR compounds by hallmark reach, SenMayo SASP suppression, NIA ITP mouse lifespan ground truth, or ability to cancel another drug's feedback loops.
+
+### E. Hallmark Crosstalk & Disease Matrix (`/crosstalk/`)
+**What it is:** A bird's-eye view of how the 14 biological aging processes connect to each other and to real human diseases.
+
+- **14x14 Hallmark matrix:** Shows causal and physical bridges between processes (for example, how apoptosis and autophagy share hubs like `BCL2` and `BECN1`).
+- **225 global feedback loops:** Lists 2-to-3-gene loops classified as negative (homeostatic rebound) or positive (bistable switches).
+- **Polarity paradoxes:** Highlights cases where a causal signaling edge disagrees with a CellAge senescence study, separated by cancer vs. non-cancer cell context.
+- **14x12 Age-related disease matrix:** Maps aging hallmarks to 12 major human age-related diseases (Alzheimer's, Parkinson's, coronary artery disease, heart failure, type 2 diabetes, idiopathic pulmonary fibrosis, osteoarthritis, osteoporosis, sarcopenia, chronic kidney disease, atherosclerosis, and macular degeneration) using strictly human genetic and clinical trial records.
+
+### F. Enrichment & RNA-seq Signature Reversal (`/enrich/`)
+**What it is:** A local statistical analyzer for your own gene lists (runs 100% inside your browser; your data never leaves your computer).
+
+- **Single gene list mode:** Paste a list of human gene symbols to test enrichment for aging hallmarks, CellAge senescence classes, SenMayo SASP markers, and all five human aging omics layers (exact Fisher test with Benjamini-Hochberg FDR correction), plus upstream master regulators and reversing drugs.
+- **Bidirectional DEG signature mode (Up + Down):** Paste your Up-regulated and Down-regulated genes, or drag-and-drop a `DESeq2`, `edgeR`, `limma`, or `Scanpy` CSV/TSV file directly (or click the built-in sample CSV). HALO scores all 226 compounds for true two-sided causal reversal (pushing Up genes down AND Down genes up).
+
+### G. Pathways, Reactions & Gene Pairs (`/pathways/`, `/reactions/`, `/compare/`)
+- **Pathways (`/pathways/`):** Browse 178 Reactome aging pathways and 57 original vector biology diagrams (zoomable, clickable reaction symbols, downloadable SVG and SBGN-ML).
+- **Reactions (`/reactions/`):** Search 1,248 molecular reactions by gene, reaction name, or molecule, and filter for "switchpoint" reactions where senescence-inducing and senescence-inhibiting genes participate together.
+- **Gene pairs (`/compare/`):** Compare any two genes side by side to inspect shared papers, shortest causal paths (up to 3 hops), experimental assays, and shared drugs.
+
+---
+
+## 3. Plain-English glossary
+
+If you run into an unfamiliar term in HALO, look it up here:
+
+- **Aging hallmarks:** The major biological processes that break down as organisms age, such as DNA damage, cellular senescence, loss of autophagy (cellular cleanup), telomere shortening, and chronic inflammation. HALO organizes Reactome pathways into 14 aging processes.
+- **Cellular senescence:** A state where a damaged cell stops dividing permanently instead of dying. In small amounts it prevents cancer, but as senescent cells accumulate with age they disrupt surrounding tissue.
+- **SASP (Senescence-Associated Secretory Phenotype) & SenMayo:** The mix of inflammatory cytokines, enzymes, and growth factors that senescent cells pump into nearby tissue. **SenMayo** is a widely cited 125-gene benchmark panel of human in-vivo SASP markers (Saul et al., 2022).
+- **Physical interaction (BioGRID) vs. Causal signaling (SIGNOR):**
+  - A **physical interaction** means two proteins were observed binding or sitting in the same complex in a lab assay, without telling you which one controls the other.
+  - A **causal signaling edge** tells you direction and sign: protein A *activates* (`+`) or *inhibits* (`-`) protein B, along with the mechanism (such as phosphorylation) and the citing PubMed paper.
+- **Feedback loop:** A circular chain of signaling steps (`A -> B -> A` or `A -> B -> C -> A`). A **negative feedback loop** acts like a thermostat: when a drug inhibits one node, the loop pushes back to undo the effect. A **positive feedback loop** acts like a latch that locks a cell into a state such as senescence.
+- **DepMap essentiality (CRISPR):** A score from large-scale human cell CRISPR knockout screens measuring whether cells die when you delete a gene. **Non-essential** genes are generally much safer chronic drug targets than **essential** core housekeeping genes.
+- **LOEUF (gnomAD constraint):** Stands for *Loss-of-function Observed/Expected Upper bound Fraction*. It measures how intolerant humans are to losing one copy of a gene in population sequencing. Low LOEUF (`< 0.35`) means evolution strongly rejects loss of that gene (higher systemic risk if inhibited); higher LOEUF (`> 0.60`) means human populations tolerate partial loss more easily.
+- **Clinical druggability & MoA polarity:**
+  - **Clinical druggability** tells you whether an approved drug or clinical-stage candidate already exists for a protein (from Open Targets / ChEMBL).
+  - **Non-oncology precedence** separates drugs tested for chronic conditions (far closer to aging prevention) from toxic chemotherapy drugs tested only in late-stage cancer.
+  - **MoA (Mechanism of Action) polarity** tells you whether existing drugs *inhibit* or *activate* the target, and whether that direction pushes an aging biomarker back toward a younger state (**counter-aging**) or in the wrong direction (**pro-aging caution**).
+- **Blood plasma proteomics (Oh 2023 & UKB ProtAge):** Measurements of thousands of proteins circulating in human blood across thousands of healthy adults. Proteins that rise or fall consistently with age in blood are valuable because a clinical trial can actually measure them with a blood draw.
+- **Human aging transcriptomics (mRNA) & compartment divergence:** Measurements of gene expression (mRNA) in whole blood, brain, and 27 human tissues across age (Peters 2015, Yamamoto 2022). HALO's benchmark found that **57.5% (23 of 40)** of genes replicated in both blood mRNA and blood plasma protein move in *opposite directions* with age, which is why HALO flags compartment mismatches explicitly.
+- **DNA methylation clocks & mortality CpGs (EWAS, Horvath, cAge):** Chemical methyl tags on DNA that shift predictably with age and predict mortality risk (Bernabeu 2023 Generation Scotland study of 18,413 people, plus Horvath's 2013 pan-tissue clock). **Non-linear (`CpG^2`)** genes accelerate or bend in late life rather than shifting in a straight line.
+- **Causal aging genetics & Mendelian randomization (SMR-HEIDI):** Instead of merely noting that a protein changes with age, Mendelian randomization uses inherited human genetic variants as natural experiments to test whether higher or lower gene expression actually *causes* shorter or longer human lifespan/healthspan. This separates **damaging** age changes (worth blocking) from **adaptive/compensatory** changes (which the body turns on to protect itself).
+- **AlphaFold 3D structural order (pLDDT) & intrinsic disorder:** AlphaFold predicts the 3D shape of nearly every human protein along with a per-residue confidence score (**pLDDT**, 0 to 100). **Well-ordered** proteins (high pLDDT, often with experimental PDB crystal structures) usually have stable binding pockets for small-molecule drugs. **Highly disordered** proteins flop around flexibly and are much harder to drug directly.
+- **Single-cell expression (HPA Tau & nCPM):** Measures how strongly a gene is expressed in each of **155 primary human cell types** (in normalized transcripts per million, **nCPM**). **Tau** runs from `0` (expressed broadly everywhere) to `1` (restricted to one specific cell type). Checking top cell types catches off-target organ toxicity early (such as platelets, heart cells, or neurons).
+- **IMPC/MGI mouse knockouts:** Results from deleting a gene in mice. HALO keeps mouse data strictly separated from human genetics, highlighting whether adult knockout mice are **viable** or **developmentally lethal**, and whether any model extended lifespan.
+- **NIA ITP (Interventions Testing Program):** The gold-standard NIH/NIA program that tests proposed anti-aging compounds in genetically diverse UM-HET3 mice simultaneously across three independent labs. Because it catches hype that fails to replicate in mammals, HALO flags NIA ITP positive, sex-specific, non-significant, and lifespan-shortening results clearly.
+- **Fisher exact test & BH-FDR:** Standard statistical tests used in `/enrich/` to check whether your gene list overlaps an aging gene set more than expected by random chance. **BH-FDR** (Benjamini-Hochberg False Discovery Rate) adjusts p-values when testing many gene sets at once to limit false positives.
+- **Bidirectional DEG signature reversal:** A method that takes both Up-regulated and Down-regulated differentially expressed genes (DEGs) from an RNA-seq experiment and scores drugs that push the Up genes down *and* the Down genes up through curated causal signaling paths.
+- **RO-Crate 1.1 & MCP:**
+  - **RO-Crate 1.1** is a standard FAIR research packaging format: every HALO export includes a manifest (`ro-crate-metadata.json`) listing every file, its license, and its SHA-256 checksum.
+  - **MCP (Model Context Protocol)** is an open protocol that lets AI coding and research assistants query HALO's local tools directly instead of guessing from memory.
+
+---
+
+## 4. All 24 data sources in plain English
+
+Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
+
+### Aging gene & cellular senescence lists
+| Source | Records | What it tells you |
+| --- | ---: | --- |
+| GenAge Human (build 21) | 307 | Curated catalog of human aging-related candidate genes, retaining each publisher's basis for inclusion. |
+| CellAge (build 3) | 949 | Human genes experimentally tested for inducing or inhibiting cellular senescence, with cancer-cell flags and PMIDs. |
+| CellAge Expression Signatures (build 1) | 1,259 | Genes consistently up- or down-regulated across human cellular senescence experiments (190 matched to HALO genes). |
+| SenMayo (Saul et al., 2022) | 125 | Benchmark human in-vivo senescence and SASP gene panel with cellular location (secreted, transmembrane, intracellular). |
+| HAGR LongevityMap (build 3) | 550 | Human longevity genetic association studies across populations, with significance flags and PMIDs. |
+
+### Pathways & protein interaction networks
+| Source | Records | What it tells you |
+| --- | ---: | --- |
+| BioGRID Multi-Validated Physical (4.4.244) | 32,182 | Lab assays showing physical binding or co-complex membership between 6,932 pairs of human aging genes. |
+| SIGNOR Human Causal Signaling (4.0) | 4,281 | Strictly human, PMID-cited directed activation/inhibition edges (2,545 protein pairs + 325 drug-to-protein edges across 226 compounds). |
+| Reactome Pathways (release 98) | 2,064 | Gene memberships across 178 pathways grouped into 14 human aging processes, plus 57 original diagrams. |
+| Reactome Reaction Assignments (release 98) | 3,031 | Exact links between 332 atlas genes and 903 biochemical reactions with input, output, catalyst, and regulator roles. |
+
+### Human aging omics (genetics, RNA, protein, methylation, 3D structure)
+| Source | Records | What it tells you |
+| --- | ---: | --- |
+| Human Causal Aging Genetics (Timmers 2020, McCartney 2021, Morseburg 2025) | 120 | Strictly human Mendelian randomization (SMR-HEIDI), epigenetic-clock GWAS, and UK Biobank proteomic-aging genetics. |
+| Human Aging Transcriptomics (Peters 2015, Yamamoto 2022) | 635 | Human chronological aging mRNA in whole blood (N=14,983), brain, and 27 GTEx tissues, plus blood-mRNA vs. plasma concordance. |
+| Blood Plasma Proteomics (Oh 2023, UKB ProtAge) | 438 | Human circulating plasma proteins that rise or fall with age (N=3,774), organ plasma clocks, and UKB mortality clocks. |
+| DNA Methylation Aging & Mortality (Bernabeu 2023, Horvath 2013) | 453 | Epigenome-wide linear and non-linear age CpGs, all-cause mortality CpGs (N=18,413), and Horvath / cAge clock weights. |
+| UniProtKB & AlphaFold DB v6 | 1,057 | Reviewed human protein accessions, 3D AlphaFold structural order (pLDDT), disorder fraction, and experimental PDB counts. |
+
+### Clinical drugs, human safety & cell-type expression
+| Source | Records | What it tells you |
+| --- | ---: | --- |
+| Open Targets Platform (26.09) | 1,060 | Drug tractability (small-molecule, antibody, PROTAC), clinical drugs, DepMap essentiality, and safety liabilities. |
+| Open Targets / ChEMBL Indications (26.09) | 255 | Separates non-oncology approved/clinical targets from oncology-only targets across all 255 clinical-stage HALO genes. |
+| Open Targets / ChEMBL Drug MoA (26.09) | 255 | Inhibitor vs. agonist directionality for clinical drugs, checked against human plasma aging and SMR direction. |
+| Open Targets Age-Related Disease Proxies (26.09) | 1,155 | Strictly human genetic and clinical trial links across 559 genes and 12 major age-related diseases. |
+| Open Targets / GTEx Organ Expression (26.09) | 1,058 | Adult human baseline median TPM across 10 aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin). |
+| Human Protein Atlas Single-Cell (26.0) | 1,058 | Single-cell expression across 155 primary human cell types, Tau specificity, and toxicity-sensitive cell baselines. |
+| ClinicalTrials.gov v2 Aging Trials | 124 | Interventional clinical trials in aging, frailty, and age-related diseases, including structured `whyStopped` notes for failed trials. |
+| NCBI ClinVar | 1,669 | Exact human gene-to-inherited-condition links across 522 HALO genes. |
+
+### Non-human animal models (strictly separated)
+| Source | Records | What it tells you |
+| --- | ---: | --- |
+| Open Targets / IMPC-MGI Mouse Knockouts (26.09) | 891 | Viable vs. developmentally lethal mouse knockouts, extended-lifespan models (9), and premature-aging phenotypes. |
+| HAGR DrugAge (build 5) & NIA ITP | 3,423 | Model-organism lifespan assays across 1,046 compounds, highlighting 54 compounds across 164 multi-site NIA ITP mouse cohorts. |
+| HAGR GenDR (build 4) | 36 | Evolutionary dietary-restriction genetic manipulation orthologs mapped from worm, fly, yeast, and mouse studies. |
+
+---
+
+## 5. Exploring HALO from code or AI agents
+
+### Python client (zero external dependencies)
+
+```python
+from halo_aging import HaloClient
+
+# Uses local frontend/pages-dist/data if present, or streams directly from GitHub Pages
+client = HaloClient()
+
+# Inspect a gene profile
+foxo3 = client.gene("FOXO3")
+print(foxo3["symbol"], foxo3["structure"]["structural_class"], foxo3["structure"]["mean_plddt"])
+
+# Run the human translational filter in one call
+tier1 = client.query_targets(
+    non_oncology_only=True,
+    non_essential_only=True,
+    zero_safety_flags=True,
+    plasma_aligned=True,
+    no_trial_failures=True,
+)
+print([g["symbol"] for g in tier1])
+```
+
+### Command line (`halo-aging`)
+
+```bash
+pip install -e .
+halo-aging summary
+halo-aging gene IL1R1
+halo-aging query --non-oncology --non-essential --zero-safety --plasma-aligned --no-trial-failures
+halo-aging table human-aging-transcriptomics --limit 10
+```
+
+### AI agents (`halo-mcp`)
+
+Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 13 read-only JSON-RPC tools backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.
