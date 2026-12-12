@@ -134,10 +134,39 @@ Bioassembly. (2026). HALO: Hallmarks of Aging Linked Ontology (Version 1.0.0) [C
 }
 ```
 
-Cite de Magalhaes and Toren (2024) for GenAge, Avelar et al. (2020) for CellAge, Saul et al. (2022) for SenMayo, Oughtred et al. (2021) for BioGRID, Lo Surdo et al. (2023) for SIGNOR, Milacic et al. (2024) for Reactome, Barardo et al. (2017) for DrugAge, Budovsky et al. (2013) for LongevityMap, Ochoa et al. (2023) for Open Targets Platform, Uhlen et al. (2015) / Karlsson et al. (2021) for Human Protein Atlas single-cell expression, UniProt Consortium (2025) / Varadi et al. (2024) for AlphaFold DB, Peters et al. (2015) and Yamamoto et al. (2022) for human aging transcriptomics, Bernabeu et al. (2023) and Horvath (2013) for human DNA methylation aging, Oh et al. (2023) and Argentieri et al. (2024) for plasma proteomic aging biomarkers, Timmers et al. (2020), McCartney et al. (2021) and Morseburg et al. (2025) for causal aging genetics, ClinicalTrials.gov for trial records, and Landrum et al. (2020) for ClinVar. Each source record keeps its release date, licence, and PMIDs in [data/sources/manifest.json](data/sources/manifest.json).
+### Source dataset citations
+
+Please also cite the upstream datasets relevant to your analysis (each record keeps its release date, license, and PMIDs in [data/sources/manifest.json](data/sources/manifest.json)):
+
+- **GenAge:** de Magalhaes and Toren (2024)
+- **CellAge:** Avelar et al. (2020)
+- **SenMayo:** Saul et al. (2022)
+- **BioGRID:** Oughtred et al. (2021)
+- **SIGNOR:** Lo Surdo et al. (2023)
+- **Reactome:** Milacic et al. (2024)
+- **DrugAge:** Barardo et al. (2017)
+- **LongevityMap:** Budovsky et al. (2013)
+- **Open Targets Platform:** Ochoa et al. (2023)
+- **Human Protein Atlas (single-cell expression):** Uhlen et al. (2015); Karlsson et al. (2021)
+- **UniProtKB and AlphaFold DB:** UniProt Consortium (2025); Varadi et al. (2024)
+- **Human aging transcriptomics:** Peters et al. (2015); Yamamoto et al. (2022)
+- **Human DNA methylation aging:** Bernabeu et al. (2023); Horvath (2013)
+- **Plasma proteomic aging biomarkers:** Oh et al. (2023); Argentieri et al. (2024)
+- **Causal aging genetics:** Timmers et al. (2020); McCartney et al. (2021); Morseburg et al. (2025)
+- **ClinicalTrials.gov:** ClinicalTrials.gov trial records
+- **ClinVar:** Landrum et al. (2020)
 
 ---
 
 ## Contributing and license
 
-Developed by [Shiddharta Arya Anggoro Cen](https://www.linkedin.com/in/shiddharta-arya-anggoro-cen-8b3931317/) (Bioassembly). The source code is MIT-licensed. Bundled HAGR datasets use CC BY 3.0, BioGRID uses the MIT License, SIGNOR and Human Protein Atlas and AlphaFold DB and human aging omics studies use CC BY 4.0, Open Targets and Reactome use CC0 1.0, and ClinicalTrials.gov and ClinVar are public domain; see [LICENSE](LICENSE), [data/sources/manifest.json](data/sources/manifest.json), and [docs/legal/RUO.md](docs/legal/RUO.md). Pull requests and issue reports are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Developed by [Shiddharta Arya Anggoro Cen](https://www.linkedin.com/in/shiddharta-arya-anggoro-cen-8b3931317/) (Bioassembly). Pull requests and issue reports are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/legal/RUO.md](docs/legal/RUO.md).
+
+- **HALO source code:** MIT License ([LICENSE](LICENSE))
+- **HAGR datasets (GenAge, CellAge, DrugAge, LongevityMap, GenDR):** CC BY 3.0
+- **BioGRID:** MIT License
+- **SIGNOR, Human Protein Atlas, AlphaFold DB, and human aging omics studies:** CC BY 4.0
+- **Open Targets and Reactome:** CC0 1.0
+- **ClinicalTrials.gov and ClinVar:** Public domain
+
+Full license metadata and SHA-256 checksums for every bundled release are listed in [data/sources/manifest.json](data/sources/manifest.json).
