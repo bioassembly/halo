@@ -14,9 +14,9 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'connections' | 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'methylation' | 'structure';
+type ColorMode = 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'methylation' | 'structure';
 
-const colorLegend: Record<Exclude<ColorMode, 'connections'>, { key: string; label: string; fill: string; stroke: string }[]> = {
+const colorLegend: Record<ColorMode, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
     { key: 'induces', label: 'Induces senescence', fill: '#c44d34', stroke: '#8f3320' },
     { key: 'inhibits', label: 'Inhibits senescence', fill: '#1d6f7a', stroke: '#134d55' },
@@ -76,12 +76,12 @@ const colorLegend: Record<Exclude<ColorMode, 'connections'>, { key: string; labe
 };
 
 function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: number) {
-  if (mode === 'connections' || !profile) {
+  if (!profile) {
     return {
       group: undefined,
-      fill: degree ? '#658e9f' : 'white',
-      stroke: degree ? '#557c8c' : '#718a97',
-      strokeWidth: degree ? .6 : 1.2,
+      fill: '#dce4e8',
+      stroke: '#9aaab4',
+      strokeWidth: degree ? .7 : 1.1,
     };
   }
   const palette = colorLegend[mode];
@@ -182,14 +182,14 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
   const [offset, setOffset] = useState(scroll.current);
   const [zoom, setZoom] = useState(1);
   const [allLabels, setAllLabels] = useState(false);
-  const [colorMode, setColorMode] = useState<ColorMode>('connections');
+  const [colorMode, setColorMode] = useState<ColorMode>('senescence');
   const [profiles, setProfiles] = useState<Record<string, GeneProfile>>();
   useEffect(() => {
-    if (colorMode === 'connections' || profiles) return;
+    if (profiles) return;
     let active = true;
     api.crossSource().then(data => { if (active) setProfiles(data.gene_profiles); }).catch(() => {});
     return () => { active = false; };
-  }, [colorMode, profiles]);
+  }, [profiles]);
   const [hovered, setHovered] = useState('');
   const [focusedGene, setFocusedGene] = useState('');
   const [listOpen, setListOpen] = useState(false);
@@ -459,7 +459,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
     };
     line(title, -18, 16);
     line(count(genes.length, 'gene') + ' · ' + count(pairs.length, 'physical association'), figure.height + 13, 12);
-    const legendItems = colorMode !== 'connections' && profiles ? colorLegend[colorMode] : undefined;
+    const legendItems = profiles ? colorLegend[colorMode] : undefined;
     if (legendItems) {
       let x = 12;
       for (const item of legendItems) {
@@ -574,7 +574,6 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
       <div className="network-display">
         <label htmlFor="network-color-mode">Color genes by
           <select id="network-color-mode" value={colorMode} onChange={e => setColorMode(e.target.value as ColorMode)}>
-            <option value="connections">Connections</option>
             <option value="senescence">Senescence effect</option>
             <option value="source">Database coverage</option>
             <option value="clinical">Clinical druggability</option>
@@ -697,11 +696,9 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
     </div>
     <div className="network-footer">
       <span className="network-legend">
-        {colorMode !== 'connections' && profiles
-          ? colorLegend[colorMode].map(item => <span className="legend-swatch" key={item.key}>
-            <i style={{ background: item.fill, border: `1px solid ${item.stroke}` }} /> {item.label}
-          </span>)
-          : <><i /> Gene</>}
+        {colorLegend[colorMode].map(item => <span className="legend-swatch" key={item.key}>
+          <i style={{ background: item.fill, border: `1px solid ${item.stroke}` }} /> {item.label}
+        </span>)}
         <span className="legend-swatch"><i className="association" /> BioGRID physical association</span>
       </span>
       <span className="network-context">{focused && neighbors ? focused.label + ' · ' + count(neighbors.size, 'partner') + ' in view' : 'Select a gene to view its connections.'}</span>

@@ -306,53 +306,107 @@ export default function GraphMapIsland() {
           : <p role="status">Loading genes…</p>)}
       </div>
       {active && <section className="map-inspector" id="map-selection" aria-labelledby="map-selection-title">
-        <div className="inspector-header">
-          <div>
-            <h2 id="map-selection-title" ref={heading} tabIndex={-1}>{active.label}</h2>
-            {active.name && <p>{active.name}</p>}
-            {anchorProfile && <p className="inspector-summary">
-              {anchorProfile.cellage_effect
-                ? `CellAge: ${anchorProfile.cellage_effect.toLowerCase()} senescence${anchorProfile.cellage_cancer === 'Yes' ? ' (cancer cells)' : anchorProfile.cellage_cancer === 'No' ? ' (non-cancer cells)' : ''}`
-                : 'No CellAge senescence record'}
-              {anchorProfile.genage_basis ? `; GenAge: ${anchorProfile.genage_basis}` : ''}
-              {anchorProfile.expression_signature ? `; Senescence expression: ${anchorProfile.expression_signature.direction}` : ''}
-              {anchorProfile.senmayo ? `; SenMayo SASP: ${anchorProfile.senmayo.state} (${anchorProfile.senmayo.classification})` : ''}
-              {anchorProfile.longevitymap ? `; LongevityMap: ${anchorProfile.longevitymap.significant}/${anchorProfile.longevitymap.studies} significant human studies` : ''}
-            </p>}
+        <div className="inspector-hero">
+          <div className="inspector-header">
+            <div className="inspector-title-wrap">
+              <h2 id="map-selection-title" ref={heading} tabIndex={-1}>{active.label}</h2>
+              {active.name && <p className="inspector-fullname">{active.name}</p>}
+            </div>
+            <button type="button" className="inspector-close-btn" aria-label="Clear selection" onClick={() => {
+              focus({ layer: 'overview', reactome: view.reactome }); setQuery(''); queryInput.current?.focus(); setShowMatches(false);
+            }}>×</button>
           </div>
-          <button type="button" aria-label="Clear selection" onClick={() => {
-            focus({ layer: 'overview', reactome: view.reactome }); setQuery(''); queryInput.current?.focus(); setShowMatches(false);
-          }}>×</button>
+          {anchorProfile && (() => {
+            const eff = anchorProfile.cellage_effect;
+            const tone = eff === 'Induces' ? 'induces' : eff === 'Inhibits' ? 'inhibits' : eff ? 'unclear' : 'none';
+            const senLabel = eff === 'Induces' ? 'Induces senescence'
+              : eff === 'Inhibits' ? 'Inhibits senescence'
+              : eff ? 'Unclear senescence effect'
+              : 'No CellAge senescence record';
+            const cellCtx = eff && anchorProfile.cellage_cancer === 'Yes' ? 'Cancer cells'
+              : eff && anchorProfile.cellage_cancer === 'No' ? 'Non-cancer cells'
+              : '';
+            const facts: { label: string; value: string }[] = [];
+            if (anchorProfile.genage_basis) {
+              const pretty = anchorProfile.genage_basis
+                .split(/,\s*/)
+                .map(s => s ? s[0].toUpperCase() + s.slice(1) : s)
+                .join(', ');
+              facts.push({ label: 'GenAge', value: pretty });
+            }
+            if (anchorProfile.expression_signature) {
+              const dir = anchorProfile.expression_signature.direction;
+              facts.push({ label: 'Senescence mRNA', value: dir ? dir[0].toUpperCase() + dir.slice(1) : dir });
+            }
+            if (anchorProfile.senmayo) {
+              facts.push({ label: 'SenMayo SASP', value: `${anchorProfile.senmayo.state} (${anchorProfile.senmayo.classification})` });
+            }
+            if (anchorProfile.longevitymap) {
+              facts.push({ label: 'LongevityMap', value: `${anchorProfile.longevitymap.significant}/${anchorProfile.longevitymap.studies} significant human studies` });
+            }
+            return (
+              <div className="inspector-summary-block">
+                <div className="inspector-badges">
+                  <span className={`sen-pill sen-pill-${tone}`}>
+                    <i aria-hidden="true" />
+                    {senLabel}
+                  </span>
+                  {cellCtx && <span className="ctx-pill">{cellCtx}</span>}
+                </div>
+                {facts.length > 0 && (
+                  <dl className="inspector-facts">
+                    {facts.map(fact => (
+                      <div key={fact.label} className="inspector-fact-row">
+                        <dt>{fact.label}</dt>
+                        <dd>{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            );
+          })()}
+          <div className="inspector-primary-actions">
+            <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
+            {active.type === 'Gene' && (
+              <div className="inspector-secondary-actions">
+                <button
+                  type="button"
+                  className={pinnedIds.has(active.id) ? 'dossier-btn pin-btn pinned' : 'dossier-btn pin-btn'}
+                  aria-pressed={pinnedIds.has(active.id)}
+                  onClick={() => toggleShortlistGene({ id: active.id, symbol: active.label })}
+                >
+                  {pinnedIds.has(active.id) ? 'Pinned in shortlist' : 'Pin to shortlist'}
+                </button>
+                {cross && (
+                  <button
+                    type="button"
+                    className="dossier-btn"
+                    onClick={() => {
+                      const doc = buildTargetDossierMarkdown(cross, active.id);
+                      if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
+                    }}
+                  >
+                    Download target dossier (MD)
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-        <div className="inspector-primary-actions">
-          <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
-          {active.type === 'Gene' && (
-            <button
-              type="button"
-              className={pinnedIds.has(active.id) ? 'dossier-btn pin-btn pinned' : 'dossier-btn pin-btn'}
-              aria-pressed={pinnedIds.has(active.id)}
-              onClick={() => toggleShortlistGene({ id: active.id, symbol: active.label })}
-            >
-              {pinnedIds.has(active.id) ? 'Pinned in shortlist' : 'Pin to shortlist'}
-            </button>
-          )}
-          {active.type === 'Gene' && cross && (
-            <button
-              type="button"
-              className="dossier-btn"
-              onClick={() => {
-                const doc = buildTargetDossierMarkdown(cross, active.id);
-                if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
-              }}
-            >
-              Download target dossier (MD)
-            </button>
-          )}
-        </div>
-        {!!pathwayLinks.length && <ul className="atlas-pathway-links">{pathwayLinks.map(path => <li key={path.id}>
-          <a href={sitePath(`?pathway=${path.id}&molecule=${path.node}`)}>{path.title}</a>
-        </li>)}</ul>}
-        {active.type === 'Gene' && <><GeneReactionLink entrez={active.ids?.entrez} /><PathwayMemberships entrez={active.ids?.entrez} /></>}
+        {(active.type === 'Gene' || pathwayLinks.length > 0) && (
+          <div className="inspector-pathways-card">
+            {!!pathwayLinks.length && <ul className="atlas-pathway-links">{pathwayLinks.map(path => <li key={path.id}>
+              <a href={sitePath(`?pathway=${path.id}&molecule=${path.node}`)}>{path.title}</a>
+            </li>)}</ul>}
+            {active.type === 'Gene' && (
+              <div className="inspector-reaction-row">
+                <GeneReactionLink entrez={active.ids?.entrez} />
+              </div>
+            )}
+            {active.type === 'Gene' && <PathwayMemberships entrez={active.ids?.entrez} />}
+          </div>
+        )}
         {active.type === 'Gene' && (geneCausal.outgoing.length > 0 || geneCausal.incoming.length > 0) && (
           <details className="inspector-causal">
             <summary>SIGNOR causal signaling ({geneCausal.outgoing.length + geneCausal.incoming.length} directed pairs)</summary>

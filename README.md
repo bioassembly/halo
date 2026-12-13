@@ -26,7 +26,7 @@ Tip: Press **`Ctrl+K`** (or **`/`**) on any page to jump straight to any gene, d
 
 | Page | Question it answers |
 | --- | --- |
-| **[Atlas (`/`)](https://bioassembly.github.io/halo/)** | How do all 1,060 human aging genes connect physically and causally, and how do they look across 10 multi-omic color overlays? |
+| **[Atlas (`/`)](https://bioassembly.github.io/halo/)** | How do all 1,060 human aging genes connect physically and causally, colored by senescence effect by default with 9 multi-omic overlays? |
 | **[Gene profile (`/entity/`)](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor)** | Everything HALO knows about one gene: aging studies, causal neighbors, drugs, trial failures, blood/mRNA/methylation trends, 3D structure, human cell types, and mouse knockouts. |
 | **[Targets (`/targets/`)](https://bioassembly.github.io/halo/targets/)** | Which aging genes are actually safe, well-structured, blood-trackable, and druggable in humans? Includes a persistent **Shortlist** drawer and one-click Markdown target dossiers. |
 | **[Cascade (`/cascade/`)](https://bioassembly.github.io/halo/cascade/)** | If I inhibit or activate a gene (or apply a drug or 2-drug stack), what shifts downstream across 1 to 2 curated signaling steps, and which feedback loops fight back? |

@@ -255,7 +255,8 @@ async function checkAtlasPan(page, size) {
   await mode.selectOption({label:'Overview'});
   await reset.press('Enter');
   const color = page.getByRole('combobox', {name:'Color genes by'});
-  await color.selectOption('senescence');
+  assert.equal(await color.inputValue(), 'senescence', 'Atlas must default to senescence effect color mode');
+  assert.equal(await color.locator('option[value="connections"]').count(), 0, 'Connections color option must be removed');
   await plot.locator('[data-gene][data-color-group="induces"]').first().waitFor();
   await plot.locator('[data-gene][data-color-group="genage-only"]').first().waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Color mode overflows on ' + size);
@@ -268,7 +269,7 @@ async function checkAtlasPan(page, size) {
   }
   await color.selectOption('source');
   await plot.locator('[data-gene][data-color-group="both"]').first().waitFor();
-  await color.selectOption('connections');
+  await color.selectOption('senescence');
 }
 
 async function checkAtlasComparison(page, size) {
@@ -855,7 +856,7 @@ async function inspectLayouts(page, base) {
     await colorModeSelect.selectOption('structure');
     await map.locator('[data-gene="gene:mif"][data-color-group="well-ordered"]').waitFor();
     await map.locator('[data-gene="gene:foxo3"][data-color-group="disordered"]').waitFor();
-    await colorModeSelect.selectOption('connections');
+    await colorModeSelect.selectOption('senescence');
     assert.ok((await map.locator('.graph-stage').boundingBox()).height >= 390);
     const panelBounds = await map.boundingBox();
     const findBounds = await map.getByRole('button', {name:'Find'}).boundingBox();

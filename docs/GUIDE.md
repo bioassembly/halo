@@ -28,9 +28,8 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 
 **How to explore it:**
 1. Open the [Atlas](https://bioassembly.github.io/halo/). Each dot is a human gene linked to aging (from GenAge or CellAge).
-2. Use the **`Color genes by`** menu to recolor the entire map through 10 different lenses:
-   - *Connections* (how many physical partners a gene has)
-   - *Senescence effect* (induces vs. inhibits cellular senescence)
+2. Use the **`Color genes by`** menu to switch between 9 lenses (opening on *Senescence effect* by default):
+   - *Senescence effect* (induces vs. inhibits cellular senescence, or GenAge only)
    - *Database coverage* (in GenAge, CellAge, or both)
    - *Clinical druggability* (approved drug, clinical trial, tractable, or not yet drugged)
    - *Blood plasma aging* (increases or decreases in human blood with age)
