@@ -7,7 +7,7 @@ For a plain-English tour of the web pages and biological concepts, start with [G
 ## Four ways HALO runs
 
 1. **Static GitHub Pages site (`frontend/` -> `frontend/pages-dist/`):**
-   Built with Astro and React. During `make pages`, Python reads all 24 pinned source releases, validates their SHA-256 checksums against `data/sources/manifest.json`, builds the cross-source index (`cross-source.json`), generates per-gene and search assets, exports 26 flat TSV tables, and writes a FAIR `ro-crate-metadata.json` descriptor. All interactive tools (Atlas, Targets, Cascade, Crosstalk, Enrich, Pathways, Reactions, Gene Pairs, and client-side `DESeq2` CSV parsing) run directly in the browser with zero external API calls.
+   Built with Astro and React. During `make pages`, Python reads all 24 pinned source releases, validates their SHA-256 checksums against `data/sources/manifest.json`, builds the cross-source index (`cross-source.json`), generates per-gene and search assets, exports 26 flat TSV tables, and writes a FAIR `ro-crate-metadata.json` descriptor. All interactive tools (Atlas, Targets, Signaling, Crosstalk, Enrich, Reactions, Gene pairs, Search, Coverage, and client-side `DESeq2` CSV parsing) run directly in the browser with zero external API calls.
 2. **Local FastAPI + SQLite server (`backend/`):**
    Started via `make run`. Exposes `/api/v1/*` endpoints (search, entities, targets, Markdown target dossiers, causal cascades, combinations, enrichment, and exports) plus local curation/review queues backed by SQLite.
 3. **Zero-dependency Python client & CLI (`halo_aging/`):**

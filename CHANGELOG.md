@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Default the Gene Atlas `Color genes by` overlay to `Senescence effect`, remove the uninformative `Connections` color option, and redesign the right-side Gene Inspector (`GraphMapIsland.tsx`, `index.astro`) with a structured hero card, color-coded senescence and cell-context pills, aligned key-value facts, and unified pathway/signaling/clinical cards.
+- Redesign the site footer and Support modal (`BaseLayout.astro`, `SupportModal.tsx`) with hairline dividers, quiet ghost links, real PayPal/Ko-fi/DANA brand medallions, frosted backdrop blur, and high-contrast dark-ink hover styling.
+- Rewrite `README.md` and add a plain-English Explorer's Guide & Glossary (`docs/GUIDE.md`) and docs index (`docs/README.md`), add Crossref-verified DOI and resource links (fixing LongevityMap's DOI in `data/sources/manifest.json`), and remove 13 obsolete prototype docs and unused diagrams.
+
 ## 1.0.0 (2026-12-12)
 
 - Add developer attribution (`Shiddharta Arya Anggoro Cen`), `Report Problems` link, and a `Be Supporter!` modal (`SupportModal.tsx`, `danaQrData.ts`) in the site footer with PayPal, Ko-fi, Liberapay, and a click-gated lazy `<canvas>` DANA QR renderer (no static QR image file or `<img>` tag).

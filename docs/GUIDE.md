@@ -38,7 +38,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
    - *Human aging mRNA* (replicated blood/brain gene expression changes with age)
    - *DNA methylation clocks & mortality* (epigenetic clock and mortality-linked genes)
    - *AlphaFold 3D structure* (well-ordered protein vs. intrinsically disordered)
-3. **Click any gene** (for example, `MTOR` or `FOXO3`) to open its **360-degree radial connection viewer**. You can zoom, pan, rotate, search for a partner, drag nodes, or expand to **Fullscreen**.
+3. **Click any gene** (for example, `TP53BP1`, `MTOR`, or `IL6`) to open its **360-degree radial connection viewer** alongside the right-side **Gene Inspector card** (color-coded senescence and cell-context pills, structured GenAge / SenMayo / LongevityMap facts, direct links to full records and Markdown dossiers, and collapsible pathway, signaling, chemical, and clinical cards). You can zoom, pan, rotate, search for a partner, drag nodes, or expand to **Fullscreen**.
    - Solid colored lines with `+` or `-` badges show **directed causal signaling** (SIGNOR: A activates B, or A inhibits B).
    - Dotted or dashed lines show **physical binding** (BioGRID: A and B physically touch in a lab assay) or **shared biochemical reactions** (Reactome).
 
@@ -70,11 +70,11 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 3. You just narrowed 1,060 genes down to **5 Tier-1 candidates** (`MIF`, `IL1R1`, `TLR2`, `PLA2G2A`, `AKR1B1`).
 4. Click **`Details`** on any row to open the slide-out drawer, **`Pin`** to save genes into your persistent **`Shortlist`** in the top bar, or **`Dossier`** to download a clean Markdown target validation report.
 
-### D. Perturbation & Combinations (`/cascade/`)
+### D. Signaling & Combinations (`Signaling` tab, `/cascade/`)
 **What it is:** A causal signaling simulator built on SIGNOR 4.0.
 
 **Three modes you can try:**
-1. **Single perturbation (gene or drug):** Pick a drug like `sirolimus` (rapamycin) or a gene like `MTOR` (Inhibit) to trace what activates or inhibits 1 to 2 steps downstream, which aging hallmarks are reached, which blood plasma biomarkers move, and which **feedback loops** push back. The SVG diagram supports pan, zoom, fullscreen, and clickable nodes.
+1. **Single gene or drug:** Pick a drug like `sirolimus` (rapamycin) or a gene like `MTOR` (Inhibit) to trace what activates or inhibits 1 to 2 steps downstream, which aging hallmarks are reached, which blood plasma biomarkers move, and which **feedback loops** push back. The SVG diagram supports pan, zoom, fullscreen, and clickable nodes.
 2. **Drug combination (2-arm synergy):** Compare two interventions at the same time (or build multi-target drug stacks), such as `sirolimus + trametinib` or `Navitoclax [BCL2/BCL2L1] + Dasatinib-like [SRC/ABL1]`. HALO highlights where the two arms reinforce each other, where they clash, and where Arm B intercepts Arm A's rebound loops.
 3. **Compound screener:** Ranks all 226 curated SIGNOR compounds by hallmark reach, SenMayo SASP suppression, NIA ITP mouse lifespan ground truth, or ability to cancel another drug's feedback loops.
 
@@ -92,8 +92,8 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - **Single gene list mode:** Paste a list of human gene symbols to test enrichment for aging hallmarks, CellAge senescence classes, SenMayo SASP markers, and all five human aging omics layers (exact Fisher test with Benjamini-Hochberg FDR correction), plus upstream master regulators and reversing drugs.
 - **Bidirectional DEG signature mode (Up + Down):** Paste your Up-regulated and Down-regulated genes, or drag-and-drop a `DESeq2`, `edgeR`, `limma`, or `Scanpy` CSV/TSV file directly (or click the built-in sample CSV). HALO scores all 226 compounds for true two-sided causal reversal (pushing Up genes down AND Down genes up).
 
-### G. Pathways, Reactions & Gene Pairs (`/pathways/`, `/reactions/`, `/compare/`)
-- **Pathways (`/pathways/`):** Browse 178 Reactome aging pathways and 57 original vector biology diagrams (zoomable, clickable reaction symbols, downloadable SVG and SBGN-ML).
+### G. Pathways, Reactions & Gene Pairs (`Pathways` tab on `/`, `/reactions/`, `/compare/`)
+- **Pathways (`Pathways (178)` tab on Atlas and `/pathway/<id>/`):** Browse 178 Reactome aging pathways and 57 original vector biology diagrams (zoomable, clickable reaction symbols, downloadable SVG and SBGN-ML).
 - **Reactions (`/reactions/`):** Search 1,248 molecular reactions by gene, reaction name, or molecule, and filter for "switchpoint" reactions where senescence-inducing and senescence-inhibiting genes participate together.
 - **Gene pairs (`/compare/`):** Compare any two genes side by side to inspect shared papers, shortest causal paths (up to 3 hops), experimental assays, and shared drugs.
 
