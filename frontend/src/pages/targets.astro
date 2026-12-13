@@ -68,6 +68,19 @@ import { isPages, sitePath } from '../lib/site';
   .targets-page :global(.td-dl > div) { display: flex; justify-content: space-between; gap: 12px; }
   .targets-page :global(.td-dl dt) { font-weight: 500; color: var(--subtle); }
   .targets-page :global(.td-dl dd) { margin: 0; text-align: right; color: var(--ink); font-weight: 500; max-width: 62%; }
+  .targets-page :global(.td-stress-bar) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    margin: 10px 0 4px; padding: 8px 10px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
+    font-size: .83rem;
+  }
+  .targets-page :global(.td-stress-pill) {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700;
+  }
+  .targets-page :global(.td-stress-ready) { background: #ecfdf3; color: #166534; border: 1px solid #bbf7d0; }
+  .targets-page :global(.td-stress-caution) { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .targets-page :global(.td-stress-high_risk) { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .targets-page :global(.td-stress-counts) { color: var(--subtle); font-weight: 500; }
+  .targets-page :global(.td-stress-bar a) { margin-left: auto; font-weight: 600; }
   @media (max-width: 680px) {
     .targets-page :global(.target-table :is(th, td)) { font-size: .82rem; padding: 8px 6px; }
   }

@@ -31,6 +31,8 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert "epigenetic_methylation" in client.sources()
     assert len(client.table("human-aging-transcriptomics")) == 635
     assert len(client.table("epigenetic-methylation")) == 453
+    assert len(client.table("clinical-drugs")) == 653
+    assert len(client.cross_source()["clinical_drugs"]) == 653
     assert len(client.query_targets(methylation="mortality_ewas")) == 55
     assert len(client.query_targets(methylation="horvath_clock")) == 23
 
@@ -62,3 +64,31 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
 
     assert cli_main(["--data-dir", str(out), "query", "--has-gendr", "--limit", "5"]) == 0
     assert "Matched 36 HALO targets" in capsys.readouterr().out
+
+    bcl_st = client.stress_test("BCL2L1", action="inhibit")
+    assert bcl_st["verdict"] == "high_risk"
+    assert sum(bcl_st["counts"].values()) == 10
+    by_chk = {c["id"]: c for c in bcl_st["checks"]}
+    assert by_chk["single_cell_toxicity"]["status"] == "fail"
+    assert by_chk["essentiality_constraint"]["status"] == "fail"
+    assert by_chk["causal_genetics"]["status"] == "pass"
+
+    il1r1_st = client.stress_test("IL1R1", action="inhibit")
+    assert any(d["compound"] == "ANAKINRA" for d in il1r1_st["blueprint"]["recommended_repurposing_drugs"])
+
+    assert cli_main(["--data-dir", str(out), "--json", "stress-test", "NGF"]) == 0
+    ngf_json = json.loads(capsys.readouterr().out)
+    assert any(c["id"] == "trial_failures" and c["status"] == "fail" and "NCT03285646" in c["headline"] for c in ngf_json["checks"])
+
+    assert cli_main(["--data-dir", str(out), "stress-test", "MIF"]) == 0
+    mif_out = capsys.readouterr().out
+    assert "MIF (inhibit):" in mif_out and "Compartment warning:" in mif_out
+
+    assert "ukb_pqtl_proteomics" in client.sources()
+    assert "perturbseq_crispri" in client.sources()
+    assert len(client.table("ukb-pqtl-proteomics")) == 266
+    assert len(client.table("perturbseq-crispri")) == 793
+    assert len(client.query_targets(pqtl="cis_pqtl")) == 178
+    assert len(client.query_targets(perturbseq="rpe1_non_cancer")) == 235
+    assert len(client.query_targets(perturbseq="sasp_suppressor")) == 9
+    assert len(client.cross_source()["nia_itp_outcomes"]) == 54

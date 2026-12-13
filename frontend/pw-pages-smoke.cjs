@@ -1144,6 +1144,7 @@ async function inspectLayouts(page, base) {
       ['single-cell-expression.tsv', 1058],
       ['clinical-indications.tsv', 255],
       ['drug-moa.tsv', 255],
+      ['clinical-drugs.tsv', 653],
       ['structural-druggability.tsv', 1057],
       ['gendr-dietary-restriction.tsv', 36],
       ['human-aging-transcriptomics.tsv', 635],
@@ -1246,7 +1247,9 @@ async function inspectLayouts(page, base) {
     await page.getByText(/15 human aging targets/).waitFor();
     await page.getByRole('link', {name:'IL6', exact:true}).waitFor();
     await page.getByRole('button', {name:'Details', exact:true}).first().click();
-    await page.getByRole('dialog', {name:/Target profile for/}).waitFor();
+    const targetDialog = page.getByRole('dialog', {name:/Target profile for/});
+    await targetDialog.waitFor();
+    await targetDialog.getByRole('link', {name:'Open full stress test & blueprint', exact:true}).waitFor();
     await page.getByRole('button', {name:'Close target details', exact:true}).click();
     await presetSelect.selectOption('Approved-drug, non-essential targets with human genetics');
     await page.getByText(/21 human aging targets/).waitFor();
@@ -1303,6 +1306,13 @@ async function inspectLayouts(page, base) {
     await page.getByRole('tab', {name:/Expression & mouse model/}).click();
     await page.getByRole('heading', {name:'Human single-cell cell-type expression (HPA 26.0, CC BY 4.0)'}).waitFor();
     await page.getByText('platelets', {exact:true}).waitFor();
+    await page.goto(new URL('entity/?id=gene%3Abcl2l1#stress-test', base).href);
+    await page.getByRole('heading', {name:'10-point adversarial target audit', exact:true}).waitFor();
+    const stTable = page.getByRole('table', {name:'10-point adversarial target stress test'});
+    assert.equal(await stTable.locator('tbody tr').count(), 10);
+    await stTable.getByText(/476\.1 nCPM/).first().waitFor();
+    await page.getByRole('heading', {name:'Wet-Lab & Phase 1/2 Trial Blueprint', exact:true}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Stress test tab overflows');
     await page.goto(new URL('cascade/?gene=MTOR&action=inhibit', base).href);
     await page.getByText(/Reaches 124 downstream aging genes/).waitFor();
     await page.getByRole('img', {name:'Signed signaling diagram'}).waitFor();
@@ -1321,6 +1331,9 @@ async function inspectLayouts(page, base) {
     await page.getByText(/Detected 7 signed feedback loops/).waitFor();
     await page.getByRole('button', {name:'Rapamycin (sirolimus)', exact:true}).click();
     await page.getByText(/HAGR DrugAge \(Rapamycin\)/).waitFor();
+    await page.getByRole('combobox', {name:'Drug or curated compound', exact:true}).selectOption('ANAKINRA');
+    await page.getByRole('heading', {name:'ANAKINRA (ChEMBL: CHEMBL1201570)', exact:true}).waitFor();
+    await page.getByText(/Reaches 39 downstream aging genes/).waitFor();
     await page.getByRole('button', {name:'Multi-target stack', exact:true}).click();
     await page.getByRole('button', {name:'Navitoclax senolytic (BCL2 + BCL2L1)', exact:true}).click();
     await page.getByRole('heading', {name:/Custom multi-target stack \(inhibit BCL2 \+ inhibit BCL2L1\)/}).waitFor();
@@ -1329,6 +1342,13 @@ async function inspectLayouts(page, base) {
     await page.getByRole('img', {name:'Drug combination overlap diagram'}).waitFor();
     await page.getByRole('button', {name:'Navitoclax (BCL2/BCL2L1) + Dasatinib-like (SRC/ABL1)', exact:true}).click();
     await page.getByRole('heading', {name:/BCL2- \+ BCL2L1- \+ SRC- \+ ABL1-/}).waitFor();
+    const safetyAudit = page.getByRole('region', {name:'Combination Safety & Trial-Readiness Audit'});
+    await safetyAudit.waitFor();
+    await safetyAudit.getByText('High risk', {exact:true}).waitFor();
+    await safetyAudit.getByRole('table', {name:'Critical single-cell toxicity exposure'}).getByText('476.1 (BCL2L1)', {exact:true}).waitFor();
+    await page.getByRole('button', {name:'Anakinra (IL1R1) + Rapamycin (MTOR)', exact:true}).click();
+    await page.getByRole('heading', {name:'ANAKINRA + sirolimus', exact:true}).waitFor();
+    await safetyAudit.waitFor();
     const [comboGml] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', {name:'Download subnetwork (GraphML)', exact:true}).click(),
@@ -1350,6 +1370,16 @@ async function inspectLayouts(page, base) {
     await page.getByRole('table', {name:'14 aging hallmarks by 12 age-related disease proxies matrix'}).waitFor();
     await page.getByRole('heading', {name:/Pleiotropic multi-disease aging targets \(138 genes/}).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Crosstalk page overflows');
+    await page.goto(new URL('organs/', base).href);
+    await page.getByRole('heading', {name:'Brain aging biology', exact:true}).waitFor();
+    await page.getByRole('button', {name:/Liver/}).click();
+    await page.getByRole('heading', {name:'Liver aging biology', exact:true}).waitFor();
+    await page.getByRole('tab', {name:/Human vs\. mouse sex dimorphism/}).click();
+    await page.getByRole('heading', {name:/Human plasma Age\*Sex dimorphism/}).waitFor();
+    await page.getByRole('heading', {name:/Non-human mouse lifespan sex dimorphism/}).waitFor();
+    await page.getByRole('tab', {name:'4 translational case studies', exact:true}).click();
+    await page.getByRole('heading', {name:/Why Navitoclax \(BCL2L1\) triggers human thrombocytopenia/}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Organs page overflows');
     await page.getByRole('button', {name:/Quick jump/}).click();
     const qjDialog = page.getByRole('dialog', {name:'Quick jump across HALO'});
     await qjDialog.waitFor();

@@ -824,6 +824,26 @@ export function computeMultiOmicEnrichment(
       test: p => Boolean(p.causal_genetics),
     },
     {
+      id: 'ukb_cis_pqtl',
+      name: 'UKB-PPP N=54,219 cis-pQTL MR instruments (Sun 2023)',
+      test: p => Boolean(p.ukb_pqtl?.has_cis_pqtl),
+    },
+    {
+      id: 'ukb_sex_dimorphic',
+      name: 'UKB-PPP N=54,219 human Age*Sex dimorphic plasma proteins (Sun 2023)',
+      test: p => Boolean(p.ukb_pqtl?.sex_dimorphic),
+    },
+    {
+      id: 'crispri_rpe1',
+      name: 'Empirical diploid non-cancer RPE1 CRISPRi Perturb-seq (Replogle 2022)',
+      test: p => Boolean(p.perturbseq?.has_rpe1_non_cancer),
+    },
+    {
+      id: 'crispri_strong_hit',
+      name: 'Strong CRISPRi transcriptome reprogramming hits (Replogle 2022)',
+      test: p => Boolean(p.perturbseq?.strong_transcriptome_hit),
+    },
+    {
       id: 'well_ordered_pdb',
       name: 'Well-ordered 3D structures with PDBs (AlphaFold v6)',
       test: p => p.structure?.structural_class === 'well_ordered' && (p.structure?.pdb_count ?? 0) > 0,

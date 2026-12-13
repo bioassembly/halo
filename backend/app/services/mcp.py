@@ -23,6 +23,7 @@ from backend.app.services.cross_source import (
     hallmark_crosstalk,
     resolve_gene_entity,
     screen_compounds,
+    stress_test_target,
 )
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
 from backend.app.services.normalizer import add_entity_aliases
@@ -85,7 +86,7 @@ TOOLS = [
     },
     {
         "name": "halo.cross_source",
-        "description": "Query HALO's cross-source findings: opposing or concordant reaction pairs, GenAge candidates absent from CellAge, senescence-opposing reactions, cross-process physical bridges, SIGNOR directed causal interactions or curated chemical modulators (with DrugAge lifespan links).",
+        "description": "Query HALO's cross-source findings: opposing or concordant reaction pairs, GenAge candidates absent from CellAge, senescence-opposing reactions, cross-process physical bridges, SIGNOR directed causal interactions, curated chemical modulators or Open Targets / ChEMBL directional clinical drugs (with DrugAge lifespan links).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -99,6 +100,7 @@ TOOLS = [
                         "process_bridges",
                         "causal_interactions",
                         "chemical_modulators",
+                        "clinical_drugs",
                     ],
                 },
                 "gene": {"type": "string", "description": "Optional gene symbol filter."},
@@ -106,11 +108,11 @@ TOOLS = [
                 "polarity": {
                     "type": "string",
                     "enum": ["activates", "inhibits", "mixed", "unknown"],
-                    "description": "Optional SIGNOR causal sign filter for causal_interactions or chemical_modulators.",
+                    "description": "Optional causal sign filter for causal_interactions, chemical_modulators or clinical_drugs.",
                 },
                 "drugage_only": {
                     "type": "boolean",
-                    "description": "For chemical_modulators, return only compounds also present in HAGR DrugAge.",
+                    "description": "For chemical_modulators or clinical_drugs, return only compounds also present in HAGR DrugAge.",
                 },
                 "context_match": {
                     "type": "string",
@@ -158,6 +160,8 @@ TOOLS = [
                 "has_gendr": {"type": "boolean", "description": "Filter to HALO genes with HAGR GenDR Build 4 evolutionary dietary-restriction manipulation orthologs (non-human model organisms)."},
                 "transcriptomics": {"type": "string", "enum": ["replicated_blood", "replicated_up", "replicated_down", "brain_aging", "gtex_multi_tissue", "heteroscedastic", "plasma_discordant"], "description": "Optional human chronological aging transcriptomics filter (Peters 2015 N=14,983 blood/brain + Yamamoto 2022 GTEx V8 27 tissues, CC BY 4.0)."},
                 "methylation": {"type": "string", "enum": ["any", "mortality_ewas", "horvath_clock", "cage_clock", "linear_age", "hypermethylated", "hypomethylated", "nonlinear_age"], "description": "Optional human DNA methylation aging EWAS, all-cause mortality CpG or epigenetic clock filter (Bernabeu 2023 N=18,413 CC BY 4.0 + Horvath 2013 CC BY 2.0)."},
+                "pqtl": {"type": "string", "enum": ["any", "cis_pqtl", "gtex_coloc", "sex_dimorphic", "ukb_age_up", "ukb_age_down"], "description": "Optional UK Biobank Pharma Proteomics Project (Sun 2023 Nature, N=54,219, CC BY 4.0) cis-pQTL MR instrument, GTEx eQTL colocalization, or human Age*Sex dimorphism filter."},
+                "perturbseq": {"type": "string", "enum": ["any", "rpe1_non_cancer", "strong_hit", "sasp_suppressor", "sasp_inducer", "signor_validated"], "description": "Optional Replogle 2022 Cell (CC BY 4.0) empirical human CRISPRi Perturb-seq knockdown filter (diploid non-cancer RPE1, strong transcriptome hits, SenMayo SASP suppressors/inducers, SIGNOR 1-hop empirically validated)."},
                 "sort": {"type": "string", "enum": ["layers", "clinical", "causal", "longevitymap", "switchpoints", "biogrid", "symbol"], "default": "layers"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 25},
             },
@@ -165,12 +169,12 @@ TOOLS = [
     },
     {
         "name": "halo.causal_cascade",
-        "description": "Simulate a signed 1-to-2-hop SIGNOR causal cascade from inhibiting or activating a human aging gene, applying a curated chemical modulator (e.g. sirolimus, metformin, trametinib), or simulating a custom multi-target polypharmacology stack (e.g. 'inhibit:BCL2,inhibit:BCL2L1'). Returns predicted downstream states, CellAge senescence balance, blood plasma PD readouts, opposing switchpoint reactions and feedback loops.",
+        "description": "Simulate a signed 1-to-2-hop SIGNOR causal cascade from inhibiting or activating a human aging gene, applying a curated SIGNOR modulator or Open Targets / ChEMBL clinical drug (e.g. sirolimus, metformin, ANAKINRA, ABEMACICLIB), or simulating a custom multi-target polypharmacology stack (e.g. 'inhibit:BCL2,inhibit:BCL2L1'). Returns predicted downstream states, CellAge senescence balance, blood plasma PD readouts, opposing switchpoint reactions and feedback loops.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "gene": {"type": "string", "description": "Human aging gene symbol or NCBI Gene ID (mutually exclusive with compound/targets)."},
-                "compound": {"type": "string", "description": "Curated SIGNOR compound or matched DrugAge name (e.g. 'sirolimus', 'Rapamycin', 'metformin')."},
+                "compound": {"type": "string", "description": "Curated SIGNOR compound, Open Targets / ChEMBL clinical drug name or ChEMBL ID, or matched DrugAge name (e.g. 'sirolimus', 'Rapamycin', 'ANAKINRA', 'BEMPEDOIC ACID')."},
                 "targets": {"type": "string", "description": "Comma-separated custom multi-target perturbation stack up to 6 genes (e.g. 'inhibit:BCL2,inhibit:BCL2L1' or 'inhibit:MTOR,activate:SIRT1')."},
                 "action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
                 "depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
@@ -180,16 +184,16 @@ TOOLS = [
     },
     {
         "name": "halo.combo_cascade",
-        "description": "Simulate combining two simultaneous gene or compound perturbations on HALO's curated SIGNOR 4.0 causal graph to identify convergent reinforcing targets, opposing/buffering targets, hallmark breadth expansion and feedback-loop interceptions (for example, sirolimus + trametinib or everolimus + metformin).",
+        "description": "Simulate combining two simultaneous gene, SIGNOR modulator or ChEMBL clinical drug perturbations on HALO's curated SIGNOR 4.0 causal graph to identify convergent reinforcing targets, opposing/buffering targets, hallmark breadth expansion, feedback-loop interceptions and combination safety/toxicity overlap audit (HPA single-cell exposure, Open Targets safety events, ClinicalTrials.gov stops, DepMap essentiality, non-human mouse KO lethality and human plasma/DNAm trial PD readouts).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "a_gene": {"type": "string", "description": "Arm A gene symbol or NCBI Gene ID."},
-                "a_compound": {"type": "string", "description": "Arm A curated compound (e.g. 'sirolimus', 'everolimus')."},
+                "a_compound": {"type": "string", "description": "Arm A curated SIGNOR compound or ChEMBL clinical drug (e.g. 'sirolimus', 'ANAKINRA')."},
                 "a_targets": {"type": "string", "description": "Arm A custom multi-target stack up to 6 genes (e.g. 'inhibit:BCL2,inhibit:BCL2L1')."},
                 "a_action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
                 "b_gene": {"type": "string", "description": "Arm B gene symbol or NCBI Gene ID."},
-                "b_compound": {"type": "string", "description": "Arm B curated compound (e.g. 'trametinib', 'metformin')."},
+                "b_compound": {"type": "string", "description": "Arm B curated SIGNOR compound or ChEMBL clinical drug (e.g. 'trametinib', 'metformin', 'BEMPEDOIC ACID')."},
                 "b_targets": {"type": "string", "description": "Arm B custom multi-target stack up to 6 genes (e.g. 'inhibit:SRC,inhibit:ABL1')."},
                 "b_action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
                 "depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
@@ -258,6 +262,18 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "gene": {"type": "string", "description": "Human aging gene symbol, HALO ID ('gene:mtor') or NCBI Gene ID."},
+            },
+            "required": ["gene"],
+        },
+    },
+    {
+        "name": "halo.stress_test",
+        "description": "Run HALO's deterministic 10-point adversarial target stress test and wet-lab / Phase 1-2 trial blueprint for inhibiting or activating any human aging gene (human causal SMR genetics, clinical trial scope, plasma aging direction, ClinicalTrials.gov stops, DepMap/LOEUF/safety liabilities, HPA single-cell toxicity, AlphaFold v6 structural order, mRNA-vs-plasma concordance, non-human IMPC/MGI mouse KO viability and SIGNOR feedback rebound).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "gene": {"type": "string", "description": "Human aging gene symbol, HALO ID ('gene:bcl2l1') or NCBI Gene ID."},
+                "action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
             },
             "required": ["gene"],
         },
@@ -376,6 +392,14 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
                 rows = [r for r in rows if r["polarity"] == polarity_filter]
             if drugage_only:
                 rows = [r for r in rows if r["drugage"] is not None]
+        elif view == "clinical_drugs":
+            rows = data.get("clinical_drugs", [])
+            if gene_filter:
+                rows = [r for r in rows if any(t["symbol"].upper() == gene_filter for t in r["targets"])]
+            if polarity_filter:
+                rows = [r for r in rows if any(t["polarity"] == polarity_filter for t in r["targets"])]
+            if drugage_only:
+                rows = [r for r in rows if r["drugage"] is not None]
         else:
             raise ValueError(f"Unsupported view: {view}")
         return {"view": view, "total": len(rows), "sources": data["sources"], "rows": rows[:limit]}
@@ -414,6 +438,8 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             has_gendr=bool(args.get("has_gendr", False)),
             transcriptomics=str(args.get("transcriptomics", "")),
             methylation=str(args.get("methylation", "")),
+            pqtl=str(args.get("pqtl", "")),
+            perturbseq=str(args.get("perturbseq", "")),
             sort=str(args.get("sort", "layers")),
             limit=max(1, min(200, int(args.get("limit", 25)))),
             offset=0,
@@ -510,6 +536,13 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
     if name == "halo.target_dossier":
         data, _ = cached_cross_source(DB)
         return build_target_dossier(data, str(args.get("gene", "")))
+
+    if name == "halo.stress_test":
+        data, _ = cached_cross_source(DB)
+        res = stress_test_target(data, str(args.get("gene", "")), action=str(args.get("action", "inhibit")))
+        if "error" in res:
+            raise LookupError(res["error"])
+        return res
 
     if name == "halo.export":
         fmt = str(args.get("format", "json"))

@@ -117,9 +117,24 @@ const formats = [
         <td><a href={isPages ? sitePath('data/drug-moa.tsv') : sitePath('api/v1/export/cross-source/drug-moa.tsv')} download="drug-moa.tsv">drug-moa.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Directional clinical drug registry (Open Targets / ChEMBL)</th>
+        <td>653 unique directional clinical drugs (inhibitors, antagonists, agonists) mapped to HALO aging genes with ChEMBL IDs, highest clinical phase, therapeutic-area scope (188 non-oncology approved, 126 non-oncology Phase 1-3, 230 oncology-only, 109 unspecified) and 13 HAGR DrugAge cross-links.</td>
+        <td><a href={isPages ? sitePath('data/clinical-drugs.tsv') : sitePath('api/v1/export/cross-source/clinical-drugs.tsv')} download="clinical-drugs.tsv">clinical-drugs.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Human plasma aging biomarkers (Oh 2023 + UKB ProtAge)</th>
         <td>438 HALO genes quantified in circulating human blood plasma (CC BY 4.0): 306 age-associated trajectories across 3,774 healthy humans (111 increasing, 195 decreasing, q &lt; 0.05), 23 organ-enriched plasma clock proteins and 14 UK Biobank ProtAge mortality clock biomarkers.</td>
         <td><a href={isPages ? sitePath('data/plasma-biomarkers.tsv') : sitePath('api/v1/export/cross-source/plasma-biomarkers.tsv')} download="plasma-biomarkers.tsv">plasma-biomarkers.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">UK Biobank Pharma Proteomics Project cis-pQTLs &amp; Age*Sex (Sun 2023, N=54,219)</th>
+        <td>266 HALO human aging proteins quantified in 54,219 UK Biobank participants (Olink Explore 3072, CC BY 4.0): 178 genome-wide primary cis-pQTL MR instruments, 94 GTEx tissue eQTL colocalizations (PP.H4 &gt;= 0.8), 196 human Age*Sex sex-dimorphic aging proteins and 182 N=54,219 chronological plasma age slopes.</td>
+        <td><a href={isPages ? sitePath('data/ukb-pqtl-proteomics.tsv') : sitePath('api/v1/export/cross-source/ukb-pqtl-proteomics.tsv')} download="ukb-pqtl-proteomics.tsv">ukb-pqtl-proteomics.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Empirical human CRISPRi Perturb-seq knockdown ground truth (Replogle 2022)</th>
+        <td>793 HALO human aging genes with empirical CRISPRi knockdown transcriptomes (CC BY 4.0): 235 in diploid non-cancer RPE1 cells and 558 additional in genome-wide K562 cells, recording on-target fold knockdown, DE gene counts, shifted HALO aging genes, empirical SenMayo SASP and CellAge senescence shifts, and 1-hop SIGNOR causal concordance (100/182).</td>
+        <td><a href={isPages ? sitePath('data/perturbseq-crispri.tsv') : sitePath('api/v1/export/cross-source/perturbseq-crispri.tsv')} download="perturbseq-crispri.tsv">perturbseq-crispri.tsv</a></td>
       </tr>
       <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>

@@ -4,6 +4,7 @@ import { buildTargetDossierMarkdown } from '../lib/dossier';
 import { downloadText } from '../lib/download';
 import { readShortlist, subscribeShortlist, toggleShortlistGene } from '../lib/shortlist';
 import { atlasSelectionPath, entityPath, isPages, sitePath } from '../lib/site';
+import { computeTargetStressTest } from '../lib/stressTest';
 
 interface TargetRow extends GeneProfile {
   entrez: string;
@@ -62,6 +63,8 @@ interface FilterState {
   hasGendr: boolean;
   transcriptomics: '' | 'replicated_blood' | 'replicated_up' | 'replicated_down' | 'brain_aging' | 'gtex_multi_tissue' | 'heteroscedastic' | 'plasma_discordant';
   methylation: '' | 'any' | 'mortality_ewas' | 'horvath_clock' | 'cage_clock' | 'linear_age' | 'hypermethylated' | 'hypomethylated' | 'nonlinear_age';
+  pqtl: '' | 'any' | 'cis_pqtl' | 'gtex_coloc' | 'sex_dimorphic' | 'ukb_age_up' | 'ukb_age_down';
+  perturbseq: '' | 'any' | 'rpe1_non_cancer' | 'strong_hit' | 'sasp_suppressor' | 'sasp_inducer' | 'signor_validated';
   sort: SortKey;
 }
 
@@ -96,6 +99,8 @@ const defaultFilters: FilterState = {
   hasGendr: false,
   transcriptomics: '',
   methylation: '',
+  pqtl: '',
+  perturbseq: '',
   sort: 'layers',
 };
 
@@ -186,6 +191,8 @@ export default function TargetWorkbench() {
     const gdParam = params.get('has_gendr')?.trim();
     const txParam = params.get('transcriptomics')?.trim();
     const epParam = params.get('methylation')?.trim();
+    const pqtlParam = params.get('pqtl')?.trim();
+    const psParam = params.get('perturbseq')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -255,6 +262,18 @@ export default function TargetWorkbench() {
     ) {
       patch.methylation = epParam;
     }
+    if (
+      pqtlParam === 'any' || pqtlParam === 'cis_pqtl' || pqtlParam === 'gtex_coloc'
+      || pqtlParam === 'sex_dimorphic' || pqtlParam === 'ukb_age_up' || pqtlParam === 'ukb_age_down'
+    ) {
+      patch.pqtl = pqtlParam;
+    }
+    if (
+      psParam === 'any' || psParam === 'rpe1_non_cancer' || psParam === 'strong_hit'
+      || psParam === 'sasp_suppressor' || psParam === 'sasp_inducer' || psParam === 'signor_validated'
+    ) {
+      patch.perturbseq = psParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -278,6 +297,8 @@ export default function TargetWorkbench() {
         has_gendr: next.hasGendr ? '1' : '',
         transcriptomics: next.transcriptomics,
         methylation: next.methylation,
+        pqtl: next.pqtl,
+        perturbseq: next.perturbseq,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -420,6 +441,20 @@ export default function TargetWorkbench() {
       if (filters.methylation === 'hypermethylated' && ep?.linear_direction !== 'hypermethylated') return false;
       if (filters.methylation === 'hypomethylated' && ep?.linear_direction !== 'hypomethylated') return false;
       if (filters.methylation === 'nonlinear_age' && !((ep?.nonlinear_age_cpgs ?? 0) > 0)) return false;
+      const ukb = row.ukb_pqtl;
+      if (filters.pqtl === 'any' && !ukb) return false;
+      if (filters.pqtl === 'cis_pqtl' && !ukb?.has_cis_pqtl) return false;
+      if (filters.pqtl === 'gtex_coloc' && !((ukb?.gtex_coloc_count ?? 0) > 0)) return false;
+      if (filters.pqtl === 'sex_dimorphic' && !ukb?.sex_dimorphic) return false;
+      if (filters.pqtl === 'ukb_age_up' && ukb?.age_direction !== 'increases') return false;
+      if (filters.pqtl === 'ukb_age_down' && ukb?.age_direction !== 'decreases') return false;
+      const ps = row.perturbseq;
+      if (filters.perturbseq === 'any' && !ps) return false;
+      if (filters.perturbseq === 'rpe1_non_cancer' && !ps?.has_rpe1_non_cancer) return false;
+      if (filters.perturbseq === 'strong_hit' && !ps?.strong_transcriptome_hit) return false;
+      if (filters.perturbseq === 'sasp_suppressor' && !((ps?.senmayo_net_suppression ?? 0) > 0)) return false;
+      if (filters.perturbseq === 'sasp_inducer' && !((ps?.senmayo_net_suppression ?? 0) < 0)) return false;
+      if (filters.perturbseq === 'signor_validated' && !((ps?.signor_concordant ?? 0) > 0)) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -474,6 +509,12 @@ export default function TargetWorkbench() {
     () => (selectedId ? allTargets.find(t => t.id === selectedId) : undefined),
     [allTargets, selectedId],
   );
+
+  const selectedStress = useMemo(() => {
+    if (!data || !selectedTarget) return null;
+    const res = computeTargetStressTest(data, selectedTarget.id, 'inhibit');
+    return 'error' in res ? null : res;
+  }, [data, selectedTarget]);
 
   const exportFiltered = () => {
     const header = [
@@ -534,6 +575,8 @@ export default function TargetWorkbench() {
     filters.hasGendr,
     filters.transcriptomics,
     filters.methylation,
+    filters.pqtl,
+    filters.perturbseq,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -567,6 +610,8 @@ export default function TargetWorkbench() {
   if (filters.hasGendr) activeChips.push({ key: 'gd', label: 'GenDR dietary restriction (non-human)', clear: () => update({ hasGendr: false }) });
   if (filters.transcriptomics) activeChips.push({ key: 'tx', label: `Aging mRNA: ${filters.transcriptomics.replaceAll('_', ' ')}`, clear: () => update({ transcriptomics: '' }) });
   if (filters.methylation) activeChips.push({ key: 'ep', label: `DNA methylation: ${filters.methylation.replaceAll('_', ' ')}`, clear: () => update({ methylation: '' }) });
+  if (filters.pqtl) activeChips.push({ key: 'pqtl', label: `UKB-PPP pQTL: ${filters.pqtl.replaceAll('_', ' ')}`, clear: () => update({ pqtl: '' }) });
+  if (filters.perturbseq) activeChips.push({ key: 'ps', label: `CRISPRi Perturb-seq: ${filters.perturbseq.replaceAll('_', ' ')}`, clear: () => update({ perturbseq: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -791,6 +836,28 @@ export default function TargetWorkbench() {
               <option value="nonlinear_age">Non-linear CpG^2 age drift ({allTargets.filter(r => (r.epigenetic_methylation?.nonlinear_age_cpgs ?? 0) > 0).length})</option>
             </select>
           </label>
+          <label>UKB-PPP proteomics &amp; cis-pQTLs (N=54,219, Sun 2023)
+            <select value={filters.pqtl} onChange={e => update({ pqtl: e.target.value as FilterState['pqtl'] })}>
+              <option value="">Any UKB-PPP status</option>
+              <option value="any">Assayed on Olink 3072 ({allTargets.filter(r => Boolean(r.ukb_pqtl)).length})</option>
+              <option value="cis_pqtl">Primary cis-pQTL MR instrument ({allTargets.filter(r => Boolean(r.ukb_pqtl?.has_cis_pqtl)).length})</option>
+              <option value="gtex_coloc">GTEx eQTL colocalized PP.H4 &gt;= 0.8 ({allTargets.filter(r => (r.ukb_pqtl?.gtex_coloc_count ?? 0) > 0).length})</option>
+              <option value="sex_dimorphic">Human Age*Sex dimorphic aging ({allTargets.filter(r => Boolean(r.ukb_pqtl?.sex_dimorphic)).length})</option>
+              <option value="ukb_age_up">UKB plasma increases with age ({allTargets.filter(r => r.ukb_pqtl?.age_direction === 'increases').length})</option>
+              <option value="ukb_age_down">UKB plasma decreases with age ({allTargets.filter(r => r.ukb_pqtl?.age_direction === 'decreases').length})</option>
+            </select>
+          </label>
+          <label>Human CRISPRi Perturb-seq (Replogle 2022)
+            <select value={filters.perturbseq} onChange={e => update({ perturbseq: e.target.value as FilterState['perturbseq'] })}>
+              <option value="">Any Perturb-seq status</option>
+              <option value="any">Assayed in RPE1 / K562 ({allTargets.filter(r => Boolean(r.perturbseq)).length})</option>
+              <option value="rpe1_non_cancer">Diploid non-cancer RPE1 ({allTargets.filter(r => Boolean(r.perturbseq?.has_rpe1_non_cancer)).length})</option>
+              <option value="strong_hit">Strong transcriptome hit (p &lt; 0.01, 10+ DE, {allTargets.filter(r => Boolean(r.perturbseq?.strong_transcriptome_hit)).length})</option>
+              <option value="sasp_suppressor">Knockdown suppresses SenMayo SASP ({allTargets.filter(r => (r.perturbseq?.senmayo_net_suppression ?? 0) > 0).length})</option>
+              <option value="sasp_inducer">Knockdown induces SenMayo SASP ({allTargets.filter(r => (r.perturbseq?.senmayo_net_suppression ?? 0) < 0).length})</option>
+              <option value="signor_validated">1-hop SIGNOR concordant knockdown ({allTargets.filter(r => (r.perturbseq?.signor_concordant ?? 0) > 0).length})</option>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -941,6 +1008,18 @@ export default function TargetWorkbench() {
                 if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
               }}>Dossier (MD)</button>
             </div>
+
+            {selectedStress && (
+              <div className="td-stress-bar" aria-label="Adversarial stress test verdict">
+                <span className={`td-stress-pill td-stress-${selectedStress.verdict}`}>
+                  {selectedStress.verdict === 'ready' ? 'Ready' : selectedStress.verdict === 'caution' ? 'Caution' : 'High risk'}
+                </span>
+                <span className="td-stress-counts">
+                  {selectedStress.counts.fail} fail, {selectedStress.counts.caution} caution, {selectedStress.counts.pass} pass
+                </span>
+                <a href={entityPath(selectedTarget.id, 'stress-test')}>Open full stress test &amp; blueprint</a>
+              </div>
+            )}
 
             {selectedTarget.clinical && (
               <section className="td-section">
@@ -1181,6 +1260,68 @@ export default function TargetWorkbench() {
                     <div>
                       <dt>Non-linear CpG^2 EWAS</dt>
                       <dd>{selectedTarget.epigenetic_methylation.nonlinear_age_cpgs} CpGs (top {selectedTarget.epigenetic_methylation.top_nonlinear_cpg})</dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.ukb_pqtl && (
+              <section className="td-section">
+                <h3>UK Biobank Pharma Proteomics (N=54,219, Sun 2023)</h3>
+                <dl className="td-dl">
+                  {selectedTarget.ukb_pqtl.has_cis_pqtl && (
+                    <div>
+                      <dt>Primary cis-pQTL</dt>
+                      <dd>
+                        {selectedTarget.ukb_pqtl.cis_pqtl_rsid ?? 'cis-pQTL variant'}
+                        {selectedTarget.ukb_pqtl.cis_pqtl_log10p != null ? ` (-log10P=${selectedTarget.ukb_pqtl.cis_pqtl_log10p.toFixed(1)})` : ''}
+                        {selectedTarget.ukb_pqtl.cis_h2 != null ? `, cis h2=${selectedTarget.ukb_pqtl.cis_h2.toFixed(3)}` : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.ukb_pqtl.gtex_coloc_count > 0 && selectedTarget.ukb_pqtl.gtex_coloc_max_pph4 != null && (
+                    <div>
+                      <dt>GTEx eQTL coloc</dt>
+                      <dd>{selectedTarget.ukb_pqtl.gtex_coloc_count} tissue(s), max PP.H4={selectedTarget.ukb_pqtl.gtex_coloc_max_pph4.toFixed(3)} ({selectedTarget.ukb_pqtl.gtex_coloc_concordant ?? 'colocalized'})</dd>
+                    </div>
+                  )}
+                  {selectedTarget.ukb_pqtl.sex_dimorphic && selectedTarget.ukb_pqtl.age_sex_beta != null && selectedTarget.ukb_pqtl.age_sex_log10p != null && (
+                    <div>
+                      <dt>Human Age*Sex dimorphism</dt>
+                      <dd>beta={selectedTarget.ukb_pqtl.age_sex_beta >= 0 ? '+' : ''}{selectedTarget.ukb_pqtl.age_sex_beta.toFixed(4)} (-log10P={selectedTarget.ukb_pqtl.age_sex_log10p.toFixed(1)})</dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
+
+            {selectedTarget.perturbseq && (
+              <section className="td-section">
+                <h3>Human CRISPRi Perturb-seq knockdown (Replogle 2022)</h3>
+                <dl className="td-dl">
+                  <div>
+                    <dt>Assayed cell lines</dt>
+                    <dd>
+                      {selectedTarget.perturbseq.cell_lines.join(', ')} (primary {selectedTarget.perturbseq.primary_cell_line}
+                      {selectedTarget.perturbseq.has_rpe1_non_cancer ? ', diploid non-cancer' : ''}, {selectedTarget.perturbseq.cells_filtered} cells)
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Transcriptome impact</dt>
+                    <dd>
+                      {selectedTarget.perturbseq.de_gene_count} DE genes, {selectedTarget.perturbseq.aging_genes_shifted} HALO aging genes shifted
+                      {selectedTarget.perturbseq.on_target_fold_expr != null ? ` (on-target fold ${selectedTarget.perturbseq.on_target_fold_expr.toFixed(2)})` : ''}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Empirical SenMayo SASP</dt>
+                    <dd>{selectedTarget.perturbseq.senmayo_down} down / {selectedTarget.perturbseq.senmayo_up} up</dd>
+                  </div>
+                  {selectedTarget.perturbseq.signor_tested > 0 && (
+                    <div>
+                      <dt>SIGNOR 1-hop concordance</dt>
+                      <dd>{selectedTarget.perturbseq.signor_concordant} / {selectedTarget.perturbseq.signor_tested} concordant</dd>
                     </div>
                   )}
                 </dl>

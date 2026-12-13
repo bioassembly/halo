@@ -7,11 +7,13 @@ import json
 import urllib.request
 from pathlib import Path
 
+from halo_aging.stress_test import stress_test_target
+
 DEFAULT_REMOTE_BASE = "https://bioassembly.github.io/halo/data"
 
 
 class HaloClient:
-    """Query HALO's cross-source index and 25 RO-Crate 1.1 TSV tables locally or over HTTPS."""
+    """Query HALO's cross-source index and 27 RO-Crate 1.1 TSV tables locally or over HTTPS."""
 
     def __init__(self, base: str | Path = DEFAULT_REMOTE_BASE, *, timeout: int = 30) -> None:
         raw = str(base)
@@ -67,6 +69,8 @@ class HaloClient:
         has_gendr: bool = False,
         transcriptomics: str = "",
         methylation: str = "",
+        pqtl: str = "",
+        perturbseq: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -126,6 +130,36 @@ class HaloClient:
                 continue
             if methylation == "nonlinear_age" and not (ep.get("nonlinear_age_cpgs", 0) > 0):
                 continue
+            ukb = prof.get("ukb_pqtl") or {}
+            if pqtl == "any" and not ukb:
+                continue
+            if pqtl == "cis_pqtl" and not ukb.get("has_cis_pqtl"):
+                continue
+            if pqtl == "gtex_coloc" and not (ukb.get("gtex_coloc_count", 0) > 0):
+                continue
+            if pqtl == "sex_dimorphic" and not ukb.get("sex_dimorphic"):
+                continue
+            if pqtl == "ukb_age_up" and ukb.get("age_direction") != "increases":
+                continue
+            if pqtl == "ukb_age_down" and ukb.get("age_direction") != "decreases":
+                continue
+            ps = prof.get("perturbseq") or {}
+            if perturbseq == "any" and not ps:
+                continue
+            if perturbseq == "rpe1_non_cancer" and not ps.get("has_rpe1_non_cancer"):
+                continue
+            if perturbseq == "strong_hit" and not ps.get("strong_transcriptome_hit"):
+                continue
+            if perturbseq == "sasp_suppressor" and not (ps.get("senmayo_net_suppression", 0) > 0):
+                continue
+            if perturbseq == "sasp_inducer" and not (ps.get("senmayo_net_suppression", 0) < 0):
+                continue
+            if perturbseq == "signor_validated" and not (ps.get("signor_concordant", 0) > 0):
+                continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
         return out
+
+    def stress_test(self, gene: str, *, action: str = "inhibit") -> dict:
+        """Run the deterministic 10-point adversarial stress test and trial blueprint offline."""
+        return stress_test_target(self.cross_source(), gene, action=action)

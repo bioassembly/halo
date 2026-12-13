@@ -87,3 +87,27 @@ def test_apikey_flow():
     key = client.post("/api/v1/apikeys", json={"role": "viewer"},
                       headers={"Authorization": f"Bearer {admin}"}).json()["api_key"]
     assert key.startswith("halo_")
+
+
+def test_chembl_clinical_drug_cascade_and_safety_audit_api():
+    resp = client.get("/api/v1/cascade", params={"compound": "ANAKINRA"})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["compound"]["db"] == "ChEMBL"
+    assert body["compound"]["source"] == "chembl_clinical"
+
+    combo = client.get("/api/v1/cascade/combo", params={"a_compound": "ANAKINRA", "b_compound": "sirolimus"})
+    assert combo.status_code == 200
+    assert "safety_audit" in combo.json()
+    assert len(combo.json()["safety_audit"]["single_cell_exposure"]) == 4
+
+    tsv = client.get("/api/v1/export/cross-source/clinical-drugs.tsv")
+    assert tsv.status_code == 200
+    assert len(tsv.text.strip().splitlines()) - 1 == 653
+
+    st = client.get("/api/v1/targets/BCL2L1/stress-test", params={"action": "inhibit"})
+    assert st.status_code == 200
+    st_body = st.json()
+    assert st_body["verdict"] == "high_risk"
+    assert len(st_body["checks"]) == 10
+    assert client.get("/api/v1/targets/NO_SUCH_GENE/stress-test").status_code == 404

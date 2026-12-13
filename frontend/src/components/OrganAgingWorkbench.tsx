@@ -1,0 +1,561 @@
+import { useEffect, useMemo, useState } from 'react';
+import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
+import { entityPath, sitePath } from '../lib/site';
+
+type ViewTab = 'organs' | 'sex' | 'cases';
+type OrganKey = 'brain' | 'heart' | 'vascular' | 'lung' | 'liver' | 'kidney' | 'muscle' | 'adipose' | 'immune' | 'skin';
+
+interface OrganMeta {
+  key: OrganKey;
+  label: string;
+  plasmaClockNames: string[];
+  gtexPrefixes: string[];
+  lineages: string[];
+  summary: string;
+}
+
+const ORGANS: OrganMeta[] = [
+  {
+    key: 'brain',
+    label: 'Brain',
+    plasmaClockNames: ['Brain'],
+    gtexPrefixes: ['Brain', 'Nerve'],
+    lineages: ['neural'],
+    summary: 'Neurodegeneration, synaptic maintenance and blood-brain barrier aging.',
+  },
+  {
+    key: 'heart',
+    label: 'Heart',
+    plasmaClockNames: ['Heart'],
+    gtexPrefixes: ['Heart'],
+    lineages: ['cardiac_muscle'],
+    summary: 'Cardiomyocyte stress, fibrosis and cardiac hypertrophy pathways.',
+  },
+  {
+    key: 'vascular',
+    label: 'Vascular',
+    plasmaClockNames: ['Artery'],
+    gtexPrefixes: ['Artery'],
+    lineages: ['vascular'],
+    summary: 'Endothelial senescence, arterial stiffness and atherosclerosis.',
+  },
+  {
+    key: 'lung',
+    label: 'Lung',
+    plasmaClockNames: ['Lung'],
+    gtexPrefixes: ['Lung'],
+    lineages: ['pulmonary'],
+    summary: 'Alveolar epithelial senescence, pulmonary fibrosis and SASP remodeling.',
+  },
+  {
+    key: 'liver',
+    label: 'Liver',
+    plasmaClockNames: ['Liver'],
+    gtexPrefixes: ['Liver'],
+    lineages: ['metabolic_hepatic'],
+    summary: 'Metabolic homeostasis, lipid synthesis and hepatocyte regeneration.',
+  },
+  {
+    key: 'kidney',
+    label: 'Kidney',
+    plasmaClockNames: ['Kidney'],
+    gtexPrefixes: ['Kidney'],
+    lineages: ['renal'],
+    summary: 'Renal tubular senescence, chronic kidney decline and fibrosis.',
+  },
+  {
+    key: 'muscle',
+    label: 'Muscle',
+    plasmaClockNames: ['Muscle'],
+    gtexPrefixes: ['Muscle'],
+    lineages: ['cardiac_muscle'],
+    summary: 'Sarcopenia, mitochondrial biogenesis and skeletal muscle repair.',
+  },
+  {
+    key: 'adipose',
+    label: 'Adipose',
+    plasmaClockNames: ['Adipose'],
+    gtexPrefixes: ['Adipose'],
+    lineages: ['stromal_fibroblast'],
+    summary: 'Visceral fat senescence, adipokine signaling and insulin resistance.',
+  },
+  {
+    key: 'immune',
+    label: 'Immune',
+    plasmaClockNames: ['Immune'],
+    gtexPrefixes: ['Whole_Blood', 'Spleen', 'Cells_EBV'],
+    lineages: ['immune'],
+    summary: 'Inflammaging, immunosenescence and innate cytokine signaling.',
+  },
+  {
+    key: 'skin',
+    label: 'Skin',
+    plasmaClockNames: ['Skin'],
+    gtexPrefixes: ['Skin'],
+    lineages: ['stromal_fibroblast', 'stem_progenitor'],
+    summary: 'Dermal fibroblast senescence, barrier repair and photoaging.',
+  },
+];
+
+type TargetEntry = GeneProfile & { entrez: string };
+
+function formatStage(stage?: string | null): string {
+  if (!stage) return 'Preclinical';
+  if (stage === 'APPROVAL') return 'Approved';
+  return stage.replace('PHASE_', 'Phase ').replace('_', '/');
+}
+
+function matchesGtexTissue(tissue: string, prefixes: string[]): boolean {
+  const norm = tissue.toLowerCase();
+  return prefixes.some(p => norm.startsWith(p.toLowerCase()));
+}
+
+export default function OrganAgingWorkbench() {
+  const [cross, setCross] = useState<CrossSourceIndex>();
+  const [failed, setFailed] = useState(false);
+  const [tab, setTab] = useState<ViewTab>('organs');
+  const [selectedOrgan, setSelectedOrgan] = useState<OrganKey>('brain');
+  const [sexSearch, setSexSearch] = useState('');
+  const [sexClinicalOnly, setSexClinicalOnly] = useState(false);
+  const [sexPqtlOnly, setSexPqtlOnly] = useState(false);
+  const [itpFilter, setItpFilter] = useState<'all' | 'positive' | 'sex_dimorphic' | 'non_significant'>('all');
+
+  useEffect(() => {
+    let active = true;
+    api.crossSource()
+      .then(data => { if (active) setCross(data); })
+      .catch(() => { if (active) setFailed(true); });
+    const params = new URLSearchParams(location.search);
+    const v = params.get('view');
+    if (v === 'organs' || v === 'sex' || v === 'cases') setTab(v);
+    const org = params.get('organ') as OrganKey | null;
+    if (org && ORGANS.some(o => o.key === org)) setSelectedOrgan(org);
+    return () => { active = false; };
+  }, []);
+
+  const syncUrl = (nextTab: ViewTab, nextOrgan: OrganKey) => {
+    const url = new URL(location.href);
+    if (nextTab === 'organs') url.searchParams.delete('view');
+    else url.searchParams.set('view', nextTab);
+    if (nextTab === 'organs' && nextOrgan !== 'brain') url.searchParams.set('organ', nextOrgan);
+    else url.searchParams.delete('organ');
+    history.replaceState(null, '', url);
+  };
+
+  const targets = useMemo<TargetEntry[]>(() => {
+    if (!cross) return [];
+    return Object.entries(cross.gene_profiles).map(([entrez, prof]) => ({ entrez, ...prof }));
+  }, [cross]);
+
+  const organStats = useMemo(() => {
+    return ORGANS.map(org => {
+      const enriched = targets.filter(t => {
+        const te = t.tissue_expression;
+        if (!te) return false;
+        return te.top_organ === org.key || te.enriched_organs.includes(org.key);
+      });
+      const nonOncClinical = enriched.filter(t =>
+        t.clinical?.indication_scope === 'non_oncology_approved' || t.clinical?.indication_scope === 'non_oncology_clinical',
+      );
+      const plasmaClock = targets.filter(t => {
+        const oc = t.plasma_biomarker?.organ_clock;
+        return oc ? org.plasmaClockNames.some(n => oc.toLowerCase() === n.toLowerCase()) : false;
+      });
+      const gtexAging = targets.filter(t =>
+        (t.aging_transcriptomics?.gtex_top_tissues ?? []).some(gt => matchesGtexTissue(gt.tissue, org.gtexPrefixes)),
+      );
+      const colocGenes = targets.filter(t =>
+        (t.ukb_pqtl?.gtex_coloc_tissues ?? []).some(gt => matchesGtexTissue(gt, org.gtexPrefixes)),
+      );
+      return {
+        ...org,
+        enriched,
+        nonOncClinical,
+        plasmaClock,
+        gtexAging,
+        colocGenes,
+      };
+    });
+  }, [targets]);
+
+  const activeOrgan = useMemo(
+    () => organStats.find(o => o.key === selectedOrgan) ?? organStats[0],
+    [organStats, selectedOrgan],
+  );
+
+  const activeOrganTargets = useMemo(() => {
+    if (!activeOrgan) return [];
+    return [...activeOrgan.enriched].sort((a, b) => {
+      const aNonOnc = (a.clinical?.indication_scope === 'non_oncology_approved' || a.clinical?.indication_scope === 'non_oncology_clinical') ? 1 : 0;
+      const bNonOnc = (b.clinical?.indication_scope === 'non_oncology_approved' || b.clinical?.indication_scope === 'non_oncology_clinical') ? 1 : 0;
+      const aClin = (a.clinical?.clinical_drug_count ?? 0) > 0 ? 1 : 0;
+      const bClin = (b.clinical?.clinical_drug_count ?? 0) > 0 ? 1 : 0;
+      const aTpm = a.tissue_expression?.organs?.[activeOrgan.key] ?? 0;
+      const bTpm = b.tissue_expression?.organs?.[activeOrgan.key] ?? 0;
+      return (bNonOnc - aNonOnc)
+        || (bClin - aClin)
+        || ((b.layer_count ?? 0) - (a.layer_count ?? 0))
+        || (bTpm - aTpm)
+        || a.symbol.localeCompare(b.symbol);
+    });
+  }, [activeOrgan]);
+
+  const humanSexRows = useMemo(() => {
+    const needle = sexSearch.trim().toLowerCase();
+    return targets
+      .filter(t => Boolean(t.ukb_pqtl?.sex_dimorphic))
+      .filter(t => !sexClinicalOnly || (t.clinical?.clinical_drug_count ?? 0) > 0)
+      .filter(t => !sexPqtlOnly || Boolean(t.ukb_pqtl?.has_cis_pqtl))
+      .filter(t => !needle || t.symbol.toLowerCase().includes(needle))
+      .sort((a, b) => ((b.ukb_pqtl?.age_sex_log10p ?? 0) - (a.ukb_pqtl?.age_sex_log10p ?? 0)) || a.symbol.localeCompare(b.symbol));
+  }, [targets, sexSearch, sexClinicalOnly, sexPqtlOnly]);
+
+  const itpRows = useMemo<NiaItpOutcome[]>(() => {
+    const all = cross?.nia_itp_outcomes ?? [];
+    if (itpFilter === 'all') return all;
+    return all.filter(r => r.verdict === itpFilter);
+  }, [cross, itpFilter]);
+
+  const caseStats = useMemo(() => {
+    const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
+    const saspDownCount = targets.filter(t => (t.perturbseq?.senmayo_net_suppression ?? 0) > 0).length;
+    const saspUpCount = targets.filter(t => (t.perturbseq?.senmayo_net_suppression ?? 0) < 0).length;
+    const cisNonOncCount = targets.filter(
+      t => t.ukb_pqtl?.has_cis_pqtl && (t.clinical?.indication_scope === 'non_oncology_approved' || t.clinical?.indication_scope === 'non_oncology_clinical'),
+    ).length;
+    const itpNonSig = (cross?.nia_itp_outcomes ?? []).filter(r => r.verdict === 'non_significant').length;
+    const bcl = targets.find(t => t.symbol === 'BCL2L1');
+    const bclPlatelet = bcl?.single_cell?.top_cells?.find(c => c.cell.toLowerCase() === 'platelets')?.ncpm ?? 476.1;
+    const mtor = targets.find(t => t.symbol === 'MTOR');
+    return {
+      discordantCount,
+      saspDownCount,
+      saspUpCount,
+      cisNonOncCount,
+      itpNonSig,
+      bclPlatelet,
+      mtorDe: mtor?.perturbseq?.de_gene_count ?? 3655,
+      mtorSigConc: mtor?.perturbseq?.signor_concordant ?? 1,
+      mtorSigTest: mtor?.perturbseq?.signor_tested ?? 6,
+    };
+  }, [targets, cross]);
+
+  if (failed) return <p role="alert">Unable to load organ aging and sex-dimorphism data. <a href={sitePath('organs/')}>Retry</a></p>;
+  if (!cross) return <p role="status">Loading organ aging, UKB-PPP sex-dimorphism and case studies...</p>;
+
+  return (
+    <div className="organs-shell">
+      <div className="org-tabs" role="tablist" aria-label="Organ aging views">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'organs'}
+          onClick={() => { setTab('organs'); syncUrl('organs', selectedOrgan); }}
+        >
+          10 human organs
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'sex'}
+          onClick={() => { setTab('sex'); syncUrl('sex', selectedOrgan); }}
+        >
+          Human vs. mouse sex dimorphism ({targets.filter(t => t.ukb_pqtl?.sex_dimorphic).length} human)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'cases'}
+          onClick={() => { setTab('cases'); syncUrl('cases', selectedOrgan); }}
+        >
+          4 translational case studies
+        </button>
+      </div>
+
+      {tab === 'organs' && activeOrgan && (
+        <section aria-label="Organ aging explorer">
+          <div className="organ-grid" role="group" aria-label="Select a human organ">
+            {organStats.map(org => (
+              <button
+                key={org.key}
+                type="button"
+                className={`organ-card${org.key === activeOrgan.key ? ' is-active' : ''}`}
+                aria-pressed={org.key === activeOrgan.key}
+                onClick={() => { setSelectedOrgan(org.key); syncUrl('organs', org.key); }}
+              >
+                <div className="organ-card-top">
+                  <strong>{org.label}</strong>
+                  <span>{org.enriched.length} genes</span>
+                </div>
+                <div className="organ-card-meta">
+                  <span>{org.nonOncClinical.length} non-onc clinical</span>
+                  <span>{org.plasmaClock.length} plasma clock</span>
+                  <span>{org.gtexAging.length} GTEx age-var</span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="organ-detail">
+            <div className="organ-detail-head">
+              <div>
+                <h2>{activeOrgan.label} aging biology</h2>
+                <p className="muted">{activeOrgan.summary}</p>
+              </div>
+              <a className="organ-link-btn" href={sitePath(`targets/?organ=${encodeURIComponent(activeOrgan.key)}`)}>
+                Filter all {activeOrgan.enriched.length} in Targets
+              </a>
+            </div>
+
+            <div className="organ-metrics">
+              <div className="om-stat">
+                <span className="om-val">{activeOrgan.enriched.length}</span>
+                <span className="om-lbl">GTEx enriched HALO genes</span>
+              </div>
+              <div className="om-stat">
+                <span className="om-val">{activeOrgan.nonOncClinical.length}</span>
+                <span className="om-lbl">Non-oncology clinical targets</span>
+              </div>
+              <div className="om-stat">
+                <span className="om-val">{activeOrgan.plasmaClock.length}</span>
+                <span className="om-lbl">Oh 2023 organ plasma clock</span>
+              </div>
+              <div className="om-stat">
+                <span className="om-val">{activeOrgan.gtexAging.length}</span>
+                <span className="om-lbl">Yamamoto GTEx V8 age-var genes</span>
+              </div>
+              <div className="om-stat">
+                <span className="om-val">{activeOrgan.colocGenes.length}</span>
+                <span className="om-lbl">UKB cis-pQTL / GTEx coloc</span>
+              </div>
+            </div>
+
+            {activeOrgan.plasmaClock.length > 0 && (
+              <div className="organ-strip">
+                <strong>Oh 2023 {activeOrgan.label} plasma aging clock biomarkers:</strong>{' '}
+                {activeOrgan.plasmaClock.map((g, i) => (
+                  <span key={g.id}>
+                    {i > 0 && ', '}
+                    <a href={entityPath(g.id)}>{g.symbol}</a> ({g.plasma_biomarker?.direction})
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="table-scroll">
+              <table className="data-table organ-table" aria-label={`${activeOrgan.label} enriched aging targets`}>
+                <thead>
+                  <tr>
+                    <th scope="col">Gene</th>
+                    <th scope="col">{activeOrgan.label} TPM</th>
+                    <th scope="col">Clinical scope</th>
+                    <th scope="col">HPA peak cell</th>
+                    <th scope="col">Plasma / UKB cis-pQTL</th>
+                    <th scope="col">CRISPRi knockdown</th>
+                    <th scope="col">Stress test</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeOrganTargets.slice(0, 35).map(t => {
+                    const tpm = t.tissue_expression?.organs?.[activeOrgan.key];
+                    return (
+                      <tr key={t.id}>
+                        <th scope="row">
+                          <a href={entityPath(t.id)}>{t.symbol}</a>
+                          <small>{t.cellage_effect ? `${t.cellage_effect} senescence` : (t.genage_basis ? 'GenAge' : 'Atlas')}</small>
+                        </th>
+                        <td>{tpm != null ? tpm.toFixed(1) : 'n/a'}</td>
+                        <td>
+                          {t.clinical?.indication_scope
+                            ? `${formatStage(t.clinical.max_clinical_stage)} (${t.clinical.indication_scope.replaceAll('_', ' ')})`
+                            : formatStage(t.clinical?.max_clinical_stage)}
+                        </td>
+                        <td>
+                          {t.single_cell
+                            ? `${t.single_cell.top_cell_type} (${t.single_cell.top_ncpm.toFixed(0)} nCPM)`
+                            : 'n/a'}
+                        </td>
+                        <td>
+                          {t.plasma_biomarker ? `${t.plasma_biomarker.direction}` : 'Not in Oh2023'}
+                          {t.ukb_pqtl?.has_cis_pqtl ? ` | pQTL ${t.ukb_pqtl.cis_pqtl_rsid ?? 'yes'}` : ''}
+                        </td>
+                        <td>
+                          {t.perturbseq
+                            ? `${t.perturbseq.primary_cell_line}: ${t.perturbseq.aging_genes_shifted} shifted (SASP ${t.perturbseq.senmayo_down}/${t.perturbseq.senmayo_up})`
+                            : 'Not screened'}
+                        </td>
+                        <td>
+                          <a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#stress-test`)}>Run stress test</a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {tab === 'sex' && (
+        <section aria-label="Sex-dimorphic aging comparison" className="sex-section">
+          <div className="sex-card">
+            <h2>Human plasma Age*Sex dimorphism (Sun 2023 UKB-PPP, N=54,219, CC BY 4.0)</h2>
+            <p className="muted">
+              Strictly human population data. Proteins with significant Age*Sex interaction (p &lt; 1.7e-5) diverge between women and men across adulthood and require sex-stratified biomarker endpoints in Phase 1/2 aging trials.
+            </p>
+            <div className="sex-controls">
+              <label>
+                Filter gene
+                <input
+                  type="search"
+                  placeholder="e.g. APOE, FAS, AXL..."
+                  value={sexSearch}
+                  onChange={e => setSexSearch(e.target.value)}
+                />
+              </label>
+              <label className="sex-check">
+                <input type="checkbox" checked={sexClinicalOnly} onChange={e => setSexClinicalOnly(e.target.checked)} />
+                Clinical drug target only
+              </label>
+              <label className="sex-check">
+                <input type="checkbox" checked={sexPqtlOnly} onChange={e => setSexPqtlOnly(e.target.checked)} />
+                Has cis-pQTL MR instrument
+              </label>
+              <span className="muted">Showing {Math.min(40, humanSexRows.length)} of {humanSexRows.length} human proteins</span>
+            </div>
+            <div className="table-scroll">
+              <table className="data-table organ-table" aria-label="Human Age*Sex dimorphic plasma proteins">
+                <thead>
+                  <tr>
+                    <th scope="col">Gene</th>
+                    <th scope="col">Age*Sex beta</th>
+                    <th scope="col">-log10P</th>
+                    <th scope="col">Age slope (N=54k)</th>
+                    <th scope="col">Primary cis-pQTL</th>
+                    <th scope="col">GTEx coloc</th>
+                    <th scope="col">Clinical status</th>
+                    <th scope="col">Blueprint</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {humanSexRows.slice(0, 40).map(t => {
+                    const u = t.ukb_pqtl!;
+                    return (
+                      <tr key={t.id}>
+                        <th scope="row"><a href={entityPath(t.id)}>{t.symbol}</a></th>
+                        <td>{u.age_sex_beta != null ? `${u.age_sex_beta >= 0 ? '+' : ''}${u.age_sex_beta.toFixed(4)}` : 'n/a'}</td>
+                        <td>{u.age_sex_log10p != null ? u.age_sex_log10p.toFixed(1) : 'n/a'}</td>
+                        <td>{u.age_direction ?? 'n.s.'}</td>
+                        <td>{u.has_cis_pqtl ? (u.cis_pqtl_rsid ?? 'cis-pQTL') : 'None'}</td>
+                        <td>{u.gtex_coloc_count > 0 ? `${u.gtex_coloc_count} tissues` : 'None'}</td>
+                        <td>{t.clinical?.clinical_drug_count ? `${formatStage(t.clinical.max_clinical_stage)} (${t.clinical.clinical_drug_count})` : 'Preclinical'}</td>
+                        <td><a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#stress-test`)}>Stress test</a></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="sex-card sex-card-mouse">
+            <h2>Non-human mouse lifespan sex dimorphism (NIA ITP UM-HET3, DrugAge 5)</h2>
+            <p className="muted">
+              Strictly non-human animal evidence kept separate from human genetics and human trials. Shows multi-site NIA Interventions Testing Program (UM-HET3 mice) male vs. female lifespan outcomes.
+            </p>
+            <div className="sex-controls">
+              <label>
+                Verdict filter
+                <select value={itpFilter} onChange={e => setItpFilter(e.target.value as typeof itpFilter)}>
+                  <option value="all">All 54 NIA ITP compounds ({(cross.nia_itp_outcomes ?? []).length})</option>
+                  <option value="positive">Positive ({(cross.nia_itp_outcomes ?? []).filter(r => r.verdict === 'positive').length})</option>
+                  <option value="sex_dimorphic">Opposing sex-dimorphic ({(cross.nia_itp_outcomes ?? []).filter(r => r.verdict === 'sex_dimorphic').length})</option>
+                  <option value="non_significant">Non-significant ({(cross.nia_itp_outcomes ?? []).filter(r => r.verdict === 'non_significant').length})</option>
+                </select>
+              </label>
+            </div>
+            <div className="table-scroll">
+              <table className="data-table organ-table" aria-label="NIA ITP non-human mouse lifespan outcomes">
+                <thead>
+                  <tr>
+                    <th scope="col">Compound (mouse ITP)</th>
+                    <th scope="col">Verdict</th>
+                    <th scope="col">Sig / Cohorts</th>
+                    <th scope="col">Male best %</th>
+                    <th scope="col">Female best %</th>
+                    <th scope="col">PMIDs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {itpRows.slice(0, 35).map(r => (
+                    <tr key={r.compound}>
+                      <th scope="row">{r.compound}</th>
+                      <td>{r.verdict.replaceAll('_', ' ')}</td>
+                      <td>{r.sig_increases} / {r.cohorts}</td>
+                      <td>{r.male_best_pct != null ? `${r.male_best_pct >= 0 ? '+' : ''}${r.male_best_pct}%` : 'n/a'}</td>
+                      <td>{r.female_best_pct != null ? `${r.female_best_pct >= 0 ? '+' : ''}${r.female_best_pct}%` : 'n/a'}</td>
+                      <td>{r.pmids.slice(0, 3).join(', ')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {tab === 'cases' && (
+        <section aria-label="Translational case studies" className="cases-grid">
+          <article className="case-card">
+            <span className="case-kicker">Case study 1: Single-cell toxicity trap</span>
+            <h3>Why Navitoclax (BCL2L1) triggers human thrombocytopenia</h3>
+            <p>
+              BCL-xL (<code>BCL2L1</code>) is one of the most cited senolytic targets, yet clinical trials with navitoclax hit dose-limiting platelet toxicity. HALO flags this immediately from Human Protein Atlas 26.0 single-cell expression (<code>BCL2L1</code> at {caseStats.bclPlatelet.toFixed(1)} nCPM in human platelets) and catches the stacked platelet overlap when paired with dasatinib (<code>SRC</code> 107.7 nCPM).
+            </p>
+            <div className="case-actions">
+              <a href={sitePath('entity/?id=gene%3Abcl2l1#stress-test')}>Open BCL2L1 stress test</a>
+              <a href={sitePath('cascade/?tab=combo&a=stack%3Ainhibit%3ABCL2%2Cinhibit%3ABCL2L1&b=stack%3Ainhibit%3ASRC%2Cinhibit%3AABL1')}>Audit Navitoclax + Dasatinib stack</a>
+            </div>
+          </article>
+
+          <article className="case-card">
+            <span className="case-kicker">Case study 2: Compartment PD paradox</span>
+            <h3>Blood mRNA vs. circulating plasma protein divergence ({caseStats.discordantCount} genes)</h3>
+            <p>
+              Across HALO, {caseStats.discordantCount} human aging genes (including <code>MIF</code> and <code>AKR1B1</code>) age in opposite directions between whole-blood mRNA (Peters 2015, N=14,983) and circulating plasma protein (Oh 2023, N=3,774). Using whole-blood RNA as a clinical pharmacodynamic proxy for these targets flips the aging direction.
+            </p>
+            <div className="case-actions">
+              <a href={sitePath('entity/?id=gene%3Amif#stress-test')}>Open MIF stress test</a>
+              <a href={sitePath('targets/?transcriptomics=plasma_discordant')}>View all {caseStats.discordantCount} discordant genes</a>
+            </div>
+          </article>
+
+          <article className="case-card">
+            <span className="case-kicker">Case study 3: Feedback rebound &amp; rescue</span>
+            <h3>mTOR negative feedback loops and orthogonal combination rescue</h3>
+            <p>
+              Inhibiting <code>MTOR</code> reaches broad aging hallmarks but trips 2 negative feedback loops in SIGNOR 4.0 and triggers massive transcriptional remodeling in diploid non-cancer RPE1 CRISPRi ({caseStats.mtorDe.toLocaleString('en-US')} DE genes, only {caseStats.mtorSigConc}/{caseStats.mtorSigTest} 1-hop SIGNOR edges concordant at the mRNA level). Pairing sirolimus with trametinib (MAP2K1/2) or anakinra (IL1R1) tests orthogonal rescue vs. combination safety.
+            </p>
+            <div className="case-actions">
+              <a href={sitePath('cascade/?tab=combo&a=compound%3Asirolimus&b=compound%3Atrametinib')}>Simulate Sirolimus + Trametinib</a>
+              <a href={sitePath('cascade/?tab=combo&a=compound%3AANAKINRA&b=compound%3Asirolimus')}>Audit Anakinra + Rapamycin</a>
+            </div>
+          </article>
+
+          <article className="case-card">
+            <span className="case-kicker">Case study 4: Separating hype from human causality</span>
+            <h3>Mouse ITP attrition, UKB cis-pQTLs and CRISPRi SASP screening</h3>
+            <p>
+              Of 54 compounds tested in multi-site NIA ITP mice, {caseStats.itpNonSig} showed no significant lifespan extension. On the human perturbation side, Replogle 2022 CRISPRi shows {caseStats.saspUpCount} aging-gene knockdowns trigger net SenMayo SASP induction, while only {caseStats.saspDownCount} achieve net empirical SASP suppression. Combining UKB-PPP cis-pQTL MR instruments with non-oncology clinical drugs yields {caseStats.cisNonOncCount} high-leverage human targets.
+            </p>
+            <div className="case-actions">
+              <a href={sitePath('targets/?perturbseq=sasp_suppressor')}>View {caseStats.saspDownCount} CRISPRi SASP suppressors</a>
+              <a href={sitePath('targets/?pqtl=cis_pqtl&clinical=non_oncology_approved')}>Non-oncology approved with cis-pQTL</a>
+            </div>
+          </article>
+        </section>
+      )}
+    </div>
+  );
+}

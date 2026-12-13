@@ -348,6 +348,53 @@ export interface EpigeneticMethylationProfile {
   cage_clock_cpgs: string[];
 }
 
+export interface UkbPqtlProfile {
+  ukb_protein_id: string;
+  age_beta: number | null;
+  age_log10p: number | null;
+  age_direction: 'increases' | 'decreases' | null;
+  sex_male_beta: number | null;
+  sex_log10p: number | null;
+  bmi_beta: number | null;
+  age_sex_beta: number | null;
+  age_sex_log10p: number | null;
+  sex_dimorphic: boolean;
+  cis_pqtl_rsid: string | null;
+  cis_pqtl_beta: number | null;
+  cis_pqtl_log10p: number | null;
+  has_cis_pqtl: boolean;
+  cis_h2: number | null;
+  total_h2: number | null;
+  gtex_coloc_count: number;
+  gtex_coloc_max_pph4: number | null;
+  gtex_coloc_tissues: string[];
+  gtex_coloc_concordant: string | null;
+}
+
+export interface PerturbSeqProfile {
+  cell_lines: string[];
+  primary_cell_line: string;
+  has_rpe1_non_cancer: boolean;
+  cells_filtered: number;
+  on_target_fold_expr: number | null;
+  energy_test_p: number | null;
+  de_gene_count: number;
+  strong_transcriptome_hit: boolean;
+  aging_genes_shifted: number;
+  senmayo_down: number;
+  senmayo_up: number;
+  senmayo_net_suppression: number;
+  cellage_induces_down: number;
+  cellage_induces_up: number;
+  cellage_inhibits_down: number;
+  cellage_inhibits_up: number;
+  signor_tested: number;
+  signor_concordant: number;
+  signor_discordant: number;
+  top_down_aging: { symbol: string; z: number }[];
+  top_up_aging: { symbol: string; z: number }[];
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -380,6 +427,8 @@ export interface GeneProfile {
   gendr?: GenDrProfile | null;
   aging_transcriptomics?: AgingTranscriptomicsProfile | null;
   epigenetic_methylation?: EpigeneticMethylationProfile | null;
+  ukb_pqtl?: UkbPqtlProfile | null;
+  perturbseq?: PerturbSeqProfile | null;
   layer_count?: number;
 }
 
@@ -487,6 +536,37 @@ export interface ChemicalModulator {
   drugage: DrugAgeSummary | null;
 }
 
+export interface ClinicalDrugTarget {
+  gene_id: string;
+  symbol: string;
+  entrez: string;
+  polarity: CausalPolarity;
+  action_type: string;
+  stage: string;
+}
+
+export interface ClinicalDrugEntry {
+  compound: string;
+  chembl_id: string;
+  max_stage: string;
+  indication_scope: 'non_oncology_approved' | 'non_oncology_clinical' | 'oncology_only' | 'unspecified' | string;
+  non_oncology: boolean;
+  drugage: DrugAgeSummary | null;
+  targets: ClinicalDrugTarget[];
+}
+
+export interface NiaItpOutcome {
+  compound: string;
+  verdict: 'positive' | 'sex_dimorphic' | 'non_significant' | 'decreased';
+  cohorts: number;
+  sig_increases: number;
+  sig_decreases: number;
+  male_best_pct: number | null;
+  female_best_pct: number | null;
+  max_pct: number | null;
+  pmids: string[];
+}
+
 export interface CrossSourceIndex {
   sources: {
     genage: { build: number };
@@ -513,6 +593,8 @@ export interface CrossSourceIndex {
   process_bridges: ProcessBridge[];
   causal_interactions?: CausalInteraction[];
   chemical_modulators?: ChemicalModulator[];
+  clinical_drugs?: ClinicalDrugEntry[];
+  nia_itp_outcomes?: NiaItpOutcome[];
 }
 
 export interface SearchResponse {

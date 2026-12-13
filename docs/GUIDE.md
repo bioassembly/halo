@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 24 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 26 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -43,12 +43,13 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
    - Dotted or dashed lines show **physical binding** (BioGRID: A and B physically touch in a lab assay) or **shared biochemical reactions** (Reactome).
 
 ### B. Gene Profile (`/entity/`)
-**What it is:** A complete dossier for one gene, organized into four tabs so you are not overwhelmed by a single wall of text:
+**What it is:** A complete dossier for one gene, organized into five tabs so you are not overwhelmed by a single wall of text:
 
-1. **Overview & aging:** Why the gene is in HALO (GenAge, CellAge, SenMayo SASP, human longevity genetics, and causal Mendelian randomization).
+1. **Overview & aging:** Why the gene is in HALO (GenAge, CellAge, SenMayo SASP, human longevity genetics, causal Mendelian randomization, UKB-PPP N=54,219 cis-pQTLs and Age*Sex dimorphism, and empirical Replogle 2022 CRISPRi Perturb-seq knockdown metrics).
 2. **Network & signaling:** Directed causal regulators upstream and downstream, physical partners, and BioGRID assay tables linked to PubMed.
 3. **Clinical & safety:** Approved or investigational drugs, whether the drugs are oncology-only or chronic non-oncology, drug direction (inhibitor vs. agonist), ClinicalTrials.gov aging trials (including `whyStopped` notes when a trial failed), DepMap essentiality, safety flags, ClinVar diseases, and AlphaFold 3D structural order.
 4. **Expression & mouse model:** Baseline expression across 10 human organs (GTEx), top 5 primary human cell types (Human Protein Atlas single-cell), blood/brain aging mRNA vs. plasma protein concordance, DNA methylation clock status, and strictly separated mouse knockout outcomes.
+5. **Stress test & blueprint (`#stress-test`):** Deterministic 10-point adversarial risk audit (toggle `Inhibit` vs. `Activate`) paired with a Wet-Lab & Phase 1/2 Trial Blueprint listing non-oncology repurposing drugs, selective chemical probes, assay cell types, toxicity cells to monitor, blood PD biomarkers, UKB cis-pQTL MR instruments, human sex-stratification warnings, and empirical CRISPRi SASP cautions.
 
 **Good genes to try first:**
 - [`FOXO3`](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3): One of the most replicated human longevity genes, yet AlphaFold shows it is 69.1% intrinsically disordered (hard to drug directly with a small molecule).
@@ -74,8 +75,8 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 **What it is:** A causal signaling simulator built on SIGNOR 4.0.
 
 **Three modes you can try:**
-1. **Single gene or drug:** Pick a drug like `sirolimus` (rapamycin) or a gene like `MTOR` (Inhibit) to trace what activates or inhibits 1 to 2 steps downstream, which aging hallmarks are reached, which blood plasma biomarkers move, and which **feedback loops** push back. The SVG diagram supports pan, zoom, fullscreen, and clickable nodes.
-2. **Drug combination (2-arm synergy):** Compare two interventions at the same time (or build multi-target drug stacks), such as `sirolimus + trametinib` or `Navitoclax [BCL2/BCL2L1] + Dasatinib-like [SRC/ABL1]`. HALO highlights where the two arms reinforce each other, where they clash, and where Arm B intercepts Arm A's rebound loops.
+1. **Single gene or drug:** Pick any of 226 curated SIGNOR compounds, 653 Open Targets/ChEMBL clinical drugs (such as `ANAKINRA` or `BEMPEDOIC ACID`), or any gene like `MTOR` (Inhibit) to trace what activates or inhibits 1 to 2 steps downstream, compare against empirical Replogle 2022 human CRISPRi knockdowns, see which blood plasma biomarkers move, and inspect which **feedback loops** push back. The SVG diagram supports pan, zoom, fullscreen, and clickable nodes.
+2. **Drug combination (2-arm synergy & safety audit):** Compare two interventions at the same time (or build multi-target drug stacks), such as `sirolimus + trametinib`, `Anakinra + Rapamycin`, or `Navitoclax [BCL2/BCL2L1] + Dasatinib-like [SRC/ABL1]`. HALO highlights convergent targets, opposing targets, intercepted rebound loops, and runs an automated **Combination Safety & Toxicity Overlap Audit** checking overlapping HPA single-cell exposure (platelets, cardiomyocytes, brain neurons, hepatocytes), safety liabilities, clinical trial stops, DepMap essentiality, and measurable human blood/DNAm trial readouts.
 3. **Compound screener:** Ranks all 226 curated SIGNOR compounds by hallmark reach, SenMayo SASP suppression, NIA ITP mouse lifespan ground truth, or ability to cancel another drug's feedback loops.
 
 ### E. Hallmark Crosstalk & Disease Matrix (`/crosstalk/`)
@@ -85,6 +86,13 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - **225 global feedback loops:** Lists 2-to-3-gene loops classified as negative (homeostatic rebound) or positive (bistable switches).
 - **Polarity paradoxes:** Highlights cases where a causal signaling edge disagrees with a CellAge senescence study, separated by cancer vs. non-cancer cell context.
 - **14x12 Age-related disease matrix:** Maps aging hallmarks to 12 major human age-related diseases (Alzheimer's, Parkinson's, coronary artery disease, heart failure, type 2 diabetes, idiopathic pulmonary fibrosis, osteoarthritis, osteoporosis, sarcopenia, chronic kidney disease, atherosclerosis, and macular degeneration) using strictly human genetic and clinical trial records.
+
+### E2. Organ Aging, Sex Dimorphism & Case Studies (`/organs/`)
+**What it is:** A translational explorer uniting 10 human organs, human vs. mouse sex dimorphism, and 4 reproducible one-click case studies.
+
+- **10 human organs:** Inspect GTEx organ-enriched aging targets, non-oncology clinical drugs, Oh 2023 organ plasma clocks, Yamamoto 2022 GTEx V8 age-variance genes, and UKB-PPP GTEx tissue eQTL colocalizations for Brain, Heart, Vascular, Lung, Liver, Kidney, Muscle, Adipose, Immune, and Skin.
+- **Human vs. mouse sex dimorphism:** Strictly separates 196 human `Age*Sex` dimorphic plasma aging proteins (Sun 2023 UKB-PPP, N=54,219) from 54 non-human NIA ITP UM-HET3 mouse cohorts so you can plan sex-stratified human trials without conflating species.
+- **4 translational case studies:** One-click walkthroughs of the `BCL2L1` platelet toxicity trap, the 23-gene blood-mRNA vs. plasma paradox, `MTOR` feedback rebound and rescue, and separating mouse ITP hype from human cis-pQTL and empirical CRISPRi SASP hits.
 
 ### F. Enrichment & RNA-seq Signature Reversal (`/enrich/`)
 **What it is:** A local statistical analyzer for your own gene lists (runs 100% inside your browser; your data never leaves your computer).
@@ -132,7 +140,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 24 data sources in plain English
+## 4. All 26 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -159,6 +167,8 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Human Causal Aging Genetics (Timmers 2020, McCartney 2021, Morseburg 2025) | 120 | Strictly human Mendelian randomization (SMR-HEIDI), epigenetic-clock GWAS, and UK Biobank proteomic-aging genetics. |
 | Human Aging Transcriptomics (Peters 2015, Yamamoto 2022) | 635 | Human chronological aging mRNA in whole blood (N=14,983), brain, and 27 GTEx tissues, plus blood-mRNA vs. plasma concordance. |
 | Blood Plasma Proteomics (Oh 2023, UKB ProtAge) | 438 | Human circulating plasma proteins that rise or fall with age (N=3,774), organ plasma clocks, and UKB mortality clocks. |
+| UK Biobank Pharma Proteomics (Sun 2023, N=54,219) | 266 | Primary cis-pQTL Mendelian randomization instruments (178 genes), GTEx tissue eQTL colocalization PP.H4 >= 0.8 (94 genes), and human `Age*Sex` sex-dimorphic plasma aging (196 genes). |
+| Human CRISPRi Perturb-seq (Replogle 2022) | 793 | Empirical human CRISPRi knockdown transcriptomes across diploid non-cancer RPE1 (235 genes) and genome-wide K562 (558 additional), with empirical SenMayo SASP shifts and 1-hop SIGNOR causal concordance. |
 | DNA Methylation Aging & Mortality (Bernabeu 2023, Horvath 2013) | 453 | Epigenome-wide linear and non-linear age CpGs, all-cause mortality CpGs (N=18,413), and Horvath / cAge clock weights. |
 | UniProtKB & AlphaFold DB v6 | 1,057 | Reviewed human protein accessions, 3D AlphaFold structural order (pLDDT), disorder fraction, and experimental PDB counts. |
 
@@ -220,4 +230,4 @@ halo-aging table human-aging-transcriptomics --limit 10
 
 ### AI agents (`halo-mcp`)
 
-Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 13 read-only JSON-RPC tools backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.
+Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 14 read-only JSON-RPC tools (including `halo.stress_test`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.

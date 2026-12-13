@@ -14,6 +14,7 @@ from backend.app.core import persistence
 from backend.app.services.exporter import study_pairs
 from backend.app.services.normalizer import entity_aliases
 from backend.app.services.seed_loader import ROOT, source_manifest, source_rows
+from halo_aging.stress_test import stress_test_target
 
 ATLAS_DATA = ROOT / "frontend/src/data"
 SYNONYMS_FILE = ROOT / "data/seed/synonyms.json"
@@ -44,6 +45,9 @@ CROSS_SOURCE_TABLES = (
     "gendr-dietary-restriction",
     "human-aging-transcriptomics",
     "epigenetic-methylation",
+    "clinical-drugs",
+    "ukb-pqtl-proteomics",
+    "perturbseq-crispri",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -938,6 +942,102 @@ def _epigenetic_methylation_by_entrez() -> dict[str, dict]:
 
 
 @lru_cache(maxsize=1)
+def _ukb_pqtl_by_entrez() -> dict[str, dict]:
+    """Load Sun et al. (2023 Nature, N=54,219, CC BY 4.0) UKB-PPP cis-pQTL, GTEx coloc and Age*Sex metrics."""
+    manifest = source_manifest()
+    meta = manifest.get("ukb_pqtl_proteomics")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        age_beta = float(row["age_beta"]) if row["age_beta"] else None
+        age_log10p = float(row["age_log10p"]) if row["age_log10p"] else None
+        age_dir = None
+        if age_beta is not None and age_log10p is not None and age_log10p >= 4.77:
+            age_dir = "increases" if age_beta > 0 else ("decreases" if age_beta < 0 else None)
+        raw_rsid = (row["cis_pqtl_rsid"] or "").strip()
+        rsid = None if raw_rsid in ("", "-") else raw_rsid
+        cis_log10p = float(row["cis_pqtl_log10p"]) if row["cis_pqtl_log10p"] else None
+        out[row["entrez"]] = {
+            "ukb_protein_id": row["ukb_protein_id"],
+            "age_beta": age_beta,
+            "age_log10p": age_log10p,
+            "age_direction": age_dir,
+            "sex_male_beta": float(row["sex_male_beta"]) if row["sex_male_beta"] else None,
+            "sex_log10p": float(row["sex_log10p"]) if row["sex_log10p"] else None,
+            "bmi_beta": float(row["bmi_beta"]) if row["bmi_beta"] else None,
+            "age_sex_beta": float(row["age_sex_beta"]) if row["age_sex_beta"] else None,
+            "age_sex_log10p": float(row["age_sex_log10p"]) if row["age_sex_log10p"] else None,
+            "sex_dimorphic": row["sex_dimorphic"] == "YES",
+            "cis_pqtl_rsid": rsid,
+            "cis_pqtl_beta": float(row["cis_pqtl_beta"]) if row["cis_pqtl_beta"] else None,
+            "cis_pqtl_log10p": cis_log10p,
+            "has_cis_pqtl": cis_log10p is not None,
+            "cis_h2": float(row["cis_h2"]) if row["cis_h2"] else None,
+            "total_h2": float(row["total_h2"]) if row["total_h2"] else None,
+            "gtex_coloc_count": int(row["gtex_coloc_count"]) if row["gtex_coloc_count"] else 0,
+            "gtex_coloc_max_pph4": float(row["gtex_coloc_max_pph4"]) if row["gtex_coloc_max_pph4"] else None,
+            "gtex_coloc_tissues": [t for t in row["gtex_coloc_tissues"].split("|") if t],
+            "gtex_coloc_concordant": row["gtex_coloc_concordant"] or None,
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
+def _perturbseq_by_entrez() -> dict[str, dict]:
+    """Load Replogle et al. (2022 Cell, CC BY 4.0) empirical human CRISPRi Perturb-seq knockdown metrics."""
+    manifest = source_manifest()
+    meta = manifest.get("perturbseq_crispri")
+    if not meta:
+        return {}
+    out: dict[str, dict] = {}
+    for row in source_rows(meta, "\t"):
+        def _parse_hits(raw: str) -> list[dict]:
+            items: list[dict] = []
+            for part in (raw or "").split("|"):
+                if ":" not in part:
+                    continue
+                s, z_s = part.split(":", 1)
+                try:
+                    items.append({"symbol": s, "z": float(z_s)})
+                except ValueError:
+                    continue
+            return items
+
+        sm_down = int(row["senmayo_down"])
+        sm_up = int(row["senmayo_up"])
+        sig_tested = int(row["signor_tested"])
+        sig_conc = int(row["signor_concordant"])
+        sig_disc = int(row["signor_discordant"])
+        energy_p = float(row["energy_test_p"]) if row["energy_test_p"] else None
+        de_cnt = int(row["de_gene_count"])
+        out[row["entrez"]] = {
+            "cell_lines": [c for c in row["cell_lines"].split("|") if c],
+            "primary_cell_line": row["primary_cell_line"],
+            "has_rpe1_non_cancer": row["has_rpe1_non_cancer"] == "YES",
+            "cells_filtered": int(row["cells_filtered"]),
+            "on_target_fold_expr": float(row["on_target_fold_expr"]) if row["on_target_fold_expr"] else None,
+            "energy_test_p": energy_p,
+            "de_gene_count": de_cnt,
+            "strong_transcriptome_hit": bool(energy_p is not None and energy_p < 0.01 and de_cnt >= 10),
+            "aging_genes_shifted": int(row["aging_genes_shifted"]),
+            "senmayo_down": sm_down,
+            "senmayo_up": sm_up,
+            "senmayo_net_suppression": sm_down - sm_up,
+            "cellage_induces_down": int(row["cellage_induces_down"]),
+            "cellage_induces_up": int(row["cellage_induces_up"]),
+            "cellage_inhibits_down": int(row["cellage_inhibits_down"]),
+            "cellage_inhibits_up": int(row["cellage_inhibits_up"]),
+            "signor_tested": sig_tested,
+            "signor_concordant": sig_conc,
+            "signor_discordant": sig_disc,
+            "top_down_aging": _parse_hits(row["top_down_aging"]),
+            "top_up_aging": _parse_hits(row["top_up_aging"]),
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
 def _signor_rows() -> tuple[list[dict], list[dict]]:
     manifest = source_manifest()
     meta = manifest.get("signor")
@@ -951,6 +1051,148 @@ def _signor_rows() -> tuple[list[dict], list[dict]]:
         else:
             chem.append(row)
     return ppi, chem
+
+
+_STAGE_RANK = {
+    "APPROVAL": 7,
+    "PHASE_4": 6,
+    "PHASE_3": 5,
+    "PHASE_2_3": 4,
+    "PHASE_2": 3,
+    "PHASE_1_2": 2,
+    "PHASE_1": 1,
+}
+
+_CRITICAL_CELL_TYPES = (
+    ("platelets", "Platelets"),
+    ("cardiomyocytes", "Cardiomyocytes"),
+    ("brain_neurons", "Brain neurons"),
+    ("hepatocytes", "Hepatocytes"),
+)
+
+
+def _format_drugage(da: dict | None) -> dict | None:
+    if not da:
+        return None
+    return {
+        "name": da["name"],
+        "assays": da["assays"],
+        "significant_increases": da["significant_increases"],
+        "max_avg_change_percent": da["max_avg_change_percent"],
+        "species": da["species"],
+        "itp": da["itp"],
+        "itp_cohorts": da["itp_cohorts"],
+        "itp_sig_increases": da["itp_sig_increases"],
+        "itp_sig_decreases": da["itp_sig_decreases"],
+        "itp_male_best_pct": da["itp_male_best_pct"],
+        "itp_female_best_pct": da["itp_female_best_pct"],
+        "itp_verdict": da["itp_verdict"],
+    }
+
+
+def _build_clinical_drugs(
+    entities: dict,
+    entrez_to_eid: dict[str, str],
+) -> list[dict]:
+    """Build directional clinical drug registry from Open Targets / ChEMBL MoA, tractability and indication sources."""
+    manifest = source_manifest()
+    moa_meta = manifest.get("drug_moa")
+    if not moa_meta:
+        return []
+
+    chembl_by_name: dict[str, str] = {}
+    ot_meta = manifest.get("opentargets")
+    if ot_meta:
+        for row in source_rows(ot_meta, "\t"):
+            raw_drugs = row.get("top_clinical_drugs") or ""
+            if not raw_drugs:
+                continue
+            for m in re.finditer(r"([^|]+?)\[([^|\]]+)\|([^\]]+)\]", raw_drugs):
+                nm = m.group(1).strip().upper()
+                if nm and nm not in chembl_by_name:
+                    chembl_by_name[nm] = m.group(3).strip()
+
+    non_onc_drugs: set[str] = set()
+    onc_only_drugs: set[str] = set()
+    ci_meta = manifest.get("clinical_indications")
+    if ci_meta:
+        for row in source_rows(ci_meta, "\t"):
+            for item in (row.get("top_non_oncology_drugs") or "").split("|"):
+                item = item.strip()
+                if not item:
+                    continue
+                m = re.match(r"^(.+?)\(([^)]+)\)$", item)
+                non_onc_drugs.add((m.group(1) if m else item).strip().upper())
+            for item in (row.get("top_oncology_only_drugs") or "").split("|"):
+                item = item.strip()
+                if not item:
+                    continue
+                m = re.match(r"^(.+?)\(([^)]+)\)$", item)
+                onc_only_drugs.add((m.group(1) if m else item).strip().upper())
+
+    drugage = _drugage_index()
+    canon = _compound_canon_map()
+
+    grouped: dict[str, list[dict]] = defaultdict(list)
+    seen_target_keys: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    for row in source_rows(moa_meta, "\t"):
+        entrez = row["entrez"]
+        gid = entrez_to_eid.get(entrez)
+        if not gid:
+            continue
+        sym = entities[gid]["label"]
+        for col, polarity in (("top_inhibitors", "inhibits"), ("top_agonists", "activates")):
+            for item in _parse_moa_drugs(row.get(col, "")):
+                nm_upper = item["name"].strip().upper()
+                if not nm_upper:
+                    continue
+                tkey = (entrez, polarity)
+                if tkey in seen_target_keys[nm_upper]:
+                    continue
+                seen_target_keys[nm_upper].add(tkey)
+                grouped[nm_upper].append({
+                    "gene_id": gid,
+                    "symbol": sym,
+                    "entrez": entrez,
+                    "polarity": polarity,
+                    "action_type": item["action"],
+                    "stage": item["stage"],
+                })
+
+    clinical_drugs: list[dict] = []
+    for nm_upper, targets in grouped.items():
+        targets.sort(key=lambda t: (t["symbol"], t["entrez"], t["polarity"]))
+        max_stage = max(
+            (t["stage"] for t in targets),
+            key=lambda s: (_STAGE_RANK.get(s, 0), s),
+        )
+        if nm_upper in non_onc_drugs:
+            scope = "non_oncology_approved" if max_stage in ("APPROVAL", "PHASE_4") else "non_oncology_clinical"
+        elif nm_upper in onc_only_drugs:
+            scope = "oncology_only"
+        else:
+            scope = "unspecified"
+        non_oncology = scope in ("non_oncology_approved", "non_oncology_clinical")
+        comp_key = canon.get(nm_upper.casefold(), nm_upper.casefold())
+        clinical_drugs.append({
+            "compound": nm_upper,
+            "chembl_id": chembl_by_name.get(nm_upper, ""),
+            "max_stage": max_stage,
+            "indication_scope": scope,
+            "non_oncology": non_oncology,
+            "drugage": _format_drugage(drugage.get(comp_key)),
+            "targets": targets,
+        })
+
+    clinical_drugs.sort(
+        key=lambda r: (
+            not r["non_oncology"],
+            -_STAGE_RANK.get(r["max_stage"], 0),
+            -len(r["targets"]),
+            r["compound"],
+        )
+    )
+    return clinical_drugs
 
 
 def _build_signor_layers(
@@ -1034,23 +1276,7 @@ def _build_signor_layers(
             "direct": direct,
             "records": len(rows),
             "pmids": pmids,
-            "drugage": (
-                {
-                    "name": da["name"],
-                    "assays": da["assays"],
-                    "significant_increases": da["significant_increases"],
-                    "max_avg_change_percent": da["max_avg_change_percent"],
-                    "species": da["species"],
-                    "itp": da["itp"],
-                    "itp_cohorts": da["itp_cohorts"],
-                    "itp_sig_increases": da["itp_sig_increases"],
-                    "itp_sig_decreases": da["itp_sig_decreases"],
-                    "itp_male_best_pct": da["itp_male_best_pct"],
-                    "itp_female_best_pct": da["itp_female_best_pct"],
-                    "itp_verdict": da["itp_verdict"],
-                }
-                if da else None
-            ),
+            "drugage": _format_drugage(da),
         })
     chemical_modulators.sort(
         key=lambda r: (r["drugage"] is None, not r["direct"], -len(r["pmids"]), r["compound"].casefold(), r["gene"])
@@ -1348,6 +1574,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     causal_interactions, chemical_modulators = _build_signor_layers(
         entities, entrez_to_eid, biogrid_pairs, cellage_effect
     )
+    clinical_drugs = _build_clinical_drugs(entities, entrez_to_eid)
 
     longevitymap = _longevitymap_by_symbol()
     cell_sigs = _cellage_signatures_by_entrez()
@@ -1366,6 +1593,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     gendr_map = _gendr_by_entrez()
     tx_map = _aging_transcriptomics_by_entrez()
     epi_map = _epigenetic_methylation_by_entrez()
+    ukb_pqtl_map = _ukb_pqtl_by_entrez()
+    perturbseq_map = _perturbseq_by_entrez()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -1447,6 +1676,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["gendr"] = gendr_map.get(entrez)
         prof["aging_transcriptomics"] = _annotate_aging_transcriptomics(tx_map.get(entrez), prof["plasma_biomarker"])
         prof["epigenetic_methylation"] = epi_map.get(entrez)
+        prof["ukb_pqtl"] = ukb_pqtl_map.get(entrez)
+        prof["perturbseq"] = perturbseq_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -1601,6 +1832,25 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "linear_age_ewas": sum(1 for v in epi_map.values() if v["linear_age_cpgs"] > 0),
                 "nonlinear_age_ewas": sum(1 for v in epi_map.values() if v["nonlinear_age_cpgs"] > 0),
             },
+            "ukb_pqtl_proteomics": {
+                "release": manifest["ukb_pqtl_proteomics"]["build"],
+                "license": manifest["ukb_pqtl_proteomics"]["license"],
+                "genes": len(ukb_pqtl_map),
+                "cis_pqtl": sum(1 for v in ukb_pqtl_map.values() if v["has_cis_pqtl"]),
+                "gtex_coloc": sum(1 for v in ukb_pqtl_map.values() if v["gtex_coloc_count"] > 0),
+                "sex_dimorphic": sum(1 for v in ukb_pqtl_map.values() if v["sex_dimorphic"]),
+                "age_significant": sum(1 for v in ukb_pqtl_map.values() if v["age_direction"]),
+            },
+            "perturbseq_crispri": {
+                "release": manifest["perturbseq_crispri"]["build"],
+                "license": manifest["perturbseq_crispri"]["license"],
+                "genes": len(perturbseq_map),
+                "rpe1_non_cancer": sum(1 for v in perturbseq_map.values() if v["has_rpe1_non_cancer"]),
+                "strong_hits": sum(1 for v in perturbseq_map.values() if v["strong_transcriptome_hit"]),
+                "sasp_net_suppressors": sum(1 for v in perturbseq_map.values() if v["senmayo_net_suppression"] > 0),
+                "signor_tested_edges": sum(v["signor_tested"] for v in perturbseq_map.values()),
+                "signor_concordant_edges": sum(v["signor_concordant"] for v in perturbseq_map.values()),
+            },
         },
         "processes": processes,
         "age_diseases": age_diseases,
@@ -1616,6 +1866,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         "process_bridges": process_bridges,
         "causal_interactions": causal_interactions,
         "chemical_modulators": chemical_modulators,
+        "clinical_drugs": clinical_drugs,
+        "nia_itp_outcomes": _nia_itp_outcomes(),
     }
 
 
@@ -2762,7 +3014,7 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 "|".join(tx["het_tissues"]),
                 tx["plasma_mrna_concordance"] or "",
             ])
-    else:  # epigenetic-methylation
+    elif table == "epigenetic-methylation":
         writer.writerow([
             "gene_symbol", "ncbi_gene_id", "epigenetic_tier",
             "linear_age_cpgs", "linear_direction", "top_linear_cpg",
@@ -2782,6 +3034,93 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 f"{ep['mortality_max_abs_loghr']:.4f}" if ep["mortality_max_abs_loghr"] is not None else "",
                 "|".join(f"{h['cpg']}:{h['coef']:+.4f}" for h in ep["horvath_cpgs"]),
                 ep["cage_clock_count"], "|".join(ep["cage_clock_cpgs"]),
+            ])
+    elif table == "clinical-drugs":
+        writer.writerow([
+            "compound", "chembl_id", "max_stage", "indication_scope", "non_oncology",
+            "target_count", "targets", "target_entrez_ids",
+            "drugage_name", "drugage_assays", "drugage_sig_increases",
+            "drugage_max_avg_change_percent", "drugage_itp_verdict",
+        ])
+        for row in payload.get("clinical_drugs", []):
+            da = row["drugage"] or {}
+            writer.writerow([
+                row["compound"],
+                row["chembl_id"],
+                row["max_stage"],
+                row["indication_scope"],
+                "YES" if row["non_oncology"] else "NO",
+                len(row["targets"]),
+                "|".join(f"{t['symbol']}:{t['polarity']}:{t['action_type']}:{t['stage']}" for t in row["targets"]),
+                "|".join(t["entrez"] for t in row["targets"]),
+                da.get("name", ""),
+                da.get("assays", ""),
+                da.get("significant_increases", ""),
+                da.get("max_avg_change_percent", "") if da.get("max_avg_change_percent") is not None else "",
+                da.get("itp_verdict") or "",
+            ])
+    elif table == "ukb-pqtl-proteomics":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "ukb_protein_id",
+            "age_beta", "age_log10p", "age_direction",
+            "sex_male_beta", "sex_log10p", "bmi_beta",
+            "age_sex_beta", "age_sex_log10p", "sex_dimorphic",
+            "cis_pqtl_rsid", "cis_pqtl_beta", "cis_pqtl_log10p",
+            "cis_h2", "total_h2",
+            "gtex_coloc_count", "gtex_coloc_max_pph4", "gtex_coloc_tissues", "gtex_coloc_concordant",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            ukb = prof.get("ukb_pqtl")
+            if not ukb:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, ukb["ukb_protein_id"],
+                f"{ukb['age_beta']:.4f}" if ukb["age_beta"] is not None else "",
+                f"{ukb['age_log10p']:.2f}" if ukb["age_log10p"] is not None else "",
+                ukb["age_direction"] or "",
+                f"{ukb['sex_male_beta']:.4f}" if ukb["sex_male_beta"] is not None else "",
+                f"{ukb['sex_log10p']:.2f}" if ukb["sex_log10p"] is not None else "",
+                f"{ukb['bmi_beta']:.4f}" if ukb["bmi_beta"] is not None else "",
+                f"{ukb['age_sex_beta']:.4f}" if ukb["age_sex_beta"] is not None else "",
+                f"{ukb['age_sex_log10p']:.2f}" if ukb["age_sex_log10p"] is not None else "",
+                "YES" if ukb["sex_dimorphic"] else "NO",
+                ukb["cis_pqtl_rsid"] or "",
+                f"{ukb['cis_pqtl_beta']:.4f}" if ukb["cis_pqtl_beta"] is not None else "",
+                f"{ukb['cis_pqtl_log10p']:.2f}" if ukb["cis_pqtl_log10p"] is not None else "",
+                f"{ukb['cis_h2']:.4f}" if ukb["cis_h2"] is not None else "",
+                f"{ukb['total_h2']:.4f}" if ukb["total_h2"] is not None else "",
+                ukb["gtex_coloc_count"] or "",
+                f"{ukb['gtex_coloc_max_pph4']:.4f}" if ukb["gtex_coloc_max_pph4"] is not None else "",
+                "|".join(ukb["gtex_coloc_tissues"]),
+                ukb["gtex_coloc_concordant"] or "",
+            ])
+    elif table == "perturbseq-crispri":
+        writer.writerow([
+            "gene_symbol", "ncbi_gene_id", "cell_lines", "primary_cell_line", "has_rpe1_non_cancer",
+            "cells_filtered", "on_target_fold_expr", "energy_test_p", "de_gene_count",
+            "aging_genes_shifted", "senmayo_down", "senmayo_up",
+            "cellage_induces_down", "cellage_induces_up",
+            "cellage_inhibits_down", "cellage_inhibits_up",
+            "signor_tested", "signor_concordant", "signor_discordant",
+            "top_down_aging", "top_up_aging",
+        ])
+        for entrez, prof in sorted(payload["gene_profiles"].items(), key=lambda item: item[1]["symbol"]):
+            ps = prof.get("perturbseq")
+            if not ps:
+                continue
+            writer.writerow([
+                prof["symbol"], entrez, "|".join(ps["cell_lines"]), ps["primary_cell_line"],
+                "YES" if ps["has_rpe1_non_cancer"] else "NO",
+                ps["cells_filtered"],
+                f"{ps['on_target_fold_expr']:.3f}" if ps["on_target_fold_expr"] is not None else "",
+                f"{ps['energy_test_p']:.4g}" if ps["energy_test_p"] is not None else "",
+                ps["de_gene_count"], ps["aging_genes_shifted"],
+                ps["senmayo_down"], ps["senmayo_up"],
+                ps["cellage_induces_down"], ps["cellage_induces_up"],
+                ps["cellage_inhibits_down"], ps["cellage_inhibits_up"],
+                ps["signor_tested"], ps["signor_concordant"], ps["signor_discordant"],
+                "|".join(f"{h['symbol']}:{h['z']:+.2f}" for h in ps["top_down_aging"]),
+                "|".join(f"{h['symbol']}:{h['z']:+.2f}" for h in ps["top_up_aging"]),
             ])
     return buf.getvalue()
 
@@ -2819,6 +3158,8 @@ def filter_targets(
     has_gendr: bool = False,
     transcriptomics: str = "",
     methylation: str = "",
+    pqtl: str = "",
+    perturbseq: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -3017,6 +3358,32 @@ def filter_targets(
             continue
         if methylation == "nonlinear_age" and not (ep and ep["nonlinear_age_cpgs"] > 0):
             continue
+        ukb = prof.get("ukb_pqtl")
+        if pqtl == "any" and not ukb:
+            continue
+        if pqtl == "cis_pqtl" and not (ukb and ukb["has_cis_pqtl"]):
+            continue
+        if pqtl == "gtex_coloc" and not (ukb and ukb["gtex_coloc_count"] > 0):
+            continue
+        if pqtl == "sex_dimorphic" and not (ukb and ukb["sex_dimorphic"]):
+            continue
+        if pqtl == "ukb_age_up" and not (ukb and ukb["age_direction"] == "increases"):
+            continue
+        if pqtl == "ukb_age_down" and not (ukb and ukb["age_direction"] == "decreases"):
+            continue
+        ps = prof.get("perturbseq")
+        if perturbseq == "any" and not ps:
+            continue
+        if perturbseq == "rpe1_non_cancer" and not (ps and ps["has_rpe1_non_cancer"]):
+            continue
+        if perturbseq == "strong_hit" and not (ps and ps["strong_transcriptome_hit"]):
+            continue
+        if perturbseq == "sasp_suppressor" and not (ps and ps["senmayo_net_suppression"] > 0):
+            continue
+        if perturbseq == "sasp_inducer" and not (ps and ps["senmayo_net_suppression"] < 0):
+            continue
+        if perturbseq == "signor_validated" and not (ps and ps["signor_concordant"] > 0):
+            continue
         if needle and not any(
             needle in str(val).casefold()
             for val in (
@@ -3162,26 +3529,59 @@ def causal_cascade(
             if c["compound"].casefold() == needle
             or (c["drugage"] and c["drugage"]["name"].casefold() == needle)
         ]
-        if not matches:
-            raise LookupError(f"No curated SIGNOR chemical modulator matches: {compound}")
-        compound_info = {
-            "compound": matches[0]["compound"],
-            "db": matches[0]["db"],
-            "compound_id": matches[0]["compound_id"],
-            "drugage": matches[0]["drugage"],
-        }
-        for m in matches:
-            sign = _edge_sign(m["polarity"])
-            seeds.append({
-                "id": m["gene_id"],
-                "symbol": m["gene"],
-                "entrez": m["entrez"],
-                "initial_sign": sign,
-                "initial_state": _state_label({sign}),
-                "polarity": m["polarity"],
-                "mechanisms": m["mechanisms"],
-                "pmids": m["pmids"][:3],
-            })
+        if matches:
+            compound_info = {
+                "compound": matches[0]["compound"],
+                "db": matches[0]["db"],
+                "compound_id": matches[0]["compound_id"],
+                "drugage": matches[0]["drugage"],
+                "source": "signor",
+            }
+            for m in matches:
+                sign = _edge_sign(m["polarity"])
+                seeds.append({
+                    "id": m["gene_id"],
+                    "symbol": m["gene"],
+                    "entrez": m["entrez"],
+                    "initial_sign": sign,
+                    "initial_state": _state_label({sign}),
+                    "polarity": m["polarity"],
+                    "mechanisms": m["mechanisms"],
+                    "pmids": m["pmids"][:3],
+                })
+        else:
+            clin_match = next(
+                (
+                    d for d in payload.get("clinical_drugs", [])
+                    if d["compound"].casefold() == needle
+                    or (d["drugage"] and d["drugage"]["name"].casefold() == needle)
+                    or (d["chembl_id"] and d["chembl_id"].casefold() == needle)
+                ),
+                None,
+            )
+            if not clin_match:
+                raise LookupError(f"No curated SIGNOR modulator or ChEMBL clinical drug matches: {compound}")
+            compound_info = {
+                "compound": clin_match["compound"],
+                "db": "ChEMBL",
+                "compound_id": clin_match["chembl_id"],
+                "drugage": clin_match["drugage"],
+                "source": "chembl_clinical",
+                "max_stage": clin_match["max_stage"],
+                "non_oncology": clin_match["non_oncology"],
+            }
+            for t in clin_match["targets"]:
+                sign = _edge_sign(t["polarity"])
+                seeds.append({
+                    "id": t["gene_id"],
+                    "symbol": t["symbol"],
+                    "entrez": t["entrez"],
+                    "initial_sign": sign,
+                    "initial_state": _state_label({sign}),
+                    "polarity": t["polarity"],
+                    "mechanisms": [t["action_type"].lower()] if t.get("action_type") else [],
+                    "pmids": [],
+                })
     elif gene.strip():
         hit = lookup_gene(gene)
         if not hit:
@@ -3448,6 +3848,251 @@ def causal_cascade(
     }
 
 
+def _single_cell_ncpm(prof: dict, cell_type: str) -> float:
+    sc = prof.get("single_cell")
+    if not sc:
+        return 0.0
+    cells = sc.get("cells") or {}
+    if cell_type in cells and cells[cell_type] is not None:
+        return round(float(cells[cell_type]), 1)
+    for item in sc.get("top_cells") or ():
+        if (item.get("cell") or "").strip().lower() == cell_type:
+            return round(float(item.get("ncpm") or 0.0), 1)
+    return 0.0
+
+
+def _build_combination_safety_audit(
+    arm_a: dict,
+    arm_b: dict,
+    combined_genes: list[dict],
+    by_id: dict[str, tuple[str, dict]],
+) -> dict:
+    """Compute deterministic safety, toxicity overlap and trial-readiness audit for a dual perturbation."""
+    seed_profs_a = sorted(
+        (by_id[s["id"]][1] for s in arm_a["seeds"] if s["id"] in by_id),
+        key=lambda p: p["symbol"],
+    )
+    seed_profs_b = sorted(
+        (by_id[s["id"]][1] for s in arm_b["seeds"] if s["id"] in by_id),
+        key=lambda p: p["symbol"],
+    )
+
+    def _arm_peak(profs: list[dict], cell_type: str) -> tuple[float, str | None]:
+        best_val = 0.0
+        best_gene = None
+        for prof in profs:
+            val = _single_cell_ncpm(prof, cell_type)
+            if val > best_val:
+                best_val = val
+                best_gene = prof["symbol"]
+        return round(best_val, 1), best_gene
+
+    single_cell_exposure = []
+    for cell_type, label in _CRITICAL_CELL_TYPES:
+        a_max, a_gene = _arm_peak(seed_profs_a, cell_type)
+        b_max, b_gene = _arm_peak(seed_profs_b, cell_type)
+        overlapping = a_max >= 15.0 and b_max >= 15.0
+        peak = max(a_max, b_max)
+        if peak >= 50.0 or overlapping:
+            severity = "high"
+        elif peak >= 15.0:
+            severity = "moderate"
+        else:
+            severity = "low"
+        single_cell_exposure.append({
+            "cell_type": cell_type,
+            "label": label,
+            "arm_a_max_ncpm": a_max,
+            "arm_a_gene": a_gene,
+            "arm_b_max_ncpm": b_max,
+            "arm_b_gene": b_gene,
+            "overlapping_risk": overlapping,
+            "severity": severity,
+        })
+
+    arm_a_safety_events = sorted({
+        ev for p in seed_profs_a for ev in (p.get("clinical") or {}).get("safety_events", [])
+    })
+    arm_b_safety_events = sorted({
+        ev for p in seed_profs_b for ev in (p.get("clinical") or {}).get("safety_events", [])
+    })
+    shared_safety_events = sorted(set(arm_a_safety_events) & set(arm_b_safety_events))
+
+    trial_stops = []
+    for arm_tag, profs in (("arm_a", seed_profs_a), ("arm_b", seed_profs_b)):
+        for prof in profs:
+            ct = prof.get("clinical_trials") or {}
+            saf = int(ct.get("safety_stopped") or 0)
+            eff = int(ct.get("efficacy_stopped") or 0)
+            if saf > 0 or eff > 0:
+                why_list = ct.get("why_stopped_samples") or []
+                top_nct = ""
+                if saf > 0:
+                    top_nct = next((w["nct"] for w in why_list if w.get("category") == "safety_toxicity"), "")
+                if not top_nct and eff > 0:
+                    top_nct = next((w["nct"] for w in why_list if w.get("category") == "lack_of_efficacy"), "")
+                if not top_nct and why_list:
+                    top_nct = why_list[0].get("nct", "")
+                if not top_nct and (ct.get("sample_ncts") or []):
+                    top_nct = ct["sample_ncts"][0].get("nct", "")
+                trial_stops.append({
+                    "arm": arm_tag,
+                    "symbol": prof["symbol"],
+                    "safety_stopped": saf,
+                    "efficacy_stopped": eff,
+                    "top_nct": top_nct,
+                })
+
+    essential_seeds = {
+        "arm_a": [p["symbol"] for p in seed_profs_a if (p.get("clinical") or {}).get("is_essential") is True],
+        "arm_b": [p["symbol"] for p in seed_profs_b if (p.get("clinical") or {}).get("is_essential") is True],
+    }
+    oncology_only_seeds = {
+        "arm_a": [p["symbol"] for p in seed_profs_a if (p.get("clinical") or {}).get("indication_scope") == "oncology_only"],
+        "arm_b": [p["symbol"] for p in seed_profs_b if (p.get("clinical") or {}).get("indication_scope") == "oncology_only"],
+    }
+    lethal_a = [p["symbol"] for p in seed_profs_a if (p.get("mouse_ko") or {}).get("developmental_lethal") is True]
+    lethal_b = [p["symbol"] for p in seed_profs_b if (p.get("mouse_ko") or {}).get("developmental_lethal") is True]
+    mouse_lethal_seeds = {
+        "arm_a": lethal_a,
+        "arm_b": lethal_b,
+        "both_arms": bool(lethal_a and lethal_b),
+    }
+
+    counter_aging_plasma = []
+    mortality_or_clock_dnam = []
+    for row in combined_genes:
+        hit = by_id.get(row["id"])
+        if not hit:
+            continue
+        prof = hit[1]
+        if row["category"] in ("convergent", "only_a", "only_b"):
+            state = row["arm_a_state"] if row["arm_a_state"] in ("increased", "decreased") else row["arm_b_state"]
+            pb = prof.get("plasma_biomarker")
+            if pb and state in ("increased", "decreased"):
+                pdir = pb.get("direction")
+                if (pdir == "increases" and state == "decreased") or (pdir == "decreases" and state == "increased"):
+                    counter_aging_plasma.append({
+                        "symbol": prof["symbol"],
+                        "state": state,
+                        "plasma_direction": pdir,
+                        "organ_clock": pb.get("organ_clock"),
+                        "protage": bool(pb.get("protage")),
+                    })
+        ep = prof.get("epigenetic_methylation")
+        if ep:
+            mort = int(ep.get("mortality_cpgs") or 0)
+            horvath = len(ep.get("horvath_cpgs") or [])
+            cage = int(ep.get("cage_clock_count") or 0)
+            if mort > 0 or horvath > 0 or cage > 0:
+                mortality_or_clock_dnam.append({
+                    "symbol": prof["symbol"],
+                    "mortality_cpgs": mort,
+                    "horvath_cpgs": horvath,
+                    "cage_clock_count": cage,
+                })
+
+    counter_aging_plasma.sort(
+        key=lambda r: (not r["protage"], r["organ_clock"] is None, r["symbol"])
+    )
+    mortality_or_clock_dnam.sort(
+        key=lambda r: (-r["mortality_cpgs"], -r["horvath_cpgs"], -r["cage_clock_count"], r["symbol"])
+    )
+
+    is_high_risk = (
+        any(e["overlapping_risk"] for e in single_cell_exposure)
+        or any(max(e["arm_a_max_ncpm"], e["arm_b_max_ncpm"]) >= 100.0 for e in single_cell_exposure)
+        or len(shared_safety_events) > 0
+        or any(t["safety_stopped"] > 0 for t in trial_stops)
+        or (len(essential_seeds["arm_a"]) > 0 and len(essential_seeds["arm_b"]) > 0)
+    )
+    is_caution = (
+        any(e["severity"] in ("moderate", "high") for e in single_cell_exposure)
+        or any(t["efficacy_stopped"] > 0 for t in trial_stops)
+        or len(essential_seeds["arm_a"]) > 0
+        or len(essential_seeds["arm_b"]) > 0
+        or len(oncology_only_seeds["arm_a"]) > 0
+        or len(oncology_only_seeds["arm_b"]) > 0
+        or mouse_lethal_seeds["both_arms"]
+    )
+    overall_flag = "high_risk" if is_high_risk else ("caution" if is_caution else "clear")
+
+    warnings: list[str] = []
+    for e in single_cell_exposure:
+        if e["overlapping_risk"]:
+            warnings.append(
+                f"Overlapping {e['label'].lower()} exposure: {e['arm_a_gene']} ({e['arm_a_max_ncpm']:.1f} nCPM) and {e['arm_b_gene']} ({e['arm_b_max_ncpm']:.1f} nCPM)."
+            )
+        else:
+            peak_val = max(e["arm_a_max_ncpm"], e["arm_b_max_ncpm"])
+            peak_gene = e["arm_a_gene"] if e["arm_a_max_ncpm"] >= e["arm_b_max_ncpm"] else e["arm_b_gene"]
+            if peak_val >= 100.0 and peak_gene:
+                warnings.append(f"High {e['label'].lower()} baseline expression on {peak_gene} ({peak_val:.1f} nCPM).")
+            elif e["severity"] == "high" and peak_gene:
+                warnings.append(f"Elevated {e['label'].lower()} baseline expression on {peak_gene} ({peak_val:.1f} nCPM).")
+    if shared_safety_events:
+        warnings.append(f"Shared Open Targets safety liabilities on both arms: {', '.join(shared_safety_events)}.")
+    for t in trial_stops:
+        if t["safety_stopped"] > 0:
+            nct_note = f", e.g. {t['top_nct']}" if t["top_nct"] else ""
+            plural = "s" if t["safety_stopped"] != 1 else ""
+            warnings.append(f"ClinicalTrials.gov safety stop on {t['symbol']} ({t['safety_stopped']} trial{plural}{nct_note}).")
+        if t["efficacy_stopped"] > 0:
+            nct_note = f", e.g. {t['top_nct']}" if t["top_nct"] else ""
+            plural = "s" if t["efficacy_stopped"] != 1 else ""
+            warnings.append(f"ClinicalTrials.gov efficacy stop on {t['symbol']} ({t['efficacy_stopped']} trial{plural}{nct_note}).")
+    if essential_seeds["arm_a"] and essential_seeds["arm_b"]:
+        warnings.append(
+            f"Both arms hit DepMap essential genes ({', '.join(essential_seeds['arm_a'])} and {', '.join(essential_seeds['arm_b'])})."
+        )
+    elif essential_seeds["arm_a"] or essential_seeds["arm_b"]:
+        all_ess = sorted(set(essential_seeds["arm_a"]) | set(essential_seeds["arm_b"]))
+        warnings.append(f"DepMap essential seed target: {', '.join(all_ess)}.")
+    if oncology_only_seeds["arm_a"] or oncology_only_seeds["arm_b"]:
+        all_onc = sorted(set(oncology_only_seeds["arm_a"]) | set(oncology_only_seeds["arm_b"]))
+        warnings.append(f"Oncology-only clinical precedence on seed target: {', '.join(all_onc)}.")
+    if mouse_lethal_seeds["both_arms"]:
+        warnings.append(
+            f"Non-human IMPC/MGI mouse knockout lethality on both arms ({', '.join(mouse_lethal_seeds['arm_a'])} and {', '.join(mouse_lethal_seeds['arm_b'])})."
+        )
+
+    strengths: list[str] = []
+    if not shared_safety_events:
+        strengths.append("No shared Open Targets safety liabilities across Arm A and Arm B seed targets.")
+    if not any(e["overlapping_risk"] for e in single_cell_exposure):
+        strengths.append("No overlapping critical single-cell toxicity exposure (>= 15 nCPM on both arms).")
+    if not any(t["safety_stopped"] > 0 for t in trial_stops):
+        strengths.append("No safety-stopped ClinicalTrials.gov aging/age-disease trials on direct seed targets.")
+    if not essential_seeds["arm_a"] and not essential_seeds["arm_b"]:
+        strengths.append("Direct seed targets are non-essential in DepMap.")
+    if not oncology_only_seeds["arm_a"] and not oncology_only_seeds["arm_b"]:
+        strengths.append("No oncology-only seed targets.")
+    if counter_aging_plasma:
+        plural = "s" if len(counter_aging_plasma) != 1 else ""
+        strengths.append(f"{len(counter_aging_plasma)} counter-aging blood plasma PD readout{plural} available for human trials.")
+    if mortality_or_clock_dnam:
+        plural = "s" if len(mortality_or_clock_dnam) != 1 else ""
+        strengths.append(f"{len(mortality_or_clock_dnam)} reached DNA methylation mortality or epigenetic clock gene{plural}.")
+
+    return {
+        "overall_flag": overall_flag,
+        "warnings": warnings,
+        "strengths": strengths,
+        "single_cell_exposure": single_cell_exposure,
+        "shared_safety_events": shared_safety_events,
+        "arm_a_safety_events": arm_a_safety_events,
+        "arm_b_safety_events": arm_b_safety_events,
+        "trial_stops": trial_stops,
+        "essential_seeds": essential_seeds,
+        "oncology_only_seeds": oncology_only_seeds,
+        "mouse_lethal_seeds": mouse_lethal_seeds,
+        "trial_pd_readouts": {
+            "counter_aging_plasma": counter_aging_plasma,
+            "mortality_or_clock_dnam": mortality_or_clock_dnam,
+        },
+    }
+
+
 def combination_cascade(
     payload: dict,
     *,
@@ -3646,6 +4291,8 @@ def combination_cascade(
             elif arm_tag not in edge_map[k]["arms"]:
                 edge_map[k]["arms"].append(arm_tag)
 
+    safety_audit = _build_combination_safety_audit(arm_a, arm_b, combined_genes, by_id)
+
     return {
         "depth": depth,
         "direct_only": direct_only,
@@ -3683,6 +4330,7 @@ def combination_cascade(
             "a_intercepted_by_b": interceptions_a_by_b[:20],
             "b_intercepted_by_a": interceptions_b_by_a[:20],
         },
+        "safety_audit": safety_audit,
         "edges": sorted(edge_map.values(), key=lambda e: (e["from"], e["to"])),
         "genes": combined_genes,
     }
@@ -4128,6 +4776,41 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
             )
             if prof.get("plasma_biomarker") else "Not quantified in Oh 2023 / UKB ProtAge human plasma panels"
         ),
+        "- **UK Biobank Pharma Proteomics (Sun 2023 Nature, N=54,219, CC BY 4.0):** "
+        + (
+            "; ".join(
+                part for part in (
+                    f"N=54,219 plasma age slope: beta={prof['ukb_pqtl']['age_beta']:+.4f} (-log10P={prof['ukb_pqtl']['age_log10p']:.1f})"
+                    if prof["ukb_pqtl"]["age_beta"] is not None and prof["ukb_pqtl"]["age_log10p"] is not None else "",
+                    f"primary cis-pQTL MR instrument: {prof['ukb_pqtl']['cis_pqtl_rsid'] or 'variant'} (beta={prof['ukb_pqtl']['cis_pqtl_beta']:+.4f}, -log10P={prof['ukb_pqtl']['cis_pqtl_log10p']:.1f}, cis h2={prof['ukb_pqtl']['cis_h2']:.3f})"
+                    if prof["ukb_pqtl"]["has_cis_pqtl"] and prof["ukb_pqtl"]["cis_pqtl_beta"] is not None and prof["ukb_pqtl"]["cis_h2"] is not None else (
+                        f"primary cis-pQTL MR instrument: {prof['ukb_pqtl']['cis_pqtl_rsid'] or 'variant'} (-log10P={prof['ukb_pqtl']['cis_pqtl_log10p']:.1f})"
+                        if prof["ukb_pqtl"]["has_cis_pqtl"] else ""
+                    ),
+                    f"GTEx tissue eQTL colocalization: {prof['ukb_pqtl']['gtex_coloc_count']} tissues (max PP.H4={prof['ukb_pqtl']['gtex_coloc_max_pph4']:.3f}, {prof['ukb_pqtl']['gtex_coloc_concordant'] or 'colocalized'})"
+                    if prof["ukb_pqtl"]["gtex_coloc_count"] > 0 and prof["ukb_pqtl"]["gtex_coloc_max_pph4"] is not None else "",
+                    f"human Age*Sex dimorphic plasma aging (beta={prof['ukb_pqtl']['age_sex_beta']:+.4f}, -log10P={prof['ukb_pqtl']['age_sex_log10p']:.1f})"
+                    if prof["ukb_pqtl"]["sex_dimorphic"] and prof["ukb_pqtl"]["age_sex_beta"] is not None and prof["ukb_pqtl"]["age_sex_log10p"] is not None else "",
+                )
+                if part
+            ) or f"Assayed in UKB-PPP ({prof['ukb_pqtl']['ukb_protein_id']})"
+            if prof.get("ukb_pqtl") else "Not assayed on UKB-PPP Olink Explore 3072 panel"
+        ),
+        "- **Empirical human CRISPRi Perturb-seq knockdown (Replogle 2022 Cell, CC BY 4.0):** "
+        + (
+            (
+                f"assayed in {'/'.join(prof['perturbseq']['cell_lines'])} (primary {prof['perturbseq']['primary_cell_line']}, {prof['perturbseq']['cells_filtered']} cells"
+                + (f", on-target fold={prof['perturbseq']['on_target_fold_expr']:.2f}" if prof["perturbseq"]["on_target_fold_expr"] is not None else "")
+                + f", {prof['perturbseq']['de_gene_count']} genome-wide DE genes, {prof['perturbseq']['aging_genes_shifted']} HALO aging genes shifted |Z| >= 0.5); "
+                + f"SenMayo SASP knockdown shift: {prof['perturbseq']['senmayo_down']} down vs {prof['perturbseq']['senmayo_up']} up; "
+                + f"CellAge induces-senescence shift: {prof['perturbseq']['cellage_induces_down']} down vs {prof['perturbseq']['cellage_induces_up']} up"
+                + (
+                    f"; SIGNOR 1-hop empirical concordance: {prof['perturbseq']['signor_concordant']}/{prof['perturbseq']['signor_tested']}"
+                    if prof["perturbseq"]["signor_tested"] > 0 else ""
+                )
+            )
+            if prof.get("perturbseq") else "Not perturbed in Replogle 2022 RPE1/K562 CRISPRi Perturb-seq screens"
+        ),
         "- **Human aging clinical trials (ClinicalTrials.gov v2, Public Domain):** "
         + (
             (
@@ -4220,10 +4903,48 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
     else:
         md.append(f"- **Signed feedback loops involving {sym}:** None (2-to-3-node cycles in SIGNOR 4.0)")
 
+    st_res = stress_test_target(payload, sym, action="inhibit")
+    bp = st_res["blueprint"]
+    risk_checks = [c for c in st_res["checks"] if c["status"] in ("fail", "caution")]
+    repurp_txt = ", ".join(f"{d['compound']} ({d['max_stage']})" for d in bp["recommended_repurposing_drugs"]) or "None"
+    probes_txt = ", ".join(bp["wet_lab_chemical_probes"]) or "None"
+    tox_txt = ", ".join(f"{t['label']} ({t['ncpm']:.1f} nCPM)" for t in bp["toxicity_monitor_cells"]) or "None >= 15 nCPM"
+    pd_bio = bp["human_pd_biomarkers"]
+    down_pd = ", ".join(f"{p['symbol']} ({p['predicted_state']})" for p in pd_bio["downstream_counter_aging_plasma"]) or "None"
+    direct_pl_txt = (
+        f"{pd_bio['direct_plasma']['direction'].replace('_', ' ')}"
+        + (f", {pd_bio['direct_plasma']['organ_clock']} clock" if pd_bio["direct_plasma"]["organ_clock"] else "")
+        + (", UKB ProtAge" if pd_bio["direct_plasma"]["protage"] else "")
+        if pd_bio["direct_plasma"] else "Not in panel"
+    )
+
     md.extend([
         "",
         "## 5. Sources and Research-Use Notice",
         "Generated deterministically from HALO pinned releases: GenAge 21 (CC BY 3.0), CellAge 3 & CellSignatures (CC BY 3.0), SenMayo 2022 (CC BY 4.0), LongevityMap 3 (CC BY 3.0), DrugAge 5 (CC BY 3.0), BioGRID 4.4.244 (MIT), Reactome 98 (CC0), SIGNOR 4.0 (CC BY 4.0), Open Targets Platform 26.09 (CC0 1.0) and NCBI ClinVar (Public Domain). Research catalogue only; not for clinical decision-making.",
+        "",
+        "## 6. Adversarial Stress Test & Experimental Blueprint",
+        f"- **Default perturbation audited:** Inhibit {sym}",
+        f"- **Overall verdict:** `{st_res['verdict']}` ({st_res['counts']['pass']} pass, {st_res['counts']['caution']} caution, {st_res['counts']['fail']} fail, {st_res['counts']['unknown']} unmeasured)",
+        f"- **Summary:** {st_res['summary']}",
+    ])
+    if risk_checks:
+        md.append(f"- **Flagged risk checks ({len(risk_checks)}):**")
+        for chk in risk_checks:
+            md.append(f"  - [{chk['status'].upper()}] {chk['label']}: {chk['headline']}")
+    else:
+        md.append("- **Flagged risk checks:** None")
+    md.extend([
+        f"- **Non-oncology repurposing candidates:** {repurp_txt}",
+        f"- **Selective wet-lab chemical probes:** {probes_txt}",
+        f"- **Critical single-cell toxicity monitoring (>= 15 nCPM, HPA 26.0):** {tox_txt}",
+        f"- **Human PD biomarkers:** direct plasma ({direct_pl_txt}); DNAm mortality CpGs={pd_bio['direct_dnam_mortality_cpgs']}, Horvath={pd_bio['direct_dnam_clocks']['horvath_cpgs']}, cAge={pd_bio['direct_dnam_clocks']['cage_clock_count']}; downstream counter-aging plasma: {down_pd}",
+    ])
+    if bp["compartment_warning"]:
+        md.append(f"- **Compartment warning:** {bp['compartment_warning']}")
+    md.extend([
+        f"- **Preclinical mouse strategy (non-human IMPC/MGI):** {bp['preclinical_mouse_strategy']}",
+        f"- **SIGNOR negative rebound loops:** {bp['rebound_loop_count']}",
         "",
     ])
 
@@ -4237,6 +4958,7 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
         "chemical_modulators": chemicals[:10],
         "feedback_loops": loops,
         "switchpoint_reactions": [{"id": r["id"], "name": r["name"]} for r in switchpoints[:10]],
+        "stress_test": st_res,
         "markdown": "\n".join(md),
     }
 

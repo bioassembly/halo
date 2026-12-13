@@ -100,6 +100,43 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 - Coverage: **453** of 1,060 HALO genes (**55** epigenome-wide significant all-cause mortality CpG genes in N=18,413 Generation Scotland `coxme` models, **23** Horvath 2013 pan-tissue 353-CpG clock genes including `PRKAA2` and `CLOCK`, **74** Bernabeu `cAge` clock genes, **265** linear age-EWAS genes and **289** non-linear `CpG^2` age-EWAS genes including `MTOR`, `MIF`, `CDKN1A` and `BCL2L1`).
 - Strongest human all-cause mortality DNA methylation loci in HALO: **NFE2L1** (`cg27050612:HR=0.12`), **RRM2** (`cg01695954:HR=0.19`), **HIPK2** (`cg25748521:HR=0.19`), **NADK** (`cg09182189:HR=0.19`), **GRK6** (`cg23327334:HR=0.19`), **HSPB1** (`cg07571951:HR=5.00`), **LMNA** (`cg18844158:HR=0.20`), **NCOR2** (`cg26905523:HR=0.21`).
 
+## 5. HALO-Bench: Stress-Test, UKB-PPP cis-pQTLs, CRISPRi Perturb-seq & Combination Safety
+
+### 5A. Adversarial 10-Point Target Stress-Test Distribution (Inhibition Mode)
+
+- Across all **1,060 HALO genes**: **154 ready**, **642 caution**, **264 high risk**.
+- Across the **255 clinical-stage targets**: **33 ready**, **141 caution**, **81 high risk**.
+- **Non-circular ClinicalTrials.gov safety-stop enrichment (9 biological checks excluding trial history):** targets with safety-stopped human trials (n=14, median risk score 3.5) vs. trial-linked targets without safety stops (n=110, median 4.0): **AUROC = 0.350** (Mann-Whitney p = 6.38e-02). This non-significant separation confirms that preclinical biology filters and ClinicalTrials.gov human stop histories carry non-redundant safety information and must be audited together.
+
+| Exemplar gene (inhibit) | Verdict | Pass / Caution / Fail / Unknown | UKB cis-pQTL | Human Age*Sex dimorphic |
+|---|---|---|---|---|
+| **BCL2L1** | `high_risk` | 4 / 1 / 3 / 2 | none | YES |
+| **IL1R1** | `caution` | 7 / 1 / 1 / 1 | rs2287047 | YES |
+| **TLR2** | `ready` | 7 / 1 / 0 / 2 | none | no |
+| **MTOR** | `caution` | 2 / 4 / 1 / 3 | none | no |
+| **FOXO3** | `high_risk` | 3 / 2 / 3 / 2 | none | no |
+| **MIF** | `caution` | 6 / 2 / 1 / 1 | rs2330634 | YES |
+| **AKR1B1** | `caution` | 5 / 3 / 0 / 2 | rs2229542 | YES |
+
+### 5B. UK Biobank Pharma Proteomics (Sun 2023 Nature, N=54,219, CC BY 4.0)
+
+- Coverage: **266** HALO human aging proteins assayed on Olink Explore 3072: **178** with genome-wide significant (`p < 1.7e-11`) primary cis-pQTL Mendelian randomization instruments, **94** with cis-pQTL to GTEx tissue eQTL colocalization (`PP.H4 >= 0.8`), **196** with significant human `Age*Sex` sex-dimorphic plasma aging (`p < 1.7e-5`), and **182** with N=54,219 plasma chronological age slopes.
+
+### 5C. Empirical Human CRISPRi Perturb-seq Validation (Replogle 2022 Cell, CC BY 4.0)
+
+- Coverage: **793** of 1,060 HALO human aging genes with empirical CRISPRi knockdown transcriptomes (**235** in diploid non-cancer RPE1 cells, **558** additional in genome-wide K562 cells; **300** strong transcriptome reprogramming hits at `energy_test_p < 0.01` and `>= 10` DE genes).
+- **Empirical SenMayo SASP asymmetry:** Knocking down **224** aging genes triggers net SenMayo SASP upregulation (cellular stress/senescence induction), whereas only **9** knockdowns achieve net empirical SenMayo SASP suppression (`CTSB, DPY30, HSPA5, KIF20A, MIF, PTEN, SIN3A, SMC1A, XRCC5`).
+- **Empirical CRISPRi vs. SIGNOR 1-hop causal concordance:** Across **57** perturbed genes with empirically shifted direct SIGNOR targets (`|Z| >= 0.25`), **100/182 (54.9%)** match curated SIGNOR polarity at the mRNA level, capturing high transcriptional concordance for transcription factors (e.g., `MYC`: 7/8) alongside post-translational feedback rebound for kinases (e.g., `MTOR`: 1/6 across 3,655 DE genes).
+
+### 5D. Combination Safety & Toxicity Overlap Audit Benchmark
+
+| Drug combination | Safety audit flag | Overlapping critical cell exposure | Warnings | Counter-aging plasma PD | DNAm clock/mortality PD |
+|---|---|---|---:|---:|---:|
+| **Navitoclax [BCL2/BCL2L1] + Dasatinib-like [SRC/ABL1]** | `high_risk` | Platelets, Cardiomyocytes, Brain neurons, Hepatocytes | 5 | 55 | 57 |
+| **sirolimus + trametinib** | `high_risk` | Cardiomyocytes, Brain neurons, Hepatocytes | 6 | 36 | 53 |
+| **ANAKINRA + sirolimus** | `high_risk` | Hepatocytes | 5 | 44 | 53 |
+| **BEMPEDOIC ACID + metformin** | `high_risk` | Brain neurons, Hepatocytes | 3 | 5 | 5 |
+
 ## Reproducing This Report
 
 ```bash

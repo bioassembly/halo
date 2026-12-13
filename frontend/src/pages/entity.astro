@@ -82,8 +82,50 @@ import EntityIsland from '../components/EntityIsland.tsx';
     text-underline-offset: 2px; font-size: inherit;
   }
   .entity-page :global(.text-btn:hover) { background: none; color: var(--ink); }
+  .entity-page :global(.stress-header) {
+    display: grid; gap: 10px; margin: 16px 0; padding: 14px 16px;
+    background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .entity-page :global(.stress-toggle) { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .entity-page :global(.stress-toggle button) { padding: 5px 12px; font-size: .86rem; }
+  .entity-page :global(.stress-toggle button[aria-pressed="true"]) {
+    background: var(--selection); border-color: var(--focus); color: var(--link); font-weight: 700;
+  }
+  .entity-page :global(.stress-verdict-row) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .entity-page :global(.st-verdict) {
+    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .82rem; font-weight: 700;
+  }
+  .entity-page :global(.st-verdict-ready) { background: #ecfdf3; color: #166534; border: 1px solid #bbf7d0; }
+  .entity-page :global(.st-verdict-caution) { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .entity-page :global(.st-verdict-high_risk) { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  .entity-page :global(.stress-counts) { font-size: .86rem; font-weight: 600; color: var(--subtle); }
+  .entity-page :global(.stress-summary-text) { margin: 0; font-size: .9rem; color: var(--ink); }
+  .entity-page :global(.stress-table) { font-size: .88rem; }
+  .entity-page :global(.stress-table th[scope="row"]) { width: 230px; font-weight: 600; }
+  .entity-page :global(.stress-detail) { display: block; margin-top: 2px; color: var(--subtle); font-weight: 400; font-size: .82rem; }
+  .entity-page :global(.st-pill) {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .74rem; font-weight: 700; text-transform: uppercase;
+  }
+  .entity-page :global(.st-pill-pass) { background: #ecfdf3; color: #166534; }
+  .entity-page :global(.st-pill-caution) { background: #fff7ed; color: #9a3412; }
+  .entity-page :global(.st-pill-fail) { background: #fef2f2; color: #991b1b; }
+  .entity-page :global(.st-pill-unknown) { background: var(--wash); color: var(--subtle); }
+  .entity-page :global(.blueprint-head) {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px;
+  }
+  .entity-page :global(.blueprint-head h2) { margin: 0; font-size: 1.12rem; }
+  .entity-page :global(.blueprint-sim-link) { font-size: .88rem; font-weight: 600; }
+  .entity-page :global(.stress-warning-banner) {
+    margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid #c2410c;
+    background: #fff7ed; border-radius: 0 var(--radius) var(--radius) 0; font-size: .87rem; color: #7c2d12;
+  }
+  .entity-page :global(.ov-card h3) {
+    margin: 0 0 10px; font-size: .8rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--subtle);
+  }
   @media (max-width: 720px) {
     .entity-page :global(.overview-grid) { grid-template-columns: 1fr; }
+    .entity-page :global(.stress-table th[scope="row"]) { width: auto; }
   }
   @media (max-width: 620px) {
     .entity-page :global(.ov-dl > div) { flex-direction: column; gap: 2px; }

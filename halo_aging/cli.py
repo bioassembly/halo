@@ -46,11 +46,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_query.add_argument("--has-gendr", action="store_true")
     p_query.add_argument("--transcriptomics", default="")
     p_query.add_argument("--methylation", default="")
+    p_query.add_argument("--pqtl", default="")
+    p_query.add_argument("--perturbseq", default="")
     p_query.add_argument("--limit", type=int, default=25)
 
-    p_table = sub.add_parser("table", help="Preview rows from any of HALO's 25 RO-Crate TSV tables.")
+    p_table = sub.add_parser("table", help="Preview rows from any of HALO's RO-Crate TSV tables.")
     p_table.add_argument("name", help="Table stem (e.g. human-aging-transcriptomics, nia-itp-outcomes).")
     p_table.add_argument("--limit", type=int, default=10)
+
+    p_stress = sub.add_parser("stress-test", help="Run HALO's 10-point adversarial target stress test and trial blueprint.")
+    p_stress.add_argument("gene", help="Human gene symbol, HALO ID or NCBI Gene ID (e.g. BCL2L1, IL1R1, FOXO3).")
+    p_stress.add_argument("--action", choices=["inhibit", "activate"], default="inhibit")
     return parser
 
 
@@ -100,6 +106,12 @@ def main(argv: list[str] | None = None) -> int:
             ep = prof.get("epigenetic_methylation") or {}
             if ep:
                 print(f"  DNA methylation: tier={ep['tier']}, linear={ep['linear_age_cpgs']}, nonlinear={ep['nonlinear_age_cpgs']}, mortality={ep['mortality_cpgs']}, horvath={len(ep['horvath_cpgs'])}")
+            ukb = prof.get("ukb_pqtl") or {}
+            if ukb:
+                print(f"  UKB-PPP (N=54,219): cis_pqtl={ukb.get('cis_pqtl_rsid') or ('yes' if ukb.get('has_cis_pqtl') else 'none')}, gtex_coloc={ukb.get('gtex_coloc_count', 0)}, sex_dimorphic={ukb.get('sex_dimorphic')}")
+            ps = prof.get("perturbseq") or {}
+            if ps:
+                print(f"  CRISPRi Perturb-seq ({ps['primary_cell_line']}): DE={ps['de_gene_count']}, aging_shifted={ps['aging_genes_shifted']}, SASP={ps['senmayo_down']} down/{ps['senmayo_up']} up, SIGNOR={ps['signor_concordant']}/{ps['signor_tested']}")
         return 0
 
     if args.command == "query":
@@ -115,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
             has_gendr=args.has_gendr,
             transcriptomics=args.transcriptomics,
             methylation=args.methylation,
+            pqtl=args.pqtl,
+            perturbseq=args.perturbseq,
         )
         shown = rows[: max(1, args.limit)]
         if args.as_json:
@@ -135,6 +149,32 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Table {args.name}: {len(rows)} rows (showing {len(shown)})")
             for row in shown:
                 print(" ", row)
+        return 0
+
+    if args.command == "stress-test":
+        res = client.stress_test(args.gene, action=args.action)
+        if "error" in res:
+            print(res["error"], file=sys.stderr)
+            return 1
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+        else:
+            c = res["counts"]
+            print(f"{res['gene']} ({res['action']}): verdict={res['verdict']} (pass={c['pass']}, caution={c['caution']}, fail={c['fail']}, unknown={c['unknown']})")
+            print(f"  {res['summary']}")
+            for chk in res["checks"]:
+                print(f"  [{chk['status'].upper():7s}] {chk['label']}: {chk['headline']}")
+            bp = res["blueprint"]
+            drugs = ", ".join(f"{d['compound']} ({d['max_stage']})" for d in bp["recommended_repurposing_drugs"]) or "none"
+            probes = ", ".join(bp["wet_lab_chemical_probes"]) or "none"
+            tox = ", ".join(f"{t['label']} ({t['ncpm']:.1f} nCPM)" for t in bp["toxicity_monitor_cells"]) or "none >= 15 nCPM"
+            print("  Trial blueprint:")
+            print(f"    Repurposing drugs: {drugs}")
+            print(f"    Wet-lab probes: {probes}")
+            print(f"    Toxicity monitor cells: {tox}")
+            print(f"    Mouse strategy (non-human): {bp['preclinical_mouse_strategy']}")
+            if bp["compartment_warning"]:
+                print(f"    Compartment warning: {bp['compartment_warning']}")
         return 0
 
     return 0

@@ -29,6 +29,7 @@ from backend.app.services.cross_source import (
     filter_targets,
     hallmark_crosstalk,
     screen_compounds,
+    stress_test_target,
 )
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
@@ -284,6 +285,8 @@ def list_targets(
     has_gendr: bool = False,
     transcriptomics: str = "",
     methylation: str = "",
+    pqtl: str = "",
+    perturbseq: str = "",
     sort: str = "layers",
     limit: int = Query(50, ge=1, le=1060),
     offset: int = Query(0, ge=0),
@@ -321,6 +324,8 @@ def list_targets(
         has_gendr=has_gendr,
         transcriptomics=transcriptomics,
         methylation=methylation,
+        pqtl=pqtl,
+        perturbseq=perturbseq,
         sort=sort,
         limit=limit,
         offset=offset,
@@ -343,6 +348,15 @@ def get_target_dossier(gene: str, format: Literal["json", "markdown"] = "json"):
             headers={"Content-Disposition": f'attachment; filename="halo-dossier-{dossier["gene"].lower()}.md"'},
         )
     return dossier
+
+
+@targets_rt.get("/{gene}/stress-test")
+def get_target_stress_test(gene: str, action: Literal["inhibit", "activate"] = "inhibit"):
+    payload, _ = cached_cross_source(DB)
+    result = stress_test_target(payload, gene, action=action)
+    if "error" in result:
+        raise HTTPException(404, result["error"])
+    return result
 
 
 @cascade_rt.get("")

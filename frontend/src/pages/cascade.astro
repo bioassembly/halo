@@ -50,8 +50,8 @@ import { isPages, sitePath } from '../lib/site';
     display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px;
     padding: 12px 14px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px;
   }
-  .cascade-page :global(.cascade-controls > label) { display: grid; gap: 3px; font-size: .86rem; font-weight: 600; min-width: 0; }
-  .cascade-page :global(.cascade-controls :is(input[type=search], select)) { font-weight: 400; min-width: 170px; max-width: 100%; }
+  .cascade-page :global(.cascade-controls > label) { display: grid; gap: 3px; font-size: .86rem; font-weight: 600; min-width: 0; max-width: 100%; }
+  .cascade-page :global(.cascade-controls :is(input[type=search], select)) { font-weight: 400; min-width: 170px; max-width: min(360px, 100%); }
   .cascade-page :global(.mode-toggle) { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .cascade-page :global(.mode-toggle button[aria-pressed="true"]) { background: var(--selection); border-color: var(--focus); font-weight: 700; color: var(--link); }
   .cascade-page :global(.multi-target-builder) { flex: 1 1 100%; display: grid; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); }

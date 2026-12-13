@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api, type CausalPolarity, type CrossSourceIndex } from '../lib/api';
+import { api, type CausalPolarity, type ClinicalDrugEntry, type CrossSourceIndex } from '../lib/api';
 import './cascadeDiagram.css';
 import { countLabel } from '../lib/assays';
 import {
@@ -10,6 +10,7 @@ import {
   type ComboArmSpec,
   type ComboCascadeResult,
   type ComboCategory,
+  type ComboSafetyAudit,
   type MultiTargetSpec,
   type PredictedState,
   type ScreenSortKey,
@@ -82,7 +83,44 @@ const comboPresets: { label: string; a: ComboArmSpec; b: ComboArmSpec }[] = [
       targets: [{ gene: 'SIRT1', action: 'activate' }, { gene: 'PRKAA2', action: 'activate' }],
     },
   },
+  {
+    label: 'Anakinra (IL1R1) + Rapamycin (MTOR)',
+    a: { mode: 'compound', gene: 'IL1R1', compound: 'ANAKINRA', action: 'inhibit' },
+    b: { mode: 'compound', gene: 'MTOR', compound: 'sirolimus', action: 'inhibit' },
+  },
+  {
+    label: 'Bempedoic acid (ACLY) + Metformin',
+    a: { mode: 'compound', gene: 'ACLY', compound: 'BEMPEDOIC ACID', action: 'inhibit' },
+    b: { mode: 'compound', gene: 'PRKAA2', compound: 'metformin', action: 'activate' },
+  },
 ];
+
+interface GroupedDrugOptions {
+  approvedNonOnc: ClinicalDrugEntry[];
+  clinicalNonOnc: ClinicalDrugEntry[];
+  signor: { name: string; drugage?: string }[];
+  oncologyOnly: ClinicalDrugEntry[];
+  otherClinical: ClinicalDrugEntry[];
+}
+
+function formatClinicalStage(stage: string): string {
+  switch (stage) {
+    case 'APPROVAL': return 'Approved';
+    case 'PHASE_4': return 'Phase 4';
+    case 'PHASE_3': return 'Phase 3';
+    case 'PHASE_2_3': return 'Phase 2/3';
+    case 'PHASE_2': return 'Phase 2';
+    case 'PHASE_1_2': return 'Phase 1/2';
+    case 'PHASE_1': return 'Phase 1';
+    default: return stage ? stage.toLowerCase().replaceAll('_', ' ') : 'Clinical';
+  }
+}
+
+function clinicalDrugLabel(d: ClinicalDrugEntry): string {
+  const syms = d.targets.slice(0, 3).map(t => t.symbol).join(', ');
+  const extra = d.targets.length > 3 ? ` +${d.targets.length - 3}` : '';
+  return `${d.compound} (${syms}${extra}, ${formatClinicalStage(d.max_stage)})`;
+}
 
 const multiPresets: { label: string; targets: MultiTargetSpec[] }[] = [
   {
@@ -324,6 +362,22 @@ export default function CascadeWorkbench() {
     return [...seen.values()];
   }, [cross]);
 
+  const drugGroups = useMemo<GroupedDrugOptions>(() => {
+    const signorSet = new Set(compoundOptions.map(c => c.name.toLowerCase()));
+    const approvedNonOnc: ClinicalDrugEntry[] = [];
+    const clinicalNonOnc: ClinicalDrugEntry[] = [];
+    const oncologyOnly: ClinicalDrugEntry[] = [];
+    const otherClinical: ClinicalDrugEntry[] = [];
+    for (const d of cross?.clinical_drugs ?? []) {
+      if (signorSet.has(d.compound.toLowerCase())) continue;
+      if (d.indication_scope === 'non_oncology_approved') approvedNonOnc.push(d);
+      else if (d.indication_scope === 'non_oncology_clinical') clinicalNonOnc.push(d);
+      else if (d.indication_scope === 'oncology_only') oncologyOnly.push(d);
+      else otherClinical.push(d);
+    }
+    return { approvedNonOnc, clinicalNonOnc, signor: compoundOptions, oncologyOnly, otherClinical };
+  }, [cross, compoundOptions]);
+
   const computed = useMemo(() => {
     if (!cross || tab !== 'single') return undefined;
     return computeCausalCascade(cross, {
@@ -412,13 +466,13 @@ export default function CascadeWorkbench() {
     const nodes: GraphMLNode[] = [];
     const edges: GraphMLEdge[] = [];
     if (result.mode === 'compound' && result.compound) {
-      const cid = `compound:${result.compound.compound_id}`;
+      const cid = `compound:${result.compound.compound_id || result.compound.compound.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
       nodes.push({ id: cid, symbol: result.compound.compound, role: 'compound' });
       for (const s of result.seeds) {
         edges.push({
           source: cid,
           target: s.id,
-          source_layer: 'SIGNOR_chemical',
+          source_layer: result.compound.source === 'chembl_clinical' ? 'ChEMBL_clinical' : 'SIGNOR_chemical',
           polarity: s.polarity,
           mechanisms: s.mechanisms.join('|'),
           pmids: s.pmids.join('|'),
@@ -601,8 +655,12 @@ export default function CascadeWorkbench() {
             </select>
           </label>
         </> : mode === 'compound' ? (
-          <label>Curated compound (SIGNOR / DrugAge)
-            <input type="search" value={compound} list="cascade-compounds" onChange={e => { setCompound(e.target.value); syncSingleUrl('compound', gene, e.target.value, action, depth); }} />
+          <label>Drug or curated compound
+            <DrugSelect
+              value={compound}
+              groups={drugGroups}
+              onChange={next => { setCompound(next); syncSingleUrl('compound', gene, next, action, depth); }}
+            />
           </label>
         ) : (
           <div className="multi-target-builder" aria-label="Custom multi-target polypharmacology builder">
@@ -700,11 +758,20 @@ export default function CascadeWorkbench() {
           <div>
             <h2 className="cascade-title">
               {result.mode === 'compound'
-                ? `${result.compound?.compound} (${result.compound?.db}: ${result.compound?.compound_id})`
+                ? (result.compound?.compound_id
+                  ? `${result.compound.compound} (${result.compound.db}: ${result.compound.compound_id})`
+                  : `${result.compound?.compound} (${result.compound?.db})`)
                 : result.mode === 'multi_target'
                   ? `Custom multi-target stack (${result.seeds.map(s => `${s.initial_sign < 0 ? 'inhibit' : s.initial_sign > 0 ? 'activate' : 'mixed'} ${s.symbol}`).join(' + ')})`
                   : `${result.action === 'inhibit' ? 'Inhibit' : 'Activate'} ${result.seeds[0].symbol}`}
             </h2>
+            {result.compound?.source === 'chembl_clinical' && (
+              <p className="chembl-drug-note">
+                Open Targets / ChEMBL clinical drug ({formatClinicalStage(result.compound.max_stage ?? '')},{' '}
+                {result.compound.non_oncology ? 'non-oncology precedence' : 'oncology-only or unspecified scope'}).
+                {' '}Direct targets: {result.seeds.map(s => `${s.symbol} (${s.polarity})`).join(', ')}.
+              </p>
+            )}
             {result.compound?.drugage && (
               <p className="drugage-note">
                 HAGR DrugAge ({result.compound.drugage.name}): {result.compound.drugage.significant_increases} of {result.compound.drugage.assays} model-organism assays increased lifespan
@@ -737,10 +804,34 @@ export default function CascadeWorkbench() {
                 </>
               )}
             </p>
-            <p className="cascade-caveat">{result.disclaimer}</p>
+            {(() => {
+              const inhibitedPs = result.seeds
+                .filter(s => s.initial_sign < 0)
+                .map(s => ({ seed: s, ps: cross.gene_profiles[s.entrez]?.perturbseq ?? null }))
+                .filter((item): item is { seed: typeof result.seeds[number]; ps: NonNullable<typeof item.ps> } => Boolean(item.ps));
+              if (!inhibitedPs.length) return null;
+              return (
+                <div className="chembl-drug-note" role="note">
+                  <strong>Empirical human CRISPRi knockdown (Replogle 2022):</strong>{' '}
+                  {inhibitedPs.map(({ seed, ps }, idx) => (
+                    <span key={seed.entrez}>
+                      {idx > 0 && ' | '}
+                      {seed.symbol} ({ps.primary_cell_line}{ps.has_rpe1_non_cancer ? ', non-cancer' : ''}): {ps.de_gene_count} DE genes, {ps.aging_genes_shifted} aging genes shifted, SenMayo SASP {ps.senmayo_down} down / {ps.senmayo_up} up
+                      {ps.signor_tested > 0 ? `, SIGNOR 1-hop ${ps.signor_concordant}/${ps.signor_tested} concordant` : ''}
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
+            <p className="cascade-caveat">
+              {result.summary.total_reached === 0
+                ? 'Direct target(s) have no outgoing SIGNOR 4.0 causal edges in this snapshot. '
+                : ''}
+              {result.disclaimer}
+            </p>
           </div>
           <div className="cascade-actions">
-            {result.mode === 'compound' && result.compound && (
+            {result.mode === 'compound' && result.compound && result.compound.source !== 'chembl_clinical' && (
               <button type="button" onClick={() => {
                 setTab('screen');
                 setScreenAnchor(result.compound!.compound);
@@ -877,11 +968,13 @@ export default function CascadeWorkbench() {
         <ArmEditor
           title="Arm A"
           arm={armA}
+          drugGroups={drugGroups}
           onChange={next => { setArmA(next); syncComboUrl(next, armB, depth); }}
         />
         <ArmEditor
           title="Arm B"
           arm={armB}
+          drugGroups={drugGroups}
           onChange={next => { setArmB(next); syncComboUrl(armA, next, depth); }}
         />
         <div className="combo-shared-opts">
@@ -922,6 +1015,12 @@ export default function CascadeWorkbench() {
             <button type="button" onClick={() => downloadText(JSON.stringify(comboResult, null, 2) + '\n', 'application/json', 'halo-combo-cascade.json')}>Download JSON</button>
           </div>
         </div>
+
+        <ComboSafetyAuditCard
+          audit={comboResult.safety_audit}
+          armALabel={comboResult.arm_a.label}
+          armBLabel={comboResult.arm_b.label}
+        />
 
         <ComboDiagram
           result={comboResult}
@@ -1213,7 +1312,240 @@ export default function CascadeWorkbench() {
   </div>;
 }
 
-function ArmEditor({ title, arm, onChange }: { title: string; arm: ComboArmSpec; onChange: (next: ComboArmSpec) => void }) {
+function DrugSelect({
+  value,
+  groups,
+  onChange,
+}: {
+  value: string;
+  groups: GroupedDrugOptions;
+  onChange: (next: string) => void;
+}) {
+  const normalized = useMemo(() => {
+    const low = value.trim().toLowerCase();
+    for (const c of groups.signor) {
+      if (c.name.toLowerCase() === low || c.drugage?.toLowerCase() === low) return c.name;
+    }
+    for (const list of [groups.approvedNonOnc, groups.clinicalNonOnc, groups.oncologyOnly, groups.otherClinical]) {
+      for (const d of list) {
+        if (d.compound.toLowerCase() === low || d.drugage?.name.toLowerCase() === low || (d.chembl_id && d.chembl_id.toLowerCase() === low)) {
+          return d.compound;
+        }
+      }
+    }
+    return value;
+  }, [value, groups]);
+
+  const knownValue = useMemo(() => {
+    if (groups.signor.some(c => c.name === normalized)) return true;
+    return [groups.approvedNonOnc, groups.clinicalNonOnc, groups.oncologyOnly, groups.otherClinical]
+      .some(list => list.some(d => d.compound === normalized));
+  }, [normalized, groups]);
+
+  return <select value={normalized} onChange={e => onChange(e.target.value)}>
+    {!knownValue && normalized && <option value={normalized}>{normalized}</option>}
+    <optgroup label="Approved non-oncology drugs (ChEMBL)">
+      {groups.approvedNonOnc.map(d => (
+        <option key={`ano-${d.compound}`} value={d.compound}>{clinicalDrugLabel(d)}</option>
+      ))}
+    </optgroup>
+    <optgroup label="Clinical Phase 1-3 non-oncology (ChEMBL)">
+      {groups.clinicalNonOnc.map(d => (
+        <option key={`cno-${d.compound}`} value={d.compound}>{clinicalDrugLabel(d)}</option>
+      ))}
+    </optgroup>
+    <optgroup label="SIGNOR curated modulators">
+      {groups.signor.map(c => (
+        <option key={`sig-${c.name}`} value={c.name}>{c.drugage ? `${c.name} (DrugAge: ${c.drugage})` : c.name}</option>
+      ))}
+    </optgroup>
+    <optgroup label="Oncology-only clinical drugs (ChEMBL)">
+      {groups.oncologyOnly.map(d => (
+        <option key={`onc-${d.compound}`} value={d.compound}>{clinicalDrugLabel(d)}</option>
+      ))}
+    </optgroup>
+    {groups.otherClinical.length > 0 && (
+      <optgroup label="Other clinical drugs (ChEMBL)">
+        {groups.otherClinical.map(d => (
+          <option key={`oth-${d.compound}`} value={d.compound}>{clinicalDrugLabel(d)}</option>
+        ))}
+      </optgroup>
+    )}
+  </select>;
+}
+
+const auditFlagMeta: Record<ComboSafetyAudit['overall_flag'], { label: string }> = {
+  clear: { label: 'Clear' },
+  caution: { label: 'Caution' },
+  high_risk: { label: 'High risk' },
+};
+
+function ComboSafetyAuditCard({
+  audit,
+  armALabel,
+  armBLabel,
+}: {
+  audit: ComboSafetyAudit;
+  armALabel: string;
+  armBLabel: string;
+}) {
+  const verdict = auditFlagMeta[audit.overall_flag];
+  const plasma = audit.trial_pd_readouts.counter_aging_plasma;
+  const dnam = audit.trial_pd_readouts.mortality_or_clock_dnam;
+
+  return <section className="safety-audit-card" aria-labelledby="safety-audit-heading">
+    <div className="safety-audit-head">
+      <h3 id="safety-audit-heading">Combination Safety &amp; Trial-Readiness Audit</h3>
+      <span className={`audit-pill audit-${audit.overall_flag}`}>{verdict.label}</span>
+    </div>
+
+    {(audit.warnings.length > 0 || audit.strengths.length > 0) && (
+      <div className="audit-notes-grid">
+        {audit.warnings.length > 0 && (
+          <div className="audit-notes-col audit-warnings">
+            <h4>Safety flags ({audit.warnings.length})</h4>
+            <ul className="compact-list">
+              {audit.warnings.map((w, i) => <li key={`w-${i}`}>{w}</li>)}
+            </ul>
+          </div>
+        )}
+        {audit.strengths.length > 0 && (
+          <div className="audit-notes-col audit-strengths">
+            <h4>Favorable signals ({audit.strengths.length})</h4>
+            <ul className="compact-list">
+              {audit.strengths.map((s, i) => <li key={`s-${i}`}>{s}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    )}
+
+    <div className="audit-body-grid">
+      <div>
+        <h4>Critical single-cell toxicity exposure (HPA 26.0, direct seeds)</h4>
+        <div className="table-scroll">
+          <table className="data-table audit-sc-table" aria-label="Critical single-cell toxicity exposure">
+            <thead>
+              <tr>
+                <th scope="col">Cell type</th>
+                <th scope="col">{armALabel} peak nCPM</th>
+                <th scope="col">{armBLabel} peak nCPM</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {audit.single_cell_exposure.map(row => (
+                <tr key={row.cell_type}>
+                  <th scope="row">{row.label}</th>
+                  <td>{row.arm_a_gene ? `${row.arm_a_max_ncpm.toFixed(1)} (${row.arm_a_gene})` : '0.0'}</td>
+                  <td>{row.arm_b_gene ? `${row.arm_b_max_ncpm.toFixed(1)} (${row.arm_b_gene})` : '0.0'}</td>
+                  <td>
+                    <span className={`audit-sev audit-sev-${row.severity}`}>{row.severity}</span>
+                    {row.overlapping_risk && <span className="audit-overlap-badge">Overlap</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="audit-meta-stack">
+        <h4>Seed target clinical, genetic and non-human flags</h4>
+        <dl className="audit-dl">
+          <dt>Open Targets safety events</dt>
+          <dd>
+            {audit.shared_safety_events.length > 0 ? (
+              <strong className="st-down">Shared on both arms: {audit.shared_safety_events.join(', ')}. </strong>
+            ) : null}
+            {audit.arm_a_safety_events.length > 0 || audit.arm_b_safety_events.length > 0 ? (
+              <span>
+                Arm A: {audit.arm_a_safety_events.join(', ') || 'none'}. Arm B: {audit.arm_b_safety_events.join(', ') || 'none'}.
+              </span>
+            ) : 'None recorded on direct seeds.'}
+          </dd>
+
+          <dt>ClinicalTrials.gov stops</dt>
+          <dd>
+            {audit.trial_stops.length > 0 ? audit.trial_stops.map((t, idx) => (
+              <span key={`${t.arm}-${t.symbol}`} className="audit-stop-item">
+                {idx > 0 && '; '}
+                <strong>{t.symbol}</strong> ({t.safety_stopped > 0 ? `${t.safety_stopped} safety` : ''}{t.safety_stopped > 0 && t.efficacy_stopped > 0 ? ', ' : ''}{t.efficacy_stopped > 0 ? `${t.efficacy_stopped} efficacy` : ''})
+                {t.top_nct && (
+                  <> (<a href={`https://clinicaltrials.gov/study/${encodeURIComponent(t.top_nct)}`} target="_blank" rel="noreferrer">{t.top_nct}</a>)</>
+                )}
+              </span>
+            )) : 'No safety or efficacy trial stops recorded on direct seeds.'}
+          </dd>
+
+          <dt>DepMap essentiality and oncology scope</dt>
+          <dd>
+            DepMap essential: {audit.essential_seeds.arm_a.length || audit.essential_seeds.arm_b.length
+              ? `Arm A (${audit.essential_seeds.arm_a.join(', ') || 'none'}), Arm B (${audit.essential_seeds.arm_b.join(', ') || 'none'})`
+              : 'none'}.
+            {' '}Oncology-only seeds: {audit.oncology_only_seeds.arm_a.length || audit.oncology_only_seeds.arm_b.length
+              ? `Arm A (${audit.oncology_only_seeds.arm_a.join(', ') || 'none'}), Arm B (${audit.oncology_only_seeds.arm_b.join(', ') || 'none'})`
+              : 'none'}.
+          </dd>
+
+          <dt>Non-human mouse KO lethality (IMPC/MGI)</dt>
+          <dd>
+            {audit.mouse_lethal_seeds.arm_a.length || audit.mouse_lethal_seeds.arm_b.length ? (
+              <>
+                {audit.mouse_lethal_seeds.both_arms && <strong className="st-down">Both arms mouse-lethal: </strong>}
+                Arm A ({audit.mouse_lethal_seeds.arm_a.join(', ') || 'none'}), Arm B ({audit.mouse_lethal_seeds.arm_b.join(', ') || 'none'}). Strictly non-human developmental knockout data.
+              </>
+            ) : 'No developmental mouse lethality recorded on direct seeds (non-human IMPC/MGI).'}
+          </dd>
+        </dl>
+      </div>
+    </div>
+
+    <div className="audit-pd-section">
+      <h4>Measurable human trial PD readouts (blood plasma and DNA methylation)</h4>
+      <div className="audit-pd-group">
+        <span className="audit-pd-label">Counter-aging plasma biomarkers ({plasma.length}):</span>
+        {plasma.length > 0 ? (
+          <div className="audit-chip-row">
+            {plasma.slice(0, 12).map(p => (
+              <span key={`pl-${p.symbol}`} className="audit-chip audit-chip-plasma">
+                <strong>{p.symbol}</strong> {p.state === 'decreased' ? 'down' : 'up'}
+                {p.protage ? ' (ProtAge)' : p.organ_clock ? ` (${p.organ_clock} clock)` : ''}
+              </span>
+            ))}
+            {plasma.length > 12 && <span className="audit-chip-more">+{plasma.length - 12} more</span>}
+          </div>
+        ) : <span className="audit-pd-empty">None reached in counter-aging direction.</span>}
+      </div>
+      <div className="audit-pd-group">
+        <span className="audit-pd-label">DNAm mortality and clock genes ({dnam.length}):</span>
+        {dnam.length > 0 ? (
+          <div className="audit-chip-row">
+            {dnam.slice(0, 12).map(d => (
+              <span key={`dm-${d.symbol}`} className="audit-chip audit-chip-dnam">
+                <strong>{d.symbol}</strong>
+                {d.mortality_cpgs > 0 ? ` (${d.mortality_cpgs} mort CpG)` : d.horvath_cpgs > 0 ? ` (${d.horvath_cpgs} Horvath)` : ` (${d.cage_clock_count} cAge)`}
+              </span>
+            ))}
+            {dnam.length > 12 && <span className="audit-chip-more">+{dnam.length - 12} more</span>}
+          </div>
+        ) : <span className="audit-pd-empty">None reached in this cascade.</span>}
+      </div>
+    </div>
+  </section>;
+}
+
+function ArmEditor({
+  title,
+  arm,
+  drugGroups,
+  onChange,
+}: {
+  title: string;
+  arm: ComboArmSpec;
+  drugGroups: GroupedDrugOptions;
+  onChange: (next: ComboArmSpec) => void;
+}) {
   const defaultStack: MultiTargetSpec[] = title === 'Arm A'
     ? [{ gene: 'BCL2', action: 'inhibit' }, { gene: 'BCL2L1', action: 'inhibit' }]
     : [{ gene: 'SRC', action: 'inhibit' }, { gene: 'ABL1', action: 'inhibit' }];
@@ -1230,8 +1562,8 @@ function ArmEditor({ title, arm, onChange }: { title: string; arm: ComboArmSpec;
       <button type="button" aria-pressed={arm.mode === 'multi_target'} onClick={() => onChange({ ...arm, mode: 'multi_target', targets: arm.targets?.length ? arm.targets : defaultStack })}>Multi-target</button>
     </div>
     {arm.mode === 'compound' ? (
-      <label>{title} compound
-        <input type="search" value={arm.compound} list="cascade-compounds" onChange={e => onChange({ ...arm, compound: e.target.value })} />
+      <label>{title} drug or compound
+        <DrugSelect value={arm.compound} groups={drugGroups} onChange={next => onChange({ ...arm, compound: next })} />
       </label>
     ) : arm.mode === 'multi_target' ? (
       <label>{title} targets (action:GENE, comma-separated)

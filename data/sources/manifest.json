@@ -415,5 +415,42 @@
     "license": "CC BY 4.0 / CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "453 HALO human aging genes with epigenome-wide significant (p < 3.6e-8) human DNA methylation aging or mortality CpGs and clock probes: 55 all-cause mortality CpG genes (coxme relatedness-adjusted, N=18,413), 23 Horvath 2013 pan-tissue 353-CpG clock genes, 74 Bernabeu 2023 cAge clock genes, 265 linear age-EWAS genes and 289 non-linear CpG^2 age-EWAS genes."
+  },
+  "ukb_pqtl_proteomics": {
+    "title": "UK Biobank Pharma Proteomics Project (N=54,219) cis-pQTLs, GTEx eQTL colocalization and human Age*Sex dimorphism",
+    "publisher": "Nature (Sun et al. 2023 UK Biobank Pharma Proteomics Project)",
+    "build": "2023",
+    "release_date": "2023-10-04",
+    "url": "https://doi.org/10.1038/s41586-023-06592-6",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-023-06592-6/MediaObjects/41586_2023_6592_MOESM3_ESM.xlsx",
+    "archive_sha256": "e174964b81e0d16f84e485593d4b349e9c24790f60983724d4f9f37681938cc7",
+    "file": "ukb_pqtl_proteomics.tsv",
+    "sha256": "5dbad030e5cdec97f183b153fe3c0ba54c9b8c4a718e703bec0ec56e87e07d62",
+    "rows": 266,
+    "citation": "Sun et al. (2023), Plasma proteomic associations with genetics and health in the UK Biobank (Nature 622:329-338)",
+    "doi": "10.1038/s41586-023-06592-6",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "266 HALO human aging proteins quantified in 54,219 UK Biobank participants (Olink Explore 3072): 178 with genome-wide significant (p < 1.7e-11) primary cis-pQTL Mendelian randomization instruments, 94 with cis-pQTL to GTEx tissue eQTL colocalization (PP.H4 >= 0.8), 196 with significant human Age*Sex sex-dimorphic plasma aging (p < 1.7e-5), and 182 with N=54,219 chronological plasma age slope (p < 1.7e-5)."
+  },
+  "perturbseq_crispri": {
+    "title": "Human genome-scale CRISPRi Perturb-seq knockdown profiles (diploid non-cancer RPE1 and K562)",
+    "publisher": "Cell / Figshare+ (Replogle et al. 2022)",
+    "build": "2022",
+    "release_date": "2022-06-09",
+    "url": "https://doi.org/10.1016/j.cell.2022.05.013",
+    "archive_url": "https://ndownloader.figshare.com/files/35775512",
+    "archive_sha256": "a3c5bfd0f15d63938bc80c9b8874b9cd761e3a23caf5ffe7966bae4e887ec89d",
+    "secondary_archive_url": "https://ndownloader.figshare.com/files/35773217",
+    "secondary_archive_sha256": "37e48c474d8b5dead4151f96ea8f5fe7bbe6beb10eeea48685b740c3f74490a2",
+    "file": "perturbseq_crispri.tsv",
+    "sha256": "c1470f511a226fb82180817b8b91712c187944073c21dacf8059a6084cb76635",
+    "rows": 793,
+    "citation": "Replogle et al. (2022), Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq (Cell 185:2559-2575)",
+    "doi": "10.1016/j.cell.2022.05.013",
+    "dataset_doi": "10.25452/figshare.plus.20029387",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "793 of 1,060 HALO human aging genes with empirical CRISPRi knockdown transcriptomes (num_cells_filtered >= 10): 235 in diploid non-cancer RPE1 cells and 558 additional in genome-wide K562 cells, recording on-target knockdown fold expression, transcriptome-wide energy test p-value, shifted HALO aging genes (|Z| >= 0.5), empirical SenMayo SASP and CellAge senescence gene shifts, and 1-hop SIGNOR causal directional concordance (100/182 concordant across 57 tested targets)."
   }
 }

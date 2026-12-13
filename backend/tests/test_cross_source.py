@@ -122,6 +122,9 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "gendr-dietary-restriction": 36,
         "human-aging-transcriptomics": 635,
         "epigenetic-methylation": 453,
+        "clinical-drugs": 653,
+        "ukb-pqtl-proteomics": 266,
+        "perturbseq-crispri": 793,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -138,7 +141,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
     crate = json.loads(crate_path.read_text(encoding="utf-8"))
     assert crate["@context"] == "https://w3id.org/ro/crate/1.1/context"
     file_ids = {node["@id"] for node in crate["@graph"] if node.get("@type") == "File"}
-    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv", "plasma-biomarkers.tsv", "clinical-trials.tsv", "causal-aging-genetics.tsv"} <= file_ids
+    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv", "plasma-biomarkers.tsv", "clinical-trials.tsv", "causal-aging-genetics.tsv", "clinical-drugs.tsv"} <= file_ids
     for table in CROSS_SOURCE_TABLES:
         assert (output / f"{table}.tsv").is_file()
         rows = list(csv.DictReader((output / f"{table}.tsv").open(encoding="utf-8"), delimiter="\t"))
@@ -540,6 +543,33 @@ def test_stdio_mcp_server_protocol_and_tools():
                 },
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 16,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.cross_source",
+                "arguments": {"view": "clinical_drugs", "gene": "IL1R1", "limit": 10},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 17,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.causal_cascade",
+                "arguments": {"compound": "ANAKINRA", "depth": 2},
+            },
+        },
+        {
+            "jsonrpc": "2.0",
+            "id": 18,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.stress_test",
+                "arguments": {"gene": "BCL2L1", "action": "inhibit"},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -551,9 +581,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
+    assert len(tool_names) == 14
     assert {
         "halo.search",
         "halo.entity",
@@ -562,13 +593,14 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.enrich_signature",
         "halo.targets",
         "halo.target_dossier",
+        "halo.stress_test",
         "halo.causal_cascade",
         "halo.combo_cascade",
         "halo.screen_compounds",
         "halo.hallmark_crosstalk",
         "halo.cross_source",
         "halo.export",
-    } <= set(tool_names)
+    } == set(tool_names)
 
     compare = responses[3]["result"]["structuredContent"]
     assert compare["papers_in_both_sources"][0]["pmid"] == "15621527"
@@ -607,6 +639,8 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert combo["summary"]["union_genes"] == 220
     assert combo["summary"]["convergent"] == 25
     assert combo["summary"]["opposing"] == 9
+    assert len(combo["safety_audit"]["single_cell_exposure"]) == 4
+    assert combo["safety_audit"]["overall_flag"] in ("clear", "caution", "high_risk")
 
     il6_dossier = responses[13]["result"]["structuredContent"]
     assert il6_dossier["gene"] == "IL6"
@@ -625,6 +659,23 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert sig["reversing_compounds"][0]["net_reversal"] == 11
     assert sig["master_regulators"][0]["symbol"] == "MTOR"
     assert sig["master_regulators"][0]["recommended_action"] == "inhibit"
+
+    clin_drugs_mcp = responses[16]["result"]["structuredContent"]
+    assert clin_drugs_mcp["total"] >= 1
+    assert any(r["compound"] == "ANAKINRA" and r["chembl_id"] == "CHEMBL1201570" for r in clin_drugs_mcp["rows"])
+
+    anakinra_mcp = responses[17]["result"]["structuredContent"]
+    assert anakinra_mcp["mode"] == "compound"
+    assert anakinra_mcp["compound"]["source"] == "chembl_clinical"
+    assert anakinra_mcp["seeds"][0]["symbol"] == "IL1R1"
+    assert anakinra_mcp["summary"]["total_reached"] == 39
+
+    st_mcp = responses[18]["result"]["structuredContent"]
+    assert st_mcp["gene"] == "BCL2L1"
+    assert st_mcp["verdict"] == "high_risk"
+    assert len(st_mcp["checks"]) == 10
+    sc_chk = next(c for c in st_mcp["checks"] if c["id"] == "single_cell_toxicity")
+    assert sc_chk["status"] == "fail" and "476.1" in sc_chk["headline"]
 
 
 def test_bidirectional_signature_api():
@@ -738,3 +789,235 @@ def test_clinical_trials_and_causal_aging_genetics_layers():
     dossier_bcl = client.get("/api/v1/targets/BCL2L1/dossier").json()
     assert "HPA 26.0" in dossier_bcl["markdown"]
     assert "platelets" in dossier_bcl["markdown"]
+
+
+def test_clinical_drugs_registry_and_chembl_cascades():
+    data = client.get("/api/v1/export/cross-source").json()
+    # SIGNOR chemical_modulators remains untouched
+    assert len(data["chemical_modulators"]) == 325
+    assert sum(row["drugage"] is not None for row in data["chemical_modulators"]) == 16
+
+    drugs = data["clinical_drugs"]
+    assert len(drugs) == 653
+    assert sum(d["indication_scope"] == "non_oncology_approved" for d in drugs) == 188
+    assert sum(d["indication_scope"] == "non_oncology_clinical" for d in drugs) == 126
+    assert sum(d["indication_scope"] == "oncology_only" for d in drugs) == 230
+    assert sum(d["indication_scope"] == "unspecified" for d in drugs) == 109
+    assert sum(d["non_oncology"] for d in drugs) == 314
+    assert sum(d["drugage"] is not None for d in drugs) == 13
+    # Non-oncology drugs sorted ahead of oncology/unspecified
+    assert drugs[0]["non_oncology"] is True
+    assert drugs[-1]["non_oncology"] is False
+
+    by_name = {d["compound"]: d for d in drugs}
+    assert by_name["ANAKINRA"]["chembl_id"] == "CHEMBL1201570"
+    assert by_name["ANAKINRA"]["indication_scope"] == "non_oncology_approved"
+    assert by_name["ANAKINRA"]["non_oncology"] is True
+    assert by_name["ANAKINRA"]["targets"][0]["symbol"] == "IL1R1"
+    assert by_name["ANAKINRA"]["targets"][0]["polarity"] == "inhibits"
+    assert by_name["ALPELISIB"]["drugage"]["name"] == "Alpelisib"
+
+    # Single-target ChEMBL clinical drug cascade (case-insensitive lookup)
+    anakinra = client.get("/api/v1/cascade", params={"compound": "anakinra", "depth": 2})
+    assert anakinra.status_code == 200
+    a_body = anakinra.json()
+    assert a_body["mode"] == "compound"
+    assert a_body["compound"]["compound"] == "ANAKINRA"
+    assert a_body["compound"]["db"] == "ChEMBL"
+    assert a_body["compound"]["compound_id"] == "CHEMBL1201570"
+    assert a_body["compound"]["source"] == "chembl_clinical"
+    assert a_body["compound"]["max_stage"] == "PHASE_4"
+    assert a_body["compound"]["non_oncology"] is True
+    assert [s["symbol"] for s in a_body["seeds"]] == ["IL1R1"]
+    assert a_body["seeds"][0]["initial_sign"] == -1
+    assert a_body["summary"]["total_reached"] == 39
+
+    # Multi-target ChEMBL clinical drug without ChEMBL ID in opentargets top_clinical_drugs
+    abema = client.get("/api/v1/cascade", params={"compound": "ABEMACICLIB", "depth": 2})
+    assert abema.status_code == 200
+    ab_body = abema.json()
+    assert ab_body["mode"] == "compound"
+    assert ab_body["compound"]["source"] == "chembl_clinical"
+    assert ab_body["compound"]["compound_id"] == ""
+    assert {s["symbol"] for s in ab_body["seeds"]} == {"CDK4", "CDK6"}
+    assert ab_body["summary"]["total_reached"] > 40
+
+    # Zero-outgoing-edge ChEMBL drug returns valid result without error
+    bemp = client.get("/api/v1/cascade", params={"compound": "BEMPEDOIC ACID", "depth": 2})
+    assert bemp.status_code == 200
+    b_body = bemp.json()
+    assert b_body["mode"] == "compound"
+    assert b_body["compound"]["compound_id"] == "CHEMBL3545313"
+    assert [s["symbol"] for s in b_body["seeds"]] == ["ACLY"]
+    assert b_body["summary"]["total_reached"] == 0
+
+    assert client.get("/api/v1/cascade", params={"compound": "NO_SUCH_DRUG"}).status_code == 404
+
+
+def test_combination_safety_audit_high_risk_caution_and_clear():
+    # Navitoclax (BCL2/BCL2L1) + Dasatinib-like (SRC/ABL1): catches platelet toxicity overlap (476.1 vs 107.7 nCPM)
+    nav_das = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_targets": "inhibit:BCL2,inhibit:BCL2L1", "b_targets": "inhibit:SRC,inhibit:ABL1"},
+    ).json()
+    audit = nav_das["safety_audit"]
+    assert audit["overall_flag"] == "high_risk"
+    platelets = next(r for r in audit["single_cell_exposure"] if r["cell_type"] == "platelets")
+    assert platelets["arm_a_gene"] == "BCL2L1"
+    assert platelets["arm_a_max_ncpm"] == 476.1
+    assert platelets["arm_b_gene"] == "SRC"
+    assert platelets["arm_b_max_ncpm"] == 107.7
+    assert platelets["overlapping_risk"] is True
+    assert platelets["severity"] == "high"
+    assert audit["essential_seeds"]["arm_a"] == ["BCL2L1"]
+    assert audit["mouse_lethal_seeds"]["arm_b"] == ["ABL1"]
+    assert len(audit["trial_pd_readouts"]["counter_aging_plasma"]) > 0
+    assert len(audit["trial_pd_readouts"]["mortality_or_clock_dnam"]) > 0
+    for text in [*audit["warnings"], *audit["strengths"]]:
+        assert "\u2014" not in text and "\u00b7" not in text
+
+    # Rapamycin + Metformin: catches shared Open Targets 'heart disease' safety event + MTOR efficacy stop
+    rapa_met = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_compound": "sirolimus", "b_compound": "metformin"},
+    ).json()
+    rm_audit = rapa_met["safety_audit"]
+    assert rm_audit["overall_flag"] == "high_risk"
+    assert "heart disease" in rm_audit["shared_safety_events"]
+    assert any(t["symbol"] == "MTOR" and t["efficacy_stopped"] >= 1 and t["top_nct"] == "NCT04139915" for t in rm_audit["trial_stops"])
+
+    # Safety-stopped trial seed (IKBKB) triggers high_risk
+    ikbkb_combo = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_gene": "IKBKB", "a_action": "inhibit", "b_gene": "IL1A", "b_action": "inhibit"},
+    ).json()
+    assert ikbkb_combo["safety_audit"]["overall_flag"] == "high_risk"
+    assert any(t["symbol"] == "IKBKB" and t["safety_stopped"] >= 1 and t["top_nct"] == "NCT01351675" for t in ikbkb_combo["safety_audit"]["trial_stops"])
+
+    # Caution combination (moderate single-cell exposure, no high-risk triggers)
+    caution_combo = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_gene": "SIRT1", "a_action": "activate", "b_gene": "IL1A", "b_action": "inhibit"},
+    ).json()
+    assert caution_combo["safety_audit"]["overall_flag"] == "caution"
+
+    # Clear combination (low single-cell exposure, non-essential, non-oncology, no trial stops)
+    clear_combo = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_gene": "IL1A", "a_action": "inhibit", "b_gene": "IFNB1", "b_action": "inhibit"},
+    ).json()
+    assert clear_combo["safety_audit"]["overall_flag"] == "clear"
+    assert clear_combo["safety_audit"]["warnings"] == []
+
+    # ChEMBL clinical drug combinations work end-to-end
+    ana_rapa = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_compound": "ANAKINRA", "b_compound": "sirolimus"},
+    )
+    assert ana_rapa.status_code == 200
+    assert ana_rapa.json()["arm_a"]["compound"]["source"] == "chembl_clinical"
+    assert ana_rapa.json()["safety_audit"]["single_cell_exposure"][3]["arm_a_gene"] == "IL1R1"
+
+    bemp_met = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_compound": "BEMPEDOIC ACID", "b_compound": "metformin"},
+    )
+    assert bemp_met.status_code == 200
+    assert bemp_met.json()["arm_a"]["summary"]["total_reached"] == 0
+    assert bemp_met.json()["arm_b"]["summary"]["total_reached"] > 0
+
+
+def test_adversarial_target_stress_test_and_trial_blueprint():
+    def by_id(res):
+        return {c["id"]: c for c in res["checks"]}
+
+    # BCL2L1 (inhibit): platelet 476.1 FAIL, essentiality FAIL, causal SMR PASS
+    bcl = client.get("/api/v1/targets/BCL2L1/stress-test", params={"action": "inhibit"}).json()
+    assert bcl["gene"] == "BCL2L1"
+    assert bcl["verdict"] == "high_risk"
+    assert sum(bcl["counts"].values()) == 10
+    bcl_c = by_id(bcl)
+    assert bcl_c["single_cell_toxicity"]["status"] == "fail"
+    assert "476.1" in bcl_c["single_cell_toxicity"]["headline"]
+    assert bcl_c["essentiality_constraint"]["status"] == "fail"
+    assert bcl_c["causal_genetics"]["status"] == "pass"
+    assert any(t["cell_type"] == "platelets" and t["ncpm"] == 476.1 for t in bcl["blueprint"]["toxicity_monitor_cells"])
+    for chk in bcl["checks"]:
+        assert "\u2014" not in chk["headline"] and "\u00b7" not in chk["headline"]
+        assert "\u2014" not in chk["detail"] and "\u00b7" not in chk["detail"]
+
+    # FOXO3 (inhibit): AlphaFold v6 highly_disordered FAIL
+    foxo = client.get("/api/v1/targets/FOXO3/stress-test", params={"action": "inhibit"}).json()
+    foxo_c = by_id(foxo)
+    assert foxo_c["structural_druggability"]["status"] == "fail"
+    assert "69.1%" in foxo_c["structural_druggability"]["detail"]
+
+    # MIF (inhibit): discordant blood mRNA vs plasma CAUTION, plasma MoA fit PASS
+    mif = client.get("/api/v1/targets/MIF/stress-test", params={"action": "inhibit"}).json()
+    mif_c = by_id(mif)
+    assert mif_c["compartment_concordance"]["status"] == "caution"
+    assert mif_c["moa_plasma_fit"]["status"] == "pass"
+    assert mif["blueprint"]["compartment_warning"] is not None
+
+    # NGF (inhibit): safety-stopped clinical trial FAIL (NCT03285646)
+    ngf = client.get("/api/v1/targets/NGF/stress-test", params={"action": "inhibit"}).json()
+    ngf_c = by_id(ngf)
+    assert ngf_c["trial_failures"]["status"] == "fail"
+    assert "NCT03285646" in ngf_c["trial_failures"]["headline"]
+
+    # IL1R1 (inhibit): moa_plasma_fit PASS, structural_druggability PASS, ANAKINRA recommended
+    il1r1 = client.get("/api/v1/targets/IL1R1/stress-test", params={"action": "inhibit"}).json()
+    il1r1_c = by_id(il1r1)
+    assert il1r1_c["moa_plasma_fit"]["status"] == "pass"
+    assert il1r1_c["structural_druggability"]["status"] == "pass"
+    assert any(d["compound"] == "ANAKINRA" for d in il1r1["blueprint"]["recommended_repurposing_drugs"])
+
+    # CDKN2B: adaptive SMR trap on inhibit (FAIL) vs activate (PASS)
+    cdkn_inh = by_id(client.get("/api/v1/targets/CDKN2B/stress-test", params={"action": "inhibit"}).json())
+    cdkn_act = by_id(client.get("/api/v1/targets/CDKN2B/stress-test", params={"action": "activate"}).json())
+    assert cdkn_inh["causal_genetics"]["status"] == "fail"
+    assert cdkn_act["causal_genetics"]["status"] == "pass"
+
+    # MTOR: negative feedback rebound loops detected
+    mtor = client.get("/api/v1/targets/MTOR/stress-test", params={"action": "inhibit"}).json()
+    assert by_id(mtor)["signaling_rebound"]["status"] == "caution"
+    assert mtor["blueprint"]["rebound_loop_count"] == 2
+
+    # Markdown dossier includes Section 6 Adversarial Stress Test & Experimental Blueprint
+    bcl_md = client.get("/api/v1/targets/BCL2L1/dossier", params={"format": "markdown"})
+    assert bcl_md.status_code == 200
+    assert "## 6. Adversarial Stress Test & Experimental Blueprint" in bcl_md.text
+    assert "476.1" in bcl_md.text
+
+    assert client.get("/api/v1/targets/NOT_A_GENE/stress-test").status_code == 404
+
+
+def test_ukb_pqtl_and_perturbseq_api_and_mcp():
+    pqtl_cis = client.get("/api/v1/targets", params={"pqtl": "cis_pqtl", "limit": 250}).json()
+    assert pqtl_cis["total"] == 178
+    assert any(r["symbol"] == "IL1R1" and r["ukb_pqtl"]["cis_pqtl_rsid"] == "rs2287047" for r in pqtl_cis["rows"])
+
+    pqtl_sex = client.get("/api/v1/targets", params={"pqtl": "sex_dimorphic", "limit": 250}).json()
+    assert pqtl_sex["total"] == 196
+    assert any(r["symbol"] == "APOE" and r["ukb_pqtl"]["sex_dimorphic"] is True for r in pqtl_sex["rows"])
+
+    ps_rpe1 = client.get("/api/v1/targets", params={"perturbseq": "rpe1_non_cancer", "limit": 300}).json()
+    assert ps_rpe1["total"] == 235
+    assert any(r["symbol"] == "MTOR" and r["perturbseq"]["de_gene_count"] > 3000 for r in ps_rpe1["rows"])
+
+    ps_sasp = client.get("/api/v1/targets", params={"perturbseq": "sasp_suppressor", "limit": 50}).json()
+    assert ps_sasp["total"] == 9
+    assert any(r["symbol"] == "MIF" for r in ps_sasp["rows"])
+
+    tsv_ukb = client.get("/api/v1/export/cross-source/ukb-pqtl-proteomics.tsv")
+    assert tsv_ukb.status_code == 200 and len(tsv_ukb.text.strip().splitlines()) == 267
+    tsv_ps = client.get("/api/v1/export/cross-source/perturbseq-crispri.tsv")
+    assert tsv_ps.status_code == 200 and len(tsv_ps.text.strip().splitlines()) == 794
+
+    il1r1_st = client.get("/api/v1/targets/IL1R1/stress-test", params={"action": "inhibit"}).json()
+    assert il1r1_st["blueprint"]["ukb_cis_pqtl_instrument"] == "rs2287047"
+    assert il1r1_st["blueprint"]["sex_dimorphic_note"] is not None
+
+    mtor_st = client.get("/api/v1/targets/MTOR/stress-test", params={"action": "inhibit"}).json()
+    assert mtor_st["blueprint"]["empirical_crispri"]["primary_cell_line"] == "RPE1"
+    assert mtor_st["blueprint"]["empirical_crispri"]["sasp_induction_caution"] is True

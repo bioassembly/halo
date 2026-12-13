@@ -62,6 +62,9 @@ export interface CascadeResult {
     db: string;
     compound_id: string;
     drugage: DrugAgeSummary | null;
+    source?: 'signor' | 'chembl_clinical';
+    max_stage?: string;
+    non_oncology?: boolean;
   } | null;
   seeds: CascadeSeed[];
   disclaimer: string;
@@ -203,25 +206,56 @@ export function computeCausalCascade(
     const matches = (cross.chemical_modulators ?? []).filter(
       c => c.compound.toLowerCase() === needle || c.drugage?.name.toLowerCase() === needle,
     );
-    if (!matches.length) return { error: `No curated SIGNOR compound matches "${opts.compound.trim()}".` };
-    compoundInfo = {
-      compound: matches[0].compound,
-      db: matches[0].db,
-      compound_id: matches[0].compound_id,
-      drugage: matches[0].drugage,
-    };
-    for (const m of matches) {
-      const sign = edgeSign(m.polarity);
-      seeds.push({
-        id: m.gene_id,
-        symbol: m.gene,
-        entrez: m.entrez,
-        initial_sign: sign,
-        initial_state: stateLabel(new Set([sign])),
-        polarity: m.polarity,
-        mechanisms: m.mechanisms,
-        pmids: m.pmids.slice(0, 3),
-      });
+    if (matches.length) {
+      compoundInfo = {
+        compound: matches[0].compound,
+        db: matches[0].db,
+        compound_id: matches[0].compound_id,
+        drugage: matches[0].drugage,
+        source: 'signor',
+      };
+      for (const m of matches) {
+        const sign = edgeSign(m.polarity);
+        seeds.push({
+          id: m.gene_id,
+          symbol: m.gene,
+          entrez: m.entrez,
+          initial_sign: sign,
+          initial_state: stateLabel(new Set([sign])),
+          polarity: m.polarity,
+          mechanisms: m.mechanisms,
+          pmids: m.pmids.slice(0, 3),
+        });
+      }
+    } else {
+      const clinMatch = (cross.clinical_drugs ?? []).find(
+        d => d.compound.toLowerCase() === needle
+          || d.drugage?.name.toLowerCase() === needle
+          || (d.chembl_id && d.chembl_id.toLowerCase() === needle),
+      );
+      if (!clinMatch) return { error: `No curated SIGNOR modulator or ChEMBL clinical drug matches "${opts.compound.trim()}".` };
+      compoundInfo = {
+        compound: clinMatch.compound,
+        db: 'ChEMBL',
+        compound_id: clinMatch.chembl_id,
+        drugage: clinMatch.drugage,
+        source: 'chembl_clinical',
+        max_stage: clinMatch.max_stage,
+        non_oncology: clinMatch.non_oncology,
+      };
+      for (const t of clinMatch.targets) {
+        const sign = edgeSign(t.polarity);
+        seeds.push({
+          id: t.gene_id,
+          symbol: t.symbol,
+          entrez: t.entrez,
+          initial_sign: sign,
+          initial_state: stateLabel(new Set([sign])),
+          polarity: t.polarity,
+          mechanisms: t.action_type ? [t.action_type.toLowerCase()] : [],
+          pmids: [],
+        });
+      }
     }
   } else if (opts.gene?.trim()) {
     const key = opts.gene.trim().toLowerCase();
@@ -504,6 +538,54 @@ export interface ComboGeneRow {
   arm_b_path: CascadeStep[];
 }
 
+export interface ComboSingleCellExposure {
+  cell_type: 'platelets' | 'cardiomyocytes' | 'brain_neurons' | 'hepatocytes';
+  label: string;
+  arm_a_max_ncpm: number;
+  arm_a_gene: string | null;
+  arm_b_max_ncpm: number;
+  arm_b_gene: string | null;
+  overlapping_risk: boolean;
+  severity: 'low' | 'moderate' | 'high';
+}
+
+export interface ComboTrialStop {
+  arm: 'arm_a' | 'arm_b';
+  symbol: string;
+  safety_stopped: number;
+  efficacy_stopped: number;
+  top_nct: string;
+}
+
+export interface ComboSafetyAudit {
+  overall_flag: 'clear' | 'caution' | 'high_risk';
+  warnings: string[];
+  strengths: string[];
+  single_cell_exposure: ComboSingleCellExposure[];
+  shared_safety_events: string[];
+  arm_a_safety_events: string[];
+  arm_b_safety_events: string[];
+  trial_stops: ComboTrialStop[];
+  essential_seeds: { arm_a: string[]; arm_b: string[] };
+  oncology_only_seeds: { arm_a: string[]; arm_b: string[] };
+  mouse_lethal_seeds: { arm_a: string[]; arm_b: string[]; both_arms: boolean };
+  trial_pd_readouts: {
+    counter_aging_plasma: {
+      symbol: string;
+      state: 'increased' | 'decreased';
+      plasma_direction: string;
+      organ_clock: string | null;
+      protage: boolean;
+    }[];
+    mortality_or_clock_dnam: {
+      symbol: string;
+      mortality_cpgs: number;
+      horvath_cpgs: number;
+      cage_clock_count: number;
+    }[];
+  };
+}
+
 export interface ComboCascadeResult {
   depth: 1 | 2;
   direct_only: boolean;
@@ -551,8 +633,286 @@ export interface ComboCascadeResult {
     a_intercepted_by_b: ComboLoopIntercept[];
     b_intercepted_by_a: ComboLoopIntercept[];
   };
+  safety_audit: ComboSafetyAudit;
   edges: (CascadeResult['edges'][number] & { arms: ('arm_a' | 'arm_b')[] })[];
   genes: ComboGeneRow[];
+}
+
+const CRITICAL_CELL_TYPES: readonly [ComboSingleCellExposure['cell_type'], string][] = [
+  ['platelets', 'Platelets'],
+  ['cardiomyocytes', 'Cardiomyocytes'],
+  ['brain_neurons', 'Brain neurons'],
+  ['hepatocytes', 'Hepatocytes'],
+];
+
+function cmpAscii(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function singleCellNcpm(prof: CrossSourceIndex['gene_profiles'][string], cellType: string): number {
+  const sc = prof.single_cell;
+  if (!sc) return 0;
+  if (sc.cells && Object.prototype.hasOwnProperty.call(sc.cells, cellType) && sc.cells[cellType] != null) {
+    return Math.round(Number(sc.cells[cellType]) * 10) / 10;
+  }
+  for (const item of sc.top_cells ?? []) {
+    if ((item.cell ?? '').trim().toLowerCase() === cellType) {
+      return Math.round(Number(item.ncpm ?? 0) * 10) / 10;
+    }
+  }
+  return 0;
+}
+
+function buildCombinationSafetyAudit(
+  resA: CascadeResult,
+  resB: CascadeResult,
+  combinedGenes: ComboGeneRow[],
+  byId: Map<string, [string, CrossSourceIndex['gene_profiles'][string]]>,
+): ComboSafetyAudit {
+  const seedProfsA = resA.seeds
+    .map(s => byId.get(s.id)?.[1])
+    .filter((p): p is CrossSourceIndex['gene_profiles'][string] => Boolean(p))
+    .sort((a, b) => cmpAscii(a.symbol, b.symbol));
+  const seedProfsB = resB.seeds
+    .map(s => byId.get(s.id)?.[1])
+    .filter((p): p is CrossSourceIndex['gene_profiles'][string] => Boolean(p))
+    .sort((a, b) => cmpAscii(a.symbol, b.symbol));
+
+  const armPeak = (profs: CrossSourceIndex['gene_profiles'][string][], cellType: string) => {
+    let bestVal = 0;
+    let bestGene: string | null = null;
+    for (const prof of profs) {
+      const val = singleCellNcpm(prof, cellType);
+      if (val > bestVal) {
+        bestVal = val;
+        bestGene = prof.symbol;
+      }
+    }
+    return { max: Math.round(bestVal * 10) / 10, gene: bestGene };
+  };
+
+  const single_cell_exposure: ComboSingleCellExposure[] = CRITICAL_CELL_TYPES.map(([cell_type, label]) => {
+    const aPeak = armPeak(seedProfsA, cell_type);
+    const bPeak = armPeak(seedProfsB, cell_type);
+    const overlapping_risk = aPeak.max >= 15 && bPeak.max >= 15;
+    const peak = Math.max(aPeak.max, bPeak.max);
+    const severity: ComboSingleCellExposure['severity'] = (peak >= 50 || overlapping_risk)
+      ? 'high'
+      : peak >= 15
+        ? 'moderate'
+        : 'low';
+    return {
+      cell_type,
+      label,
+      arm_a_max_ncpm: aPeak.max,
+      arm_a_gene: aPeak.gene,
+      arm_b_max_ncpm: bPeak.max,
+      arm_b_gene: bPeak.gene,
+      overlapping_risk,
+      severity,
+    };
+  });
+
+  const arm_a_safety_events = [...new Set(seedProfsA.flatMap(p => p.clinical?.safety_events ?? []))].sort(cmpAscii);
+  const arm_b_safety_events = [...new Set(seedProfsB.flatMap(p => p.clinical?.safety_events ?? []))].sort(cmpAscii);
+  const bSafetySet = new Set(arm_b_safety_events);
+  const shared_safety_events = arm_a_safety_events.filter(ev => bSafetySet.has(ev));
+
+  const trial_stops: ComboTrialStop[] = [];
+  for (const [armTag, profs] of [['arm_a', seedProfsA], ['arm_b', seedProfsB]] as const) {
+    for (const prof of profs) {
+      const ct = prof.clinical_trials;
+      const saf = ct?.safety_stopped ?? 0;
+      const eff = ct?.efficacy_stopped ?? 0;
+      if (saf > 0 || eff > 0) {
+        const whyList = ct?.why_stopped_samples ?? [];
+        let topNct = '';
+        if (saf > 0) topNct = whyList.find(w => w.category === 'safety_toxicity')?.nct ?? '';
+        if (!topNct && eff > 0) topNct = whyList.find(w => w.category === 'lack_of_efficacy')?.nct ?? '';
+        if (!topNct && whyList.length > 0) topNct = whyList[0].nct ?? '';
+        if (!topNct && (ct?.sample_ncts?.length ?? 0) > 0) topNct = ct!.sample_ncts[0].nct ?? '';
+        trial_stops.push({
+          arm: armTag,
+          symbol: prof.symbol,
+          safety_stopped: saf,
+          efficacy_stopped: eff,
+          top_nct: topNct,
+        });
+      }
+    }
+  }
+
+  const essential_seeds = {
+    arm_a: seedProfsA.filter(p => p.clinical?.is_essential === true).map(p => p.symbol),
+    arm_b: seedProfsB.filter(p => p.clinical?.is_essential === true).map(p => p.symbol),
+  };
+  const oncology_only_seeds = {
+    arm_a: seedProfsA.filter(p => p.clinical?.indication_scope === 'oncology_only').map(p => p.symbol),
+    arm_b: seedProfsB.filter(p => p.clinical?.indication_scope === 'oncology_only').map(p => p.symbol),
+  };
+  const lethalA = seedProfsA.filter(p => p.mouse_ko?.developmental_lethal === true).map(p => p.symbol);
+  const lethalB = seedProfsB.filter(p => p.mouse_ko?.developmental_lethal === true).map(p => p.symbol);
+  const mouse_lethal_seeds = {
+    arm_a: lethalA,
+    arm_b: lethalB,
+    both_arms: lethalA.length > 0 && lethalB.length > 0,
+  };
+
+  const counter_aging_plasma: ComboSafetyAudit['trial_pd_readouts']['counter_aging_plasma'] = [];
+  const mortality_or_clock_dnam: ComboSafetyAudit['trial_pd_readouts']['mortality_or_clock_dnam'] = [];
+  for (const row of combinedGenes) {
+    const prof = byId.get(row.id)?.[1];
+    if (!prof) continue;
+    if (row.category === 'convergent' || row.category === 'only_a' || row.category === 'only_b') {
+      const state = (row.arm_a_state === 'increased' || row.arm_a_state === 'decreased')
+        ? row.arm_a_state
+        : row.arm_b_state;
+      const pb = prof.plasma_biomarker;
+      if (pb && (state === 'increased' || state === 'decreased')) {
+        const pdir = pb.direction;
+        if ((pdir === 'increases' && state === 'decreased') || (pdir === 'decreases' && state === 'increased')) {
+          counter_aging_plasma.push({
+            symbol: prof.symbol,
+            state,
+            plasma_direction: pdir,
+            organ_clock: pb.organ_clock ?? null,
+            protage: Boolean(pb.protage),
+          });
+        }
+      }
+    }
+    const ep = prof.epigenetic_methylation;
+    if (ep) {
+      const mort = ep.mortality_cpgs ?? 0;
+      const horvath = ep.horvath_cpgs?.length ?? 0;
+      const cage = ep.cage_clock_count ?? 0;
+      if (mort > 0 || horvath > 0 || cage > 0) {
+        mortality_or_clock_dnam.push({
+          symbol: prof.symbol,
+          mortality_cpgs: mort,
+          horvath_cpgs: horvath,
+          cage_clock_count: cage,
+        });
+      }
+    }
+  }
+  counter_aging_plasma.sort((a, b) =>
+    Number(!a.protage) - Number(!b.protage)
+    || Number(a.organ_clock === null) - Number(b.organ_clock === null)
+    || cmpAscii(a.symbol, b.symbol),
+  );
+  mortality_or_clock_dnam.sort((a, b) =>
+    (b.mortality_cpgs - a.mortality_cpgs)
+    || (b.horvath_cpgs - a.horvath_cpgs)
+    || (b.cage_clock_count - a.cage_clock_count)
+    || cmpAscii(a.symbol, b.symbol),
+  );
+
+  const isHighRisk = single_cell_exposure.some(e => e.overlapping_risk)
+    || single_cell_exposure.some(e => Math.max(e.arm_a_max_ncpm, e.arm_b_max_ncpm) >= 100)
+    || shared_safety_events.length > 0
+    || trial_stops.some(t => t.safety_stopped > 0)
+    || (essential_seeds.arm_a.length > 0 && essential_seeds.arm_b.length > 0);
+  const isCaution = single_cell_exposure.some(e => e.severity === 'moderate' || e.severity === 'high')
+    || trial_stops.some(t => t.efficacy_stopped > 0)
+    || essential_seeds.arm_a.length > 0
+    || essential_seeds.arm_b.length > 0
+    || oncology_only_seeds.arm_a.length > 0
+    || oncology_only_seeds.arm_b.length > 0
+    || mouse_lethal_seeds.both_arms;
+  const overall_flag: ComboSafetyAudit['overall_flag'] = isHighRisk ? 'high_risk' : isCaution ? 'caution' : 'clear';
+
+  const warnings: string[] = [];
+  for (const e of single_cell_exposure) {
+    if (e.overlapping_risk) {
+      warnings.push(
+        `Overlapping ${e.label.toLowerCase()} exposure: ${e.arm_a_gene} (${e.arm_a_max_ncpm.toFixed(1)} nCPM) and ${e.arm_b_gene} (${e.arm_b_max_ncpm.toFixed(1)} nCPM).`,
+      );
+    } else {
+      const peakVal = Math.max(e.arm_a_max_ncpm, e.arm_b_max_ncpm);
+      const peakGene = e.arm_a_max_ncpm >= e.arm_b_max_ncpm ? e.arm_a_gene : e.arm_b_gene;
+      if (peakVal >= 100 && peakGene) {
+        warnings.push(`High ${e.label.toLowerCase()} baseline expression on ${peakGene} (${peakVal.toFixed(1)} nCPM).`);
+      } else if (e.severity === 'high' && peakGene) {
+        warnings.push(`Elevated ${e.label.toLowerCase()} baseline expression on ${peakGene} (${peakVal.toFixed(1)} nCPM).`);
+      }
+    }
+  }
+  if (shared_safety_events.length > 0) {
+    warnings.push(`Shared Open Targets safety liabilities on both arms: ${shared_safety_events.join(', ')}.`);
+  }
+  for (const t of trial_stops) {
+    if (t.safety_stopped > 0) {
+      const nctNote = t.top_nct ? `, e.g. ${t.top_nct}` : '';
+      const plural = t.safety_stopped !== 1 ? 's' : '';
+      warnings.push(`ClinicalTrials.gov safety stop on ${t.symbol} (${t.safety_stopped} trial${plural}${nctNote}).`);
+    }
+    if (t.efficacy_stopped > 0) {
+      const nctNote = t.top_nct ? `, e.g. ${t.top_nct}` : '';
+      const plural = t.efficacy_stopped !== 1 ? 's' : '';
+      warnings.push(`ClinicalTrials.gov efficacy stop on ${t.symbol} (${t.efficacy_stopped} trial${plural}${nctNote}).`);
+    }
+  }
+  if (essential_seeds.arm_a.length > 0 && essential_seeds.arm_b.length > 0) {
+    warnings.push(
+      `Both arms hit DepMap essential genes (${essential_seeds.arm_a.join(', ')} and ${essential_seeds.arm_b.join(', ')}).`,
+    );
+  } else if (essential_seeds.arm_a.length > 0 || essential_seeds.arm_b.length > 0) {
+    const allEss = [...new Set([...essential_seeds.arm_a, ...essential_seeds.arm_b])].sort(cmpAscii);
+    warnings.push(`DepMap essential seed target: ${allEss.join(', ')}.`);
+  }
+  if (oncology_only_seeds.arm_a.length > 0 || oncology_only_seeds.arm_b.length > 0) {
+    const allOnc = [...new Set([...oncology_only_seeds.arm_a, ...oncology_only_seeds.arm_b])].sort(cmpAscii);
+    warnings.push(`Oncology-only clinical precedence on seed target: ${allOnc.join(', ')}.`);
+  }
+  if (mouse_lethal_seeds.both_arms) {
+    warnings.push(
+      `Non-human IMPC/MGI mouse knockout lethality on both arms (${mouse_lethal_seeds.arm_a.join(', ')} and ${mouse_lethal_seeds.arm_b.join(', ')}).`,
+    );
+  }
+
+  const strengths: string[] = [];
+  if (shared_safety_events.length === 0) {
+    strengths.push('No shared Open Targets safety liabilities across Arm A and Arm B seed targets.');
+  }
+  if (!single_cell_exposure.some(e => e.overlapping_risk)) {
+    strengths.push('No overlapping critical single-cell toxicity exposure (>= 15 nCPM on both arms).');
+  }
+  if (!trial_stops.some(t => t.safety_stopped > 0)) {
+    strengths.push('No safety-stopped ClinicalTrials.gov aging/age-disease trials on direct seed targets.');
+  }
+  if (essential_seeds.arm_a.length === 0 && essential_seeds.arm_b.length === 0) {
+    strengths.push('Direct seed targets are non-essential in DepMap.');
+  }
+  if (oncology_only_seeds.arm_a.length === 0 && oncology_only_seeds.arm_b.length === 0) {
+    strengths.push('No oncology-only seed targets.');
+  }
+  if (counter_aging_plasma.length > 0) {
+    const plural = counter_aging_plasma.length !== 1 ? 's' : '';
+    strengths.push(`${counter_aging_plasma.length} counter-aging blood plasma PD readout${plural} available for human trials.`);
+  }
+  if (mortality_or_clock_dnam.length > 0) {
+    const plural = mortality_or_clock_dnam.length !== 1 ? 's' : '';
+    strengths.push(`${mortality_or_clock_dnam.length} reached DNA methylation mortality or epigenetic clock gene${plural}.`);
+  }
+
+  return {
+    overall_flag,
+    warnings,
+    strengths,
+    single_cell_exposure,
+    shared_safety_events,
+    arm_a_safety_events,
+    arm_b_safety_events,
+    trial_stops,
+    essential_seeds,
+    oncology_only_seeds,
+    mouse_lethal_seeds,
+    trial_pd_readouts: {
+      counter_aging_plasma,
+      mortality_or_clock_dnam,
+    },
+  };
 }
 
 export function computeCombinationCascade(
@@ -750,6 +1110,8 @@ export function computeCombinationCascade(
     }
   }
 
+  const safety_audit = buildCombinationSafetyAudit(resA, resB, genes, byId);
+
   return {
     depth,
     direct_only: directOnly,
@@ -778,6 +1140,7 @@ export function computeCombinationCascade(
       a_intercepted_by_b: intAB.slice(0, 20),
       b_intercepted_by_a: intBA.slice(0, 20),
     },
+    safety_audit,
     edges: [...edgeMap.values()].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to)),
     genes,
   };

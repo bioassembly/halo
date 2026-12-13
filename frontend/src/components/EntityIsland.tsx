@@ -4,13 +4,20 @@ import { api, type CrossSourceIndex, type EntityDetail } from '../lib/api';
 import { buildTargetDossierMarkdown } from '../lib/dossier';
 import { downloadText } from '../lib/download';
 import { readShortlist, subscribeShortlist, toggleShortlistGene } from '../lib/shortlist';
+import { computeTargetStressTest, type StressVerdict } from '../lib/stressTest';
 import pathways from '../data/pathways.json';
 import EvidenceList from './EvidenceList';
 import PathwayMemberships from './PathwayMemberships';
 import GeneReactionLink from './GeneReactionLink';
 import InteractionRecords from './InteractionRecords';
 
-type ProfileTab = 'overview' | 'network' | 'clinical' | 'expression';
+type ProfileTab = 'overview' | 'network' | 'clinical' | 'expression' | 'stress';
+
+const stressVerdictLabels: Record<StressVerdict, string> = {
+  ready: 'Ready',
+  caution: 'Caution',
+  high_risk: 'High risk',
+};
 
 function formatStage(stage: string | null | undefined) {
   if (!stage) return '';
@@ -23,6 +30,7 @@ function formatStage(stage: string | null | undefined) {
 
 function initialTabFromHash(): ProfileTab {
   if (typeof location === 'undefined') return 'overview';
+  if (location.hash === '#stress-test') return 'stress';
   if (location.hash === '#physical-interactions' || location.hash.startsWith('#record-biogrid-')) {
     return 'network';
   }
@@ -34,6 +42,7 @@ export default function EntityIsland() {
   const [cross, setCross] = useState<CrossSourceIndex | null>(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<ProfileTab>(initialTabFromHash);
+  const [stressAction, setStressAction] = useState<'inhibit' | 'activate'>('inhibit');
   const [partner, setPartner] = useState('');
   const [agingFilter, setAgingFilter] = useState('');
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
@@ -41,6 +50,15 @@ export default function EntityIsland() {
   useEffect(() => {
     setPinnedIds(new Set(readShortlist().map(g => g.id)));
     return subscribeShortlist(items => setPinnedIds(new Set(items.map(g => g.id))));
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => {
+      if (location.hash === '#stress-test') setTab('stress');
+      else if (location.hash === '#physical-interactions' || location.hash.startsWith('#record-biogrid-')) setTab('network');
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   useEffect(() => {
@@ -95,6 +113,12 @@ export default function EntityIsland() {
     return cross.chemical_modulators.filter(c => c.gene_id === entity.id);
   }, [entity, cross]);
 
+  const stressResult = useMemo(() => {
+    if (!entity || entity.type !== 'Gene' || !cross) return null;
+    const res = computeTargetStressTest(cross, entity.id, stressAction);
+    return 'error' in res ? null : res;
+  }, [entity, cross, stressAction]);
+
   if (error) return <p role="alert">{error} <a href={sitePath('explorer/')}>Browse genes</a></p>;
   if (!detail || !entity) return <p role="status">Loading gene records...</p>;
 
@@ -127,9 +151,11 @@ export default function EntityIsland() {
   const gd = profile?.gendr ?? null;
   const tx = profile?.aging_transcriptomics ?? null;
   const ep = profile?.epigenetic_methylation ?? null;
+  const ukb = profile?.ukb_pqtl ?? null;
+  const ps = profile?.perturbseq ?? null;
   const causalTotal = causal.outgoing.length + causal.incoming.length;
   const hasClinicalTab = Boolean(cl || st || ct || (profile?.age_diseases?.length ?? 0) > 0 || profile?.longevitymap);
-  const hasExpressionTab = Boolean(tex || sc || mko || gd || pb || tx || ep || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
+  const hasExpressionTab = Boolean(tex || sc || mko || gd || pb || tx || ep || ukb || ps || cl?.subcellular_locations?.length || cl?.mouse_ortholog_pct != null);
 
   const modalities = cl
     ? [cl.sm_tractable && 'Small molecule', cl.ab_tractable && 'Antibody', cl.protac_tractable && 'PROTAC'].filter(Boolean)
@@ -259,6 +285,9 @@ export default function EntityIsland() {
             Expression &amp; mouse model
           </button>
         )}
+        <button type="button" role="tab" aria-selected={tab === 'stress'} onClick={() => setTab('stress')}>
+          Stress test &amp; blueprint
+        </button>
       </div>
     )}
 
@@ -446,6 +475,109 @@ export default function EntityIsland() {
                     <dd>
                       {cg.exwas_mask}: beta={cg.exwas_beta >= 0 ? '+' : ''}{cg.exwas_beta.toFixed(2)} proteomic-age yr (nominal P={cg.exwas_p.toExponential(1)})
                     </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          </section>
+        )}
+
+        {ukb && (
+          <section className="section-block">
+            <h2>UK Biobank Pharma Proteomics (N=54,219, Sun 2023)</h2>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                {ukb.age_beta != null && ukb.age_log10p != null && (
+                  <div>
+                    <dt>Plasma chronological age slope</dt>
+                    <dd>
+                      beta={ukb.age_beta >= 0 ? '+' : ''}{ukb.age_beta.toFixed(4)} (-log10P={ukb.age_log10p.toFixed(1)})
+                      {ukb.age_direction ? `, ${ukb.age_direction} with age` : ', non-significant at p < 1.7e-5'}
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Primary cis-pQTL MR instrument</dt>
+                  <dd>
+                    {ukb.has_cis_pqtl
+                      ? `${ukb.cis_pqtl_rsid ?? 'cis-pQTL variant'}${
+                          ukb.cis_pqtl_beta != null ? ` (beta=${ukb.cis_pqtl_beta >= 0 ? '+' : ''}${ukb.cis_pqtl_beta.toFixed(4)}` : ' ('
+                        }${ukb.cis_pqtl_log10p != null ? `, -log10P=${ukb.cis_pqtl_log10p.toFixed(1)}` : ''}${
+                          ukb.cis_h2 != null ? `, cis h2=${ukb.cis_h2.toFixed(3)}` : ''
+                        })`
+                      : 'No genome-wide primary cis-pQTL (p < 1.7e-11)'}
+                  </dd>
+                </div>
+                {ukb.gtex_coloc_count > 0 && ukb.gtex_coloc_max_pph4 != null && (
+                  <div>
+                    <dt>GTEx tissue eQTL colocalization</dt>
+                    <dd>
+                      {ukb.gtex_coloc_count} tissue(s), max PP.H4={ukb.gtex_coloc_max_pph4.toFixed(3)} ({ukb.gtex_coloc_concordant ?? 'colocalized'})
+                      {ukb.gtex_coloc_tissues.length > 0 ? `: ${ukb.gtex_coloc_tissues.slice(0, 4).map(t => t.replaceAll('_', ' ')).join(', ')}` : ''}
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Human Age*Sex dimorphic aging</dt>
+                  <dd>
+                    {ukb.sex_dimorphic && ukb.age_sex_beta != null && ukb.age_sex_log10p != null
+                      ? `Significant (beta=${ukb.age_sex_beta >= 0 ? '+' : ''}${ukb.age_sex_beta.toFixed(4)}, -log10P=${ukb.age_sex_log10p.toFixed(1)})`
+                      : 'Not significant at p < 1.7e-5'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        )}
+
+        {ps && (
+          <section className="section-block">
+            <h2>Empirical human CRISPRi Perturb-seq knockdown (Replogle 2022)</h2>
+            <div className="ov-card">
+              <dl className="ov-dl">
+                <div>
+                  <dt>Human cell lines</dt>
+                  <dd>
+                    {ps.cell_lines.join(', ')} (primary {ps.primary_cell_line}
+                    {ps.has_rpe1_non_cancer ? ', diploid non-cancer' : ', cancer line'}, {ps.cells_filtered} cells
+                    {ps.on_target_fold_expr != null ? `, on-target fold=${ps.on_target_fold_expr.toFixed(2)}` : ''})
+                  </dd>
+                </div>
+                <div>
+                  <dt>Transcriptome-wide shift</dt>
+                  <dd>
+                    {ps.de_gene_count.toLocaleString('en-US')} DE genes ({ps.aging_genes_shifted} HALO aging genes shifted |Z| &gt;= 0.5
+                    {ps.energy_test_p != null ? `, energy test P=${ps.energy_test_p.toExponential(1)}` : ''})
+                  </dd>
+                </div>
+                <div>
+                  <dt>Empirical SenMayo SASP shift</dt>
+                  <dd>{ps.senmayo_down} downregulated vs {ps.senmayo_up} upregulated upon knockdown</dd>
+                </div>
+                <div>
+                  <dt>CellAge senescence shift</dt>
+                  <dd>
+                    Induces-senescence: {ps.cellage_induces_down} down / {ps.cellage_induces_up} up; Inhibits-senescence: {ps.cellage_inhibits_down} down / {ps.cellage_inhibits_up} up
+                  </dd>
+                </div>
+                {ps.signor_tested > 0 && (
+                  <div>
+                    <dt>SIGNOR 1-hop directional concordance</dt>
+                    <dd>
+                      {ps.signor_concordant} / {ps.signor_tested} concordant ({Math.round((100 * ps.signor_concordant) / ps.signor_tested)}%, {ps.signor_discordant} discordant)
+                    </dd>
+                  </div>
+                )}
+                {ps.top_down_aging.length > 0 && (
+                  <div>
+                    <dt>Top downregulated aging genes</dt>
+                    <dd>{ps.top_down_aging.map(h => `${h.symbol} (${h.z.toFixed(2)})`).join(', ')}</dd>
+                  </div>
+                )}
+                {ps.top_up_aging.length > 0 && (
+                  <div>
+                    <dt>Top upregulated aging genes</dt>
+                    <dd>{ps.top_up_aging.map(h => `${h.symbol} (+${h.z.toFixed(2)})`).join(', ')}</dd>
                   </div>
                 )}
               </dl>
@@ -1037,6 +1169,207 @@ export default function EntityIsland() {
           </section>
         )}
       </>
+    )}
+
+    {isGene && tab === 'stress' && (
+      <div id="stress-test" className="stress-panel">
+        {!cross ? (
+          <p role="status">Loading adversarial stress test...</p>
+        ) : !stressResult ? (
+          <p role="alert">Stress-test profile unavailable for this gene.</p>
+        ) : (
+          <>
+            <div className="stress-header">
+              <div className="stress-toggle" role="group" aria-label="Perturbation direction">
+                <button
+                  type="button"
+                  aria-pressed={stressAction === 'inhibit'}
+                  onClick={() => setStressAction('inhibit')}
+                >
+                  Inhibit {stressResult.gene}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={stressAction === 'activate'}
+                  onClick={() => setStressAction('activate')}
+                >
+                  Activate {stressResult.gene}
+                </button>
+              </div>
+              <div className="stress-verdict-row">
+                <span className={`st-verdict st-verdict-${stressResult.verdict}`}>
+                  {stressVerdictLabels[stressResult.verdict]}
+                </span>
+                <span className="stress-counts">
+                  {stressResult.counts.pass} pass, {stressResult.counts.caution} caution, {stressResult.counts.fail} fail, {stressResult.counts.unknown} unmeasured
+                </span>
+              </div>
+              <p className="stress-summary-text">{stressResult.summary}</p>
+            </div>
+
+            <section className="section-block" aria-labelledby="stress-checks-heading">
+              <h2 id="stress-checks-heading">10-point adversarial target audit</h2>
+              <div className="table-scroll">
+                <table className="data-table stress-table" aria-label="10-point adversarial target stress test">
+                  <thead>
+                    <tr>
+                      <th scope="col">Check</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Finding</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stressResult.checks.map(chk => (
+                      <tr key={chk.id}>
+                        <th scope="row">{chk.label}</th>
+                        <td>
+                          <span className={`st-pill st-pill-${chk.status}`}>
+                            {chk.status === 'unknown' ? 'Unmeasured' : chk.status}
+                          </span>
+                        </td>
+                        <td>
+                          <strong>{chk.headline}</strong>
+                          <small className="stress-detail">{chk.detail}</small>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="section-block" aria-labelledby="blueprint-heading">
+              <div className="blueprint-head">
+                <h2 id="blueprint-heading">Wet-Lab &amp; Phase 1/2 Trial Blueprint</h2>
+                <a
+                  className="blueprint-sim-link"
+                  href={sitePath(`cascade/?gene=${encodeURIComponent(stressResult.gene)}&action=${stressAction}`)}
+                >
+                  Simulate in Signaling
+                </a>
+              </div>
+              {stressResult.blueprint.compartment_warning && (
+                <p className="stress-warning-banner" role="note">
+                  <strong>Compartment PD warning:</strong> {stressResult.blueprint.compartment_warning}
+                </p>
+              )}
+              {stressResult.blueprint.sex_dimorphic_note && (
+                <p className="stress-warning-banner" role="note">
+                  <strong>Human sex-dimorphism stratification:</strong> {stressResult.blueprint.sex_dimorphic_note}
+                </p>
+              )}
+              {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
+                <p className="stress-warning-banner" role="note">
+                  <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.
+                </p>
+              )}
+              <div className="overview-grid">
+                <div className="ov-card">
+                  <h3>Drugs, probes &amp; assay cell types</h3>
+                  <dl className="ov-dl">
+                    <div>
+                      <dt>Repurposable non-oncology drugs</dt>
+                      <dd>
+                        {stressResult.blueprint.recommended_repurposing_drugs.length > 0
+                          ? stressResult.blueprint.recommended_repurposing_drugs.map((d, idx) => (
+                            <span key={d.compound}>
+                              {idx > 0 && ', '}
+                              <a href={sitePath(`cascade/?compound=${encodeURIComponent(d.compound)}`)}>{d.compound}</a> ({formatStage(d.max_stage)})
+                            </span>
+                          ))
+                          : 'None matching direction in ChEMBL'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Selective wet-lab probes</dt>
+                      <dd>
+                        {stressResult.blueprint.wet_lab_chemical_probes.length > 0
+                          ? stressResult.blueprint.wet_lab_chemical_probes.join(', ')
+                          : 'None listed in Chemical Probes Portal'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Primary assay cell types (HPA 26.0)</dt>
+                      <dd>
+                        {stressResult.blueprint.primary_assay_cell_types.length > 0
+                          ? stressResult.blueprint.primary_assay_cell_types.map(c => `${c.cell} (${c.ncpm.toFixed(1)} nCPM)`).join(', ')
+                          : 'Not mapped'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Toxicity cells to monitor (&gt;= 15 nCPM)</dt>
+                      <dd>
+                        {stressResult.blueprint.toxicity_monitor_cells.length > 0
+                          ? stressResult.blueprint.toxicity_monitor_cells.map(c => `${c.label} (${c.ncpm.toFixed(1)} nCPM)`).join(', ')
+                          : 'None >= 15 nCPM across critical cell types'}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="ov-card">
+                  <h3>Human PD readouts &amp; preclinical strategy</h3>
+                  <dl className="ov-dl">
+                    <div>
+                      <dt>Direct human plasma protein</dt>
+                      <dd>
+                        {stressResult.blueprint.human_pd_biomarkers.direct_plasma
+                          ? `${stressResult.blueprint.human_pd_biomarkers.direct_plasma.direction.replaceAll('_', ' ')}${
+                              stressResult.blueprint.human_pd_biomarkers.direct_plasma.organ_clock
+                                ? ` (${stressResult.blueprint.human_pd_biomarkers.direct_plasma.organ_clock} clock)`
+                                : ''
+                            }${stressResult.blueprint.human_pd_biomarkers.direct_plasma.protage ? ', UKB ProtAge' : ''}`
+                          : 'Not in plasma panel'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Direct DNAm mortality &amp; clocks</dt>
+                      <dd>
+                        {stressResult.blueprint.human_pd_biomarkers.direct_dnam_mortality_cpgs} mortality CpG(s), {stressResult.blueprint.human_pd_biomarkers.direct_dnam_clocks.horvath_cpgs} Horvath, {stressResult.blueprint.human_pd_biomarkers.direct_dnam_clocks.cage_clock_count} cAge
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Downstream counter-aging plasma PD</dt>
+                      <dd>
+                        {stressResult.blueprint.human_pd_biomarkers.downstream_counter_aging_plasma.length > 0
+                          ? stressResult.blueprint.human_pd_biomarkers.downstream_counter_aging_plasma
+                              .map(p => `${p.symbol} (${p.predicted_state === 'decreased' ? 'down' : 'up'})`)
+                              .join(', ')
+                          : 'None reached in 2-hop cascade'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>SIGNOR negative rebound loops</dt>
+                      <dd>{stressResult.blueprint.rebound_loop_count}</dd>
+                    </div>
+                    {stressResult.blueprint.ukb_cis_pqtl_instrument && (
+                      <div>
+                        <dt>UKB-PPP cis-pQTL MR instrument</dt>
+                        <dd>{stressResult.blueprint.ukb_cis_pqtl_instrument}</dd>
+                      </div>
+                    )}
+                    {stressResult.blueprint.empirical_crispri && (
+                      <div>
+                        <dt>Empirical CRISPRi knockdown ({stressResult.blueprint.empirical_crispri.primary_cell_line})</dt>
+                        <dd>
+                          {stressResult.blueprint.empirical_crispri.de_gene_count} DE genes, {stressResult.blueprint.empirical_crispri.aging_genes_shifted} aging genes shifted, SASP {stressResult.blueprint.empirical_crispri.senmayo_down} down / {stressResult.blueprint.empirical_crispri.senmayo_up} up
+                          {stressResult.blueprint.empirical_crispri.signor_tested > 0
+                            ? `, SIGNOR ${stressResult.blueprint.empirical_crispri.signor_concordant}/${stressResult.blueprint.empirical_crispri.signor_tested} concordant`
+                            : ''}
+                        </dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>Mouse model strategy (non-human)</dt>
+                      <dd>{stressResult.blueprint.preclinical_mouse_strategy}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+      </div>
     )}
   </>;
 }
