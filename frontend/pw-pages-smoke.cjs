@@ -6,7 +6,7 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 
 const root = path.join(__dirname, 'pages-dist');
-const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png'};
+const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.csv':'text/csv', '.txt':'text/plain'};
 
 async function serve() {
   const server = http.createServer((request, response) => {
@@ -1232,9 +1232,11 @@ async function inspectLayouts(page, base) {
     await page.getByRole('heading', {name:/2-hop compound directional reversibility and repurposing/}).waitFor();
     await page.getByRole('heading', {name:/Upstream SIGNOR master regulators/}).waitFor();
     await page.getByRole('tab', {name:'Bidirectional DEG signature (Up + Down)', exact:true}).click();
-    await page.getByRole('button', {name:'Load sample DESeq2 CSV', exact:true}).click();
-    await page.locator('.deg-config-meta').getByText(/sample_deseq2_aging\.csv/).waitFor();
-    await page.locator('.deg-config-meta').getByText('10 Up', {exact:true}).waitFor();
+    await page.getByRole('button', {name:'Try demo data', exact:true}).click();
+    await page.locator('.deg-config-meta').getByText(/peters2015_human_blood_aging_deg\.csv/).waitFor();
+    await page.locator('.deg-config-meta').getByText('54 Up', {exact:true}).waitFor();
+    await page.locator('.deg-config-meta').getByText('68 Down', {exact:true}).waitFor();
+    await page.locator('.demo-banner').getByRole('link', {name:'doi:10.1038/ncomms9570'}).waitFor();
     await page.getByRole('button', {name:/mTOR hyperactivation vs autophagy/}).click();
     await page.getByRole('heading', {name:/Bidirectional 2-hop causal compound reversal/}).waitFor();
     await page.getByRole('tab', {name:/Master regulators/}).click();
