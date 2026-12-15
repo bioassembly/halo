@@ -268,7 +268,7 @@ TOOLS = [
     },
     {
         "name": "halo.stress_test",
-        "description": "Run HALO's deterministic 10-point adversarial target stress test and wet-lab / Phase 1-2 trial blueprint for inhibiting or activating any human aging gene (human causal SMR genetics, clinical trial scope, plasma aging direction, ClinicalTrials.gov stops, DepMap/LOEUF/safety liabilities, HPA single-cell toxicity, AlphaFold v6 structural order, mRNA-vs-plasma concordance, non-human IMPC/MGI mouse KO viability and SIGNOR feedback rebound).",
+        "description": "Run HALO's deterministic 10-point target risk check and wet-lab / Phase 1-2 trial blueprint for inhibiting or activating any human aging gene (human causal SMR genetics, clinical trial scope, plasma aging direction, ClinicalTrials.gov stops, DepMap/LOEUF/safety liabilities, HPA single-cell toxicity, AlphaFold v6 structural order, mRNA-vs-plasma concordance, non-human IMPC/MGI mouse KO viability and SIGNOR feedback rebound).",
         "inputSchema": {
             "type": "object",
             "properties": {

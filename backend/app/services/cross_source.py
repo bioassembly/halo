@@ -4923,7 +4923,7 @@ def build_target_dossier(payload: dict, gene: str) -> dict:
         "## 5. Sources and Research-Use Notice",
         "Generated deterministically from HALO pinned releases: GenAge 21 (CC BY 3.0), CellAge 3 & CellSignatures (CC BY 3.0), SenMayo 2022 (CC BY 4.0), LongevityMap 3 (CC BY 3.0), DrugAge 5 (CC BY 3.0), BioGRID 4.4.244 (MIT), Reactome 98 (CC0), SIGNOR 4.0 (CC BY 4.0), Open Targets Platform 26.09 (CC0 1.0) and NCBI ClinVar (Public Domain). Research catalogue only; not for clinical decision-making.",
         "",
-        "## 6. Adversarial Stress Test & Experimental Blueprint",
+        "## 6. Target Risk Check & Experimental Blueprint",
         f"- **Default perturbation audited:** Inhibit {sym}",
         f"- **Overall verdict:** `{st_res['verdict']}` ({st_res['counts']['pass']} pass, {st_res['counts']['caution']} caution, {st_res['counts']['fail']} fail, {st_res['counts']['unknown']} unmeasured)",
         f"- **Summary:** {st_res['summary']}",

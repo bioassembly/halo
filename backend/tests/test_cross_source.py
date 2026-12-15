@@ -983,11 +983,15 @@ def test_adversarial_target_stress_test_and_trial_blueprint():
     assert by_id(mtor)["signaling_rebound"]["status"] == "caution"
     assert mtor["blueprint"]["rebound_loop_count"] == 2
 
-    # Markdown dossier includes Section 6 Adversarial Stress Test & Experimental Blueprint
+    # Markdown dossier includes Section 6 Target Risk Check & Experimental Blueprint
     bcl_md = client.get("/api/v1/targets/BCL2L1/dossier", params={"format": "markdown"})
     assert bcl_md.status_code == 200
-    assert "## 6. Adversarial Stress Test & Experimental Blueprint" in bcl_md.text
+    assert "## 6. Target Risk Check & Experimental Blueprint" in bcl_md.text
     assert "476.1" in bcl_md.text
+
+    # Alias route /risk-check matches /stress-test
+    bcl_alias = client.get("/api/v1/targets/BCL2L1/risk-check", params={"action": "inhibit"})
+    assert bcl_alias.status_code == 200 and bcl_alias.json() == bcl
 
     assert client.get("/api/v1/targets/NOT_A_GENE/stress-test").status_code == 404
 

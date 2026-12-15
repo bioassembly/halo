@@ -309,7 +309,7 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
 
     lines.push(
       '',
-      '## 6. Adversarial Stress Test & Experimental Blueprint',
+      '## 6. Target Risk Check & Experimental Blueprint',
       `- **Default perturbation audited:** Inhibit ${sym}`,
       `- **Overall verdict:** \`${stRes.verdict}\` (${stRes.counts.pass} pass, ${stRes.counts.caution} caution, ${stRes.counts.fail} fail, ${stRes.counts.unknown} unmeasured)`,
       `- **Summary:** ${stRes.summary}`,

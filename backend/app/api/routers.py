@@ -350,6 +350,7 @@ def get_target_dossier(gene: str, format: Literal["json", "markdown"] = "json"):
     return dossier
 
 
+@targets_rt.get("/{gene}/risk-check")
 @targets_rt.get("/{gene}/stress-test")
 def get_target_stress_test(gene: str, action: Literal["inhibit", "activate"] = "inhibit"):
     payload, _ = cached_cross_source(DB)

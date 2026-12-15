@@ -23,7 +23,11 @@ export function atlasSelectionPath(ids: Iterable<string>, only: boolean, query =
 }
 
 export function entityPath(id: string, edge?: string, pmid?: string) {
-  const fragment = !edge ? '' : edge === 'stress-test' ? '#stress-test' : '#record-' + encodeURIComponent(edge);
+  const fragment = !edge
+    ? ''
+    : (edge === 'risk-check' || edge === 'stress-test')
+      ? '#risk-check'
+      : '#record-' + encodeURIComponent(edge);
   const params = new URLSearchParams({ id });
   if (pmid) params.set('pmid', pmid);
   return sitePath('entity/?' + params + fragment);

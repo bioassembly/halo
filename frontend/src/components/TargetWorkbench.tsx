@@ -1010,14 +1010,14 @@ export default function TargetWorkbench() {
             </div>
 
             {selectedStress && (
-              <div className="td-stress-bar" aria-label="Adversarial stress test verdict">
+              <div className="td-stress-bar" aria-label="Target risk check verdict">
                 <span className={`td-stress-pill td-stress-${selectedStress.verdict}`}>
                   {selectedStress.verdict === 'ready' ? 'Ready' : selectedStress.verdict === 'caution' ? 'Caution' : 'High risk'}
                 </span>
                 <span className="td-stress-counts">
                   {selectedStress.counts.fail} fail, {selectedStress.counts.caution} caution, {selectedStress.counts.pass} pass
                 </span>
-                <a href={entityPath(selectedTarget.id, 'stress-test')}>Open full stress test &amp; blueprint</a>
+                <a href={entityPath(selectedTarget.id, 'risk-check')}>Open full risk check &amp; blueprint</a>
               </div>
             )}
 

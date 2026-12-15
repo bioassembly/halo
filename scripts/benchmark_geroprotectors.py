@@ -673,9 +673,9 @@ def render_markdown(res: dict) -> str:
         + ", ".join(f"**{r['symbol']}** (`{r['top_mortality_cpg']}`)" for r in audit["mortality_cpg_exemplars"])
         + ".",
         "",
-        "## 5. HALO-Bench: Stress-Test, UKB-PPP cis-pQTLs, CRISPRi Perturb-seq & Combination Safety",
+        "## 5. HALO-Bench: Target Risk Check, UKB-PPP cis-pQTLs, CRISPRi Perturb-seq & Combination Safety",
         "",
-        "### 5A. Adversarial 10-Point Target Stress-Test Distribution (Inhibition Mode)",
+        "### 5A. 10-Point Target Risk Check Distribution (Inhibition Mode)",
         "",
         f"- Across all **1,060 HALO genes**: **{res['halo_bench']['stress_test_all_verdicts']['ready']} ready**, **{res['halo_bench']['stress_test_all_verdicts']['caution']} caution**, **{res['halo_bench']['stress_test_all_verdicts']['high_risk']} high risk**.",
         f"- Across the **255 clinical-stage targets**: **{res['halo_bench']['stress_test_clinical_verdicts']['ready']} ready**, **{res['halo_bench']['stress_test_clinical_verdicts']['caution']} caution**, **{res['halo_bench']['stress_test_clinical_verdicts']['high_risk']} high risk**.",

@@ -100,9 +100,9 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 - Coverage: **453** of 1,060 HALO genes (**55** epigenome-wide significant all-cause mortality CpG genes in N=18,413 Generation Scotland `coxme` models, **23** Horvath 2013 pan-tissue 353-CpG clock genes including `PRKAA2` and `CLOCK`, **74** Bernabeu `cAge` clock genes, **265** linear age-EWAS genes and **289** non-linear `CpG^2` age-EWAS genes including `MTOR`, `MIF`, `CDKN1A` and `BCL2L1`).
 - Strongest human all-cause mortality DNA methylation loci in HALO: **NFE2L1** (`cg27050612:HR=0.12`), **RRM2** (`cg01695954:HR=0.19`), **HIPK2** (`cg25748521:HR=0.19`), **NADK** (`cg09182189:HR=0.19`), **GRK6** (`cg23327334:HR=0.19`), **HSPB1** (`cg07571951:HR=5.00`), **LMNA** (`cg18844158:HR=0.20`), **NCOR2** (`cg26905523:HR=0.21`).
 
-## 5. HALO-Bench: Stress-Test, UKB-PPP cis-pQTLs, CRISPRi Perturb-seq & Combination Safety
+## 5. HALO-Bench: Target Risk Check, UKB-PPP cis-pQTLs, CRISPRi Perturb-seq & Combination Safety
 
-### 5A. Adversarial 10-Point Target Stress-Test Distribution (Inhibition Mode)
+### 5A. 10-Point Target Risk Check Distribution (Inhibition Mode)
 
 - Across all **1,060 HALO genes**: **154 ready**, **642 caution**, **264 high risk**.
 - Across the **255 clinical-stage targets**: **33 ready**, **141 caution**, **81 high risk**.

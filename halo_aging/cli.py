@@ -54,7 +54,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_table.add_argument("name", help="Table stem (e.g. human-aging-transcriptomics, nia-itp-outcomes).")
     p_table.add_argument("--limit", type=int, default=10)
 
-    p_stress = sub.add_parser("stress-test", help="Run HALO's 10-point adversarial target stress test and trial blueprint.")
+    p_stress = sub.add_parser(
+        "risk-check",
+        aliases=["stress-test"],
+        help="Run HALO's 10-point target risk check and wet-lab / trial blueprint.",
+    )
     p_stress.add_argument("gene", help="Human gene symbol, HALO ID or NCBI Gene ID (e.g. BCL2L1, IL1R1, FOXO3).")
     p_stress.add_argument("--action", choices=["inhibit", "activate"], default="inhibit")
     return parser
@@ -151,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(" ", row)
         return 0
 
-    if args.command == "stress-test":
+    if args.command in ("risk-check", "stress-test"):
         res = client.stress_test(args.gene, action=args.action)
         if "error" in res:
             print(res["error"], file=sys.stderr)

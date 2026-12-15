@@ -30,7 +30,7 @@ function formatStage(stage: string | null | undefined) {
 
 function initialTabFromHash(): ProfileTab {
   if (typeof location === 'undefined') return 'overview';
-  if (location.hash === '#stress-test') return 'stress';
+  if (location.hash === '#risk-check' || location.hash === '#stress-test') return 'stress';
   if (location.hash === '#physical-interactions' || location.hash.startsWith('#record-biogrid-')) {
     return 'network';
   }
@@ -54,7 +54,7 @@ export default function EntityIsland() {
 
   useEffect(() => {
     const onHash = () => {
-      if (location.hash === '#stress-test') setTab('stress');
+      if (location.hash === '#risk-check' || location.hash === '#stress-test') setTab('stress');
       else if (location.hash === '#physical-interactions' || location.hash.startsWith('#record-biogrid-')) setTab('network');
     };
     window.addEventListener('hashchange', onHash);
@@ -286,7 +286,7 @@ export default function EntityIsland() {
           </button>
         )}
         <button type="button" role="tab" aria-selected={tab === 'stress'} onClick={() => setTab('stress')}>
-          Stress test &amp; blueprint
+          Risk check
         </button>
       </div>
     )}
@@ -1172,11 +1172,11 @@ export default function EntityIsland() {
     )}
 
     {isGene && tab === 'stress' && (
-      <div id="stress-test" className="stress-panel">
+      <div id="risk-check" className="stress-panel">
         {!cross ? (
-          <p role="status">Loading adversarial stress test...</p>
+          <p role="status">Loading target risk check...</p>
         ) : !stressResult ? (
-          <p role="alert">Stress-test profile unavailable for this gene.</p>
+          <p role="alert">Risk check profile unavailable for this gene.</p>
         ) : (
           <>
             <div className="stress-header">
@@ -1208,9 +1208,12 @@ export default function EntityIsland() {
             </div>
 
             <section className="section-block" aria-labelledby="stress-checks-heading">
-              <h2 id="stress-checks-heading">10-point adversarial target audit</h2>
+              <h2 id="stress-checks-heading">10-point target risk check</h2>
+              <p className="section-note">
+                Checks 10 ways inhibiting or activating this gene could fail in humans across genetics, existing drugs, clinical trial stops, single-cell toxicity, 3D protein order, blood biomarkers and signaling feedback.
+              </p>
               <div className="table-scroll">
-                <table className="data-table stress-table" aria-label="10-point adversarial target stress test">
+                <table className="data-table stress-table" aria-label="10-point target risk check">
                   <thead>
                     <tr>
                       <th scope="col">Check</th>

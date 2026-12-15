@@ -13,8 +13,8 @@ HALO (**Hallmarks of Aging Linked Ontology**) is an open web workbench and datas
 You do not need to install anything to explore HALO. Try any of these on the live site:
 
 1. **See the whole map of human aging ([Gene Atlas](https://bioassembly.github.io/halo/)):** The atlas opens colored by *Senescence effect*, and you can switch the `Color genes by` menu across 9 lenses (including *Clinical druggability*, *Blood plasma aging*, *DNA methylation clocks*, and *AlphaFold 3D structure*). Click any dot to open its zoomable, full-screenable 360-degree connection map alongside a structured gene summary card.
-2. **Inspect and stress-test a famous aging gene ([FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3) or [BCL2L1](https://bioassembly.github.io/halo/entity/?id=gene%3Abcl2l1#stress-test)):** Browse five clean tabs covering aging studies, causal signaling, clinical drugs and safety, organ/single-cell expression, and HALO's deterministic **10-point Adversarial Target Stress-Test & Trial Blueprint** (for example, catching `BCL2L1` platelet toxicity at 476.1 nCPM, human `Age*Sex` dimorphism, and empirical CRISPRi knockdown readouts).
-3. **Narrow 1,060 genes down to realistic drug targets ([Targets](https://bioassembly.github.io/halo/targets/)):** Filter for genes that have non-oncology clinical drugs, UK Biobank cis-pQTL Mendelian randomization instruments, empirical Replogle 2022 CRISPRi knockdown profiles, zero safety flags, blood plasma biomarkers, and no stopped clinical trials. Click any row to preview its stress-test verdict or download a Markdown dossier.
+2. **Inspect and risk-check a famous aging gene ([FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3) or [BCL2L1](https://bioassembly.github.io/halo/entity/?id=gene%3Abcl2l1#risk-check)):** Browse five clean tabs covering aging studies, causal signaling, clinical drugs and safety, organ/single-cell expression, and HALO's deterministic **10-point Target Risk Check & Trial Blueprint** (for example, catching `BCL2L1` platelet toxicity at 476.1 nCPM, human `Age*Sex` dimorphism, and empirical CRISPRi knockdown readouts).
+3. **Narrow 1,060 genes down to realistic drug targets ([Targets](https://bioassembly.github.io/halo/targets/)):** Filter for genes that have non-oncology clinical drugs, UK Biobank cis-pQTL Mendelian randomization instruments, empirical Replogle 2022 CRISPRi knockdown profiles, zero safety flags, blood plasma biomarkers, and no stopped clinical trials. Click any row to preview its risk-check verdict or download a Markdown dossier.
 4. **Simulate any of 653 clinical drugs or audit a two-drug combination ([Signaling](https://bioassembly.github.io/halo/cascade/)):** Trace 1 to 2 signaling steps downstream of any curated SIGNOR modulator or Open Targets/ChEMBL clinical drug (such as `sirolimus`, `ANAKINRA`, or `BEMPEDOIC ACID`), compare against empirical human CRISPRi knockdowns, and run a **Combination Safety & Toxicity Overlap Audit** on pairs like `Navitoclax + Dasatinib-like` or `Anakinra + Rapamycin`.
 5. **Explore organ aging, sex dimorphism, and translational case studies ([Organs](https://bioassembly.github.io/halo/organs/)):** Compare aging biology across 10 human organs, inspect 196 human `Age*Sex` dimorphic plasma proteins (UKB-PPP N=54,219) strictly separated from 54 non-human NIA ITP mouse cohorts, and launch 4 reproducible one-click case studies.
 6. **Analyze your own gene list or RNA-seq table ([Enrich](https://bioassembly.github.io/halo/enrich/)):** Paste a list of genes or load a `DESeq2` / `edgeR` / `Scanpy` CSV right in your browser (nothing is uploaded) to find aging pathways, SASP markers, UKB cis-pQTL / CRISPRi overlaps, and drugs predicted to reverse the signature.
@@ -28,7 +28,7 @@ Tip: Press **`Ctrl+K`** (or **`/`**) on any page to jump straight to any gene, d
 | Page | Question it answers |
 | --- | --- |
 | **[Atlas (`/`)](https://bioassembly.github.io/halo/)** | How do all 1,060 human aging genes connect physically and causally, colored by senescence effect by default with 9 multi-omic overlays? |
-| **[Gene profile (`/entity/`)](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor)** | Five-tab gene dossier: aging studies, causal neighbors, drugs and trial failures, multi-omic/CRISPRi/single-cell expression, and a deterministic 10-point **Stress test & trial blueprint**. |
+| **[Gene profile (`/entity/`)](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor)** | Five-tab gene dossier: aging studies, causal neighbors, drugs and trial failures, multi-omic/CRISPRi/single-cell expression, and a deterministic 10-point **Risk check** with wet-lab / trial blueprint. |
 | **[Targets (`/targets/`)](https://bioassembly.github.io/halo/targets/)** | Filter all 1,060 genes by clinical drugs, UKB-PPP cis-pQTLs, Replogle 2022 CRISPRi knockdowns, plasma/mRNA/DNAm biomarkers, and safety. Includes a persistent **Shortlist** drawer and Markdown dossiers. |
 | **[Signaling (`/cascade/`)](https://bioassembly.github.io/halo/cascade/)** | Simulate 1-to-2-hop causal cascades for any gene, 226 SIGNOR modulators, or 653 ChEMBL clinical drugs, with empirical CRISPRi checks and a **Combination Safety & Toxicity Overlap Audit**. |
 | **[Crosstalk (`/crosstalk/`)](https://bioassembly.github.io/halo/crosstalk/)** | How do the 14 aging processes talk to each other, where are the 225 signaling feedback loops, and which genes link aging hallmarks to 12 major age-related diseases? |
@@ -72,8 +72,8 @@ halo-aging summary
 # Inspect one human aging gene across all layers
 halo-aging gene FOXO3
 
-# Run HALO's 10-point adversarial target stress test & wet-lab / trial blueprint
-halo-aging stress-test BCL2L1 --action inhibit
+# Run HALO's 10-point target risk check & wet-lab / trial blueprint
+halo-aging risk-check BCL2L1 --action inhibit
 
 # Find non-oncology, non-essential, zero-safety-flag, plasma-aligned targets (or filter by cis-pQTL / Perturb-seq)
 halo-aging query --non-oncology --non-essential --zero-safety --plasma-aligned --no-trial-failures

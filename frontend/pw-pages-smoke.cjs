@@ -1249,7 +1249,7 @@ async function inspectLayouts(page, base) {
     await page.getByRole('button', {name:'Details', exact:true}).first().click();
     const targetDialog = page.getByRole('dialog', {name:/Target profile for/});
     await targetDialog.waitFor();
-    await targetDialog.getByRole('link', {name:'Open full stress test & blueprint', exact:true}).waitFor();
+    await targetDialog.getByRole('link', {name:'Open full risk check & blueprint', exact:true}).waitFor();
     await page.getByRole('button', {name:'Close target details', exact:true}).click();
     await presetSelect.selectOption('Approved-drug, non-essential targets with human genetics');
     await page.getByText(/21 human aging targets/).waitFor();
@@ -1306,9 +1306,9 @@ async function inspectLayouts(page, base) {
     await page.getByRole('tab', {name:/Expression & mouse model/}).click();
     await page.getByRole('heading', {name:'Human single-cell cell-type expression (HPA 26.0, CC BY 4.0)'}).waitFor();
     await page.getByText('platelets', {exact:true}).waitFor();
-    await page.goto(new URL('entity/?id=gene%3Abcl2l1#stress-test', base).href);
-    await page.getByRole('heading', {name:'10-point adversarial target audit', exact:true}).waitFor();
-    const stTable = page.getByRole('table', {name:'10-point adversarial target stress test'});
+    await page.goto(new URL('entity/?id=gene%3Abcl2l1#risk-check', base).href);
+    await page.getByRole('heading', {name:'10-point target risk check', exact:true}).waitFor();
+    const stTable = page.getByRole('table', {name:'10-point target risk check'});
     assert.equal(await stTable.locator('tbody tr').count(), 10);
     await stTable.getByText(/476\.1 nCPM/).first().waitFor();
     await page.getByRole('heading', {name:'Wet-Lab & Phase 1/2 Trial Blueprint', exact:true}).waitFor();

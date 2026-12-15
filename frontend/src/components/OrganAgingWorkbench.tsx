@@ -352,7 +352,7 @@ export default function OrganAgingWorkbench() {
                     <th scope="col">HPA peak cell</th>
                     <th scope="col">Plasma / UKB cis-pQTL</th>
                     <th scope="col">CRISPRi knockdown</th>
-                    <th scope="col">Stress test</th>
+                    <th scope="col">Risk check</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -385,7 +385,7 @@ export default function OrganAgingWorkbench() {
                             : 'Not screened'}
                         </td>
                         <td>
-                          <a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#stress-test`)}>Run stress test</a>
+                          <a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#risk-check`)}>Run risk check</a>
                         </td>
                       </tr>
                     );
@@ -450,7 +450,7 @@ export default function OrganAgingWorkbench() {
                         <td>{u.has_cis_pqtl ? (u.cis_pqtl_rsid ?? 'cis-pQTL') : 'None'}</td>
                         <td>{u.gtex_coloc_count > 0 ? `${u.gtex_coloc_count} tissues` : 'None'}</td>
                         <td>{t.clinical?.clinical_drug_count ? `${formatStage(t.clinical.max_clinical_stage)} (${t.clinical.clinical_drug_count})` : 'Preclinical'}</td>
-                        <td><a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#stress-test`)}>Stress test</a></td>
+                        <td><a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#risk-check`)}>Risk check</a></td>
                       </tr>
                     );
                   })}
@@ -514,7 +514,7 @@ export default function OrganAgingWorkbench() {
               BCL-xL (<code>BCL2L1</code>) is one of the most cited senolytic targets, yet clinical trials with navitoclax hit dose-limiting platelet toxicity. HALO flags this immediately from Human Protein Atlas 26.0 single-cell expression (<code>BCL2L1</code> at {caseStats.bclPlatelet.toFixed(1)} nCPM in human platelets) and catches the stacked platelet overlap when paired with dasatinib (<code>SRC</code> 107.7 nCPM).
             </p>
             <div className="case-actions">
-              <a href={sitePath('entity/?id=gene%3Abcl2l1#stress-test')}>Open BCL2L1 stress test</a>
+              <a href={sitePath('entity/?id=gene%3Abcl2l1#risk-check')}>Open BCL2L1 risk check</a>
               <a href={sitePath('cascade/?tab=combo&a=stack%3Ainhibit%3ABCL2%2Cinhibit%3ABCL2L1&b=stack%3Ainhibit%3ASRC%2Cinhibit%3AABL1')}>Audit Navitoclax + Dasatinib stack</a>
             </div>
           </article>
@@ -526,7 +526,7 @@ export default function OrganAgingWorkbench() {
               Across HALO, {caseStats.discordantCount} human aging genes (including <code>MIF</code> and <code>AKR1B1</code>) age in opposite directions between whole-blood mRNA (Peters 2015, N=14,983) and circulating plasma protein (Oh 2023, N=3,774). Using whole-blood RNA as a clinical pharmacodynamic proxy for these targets flips the aging direction.
             </p>
             <div className="case-actions">
-              <a href={sitePath('entity/?id=gene%3Amif#stress-test')}>Open MIF stress test</a>
+              <a href={sitePath('entity/?id=gene%3Amif#risk-check')}>Open MIF risk check</a>
               <a href={sitePath('targets/?transcriptomics=plasma_discordant')}>View all {caseStats.discordantCount} discordant genes</a>
             </div>
           </article>
