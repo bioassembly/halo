@@ -53,6 +53,7 @@ export default function GraphMapIsland() {
   const nextFocus = useRef<'gene' | 'network'>();
   const [networkOpened, setNetworkOpened] = useState(false);
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+  const [demoNote, setDemoNote] = useState(false);
 
   useEffect(() => {
     setPinnedIds(new Set(readShortlist().map(g => g.id)));
@@ -235,6 +236,18 @@ export default function GraphMapIsland() {
           </li>)}</ul> : <p>No matching nodes.</p>}
         </div>}
       </div>
+      <button
+        type="button"
+        className="demo-btn"
+        disabled={!data}
+        title="Inspect MTOR in the 360-degree radial connection viewer"
+        onClick={() => {
+          choose('gene:mtor');
+          setDemoNote(true);
+        }}
+      >
+        Try demo data
+      </button>
       <div className="map-counts" role="status">{data && <>
         <span><strong>{data.genes.toLocaleString('en-US')}</strong> genes</span>
         <span><strong>{data.records.toLocaleString('en-US')}</strong> source records</span>
@@ -246,6 +259,17 @@ export default function GraphMapIsland() {
         <option value="aging">Aging records</option>
       </select></label>}
     </div>
+    {demoNote && (
+      <div className="demo-banner" role="status">
+        <span>
+          Demo loaded: MTOR hub kinase in the 360-degree radial viewer. Sources: SIGNOR 4.0 (Lo Surdo et al., 2023,{' '}
+          <a href="https://doi.org/10.1093/nar/gkac883" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac883</a>), BioGRID 4.4.244 (Oughtred et al., 2021,{' '}
+          <a href="https://doi.org/10.1002/pro.3978" target="_blank" rel="noopener noreferrer">doi:10.1002/pro.3978</a>), and CellAge 3 (Avelar et al., 2020,{' '}
+          <a href="https://doi.org/10.1186/s13059-020-01990-9" target="_blank" rel="noopener noreferrer">doi:10.1186/s13059-020-01990-9</a>).
+        </span>
+        <button type="button" onClick={() => setDemoNote(false)}>Dismiss</button>
+      </div>
+    )}
 
     <div className={`graph-workspace${active ? ' has-selection' : ''}`}>
       <div className="graph-stage">

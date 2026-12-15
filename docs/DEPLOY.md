@@ -2,6 +2,14 @@
 
 GitHub Actions builds and deploys the public Astro catalogue to [GitHub Pages](https://bioassembly.github.io/halo/). The public data comes from the pinned releases in the repository. See the [contributor guide](../CONTRIBUTING.md#github-pages) for setup.
 
+## Cloudflare Web Analytics (GitHub Pages)
+
+HALO supports cookieless aggregate page-view analytics via Cloudflare Web Analytics without cookie banners or external requests on localhost/CI:
+
+1. In the Cloudflare dashboard (`Analytics & Logs -> Web Analytics`), add `bioassembly.github.io` and copy the beacon `token` from the snippet (`{"token": "..."}`).
+2. In GitHub (`Settings -> Secrets and variables -> Actions -> Variables`), add a repository variable named `PUBLIC_CF_ANALYTICS_TOKEN` with that token.
+3. Re-run or push to `main`. `.github/workflows/ci.yml` passes `PUBLIC_CF_ANALYTICS_TOKEN` into `make pages`, and `BaseLayout.astro` loads the Cloudflare beacon only when `location.hostname === 'bioassembly.github.io'`. Local servers, offline builds, and CI tests emit zero external requests.
+
 ## Development server
 
 Run `make run` from the project root and open the local site. Run `make setup` to install dependencies and build assets without starting the server. Set `PORT` to change the listen port or `HALO_DB_PATH` to select a separate database.

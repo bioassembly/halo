@@ -14,6 +14,7 @@ export default function SearchIsland() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const [demoNote, setDemoNote] = useState(false);
   const request = useRef(0);
 
   const run = async (term: string, offset = 0, save = true) => {
@@ -69,8 +70,32 @@ export default function SearchIsland() {
       <label htmlFor="query">Gene or research question</label>
       <div><input id="query" type="search" value={query} placeholder="Gene symbol, gene pair or question" onChange={e => setQuery(e.target.value)}
         maxLength={1000} disabled={!ready} required />
-        <button disabled={!ready || loading || !query.trim()}>Search</button></div>
+        <button disabled={!ready || loading || !query.trim()}>Search</button>
+        <button
+          type="button"
+          className="demo-btn"
+          disabled={!ready || loading}
+          title="Run an example pair query (MTOR + RICTOR)"
+          onClick={() => {
+            setQuery('MTOR + RICTOR');
+            setDemoNote(true);
+            void run('MTOR + RICTOR');
+          }}
+        >
+          Try demo data
+        </button></div>
     </form>
+    {demoNote && (
+      <div className="demo-banner" role="status">
+        <span>
+          Demo loaded: Curated records linking MTOR and RICTOR. Sources: BioGRID 4.4.244 (Oughtred et al., 2021,{' '}
+          <a href="https://doi.org/10.1002/pro.3978" target="_blank" rel="noopener noreferrer">doi:10.1002/pro.3978</a>), GenAge 21 (de Magalhaes and Toren, 2024,{' '}
+          <a href="https://doi.org/10.1093/nar/gkad927" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkad927</a>), and CellAge 3 (Avelar et al., 2020,{' '}
+          <a href="https://doi.org/10.1186/s13059-020-01990-9" target="_blank" rel="noopener noreferrer">doi:10.1186/s13059-020-01990-9</a>).
+        </span>
+        <button type="button" onClick={() => setDemoNote(false)}>Dismiss</button>
+      </div>
+    )}
     <div className="search-examples" aria-label="Example searches">
       {examples.map(example => <button type="button" key={example} disabled={!ready || loading} onClick={() => {
         setQuery(example);

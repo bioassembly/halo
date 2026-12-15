@@ -43,6 +43,7 @@ export default function CrosstalkWorkbench() {
   const [cross, setCross] = useState<CrossSourceIndex>();
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<ViewTab>('matrix');
+  const [demoNote, setDemoNote] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -81,7 +82,29 @@ export default function CrosstalkWorkbench() {
       <button type="button" aria-pressed={tab === 'diseases'} onClick={() => switchTab('diseases')}>
         Age-related disease proxies ({analysis.ageDiseases.length})
       </button>
+      <button
+        type="button"
+        className="demo-btn"
+        style={{ marginLeft: 'auto' }}
+        title="Jump to the 14x12 age-related disease proxy matrix and 138 pleiotropic targets"
+        onClick={() => {
+          switchTab('diseases');
+          setDemoNote(true);
+        }}
+      >
+        Try demo data
+      </button>
     </div>
+    {demoNote && (
+      <div className="demo-banner" role="status">
+        <span>
+          Demo loaded: 14 aging hallmarks mapped to 12 major human age-related diseases (138 pleiotropic multi-disease genes). Sources: Open Targets Platform 26.09 (Ochoa et al., 2023,{' '}
+          <a href="https://doi.org/10.1093/nar/gkac1046" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac1046</a>) and Reactome 98 (Milacic et al., 2024,{' '}
+          <a href="https://doi.org/10.1093/nar/gkad1025" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkad1025</a>).
+        </span>
+        <button type="button" onClick={() => setDemoNote(false)}>Dismiss</button>
+      </div>
+    )}
 
     {tab === 'matrix' && <HallmarkMatrixView analysis={analysis} />}
     {tab === 'loops' && <FeedbackLoopsView analysis={analysis} />}

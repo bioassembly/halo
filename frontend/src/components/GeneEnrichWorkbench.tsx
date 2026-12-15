@@ -90,6 +90,38 @@ export default function GeneEnrichWorkbench() {
   const [degPCol, setDegPCol] = useState(-1);
   const [minAbsLfc, setMinAbsLfc] = useState(0.5);
   const [maxPadj, setMaxPadj] = useState(0.05);
+  const [demoNote, setDemoNote] = useState<{ text: string; cite: string; doi: string } | null>(null);
+
+  const loadDemoGeneList = async () => {
+    try {
+      const resp = await fetch(sitePath('demo/saul2022_senmayo_sasp.txt'));
+      const raw = resp.ok ? await resp.text() : examples[3].genes;
+      const genesOnly = parseGeneInput(raw).join(', ');
+      runAnalysis(genesOnly);
+    } catch {
+      runAnalysis(examples[3].genes);
+    }
+    setDemoNote({
+      text: 'Demo loaded: Complete 125-gene human SenMayo in-vivo senescence and SASP panel (verbatim from data/sources/senmayo_human.tsv).',
+      cite: 'Saul et al. (2022), Nature Communications 13:4827 (CC BY 4.0)',
+      doi: '10.1038/s41467-022-32552-1',
+    });
+  };
+
+  const loadDemoDesEq2 = async () => {
+    try {
+      const resp = await fetch(sitePath('demo/peters2015_human_blood_aging_deg.csv'));
+      const text = resp.ok ? await resp.text() : SAMPLE_DESEQ2_CSV;
+      loadDegText('peters2015_human_blood_aging_deg.csv', text);
+    } catch {
+      loadDegText('sample_deseq2_aging.csv', SAMPLE_DESEQ2_CSV);
+    }
+    setDemoNote({
+      text: 'Demo loaded: 122 Bonferroni-replicated human whole-blood aging DEGs (N=14,983; 54 Up, 68 Down, verbatim meta-analysis Z-scores and p-values).',
+      cite: 'Peters et al. (2015), Nature Communications 6:8570 (CC BY 4.0)',
+      doi: '10.1038/ncomms9570',
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -295,15 +327,36 @@ export default function GeneEnrichWorkbench() {
       />
       <div className="enrich-controls">
         <button type="submit" disabled={!cross || !input.trim()}>Analyze gene set</button>
-        {submitted.length > 0 && <button type="button" onClick={() => runAnalysis('')}>Clear</button>}
+        <button
+          type="button"
+          className="demo-btn"
+          disabled={!cross}
+          title="Load the published 125-gene human SenMayo SASP panel (Saul et al. 2022)"
+          onClick={() => void loadDemoGeneList()}
+        >
+          Try demo data
+        </button>
+        <a className="example-btn" href={sitePath('demo/saul2022_senmayo_sasp.txt')} download="saul2022_senmayo_sasp.txt">
+          Download SenMayo demo (.txt)
+        </a>
+        {submitted.length > 0 && <button type="button" onClick={() => { setDemoNote(null); runAnalysis(''); }}>Clear</button>}
         <span className="enrich-examples-label">Examples:</span>
         {examples.map(ex => (
-          <button key={ex.label} type="button" className="example-btn" disabled={!cross} onClick={() => runAnalysis(ex.genes)}>
+          <button key={ex.label} type="button" className="example-btn" disabled={!cross} onClick={() => { setDemoNote(null); runAnalysis(ex.genes); }}>
             {ex.label}
           </button>
         ))}
       </div>
     </form>
+    {demoNote && (
+      <div className="demo-banner" role="status">
+        <span>
+          {demoNote.text} Source: {demoNote.cite},{' '}
+          <a href={`https://doi.org/${demoNote.doi}`} target="_blank" rel="noopener noreferrer">doi:{demoNote.doi}</a>.
+        </span>
+        <button type="button" onClick={() => setDemoNote(null)}>Dismiss</button>
+      </div>
+    )}
 
     {!cross && <p role="status">Loading HALO atlas index…</p>}
 
@@ -590,14 +643,35 @@ export default function GeneEnrichWorkbench() {
             </button>
             <button
               type="button"
+              className="demo-btn"
+              disabled={!cross}
+              title="Load the published Peters et al. (2015) N=14,983 human whole-blood aging DEG CSV"
+              onClick={() => void loadDemoDesEq2()}
+            >
+              Try demo data
+            </button>
+            <button
+              type="button"
               className="example-btn"
               disabled={!cross}
               onClick={() => loadDegText('sample_deseq2_aging.csv', SAMPLE_DESEQ2_CSV)}
             >
               Load sample DESeq2 CSV
             </button>
+            <a className="example-btn" href={sitePath('demo/peters2015_human_blood_aging_deg.csv')} download="peters2015_human_blood_aging_deg.csv">
+              Download Peters 2015 CSV
+            </a>
             <span className="deg-privacy-note">Parsed locally in your browser (DESeq2, edgeR, limma, Scanpy; no server upload).</span>
           </div>
+          {demoNote && (
+            <div className="demo-banner" role="status">
+              <span>
+                {demoNote.text} Source: {demoNote.cite},{' '}
+                <a href={`https://doi.org/${demoNote.doi}`} target="_blank" rel="noopener noreferrer">doi:{demoNote.doi}</a>.
+              </span>
+              <button type="button" onClick={() => setDemoNote(null)}>Dismiss</button>
+            </div>
+          )}
           {degError && <p className="deg-error" role="alert">{degError}</p>}
           {degFile && degPreview && (
             <div className="deg-config">

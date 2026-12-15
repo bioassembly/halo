@@ -60,6 +60,7 @@ function PaperCitation({ pmid }: { pmid: string }) {
 export default function GenePairs() {
   const [terms, setTerms] = useState<[string, string]>();
   const [tab, setTab] = useState<DirectoryTab>('same-paper');
+  const [demoNote, setDemoNote] = useState(false);
   useEffect(() => {
     const read = () => {
       const params = new URLSearchParams(location.search);
@@ -93,7 +94,35 @@ export default function GenePairs() {
         autoComplete="off" spellCheck={false} aria-describedby="pair-input-hint" /></label>
       {terms && <datalist id="pair-gene-symbols">{geneSuggestions.map(name => <option key={name} value={name} />)}</datalist>}
       <button type="submit" disabled={!terms}>Compare genes</button>
+      <button
+        type="button"
+        className="demo-btn"
+        disabled={!terms}
+        title="Compare ATM and CDK2 (directed 2-hop phosphorylation inhibition path)"
+        onClick={() => {
+          setTerms(['ATM', 'CDK2']);
+          const url = new URL(location.href);
+          url.searchParams.set('a', 'ATM');
+          url.searchParams.set('b', 'CDK2');
+          url.searchParams.delete('view');
+          history.pushState(null, '', url);
+          setDemoNote(true);
+        }}
+      >
+        Try demo data
+      </button>
     </form>
+    {demoNote && (
+      <div className="demo-banner" role="status">
+        <span>
+          Demo loaded: ATM vs CDK2 (directed causal inhibition path ATM -&gt; CDKN1B -&gt; CDK2, shared pathways and assays). Sources: SIGNOR 4.0 (Lo Surdo et al., 2023,{' '}
+          <a href="https://doi.org/10.1093/nar/gkac883" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac883</a>), BioGRID 4.4.244 (Oughtred et al., 2021,{' '}
+          <a href="https://doi.org/10.1002/pro.3978" target="_blank" rel="noopener noreferrer">doi:10.1002/pro.3978</a>), and Reactome 98 (Milacic et al., 2024,{' '}
+          <a href="https://doi.org/10.1093/nar/gkad1025" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkad1025</a>).
+        </span>
+        <button type="button" onClick={() => setDemoNote(false)}>Dismiss</button>
+      </div>
+    )}
     <p className="pair-hint" id="pair-input-hint">Use a gene symbol, alias or NCBI Gene ID.</p>
     {unknown.length > 0 ? <p role="alert">No unique atlas gene matches {unknown.map(term => '“' + term + '”').join(', ')}.</p>
       : a && a === b ? <p role="alert">Both entries refer to {first}. Choose a different second gene.</p>

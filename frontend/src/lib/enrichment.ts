@@ -143,7 +143,11 @@ export function benjaminiHochberg(pValues: number[]): number[] {
 export function parseGeneInput(raw: string): string[] {
   const tokens: string[] = [];
   const seen = new Set<string>();
-  for (const piece of raw.split(/[\s,;\t]+/)) {
+  const stripped = raw
+    .split(/\r?\n/)
+    .filter(line => !line.trimStart().startsWith('#'))
+    .join('\n');
+  for (const piece of stripped.split(/[\s,;\t]+/)) {
     const clean = piece.trim();
     if (!clean) continue;
     const key = clean.toLowerCase();
