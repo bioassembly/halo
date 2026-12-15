@@ -248,7 +248,6 @@ export default function CascadeWorkbench() {
   const [screenSearch, setScreenSearch] = useState('');
   const [screenSort, setScreenSort] = useState<ScreenSortKey>('hallmarks');
   const [screenLimit, setScreenLimit] = useState(40);
-  const [demoNote, setDemoNote] = useState<'' | 'single' | 'combo' | 'screen'>('');
 
   useEffect(() => {
     let active = true;
@@ -615,69 +614,7 @@ export default function CascadeWorkbench() {
       >
         Compound screen ({compoundOptions.length})
       </button>
-      <button
-        type="button"
-        className="demo-btn"
-        style={{ marginLeft: 'auto' }}
-        title="Load a curated signaling demonstration for the active tab"
-        onClick={() => {
-          if (tab === 'single') {
-            setMode('compound');
-            setCompound('sirolimus');
-            setDepth(2);
-            setHopFilter('');
-            setStateFilter('');
-            syncSingleUrl('compound', gene, 'sirolimus', action, 2);
-            setDemoNote('single');
-          } else if (tab === 'combo') {
-            const p = comboPresets.find(item => item.label.startsWith('Navitoclax')) ?? comboPresets[0];
-            setArmA(p.a);
-            setArmB(p.b);
-            setDepth(2);
-            setComboFilter('');
-            syncComboUrl(p.a, p.b, 2);
-            setDemoNote('combo');
-          } else {
-            setScreenAnchor('sirolimus');
-            setScreenSort('loops');
-            setScreenSearch('');
-            syncScreenUrl('sirolimus');
-            setDemoNote('screen');
-          }
-        }}
-      >
-        Try demo data
-      </button>
     </div>
-    {demoNote && (
-      <div className="demo-banner" role="status">
-        <span>
-          {demoNote === 'single' && (
-            <>
-              Demo loaded: Rapamycin (sirolimus) 2-hop causal cascade with feedback loops and empirical RPE1 CRISPRi readout. Sources: SIGNOR 4.0 (Lo Surdo et al., 2023,{' '}
-              <a href="https://doi.org/10.1093/nar/gkac883" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac883</a>), DrugAge 5 / NIA ITP (Barardo et al., 2017,{' '}
-              <a href="https://doi.org/10.1111/acel.12585" target="_blank" rel="noopener noreferrer">doi:10.1111/acel.12585</a>), and Perturb-seq (Replogle et al., 2022,{' '}
-              <a href="https://doi.org/10.1016/j.cell.2022.05.013" target="_blank" rel="noopener noreferrer">doi:10.1016/j.cell.2022.05.013</a>).
-            </>
-          )}
-          {demoNote === 'combo' && (
-            <>
-              Demo loaded: Navitoclax (BCL2/BCL2L1) + Dasatinib-like (SRC/ABL1) combination safety audit catching overlapping human platelet exposure (476.1 and 107.7 nCPM). Sources: SIGNOR 4.0 (Lo Surdo et al., 2023,{' '}
-              <a href="https://doi.org/10.1093/nar/gkac883" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac883</a>) and Human Protein Atlas 26.0 single-cell expression (Karlsson et al., 2021,{' '}
-              <a href="https://doi.org/10.1126/sciadv.abh2169" target="_blank" rel="noopener noreferrer">doi:10.1126/sciadv.abh2169</a>).
-            </>
-          )}
-          {demoNote === 'screen' && (
-            <>
-              Demo loaded: Orthogonal partner screen for sirolimus ranking loop-canceling compounds across 226 curated modulators. Sources: SIGNOR 4.0 (Lo Surdo et al., 2023,{' '}
-              <a href="https://doi.org/10.1093/nar/gkac883" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac883</a>) and Reactome 98 (Milacic et al., 2024,{' '}
-              <a href="https://doi.org/10.1093/nar/gkad1025" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkad1025</a>).
-            </>
-          )}
-        </span>
-        <button type="button" onClick={() => setDemoNote('')}>Dismiss</button>
-      </div>
-    )}
 
     {tab === 'single' ? <>
       <div className="cascade-presets">

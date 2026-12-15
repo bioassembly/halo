@@ -3,7 +3,6 @@ import { api, type CrossSourceIndex, type MapSnapshot } from '../lib/api';
 import { countLabel } from '../lib/assays';
 import {
   parseDegTable,
-  SAMPLE_DESEQ2_CSV,
   splitDegSignature,
   type ParsedDegTable,
 } from '../lib/degParser';
@@ -95,32 +94,36 @@ export default function GeneEnrichWorkbench() {
   const loadDemoGeneList = async () => {
     try {
       const resp = await fetch(sitePath('demo/saul2022_senmayo_sasp.txt'));
-      const raw = resp.ok ? await resp.text() : examples[3].genes;
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const raw = await resp.text();
       const genesOnly = parseGeneInput(raw).join(', ');
       runAnalysis(genesOnly);
+      setDemoNote({
+        text: 'Demo loaded: Complete 125-gene human SenMayo in-vivo senescence and SASP panel (verbatim from data/sources/senmayo_human.tsv).',
+        cite: 'Saul et al. (2022), Nature Communications 13:4827 (CC BY 4.0)',
+        doi: '10.1038/s41467-022-32552-1',
+      });
     } catch {
       runAnalysis(examples[3].genes);
+      setDemoNote(null);
     }
-    setDemoNote({
-      text: 'Demo loaded: Complete 125-gene human SenMayo in-vivo senescence and SASP panel (verbatim from data/sources/senmayo_human.tsv).',
-      cite: 'Saul et al. (2022), Nature Communications 13:4827 (CC BY 4.0)',
-      doi: '10.1038/s41467-022-32552-1',
-    });
   };
 
   const loadDemoDesEq2 = async () => {
     try {
       const resp = await fetch(sitePath('demo/peters2015_human_blood_aging_deg.csv'));
-      const text = resp.ok ? await resp.text() : SAMPLE_DESEQ2_CSV;
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const text = await resp.text();
       loadDegText('peters2015_human_blood_aging_deg.csv', text);
+      setDemoNote({
+        text: 'Demo loaded: 122 Bonferroni-replicated human whole-blood aging DEGs (N=14,983; 54 Up, 68 Down, verbatim meta-analysis Z-scores and p-values).',
+        cite: 'Peters et al. (2015), Nature Communications 6:8570 (CC BY 4.0)',
+        doi: '10.1038/ncomms9570',
+      });
     } catch {
-      loadDegText('sample_deseq2_aging.csv', SAMPLE_DESEQ2_CSV);
+      setDegError('Could not load the published Peters et al. (2015) demo CSV.');
+      setDemoNote(null);
     }
-    setDemoNote({
-      text: 'Demo loaded: 122 Bonferroni-replicated human whole-blood aging DEGs (N=14,983; 54 Up, 68 Down, verbatim meta-analysis Z-scores and p-values).',
-      cite: 'Peters et al. (2015), Nature Communications 6:8570 (CC BY 4.0)',
-      doi: '10.1038/ncomms9570',
-    });
   };
 
   useEffect(() => {
@@ -154,6 +157,7 @@ export default function GeneEnrichWorkbench() {
 
   const switchTab = (next: 'single' | 'signature') => {
     setTab(next);
+    setDemoNote(null);
     const url = new URL(location.href);
     if (next === 'signature') url.searchParams.set('mode', 'signature');
     else url.searchParams.delete('mode');
@@ -224,6 +228,7 @@ export default function GeneEnrichWorkbench() {
   const handleDegFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setDemoNote(null);
     const reader = new FileReader();
     reader.onload = () => {
       loadDegText(file.name, String(reader.result ?? ''));
@@ -649,14 +654,6 @@ export default function GeneEnrichWorkbench() {
               onClick={() => void loadDemoDesEq2()}
             >
               Try demo data
-            </button>
-            <button
-              type="button"
-              className="example-btn"
-              disabled={!cross}
-              onClick={() => loadDegText('sample_deseq2_aging.csv', SAMPLE_DESEQ2_CSV)}
-            >
-              Load sample DESeq2 CSV
             </button>
             <a className="example-btn" href={sitePath('demo/peters2015_human_blood_aging_deg.csv')} download="peters2015_human_blood_aging_deg.csv">
               Download Peters 2015 CSV

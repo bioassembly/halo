@@ -155,7 +155,6 @@ export default function TargetWorkbench() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [limit, setLimit] = useState(pageSize);
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
-  const [demoNote, setDemoNote] = useState(false);
 
   useEffect(() => {
     setPinnedIds(new Set(readShortlist().map(g => g.id)));
@@ -884,46 +883,13 @@ export default function TargetWorkbench() {
             {chip.label} <span aria-hidden="true">x</span>
           </button>
         ))}
-        <button type="button" onClick={() => { setPresetKey(''); setDemoNote(false); update(defaultFilters); }}>Reset</button>
-      </div>
-    )}
-    {demoNote && (
-      <div className="demo-banner" role="status">
-        <span>
-          Demo loaded: Non-oncology, non-essential, zero-safety, plasma-aligned aging targets with IL1R1 opened. Sources: Open Targets 26.09 (Ochoa et al., 2023,{' '}
-          <a href="https://doi.org/10.1093/nar/gkac1046" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac1046</a>) and human plasma proteomics (Oh et al., 2023,{' '}
-          <a href="https://doi.org/10.1038/s41586-023-06802-1" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-023-06802-1</a>).
-        </span>
-        <button type="button" onClick={() => setDemoNote(false)}>Dismiss</button>
+        <button type="button" onClick={() => { setPresetKey(''); update(defaultFilters); }}>Reset</button>
       </div>
     )}
 
     <div className="target-bar">
       <p role="status"><strong>{filtered.length.toLocaleString('en-US')} human aging {filtered.length === 1 ? 'target' : 'targets'}</strong></p>
       <div className="target-actions">
-        <button
-          type="button"
-          className="demo-btn"
-          title="Load the Tier-1 non-oncology, plasma-aligned human target funnel and open IL1R1"
-          onClick={() => {
-            setPresetKey('');
-            update({
-              ...defaultFilters,
-              clinicalStage: 'non_oncology_clinical',
-              nonEssentialOnly: true,
-              noSafetyFlags: true,
-              excludeCancerDrivers: true,
-              plasma: 'age_associated',
-              mouseKo: 'viable',
-              moa: 'plasma_aligned',
-              sort: 'layers',
-            });
-            setSelectedId('gene:il1r1');
-            setDemoNote(true);
-          }}
-        >
-          Try demo data
-        </button>
         {filtered.length > 0 && filtered.length <= 60 && (
           <>
             <a href={sitePath('enrich/?genes=' + encodeURIComponent(cohortSymbols.join(',')))}>Enrich cohort ({cohortSymbols.length})</a>

@@ -52,7 +52,6 @@ export default function ReactionSearch() {
   const [cross, setCross] = useState<CrossSourceIndex>();
   const [crossFailed, setCrossFailed] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [demoNote, setDemoNote] = useState(false);
   const resultCount = useRef<HTMLParagraphElement>(null);
   const geneId = resolveGene(view.term);
   const gene = geneId ? reactionGenes[geneId] : undefined;
@@ -169,30 +168,7 @@ export default function ReactionSearch() {
             </select></label>
         </>}
       <button type="submit">Search reactions</button>
-      <button
-        type="button"
-        className="demo-btn"
-        disabled={!index}
-        title="Show reactions where senescence-inducing and senescence-inhibiting genes converge"
-        onClick={() => {
-          navigate({ gene: false, term: '', role: '', aging: 'opposing', page: 1 });
-          setDemoNote(true);
-        }}
-      >
-        Try demo data
-      </button>
     </form>
-    {demoNote && (
-      <div className="demo-banner" role="status">
-        <span>
-          Demo loaded: 296 Reactome switchpoint reactions where senescence-inducing and senescence-inhibiting genes converge. Sources: Reactome 98 (Milacic et al., 2024,{' '}
-          <a href="https://doi.org/10.1093/nar/gkad1025" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkad1025</a>), CellAge 3 (Avelar et al., 2020,{' '}
-          <a href="https://doi.org/10.1186/s13059-020-01990-9" target="_blank" rel="noopener noreferrer">doi:10.1186/s13059-020-01990-9</a>), and BioGRID 4.4.244 (Oughtred et al., 2021,{' '}
-          <a href="https://doi.org/10.1002/pro.3978" target="_blank" rel="noopener noreferrer">doi:10.1002/pro.3978</a>).
-        </span>
-        <button type="button" onClick={() => setDemoNote(false)}>Dismiss</button>
-      </div>
-    )}
     {view.gene && <p className="search-note">Reactome assigns genes to reactions by NCBI Gene ID. Each diagram lists the molecules and their roles.</p>}
     {!view.gene && view.aging === 'opposing' && <p className="search-note">
       Reactions assigned both CellAge senescence inducers and inhibitors, ordered by BioGRID physical pairs between opposing members.{' '}

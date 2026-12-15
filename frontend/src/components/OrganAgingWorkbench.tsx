@@ -119,7 +119,6 @@ export default function OrganAgingWorkbench() {
   const [sexClinicalOnly, setSexClinicalOnly] = useState(false);
   const [sexPqtlOnly, setSexPqtlOnly] = useState(false);
   const [itpFilter, setItpFilter] = useState<'all' | 'positive' | 'sex_dimorphic' | 'non_significant'>('all');
-  const [demoNote, setDemoNote] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -271,32 +270,7 @@ export default function OrganAgingWorkbench() {
         >
           4 translational case studies
         </button>
-        <button
-          type="button"
-          className="demo-btn"
-          style={{ marginLeft: 'auto' }}
-          title="Load the Liver aging demo (6 organ plasma clocks, clinical drugs and UKB cis-pQTLs)"
-          onClick={() => {
-            setTab('organs');
-            setSelectedOrgan('liver');
-            syncUrl('organs', 'liver');
-            setDemoNote(true);
-          }}
-        >
-          Try demo data
-        </button>
       </div>
-      {demoNote && (
-        <div className="demo-banner" role="status">
-          <span>
-            Demo loaded: Human Liver aging profile (6 organ plasma clocks, clinical targets and GTEx cis-pQTL colocalizations). Sources: Oh et al. (2023,{' '}
-            <a href="https://doi.org/10.1038/s41586-023-06802-1" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-023-06802-1</a>), UKB-PPP (Sun et al., 2023,{' '}
-            <a href="https://doi.org/10.1038/s41586-023-06592-6" target="_blank" rel="noopener noreferrer">doi:10.1038/s41586-023-06592-6</a>), and Open Targets / GTEx (Ochoa et al., 2023,{' '}
-            <a href="https://doi.org/10.1093/nar/gkac1046" target="_blank" rel="noopener noreferrer">doi:10.1093/nar/gkac1046</a>).
-          </span>
-          <button type="button" onClick={() => setDemoNote(false)}>Dismiss</button>
-        </div>
-      )}
 
       {tab === 'organs' && activeOrgan && (
         <section aria-label="Organ aging explorer">
