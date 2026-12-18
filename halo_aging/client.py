@@ -7,6 +7,7 @@ import json
 import urllib.request
 from pathlib import Path
 
+from halo_aging.organ_balance import organ_drug_balance
 from halo_aging.stress_test import stress_test_target
 
 DEFAULT_REMOTE_BASE = "https://bioassembly.github.io/halo/data"
@@ -163,3 +164,26 @@ class HaloClient:
     def stress_test(self, gene: str, *, action: str = "inhibit") -> dict:
         """Run the deterministic 10-point adversarial stress test and trial blueprint offline."""
         return stress_test_target(self.cross_source(), gene, action=action)
+
+    def organ_drug_balance(
+        self,
+        *,
+        anchor: str = "",
+        organ: str = "",
+        clinical_only: bool = False,
+        non_oncology_only: bool = False,
+        zero_aggravation: bool = False,
+        exclude_high_risk: bool = False,
+        limit: int = 30,
+    ) -> dict:
+        """Audit LINCS L1000 cross-organ aging trade-offs or solve for organ-balancing partners."""
+        return organ_drug_balance(
+            self.cross_source(),
+            anchor=anchor,
+            organ=organ,
+            clinical_only=clinical_only,
+            non_oncology_only=non_oncology_only,
+            zero_aggravation=zero_aggravation,
+            exclude_high_risk=exclude_high_risk,
+            limit=limit,
+        )

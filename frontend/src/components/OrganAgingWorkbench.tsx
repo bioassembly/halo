@@ -1,10 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
 import { buildLincsLookup, canonicalCompoundKey, formatClinicalStage, formatCompoundName } from '../lib/enrichment';
+import { BALANCE_ORGANS, solveOrganDrugBalance, type BalanceOrganKey } from '../lib/organBalance';
 import { entityPath, sitePath } from '../lib/site';
 
-type ViewTab = 'organs' | 'sex' | 'cases';
+type ViewTab = 'organs' | 'balance' | 'sex' | 'cases';
 type OrganKey = 'brain' | 'heart' | 'vascular' | 'lung' | 'liver' | 'kidney' | 'muscle' | 'adipose' | 'immune' | 'skin';
+
+const ORGAN_SHORT: Record<BalanceOrganKey, string> = {
+  brain: 'Brn',
+  heart: 'Hrt',
+  vascular: 'Vas',
+  lung: 'Lng',
+  liver: 'Lvr',
+  kidney: 'Kdn',
+  muscle: 'Msc',
+  adipose: 'Adp',
+  immune: 'Imm',
+  skin: 'Skn',
+};
+
+const ANCHOR_PRESETS = [
+  { value: 'dexamethasone', label: 'Dexamethasone (rev 5, agg 3)' },
+  { value: 'rapamycin', label: 'Rapamycin / Sirolimus (rev 1, agg 3)' },
+  { value: 'metformin', label: 'Metformin (rev 4, agg 2)' },
+  { value: 'alpelisib', label: 'Alpelisib (rev 4, agg 1)' },
+  { value: 'trametinib', label: 'Trametinib (rev 2, agg 1)' },
+  { value: 'dasatinib', label: 'Dasatinib (rev 3, agg 4)' },
+];
 
 interface OrganMeta {
   key: OrganKey;
@@ -120,6 +143,12 @@ export default function OrganAgingWorkbench() {
   const [sexClinicalOnly, setSexClinicalOnly] = useState(false);
   const [sexPqtlOnly, setSexPqtlOnly] = useState(false);
   const [itpFilter, setItpFilter] = useState<'all' | 'positive' | 'sex_dimorphic' | 'non_significant'>('all');
+  const [balanceAnchor, setBalanceAnchor] = useState('');
+  const [balanceOrgan, setBalanceOrgan] = useState('');
+  const [balanceSearch, setBalanceSearch] = useState('');
+  const [balanceClinicalOnly, setBalanceClinicalOnly] = useState(true);
+  const [balanceNonOncOnly, setBalanceNonOncOnly] = useState(false);
+  const [balanceZeroAgg, setBalanceZeroAgg] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -128,18 +157,25 @@ export default function OrganAgingWorkbench() {
       .catch(() => { if (active) setFailed(true); });
     const params = new URLSearchParams(location.search);
     const v = params.get('view');
-    if (v === 'organs' || v === 'sex' || v === 'cases') setTab(v);
+    if (v === 'organs' || v === 'balance' || v === 'sex' || v === 'cases') setTab(v);
     const org = params.get('organ') as OrganKey | null;
     if (org && ORGANS.some(o => o.key === org)) setSelectedOrgan(org);
+    const anc = params.get('anchor')?.trim();
+    if (anc) {
+      setBalanceAnchor(anc);
+      if (!v) setTab('balance');
+    }
     return () => { active = false; };
   }, []);
 
-  const syncUrl = (nextTab: ViewTab, nextOrgan: OrganKey) => {
+  const syncUrl = (nextTab: ViewTab, nextOrgan: OrganKey, nextAnchor = balanceAnchor) => {
     const url = new URL(location.href);
     if (nextTab === 'organs') url.searchParams.delete('view');
     else url.searchParams.set('view', nextTab);
     if (nextTab === 'organs' && nextOrgan !== 'brain') url.searchParams.set('organ', nextOrgan);
     else url.searchParams.delete('organ');
+    if (nextTab === 'balance' && nextAnchor.trim()) url.searchParams.set('anchor', nextAnchor.trim());
+    else url.searchParams.delete('anchor');
     history.replaceState(null, '', url);
   };
 
@@ -317,6 +353,19 @@ export default function OrganAgingWorkbench() {
     return all.filter(r => r.verdict === itpFilter);
   }, [cross, itpFilter]);
 
+  const balanceResult = useMemo(() => {
+    if (!cross) return null;
+    return solveOrganDrugBalance(cross, {
+      anchor: balanceAnchor,
+      organ: balanceOrgan,
+      clinicalOnly: balanceClinicalOnly,
+      nonOncologyOnly: balanceNonOncOnly,
+      zeroAggravation: balanceZeroAgg,
+      search: balanceSearch,
+      limit: 40,
+    });
+  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceSearch]);
+
   const caseStats = useMemo(() => {
     const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
     const saspDownCount = targets.filter(t => (t.perturbseq?.senmayo_net_suppression ?? 0) > 0).length;
@@ -354,6 +403,14 @@ export default function OrganAgingWorkbench() {
           onClick={() => { setTab('organs'); syncUrl('organs', selectedOrgan); }}
         >
           10 human organs
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'balance'}
+          onClick={() => { setTab('balance'); syncUrl('balance', selectedOrgan); }}
+        >
+          Cross-organ drug balance ({Object.keys(cross.lincs_l1000_drugs ?? {}).length})
         </button>
         <button
           type="button"
@@ -607,6 +664,270 @@ export default function OrganAgingWorkbench() {
               </table>
             </div>
           </div>
+        </section>
+      )}
+
+      {tab === 'balance' && balanceResult && (
+        <section aria-label="Cross-organ drug trade-off explorer" className="organ-detail">
+          <div className="organ-detail-head">
+            <div>
+              <h2>Empirical cross-organ drug balance (GTEx v8 x NIH LINCS L1000)</h2>
+              <p className="muted">
+                {balanceResult.summary.cross_organ_tradeoffs} of {balanceResult.summary.total_compounds} profiled compounds reverse aging in at least one human organ while aggravating another. Audit zero-aggravation drugs or pick an anchor drug to solve for organ-balancing partners.
+              </p>
+            </div>
+            {balanceAnchor && (
+              <button
+                type="button"
+                className="organ-link-quiet"
+                onClick={() => { setBalanceAnchor(''); syncUrl('balance', selectedOrgan, ''); }}
+              >
+                Show all drugs
+              </button>
+            )}
+          </div>
+
+          <div className="organ-metrics">
+            <div className="om-stat">
+              <span className="om-val">{balanceResult.summary.total_compounds}</span>
+              <span className="om-lbl">HALO drugs in LINCS L1000</span>
+            </div>
+            <div className="om-stat">
+              <span className="om-val">{balanceResult.summary.cross_organ_tradeoffs}</span>
+              <span className="om-lbl">Show cross-organ trade-offs</span>
+            </div>
+            <div className="om-stat">
+              <span className="om-val">{balanceResult.summary.zero_aggravation_broad}</span>
+              <span className="om-lbl">Reverse 2+ organs, 0 aggravated</span>
+            </div>
+            <div className="om-stat">
+              <span className="om-val">{balanceResult.summary.zero_aggravation_clinical}</span>
+              <span className="om-lbl">Zero-aggravation clinical drugs</span>
+            </div>
+          </div>
+
+          <div className="sex-controls">
+            <label>
+              Balance anchor drug
+              <select
+                aria-label="Balance anchor drug"
+                value={ANCHOR_PRESETS.some(p => p.value === balanceAnchor.toLowerCase()) ? balanceAnchor.toLowerCase() : (balanceAnchor ? '__custom__' : '')}
+                onChange={e => {
+                  const val = e.target.value === '__custom__' ? balanceAnchor : e.target.value;
+                  setBalanceAnchor(val);
+                  syncUrl('balance', selectedOrgan, val);
+                }}
+              >
+                <option value="">All drugs (single-drug audit)</option>
+                {ANCHOR_PRESETS.map(p => (
+                  <option key={p.value} value={p.value}>{p.label}</option>
+                ))}
+                {balanceAnchor && !ANCHOR_PRESETS.some(p => p.value === balanceAnchor.toLowerCase()) && (
+                  <option value="__custom__">{formatCompoundName(balanceAnchor)}</option>
+                )}
+              </select>
+            </label>
+            <label>
+              Reverses organ
+              <select value={balanceOrgan} onChange={e => setBalanceOrgan(e.target.value)}>
+                <option value="">Any organ</option>
+                {ORGANS.map(o => (
+                  <option key={o.key} value={o.key}>{o.label}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Search drug or target
+              <input
+                type="search"
+                value={balanceSearch}
+                onChange={e => setBalanceSearch(e.target.value)}
+                placeholder="e.g. Doxycycline, PARP1"
+              />
+            </label>
+            <label className="sex-check">
+              <input type="checkbox" checked={balanceClinicalOnly} onChange={e => setBalanceClinicalOnly(e.target.checked)} />
+              Clinical drugs only
+            </label>
+            <label className="sex-check">
+              <input type="checkbox" checked={balanceNonOncOnly} onChange={e => setBalanceNonOncOnly(e.target.checked)} />
+              Non-oncology only
+            </label>
+            {!balanceAnchor && (
+              <label className="sex-check">
+                <input type="checkbox" checked={balanceZeroAgg} onChange={e => setBalanceZeroAgg(e.target.checked)} />
+                Zero organ aggravation
+              </label>
+            )}
+          </div>
+
+          {balanceResult.mode === 'partner_balance' && balanceResult.anchor && (
+            <>
+              <div className="organ-strip">
+                <strong>Anchor profile: {formatCompoundName(balanceResult.anchor.compound)}</strong>
+                {' '}({balanceResult.anchor.reversed_count} organs reversed, {balanceResult.anchor.aggravated_count} aggravated, SenMayo SASP net {balanceResult.anchor.senmayo_net >= 0 ? `+${balanceResult.anchor.senmayo_net}` : balanceResult.anchor.senmayo_net})
+                <div className="org-heatmap">
+                  {BALANCE_ORGANS.map(o => {
+                    const v = balanceResult.anchor!.organ_scores[o];
+                    return (
+                      <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
+                        {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="table-scroll">
+                <table className="data-table organ-table" aria-label={`Organ-balancing partners for ${formatCompoundName(balanceResult.anchor.compound)}`}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Partner drug</th>
+                      <th scope="col">Rescues organs</th>
+                      <th scope="col">Combined 10-organ balance</th>
+                      <th scope="col">HPA safety overlap</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {balanceResult.partners.slice(0, 25).map(hit => {
+                      const p = hit.partner;
+                      const label = formatCompoundName(p.compound);
+                      const canSimPair = (balanceResult.anchor!.is_clinical || balanceResult.anchor!.catalog_sources.includes('signor'))
+                        && (p.is_clinical || p.catalog_sources.includes('signor'));
+                      return (
+                        <tr key={p.compound_key}>
+                          <th scope="row">
+                            <span>{label}</span>
+                            <small>
+                              {p.is_clinical ? formatClinicalStage(p.max_stage) : (p.catalog_sources.includes('drugage') ? 'DrugAge' : 'SIGNOR')}
+                              {p.non_oncology ? ', non-oncology' : (p.is_clinical ? ', oncology/other' : '')}
+                              {p.targets.length > 0 ? ` | ${p.targets.slice(0, 3).join(', ')}` : ''}
+                            </small>
+                          </th>
+                          <td>
+                            <strong>{hit.rescued_organs.join(', ')}</strong>
+                            <small>
+                              {hit.combined_aggravates.length === 0
+                                ? 'Eliminates all aggravated organs'
+                                : `Remaining aggravated: ${hit.combined_aggravates.join(', ')}`}
+                            </small>
+                          </td>
+                          <td>
+                            <div className="org-heatmap">
+                              {BALANCE_ORGANS.map(o => {
+                                const v = hit.combined_scores[o];
+                                return (
+                                  <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
+                                    {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                            <small>{hit.combined_reverses.length} rev, {hit.combined_aggravates.length} agg (net {hit.combined_net >= 0 ? `+${hit.combined_net}` : hit.combined_net})</small>
+                          </td>
+                          <td>
+                            <span className={`org-risk org-risk-${hit.combo_safety_risk}`}>
+                              {hit.combo_safety_risk === 'low' ? 'Low risk' : hit.combo_safety_risk === 'moderate' ? 'Caution' : 'High risk'}
+                            </span>
+                            <small>
+                              {hit.overlapping_tissues.length > 0
+                                ? `Overlaps: ${hit.overlapping_tissues.join(', ')}`
+                                : (p.safety_flags.length > 0 ? p.safety_flags[0] : 'No HPA tissue overlap')}
+                            </small>
+                          </td>
+                          <td>
+                            {canSimPair ? (
+                              <a href={sitePath(`cascade/?tab=combo&a=${encodeURIComponent('compound:' + balanceResult.anchor!.compound)}&b=${encodeURIComponent('compound:' + p.compound)}`)}>
+                                Simulate pair
+                              </a>
+                            ) : (
+                              <span className="muted">L1000 only</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {balanceResult.partners.length === 0 && (
+                <p className="muted">No partner compounds match the current filters for {formatCompoundName(balanceResult.anchor.compound)}.</p>
+              )}
+            </>
+          )}
+
+          {balanceResult.mode === 'single_audit' && (
+            <>
+              <p className="muted" style={{ marginBottom: '10px' }}>
+                Showing {balanceResult.rows.length} of {balanceResult.matched} matching compounds (ranked by fewest aggravated organs, then most organs reversed).
+              </p>
+              <div className="table-scroll">
+                <table className="data-table organ-table" aria-label="Cross-organ empirical drug aging balance">
+                  <thead>
+                    <tr>
+                      <th scope="col">Compound</th>
+                      <th scope="col">Organ balance</th>
+                      <th scope="col">10-organ GTEx v8 scores (L1000)</th>
+                      <th scope="col">SASP / safety</th>
+                      <th scope="col">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {balanceResult.rows.map(row => {
+                      const label = formatCompoundName(row.compound);
+                      return (
+                        <tr key={row.compound_key}>
+                          <th scope="row">
+                            <span>{label}</span>
+                            <small>
+                              {row.is_clinical ? formatClinicalStage(row.max_stage) : (row.catalog_sources.includes('drugage') ? 'DrugAge' : 'SIGNOR')}
+                              {row.non_oncology ? ', non-oncology' : (row.is_clinical ? ', oncology/other' : '')}
+                              {row.targets.length > 0 ? ` | ${row.targets.slice(0, 3).join(', ')}` : ''}
+                            </small>
+                          </th>
+                          <td>
+                            <strong>{row.reversed_count} rev / {row.aggravated_count} agg</strong>
+                            <small>Net {row.total_organ_net >= 0 ? `+${row.total_organ_net}` : row.total_organ_net}</small>
+                          </td>
+                          <td>
+                            <div className="org-heatmap">
+                              {BALANCE_ORGANS.map(o => {
+                                const v = row.organ_scores[o];
+                                return (
+                                  <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
+                                    {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`org-risk org-risk-${row.safety_risk}`}>
+                              {row.safety_risk === 'low' ? 'Low risk' : row.safety_risk === 'moderate' ? 'Caution' : 'High risk'}
+                            </span>
+                            <small>
+                              SASP net {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
+                              {row.safety_flags.length > 0 ? `; ${row.safety_flags[0]}` : ''}
+                            </small>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="organ-link-quiet"
+                              onClick={() => { setBalanceAnchor(row.compound_key); syncUrl('balance', selectedOrgan, row.compound_key); }}
+                            >
+                              {row.aggravated_count > 0 ? 'Fix trade-offs' : 'Pair'}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </section>
       )}
 

@@ -56,6 +56,7 @@ import { isPages, sitePath } from '../lib/site';
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
     margin-bottom: 14px;
   }
+  .organs-page :global(.organ-detail-head > div:first-child) { flex: 1 1 420px; }
   .organs-page :global(.organ-detail-head h2) { margin: 0 0 4px; font-size: 1.25rem; }
   .organs-page :global(.organ-detail-head p) { margin: 0; }
   .organs-page :global(.organ-head-links) {
@@ -134,4 +135,14 @@ import { isPages, sitePath } from '../lib/site';
     display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: auto; padding-top: 8px;
     border-top: 1px solid var(--line); font-size: .86rem; font-weight: 600;
   }
+  .organs-page :global(.org-heatmap) {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;
+  }
+  .organs-page :global(.ohm-cell) {
+    display: inline-block; padding: 1px 5px; border-radius: 3px;
+    font-size: .73rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .organs-page :global(.ohm-pos) { background: #e8f5ee; color: #166534; }
+  .organs-page :global(.ohm-neg) { background: #fdecec; color: #991b1b; }
+  .organs-page :global(.ohm-neu) { background: #f1f5f7; color: #64748b; }
 </style>

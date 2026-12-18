@@ -13,7 +13,7 @@ For a plain-English tour of the web pages and biological concepts, start with [G
 3. **Zero-dependency Python client & CLI (`halo_aging/`):**
    Installed with `pip install -e .` (`halo-aging` CLI and `HaloClient`). Reads either a local `frontend/pages-dist/data/` directory or the live GitHub Pages JSON/TSV snapshot using only the Python standard library.
 4. **AI agent MCP server (`backend/app/services/mcp.py`, `halo-mcp`):**
-   A read-only stdio JSON-RPC 2.0 Model Context Protocol server exposing 14 deterministic tools backed by the same pinned snapshot files.
+   A read-only stdio JSON-RPC 2.0 Model Context Protocol server exposing 15 deterministic tools backed by the same pinned snapshot files.
 
 ## How data flows from raw files to the interface
 

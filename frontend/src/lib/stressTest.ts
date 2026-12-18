@@ -58,6 +58,7 @@ export interface StressTestBlueprint {
   };
   compartment_warning: string | null;
   sex_dimorphic_note: string | null;
+  cross_organ_discordance_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -796,6 +797,10 @@ export function computeTargetStressTest(
   const sexDimorphicNote = (ukb && ukb.sex_dimorphic && ukb.age_sex_beta != null && ukb.age_sex_log10p != null)
     ? `UKB-PPP N=54,219 records significant human Age*Sex plasma dimorphism for ${sym} (beta=${ukb.age_sex_beta >= 0 ? '+' : ''}${ukb.age_sex_beta.toFixed(4)}, -log10P=${ukb.age_sex_log10p.toFixed(1)}); stratify Phase 1/2 enrollment and PD readouts by biological sex.`
     : null;
+  const ta = prof.tissue_aging;
+  const crossOrganDiscordanceNote = ta?.discordant
+    ? `GTEx v8 age-decade DEGs show opposite chronological aging directions across human organs for ${sym} (up with age in ${ta.up_organs.join(', ')}; down with age in ${ta.down_organs.join(', ')}); prefer organ-selective delivery or monitor opposing-organ biomarkers.`
+    : null;
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -836,6 +841,7 @@ export function computeTargetStressTest(
     },
     compartment_warning: compartmentWarning,
     sex_dimorphic_note: sexDimorphicNote,
+    cross_organ_discordance_note: crossOrganDiscordanceNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

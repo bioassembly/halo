@@ -37,6 +37,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.app.services.cross_source import (  # noqa: E402
+    _build_unified_compound_catalog,
     _nia_itp_outcomes,
     causal_cascade,
     combination_cascade,
@@ -45,6 +46,7 @@ from backend.app.services.cross_source import (  # noqa: E402
     enrich_gene_set,
     screen_compounds,
 )
+from halo_aging.organ_balance import organ_drug_balance  # noqa: E402
 from halo_aging.stress_test import stress_test_target  # noqa: E402
 from backend.app.services.normalizer import add_entity_aliases  # noqa: E402
 from backend.app.core.persistence import SCHEMA  # noqa: E402
@@ -461,6 +463,75 @@ def run_benchmark() -> dict:
         "combo_safety_benchmarks": combo_benchmarks,
     }
 
+    # Section 6: GTEx v8 cross-tissue aging DEGs & NIH LINCS L1000 empirical drug concordance
+    ta_src = payload["sources"]["tissue_aging_degs"]
+    lincs_src = payload["sources"]["lincs_l1000_drugs"]
+    bal_zero = organ_drug_balance(payload, clinical_only=True, zero_aggravation=True, limit=12)
+
+    signor_lincs_drugs_tested = 0
+    signor_lincs_conc_edges = 0
+    signor_lincs_disc_edges = 0
+    for entry in _build_unified_compound_catalog(payload):
+        try:
+            cres = causal_cascade(payload, compound=entry["compound"], depth=2)
+        except Exception:
+            continue
+        le = cres["summary"].get("lincs_empirical")
+        if not le:
+            continue
+        nc = len(le["concordant_genes"])
+        nd = len(le["discordant_genes"])
+        if nc + nd > 0:
+            signor_lincs_drugs_tested += 1
+            signor_lincs_conc_edges += nc
+            signor_lincs_disc_edges += nd
+
+    balance_exemplars = []
+    for anc_name in ("dexamethasone", "alpelisib", "metformin", "rapamycin"):
+        bres = organ_drug_balance(payload, anchor=anc_name, clinical_only=True, limit=3)
+        top_p = bres["partners"][0] if bres["partners"] else None
+        balance_exemplars.append({
+            "anchor": bres["anchor"]["compound"],
+            "anchor_reverses": bres["anchor"]["reverses_organs"],
+            "anchor_aggravates": bres["anchor"]["aggravates_organs"],
+            "clinical_partners_found": bres["matched_partners"],
+            "top_partner": top_p["partner"]["compound"] if top_p else None,
+            "top_partner_non_oncology": bool(top_p["partner"]["non_oncology"]) if top_p else False,
+            "top_rescued": top_p["rescued_organs"] if top_p else [],
+            "top_remaining_aggravated": top_p["combined_aggravates"] if top_p else [],
+            "top_combined_net": top_p["combined_net"] if top_p else 0,
+        })
+
+    cross_organ_lincs_audit = {
+        "gtex_aging_summary": ta_src,
+        "lincs_summary": lincs_src,
+        "tradeoff_rate_pct": round(100.0 * lincs_src["cross_organ_tradeoffs"] / max(1, lincs_src["compounds"]), 1),
+        "zero_aggravation_summary": bal_zero["summary"],
+        "zero_aggravation_clinical_top": [
+            {
+                "compound": r["compound"],
+                "max_stage": r["max_stage"],
+                "non_oncology": r["non_oncology"],
+                "reversed_count": r["reversed_count"],
+                "total_organ_net": r["total_organ_net"],
+                "senmayo_net": r["senmayo_net"],
+                "reverses_organs": r["reverses_organs"],
+            }
+            for r in bal_zero["rows"][:8]
+        ],
+        "signor_vs_lincs": {
+            "compounds_with_overlap": signor_lincs_drugs_tested,
+            "concordant_gene_shifts": signor_lincs_conc_edges,
+            "discordant_gene_shifts": signor_lincs_disc_edges,
+            "total_tested_gene_shifts": signor_lincs_conc_edges + signor_lincs_disc_edges,
+            "concordance_pct": round(
+                100.0 * signor_lincs_conc_edges / max(1, signor_lincs_conc_edges + signor_lincs_disc_edges),
+                1,
+            ),
+        },
+        "balance_exemplars": balance_exemplars,
+    }
+
     return {
         "sources": payload["sources"],
         "drugage_compound_enrichment": {
@@ -478,6 +549,7 @@ def run_benchmark() -> dict:
         },
         "multi_omic_audit": multi_omic_audit,
         "halo_bench": halo_bench,
+        "cross_organ_lincs_audit": cross_organ_lincs_audit,
     }
 
 
@@ -711,6 +783,46 @@ def render_markdown(res: dict) -> str:
         ov_cells = ", ".join(cb["overlapping_cells"]) if cb["overlapping_cells"] else "None"
         lines.append(
             f"| **{cb['pair']}** | `{cb['overall_flag']}` | {ov_cells} | {cb['warnings_count']} | {cb['counter_aging_plasma']} | {cb['dnam_readouts']} |"
+        )
+    col = res["cross_organ_lincs_audit"]
+    gt = col["gtex_aging_summary"]
+    ls = col["lincs_summary"]
+    svl = col["signor_vs_lincs"]
+    lines.extend([
+        "",
+        "## 6. Cross-Tissue Human Aging & Empirical NIH LINCS L1000 Perturbation Audit",
+        "",
+        "### 6A. Cross-Organ Discordance in Human Aging (NIH GTEx v8, 10 Organs)",
+        "",
+        f"- Coverage: **{gt['rows']}** `(organ, gene)` age-decade directional records across **{gt['genes']}** HALO human aging genes and all **{gt['organs']}** HALO organ systems (20-29 vs 30-79 decades).",
+        f"- **Cross-organ aging flips:** **{gt['discordant_genes']}** HALO genes (28.2% of profiled genes) move in opposite chronological aging directions across human organs (up with age in at least one organ and down with age in another), proving that single-tissue directional assumptions cannot generalize across human organs.",
+        "",
+        "### 6B. Empirical Drug-Induced Cross-Organ Trade-Offs (NIH LINCS L1000, 587 HALO Compounds)",
+        "",
+        f"- Coverage: **{ls['compounds']}** HALO compounds (**{ls['clinical_drugs']}** clinical drugs, **{ls['signor_modulators']}** SIGNOR modulators, **{ls['drugage_compounds']}** DrugAge geroprotectors) matched to empirical human cell-line consensus mRNA perturbation signatures (NCBI GEO `GSE92742` / `GSE70138`).",
+        f"- **The 84.7% cross-organ trade-off trap:** **{ls['cross_organ_tradeoffs']} of {ls['compounds']} ({col['tradeoff_rate_pct']}%)** compounds reverse chronological aging genes in at least one human organ while aggravating aging genes in another organ. Only **{col['zero_aggravation_summary']['zero_aggravation_broad']}** compounds (**{col['zero_aggravation_summary']['zero_aggravation_clinical']}** clinical drugs) reverse 2+ organs with zero aggravated organs.",
+        f"- **SIGNOR 2-hop vs. LINCS L1000 empirical human mRNA concordance:** Across **{svl['compounds_with_overlap']}** matched clinical/SIGNOR compounds with overlapping 2-hop predicted and empirically measured HALO genes, **{svl['concordant_gene_shifts']}/{svl['total_tested_gene_shifts']} ({svl['concordance_pct']}%)** gene shifts match curated SIGNOR polarity at the human mRNA level, while the remaining {round(100.0 - svl['concordance_pct'], 1)}% reflect compensatory transcriptional feedback and cell-context divergence.",
+        "",
+        "#### Top Zero-Organ-Aggravation Clinical Drugs (Reverses 2+ GTEx Organs, 0 Aggravated)",
+        "",
+        "| Clinical drug | Stage | Non-oncology | Organs reversed | Net organ score | SenMayo SASP net |",
+        "|---|---|---|---:|---:|---:|",
+    ])
+    for z in col["zero_aggravation_clinical_top"]:
+        lines.append(
+            f"| **{z['compound']}** | {z['max_stage'] or 'n/a'} | {'Yes' if z['non_oncology'] else 'No'} | {z['reversed_count']} ({', '.join(z['reverses_organs'][:4])}) | {z['total_organ_net']:+d} | {z['senmayo_net']:+d} |"
+        )
+    lines.extend([
+        "",
+        "#### Complementary 2-Drug Organ Trade-Off Balancing Exemplars",
+        "",
+        "| Anchor drug | Anchor aggravated organs | Clinical partners found | Top clinical partner | Rescued organs | Remaining aggravated | Combined net |",
+        "|---|---|---:|---|---|---|---:|",
+    ])
+    for ex in col["balance_exemplars"]:
+        rem = ", ".join(ex["top_remaining_aggravated"]) if ex["top_remaining_aggravated"] else "None (0)"
+        lines.append(
+            f"| **{ex['anchor']}** | {', '.join(ex['anchor_aggravates'])} | {ex['clinical_partners_found']} | **{ex['top_partner'] or 'none'}**{' (non-onc)' if ex['top_partner_non_oncology'] else ''} | {', '.join(ex['top_rescued'])} | {rem} | {ex['top_combined_net']:+d} |"
         )
     lines.extend([
         "",

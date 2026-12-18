@@ -31,6 +31,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
+from halo_aging.organ_balance import organ_drug_balance
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.pubmed import efetch, esearch
@@ -45,6 +46,7 @@ enrich_rt = APIRouter(prefix="/api/v1/enrich", tags=["enrich"])
 targets_rt = APIRouter(prefix="/api/v1/targets", tags=["targets"])
 cascade_rt = APIRouter(prefix="/api/v1/cascade", tags=["cascade"])
 crosstalk_rt = APIRouter(prefix="/api/v1/crosstalk", tags=["crosstalk"])
+organs_rt = APIRouter(prefix="/api/v1/organs", tags=["organs"])
 export_rt = APIRouter(prefix="/api/v1/export", tags=["export"])
 admin_rt = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 auth_rt = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -358,6 +360,34 @@ def get_target_stress_test(gene: str, action: Literal["inhibit", "activate"] = "
     if "error" in result:
         raise HTTPException(404, result["error"])
     return result
+
+
+@organs_rt.get("/drug-balance")
+def get_organ_drug_balance(
+    anchor: str = "",
+    organ: str = "",
+    clinical_only: bool = False,
+    non_oncology_only: bool = False,
+    zero_aggravation: bool = False,
+    exclude_high_risk: bool = False,
+    limit: int = Query(30, ge=1, le=200),
+):
+    payload, _ = cached_cross_source(DB)
+    try:
+        return organ_drug_balance(
+            payload,
+            anchor=anchor,
+            organ=organ,
+            clinical_only=clinical_only,
+            non_oncology_only=non_oncology_only,
+            zero_aggravation=zero_aggravation,
+            exclude_high_risk=exclude_high_risk,
+            limit=limit,
+        )
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @cascade_rt.get("")

@@ -1,0 +1,389 @@
+import type { CrossSourceIndex, GeneProfile } from './api';
+import { canonicalCompoundKey } from './enrichment';
+
+export const BALANCE_ORGANS = [
+  'brain',
+  'heart',
+  'vascular',
+  'lung',
+  'liver',
+  'kidney',
+  'muscle',
+  'adipose',
+  'immune',
+  'skin',
+] as const;
+
+export type BalanceOrganKey = (typeof BALANCE_ORGANS)[number];
+
+const CRITICAL_HPA_CELLS: readonly [string, string][] = [
+  ['platelets', 'Platelets'],
+  ['cardiomyocytes', 'Cardiomyocytes'],
+  ['brain_neurons', 'Brain neurons'],
+  ['hepatocytes', 'Hepatocytes'],
+];
+
+const STAGE_RANK: Record<string, number> = {
+  APPROVAL: 5,
+  PHASE_4: 4,
+  PHASE_3: 3,
+  PHASE_2_3: 2,
+  PHASE_2: 2,
+  PHASE_1_2: 1,
+  PHASE_1: 1,
+};
+
+export interface OrganBalanceDrugRow {
+  compound_key: string;
+  compound: string;
+  lincs_name: string;
+  catalog_sources: string[];
+  is_clinical: boolean;
+  max_stage: string | null;
+  non_oncology: boolean;
+  indication_scope: string;
+  targets: string[];
+  safety_risk: 'low' | 'moderate' | 'high';
+  safety_flags: string[];
+  senmayo_down: number;
+  senmayo_up: number;
+  senmayo_net: number;
+  organ_scores: Record<BalanceOrganKey, number>;
+  reverses_organs: string[];
+  aggravates_organs: string[];
+  reversed_count: number;
+  aggravated_count: number;
+  total_organ_net: number;
+}
+
+export interface OrganBalancePartnerHit {
+  partner: OrganBalanceDrugRow;
+  rescued_organs: string[];
+  combined_scores: Record<BalanceOrganKey, number>;
+  combined_reverses: string[];
+  combined_aggravates: string[];
+  combined_net: number;
+  aggravated_reduction: number;
+  overlapping_tissues: string[];
+  combo_safety_risk: 'low' | 'moderate' | 'high';
+}
+
+export interface OrganBalanceSummary {
+  total_compounds: number;
+  clinical_compounds: number;
+  non_oncology_compounds: number;
+  cross_organ_tradeoffs: number;
+  zero_aggravation_broad: number;
+  zero_aggravation_clinical: number;
+}
+
+export interface OrganBalanceResult {
+  mode: 'single_audit' | 'partner_balance';
+  summary: OrganBalanceSummary;
+  anchor: OrganBalanceDrugRow | null;
+  rows: OrganBalanceDrugRow[];
+  partners: OrganBalancePartnerHit[];
+  matched: number;
+}
+
+interface InternalMeta {
+  non_oncology: boolean;
+  indication_scope: string;
+  targets: { gene_id: string; symbol: string; polarity: string }[];
+  safety_risk: 'low' | 'moderate' | 'high';
+  safety_flags: string[];
+  cell_peaks: Record<string, number>;
+  target_ids: Set<string>;
+}
+
+function buildCompoundMeta(cross: CrossSourceIndex): Map<string, InternalMeta> {
+  const profById = new Map<string, GeneProfile>(
+    Object.values(cross.gene_profiles).map(p => [p.id, p]),
+  );
+  const meta = new Map<string, InternalMeta>();
+
+  for (const cd of cross.clinical_drugs ?? []) {
+    const key = canonicalCompoundKey(cd.compound);
+    const existing = meta.get(key);
+    const targets = (cd.targets ?? []).map(t => ({
+      gene_id: t.gene_id,
+      symbol: t.symbol,
+      polarity: t.polarity ?? 'unknown',
+    }));
+    if (!existing) {
+      meta.set(key, {
+        non_oncology: Boolean(cd.non_oncology),
+        indication_scope: cd.indication_scope || 'unspecified',
+        targets,
+        safety_risk: 'low',
+        safety_flags: [],
+        cell_peaks: {},
+        target_ids: new Set(),
+      });
+    } else {
+      if (cd.non_oncology) {
+        existing.non_oncology = true;
+        if (existing.indication_scope !== 'non_oncology_approved' && existing.indication_scope !== 'non_oncology_clinical') {
+          existing.indication_scope = cd.indication_scope || existing.indication_scope;
+        }
+      }
+      const seen = new Set(existing.targets.map(t => `${t.gene_id}|${t.polarity}`));
+      for (const t of targets) {
+        const k = `${t.gene_id}|${t.polarity}`;
+        if (!seen.has(k)) {
+          seen.add(k);
+          existing.targets.push(t);
+        }
+      }
+    }
+  }
+
+  for (const cm of cross.chemical_modulators ?? []) {
+    const key = canonicalCompoundKey(cm.compound);
+    let rec = meta.get(key);
+    if (!rec) {
+      rec = {
+        non_oncology: false,
+        indication_scope: 'preclinical',
+        targets: [],
+        safety_risk: 'low',
+        safety_flags: [],
+        cell_peaks: {},
+        target_ids: new Set(),
+      };
+      meta.set(key, rec);
+    }
+    if (!rec.targets.some(t => t.gene_id === cm.gene_id && t.polarity === cm.polarity)) {
+      rec.targets.push({ gene_id: cm.gene_id, symbol: cm.gene, polarity: cm.polarity });
+    }
+  }
+
+  for (const rec of meta.values()) {
+    const highFlags: string[] = [];
+    const modFlags: string[] = [];
+    const peaks: Record<string, number> = {};
+    for (const [ck] of CRITICAL_HPA_CELLS) peaks[ck] = 0;
+
+    for (const t of rec.targets) {
+      rec.target_ids.add(t.gene_id);
+      const prof = profById.get(t.gene_id);
+      if (!prof) continue;
+      for (const [ckey, clabel] of CRITICAL_HPA_CELLS) {
+        const val = Number(prof.single_cell?.cells?.[ckey] ?? 0);
+        if (val > peaks[ckey]) peaks[ckey] = val;
+        if (val >= 50) highFlags.push(`${clabel} ${Math.round(val)} nCPM (${prof.symbol})`);
+        else if (val >= 15) modFlags.push(`${clabel} ${Math.round(val)} nCPM (${prof.symbol})`);
+      }
+      if ((prof.clinical_trials?.safety_stopped ?? 0) > 0) {
+        highFlags.push(`Safety-stopped trial (${prof.symbol})`);
+      }
+      if (t.polarity === 'inhibits' && prof.clinical?.is_essential === true) {
+        modFlags.push(`Essential gene (${prof.symbol})`);
+      }
+      if ((prof.clinical?.safety_liability_count ?? 0) > 0) {
+        modFlags.push(`OT safety flag (${prof.symbol})`);
+      }
+    }
+    rec.safety_flags = [...new Set([...highFlags, ...modFlags])].slice(0, 3);
+    rec.safety_risk = highFlags.length > 0 || modFlags.length >= 2 ? 'high' : modFlags.length === 1 ? 'moderate' : 'low';
+    rec.cell_peaks = peaks;
+  }
+  return meta;
+}
+
+export function solveOrganDrugBalance(
+  cross: CrossSourceIndex,
+  options: {
+    anchor?: string;
+    organ?: string;
+    clinicalOnly?: boolean;
+    nonOncologyOnly?: boolean;
+    zeroAggravation?: boolean;
+    excludeHighRisk?: boolean;
+    search?: string;
+    limit?: number;
+  } = {},
+): OrganBalanceResult {
+  const lincsMap = cross.lincs_l1000_drugs ?? {};
+  const metaMap = buildCompoundMeta(cross);
+  const lookup = new Map<string, string>();
+  const enriched = new Map<string, { row: OrganBalanceDrugRow; cellPeaks: Record<string, number>; targetIds: Set<string> }>();
+
+  for (const [key, rec] of Object.entries(lincsMap)) {
+    lookup.set(key, key);
+    for (const alt of rec.alt_keys ?? []) lookup.set(alt, key);
+    const lkey = canonicalCompoundKey(rec.lincs_name);
+    if (!lookup.has(lkey)) lookup.set(lkey, key);
+    const hkey = canonicalCompoundKey(rec.halo_compound);
+    if (!lookup.has(hkey)) lookup.set(hkey, key);
+
+    let m = metaMap.get(key);
+    if (!m) {
+      for (const alt of rec.alt_keys ?? []) {
+        if (metaMap.has(alt)) { m = metaMap.get(alt); break; }
+      }
+    }
+    if (!m) m = metaMap.get(lkey);
+
+    const scores = {} as Record<BalanceOrganKey, number>;
+    let totalNet = 0;
+    for (const o of BALANCE_ORGANS) {
+      const val = Number(rec.organ_scores?.[o] ?? 0);
+      scores[o] = val;
+      totalNet += val;
+    }
+    const isClin = rec.catalog_sources.includes('clinical');
+    const row: OrganBalanceDrugRow = {
+      compound_key: key,
+      compound: rec.halo_compound,
+      lincs_name: rec.lincs_name,
+      catalog_sources: [...rec.catalog_sources],
+      is_clinical: isClin,
+      max_stage: rec.max_stage,
+      non_oncology: Boolean(m?.non_oncology),
+      indication_scope: m?.indication_scope ?? (rec.catalog_sources.includes('drugage') ? 'drugage' : 'preclinical'),
+      targets: (m?.targets ?? []).slice(0, 4).map(t => t.symbol),
+      safety_risk: m?.safety_risk ?? 'low',
+      safety_flags: m?.safety_flags ?? [],
+      senmayo_down: rec.senmayo_down,
+      senmayo_up: rec.senmayo_up,
+      senmayo_net: rec.senmayo_net,
+      organ_scores: scores,
+      reverses_organs: [...rec.reverses_organs],
+      aggravates_organs: [...rec.aggravates_organs],
+      reversed_count: rec.reverses_organs.length,
+      aggravated_count: rec.aggravates_organs.length,
+      total_organ_net: totalNet,
+    };
+    enriched.set(key, {
+      row,
+      cellPeaks: m?.cell_peaks ?? {},
+      targetIds: m?.target_ids ?? new Set(),
+    });
+  }
+
+  const allEntries = [...enriched.values()];
+  const summary: OrganBalanceSummary = {
+    total_compounds: allEntries.length,
+    clinical_compounds: allEntries.filter(e => e.row.is_clinical).length,
+    non_oncology_compounds: allEntries.filter(e => e.row.non_oncology).length,
+    cross_organ_tradeoffs: allEntries.filter(e => e.row.reversed_count > 0 && e.row.aggravated_count > 0).length,
+    zero_aggravation_broad: allEntries.filter(e => e.row.aggravated_count === 0 && e.row.reversed_count >= 2).length,
+    zero_aggravation_clinical: allEntries.filter(e => e.row.is_clinical && e.row.aggravated_count === 0 && e.row.reversed_count >= 2).length,
+  };
+
+  const organNorm = (options.organ ?? '').trim().toLowerCase() as BalanceOrganKey | '';
+  const needle = (options.search ?? '').trim().toLowerCase();
+  const limit = options.limit ?? 40;
+  const anchorRaw = (options.anchor ?? '').trim();
+
+  if (anchorRaw) {
+    const akey = lookup.get(canonicalCompoundKey(anchorRaw));
+    const anchorEntry = akey ? enriched.get(akey) : undefined;
+    if (!anchorEntry) {
+      return { mode: 'partner_balance', summary, anchor: null, rows: [], partners: [], matched: 0 };
+    }
+    const a = anchorEntry.row;
+    const aggA = new Set(a.aggravates_organs);
+    const riskOrder = { low: 0, moderate: 1, high: 2 };
+    const partners: OrganBalancePartnerHit[] = [];
+
+    for (const [bkey, bEntry] of enriched.entries()) {
+      if (bkey === akey) continue;
+      const b = bEntry.row;
+      if (options.clinicalOnly && !b.is_clinical) continue;
+      if (options.nonOncologyOnly && !b.non_oncology) continue;
+      if (options.excludeHighRisk && b.safety_risk === 'high') continue;
+      if (organNorm && b.organ_scores[organNorm] < 2) continue;
+      if (needle && !b.compound.toLowerCase().includes(needle) && !b.lincs_name.toLowerCase().includes(needle) && !b.targets.some(t => t.toLowerCase().includes(needle))) continue;
+      if (anchorEntry.targetIds.size > 0 && bEntry.targetIds.size > 0 && [...anchorEntry.targetIds].some(id => bEntry.targetIds.has(id))) continue;
+
+      const rescued = [...aggA].filter(o => b.organ_scores[o as BalanceOrganKey] >= 2).sort();
+      const combScores = {} as Record<BalanceOrganKey, number>;
+      const combRev: string[] = [];
+      const combAgg: string[] = [];
+      let combNet = 0;
+      for (const o of BALANCE_ORGANS) {
+        const v = a.organ_scores[o] + b.organ_scores[o];
+        combScores[o] = v;
+        combNet += v;
+        if (v >= 2) combRev.push(o);
+        else if (v <= -2) combAgg.push(o);
+      }
+      if (aggA.size > 0) {
+        if (rescued.length === 0 || combAgg.length >= aggA.size) continue;
+      } else {
+        if (combAgg.length > 0 || combRev.length <= a.reversed_count) continue;
+      }
+      const overlaps: string[] = [];
+      for (const [ckey, clabel] of CRITICAL_HPA_CELLS) {
+        if ((anchorEntry.cellPeaks[ckey] ?? 0) >= 15 && (bEntry.cellPeaks[ckey] ?? 0) >= 15) {
+          overlaps.push(clabel);
+        }
+      }
+      const worstArm = riskOrder[a.safety_risk] >= riskOrder[b.safety_risk] ? a.safety_risk : b.safety_risk;
+      const comboRisk: 'low' | 'moderate' | 'high' = overlaps.length > 0 ? 'high' : worstArm;
+      partners.push({
+        partner: b,
+        rescued_organs: rescued,
+        combined_scores: combScores,
+        combined_reverses: combRev,
+        combined_aggravates: combAgg,
+        combined_net: combNet,
+        aggravated_reduction: aggA.size - combAgg.length,
+        overlapping_tissues: overlaps,
+        combo_safety_risk: comboRisk,
+      });
+    }
+
+    partners.sort((x, y) =>
+      Number(x.overlapping_tissues.length > 0) - Number(y.overlapping_tissues.length > 0)
+      || x.combined_aggravates.length - y.combined_aggravates.length
+      || y.rescued_organs.length - x.rescued_organs.length
+      || Number(y.partner.non_oncology) - Number(x.partner.non_oncology)
+      || riskOrder[x.combo_safety_risk] - riskOrder[y.combo_safety_risk]
+      || y.combined_reverses.length - x.combined_reverses.length
+      || y.combined_net - x.combined_net
+      || x.partner.compound.localeCompare(y.partner.compound),
+    );
+    return {
+      mode: 'partner_balance',
+      summary,
+      anchor: a,
+      rows: [],
+      partners: partners.slice(0, limit),
+      matched: partners.length,
+    };
+  }
+
+  const rows = allEntries
+    .map(e => e.row)
+    .filter(r => {
+      if (options.clinicalOnly && !r.is_clinical) return false;
+      if (options.nonOncologyOnly && !r.non_oncology) return false;
+      if (options.zeroAggravation && r.aggravated_count > 0) return false;
+      if (options.excludeHighRisk && r.safety_risk === 'high') return false;
+      if (organNorm && r.organ_scores[organNorm] < 2) return false;
+      if (needle && !r.compound.toLowerCase().includes(needle) && !r.lincs_name.toLowerCase().includes(needle) && !r.targets.some(t => t.toLowerCase().includes(needle))) return false;
+      return true;
+    })
+    .sort((a, b) =>
+      (organNorm ? b.organ_scores[organNorm] - a.organ_scores[organNorm] : 0)
+      || a.aggravated_count - b.aggravated_count
+      || b.reversed_count - a.reversed_count
+      || b.total_organ_net - a.total_organ_net
+      || Number(b.non_oncology) - Number(a.non_oncology)
+      || b.senmayo_net - a.senmayo_net
+      || (STAGE_RANK[b.max_stage ?? ''] ?? 0) - (STAGE_RANK[a.max_stage ?? ''] ?? 0)
+      || a.compound.localeCompare(b.compound),
+    );
+
+  return {
+    mode: 'single_audit',
+    summary,
+    anchor: null,
+    rows: rows.slice(0, limit),
+    partners: [],
+    matched: rows.length,
+  };
+}

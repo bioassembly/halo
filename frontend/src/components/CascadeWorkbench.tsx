@@ -853,6 +853,14 @@ export default function CascadeWorkbench() {
                           Aggravates {o} ({le.organ_scores[o]})
                         </span>
                       ))}
+                      {le.aggravates_organs.length > 0 && result.compound && (
+                        <a
+                          className="organ-balance-link"
+                          href={sitePath(`organs/?view=balance&anchor=${encodeURIComponent(result.compound.compound)}`)}
+                        >
+                          Find organ-balancing partners
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>

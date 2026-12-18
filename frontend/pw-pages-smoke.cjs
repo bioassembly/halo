@@ -1383,6 +1383,10 @@ async function inspectLayouts(page, base) {
     await page.getByRole('heading', {name:'Brain aging biology', exact:true}).waitFor();
     await page.getByRole('button', {name:/Liver/}).click();
     await page.getByRole('heading', {name:'Liver aging biology', exact:true}).waitFor();
+    await page.getByRole('tab', {name:/Cross-organ drug balance/}).click();
+    await page.getByRole('heading', {name:/Empirical cross-organ drug balance/}).waitFor();
+    await page.getByLabel('Balance anchor drug').selectOption('dexamethasone');
+    await page.getByText(/Doxycycline/i).first().waitFor();
     await page.getByRole('tab', {name:/Human vs\. mouse sex dimorphism/}).click();
     await page.getByRole('heading', {name:/Human plasma Age\*Sex dimorphism/}).waitFor();
     await page.getByRole('heading', {name:/Non-human mouse lifespan sex dimorphism/}).waitFor();

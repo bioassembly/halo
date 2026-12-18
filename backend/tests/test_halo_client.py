@@ -96,3 +96,9 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert len(client.query_targets(perturbseq="rpe1_non_cancer")) == 235
     assert len(client.query_targets(perturbseq="sasp_suppressor")) == 9
     assert len(client.cross_source()["nia_itp_outcomes"]) == 54
+
+    bal = client.organ_drug_balance(anchor="alpelisib", clinical_only=True, limit=5)
+    assert bal["mode"] == "partner_balance"
+    assert bal["anchor"]["lincs_name"] == "Alpelisib"
+    assert len(bal["partners"]) >= 3
+    assert any("muscle" in p["rescued_organs"] and not p["combined_aggravates"] for p in bal["partners"])

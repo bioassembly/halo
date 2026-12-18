@@ -1261,6 +1261,11 @@ export default function EntityIsland() {
                   <strong>Human sex-dimorphism stratification:</strong> {stressResult.blueprint.sex_dimorphic_note}
                 </p>
               )}
+              {stressResult.blueprint.cross_organ_discordance_note && (
+                <p className="stress-warning-banner" role="note">
+                  <strong>Cross-organ aging discordance (GTEx v8):</strong> {stressResult.blueprint.cross_organ_discordance_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

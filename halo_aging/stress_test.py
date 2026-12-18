@@ -785,6 +785,12 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         if ukb and ukb.get("sex_dimorphic") and ukb.get("age_sex_beta") is not None and ukb.get("age_sex_log10p") is not None
         else None
     )
+    ta = prof.get("tissue_aging")
+    cross_organ_discordance_note = (
+        f"GTEx v8 age-decade DEGs show opposite chronological aging directions across human organs for {sym} (up with age in {', '.join(ta['up_organs'])}; down with age in {', '.join(ta['down_organs'])}); prefer organ-selective delivery or monitor opposing-organ biomarkers."
+        if ta and ta.get("discordant")
+        else None
+    )
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -831,6 +837,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         },
         "compartment_warning": compartment_warning,
         "sex_dimorphic_note": sex_dimorphic_note,
+        "cross_organ_discordance_note": cross_organ_discordance_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

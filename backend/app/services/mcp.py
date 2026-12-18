@@ -25,6 +25,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
+from halo_aging.organ_balance import organ_drug_balance
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.search import build_answer_card, nl_to_filters, search_rows
@@ -276,6 +277,22 @@ TOOLS = [
                 "action": {"type": "string", "enum": ["inhibit", "activate"], "default": "inhibit"},
             },
             "required": ["gene"],
+        },
+    },
+    {
+        "name": "halo.organ_drug_balance",
+        "description": "Audit empirical NIH LINCS L1000 x GTEx v8 10-organ human aging trade-offs across all 587 HALO compounds (clinical drugs, SIGNOR modulators, DrugAge geroprotectors), filter for zero-organ-aggravation candidates, or pass an anchor drug (such as 'dexamethasone', 'rapamycin', 'alpelisib', or 'metformin') to solve for complementary 2-drug partner compounds that rescue the anchor's aggravated organs without overlapping HPA single-cell toxicity.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "anchor": {"type": "string", "description": "Optional anchor compound to find organ-balancing partner drugs for (e.g. 'dexamethasone', 'rapamycin', 'alpelisib', 'metformin')."},
+                "organ": {"type": "string", "description": "Optional focus organ ('brain', 'heart', 'vascular', 'lung', 'liver', 'kidney', 'muscle', 'adipose', 'immune', 'skin')."},
+                "clinical_only": {"type": "boolean", "default": False},
+                "non_oncology_only": {"type": "boolean", "default": False},
+                "zero_aggravation": {"type": "boolean", "default": False},
+                "exclude_high_risk": {"type": "boolean", "default": False},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+            },
         },
     },
     {
@@ -543,6 +560,19 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
         if "error" in res:
             raise LookupError(res["error"])
         return res
+
+    if name == "halo.organ_drug_balance":
+        data, _ = cached_cross_source(DB)
+        return organ_drug_balance(
+            data,
+            anchor=str(args.get("anchor", "")),
+            organ=str(args.get("organ", "")),
+            clinical_only=bool(args.get("clinical_only", False)),
+            non_oncology_only=bool(args.get("non_oncology_only", False)),
+            zero_aggravation=bool(args.get("zero_aggravation", False)),
+            exclude_high_risk=bool(args.get("exclude_high_risk", False)),
+            limit=max(1, min(100, int(args.get("limit", 20)))),
+        )
 
     if name == "halo.export":
         fmt = str(args.get("format", "json"))

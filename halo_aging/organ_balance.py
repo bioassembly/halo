@@ -1,0 +1,320 @@
+"""Pure-stdlib cross-organ human aging drug trade-off audit and 2-drug balancer.
+
+Combines NIH GTEx v8 10-organ chronological aging DEGs with NIH LINCS L1000 empirical human
+cell-line drug perturbation profiles, Open Targets / ChEMBL clinical indication precedence,
+and Human Protein Atlas 26.0 single-cell toxicity baselines to:
+1. Audit all 587 HALO compounds across 10 human aging organs (identifying zero-aggravation
+   broad-spectrum candidates vs cross-organ trade-offs).
+2. Given an anchor drug with organ liabilities (e.g. Dexamethasone, Alpelisib, Metformin,
+   Sirolimus/Rapamycin, Trametinib, Dasatinib), solve for complementary partner compounds
+   whose empirical organ signatures offset the anchor's aggravated organs without
+   overlapping HPA single-cell toxicity.
+"""
+from __future__ import annotations
+
+import re
+
+ORGANS = (
+    "brain",
+    "heart",
+    "vascular",
+    "lung",
+    "liver",
+    "kidney",
+    "muscle",
+    "adipose",
+    "immune",
+    "skin",
+)
+
+_CRITICAL_HPA_CELLS = (
+    ("platelets", "Platelets"),
+    ("cardiomyocytes", "Cardiomyocytes"),
+    ("brain_neurons", "Brain neurons"),
+    ("hepatocytes", "Hepatocytes"),
+)
+
+_SALT_SUFFIX_RE = re.compile(
+    r"\s+(?:anhydrous|hydrochloride|dihydrochloride|mesylate|dimesylate|maleate|sodium|disodium|"
+    r"potassium|sulfate|citrate|carbonate|fumarate|tartrate|tosylate|calcium|acetate|benzoate|"
+    r"phosphate|pamoate|pidolate|propanediol|l-proline|hemifumarate|succinate|malate|besylate|"
+    r"bromide|chloride|nitrate|gluconate|lactate|oxalate|triflate|tromethamine|olamine|meglumine)$",
+    re.IGNORECASE,
+)
+
+_STAGE_RANK = {
+    "APPROVAL": 5,
+    "PHASE_4": 4,
+    "PHASE_3": 3,
+    "PHASE_2_3": 2,
+    "PHASE_2": 2,
+    "PHASE_1_2": 1,
+    "PHASE_1": 1,
+}
+
+
+def canonical_key(raw: str) -> str:
+    k = raw.strip().lower()
+    for _ in range(2):
+        nxt = _SALT_SUFFIX_RE.sub("", k).strip()
+        if nxt == k or len(nxt) < 4:
+            break
+        k = nxt
+    return k
+
+
+def _compound_meta_map(payload: dict) -> dict[str, dict]:
+    """Map canonical compound key to clinical indication scope, targets, and HPA safety."""
+    profiles = payload.get("gene_profiles") or {}
+    prof_by_id = {p["id"]: p for p in profiles.values()}
+
+    meta: dict[str, dict] = {}
+    for cd in payload.get("clinical_drugs") or ():
+        key = canonical_key(cd["compound"])
+        rec = meta.get(key)
+        targets = [
+            {"gene_id": t["gene_id"], "symbol": t["symbol"], "polarity": t.get("polarity", "unknown")}
+            for t in (cd.get("targets") or ())
+        ]
+        if rec is None:
+            meta[key] = {
+                "non_oncology": bool(cd.get("non_oncology")),
+                "indication_scope": cd.get("indication_scope") or "unspecified",
+                "targets": targets,
+            }
+        else:
+            if cd.get("non_oncology"):
+                rec["non_oncology"] = True
+                if rec["indication_scope"] not in ("non_oncology_approved", "non_oncology_clinical"):
+                    rec["indication_scope"] = cd.get("indication_scope") or rec["indication_scope"]
+            seen = {(t["gene_id"], t["polarity"]) for t in rec["targets"]}
+            for t in targets:
+                if (t["gene_id"], t["polarity"]) not in seen:
+                    seen.add((t["gene_id"], t["polarity"]))
+                    rec["targets"].append(t)
+
+    for cm in payload.get("chemical_modulators") or ():
+        key = canonical_key(cm["compound"])
+        rec = meta.setdefault(
+            key,
+            {"non_oncology": False, "indication_scope": "preclinical", "targets": []},
+        )
+        tkey = (cm["gene_id"], cm.get("polarity", "unknown"))
+        if all((t["gene_id"], t["polarity"]) != tkey for t in rec["targets"]):
+            rec["targets"].append({"gene_id": cm["gene_id"], "symbol": cm["gene"], "polarity": tkey[1]})
+
+    for rec in meta.values():
+        high_flags: list[str] = []
+        mod_flags: list[str] = []
+        cell_peaks: dict[str, float] = {ck: 0.0 for ck, _ in _CRITICAL_HPA_CELLS}
+        for t in rec["targets"]:
+            prof = prof_by_id.get(t["gene_id"])
+            if not prof:
+                continue
+            sym = prof["symbol"]
+            cells = (prof.get("single_cell") or {}).get("cells") or {}
+            for ckey, clabel in _CRITICAL_HPA_CELLS:
+                val = float(cells.get(ckey) or 0.0)
+                if val > cell_peaks[ckey]:
+                    cell_peaks[ckey] = val
+                if val >= 50.0:
+                    high_flags.append(f"{clabel} {round(val)} nCPM ({sym})")
+                elif val >= 15.0:
+                    mod_flags.append(f"{clabel} {round(val)} nCPM ({sym})")
+            if int((prof.get("clinical_trials") or {}).get("safety_stopped") or 0) > 0:
+                high_flags.append(f"Safety-stopped trial ({sym})")
+            clin = prof.get("clinical") or {}
+            if t.get("polarity") == "inhibits" and clin.get("is_essential") is True:
+                mod_flags.append(f"Essential gene ({sym})")
+            if int(clin.get("safety_liability_count") or 0) > 0:
+                mod_flags.append(f"OT safety flag ({sym})")
+        flags = list(dict.fromkeys(high_flags + mod_flags))[:3]
+        risk = "high" if (high_flags or len(mod_flags) >= 2) else ("moderate" if len(mod_flags) == 1 else "low")
+        rec["safety_risk"] = risk
+        rec["safety_flags"] = flags
+        rec["cell_peaks"] = cell_peaks
+    return meta
+
+
+def organ_drug_balance(
+    payload: dict,
+    *,
+    anchor: str = "",
+    organ: str = "",
+    clinical_only: bool = False,
+    non_oncology_only: bool = False,
+    zero_aggravation: bool = False,
+    exclude_high_risk: bool = False,
+    limit: int = 30,
+) -> dict:
+    """Audit LINCS L1000 cross-organ aging trade-offs and solve for organ-balancing partners."""
+    lincs_map = payload.get("lincs_l1000_drugs") or {}
+    meta_map = _compound_meta_map(payload)
+
+    lookup: dict[str, str] = {}
+    enriched: dict[str, dict] = {}
+    for key, rec in lincs_map.items():
+        lookup[key] = key
+        for alt in rec.get("alt_keys") or ():
+            lookup[alt] = key
+        lookup.setdefault(canonical_key(rec["lincs_name"]), key)
+        lookup.setdefault(canonical_key(rec["halo_compound"]), key)
+
+        m = meta_map.get(key)
+        if m is None:
+            for alt in rec.get("alt_keys") or ():
+                if alt in meta_map:
+                    m = meta_map[alt]
+                    break
+        if m is None:
+            m = meta_map.get(canonical_key(rec["lincs_name"]))
+
+        scores = {o: int((rec.get("organ_scores") or {}).get(o, 0)) for o in ORGANS}
+        rev = list(rec.get("reverses_organs") or ())
+        agg = list(rec.get("aggravates_organs") or ())
+        is_clin = "clinical" in (rec.get("catalog_sources") or ())
+        enriched[key] = {
+            "compound_key": key,
+            "compound": rec["halo_compound"],
+            "lincs_name": rec["lincs_name"],
+            "catalog_sources": list(rec.get("catalog_sources") or ()),
+            "is_clinical": is_clin,
+            "max_stage": rec.get("max_stage"),
+            "non_oncology": bool(m["non_oncology"]) if m else False,
+            "indication_scope": m["indication_scope"] if m else ("drugage" if "drugage" in (rec.get("catalog_sources") or ()) else "preclinical"),
+            "targets": [t["symbol"] for t in (m["targets"] if m else ())[:4]],
+            "safety_risk": m["safety_risk"] if m else "low",
+            "safety_flags": m["safety_flags"] if m else [],
+            "_cell_peaks": m["cell_peaks"] if m else {},
+            "_target_ids": {t["gene_id"] for t in (m["targets"] if m else ())},
+            "senmayo_down": int(rec.get("senmayo_down") or 0),
+            "senmayo_up": int(rec.get("senmayo_up") or 0),
+            "senmayo_net": int(rec.get("senmayo_net") or 0),
+            "organ_scores": scores,
+            "reverses_organs": rev,
+            "aggravates_organs": agg,
+            "reversed_count": len(rev),
+            "aggravated_count": len(agg),
+            "total_organ_net": sum(scores.values()),
+        }
+
+    all_rows = list(enriched.values())
+    summary = {
+        "total_compounds": len(all_rows),
+        "clinical_compounds": sum(1 for r in all_rows if r["is_clinical"]),
+        "non_oncology_compounds": sum(1 for r in all_rows if r["non_oncology"]),
+        "cross_organ_tradeoffs": sum(1 for r in all_rows if r["reversed_count"] > 0 and r["aggravated_count"] > 0),
+        "zero_aggravation_broad": sum(1 for r in all_rows if r["aggravated_count"] == 0 and r["reversed_count"] >= 2),
+        "zero_aggravation_clinical": sum(1 for r in all_rows if r["is_clinical"] and r["aggravated_count"] == 0 and r["reversed_count"] >= 2),
+    }
+
+    def _public_row(r: dict) -> dict:
+        return {k: v for k, v in r.items() if not k.startswith("_")}
+
+    organ_norm = organ.strip().lower()
+    if organ_norm and organ_norm not in ORGANS:
+        raise ValueError(f"Unknown organ '{organ}'. Choose from: {', '.join(ORGANS)}")
+
+    anchor_clean = anchor.strip()
+    if anchor_clean:
+        akey = lookup.get(canonical_key(anchor_clean))
+        if not akey:
+            raise LookupError(f"Compound '{anchor_clean}' was not found in HALO's 587 LINCS L1000 profiles.")
+        a = enriched[akey]
+        agg_a = set(a["aggravates_organs"])
+        risk_order = {"low": 0, "moderate": 1, "high": 2}
+        partners: list[dict] = []
+        for bkey, b in enriched.items():
+            if bkey == akey:
+                continue
+            if clinical_only and not b["is_clinical"]:
+                continue
+            if non_oncology_only and not b["non_oncology"]:
+                continue
+            if exclude_high_risk and b["safety_risk"] == "high":
+                continue
+            if organ_norm and b["organ_scores"].get(organ_norm, 0) < 2:
+                continue
+            if a["_target_ids"] and b["_target_ids"] and (a["_target_ids"] & b["_target_ids"]):
+                continue
+            rescued = sorted(o for o in agg_a if b["organ_scores"].get(o, 0) >= 2)
+            comb_scores = {o: a["organ_scores"][o] + b["organ_scores"][o] for o in ORGANS}
+            comb_rev = [o for o in ORGANS if comb_scores[o] >= 2]
+            comb_agg = [o for o in ORGANS if comb_scores[o] <= -2]
+            if agg_a:
+                if not rescued or len(comb_agg) >= len(agg_a):
+                    continue
+            else:
+                if comb_agg or len(comb_rev) <= a["reversed_count"]:
+                    continue
+            overlaps = [
+                clabel
+                for ckey, clabel in _CRITICAL_HPA_CELLS
+                if a["_cell_peaks"].get(ckey, 0.0) >= 15.0 and b["_cell_peaks"].get(ckey, 0.0) >= 15.0
+            ]
+            worst_arm = a["safety_risk"] if risk_order[a["safety_risk"]] >= risk_order[b["safety_risk"]] else b["safety_risk"]
+            combo_risk = "high" if overlaps else worst_arm
+            partners.append({
+                "partner": _public_row(b),
+                "rescued_organs": rescued,
+                "combined_scores": comb_scores,
+                "combined_reverses": comb_rev,
+                "combined_aggravates": comb_agg,
+                "combined_net": sum(comb_scores.values()),
+                "aggravated_reduction": len(agg_a) - len(comb_agg),
+                "overlapping_tissues": overlaps,
+                "combo_safety_risk": combo_risk,
+            })
+        partners.sort(
+            key=lambda p: (
+                bool(p["overlapping_tissues"]),
+                len(p["combined_aggravates"]),
+                -len(p["rescued_organs"]),
+                not p["partner"]["non_oncology"],
+                risk_order[p["combo_safety_risk"]],
+                -len(p["combined_reverses"]),
+                -p["combined_net"],
+                p["partner"]["compound"],
+            )
+        )
+        return {
+            "mode": "partner_balance",
+            "summary": summary,
+            "anchor": _public_row(a),
+            "matched_partners": len(partners),
+            "partners": partners[: max(1, min(100, limit))],
+        }
+
+    filtered = []
+    for r in all_rows:
+        if clinical_only and not r["is_clinical"]:
+            continue
+        if non_oncology_only and not r["non_oncology"]:
+            continue
+        if zero_aggravation and r["aggravated_count"] > 0:
+            continue
+        if exclude_high_risk and r["safety_risk"] == "high":
+            continue
+        if organ_norm and r["organ_scores"].get(organ_norm, 0) < 2:
+            continue
+        filtered.append(r)
+
+    filtered.sort(
+        key=lambda r: (
+            -(r["organ_scores"][organ_norm]) if organ_norm else 0,
+            r["aggravated_count"],
+            -r["reversed_count"],
+            -r["total_organ_net"],
+            not r["non_oncology"],
+            -r["senmayo_net"],
+            -_STAGE_RANK.get(r["max_stage"] or "", 0),
+            r["compound"],
+        )
+    )
+    return {
+        "mode": "single_audit",
+        "summary": summary,
+        "organ_filter": organ_norm or None,
+        "matched": len(filtered),
+        "rows": [_public_row(r) for r in filtered[: max(1, min(200, limit))]],
+    }

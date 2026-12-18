@@ -572,6 +572,15 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"gene": "BCL2L1", "action": "inhibit"},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 19,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.organ_drug_balance",
+                "arguments": {"anchor": "dexamethasone", "clinical_only": True, "limit": 5},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -583,10 +592,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert len(tool_names) == 14
+    assert len(tool_names) == 15
     assert {
         "halo.search",
         "halo.entity",
@@ -600,6 +609,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.combo_cascade",
         "halo.screen_compounds",
         "halo.hallmark_crosstalk",
+        "halo.organ_drug_balance",
         "halo.cross_source",
         "halo.export",
     } == set(tool_names)
@@ -680,6 +690,11 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert len(st_mcp["checks"]) == 10
     sc_chk = next(c for c in st_mcp["checks"] if c["id"] == "single_cell_toxicity")
     assert sc_chk["status"] == "fail" and "476.1" in sc_chk["headline"]
+
+    bal_mcp = responses[19]["result"]["structuredContent"]
+    assert bal_mcp["mode"] == "partner_balance"
+    assert bal_mcp["anchor"]["lincs_name"] == "Dexamethasone"
+    assert any(p["partner"]["compound"] == "DOXYCYCLINE" and not p["combined_aggravates"] for p in bal_mcp["partners"])
 
 
 def test_bidirectional_signature_api():
@@ -1067,3 +1082,29 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert len(sig["lincs_empirical_compounds"]) >= 10
     assert any(c["is_clinical"] and c["net_reversal"] >= 5 for c in sig["lincs_empirical_compounds"])
     assert any(c["lincs"] is not None for c in sig["reversing_compounds"])
+
+    # Cross-organ drug balance endpoint: single audit & partner balancer
+    zero_bal = client.get(
+        "/api/v1/organs/drug-balance",
+        params={"clinical_only": "true", "zero_aggravation": "true", "limit": 20},
+    ).json()
+    assert zero_bal["mode"] == "single_audit"
+    assert zero_bal["summary"]["cross_organ_tradeoffs"] == 497
+    assert zero_bal["summary"]["zero_aggravation_clinical"] == 16
+    assert all(r["aggravated_count"] == 0 and r["is_clinical"] for r in zero_bal["rows"])
+
+    dex_bal = client.get(
+        "/api/v1/organs/drug-balance",
+        params={"anchor": "dexamethasone", "clinical_only": "true", "limit": 10},
+    ).json()
+    assert dex_bal["mode"] == "partner_balance"
+    assert dex_bal["anchor"]["lincs_name"] == "Dexamethasone"
+    assert dex_bal["matched_partners"] >= 50
+    assert any(
+        p["partner"]["compound"] == "DOXYCYCLINE" and p["combined_aggravates"] == []
+        for p in dex_bal["partners"]
+    )
+
+    # Risk check flags GTEx v8 cross-organ aging discordance on discordant genes (e.g. CXCL1)
+    cxcl1_st = client.get("/api/v1/targets/CXCL1/risk-check", params={"action": "inhibit"}).json()
+    assert cxcl1_st["blueprint"]["cross_organ_discordance_note"] is not None

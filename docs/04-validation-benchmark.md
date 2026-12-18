@@ -27,18 +27,18 @@ Within HAGR DrugAge build 5, **54 compounds** across **164 multi-site UM-HET3 mo
 
 ### A. mTOR Hyperactivation vs Autophagy Signature (Bidirectional Up + Down)
 - Matched: 10 up, 8 down.
-- Top 5 reversing compounds: **wortmannin** (net +11, 11 rev / 0 agg, DrugAge: Wortmannin), **everolimus** (net +10, 10 rev / 0 agg, DrugAge: Everolimus), **AP 23573** (net +10, 10 rev / 0 agg), **Ku-0063794** (net +10, 10 rev / 0 agg), **Temsirolimus** (net +10, 10 rev / 0 agg)
+- Top 5 reversing compounds: **ALPELISIB** (net +11, 11 rev / 0 agg, DrugAge: Alpelisib), **COPANLISIB** (net +11, 11 rev / 0 agg), **INAVOLISIB** (net +11, 11 rev / 0 agg), **PERHEXILINE** (net +10, 10 rev / 0 agg), **RIDAFOROLIMUS** (net +10, 10 rev / 0 agg)
 - Top 3 upstream master switch regulators: **MTOR** (inhibit, net +6), **AKT1** (inhibit, net +5), **MAPK3** (inhibit, net +4)
 
 ### B. Replicative Senescence Signature (Bidirectional Up + Down)
 - Matched: 10 up, 10 down.
-- Top 5 reversing compounds: **lenalidomide** (net +7, 8 rev / 1 agg), **1-[6-(2-hydroxypropan-2-yl)-2-pyridinyl]-6-[4-(4-methyl-1-piperazinyl)anilino]-2-prop-2-enyl-3-pyrazolo[3,4-d]pyrimidinone** (net +6, 8 rev / 2 agg), **2-[(9S)-7-(4-Chlorophenyl)-4,5,13-trimethyl-3-thia-1,8,11,12-tetrazatricyclo[8.3.0.02,6]trideca-2(6),4,7,10,12-pentaen-9-yl]-N-[8-[[2-[2-(2,6-dioxopiperidin-3-yl)-1,3-dioxoisoindol-4-yl]oxyacetyl]amino]octyl]acetamide** (net +6, 6 rev / 0 agg), **CID 122201421** (net +6, 6 rev / 0 agg), **CID 132010322** (net +6, 6 rev / 0 agg)
+- Top 5 reversing compounds: **AZENOSERTIB** (net +6, 8 rev / 2 agg), **ADAVOSERTIB** (net +6, 8 rev / 2 agg), **PELABRESIB** (net +6, 6 rev / 0 agg), **APABETALONE** (net +6, 6 rev / 0 agg), **BIRABRESIB** (net +6, 6 rev / 0 agg)
 - Top 3 upstream master switch regulators: **CDK2** (activate, net +4), **MYC** (activate, net +4), **PLK1** (activate, net +3)
 - *Safety interpretation:* Reversing a pure cell-cycle arrest signature surfaces pro-proliferative drivers (`MYC`, `CDK2`), illustrating why HALO pairs signature reversal with cancer-driver, DepMap essentiality and non-oncology clinical filters rather than relying on transcriptomic reversal alone.
 
 ### C. SenMayo In-Vivo SASP Panel (Single-List Directional Reversal)
 - Matched: 11 of 16 probe genes.
-- Top 5 SASP-suppressing compounds: **4-[4-(2-fluorophenyl)phenyl]-N-(4-hydroxyphenyl)butanamide** (net +3, 4 suppressed / 1 aggravated), **SB 203580** (net +3, 4 suppressed / 1 aggravated), **VX-745** (net +3, 4 suppressed / 1 aggravated), **3-(9-Fluoro-2-(piperidine-1-carbonyl)-1,2,3,4-tetrahydro-[1,4]diazepino[6,7,1-hi]indol-7-yl)-4-(imidazo[1,2-a]pyridin-3-yl)-1H-pyrrole-2,5-dione** (net +0, 3 suppressed / 3 aggravated), **UNII-XH2662798I** (net +2, 3 suppressed / 1 aggravated)
+- Top 5 SASP-suppressing compounds: **ALVOCIDIB** (net +3, 4 suppressed / 1 aggravated), **ARRY-797** (net +3, 4 suppressed / 1 aggravated), **DINACICLIB** (net +3, 4 suppressed / 1 aggravated), **LOSMAPIMOD** (net +3, 4 suppressed / 1 aggravated), **ACUMAPIMOD** (net +3, 4 suppressed / 1 aggravated)
 
 ## 3. Multi-Layer Human Translational Target Funnel (1,060 Genes)
 
@@ -136,6 +136,41 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | **sirolimus + trametinib** | `high_risk` | Cardiomyocytes, Brain neurons, Hepatocytes | 6 | 36 | 53 |
 | **ANAKINRA + sirolimus** | `high_risk` | Hepatocytes | 5 | 44 | 53 |
 | **BEMPEDOIC ACID + metformin** | `high_risk` | Brain neurons, Hepatocytes | 3 | 5 | 5 |
+
+## 6. Cross-Tissue Human Aging & Empirical NIH LINCS L1000 Perturbation Audit
+
+### 6A. Cross-Organ Discordance in Human Aging (NIH GTEx v8, 10 Organs)
+
+- Coverage: **559** `(organ, gene)` age-decade directional records across **255** HALO human aging genes and all **10** HALO organ systems (20-29 vs 30-79 decades).
+- **Cross-organ aging flips:** **72** HALO genes (28.2% of profiled genes) move in opposite chronological aging directions across human organs (up with age in at least one organ and down with age in another), proving that single-tissue directional assumptions cannot generalize across human organs.
+
+### 6B. Empirical Drug-Induced Cross-Organ Trade-Offs (NIH LINCS L1000, 587 HALO Compounds)
+
+- Coverage: **587** HALO compounds (**246** clinical drugs, **107** SIGNOR modulators, **299** DrugAge geroprotectors) matched to empirical human cell-line consensus mRNA perturbation signatures (NCBI GEO `GSE92742` / `GSE70138`).
+- **The 84.7% cross-organ trade-off trap:** **497 of 587 (84.7%)** compounds reverse chronological aging genes in at least one human organ while aggravating aging genes in another organ. Only **43** compounds (**16** clinical drugs) reverse 2+ organs with zero aggravated organs.
+- **SIGNOR 2-hop vs. LINCS L1000 empirical human mRNA concordance:** Across **186** matched clinical/SIGNOR compounds with overlapping 2-hop predicted and empirically measured HALO genes, **644/1297 (49.7%)** gene shifts match curated SIGNOR polarity at the human mRNA level, while the remaining 50.3% reflect compensatory transcriptional feedback and cell-context divergence.
+
+#### Top Zero-Organ-Aggravation Clinical Drugs (Reverses 2+ GTEx Organs, 0 Aggravated)
+
+| Clinical drug | Stage | Non-oncology | Organs reversed | Net organ score | SenMayo SASP net |
+|---|---|---|---:|---:|---:|
+| **CERITINIB** | PHASE_4 | No | 8 (brain, heart, vascular, lung) | +26 | -3 |
+| **RACECADOTRIL** | PHASE_4 | Yes | 6 (brain, heart, vascular, lung) | +29 | +1 |
+| **ESTRADIOL ACETATE** | APPROVAL | No | 6 (brain, vascular, lung, liver) | +23 | +1 |
+| **CARMUSTINE** | APPROVAL | Yes | 6 (brain, heart, vascular, lung) | +17 | +3 |
+| **SOTRASTAURIN** | PHASE_2 | Yes | 5 (brain, vascular, lung, liver) | +16 | +4 |
+| **ACITRETIN** | PHASE_4 | Yes | 5 (vascular, lung, liver, muscle) | +14 | -3 |
+| **AT-9283** | PHASE_3 | No | 5 (brain, kidney, adipose, immune) | +12 | +0 |
+| **VELIPARIB** | APPROVAL | No | 4 (lung, kidney, immune, skin) | +17 | +0 |
+
+#### Complementary 2-Drug Organ Trade-Off Balancing Exemplars
+
+| Anchor drug | Anchor aggravated organs | Clinical partners found | Top clinical partner | Rescued organs | Remaining aggravated | Combined net |
+|---|---|---:|---|---|---|---:|
+| **dexamethasone** | brain, kidney, adipose | 83 | **DOXYCYCLINE** (non-onc) | adipose, brain, kidney | None (0) | +21 |
+| **ALPELISIB** | muscle | 14 | **TORCETRAPIB** (non-onc) | muscle | None (0) | +25 |
+| **metformin** | heart, muscle | 48 | **ALECTINIB HYDROCHLORIDE** | heart, muscle | None (0) | +34 |
+| **Rapamycin** | brain, lung, muscle | 18 | **TORCETRAPIB** (non-onc) | brain, lung, muscle | kidney | +1 |
 
 ## Reproducing This Report
 

@@ -95,7 +95,7 @@ make run
 Then open `http://127.0.0.1:8000`. Run `make pages` to build the static GitHub Pages bundle (`frontend/pages-dist/`), or `make test` to run manifest checksums, backend tests, TypeScript checks, and browser smoke tests.
 
 ### 4. Connect an AI agent (MCP server)
-HALO ships a read-only stdio Model Context Protocol (MCP) server exposing 14 deterministic, citation-backed tools (`halo.search`, `halo.entity`, `halo.compare_genes`, `halo.enrich_genes`, `halo.enrich_signature`, `halo.targets`, `halo.target_dossier`, `halo.stress_test`, `halo.causal_cascade`, `halo.combo_cascade`, `halo.screen_compounds`, `halo.hallmark_crosstalk`, `halo.cross_source`, `halo.export`):
+HALO ships a read-only stdio Model Context Protocol (MCP) server exposing 15 deterministic, citation-backed tools (`halo.search`, `halo.entity`, `halo.compare_genes`, `halo.enrich_genes`, `halo.enrich_signature`, `halo.targets`, `halo.target_dossier`, `halo.stress_test`, `halo.causal_cascade`, `halo.combo_cascade`, `halo.screen_compounds`, `halo.hallmark_crosstalk`, `halo.organ_drug_balance`, `halo.cross_source`, `halo.export`):
 
 ```bash
 .venv/bin/python -m backend.app.services.mcp
