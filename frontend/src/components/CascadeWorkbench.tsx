@@ -824,6 +824,54 @@ export default function CascadeWorkbench() {
                 </div>
               );
             })()}
+            {result.summary.lincs_empirical && (() => {
+              const le = result.summary.lincs_empirical;
+              const tested = le.concordant_genes.length + le.discordant_genes.length;
+              return (
+                <div className="chembl-drug-note lincs-note" role="note">
+                  <strong>Empirical human cell-line mRNA (NIH LINCS L1000: {le.lincs_name}):</strong>{' '}
+                  <span>{le.up_count} up / {le.down_count} down HALO genes</span>
+                  {'; '}
+                  <span>SenMayo SASP {le.senmayo_down} down / {le.senmayo_up} up (net {le.senmayo_net >= 0 ? `+${le.senmayo_net}` : le.senmayo_net})</span>
+                  {tested > 0 && (
+                    <span>
+                      ; SIGNOR concordance {le.concordant_genes.length}/{tested}
+                      {le.concordant_genes.length > 0 ? ` (confirmed: ${le.concordant_genes.slice(0, 6).join(', ')})` : ''}
+                      {le.discordant_genes.length > 0 ? `; opposite in L1000: ${le.discordant_genes.slice(0, 5).join(', ')}` : ''}
+                    </span>
+                  )}
+                  {(le.reverses_organs.length > 0 || le.aggravates_organs.length > 0) && (
+                    <div className="organ-impact-pills">
+                      <span className="organ-impact-lbl">GTEx v8 organ trade-offs (L1000):</span>
+                      {le.reverses_organs.map(o => (
+                        <span key={`rev-${o}`} className="org-chip org-chip-pos">
+                          Reverses {o} ({le.organ_scores[o] > 0 ? `+${le.organ_scores[o]}` : le.organ_scores[o]})
+                        </span>
+                      ))}
+                      {le.aggravates_organs.map(o => (
+                        <span key={`agg-${o}`} className="org-chip org-chip-neg">
+                          Aggravates {o} ({le.organ_scores[o]})
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+            {result.summary.organ_aging_profile && result.summary.organ_aging_profile.length > 0 && (
+              <div className="organ-impact-pills" aria-label="10-organ GTEx v8 aging impact">
+                <span className="organ-impact-lbl">SIGNOR 10-organ GTEx v8 aging balance:</span>
+                {result.summary.organ_aging_profile.map(o => (
+                  <span
+                    key={o.organ}
+                    className={`org-chip ${o.net > 0 ? 'org-chip-pos' : o.net < 0 ? 'org-chip-neg' : 'org-chip-neu'}`}
+                    title={`Reversed: ${o.reversed_genes.join(', ') || 'none'} | Aggravated: ${o.aggravated_genes.join(', ') || 'none'}`}
+                  >
+                    {o.organ} {o.net > 0 ? `+${o.net}` : o.net} ({o.reversed} rev / {o.aggravated} agg)
+                  </span>
+                ))}
+              </div>
+            )}
             <p className="cascade-caveat">
               {result.summary.total_reached === 0
                 ? 'Direct target(s) have no outgoing SIGNOR 4.0 causal edges in this snapshot. '

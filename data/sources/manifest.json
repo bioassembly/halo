@@ -452,5 +452,41 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "793 of 1,060 HALO human aging genes with empirical CRISPRi knockdown transcriptomes (num_cells_filtered >= 10): 235 in diploid non-cancer RPE1 cells and 558 additional in genome-wide K562 cells, recording on-target knockdown fold expression, transcriptome-wide energy test p-value, shifted HALO aging genes (|Z| >= 0.5), empirical SenMayo SASP and CellAge senescence gene shifts, and 1-hop SIGNOR causal directional concordance (100/182 concordant across 57 tested targets)."
+  },
+  "tissue_aging_degs": {
+    "title": "NIH GTEx v8 cross-tissue human aging differential expression across 10 organ systems and 5 age decades",
+    "publisher": "GTEx Consortium (Science 2020) and Ma'ayan Lab / Enrichr (Xie et al. 2021)",
+    "build": "GTEx v8 / 2021",
+    "release_date": "2021-03-01",
+    "url": "https://maayanlab.cloud/Enrichr/#libraries",
+    "archive_url": "https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&libraryName=GTEx_Aging_Signatures_2021",
+    "archive_sha256": "64fa9063ce3596a86a3f0d1d5ec5fe2a291624cc5d21a54a0c38290ee43e0b2a",
+    "file": "tissue_aging_degs.tsv",
+    "sha256": "e7bf78124e96dcdd82d046c98a73c75138176bc7c1ba53dcd548e0cc4f926f4b",
+    "rows": 559,
+    "citation": "GTEx Consortium (2020), The GTEx Consortium atlas of genetic regulatory effects across human tissues (Science 369:1318-1330); Xie et al. (2021), Gene Set Knowledge Discovery with Enrichr (Current Protocols 1:e90)",
+    "doi": "10.1126/science.aaz1776",
+    "secondary_doi": "10.1002/cpz1.90",
+    "license": "CC BY 4.0 (Enrichr / GTEx v8 open-access)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "559 (organ, gene) chronological aging directional records covering 255 HALO human aging genes across all 10 HALO human organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin) from GTEx v8 age-decade contrasts (20-29 vs 30-39 through 70-79), identifying 72 cross-organ discordant genes whose aging direction flips across human organs."
+  },
+  "lincs_l1000_drugs": {
+    "title": "NIH LINCS L1000 human small-molecule consensus transcriptional perturbation signatures for HALO drugs",
+    "publisher": "Broad Institute LINCS L1000 (NCBI GEO GSE92742 / GSE70138) and Ma'ayan Lab SigCom LINCS / Enrichr",
+    "build": "L1000 Phase I+II / 2022",
+    "release_date": "2022-07-05",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE92742",
+    "archive_url": "https://maayanlab.cloud/Enrichr/geneSetLibrary?mode=text&libraryName=LINCS_L1000_Chem_Pert_Consensus_Sigs",
+    "archive_sha256": "bf0cd48341a75ad708f644af827b7aa779b3930563934963f3540209e732a103",
+    "file": "lincs_l1000_drugs.tsv",
+    "sha256": "5c655f23e46c8ede920770828e19d8770f5fff7062450268df352bc5f20a59dc",
+    "rows": 587,
+    "citation": "Subramanian et al. (2017), A Next Generation Connectivity Map: L1000 Platform and the First 1,000,000 Profiles (Cell 171:1437-1452); Evangelista et al. (2022), SigCom LINCS: data and metadata search engine for a million gene expression signatures (Nucleic Acids Research 50:W697-W709)",
+    "doi": "10.1016/j.cell.2017.10.049",
+    "secondary_doi": "10.1093/nar/gkac328",
+    "license": "Public Domain (NCBI GEO GSE92742 / LINCS L1000; Enrichr consensus attribution)",
+    "license_url": "https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html",
+    "selection": "587 HALO compounds (246 clinical drugs, 107 SIGNOR chemical modulators, and 299 DrugAge geroprotectors) matched to NIH LINCS L1000 consensus human cell-line mRNA perturbation signatures across HALO aging genes, with precomputed empirical SenMayo SASP suppression and 10-organ GTEx v8 aging reversal vs aggravation scores (497 compounds show cross-organ trade-offs)."
   }
 }

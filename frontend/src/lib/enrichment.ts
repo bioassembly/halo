@@ -4,6 +4,7 @@ import type {
   CrossSourceIndex,
   GapCandidate,
   GeneProfile,
+  LincsDrugProfile,
   MapSnapshot,
 } from './api';
 import { resolveGene } from './reactionGenes';
@@ -67,6 +68,52 @@ export interface UpstreamRegulatorHit {
   mixed_genes: string[];
 }
 
+export interface LincsListConcordance {
+  lincs_name: string;
+  down_in_query: string[];
+  up_in_query: string[];
+  net_suppression: number;
+  senmayo_net: number;
+  reverses_organs: string[];
+  aggravates_organs: string[];
+  concordance: 'confirmed' | 'mixed' | 'divergent' | 'no_overlap';
+}
+
+export interface LincsSignatureConcordance {
+  lincs_name: string;
+  reverses_up: string[];
+  reverses_down: string[];
+  aggravates_up: string[];
+  aggravates_down: string[];
+  total_reversed: number;
+  total_aggravated: number;
+  net_reversal: number;
+  senmayo_net: number;
+  reverses_organs: string[];
+  aggravates_organs: string[];
+  concordance: 'confirmed' | 'mixed' | 'divergent' | 'no_overlap';
+}
+
+export interface LincsEmpiricalHit {
+  compound: string;
+  lincs_name: string;
+  compound_key: string;
+  catalog_sources: string[];
+  is_clinical: boolean;
+  max_stage: string | null;
+  reverses_up: string[];
+  reverses_down: string[];
+  aggravates_up: string[];
+  aggravates_down: string[];
+  total_reversed: number;
+  total_aggravated: number;
+  net_reversal: number;
+  bidirectional: boolean;
+  senmayo_net: number;
+  reverses_organs: string[];
+  aggravates_organs: string[];
+}
+
 export interface RepurposingCompoundHit {
   compound: string;
   db: string;
@@ -80,6 +127,7 @@ export interface RepurposingCompoundHit {
   increased_genes: string[];
   conflicting_genes: string[];
   total_directional: number;
+  lincs?: LincsListConcordance | null;
   safety_risk: 'low' | 'moderate' | 'high';
   safety_flags: string[];
   crispri_sasp: 'suppresses' | 'induces' | null;
@@ -169,7 +217,7 @@ const HUMAN_AGING_ORGANS: readonly { key: string; label: string; clocks: string[
 
 const SALT_SUFFIX_RE = /\s+(anhydrous|hydrochloride|dihydrochloride|mesylate|dimesylate|maleate|sodium|disodium|potassium|sulfate|citrate|carbonate|fumarate|tartrate|tosylate|calcium|acetate|benzoate|phosphate|pamoate|pidolate|propanediol|l-proline|hemifumarate|succinate|malate|besylate|bromide|chloride|nitrate|gluconate|lactate|oxalate|triflate|tromethamine|olamine|meglumine)$/i;
 
-function canonicalCompoundKey(raw: string): string {
+export function canonicalCompoundKey(raw: string): string {
   let k = raw.trim().toLowerCase();
   // Strip up to two trailing salt/formulation words so e.g. Lithium carbonate & Lithium citrate merge cleanly.
   for (let i = 0; i < 2; i++) {
@@ -178,6 +226,55 @@ function canonicalCompoundKey(raw: string): string {
     k = next;
   }
   return k;
+}
+
+export function buildLincsLookup(cross: CrossSourceIndex): Map<string, LincsDrugProfile> {
+  const lookup = new Map<string, LincsDrugProfile>();
+  for (const [key, rec] of Object.entries(cross.lincs_l1000_drugs ?? {})) {
+    lookup.set(key, rec);
+    for (const alt of rec.alt_keys ?? []) lookup.set(alt, rec);
+    const lkey = canonicalCompoundKey(rec.lincs_name);
+    if (!lookup.has(lkey)) lookup.set(lkey, rec);
+  }
+  return lookup;
+}
+
+function scoreLincsBidirectional(
+  rec: LincsDrugProfile,
+  upSyms: Set<string>,
+  downSyms: Set<string>,
+): LincsSignatureConcordance {
+  const upSet = new Set(rec.up_genes);
+  const dnSet = new Set(rec.down_genes);
+  const revUp = [...upSyms].filter(g => dnSet.has(g)).sort();
+  const revDn = [...downSyms].filter(g => upSet.has(g)).sort();
+  const aggUp = [...upSyms].filter(g => upSet.has(g)).sort();
+  const aggDn = [...downSyms].filter(g => dnSet.has(g)).sort();
+  const totRev = revUp.length + revDn.length;
+  const totAgg = aggUp.length + aggDn.length;
+  const net = totRev - totAgg;
+  const concordance: LincsSignatureConcordance['concordance'] =
+    net >= 2 || (totRev >= 2 && totAgg === 0)
+      ? 'confirmed'
+      : net <= -2
+        ? 'divergent'
+        : totRev + totAgg > 0
+          ? 'mixed'
+          : 'no_overlap';
+  return {
+    lincs_name: rec.lincs_name,
+    reverses_up: revUp,
+    reverses_down: revDn,
+    aggravates_up: aggUp,
+    aggravates_down: aggDn,
+    total_reversed: totRev,
+    total_aggravated: totAgg,
+    net_reversal: net,
+    senmayo_net: rec.senmayo_net,
+    reverses_organs: rec.reverses_organs,
+    aggravates_organs: rec.aggravates_organs,
+    concordance,
+  };
 }
 
 export function formatCompoundName(raw: string): string {
@@ -320,9 +417,9 @@ function assessCompoundSafety(
     if ((prof.clinical?.safety_liability_count ?? 0) > 0) {
       modFlags.push(`OT safety flag (${prof.symbol})`);
     }
-    if (t.polarity === 'inhibits' && prof.perturbseq?.sasp_net_direction) {
-      if (prof.perturbseq.sasp_net_direction === 'suppresses_sasp') suppresses = true;
-      else if (prof.perturbseq.sasp_net_direction === 'induces_sasp') induces = true;
+    if (t.polarity === 'inhibits' && prof.perturbseq) {
+      if (prof.perturbseq.senmayo_net_suppression > 0) suppresses = true;
+      else if (prof.perturbseq.senmayo_net_suppression < 0) induces = true;
     }
   }
 
@@ -568,6 +665,7 @@ export function computeGeneSetEnrichment(
   const symById = new Map(Object.values(profiles).map(p => [p.id, p.symbol]));
   const profById = new Map(Object.values(profiles).map(p => [p.id, p]));
   const catalog = buildUnifiedCompoundCatalog(cross);
+  const lincsLookup = buildLincsLookup(cross);
   const repurposingCompounds: RepurposingCompoundHit[] = [];
   if (qSize >= 2) {
     for (const entry of catalog) {
@@ -612,6 +710,31 @@ export function computeGeneSetEnrichment(
       if (dec.length + inc.length < 2) continue;
       dec.sort(); inc.sort(); conf.sort();
       const safety = assessCompoundSafety(entry.targets, profById);
+      const lincsRec = lincsLookup.get(canonicalCompoundKey(entry.compound));
+      let lincsInfo: LincsListConcordance | null = null;
+      if (lincsRec) {
+        const lDn = [...matchedSyms].filter(s => lincsRec.down_genes.includes(s)).sort();
+        const lUp = [...matchedSyms].filter(s => lincsRec.up_genes.includes(s)).sort();
+        const lNet = lDn.length - lUp.length;
+        const lConc: LincsListConcordance['concordance'] =
+          lNet >= 2 || (lDn.length >= 2 && lUp.length === 0)
+            ? 'confirmed'
+            : lNet <= -2
+              ? 'divergent'
+              : (lDn.length || lUp.length)
+                ? 'mixed'
+                : 'no_overlap';
+        lincsInfo = {
+          lincs_name: lincsRec.lincs_name,
+          down_in_query: lDn,
+          up_in_query: lUp,
+          net_suppression: lNet,
+          senmayo_net: lincsRec.senmayo_net,
+          reverses_organs: lincsRec.reverses_organs,
+          aggravates_organs: lincsRec.aggravates_organs,
+          concordance: lConc,
+        };
+      }
       repurposingCompounds.push({
         compound: entry.compound,
         db: entry.db,
@@ -625,6 +748,7 @@ export function computeGeneSetEnrichment(
         increased_genes: inc,
         conflicting_genes: conf,
         total_directional: dec.length + inc.length,
+        lincs: lincsInfo,
         safety_risk: safety.safety_risk,
         safety_flags: safety.safety_flags,
         crispri_sasp: safety.crispri_sasp,
@@ -723,6 +847,7 @@ export interface BidirectionalCompoundHit {
   total_aggravated: number;
   net_reversal: number;
   bidirectional: boolean;
+  lincs?: LincsSignatureConcordance | null;
   safety_risk: 'low' | 'moderate' | 'high';
   safety_flags: string[];
   crispri_sasp: 'suppresses' | 'induces' | null;
@@ -775,6 +900,7 @@ export interface BidirectionalSignatureResult {
     down_senmayo_matched: number;
     bidirectional_compounds: number;
     total_reversing_compounds: number;
+    lincs_empirical_found: number;
     master_regulators_found: number;
   };
   up_enrichment: {
@@ -790,6 +916,7 @@ export interface BidirectionalSignatureResult {
     senmayo_matched: number;
   };
   reversing_compounds: BidirectionalCompoundHit[];
+  lincs_empirical_compounds: LincsEmpiricalHit[];
   reversing_combinations: BidirectionalComboHit[];
   master_regulators: BidirectionalRegulatorHit[];
 }
@@ -915,6 +1042,9 @@ export function computeBidirectionalSignature(
   const symById = new Map(Object.values(profiles).map(p => [p.id, p.symbol]));
   const profById = new Map(Object.values(profiles).map(p => [p.id, p]));
   const catalog = buildUnifiedCompoundCatalog(cross);
+  const lincsLookup = buildLincsLookup(cross);
+  const pureUpSymSet = new Set(upPureSyms);
+  const pureDownSymSet = new Set(downPureSyms);
 
   const reversingCompounds: BidirectionalCompoundHit[] = [];
   const stateByCmp = new Map<string, Map<string, 'increased' | 'decreased' | 'conflicting'>>();
@@ -977,6 +1107,8 @@ export function computeBidirectionalSignature(
       if (totRev < 2) continue;
       revUp.sort(); revDn.sort(); aggUp.sort(); aggDn.sort(); conf.sort();
       const safety = assessCompoundSafety(entry.targets, profById);
+      const lincsRec = lincsLookup.get(canonicalCompoundKey(entry.compound));
+      const lincsInfo = lincsRec ? scoreLincsBidirectional(lincsRec, pureUpSymSet, pureDownSymSet) : null;
       if (entry.is_clinical) {
         stateByCmp.set(entry.compound, stMap);
         seedIdsByCmp.set(entry.compound, seedIds);
@@ -999,6 +1131,7 @@ export function computeBidirectionalSignature(
         total_aggravated: totAgg,
         net_reversal: totRev - totAgg,
         bidirectional: revUp.length > 0 && revDn.length > 0,
+        lincs: lincsInfo,
         safety_risk: safety.safety_risk,
         safety_flags: safety.safety_flags,
         crispri_sasp: safety.crispri_sasp,
@@ -1009,7 +1142,43 @@ export function computeBidirectionalSignature(
       || b.net_reversal - a.net_reversal
       || b.total_reversed - a.total_reversed
       || clinicalStageRank(b.max_stage) - clinicalStageRank(a.max_stage)
+      || Number(b.lincs?.concordance === 'confirmed') - Number(a.lincs?.concordance === 'confirmed')
       || Number(!a.drugage) - Number(!b.drugage)
+      || a.compound.localeCompare(b.compound),
+    );
+  }
+
+  // Empirical LINCS L1000 human mRNA reversal screen across all 587 matched HALO drugs.
+  const lincsEmpiricalCompounds: LincsEmpiricalHit[] = [];
+  if (pureUpSymSet.size + pureDownSymSet.size >= 2) {
+    for (const lrec of Object.values(cross.lincs_l1000_drugs ?? {})) {
+      const scored = scoreLincsBidirectional(lrec, pureUpSymSet, pureDownSymSet);
+      if (scored.net_reversal < 2 || scored.total_reversed < 2) continue;
+      lincsEmpiricalCompounds.push({
+        compound: lrec.halo_compound,
+        lincs_name: lrec.lincs_name,
+        compound_key: lrec.compound_key,
+        catalog_sources: lrec.catalog_sources,
+        is_clinical: lrec.catalog_sources.includes('clinical'),
+        max_stage: lrec.max_stage,
+        reverses_up: scored.reverses_up,
+        reverses_down: scored.reverses_down,
+        aggravates_up: scored.aggravates_up,
+        aggravates_down: scored.aggravates_down,
+        total_reversed: scored.total_reversed,
+        total_aggravated: scored.total_aggravated,
+        net_reversal: scored.net_reversal,
+        bidirectional: scored.reverses_up.length > 0 && scored.reverses_down.length > 0,
+        senmayo_net: lrec.senmayo_net,
+        reverses_organs: lrec.reverses_organs,
+        aggravates_organs: lrec.aggravates_organs,
+      });
+    }
+    lincsEmpiricalCompounds.sort((a, b) =>
+      Number(b.bidirectional) - Number(a.bidirectional)
+      || b.net_reversal - a.net_reversal
+      || b.total_reversed - a.total_reversed
+      || clinicalStageRank(b.max_stage) - clinicalStageRank(a.max_stage)
       || a.compound.localeCompare(b.compound),
     );
   }
@@ -1148,6 +1317,7 @@ export function computeBidirectionalSignature(
       down_senmayo_matched: downEnr.senmayo_benchmark.total_matched,
       bidirectional_compounds: reversingCompounds.filter(c => c.bidirectional).length,
       total_reversing_compounds: reversingCompounds.length,
+      lincs_empirical_found: lincsEmpiricalCompounds.length,
       master_regulators_found: masterRegulators.length,
     },
     up_enrichment: {
@@ -1170,6 +1340,7 @@ export function computeBidirectionalSignature(
       const research = reversingCompounds.filter(c => !c.is_clinical).slice(0, 20);
       return [...topClin, ...extraSafe, ...research];
     })(),
+    lincs_empirical_compounds: lincsEmpiricalCompounds.slice(0, 20),
     reversing_combinations: reversingCombinations,
     master_regulators: masterRegulators.slice(0, 20),
   };
@@ -1377,18 +1548,30 @@ export function buildSignatureDossierMarkdown(res: BidirectionalSignatureResult)
   ];
   const clin = res.reversing_compounds.filter(c => c.is_clinical).slice(0, 15);
   if (clin.length) {
-    lines.push('| Drug | Stage | Net | Lowers Up | Raises Down | Same dir | Human safety | Targets |');
-    lines.push('| --- | --- | ---: | ---: | ---: | ---: | --- | --- |');
+    lines.push('| Drug | Stage | SIGNOR net | LINCS L1000 mRNA | Human safety | Targets |');
+    lines.push('| --- | --- | ---: | --- | --- | --- |');
     for (const c of clin) {
       const safetyText = c.safety_flags.length ? `${c.safety_risk} (${c.safety_flags[0]})` : c.safety_risk;
-      lines.push(`| ${formatCompoundName(c.compound)} | ${formatClinicalStage(c.max_stage)} | ${c.net_reversal > 0 ? `+${c.net_reversal}` : c.net_reversal} | ${c.reverses_up.length} | ${c.reverses_down.length} | ${c.total_aggravated} | ${safetyText} | ${c.targets.map(t => `${t.symbol}:${t.polarity}`).join(', ')} |`);
+      const lincsText = c.lincs && c.lincs.concordance !== 'no_overlap'
+        ? `${c.lincs.concordance} (${c.lincs.net_reversal >= 0 ? `+${c.lincs.net_reversal}` : c.lincs.net_reversal})`
+        : 'not profiled';
+      lines.push(`| ${formatCompoundName(c.compound)} | ${formatClinicalStage(c.max_stage)} | ${c.net_reversal > 0 ? `+${c.net_reversal}` : c.net_reversal} | ${lincsText} | ${safetyText} | ${c.targets.map(t => `${t.symbol}:${t.polarity}`).join(', ')} |`);
     }
   } else {
     lines.push('No clinical drugs met the 2-gene reversal threshold.');
   }
 
+  if (res.lincs_empirical_compounds.length) {
+    lines.push('', '## 2. Empirical Human Cell-Line Reversal (NIH LINCS L1000)', '');
+    lines.push('| Compound | Catalog | L1000 net | Reverses organs (GTEx) | Aggravates organs (GTEx) |');
+    lines.push('| --- | --- | ---: | --- | --- |');
+    for (const c of res.lincs_empirical_compounds.slice(0, 12)) {
+      lines.push(`| ${formatCompoundName(c.compound)} | ${c.catalog_sources.join(', ')} | +${c.net_reversal} | ${c.reverses_organs.join(', ') || 'none'} | ${c.aggravates_organs.join(', ') || 'none'} |`);
+    }
+  }
+
   if (res.reversing_combinations.length) {
-    lines.push('', '## 2. Synergistic 2-Drug Clinical Combinations', '');
+    lines.push('', '## 3. Synergistic 2-Drug Clinical Combinations', '');
     lines.push('| Pair | Net | Gain | Human safety | Targets |');
     lines.push('| --- | ---: | ---: | --- | --- |');
     for (const c of res.reversing_combinations) {
@@ -1397,7 +1580,7 @@ export function buildSignatureDossierMarkdown(res: BidirectionalSignatureResult)
     }
   }
 
-  lines.push('', '## 3. Upstream Regulators', '');
+  lines.push('', '## 4. Upstream Regulators', '');
   if (res.master_regulators.length) {
     lines.push('| Regulator | Role | Recommended test | Net score |');
     lines.push('| --- | --- | --- | ---: |');
@@ -1409,11 +1592,11 @@ export function buildSignatureDossierMarkdown(res: BidirectionalSignatureResult)
   const sigOrgansUp = res.up_enrichment.organs.filter(r => r.fdr < 0.05);
   const sigOrgansDn = res.down_enrichment.organs.filter(r => r.fdr < 0.05);
   if (sigOrgansUp.length || sigOrgansDn.length) {
-    lines.push('', '## 3. Significant Human Aging Organs (FDR < 0.05)', '');
+    lines.push('', '## 5. Significant Human Aging Organs (FDR < 0.05)', '');
     for (const o of sigOrgansUp) lines.push(`- Up-regulated: **${o.name}** (${o.overlap}/${o.background}, ${o.fold_enrichment.toFixed(1)}x, FDR ${fmtMdP(o.fdr)})`);
     for (const o of sigOrgansDn) lines.push(`- Down-regulated: **${o.name}** (${o.overlap}/${o.background}, ${o.fold_enrichment.toFixed(1)}x, FDR ${fmtMdP(o.fdr)})`);
   }
 
-  lines.push('', '---', 'Generated locally by HALO (https://bioassembly.github.io/halo/). Sources: SIGNOR 4.0, Open Targets 26.09, HPA 26.0, GTEx, Oh 2023, Sun 2023, Replogle 2022, Reactome 98.');
+  lines.push('', '---', 'Generated locally by HALO (https://bioassembly.github.io/halo/). Sources: SIGNOR 4.0, Open Targets 26.09, HPA 26.0, GTEx v8, NIH LINCS L1000, Oh 2023, Sun 2023, Replogle 2022, Reactome 98.');
   return lines.join('\n') + '\n';
 }

@@ -1,4 +1,5 @@
 import type { CausalInteraction, CausalPolarity, CrossSourceIndex, DrugAgeSummary } from './api';
+import { buildLincsLookup, canonicalCompoundKey } from './enrichment';
 
 export type PredictedState = 'increased' | 'decreased' | 'conflicting';
 
@@ -47,6 +48,29 @@ export interface CascadeAffectedGene {
   paths: CascadeStep[][];
 }
 
+export interface OrganAgingImpact {
+  organ: string;
+  reversed: number;
+  aggravated: number;
+  net: number;
+  reversed_genes: string[];
+  aggravated_genes: string[];
+}
+
+export interface CascadeLincsEmpirical {
+  lincs_name: string;
+  up_count: number;
+  down_count: number;
+  senmayo_down: number;
+  senmayo_up: number;
+  senmayo_net: number;
+  organ_scores: Record<string, number>;
+  reverses_organs: string[];
+  aggravates_organs: string[];
+  concordant_genes: string[];
+  discordant_genes: string[];
+}
+
 export interface MultiTargetSpec {
   gene: string;
   action: 'inhibit' | 'activate';
@@ -83,6 +107,8 @@ export interface CascadeResult {
       inhibits_decreased: number;
       conflicting: number;
     };
+    organ_aging_profile?: OrganAgingImpact[];
+    lincs_empirical?: CascadeLincsEmpirical | null;
     plasma_pd_readouts?: {
       measured: number;
       age_associated: number;
@@ -454,6 +480,74 @@ export function computeCausalCascade(
       || (r.plasma_direction === 'decreases' && r.predicted_state === 'decreased'),
   );
 
+  const stateBySym = new Map<string, PredictedState>();
+  for (const s of seeds) stateBySym.set(s.symbol, s.initial_state);
+  for (const r of affected) stateBySym.set(r.symbol, r.predicted_state);
+
+  const organAgingProfile: OrganAgingImpact[] = [];
+  for (const [organ, sig] of Object.entries(cross.organ_aging_signatures ?? {})) {
+    const rev: string[] = [];
+    const agg: string[] = [];
+    for (const sym of sig.up ?? []) {
+      const st = stateBySym.get(sym);
+      if (st === 'decreased') rev.push(sym);
+      else if (st === 'increased') agg.push(sym);
+    }
+    for (const sym of sig.down ?? []) {
+      const st = stateBySym.get(sym);
+      if (st === 'increased') rev.push(sym);
+      else if (st === 'decreased') agg.push(sym);
+    }
+    if (!rev.length && !agg.length) continue;
+    rev.sort();
+    agg.sort();
+    organAgingProfile.push({
+      organ,
+      reversed: rev.length,
+      aggravated: agg.length,
+      net: rev.length - agg.length,
+      reversed_genes: rev.slice(0, 8),
+      aggravated_genes: agg.slice(0, 8),
+    });
+  }
+  organAgingProfile.sort((a, b) => b.net - a.net || b.reversed - a.reversed || a.organ.localeCompare(b.organ));
+
+  let lincsEmpirical: CascadeLincsEmpirical | null = null;
+  if (seedMode === 'compound' && compoundInfo) {
+    const lincsLookup = buildLincsLookup(cross);
+    const lrec = lincsLookup.get(canonicalCompoundKey(compoundInfo.compound));
+    if (lrec) {
+      const upSet = new Set(lrec.up_genes);
+      const dnSet = new Set(lrec.down_genes);
+      const conc: string[] = [];
+      const disc: string[] = [];
+      for (const [sym, pred] of stateBySym.entries()) {
+        if (pred === 'increased') {
+          if (upSet.has(sym)) conc.push(sym);
+          else if (dnSet.has(sym)) disc.push(sym);
+        } else if (pred === 'decreased') {
+          if (dnSet.has(sym)) conc.push(sym);
+          else if (upSet.has(sym)) disc.push(sym);
+        }
+      }
+      conc.sort();
+      disc.sort();
+      lincsEmpirical = {
+        lincs_name: lrec.lincs_name,
+        up_count: lrec.up_genes.length,
+        down_count: lrec.down_genes.length,
+        senmayo_down: lrec.senmayo_down,
+        senmayo_up: lrec.senmayo_up,
+        senmayo_net: lrec.senmayo_net,
+        organ_scores: lrec.organ_scores,
+        reverses_organs: lrec.reverses_organs,
+        aggravates_organs: lrec.aggravates_organs,
+        concordant_genes: conc,
+        discordant_genes: disc,
+      };
+    }
+  }
+
   return {
     mode: seedMode,
     action: seedMode === 'gene' ? action : seedMode,
@@ -471,6 +565,8 @@ export function computeCausalCascade(
       conflicting: affected.filter(r => r.predicted_state === 'conflicting').length,
       feedback_loops: loops.length,
       senescence_balance: balance,
+      organ_aging_profile: organAgingProfile,
+      lincs_empirical: lincsEmpirical,
       plasma_pd_readouts: {
         measured: plasmaMeasured.length,
         age_associated: plasmaAgeHits.length,

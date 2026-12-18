@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 26 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 28 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, GTEx v8 cross-tissue aging DEGs, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -140,7 +140,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 26 data sources in plain English
+## 4. All 28 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -169,6 +169,8 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Blood Plasma Proteomics (Oh 2023, UKB ProtAge) | 438 | Human circulating plasma proteins that rise or fall with age (N=3,774), organ plasma clocks, and UKB mortality clocks. |
 | UK Biobank Pharma Proteomics (Sun 2023, N=54,219) | 266 | Primary cis-pQTL Mendelian randomization instruments (178 genes), GTEx tissue eQTL colocalization PP.H4 >= 0.8 (94 genes), and human `Age*Sex` sex-dimorphic plasma aging (196 genes). |
 | Human CRISPRi Perturb-seq (Replogle 2022) | 793 | Empirical human CRISPRi knockdown transcriptomes across diploid non-cancer RPE1 (235 genes) and genome-wide K562 (558 additional), with empirical SenMayo SASP shifts and 1-hop SIGNOR causal concordance. |
+| NIH GTEx v8 Cross-Tissue Aging DEGs (2021) | 559 | Organ-specific Up/Down human chronological aging signatures across all 10 HALO organs (20-29 vs 30-79 decades; 255 genes, flagging 72 cross-organ discordant genes). |
+| NIH LINCS L1000 Human Drug Signatures (GEO GSE92742) | 587 | Empirical human cell-line consensus mRNA perturbation signatures matched to 246 clinical drugs, 107 SIGNOR modulators, and 299 DrugAge geroprotectors, with SenMayo SASP suppression and 10-organ GTEx trade-offs. |
 | DNA Methylation Aging & Mortality (Bernabeu 2023, Horvath 2013) | 453 | Epigenome-wide linear and non-linear age CpGs, all-cause mortality CpGs (N=18,413), and Horvath / cAge clock weights. |
 | UniProtKB & AlphaFold DB v6 | 1,057 | Reviewed human protein accessions, 3D AlphaFold structural order (pLDDT), disorder fraction, and experimental PDB counts. |
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
-import { formatClinicalStage, formatCompoundName } from '../lib/enrichment';
+import { buildLincsLookup, canonicalCompoundKey, formatClinicalStage, formatCompoundName } from '../lib/enrichment';
 import { entityPath, sitePath } from '../lib/site';
 
 type ViewTab = 'organs' | 'sex' | 'cases';
@@ -205,6 +205,7 @@ export default function OrganAgingWorkbench() {
     if (!activeOrgan || !cross?.clinical_drugs?.length) return [];
     const organGeneIds = new Set(activeOrgan.enriched.map(g => g.id));
     const profById = new Map(targets.map(t => [t.id, t]));
+    const lincsLookup = buildLincsLookup(cross);
     // Exclude the target organ's own primary cell type when computing off-target cross-organ exposure.
     const ownCell: Partial<Record<OrganKey, string>> = {
       brain: 'brain_neurons',
@@ -227,6 +228,9 @@ export default function OrganAgingWorkbench() {
       otherTargetCount: number;
       risk: 'low' | 'moderate' | 'high';
       flags: string[];
+      lincsOrganScore: number | null;
+      lincsReverses: string[];
+      lincsAggravates: string[];
     }>();
 
     for (const drug of cross.clinical_drugs) {
@@ -258,6 +262,10 @@ export default function OrganAgingWorkbench() {
         : modFlags.length === 1
           ? 'moderate'
           : 'low';
+      const lincsRec = lincsLookup.get(canonicalCompoundKey(drug.compound));
+      const lincsOrganScore = lincsRec && activeOrgan.key in lincsRec.organ_scores
+        ? lincsRec.organ_scores[activeOrgan.key]
+        : null;
       byName.set(key, {
         compound: drug.compound,
         label,
@@ -267,6 +275,9 @@ export default function OrganAgingWorkbench() {
         otherTargetCount: drug.targets.length - hitTargets.length,
         risk,
         flags: [...new Set([...highFlags, ...modFlags])].slice(0, 2),
+        lincsOrganScore,
+        lincsReverses: lincsRec?.reverses_organs ?? [],
+        lincsAggravates: lincsRec?.aggravates_organs ?? [],
       });
     }
     const riskOrder = { low: 0, moderate: 1, high: 2 };
@@ -278,6 +289,17 @@ export default function OrganAgingWorkbench() {
       || a.label.localeCompare(b.label),
     );
   }, [activeOrgan, cross, targets]);
+
+  const activeOrganSig = useMemo(() => {
+    if (!activeOrgan || !cross?.organ_aging_signatures) return null;
+    return cross.organ_aging_signatures[activeOrgan.key] ?? null;
+  }, [activeOrgan, cross]);
+
+  const symbolToId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const t of targets) map.set(t.symbol, t.id);
+    return map;
+  }, [targets]);
 
   const humanSexRows = useMemo(() => {
     const needle = sexSearch.trim().toLowerCase();
@@ -385,12 +407,21 @@ export default function OrganAgingWorkbench() {
                 <a className="organ-link-btn" href={sitePath(`targets/?organ=${encodeURIComponent(activeOrgan.key)}`)}>
                   Filter all {activeOrgan.enriched.length} in Targets
                 </a>
-                <a
-                  className="organ-link-quiet"
-                  href={sitePath(`enrich/?genes=${encodeURIComponent(activeOrganTargets.slice(0, 40).map(g => g.symbol).join(','))}`)}
-                >
-                  Enrich top {Math.min(40, activeOrganTargets.length)}
-                </a>
+                {activeOrganSig && (activeOrganSig.up.length > 0 || activeOrganSig.down.length > 0) ? (
+                  <a
+                    className="organ-link-quiet"
+                    href={sitePath(`enrich/?mode=signature&up=${encodeURIComponent(activeOrganSig.up.join(','))}&down=${encodeURIComponent(activeOrganSig.down.join(','))}&label=${encodeURIComponent(`GTEx v8 ${activeOrgan.label} aging (20-29 vs 30-79)`)}`)}
+                  >
+                    Find drugs reversing {activeOrgan.label} aging
+                  </a>
+                ) : (
+                  <a
+                    className="organ-link-quiet"
+                    href={sitePath(`enrich/?genes=${encodeURIComponent(activeOrganTargets.slice(0, 40).map(g => g.symbol).join(','))}`)}
+                  >
+                    Enrich top {Math.min(40, activeOrganTargets.length)}
+                  </a>
+                )}
               </div>
             </div>
 
@@ -426,6 +457,36 @@ export default function OrganAgingWorkbench() {
                     <a href={entityPath(g.id)}>{g.symbol}</a> ({g.plasma_biomarker?.direction})
                   </span>
                 ))}
+              </div>
+            )}
+
+            {activeOrganSig && (activeOrganSig.up.length > 0 || activeOrganSig.down.length > 0) && (
+              <div className="organ-strip">
+                <strong>GTEx v8 {activeOrgan.label} chronological aging signature (20-29 vs 30-79):</strong>{' '}
+                <span>{activeOrganSig.up.length} up with age</span>
+                {activeOrganSig.up.length > 0 && (
+                  <span>
+                    {' ('}
+                    {(activeOrganSig.late_up.length ? activeOrganSig.late_up : activeOrganSig.up).slice(0, 6).map((sym, i) => {
+                      const gid = symbolToId.get(sym);
+                      return <span key={sym}>{i > 0 && ', '}{gid ? <a href={entityPath(gid)}>{sym}</a> : sym}</span>;
+                    })}
+                    {activeOrganSig.up.length > 6 ? `, +${activeOrganSig.up.length - 6} more` : ''})
+                  </span>
+                )}
+                {'; '}
+                <span>{activeOrganSig.down.length} down with age</span>
+                {activeOrganSig.down.length > 0 && (
+                  <span>
+                    {' ('}
+                    {(activeOrganSig.late_down.length ? activeOrganSig.late_down : activeOrganSig.down).slice(0, 6).map((sym, i) => {
+                      const gid = symbolToId.get(sym);
+                      return <span key={sym}>{i > 0 && ', '}{gid ? <a href={entityPath(gid)}>{sym}</a> : sym}</span>;
+                    })}
+                    {activeOrganSig.down.length > 6 ? `, +${activeOrganSig.down.length - 6} more` : ''})
+                  </span>
+                )}
+                .
               </div>
             )}
 
@@ -469,6 +530,17 @@ export default function OrganAgingWorkbench() {
                               {d.risk === 'low' ? 'Low risk' : d.risk === 'moderate' ? 'Caution' : 'High risk'}
                             </span>
                             <small>{d.flags.length ? d.flags.join('; ') : 'No off-target HPA or trial flags'}</small>
+                            {(d.lincsOrganScore !== null || d.lincsReverses.length > 0 || d.lincsAggravates.length > 0) && (
+                              <small>
+                                L1000:{' '}
+                                {d.lincsOrganScore !== null
+                                  ? `${activeOrgan.label} ${d.lincsOrganScore > 0 ? `+${d.lincsOrganScore}` : d.lincsOrganScore}`
+                                  : 'profiled'}
+                                {d.lincsAggravates.filter(o => o !== activeOrgan.key).length > 0
+                                  ? `; aggravates ${d.lincsAggravates.filter(o => o !== activeOrgan.key).slice(0, 3).join(', ')}`
+                                  : ''}
+                              </small>
+                            )}
                           </td>
                           <td>
                             <a href={sitePath(`cascade/?compound=${encodeURIComponent(d.compound)}&depth=2`)}>Inspect</a>

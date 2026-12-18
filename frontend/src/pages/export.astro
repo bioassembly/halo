@@ -137,6 +137,16 @@ const formats = [
         <td><a href={isPages ? sitePath('data/perturbseq-crispri.tsv') : sitePath('api/v1/export/cross-source/perturbseq-crispri.tsv')} download="perturbseq-crispri.tsv">perturbseq-crispri.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Cross-tissue human chronological aging DEGs (NIH GTEx v8, 10 organs)</th>
+        <td>559 (organ, gene) chronological aging directional records covering 255 HALO human aging genes across all 10 organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin) from GTEx v8 age-decade contrasts (20-29 vs 30-79), flagging 72 cross-organ discordant genes.</td>
+        <td><a href={isPages ? sitePath('data/tissue-aging-degs.tsv') : sitePath('api/v1/export/cross-source/tissue-aging-degs.tsv')} download="tissue-aging-degs.tsv">tissue-aging-degs.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Empirical human small-molecule perturbation signatures (NIH LINCS L1000)</th>
+        <td>587 HALO compounds (246 clinical drugs, 107 SIGNOR modulators, and 299 DrugAge geroprotectors) matched to NIH LINCS L1000 consensus human cell-line mRNA perturbation profiles (GSE92742 / GSE70138), with precomputed SenMayo SASP net suppression and 10-organ GTEx v8 reversal vs aggravation scores.</td>
+        <td><a href={isPages ? sitePath('data/lincs-l1000-drugs.tsv') : sitePath('api/v1/export/cross-source/lincs-l1000-drugs.tsv')} download="lincs-l1000-drugs.tsv">lincs-l1000-drugs.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

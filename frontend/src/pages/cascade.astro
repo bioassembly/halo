@@ -107,4 +107,10 @@ import { isPages, sitePath } from '../lib/site';
   .cascade-page :global(.data-table :is(th, td)) { overflow-wrap: break-word; }
   .cascade-page :global(.data-table tbody th:first-child) { max-width: 260px; overflow-wrap: anywhere; }
   .cascade-page :global(.data-table small) { display: block; font-weight: 400; color: var(--subtle); }
+  .cascade-page :global(.organ-impact-pills) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: .82rem; }
+  .cascade-page :global(.organ-impact-lbl) { font-weight: 600; color: var(--subtle); }
+  .cascade-page :global(.org-chip) { display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: .78rem; text-transform: capitalize; }
+  .cascade-page :global(.org-chip-pos) { background: #e8f5ee; color: #166534; }
+  .cascade-page :global(.org-chip-neg) { background: #fdecec; color: #991b1b; }
+  .cascade-page :global(.org-chip-neu) { background: #eef2f5; color: #475569; }
 </style>

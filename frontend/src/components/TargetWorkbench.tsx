@@ -917,7 +917,7 @@ export default function TargetWorkbench() {
           const mods = [cl?.sm_tractable && 'SM', cl?.ab_tractable && 'AB', cl?.protac_tractable && 'PROTAC'].filter(Boolean);
           const layerPct = Math.min(100, Math.max(10, (row.layer_count ?? 0) * 10));
           const stoppedSafety = (row.clinical_trials?.safety_stopped ?? 0) > 0;
-          const saspSuppressor = row.perturbseq?.sasp_net_direction === 'suppresses_sasp';
+          const saspSuppressor = (row.perturbseq?.senmayo_net_suppression ?? 0) > 0;
           return <tr key={row.id}>
             <th scope="row">
               <a href={sitePath(`?view=atlas&node=${encodeURIComponent(row.id)}`)}>{row.symbol}</a>

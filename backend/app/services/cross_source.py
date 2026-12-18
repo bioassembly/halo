@@ -48,6 +48,8 @@ CROSS_SOURCE_TABLES = (
     "clinical-drugs",
     "ukb-pqtl-proteomics",
     "perturbseq-crispri",
+    "tissue-aging-degs",
+    "lincs-l1000-drugs",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1037,6 +1039,195 @@ def _perturbseq_by_entrez() -> dict[str, dict]:
     return out
 
 
+_GTEX_AGING_ORGANS = (
+    "brain",
+    "heart",
+    "vascular",
+    "lung",
+    "liver",
+    "kidney",
+    "muscle",
+    "adipose",
+    "immune",
+    "skin",
+)
+
+
+@lru_cache(maxsize=1)
+def _tissue_aging_degs_data() -> tuple[dict[str, dict], dict[str, dict], list[dict]]:
+    """Load NIH GTEx v8 cross-tissue human aging DEG signatures across 10 organ systems."""
+    manifest = source_manifest()
+    meta = manifest.get("tissue_aging_degs")
+    organ_sigs: dict[str, dict] = {
+        o: {"up": [], "down": [], "mixed": [], "late_up": [], "late_down": []}
+        for o in _GTEX_AGING_ORGANS
+    }
+    if not meta:
+        return {}, organ_sigs, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez_acc: dict[str, dict[str, list[str]]] = defaultdict(
+        lambda: {"up_organs": [], "down_organs": [], "mixed_organs": []}
+    )
+    for row in raw_rows:
+        org = row["organ"].strip()
+        entrez = row["entrez"].strip()
+        sym = row["symbol"].strip()
+        direction = row["direction"].strip()
+        late_dir = row["late_life_direction"].strip()
+        if org in organ_sigs:
+            if direction == "up_with_age":
+                organ_sigs[org]["up"].append(sym)
+                by_entrez_acc[entrez]["up_organs"].append(org)
+            elif direction == "down_with_age":
+                organ_sigs[org]["down"].append(sym)
+                by_entrez_acc[entrez]["down_organs"].append(org)
+            else:
+                organ_sigs[org]["mixed"].append(sym)
+                by_entrez_acc[entrez]["mixed_organs"].append(org)
+            if late_dir == "up_with_age":
+                organ_sigs[org]["late_up"].append(sym)
+            elif late_dir == "down_with_age":
+                organ_sigs[org]["late_down"].append(sym)
+
+    for sig in organ_sigs.values():
+        for k in sig:
+            sig[k] = sorted(set(sig[k]))
+
+    by_entrez: dict[str, dict] = {}
+    for entrez, acc in by_entrez_acc.items():
+        up_o = sorted(set(acc["up_organs"]))
+        dn_o = sorted(set(acc["down_organs"]))
+        mx_o = sorted(set(acc["mixed_organs"]))
+        by_entrez[entrez] = {
+            "up_organs": up_o,
+            "down_organs": dn_o,
+            "mixed_organs": mx_o,
+            "organ_count": len(set(up_o) | set(dn_o) | set(mx_o)),
+            "discordant": bool(up_o and dn_o),
+        }
+    return by_entrez, organ_sigs, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _lincs_l1000_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load NIH LINCS L1000 consensus human cell-line perturbation signatures matched to HALO compounds."""
+    manifest = source_manifest()
+    meta = manifest.get("lincs_l1000_drugs")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_key: dict[str, dict] = {}
+    for row in raw_rows:
+        key = row["compound_key"].strip()
+        organ_scores: dict[str, int] = {}
+        for part in (row.get("gtex_organ_scores") or "").split("|"):
+            if ":" not in part:
+                continue
+            org, val = part.split(":", 1)
+            try:
+                organ_scores[org] = int(val)
+            except ValueError:
+                continue
+        by_key[key] = {
+            "compound_key": key,
+            "alt_keys": [k for k in (row.get("alt_keys") or "").split("|") if k],
+            "halo_compound": row["halo_compound"],
+            "lincs_name": row["lincs_name"],
+            "catalog_sources": [s for s in (row.get("catalog_sources") or "").split("|") if s],
+            "max_stage": row["max_stage"] or None,
+            "up_genes": [g for g in (row.get("up_genes") or "").split("|") if g],
+            "down_genes": [g for g in (row.get("down_genes") or "").split("|") if g],
+            "senmayo_down": int(row["senmayo_down"]),
+            "senmayo_up": int(row["senmayo_up"]),
+            "senmayo_net": int(row["senmayo_net"]),
+            "organ_scores": organ_scores,
+            "reverses_organs": [o for o in (row.get("reverses_organs") or "").split("|") if o],
+            "aggravates_organs": [o for o in (row.get("aggravates_organs") or "").split("|") if o],
+        }
+    return by_key, raw_rows
+
+
+def _build_lincs_lookup(idx: dict) -> dict[str, dict]:
+    lookup: dict[str, dict] = {}
+    for key, rec in (idx.get("lincs_l1000_drugs") or {}).items():
+        lookup[key] = rec
+        for alt in rec.get("alt_keys") or ():
+            lookup[alt] = rec
+        lk = _canonical_compound_key(rec["lincs_name"])
+        lookup.setdefault(lk, rec)
+    return lookup
+
+
+def _score_lincs_bidirectional(lincs_rec: dict, up_syms: set[str], down_syms: set[str]) -> dict:
+    up_set = set(lincs_rec["up_genes"])
+    dn_set = set(lincs_rec["down_genes"])
+    rev_up = sorted(up_syms & dn_set)
+    rev_dn = sorted(down_syms & up_set)
+    agg_up = sorted(up_syms & up_set)
+    agg_dn = sorted(down_syms & dn_set)
+    tot_rev = len(rev_up) + len(rev_dn)
+    tot_agg = len(agg_up) + len(agg_dn)
+    net = tot_rev - tot_agg
+    if net >= 2 or (tot_rev >= 2 and tot_agg == 0):
+        conc = "confirmed"
+    elif net <= -2:
+        conc = "divergent"
+    elif tot_rev + tot_agg > 0:
+        conc = "mixed"
+    else:
+        conc = "no_overlap"
+    return {
+        "lincs_name": lincs_rec["lincs_name"],
+        "reverses_up": rev_up,
+        "reverses_down": rev_dn,
+        "aggravates_up": agg_up,
+        "aggravates_down": agg_dn,
+        "total_reversed": tot_rev,
+        "total_aggravated": tot_agg,
+        "net_reversal": net,
+        "senmayo_net": lincs_rec["senmayo_net"],
+        "reverses_organs": lincs_rec["reverses_organs"],
+        "aggravates_organs": lincs_rec["aggravates_organs"],
+        "concordance": conc,
+    }
+
+
+def _compute_organ_aging_profile(state_by_sym: dict[str, str], organ_sigs: dict[str, dict]) -> list[dict]:
+    out: list[dict] = []
+    for org in _GTEX_AGING_ORGANS:
+        sig = organ_sigs.get(org)
+        if not sig:
+            continue
+        rev: list[str] = []
+        agg: list[str] = []
+        for sym in sig.get("up", ()):
+            st = state_by_sym.get(sym)
+            if st == "decreased":
+                rev.append(sym)
+            elif st == "increased":
+                agg.append(sym)
+        for sym in sig.get("down", ()):
+            st = state_by_sym.get(sym)
+            if st == "increased":
+                rev.append(sym)
+            elif st == "decreased":
+                agg.append(sym)
+        if not rev and not agg:
+            continue
+        rev.sort()
+        agg.sort()
+        out.append({
+            "organ": org,
+            "reversed": len(rev),
+            "aggravated": len(agg),
+            "net": len(rev) - len(agg),
+            "reversed_genes": rev[:8],
+            "aggravated_genes": agg[:8],
+        })
+    out.sort(key=lambda r: (-r["net"], -r["reversed"], r["organ"]))
+    return out
+
+
 @lru_cache(maxsize=1)
 def _signor_rows() -> tuple[list[dict], list[dict]]:
     manifest = source_manifest()
@@ -1595,6 +1786,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     epi_map = _epigenetic_methylation_by_entrez()
     ukb_pqtl_map = _ukb_pqtl_by_entrez()
     perturbseq_map = _perturbseq_by_entrez()
+    tissue_aging_map, organ_aging_sigs, tissue_aging_raw = _tissue_aging_degs_data()
+    lincs_map, _ = _lincs_l1000_data()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -1678,6 +1871,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["epigenetic_methylation"] = epi_map.get(entrez)
         prof["ukb_pqtl"] = ukb_pqtl_map.get(entrez)
         prof["perturbseq"] = perturbseq_map.get(entrez)
+        prof["tissue_aging"] = tissue_aging_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -1851,6 +2045,23 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "signor_tested_edges": sum(v["signor_tested"] for v in perturbseq_map.values()),
                 "signor_concordant_edges": sum(v["signor_concordant"] for v in perturbseq_map.values()),
             },
+            "tissue_aging_degs": {
+                "release": manifest["tissue_aging_degs"]["build"],
+                "license": manifest["tissue_aging_degs"]["license"],
+                "rows": len(tissue_aging_raw),
+                "genes": len(tissue_aging_map),
+                "organs": len(organ_aging_sigs),
+                "discordant_genes": sum(1 for v in tissue_aging_map.values() if v["discordant"]),
+            },
+            "lincs_l1000_drugs": {
+                "release": manifest["lincs_l1000_drugs"]["build"],
+                "license": manifest["lincs_l1000_drugs"]["license"],
+                "compounds": len(lincs_map),
+                "clinical_drugs": sum(1 for v in lincs_map.values() if "clinical" in v["catalog_sources"]),
+                "signor_modulators": sum(1 for v in lincs_map.values() if "signor" in v["catalog_sources"]),
+                "drugage_compounds": sum(1 for v in lincs_map.values() if "drugage" in v["catalog_sources"]),
+                "cross_organ_tradeoffs": sum(1 for v in lincs_map.values() if v["reverses_organs"] and v["aggravates_organs"]),
+            },
         },
         "processes": processes,
         "age_diseases": age_diseases,
@@ -1868,6 +2079,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         "chemical_modulators": chemical_modulators,
         "clinical_drugs": clinical_drugs,
         "nia_itp_outcomes": _nia_itp_outcomes(),
+        "organ_aging_signatures": organ_aging_sigs,
+        "lincs_l1000_drugs": lincs_map,
     }
 
 
@@ -2222,11 +2435,12 @@ def _assess_compound_safety(targets: list[dict], prof_by_id: dict[str, dict]) ->
         if int(clin.get("safety_liability_count") or 0) > 0:
             mod_flags.append(f"OT safety flag ({sym})")
         if t.get("polarity") == "inhibits":
-            sasp_dir = (prof.get("perturbseq") or {}).get("sasp_net_direction")
-            if sasp_dir == "suppresses_sasp":
-                suppresses = True
-            elif sasp_dir == "induces_sasp":
-                induces = True
+            sasp_net = (prof.get("perturbseq") or {}).get("senmayo_net_suppression")
+            if isinstance(sasp_net, (int, float)):
+                if sasp_net > 0:
+                    suppresses = True
+                elif sasp_net < 0:
+                    induces = True
 
     flags = list(dict.fromkeys(high_flags + mod_flags))[:4]
     if high_flags or len(mod_flags) >= 2:
@@ -2429,6 +2643,8 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
     by_id_sym = {p["id"]: p["symbol"] for p in profiles.values()}
     prof_by_id = {p["id"]: p for p in profiles.values()}
     catalog = _build_unified_compound_catalog(idx)
+    lincs_lookup = _build_lincs_lookup(idx)
+    matched_sym_set = {by_id_sym[i] for i in matched_ids if i in by_id_sym}
 
     repurposing_compounds = []
     if q_size >= 2:
@@ -2458,6 +2674,27 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
             if len(dec) + len(inc) < 2:
                 continue
             safety = _assess_compound_safety(targets, prof_by_id)
+            lincs_rec = lincs_lookup.get(_canonical_compound_key(entry["compound"]))
+            lincs_info = None
+            if lincs_rec:
+                l_dn = sorted(matched_sym_set & set(lincs_rec["down_genes"]))
+                l_up = sorted(matched_sym_set & set(lincs_rec["up_genes"]))
+                l_net = len(l_dn) - len(l_up)
+                l_conc = (
+                    "confirmed"
+                    if l_net >= 2 or (len(l_dn) >= 2 and len(l_up) == 0)
+                    else ("divergent" if l_net <= -2 else ("mixed" if (l_dn or l_up) else "no_overlap"))
+                )
+                lincs_info = {
+                    "lincs_name": lincs_rec["lincs_name"],
+                    "down_in_query": l_dn,
+                    "up_in_query": l_up,
+                    "net_suppression": l_net,
+                    "senmayo_net": lincs_rec["senmayo_net"],
+                    "reverses_organs": lincs_rec["reverses_organs"],
+                    "aggravates_organs": lincs_rec["aggravates_organs"],
+                    "concordance": l_conc,
+                }
             repurposing_compounds.append({
                 "compound": entry["compound"],
                 "db": entry["db"],
@@ -2471,6 +2708,7 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
                 "increased_genes": inc,
                 "conflicting_genes": conf,
                 "total_directional": len(dec) + len(inc),
+                "lincs": lincs_info,
                 **safety,
             })
         repurposing_compounds.sort(
@@ -3329,6 +3567,36 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 "|".join(f"{h['symbol']}:{h['z']:+.2f}" for h in ps["top_down_aging"]),
                 "|".join(f"{h['symbol']}:{h['z']:+.2f}" for h in ps["top_up_aging"]),
             ])
+    elif table == "tissue-aging-degs":
+        _, _, raw_rows = _tissue_aging_degs_data()
+        writer.writerow([
+            "organ", "ncbi_gene_id", "gene_symbol", "direction",
+            "up_contrasts", "down_contrasts", "late_life_direction",
+            "decades", "gtex_tissues",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["organ"], r["entrez"], r["symbol"], r["direction"],
+                r["up_contrasts"], r["down_contrasts"], r["late_life_direction"],
+                r["decades"], r["gtex_tissues"],
+            ])
+    elif table == "lincs-l1000-drugs":
+        _, raw_rows = _lincs_l1000_data()
+        writer.writerow([
+            "compound_key", "halo_compound", "lincs_name", "catalog_sources", "max_stage",
+            "up_count", "down_count", "senmayo_down", "senmayo_up", "senmayo_net",
+            "gtex_organ_scores", "reverses_organs", "aggravates_organs",
+            "up_genes", "down_genes",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["compound_key"], r["halo_compound"], r["lincs_name"],
+                r["catalog_sources"], r["max_stage"],
+                r["up_count"], r["down_count"],
+                r["senmayo_down"], r["senmayo_up"], r["senmayo_net"],
+                r["gtex_organ_scores"], r["reverses_organs"], r["aggravates_organs"],
+                r["up_genes"], r["down_genes"],
+            ])
     return buf.getvalue()
 
 
@@ -4013,6 +4281,50 @@ def causal_cascade(
         elif (pdir == "increases" and st == "increased") or (pdir == "decreases" and st == "decreased"):
             plasma_pro.append(r)
 
+    state_by_sym: dict[str, str] = {s["symbol"]: s["initial_state"] for s in seeds}
+    for r in affected:
+        state_by_sym[r["symbol"]] = r["predicted_state"]
+    organ_aging_profile = _compute_organ_aging_profile(
+        state_by_sym,
+        payload.get("organ_aging_signatures") or {},
+    )
+
+    lincs_empirical = None
+    if seed_mode == "compound" and compound_info:
+        lincs_lookup = _build_lincs_lookup(payload)
+        lrec = lincs_lookup.get(_canonical_compound_key(compound_info["compound"]))
+        if lrec:
+            up_set = set(lrec["up_genes"])
+            dn_set = set(lrec["down_genes"])
+            conc_genes: list[str] = []
+            disc_genes: list[str] = []
+            for sym, pred in state_by_sym.items():
+                if pred == "increased":
+                    if sym in up_set:
+                        conc_genes.append(sym)
+                    elif sym in dn_set:
+                        disc_genes.append(sym)
+                elif pred == "decreased":
+                    if sym in dn_set:
+                        conc_genes.append(sym)
+                    elif sym in up_set:
+                        disc_genes.append(sym)
+            conc_genes.sort()
+            disc_genes.sort()
+            lincs_empirical = {
+                "lincs_name": lrec["lincs_name"],
+                "up_count": len(lrec["up_genes"]),
+                "down_count": len(lrec["down_genes"]),
+                "senmayo_down": lrec["senmayo_down"],
+                "senmayo_up": lrec["senmayo_up"],
+                "senmayo_net": lrec["senmayo_net"],
+                "organ_scores": lrec["organ_scores"],
+                "reverses_organs": lrec["reverses_organs"],
+                "aggravates_organs": lrec["aggravates_organs"],
+                "concordant_genes": conc_genes,
+                "discordant_genes": disc_genes,
+            }
+
     return {
         "mode": seed_mode,
         "action": action if seed_mode == "gene" else seed_mode,
@@ -4030,6 +4342,8 @@ def causal_cascade(
             "conflicting": sum(r["predicted_state"] == "conflicting" for r in affected),
             "feedback_loops": len(feedback_loops),
             "senescence_balance": senescence_balance,
+            "organ_aging_profile": organ_aging_profile,
+            "lincs_empirical": lincs_empirical,
             "plasma_pd_readouts": {
                 "measured": len(plasma_measured),
                 "age_associated": len(plasma_age_hits),
@@ -5566,6 +5880,9 @@ def enrich_bidirectional_signature(
 
     prof_by_id = {p["id"]: p for p in profiles.values()}
     catalog = _build_unified_compound_catalog(idx)
+    lincs_lookup = _build_lincs_lookup(idx)
+    pure_up_syms = {sym_by_id[i] for i in pure_up_ids if i in sym_by_id}
+    pure_down_syms = {sym_by_id[i] for i in pure_down_ids if i in sym_by_id}
 
     def _state_from_signs(signs: set[int]) -> str:
         if 0 in signs or (1 in signs and -1 in signs):
@@ -5638,6 +5955,12 @@ def enrich_bidirectional_signature(
             if tot_rev < 2:
                 continue
             safety = _assess_compound_safety(targets, prof_by_id)
+            lincs_rec = lincs_lookup.get(_canonical_compound_key(entry["compound"]))
+            lincs_info = (
+                _score_lincs_bidirectional(lincs_rec, pure_up_syms, pure_down_syms)
+                if lincs_rec
+                else None
+            )
             if entry["is_clinical"]:
                 state_by_cmp[entry["compound"]] = state_map
                 seeds_by_cmp[entry["compound"]] = seed_ids
@@ -5659,9 +5982,53 @@ def enrich_bidirectional_signature(
                 "total_aggravated": tot_agg,
                 "net_reversal": tot_rev - tot_agg,
                 "bidirectional": bool(rev_up and rev_dn),
+                "lincs": lincs_info,
                 **safety,
             })
         reversing_compounds.sort(
+            key=lambda r: (
+                not r["bidirectional"],
+                -r["net_reversal"],
+                -r["total_reversed"],
+                -_clinical_stage_rank(r["max_stage"]),
+                not (r["lincs"] and r["lincs"]["concordance"] == "confirmed"),
+                r["drugage"] is None,
+                r["compound"],
+            )
+        )
+
+    # Direct empirical LINCS L1000 human mRNA reversal screen across all 587 matched HALO drugs
+    lincs_empirical_compounds: list[dict] = []
+    if len(pure_up_syms) + len(pure_down_syms) >= 2:
+        drugage_idx = _drugage_index()
+        canon_map = _compound_canon_map()
+        for lrec in (idx.get("lincs_l1000_drugs") or {}).values():
+            scored = _score_lincs_bidirectional(lrec, pure_up_syms, pure_down_syms)
+            if scored["net_reversal"] < 2 or scored["total_reversed"] < 2:
+                continue
+            c_key = canon_map.get(lrec["compound_key"], lrec["compound_key"])
+            da = drugage_idx.get(c_key) or drugage_idx.get(lrec["lincs_name"].casefold())
+            lincs_empirical_compounds.append({
+                "compound": lrec["halo_compound"],
+                "lincs_name": lrec["lincs_name"],
+                "compound_key": lrec["compound_key"],
+                "catalog_sources": lrec["catalog_sources"],
+                "is_clinical": "clinical" in lrec["catalog_sources"],
+                "max_stage": lrec["max_stage"],
+                "drugage": da,
+                "reverses_up": scored["reverses_up"],
+                "reverses_down": scored["reverses_down"],
+                "aggravates_up": scored["aggravates_up"],
+                "aggravates_down": scored["aggravates_down"],
+                "total_reversed": scored["total_reversed"],
+                "total_aggravated": scored["total_aggravated"],
+                "net_reversal": scored["net_reversal"],
+                "bidirectional": bool(scored["reverses_up"] and scored["reverses_down"]),
+                "senmayo_net": lrec["senmayo_net"],
+                "reverses_organs": lrec["reverses_organs"],
+                "aggravates_organs": lrec["aggravates_organs"],
+            })
+        lincs_empirical_compounds.sort(
             key=lambda r: (
                 not r["bidirectional"],
                 -r["net_reversal"],
@@ -5794,6 +6161,7 @@ def enrich_bidirectional_signature(
             "down_senmayo_matched": down_enr["senmayo_benchmark"]["total_matched"],
             "bidirectional_compounds": sum(1 for c in reversing_compounds if c["bidirectional"]),
             "total_reversing_compounds": len(reversing_compounds),
+            "lincs_empirical_found": len(lincs_empirical_compounds),
             "master_regulators_found": len(master_regulators),
         },
         "up_enrichment": {
@@ -5809,6 +6177,7 @@ def enrich_bidirectional_signature(
             "senmayo_matched": down_enr["senmayo_benchmark"]["total_matched"],
         },
         "reversing_compounds": _slice_compound_hits(reversing_compounds, 30, 20),
+        "lincs_empirical_compounds": lincs_empirical_compounds[:20],
         "reversing_combinations": reversing_combinations,
         "master_regulators": master_regulators[:20],
     }

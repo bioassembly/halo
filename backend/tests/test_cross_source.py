@@ -125,6 +125,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "clinical-drugs": 653,
         "ukb-pqtl-proteomics": 266,
         "perturbseq-crispri": 793,
+        "tissue-aging-degs": 559,
+        "lincs-l1000-drugs": 587,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -1032,3 +1034,36 @@ def test_ukb_pqtl_and_perturbseq_api_and_mcp():
     mtor_st = client.get("/api/v1/targets/MTOR/stress-test", params={"action": "inhibit"}).json()
     assert mtor_st["blueprint"]["empirical_crispri"]["primary_cell_line"] == "RPE1"
     assert mtor_st["blueprint"]["empirical_crispri"]["sasp_induction_caution"] is True
+
+
+def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
+    cs = client.get("/api/v1/export/cross-source").json()
+    assert cs["sources"]["tissue_aging_degs"]["rows"] == 559
+    assert cs["sources"]["tissue_aging_degs"]["genes"] == 255
+    assert cs["sources"]["tissue_aging_degs"]["discordant_genes"] == 72
+    assert cs["sources"]["lincs_l1000_drugs"]["compounds"] == 587
+    assert cs["sources"]["lincs_l1000_drugs"]["clinical_drugs"] == 246
+
+    imm_sig = cs["organ_aging_signatures"]["immune"]
+    assert len(imm_sig["up"]) == 57
+    assert len(imm_sig["down"]) == 36
+
+    # Cascade for dexamethasone surfaces empirical LINCS L1000 SASP suppression + cross-organ trade-offs
+    dex = client.get("/api/v1/cascade", params={"compound": "dexamethasone", "depth": 2}).json()
+    assert len(dex["summary"]["organ_aging_profile"]) >= 3
+    lincs = dex["summary"]["lincs_empirical"]
+    assert lincs is not None
+    assert lincs["lincs_name"] == "Dexamethasone"
+    assert lincs["senmayo_net"] >= 8
+    assert "immune" in lincs["reverses_organs"]
+    assert "brain" in lincs["aggravates_organs"]
+
+    # Bidirectional DEG enrichment on GTEx immune aging returns both SIGNOR and empirical L1000 hits
+    sig = client.post(
+        "/api/v1/enrich/signature",
+        json={"up_genes": imm_sig["up"], "down_genes": imm_sig["down"]},
+    ).json()
+    assert sig["summary"]["lincs_empirical_found"] >= 100
+    assert len(sig["lincs_empirical_compounds"]) >= 10
+    assert any(c["is_clinical"] and c["net_reversal"] >= 5 for c in sig["lincs_empirical_compounds"])
+    assert any(c["lincs"] is not None for c in sig["reversing_compounds"])

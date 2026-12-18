@@ -395,6 +395,39 @@ export interface PerturbSeqProfile {
   top_up_aging: { symbol: string; z: number }[];
 }
 
+export interface TissueAgingProfile {
+  up_organs: string[];
+  down_organs: string[];
+  mixed_organs: string[];
+  organ_count: number;
+  discordant: boolean;
+}
+
+export interface OrganAgingSignature {
+  up: string[];
+  down: string[];
+  mixed: string[];
+  late_up: string[];
+  late_down: string[];
+}
+
+export interface LincsDrugProfile {
+  compound_key: string;
+  alt_keys: string[];
+  halo_compound: string;
+  lincs_name: string;
+  catalog_sources: string[];
+  max_stage: string | null;
+  up_genes: string[];
+  down_genes: string[];
+  senmayo_down: number;
+  senmayo_up: number;
+  senmayo_net: number;
+  organ_scores: Record<string, number>;
+  reverses_organs: string[];
+  aggravates_organs: string[];
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -429,6 +462,7 @@ export interface GeneProfile {
   epigenetic_methylation?: EpigeneticMethylationProfile | null;
   ukb_pqtl?: UkbPqtlProfile | null;
   perturbseq?: PerturbSeqProfile | null;
+  tissue_aging?: TissueAgingProfile | null;
   layer_count?: number;
 }
 
@@ -581,6 +615,8 @@ export interface CrossSourceIndex {
     opentargets?: { release: string; license: string };
     senmayo?: { release: string; license: string; total_genes: number; atlas_matched: number };
     age_disease_proxies?: { release: string; license: string; diseases: number; genes: number; rows: number };
+    tissue_aging_degs?: { release: string; license: string; rows: number; genes: number; organs: number; discordant_genes: number };
+    lincs_l1000_drugs?: { release: string; license: string; compounds: number; clinical_drugs: number; signor_modulators: number; drugage_compounds: number; cross_organ_tradeoffs: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];
@@ -595,6 +631,8 @@ export interface CrossSourceIndex {
   chemical_modulators?: ChemicalModulator[];
   clinical_drugs?: ClinicalDrugEntry[];
   nia_itp_outcomes?: NiaItpOutcome[];
+  organ_aging_signatures?: Record<string, OrganAgingSignature>;
+  lincs_l1000_drugs?: Record<string, LincsDrugProfile>;
 }
 
 export interface SearchResponse {

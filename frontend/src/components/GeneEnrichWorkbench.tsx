@@ -72,6 +72,7 @@ export default function GeneEnrichWorkbench() {
   const [drugScope, setDrugScope] = useState<'clinical' | 'all'>('clinical');
   const [excludeHighRisk, setExcludeHighRisk] = useState(false);
   const [demoNote, setDemoNote] = useState<DemoNotice | null>(null);
+  const [sigSourceLabel, setSigSourceLabel] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -91,6 +92,8 @@ export default function GeneEnrichWorkbench() {
         setUpInput(u);
         setDownInput(d);
         setSubmittedSig({ up: parseGeneInput(u), down: parseGeneInput(d) });
+        const lbl = params.get('label')?.trim();
+        if (lbl) setSigSourceLabel(lbl);
       }
     } else {
       const initial = params.get('genes')?.trim();
@@ -128,6 +131,7 @@ export default function GeneEnrichWorkbench() {
     setUpInput(uText);
     setDownInput(dText);
     setSubmittedSig(up.length || down.length ? { up, down } : null);
+    if (!up.length && !down.length) setSigSourceLabel(null);
     const url = new URL(location.href);
     url.searchParams.set('mode', 'signature');
     if (up.length && up.length <= 40) url.searchParams.set('up', up.join(','));
@@ -789,10 +793,20 @@ export default function GeneEnrichWorkbench() {
                     {cmp.crispri_sasp && (
                       <small><span className="pill pill-crispri">CRISPRi: {cmp.crispri_sasp === 'suppresses' ? 'suppresses SASP' : 'induces SASP'}</span></small>
                     )}
+                    {cmp.lincs && cmp.lincs.concordance !== 'no_overlap' && (
+                      <small>
+                        <span className={`pill pill-lincs-${cmp.lincs.concordance}`}>
+                          L1000: {cmp.lincs.concordance} ({cmp.lincs.net_suppression >= 0 ? `+${cmp.lincs.net_suppression}` : cmp.lincs.net_suppression})
+                        </span>
+                      </small>
+                    )}
                   </th>
                   <td>
                     <span className={`pill pill-${cmp.safety_risk}`}>{riskLabel}</span>
                     <small>{cmp.safety_flags.length ? cmp.safety_flags.slice(0, 2).join('; ') : 'No HPA or trial flags'}</small>
+                    {cmp.lincs && cmp.lincs.aggravates_organs.length > 0 && (
+                      <small>L1000 aggravates: {cmp.lincs.aggravates_organs.slice(0, 3).join(', ')}</small>
+                    )}
                   </td>
                   <td>
                     <strong>{cmp.decreased_genes.length}</strong>
@@ -950,7 +964,8 @@ export default function GeneEnrichWorkbench() {
             Matched <strong>{sigResult.summary.up_matched}</strong> of {sigResult.summary.up_input} Up and{' '}
             <strong>{sigResult.summary.down_matched}</strong> of {sigResult.summary.down_input} Down genes in HALO.
           </p>
-          <p className="enrich-sub">Ranks compounds predicted to lower Up genes and raise Down genes within 1 to 2 SIGNOR signaling steps.</p>
+          {sigSourceLabel && <p className="enrich-sub">Source signature: {sigSourceLabel}.</p>}
+          <p className="enrich-sub">Ranks compounds predicted to lower Up genes and raise Down genes via SIGNOR 4.0 signaling and empirical NIH LINCS L1000 human cell-line profiles.</p>
           {sigResult.summary.overlap_excluded.length > 0 && (
             <p className="enrich-sub">Excluded genes listed in both Up and Down: {sigResult.summary.overlap_excluded.join(', ')}</p>
           )}
@@ -1062,10 +1077,20 @@ export default function GeneEnrichWorkbench() {
                   {cmp.crispri_sasp && (
                     <small><span className="pill pill-crispri">CRISPRi: {cmp.crispri_sasp === 'suppresses' ? 'suppresses SASP' : 'induces SASP'}</span></small>
                   )}
+                  {cmp.lincs && cmp.lincs.concordance !== 'no_overlap' && (
+                    <small>
+                      <span className={`pill pill-lincs-${cmp.lincs.concordance}`}>
+                        L1000: {cmp.lincs.concordance} ({cmp.lincs.net_reversal >= 0 ? `+${cmp.lincs.net_reversal}` : cmp.lincs.net_reversal})
+                      </span>
+                    </small>
+                  )}
                 </th>
                 <td>
                   <span className={`pill pill-${cmp.safety_risk}`}>{riskLabel}</span>
                   <small>{cmp.safety_flags.length ? cmp.safety_flags.slice(0, 2).join('; ') : 'No HPA or trial flags'}</small>
+                  {cmp.lincs && cmp.lincs.aggravates_organs.length > 0 && (
+                    <small>L1000 aggravates: {cmp.lincs.aggravates_organs.slice(0, 3).join(', ')}</small>
+                  )}
                 </td>
                 <td>
                   <strong>{cmp.net_reversal > 0 ? `+${cmp.net_reversal}` : cmp.net_reversal}</strong>
@@ -1095,6 +1120,57 @@ export default function GeneEnrichWorkbench() {
               </tr>;
             })}</tbody>
           </table></div> : <p className="section-note">No compounds match the current filter.</p>}
+
+          {sigResult.lincs_empirical_compounds.length > 0 && (
+            <details className="fold-box" open>
+              <summary>
+                Empirical human cell-line hits in NIH LINCS L1000 ({sigResult.summary.lincs_empirical_found} matched, showing top {Math.min(12, sigResult.lincs_empirical_compounds.length)})
+              </summary>
+              <p className="section-note">Measured mRNA reversal across 587 HALO clinical, SIGNOR, and DrugAge compounds in human cell lines, paired with 10-organ GTEx v8 aging trade-offs.</p>
+              <div className="table-scroll"><table className="data-table" aria-label="Empirical LINCS L1000 signature reversal hits">
+                <thead><tr>
+                  <th scope="col">Compound</th>
+                  <th scope="col">L1000 net</th>
+                  <th scope="col">Reversed genes</th>
+                  <th scope="col">GTEx organ trade-offs</th>
+                </tr></thead>
+                <tbody>{sigResult.lincs_empirical_compounds.slice(0, 12).map(hit => {
+                  const tot = Math.max(1, hit.total_reversed + hit.total_aggravated);
+                  const revPct = Math.round((hit.total_reversed / tot) * 100);
+                  const label = formatCompoundName(hit.compound);
+                  return <tr key={hit.compound_key}>
+                    <th scope="row">
+                      <div>{label}</div>
+                      <div className="cmp-badges">
+                        {hit.is_clinical && <span className="pill pill-stage">{formatClinicalStage(hit.max_stage)}</span>}
+                        {hit.catalog_sources.includes('drugage') && <span className="pill pill-crispri">DrugAge</span>}
+                        {hit.bidirectional && <span className="pol-tag pol-activates">2-sided</span>}
+                      </div>
+                      {hit.senmayo_net !== 0 && (
+                        <small>SenMayo SASP net: {hit.senmayo_net > 0 ? `+${hit.senmayo_net} suppressed` : `${hit.senmayo_net} induced`}</small>
+                      )}
+                    </th>
+                    <td>
+                      <strong>+{hit.net_reversal}</strong>
+                      <div className="rev-bar" title={`${hit.total_reversed} reversed, ${hit.total_aggravated} same direction`}>
+                        <div className="rev-pos" style={{ width: `${revPct}%` }} />
+                        <div className="rev-neg" style={{ width: `${100 - revPct}%` }} />
+                      </div>
+                      <small>{hit.total_reversed} reversed, {hit.total_aggravated} same</small>
+                    </td>
+                    <td>
+                      {hit.reverses_up.length > 0 && <div>Lowers Up ({hit.reverses_up.length}): {hit.reverses_up.slice(0, 6).join(', ')}</div>}
+                      {hit.reverses_down.length > 0 && <div>Raises Down ({hit.reverses_down.length}): {hit.reverses_down.slice(0, 6).join(', ')}</div>}
+                    </td>
+                    <td>
+                      <div><strong>Reverses:</strong> {hit.reverses_organs.length ? hit.reverses_organs.join(', ') : 'none'}</div>
+                      <small><strong>Aggravates:</strong> {hit.aggravates_organs.length ? hit.aggravates_organs.join(', ') : 'none'}</small>
+                    </td>
+                  </tr>;
+                })}</tbody>
+              </table></div>
+            </details>
+          )}
 
           {(() => {
             const visibleCombos = excludeHighRisk

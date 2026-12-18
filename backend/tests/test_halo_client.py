@@ -86,8 +86,12 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
 
     assert "ukb_pqtl_proteomics" in client.sources()
     assert "perturbseq_crispri" in client.sources()
+    assert "tissue_aging_degs" in client.sources()
+    assert "lincs_l1000_drugs" in client.sources()
     assert len(client.table("ukb-pqtl-proteomics")) == 266
     assert len(client.table("perturbseq-crispri")) == 793
+    assert len(client.table("tissue-aging-degs")) == 559
+    assert len(client.table("lincs-l1000-drugs")) == 587
     assert len(client.query_targets(pqtl="cis_pqtl")) == 178
     assert len(client.query_targets(perturbseq="rpe1_non_cancer")) == 235
     assert len(client.query_targets(perturbseq="sasp_suppressor")) == 9
