@@ -633,7 +633,7 @@ export default function TargetWorkbench() {
           {presets.map(p => <option key={p.label} value={p.label}>{p.label}</option>)}
         </select>
       </label>
-      <label>Clinical drugs &amp; tractability (Open Targets)
+      <label>Clinical stage
         <select value={filters.clinicalStage} onChange={e => { setPresetKey(''); update({ clinicalStage: e.target.value as FilterState['clinicalStage'] }); }}>
           <option value="">Any ({allTargets.length})</option>
           <option value="non_oncology_approved">Non-oncology approved / Ph4 ({allTargets.filter(r => r.clinical?.indication_scope === 'non_oncology_approved').length})</option>
@@ -645,7 +645,7 @@ export default function TargetWorkbench() {
           <option value="ab_tractable">Antibody tractable ({allTargets.filter(r => r.clinical?.ab_tractable).length})</option>
         </select>
       </label>
-      <label>Age-related disease
+      <label>Disease
         <select value={filters.disease} onChange={e => { setPresetKey(''); update({ disease: e.target.value }); }}>
           <option value="">Any</option>
           <option value="multi3">3+ age diseases ({allTargets.filter(r => (r.age_disease_count ?? 0) >= 3).length})</option>
@@ -905,22 +905,32 @@ export default function TargetWorkbench() {
       <div className="table-scroll"><table className="data-table target-table" aria-label="Multi-layer human aging targets">
         <thead><tr>
           <th scope="col">Gene</th>
-          <th scope="col">Layers</th>
+          <th scope="col">Data layers</th>
           <th scope="col">Clinical status</th>
           <th scope="col">Aging &amp; SASP</th>
-          <th scope="col">Genetics &amp; safety</th>
+          <th scope="col">Human genetics &amp; safety</th>
           <th scope="col">Organ &amp; model</th>
           <th scope="col" aria-label="Actions"></th>
         </tr></thead>
         <tbody>{filtered.slice(0, limit).map(row => {
           const cl = row.clinical;
           const mods = [cl?.sm_tractable && 'SM', cl?.ab_tractable && 'AB', cl?.protac_tractable && 'PROTAC'].filter(Boolean);
+          const layerPct = Math.min(100, Math.max(10, (row.layer_count ?? 0) * 10));
+          const stoppedSafety = (row.clinical_trials?.safety_stopped ?? 0) > 0;
+          const saspSuppressor = row.perturbseq?.sasp_net_direction === 'suppresses_sasp';
           return <tr key={row.id}>
             <th scope="row">
               <a href={sitePath(`?view=atlas&node=${encodeURIComponent(row.id)}`)}>{row.symbol}</a>
               <small>NCBI {row.entrez}</small>
             </th>
-            <td><strong>{row.layer_count ?? 0}</strong><small>of 10</small></td>
+            <td>
+              <div className="layer-meter">
+                <strong>{row.layer_count ?? 0}/10</strong>
+                <div className="layer-track" aria-hidden="true">
+                  <div className="layer-fill" style={{ width: `${layerPct}%` }} />
+                </div>
+              </div>
+            </td>
             <td>
               {cl && cl.clinical_drug_count > 0 ? <>
                 <span className={`stage-tag ${cl.indication_scope === 'oncology_only' ? 'stage-caution' : cl.max_clinical_stage === 'APPROVAL' ? 'stage-approved' : 'stage-clinical'}`}>
@@ -935,25 +945,32 @@ export default function TargetWorkbench() {
                 </small>
               </> : <>
                 <span>{mods.length ? mods.join(', ') : 'Preclinical'}</span>
-                <small>{cl?.hq_probes?.length ? `${cl.hq_probes.length} HQ probe${cl.hq_probes.length === 1 ? '' : 's'}` : 'No clinical drug'}</small>
+                <small>{cl?.hq_probes?.length ? `${cl.hq_probes.length} probe${cl.hq_probes.length === 1 ? '' : 's'}` : 'No clinical drug'}</small>
               </>}
             </td>
             <td>
               <span>{row.cellage_effect ? `${row.cellage_effect} (${row.cellage_cancer === 'No' ? 'non-cancer' : row.cellage_cancer === 'Yes' ? 'cancer' : 'mixed'})` : (row.genage_basis ? `GenAge: ${row.genage_basis}` : 'Atlas')}</span>
               <small>
-                {row.senmayo
-                  ? `SenMayo ${row.senmayo.state}`
-                  : row.expression_signature
-                    ? `${row.expression_signature.direction} in senescence`
-                    : `${row.causal_out ?? 0} causal targets`}
+                {saspSuppressor
+                  ? <span className="stage-tag stage-crispri">CRISPRi suppresses SASP</span>
+                  : row.senmayo
+                    ? `SenMayo ${row.senmayo.state}`
+                    : row.expression_signature
+                      ? `${row.expression_signature.direction} in senescence`
+                      : `${row.causal_out ?? 0} causal targets`}
               </small>
             </td>
             <td>
               <span>
-                {row.longevitymap ? `LM ${row.longevitymap.significant}/${row.longevitymap.studies}` : 'No LM'}
-                {(row.age_disease_count ?? 0) > 0 ? `, ${row.age_disease_count} age dis.` : ''}
+                {row.longevitymap
+                  ? `${row.longevitymap.significant}/${row.longevitymap.studies} longevity studies`
+                  : (row.age_disease_count ?? 0) > 0
+                    ? `${row.age_disease_count} age ${row.age_disease_count === 1 ? 'disease' : 'diseases'}`
+                    : 'No longevity study'}
+                {row.longevitymap && (row.age_disease_count ?? 0) > 0 ? `, ${row.age_disease_count} ${row.age_disease_count === 1 ? 'disease' : 'diseases'}` : ''}
               </span>
               <small>
+                {stoppedSafety && <><span className="stage-tag stage-flag">Safety-stopped trial</span>{' '}</>}
                 {cl?.is_essential === true ? 'Essential' : cl?.is_essential === false ? 'Non-essential' : 'n/a'}
                 {cl?.gnomad_loeuf != null ? `, LOEUF ${cl.gnomad_loeuf.toFixed(2)}` : ''}
               </small>

@@ -16,6 +16,7 @@ import {
   type ScreenSortKey,
 } from '../lib/cascade';
 import { downloadText } from '../lib/download';
+import { formatCompoundName } from '../lib/enrichment';
 import { buildSubnetworkGraphML, type GraphMLEdge, type GraphMLNode } from '../lib/graphml';
 import { atlasSelectionPath, entityPath, genePairPath, isPages, sitePath } from '../lib/site';
 
@@ -119,7 +120,7 @@ function formatClinicalStage(stage: string): string {
 function clinicalDrugLabel(d: ClinicalDrugEntry): string {
   const syms = d.targets.slice(0, 3).map(t => t.symbol).join(', ');
   const extra = d.targets.length > 3 ? ` +${d.targets.length - 3}` : '';
-  return `${d.compound} (${syms}${extra}, ${formatClinicalStage(d.max_stage)})`;
+  return `${formatCompoundName(d.compound)} (${syms}${extra}, ${formatClinicalStage(d.max_stage)})`;
 }
 
 const multiPresets: { label: string; targets: MultiTargetSpec[] }[] = [
@@ -1254,10 +1255,12 @@ export default function CascadeWorkbench() {
               </>}
               <th scope="col">Action</th>
             </tr></thead>
-            <tbody>{screenResult.rows.slice(0, screenLimit).map(row => <tr key={row.compound}>
+            <tbody>{screenResult.rows.slice(0, screenLimit).map(row => {
+              const label = formatCompoundName(row.compound);
+              return <tr key={row.compound}>
               <th scope="row">
-                {row.compound}
-                <small>{row.db}: {row.compound_id}{row.drugage ? ` | DrugAge (${row.drugage.significant_increases}/${row.drugage.assays} sig+)` : ''}</small>
+                <span title={label !== row.compound ? row.compound : undefined}>{label}</span>
+                <small>{row.db}: {row.compound_id}{row.drugage ? `; DrugAge (${row.drugage.significant_increases}/${row.drugage.assays} sig+)` : ''}</small>
               </th>
               <td>{row.targets.map((t, i) => <span key={t.id}>
                 {i > 0 && ', '}<a href={entityPath(t.id)}>{t.symbol}</a> ({t.polarity})
@@ -1301,7 +1304,8 @@ export default function CascadeWorkbench() {
                   }}>Simulate</button>
                 )}
               </td>
-            </tr>)}</tbody>
+            </tr>;
+            })}</tbody>
           </table>
         </div>
         {screenLimit < screenResult.rows.length && (
@@ -1355,9 +1359,10 @@ function DrugSelect({
       ))}
     </optgroup>
     <optgroup label="SIGNOR curated modulators">
-      {groups.signor.map(c => (
-        <option key={`sig-${c.name}`} value={c.name}>{c.drugage ? `${c.name} (DrugAge: ${c.drugage})` : c.name}</option>
-      ))}
+      {groups.signor.map(c => {
+        const label = formatCompoundName(c.name);
+        return <option key={`sig-${c.name}`} value={c.name}>{c.drugage ? `${label} (DrugAge: ${c.drugage})` : label}</option>;
+      })}
     </optgroup>
     <optgroup label="Oncology-only clinical drugs (ChEMBL)">
       {groups.oncologyOnly.map(d => (

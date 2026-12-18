@@ -71,12 +71,18 @@ export interface RepurposingCompoundHit {
   compound: string;
   db: string;
   compound_id: string;
+  is_clinical: boolean;
+  max_stage: string | null;
+  non_oncology: boolean;
   drugage: ChemicalModulator['drugage'];
   targets: { symbol: string; polarity: CausalInteraction['polarity'] }[];
   decreased_genes: string[];
   increased_genes: string[];
   conflicting_genes: string[];
   total_directional: number;
+  safety_risk: 'low' | 'moderate' | 'high';
+  safety_flags: string[];
+  crispri_sasp: 'suppresses' | 'induces' | null;
 }
 
 export interface GeneSetEnrichment {
@@ -88,6 +94,7 @@ export interface GeneSetEnrichment {
   senescence_enrichment: EnrichmentRow[];
   genage_basis_enrichment: EnrichmentRow[];
   process_enrichment: EnrichmentRow[];
+  organ_enrichment: EnrichmentRow[];
   switchpoint_reactions: SwitchpointHit[];
   gap_candidates_hit: GapCandidate[];
   internal_causal_edges: CausalInteraction[];
@@ -138,6 +145,203 @@ export function benjaminiHochberg(pValues: number[]): number[] {
     out[indexed[r].i] = Math.min(1, running);
   }
   return out;
+}
+
+const CRITICAL_HPA_CELLS: readonly [string, string][] = [
+  ['platelets', 'Platelets'],
+  ['cardiomyocytes', 'Cardiomyocytes'],
+  ['brain_neurons', 'Brain neurons'],
+  ['hepatocytes', 'Hepatocytes'],
+];
+
+const HUMAN_AGING_ORGANS: readonly { key: string; label: string; clocks: string[] }[] = [
+  { key: 'brain', label: 'Brain', clocks: ['brain'] },
+  { key: 'immune', label: 'Immune & blood', clocks: ['immune'] },
+  { key: 'vascular', label: 'Vascular & artery', clocks: ['artery'] },
+  { key: 'heart', label: 'Heart', clocks: ['heart'] },
+  { key: 'liver', label: 'Liver', clocks: ['liver'] },
+  { key: 'kidney', label: 'Kidney', clocks: ['kidney'] },
+  { key: 'lung', label: 'Lung', clocks: ['lung'] },
+  { key: 'muscle', label: 'Skeletal muscle', clocks: ['muscle'] },
+  { key: 'adipose', label: 'Adipose', clocks: ['adipose'] },
+  { key: 'skin', label: 'Skin', clocks: [] },
+];
+
+const SALT_SUFFIX_RE = /\s+(anhydrous|hydrochloride|dihydrochloride|mesylate|dimesylate|maleate|sodium|disodium|potassium|sulfate|citrate|carbonate|fumarate|tartrate|tosylate|calcium|acetate|benzoate|phosphate|pamoate|pidolate|propanediol|l-proline|hemifumarate|succinate|malate|besylate|bromide|chloride|nitrate|gluconate|lactate|oxalate|triflate|tromethamine|olamine|meglumine)$/i;
+
+function canonicalCompoundKey(raw: string): string {
+  let k = raw.trim().toLowerCase();
+  // Strip up to two trailing salt/formulation words so e.g. Lithium carbonate & Lithium citrate merge cleanly.
+  for (let i = 0; i < 2; i++) {
+    const next = k.replace(SALT_SUFFIX_RE, '').trim();
+    if (next === k || next.length < 4) break;
+    k = next;
+  }
+  return k;
+}
+
+export function formatCompoundName(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  let out = trimmed;
+  if (trimmed.length >= 5 && trimmed === trimmed.toUpperCase() && /[A-Z]{4,}/.test(trimmed) && !/^(CID|CHEMBL|NSC|BAY|BMS|GSK|LY|MK|PF|SB|VX)\b/.test(trimmed)) {
+    out = trimmed.toLowerCase();
+    for (let i = 0; i < 2; i++) {
+      const stripped = out.replace(SALT_SUFFIX_RE, '').trim();
+      if (stripped === out || stripped.length < 4) break;
+      out = stripped;
+    }
+    out = out.replace(/^[a-z]/, c => c.toUpperCase());
+  }
+  if (out.length > 42) return out.slice(0, 39).trimEnd() + '...';
+  return out;
+}
+
+export function formatClinicalStage(stage: string | null): string {
+  if (!stage) return 'Research';
+  const map: Record<string, string> = {
+    APPROVAL: 'Approved',
+    PHASE_4: 'Approved',
+    PHASE_3: 'Phase 3',
+    PHASE_2_3: 'Phase 2/3',
+    PHASE_2: 'Phase 2',
+    PHASE_1_2: 'Phase 1/2',
+    PHASE_1: 'Phase 1',
+  };
+  return map[stage] ?? stage.replaceAll('_', ' ');
+}
+
+interface UnifiedCompoundSeed {
+  compound: string;
+  db: string;
+  compound_id: string;
+  is_clinical: boolean;
+  max_stage: string | null;
+  non_oncology: boolean;
+  drugage: ChemicalModulator['drugage'];
+  targets: { gene_id: string; symbol: string; polarity: CausalInteraction['polarity'] }[];
+}
+
+function buildUnifiedCompoundCatalog(cross: CrossSourceIndex): UnifiedCompoundSeed[] {
+  const byKey = new Map<string, UnifiedCompoundSeed>();
+  for (const cd of cross.clinical_drugs ?? []) {
+    const directional = cd.targets.filter(t => t.polarity === 'activates' || t.polarity === 'inhibits');
+    if (!directional.length) continue;
+    const key = canonicalCompoundKey(cd.compound);
+    const existing = byKey.get(key);
+    if (existing) {
+      // Prefer the higher clinical stage (or shorter parent name) when collapsing salt forms.
+      if (clinicalStageRank(cd.max_stage) > clinicalStageRank(existing.max_stage)
+        || (clinicalStageRank(cd.max_stage) === clinicalStageRank(existing.max_stage) && cd.compound.length < existing.compound.length)) {
+        existing.compound = cd.compound;
+        existing.compound_id = cd.chembl_id;
+        existing.max_stage = cd.max_stage;
+      }
+      if (cd.non_oncology) existing.non_oncology = true;
+      if (!existing.drugage && cd.drugage) existing.drugage = cd.drugage;
+      const seen = new Set(existing.targets.map(t => `${t.gene_id}:${t.polarity}`));
+      for (const t of directional) {
+        if (!seen.has(`${t.gene_id}:${t.polarity}`)) {
+          seen.add(`${t.gene_id}:${t.polarity}`);
+          existing.targets.push({ gene_id: t.gene_id, symbol: t.symbol, polarity: t.polarity });
+        }
+      }
+      continue;
+    }
+    byKey.set(key, {
+      compound: cd.compound,
+      db: 'ChEMBL',
+      compound_id: cd.chembl_id,
+      is_clinical: true,
+      max_stage: cd.max_stage,
+      non_oncology: cd.non_oncology,
+      drugage: cd.drugage,
+      targets: directional.map(t => ({ gene_id: t.gene_id, symbol: t.symbol, polarity: t.polarity })),
+    });
+  }
+
+  const signorByName = new Map<string, ChemicalModulator[]>();
+  for (const m of cross.chemical_modulators ?? []) {
+    let list = signorByName.get(m.compound);
+    if (!list) { list = []; signorByName.set(m.compound, list); }
+    list.push(m);
+  }
+  for (const [cname, mods] of signorByName.entries()) {
+    const key = canonicalCompoundKey(cname);
+    const existing = byKey.get(key);
+    if (existing) {
+      const seen = new Set(existing.targets.map(t => `${t.gene_id}:${t.polarity}`));
+      for (const m of mods) {
+        if ((m.polarity === 'activates' || m.polarity === 'inhibits') && !seen.has(`${m.gene_id}:${m.polarity}`)) {
+          seen.add(`${m.gene_id}:${m.polarity}`);
+          existing.targets.push({ gene_id: m.gene_id, symbol: m.gene, polarity: m.polarity });
+        }
+      }
+      if (!existing.drugage && mods[0].drugage) existing.drugage = mods[0].drugage;
+    } else {
+      byKey.set(key, {
+        compound: cname,
+        db: mods[0].db,
+        compound_id: mods[0].compound_id,
+        is_clinical: false,
+        max_stage: null,
+        non_oncology: false,
+        drugage: mods[0].drugage,
+        targets: mods.map(m => ({ gene_id: m.gene_id, symbol: m.gene, polarity: m.polarity })),
+      });
+    }
+  }
+  return [...byKey.values()];
+}
+
+function assessCompoundSafety(
+  targets: { gene_id: string; symbol: string; polarity: CausalInteraction['polarity'] }[],
+  profById: Map<string, GeneProfile>,
+): { safety_risk: 'low' | 'moderate' | 'high'; safety_flags: string[]; crispri_sasp: 'suppresses' | 'induces' | null } {
+  const highFlags: string[] = [];
+  const modFlags: string[] = [];
+  let suppresses = false;
+  let induces = false;
+
+  for (const t of targets) {
+    const prof = profById.get(t.gene_id);
+    if (!prof) continue;
+    for (const [cellKey, cellLabel] of CRITICAL_HPA_CELLS) {
+      const ncpm = Number(prof.single_cell?.cells?.[cellKey] ?? 0);
+      if (ncpm >= 50) highFlags.push(`${cellLabel} ${Math.round(ncpm)} nCPM (${prof.symbol})`);
+      else if (ncpm >= 15) modFlags.push(`${cellLabel} ${Math.round(ncpm)} nCPM (${prof.symbol})`);
+    }
+    if ((prof.clinical_trials?.safety_stopped ?? 0) > 0) {
+      highFlags.push(`Safety-stopped trial (${prof.symbol})`);
+    }
+    if (t.polarity === 'inhibits' && prof.clinical?.is_essential === true) {
+      modFlags.push(`Essential gene (${prof.symbol})`);
+    }
+    if ((prof.clinical?.safety_liability_count ?? 0) > 0) {
+      modFlags.push(`OT safety flag (${prof.symbol})`);
+    }
+    if (t.polarity === 'inhibits' && prof.perturbseq?.sasp_net_direction) {
+      if (prof.perturbseq.sasp_net_direction === 'suppresses_sasp') suppresses = true;
+      else if (prof.perturbseq.sasp_net_direction === 'induces_sasp') induces = true;
+    }
+  }
+
+  const safety_flags = [...new Set([...highFlags, ...modFlags])].slice(0, 4);
+  const safety_risk: 'low' | 'moderate' | 'high' = highFlags.length > 0 || modFlags.length >= 2
+    ? 'high'
+    : modFlags.length === 1
+      ? 'moderate'
+      : 'low';
+  const crispri_sasp = suppresses ? 'suppresses' : induces ? 'induces' : null;
+  return { safety_risk, safety_flags, crispri_sasp };
+}
+
+function clinicalStageRank(stage: string | null): number {
+  if (stage === 'APPROVAL' || stage === 'PHASE_4') return 4;
+  if (stage === 'PHASE_3') return 3;
+  if (stage === 'PHASE_2' || stage === 'PHASE_2_3') return 2;
+  if (stage === 'PHASE_1' || stage === 'PHASE_1_2') return 1;
+  return 0;
 }
 
 export function parseGeneInput(raw: string): string[] {
@@ -253,6 +457,22 @@ export function computeGeneSetEnrichment(
     cross.processes.map(p => [p.id, p.name, procSets.get(p.id) ?? new Set<string>()]),
   );
 
+  const organEnrichment = scoreGroups(
+    HUMAN_AGING_ORGANS.map(org => [
+      org.key,
+      org.label,
+      new Set(
+        allEntries
+          .filter(([, p]) => {
+            const enriched = p.tissue_expression?.enriched_organs ?? [];
+            const clock = (p.plasma_biomarker?.organ_clock ?? '').toLowerCase();
+            return enriched.includes(org.key) || (clock !== '' && org.clocks.includes(clock));
+          })
+          .map(([e]) => e),
+      ),
+    ]),
+  );
+
   const switchpointsHit: SwitchpointHit[] = [];
   for (const rxn of cross.switchpoint_reactions) {
     const members = [...rxn.induces, ...rxn.inhibits, ...rxn.unclear, ...rxn.genage_only];
@@ -346,18 +566,14 @@ export function computeGeneSetEnrichment(
   upstreamRegulators.sort((a, b) => b.total_hits - a.total_hits || b.activates_genes.length - a.activates_genes.length || a.symbol.localeCompare(b.symbol));
 
   const symById = new Map(Object.values(profiles).map(p => [p.id, p.symbol]));
-  const byCmp = new Map<string, ChemicalModulator[]>();
-  for (const m of cross.chemical_modulators ?? []) {
-    let list = byCmp.get(m.compound);
-    if (!list) { list = []; byCmp.set(m.compound, list); }
-    list.push(m);
-  }
+  const profById = new Map(Object.values(profiles).map(p => [p.id, p]));
+  const catalog = buildUnifiedCompoundCatalog(cross);
   const repurposingCompounds: RepurposingCompoundHit[] = [];
   if (qSize >= 2) {
-    for (const [cname, mods] of byCmp.entries()) {
-      const seedIds = new Set(mods.map(m => m.gene_id));
+    for (const entry of catalog) {
+      const seedIds = new Set(entry.targets.map(t => t.gene_id));
       const stMap = new Map<string, 'increased' | 'decreased' | 'conflicting'>();
-      for (const m of mods) stMap.set(m.gene_id, stateOf(new Set([edgeSign(m.polarity)])));
+      for (const t of entry.targets) stMap.set(t.gene_id, stateOf(new Set([edgeSign(t.polarity)])));
       const rs = new Map<string, Set<number>>();
       const hop1 = new Set<string>();
       const addSig = (nid: string, sig: number) => {
@@ -365,9 +581,9 @@ export function computeGeneSetEnrichment(
         if (!s) { s = new Set(); rs.set(nid, s); }
         s.add(sig);
       };
-      for (const m of mods) {
-        const s0 = edgeSign(m.polarity);
-        for (const e of adj.get(m.gene_id) ?? []) {
+      for (const t of entry.targets) {
+        const s0 = edgeSign(t.polarity);
+        for (const e of adj.get(t.gene_id) ?? []) {
           if (!seedIds.has(e.to_id)) {
             hop1.add(e.to_id);
             addSig(e.to_id, s0 * edgeSign(e.polarity));
@@ -395,21 +611,29 @@ export function computeGeneSetEnrichment(
       }
       if (dec.length + inc.length < 2) continue;
       dec.sort(); inc.sort(); conf.sort();
+      const safety = assessCompoundSafety(entry.targets, profById);
       repurposingCompounds.push({
-        compound: cname,
-        db: mods[0].db,
-        compound_id: mods[0].compound_id,
-        drugage: mods[0].drugage,
-        targets: mods.map(m => ({ symbol: m.gene, polarity: m.polarity })),
+        compound: entry.compound,
+        db: entry.db,
+        compound_id: entry.compound_id,
+        is_clinical: entry.is_clinical,
+        max_stage: entry.max_stage,
+        non_oncology: entry.non_oncology,
+        drugage: entry.drugage,
+        targets: entry.targets.map(t => ({ symbol: t.symbol, polarity: t.polarity })),
         decreased_genes: dec,
         increased_genes: inc,
         conflicting_genes: conf,
         total_directional: dec.length + inc.length,
+        safety_risk: safety.safety_risk,
+        safety_flags: safety.safety_flags,
+        crispri_sasp: safety.crispri_sasp,
       });
     }
     repurposingCompounds.sort((a, b) =>
       b.decreased_genes.length - a.decreased_genes.length
       || b.total_directional - a.total_directional
+      || clinicalStageRank(b.max_stage) - clinicalStageRank(a.max_stage)
       || Number(!a.drugage) - Number(!b.drugage)
       || a.compound.localeCompare(b.compound),
     );
@@ -456,13 +680,21 @@ export function computeGeneSetEnrichment(
     senescence_enrichment: senescenceEnrichment,
     genage_basis_enrichment: genageBasisEnrichment,
     process_enrichment: processEnrichment,
+    organ_enrichment: organEnrichment,
     switchpoint_reactions: switchpointsHit.slice(0, 30),
     gap_candidates_hit: gapHits,
     internal_causal_edges: internalCausal,
     internal_physical_pairs: internalPhysical,
     chemical_modulators: chemicalModulators,
     upstream_regulators: upstreamRegulators.slice(0, 15),
-    repurposing_compounds: repurposingCompounds.slice(0, 15),
+    repurposing_compounds: (() => {
+      const clinAll = repurposingCompounds.filter(c => c.is_clinical);
+      const topClin = clinAll.slice(0, 25);
+      const seen = new Set(topClin.map(c => c.compound));
+      const extraSafe = clinAll.filter(c => c.safety_risk !== 'high' && !seen.has(c.compound)).slice(0, 15);
+      const research = repurposingCompounds.filter(c => !c.is_clinical).slice(0, 15);
+      return [...topClin, ...extraSafe, ...research];
+    })(),
     senmayo_benchmark: {
       panel_size: panel.length,
       atlas_panel_overlap: panel.filter(e => Boolean(e.entrez)).length,
@@ -477,6 +709,9 @@ export interface BidirectionalCompoundHit {
   compound: string;
   db: string;
   compound_id: string;
+  is_clinical: boolean;
+  max_stage: string | null;
+  non_oncology: boolean;
   drugage: ChemicalModulator['drugage'];
   targets: { symbol: string; polarity: CausalInteraction['polarity'] }[];
   reverses_up: string[];
@@ -488,6 +723,9 @@ export interface BidirectionalCompoundHit {
   total_aggravated: number;
   net_reversal: number;
   bidirectional: boolean;
+  safety_risk: 'low' | 'moderate' | 'high';
+  safety_flags: string[];
+  crispri_sasp: 'suppresses' | 'induces' | null;
 }
 
 export interface BidirectionalRegulatorHit {
@@ -503,6 +741,24 @@ export interface BidirectionalRegulatorHit {
   inhibits_down: string[];
   inhibits_up: string[];
   activates_down: string[];
+}
+
+export interface BidirectionalComboHit {
+  drug_a: string;
+  drug_b: string;
+  stage_a: string | null;
+  stage_b: string | null;
+  targets_a: string[];
+  targets_b: string[];
+  reverses_up: string[];
+  reverses_down: string[];
+  total_reversed: number;
+  total_aggravated: number;
+  net_reversal: number;
+  synergy_gain: number;
+  safety_risk: 'low' | 'moderate' | 'high';
+  overlapping_tissues: string[];
+  safety_flags: string[];
 }
 
 export interface BidirectionalSignatureResult {
@@ -524,14 +780,17 @@ export interface BidirectionalSignatureResult {
   up_enrichment: {
     senescence: EnrichmentRow[];
     processes: EnrichmentRow[];
+    organs: EnrichmentRow[];
     senmayo_matched: number;
   };
   down_enrichment: {
     senescence: EnrichmentRow[];
     processes: EnrichmentRow[];
+    organs: EnrichmentRow[];
     senmayo_matched: number;
   };
   reversing_compounds: BidirectionalCompoundHit[];
+  reversing_combinations: BidirectionalComboHit[];
   master_regulators: BidirectionalRegulatorHit[];
 }
 
@@ -654,19 +913,17 @@ export function computeBidirectionalSignature(
   );
 
   const symById = new Map(Object.values(profiles).map(p => [p.id, p.symbol]));
-  const byCmp = new Map<string, ChemicalModulator[]>();
-  for (const m of cross.chemical_modulators ?? []) {
-    let list = byCmp.get(m.compound);
-    if (!list) { list = []; byCmp.set(m.compound, list); }
-    list.push(m);
-  }
+  const profById = new Map(Object.values(profiles).map(p => [p.id, p]));
+  const catalog = buildUnifiedCompoundCatalog(cross);
 
   const reversingCompounds: BidirectionalCompoundHit[] = [];
+  const stateByCmp = new Map<string, Map<string, 'increased' | 'decreased' | 'conflicting'>>();
+  const seedIdsByCmp = new Map<string, Set<string>>();
   if (pureUpIds.size + pureDownIds.size >= 2) {
-    for (const [cname, mods] of byCmp.entries()) {
-      const seedIds = new Set(mods.map(m => m.gene_id));
+    for (const entry of catalog) {
+      const seedIds = new Set(entry.targets.map(t => t.gene_id));
       const stMap = new Map<string, 'increased' | 'decreased' | 'conflicting'>();
-      for (const m of mods) stMap.set(m.gene_id, stateOf(new Set([edgeSign(m.polarity)])));
+      for (const t of entry.targets) stMap.set(t.gene_id, stateOf(new Set([edgeSign(t.polarity)])));
       const rs = new Map<string, Set<number>>();
       const hop1 = new Set<string>();
       const addSig = (nid: string, sig: number) => {
@@ -674,9 +931,9 @@ export function computeBidirectionalSignature(
         if (!s) { s = new Set(); rs.set(nid, s); }
         s.add(sig);
       };
-      for (const m of mods) {
-        const s0 = edgeSign(m.polarity);
-        for (const e of adj.get(m.gene_id) ?? []) {
+      for (const t of entry.targets) {
+        const s0 = edgeSign(t.polarity);
+        for (const e of adj.get(t.gene_id) ?? []) {
           if (!seedIds.has(e.to_id)) {
             hop1.add(e.to_id);
             addSig(e.to_id, s0 * edgeSign(e.polarity));
@@ -719,12 +976,20 @@ export function computeBidirectionalSignature(
       const totAgg = aggUp.length + aggDn.length;
       if (totRev < 2) continue;
       revUp.sort(); revDn.sort(); aggUp.sort(); aggDn.sort(); conf.sort();
+      const safety = assessCompoundSafety(entry.targets, profById);
+      if (entry.is_clinical) {
+        stateByCmp.set(entry.compound, stMap);
+        seedIdsByCmp.set(entry.compound, seedIds);
+      }
       reversingCompounds.push({
-        compound: cname,
-        db: mods[0].db,
-        compound_id: mods[0].compound_id,
-        drugage: mods[0].drugage,
-        targets: mods.map(m => ({ symbol: m.gene, polarity: m.polarity })),
+        compound: entry.compound,
+        db: entry.db,
+        compound_id: entry.compound_id,
+        is_clinical: entry.is_clinical,
+        max_stage: entry.max_stage,
+        non_oncology: entry.non_oncology,
+        drugage: entry.drugage,
+        targets: entry.targets.map(t => ({ symbol: t.symbol, polarity: t.polarity })),
         reverses_up: revUp,
         reverses_down: revDn,
         aggravates_up: aggUp,
@@ -734,15 +999,139 @@ export function computeBidirectionalSignature(
         total_aggravated: totAgg,
         net_reversal: totRev - totAgg,
         bidirectional: revUp.length > 0 && revDn.length > 0,
+        safety_risk: safety.safety_risk,
+        safety_flags: safety.safety_flags,
+        crispri_sasp: safety.crispri_sasp,
       });
     }
     reversingCompounds.sort((a, b) =>
       Number(b.bidirectional) - Number(a.bidirectional)
       || b.net_reversal - a.net_reversal
       || b.total_reversed - a.total_reversed
+      || clinicalStageRank(b.max_stage) - clinicalStageRank(a.max_stage)
       || Number(!a.drugage) - Number(!b.drugage)
       || a.compound.localeCompare(b.compound),
     );
+  }
+
+  // Deterministic 2-drug clinical combination solver with HPA cross-tissue toxicity overlap check.
+  const reversingCombinations: BidirectionalComboHit[] = [];
+  const clinPool = (() => {
+    const all = reversingCompounds.filter(c => c.is_clinical && c.net_reversal >= 1);
+    // Keep top 12 overall + up to 8 lower-risk clinical drugs so safe pairs are explored too.
+    const head = all.slice(0, 12);
+    const seen = new Set(head.map(c => c.compound));
+    const safeExtra = all.filter(c => c.safety_risk !== 'high' && !seen.has(c.compound)).slice(0, 8);
+    return [...head, ...safeExtra];
+  })();
+  const tissuePeak = (seedIds: Set<string>, cellKey: string) => {
+    let best = 0;
+    for (const id of seedIds) {
+      const val = Number(profById.get(id)?.single_cell?.cells?.[cellKey] ?? 0);
+      if (val > best) best = val;
+    }
+    return best;
+  };
+  const mergeState = (
+    a?: 'increased' | 'decreased' | 'conflicting',
+    b?: 'increased' | 'decreased' | 'conflicting',
+  ): 'increased' | 'decreased' | 'conflicting' | undefined => {
+    if (!a) return b;
+    if (!b) return a;
+    if (a === b) return a;
+    return 'conflicting';
+  };
+  const rawCombos: BidirectionalComboHit[] = [];
+  for (let i = 0; i < clinPool.length; i++) {
+    const a = clinPool[i];
+    const seedsA = seedIdsByCmp.get(a.compound);
+    const mapA = stateByCmp.get(a.compound);
+    if (!seedsA || !mapA) continue;
+    for (let j = i + 1; j < clinPool.length; j++) {
+      const b = clinPool[j];
+      const seedsB = seedIdsByCmp.get(b.compound);
+      const mapB = stateByCmp.get(b.compound);
+      if (!seedsB || !mapB) continue;
+      // Skip redundant drugs sharing any primary target.
+      if ([...seedsA].some(id => seedsB.has(id))) continue;
+      const revUp: string[] = [];
+      const revDn: string[] = [];
+      let agg = 0;
+      for (const nid of pureUpIds) {
+        const st = mergeState(mapA.get(nid), mapB.get(nid));
+        const sym = symById.get(nid);
+        if (!st || !sym) continue;
+        if (st === 'decreased') revUp.push(sym);
+        else if (st === 'increased') agg += 1;
+      }
+      for (const nid of pureDownIds) {
+        const st = mergeState(mapA.get(nid), mapB.get(nid));
+        const sym = symById.get(nid);
+        if (!st || !sym) continue;
+        if (st === 'increased') revDn.push(sym);
+        else if (st === 'decreased') agg += 1;
+      }
+      const totRev = revUp.length + revDn.length;
+      const net = totRev - agg;
+      const gain = net - Math.max(a.net_reversal, b.net_reversal);
+      if (gain < 2 || totRev < 4) continue;
+      const overlapping: string[] = [];
+      for (const [cellKey, cellLabel] of CRITICAL_HPA_CELLS) {
+        if (tissuePeak(seedsA, cellKey) >= 15 && tissuePeak(seedsB, cellKey) >= 15) {
+          overlapping.push(cellLabel);
+        }
+      }
+      const flags = [
+        ...overlapping.map(t => `Overlapping ${t.toLowerCase()} exposure`),
+        ...a.safety_flags.slice(0, 1),
+        ...b.safety_flags.slice(0, 1),
+      ];
+      const riskOrder = { low: 0, moderate: 1, high: 2 };
+      const worstArm = riskOrder[a.safety_risk] >= riskOrder[b.safety_risk] ? a.safety_risk : b.safety_risk;
+      const comboRisk: 'low' | 'moderate' | 'high' = overlapping.length > 0 ? 'high' : worstArm;
+      revUp.sort(); revDn.sort();
+      rawCombos.push({
+        drug_a: a.compound,
+        drug_b: b.compound,
+        stage_a: a.max_stage,
+        stage_b: b.max_stage,
+        targets_a: a.targets.slice(0, 3).map(t => t.symbol),
+        targets_b: b.targets.slice(0, 3).map(t => t.symbol),
+        reverses_up: revUp,
+        reverses_down: revDn,
+        total_reversed: totRev,
+        total_aggravated: agg,
+        net_reversal: net,
+        synergy_gain: gain,
+        safety_risk: comboRisk,
+        overlapping_tissues: overlapping,
+        safety_flags: [...new Set(flags)].slice(0, 3),
+      });
+    }
+  }
+  const comboRiskRank = { low: 0, moderate: 1, high: 2 };
+  rawCombos.sort((x, y) =>
+    Number(x.overlapping_tissues.length > 0) - Number(y.overlapping_tissues.length > 0)
+    || comboRiskRank[x.safety_risk] - comboRiskRank[y.safety_risk]
+    || y.net_reversal - x.net_reversal
+    || y.synergy_gain - x.synergy_gain
+    || (clinicalStageRank(y.stage_a) + clinicalStageRank(y.stage_b)) - (clinicalStageRank(x.stage_a) + clinicalStageRank(x.stage_b))
+    || x.drug_a.localeCompare(y.drug_a),
+  );
+  // Cap any single drug at 2 pairs and deduplicate identical target-pair mechanisms (keeping highest stage).
+  const pairUsage = new Map<string, number>();
+  const seenMech = new Set<string>();
+  for (const combo of rawCombos) {
+    if (reversingCombinations.length >= 8) break;
+    const mechKey = [combo.targets_a.join(','), combo.targets_b.join(',')].sort().join('||');
+    if (seenMech.has(mechKey)) continue;
+    const ua = pairUsage.get(combo.drug_a) ?? 0;
+    const ub = pairUsage.get(combo.drug_b) ?? 0;
+    if (ua >= 2 || ub >= 2) continue;
+    seenMech.add(mechKey);
+    pairUsage.set(combo.drug_a, ua + 1);
+    pairUsage.set(combo.drug_b, ub + 1);
+    reversingCombinations.push(combo);
   }
 
   return {
@@ -764,14 +1153,24 @@ export function computeBidirectionalSignature(
     up_enrichment: {
       senescence: upEnr.senescence_enrichment,
       processes: upEnr.process_enrichment.filter(r => r.overlap > 0),
+      organs: upEnr.organ_enrichment.filter(r => r.overlap > 0),
       senmayo_matched: upEnr.senmayo_benchmark.total_matched,
     },
     down_enrichment: {
       senescence: downEnr.senescence_enrichment,
       processes: downEnr.process_enrichment.filter(r => r.overlap > 0),
+      organs: downEnr.organ_enrichment.filter(r => r.overlap > 0),
       senmayo_matched: downEnr.senmayo_benchmark.total_matched,
     },
-    reversing_compounds: reversingCompounds.slice(0, 25),
+    reversing_compounds: (() => {
+      const clinAll = reversingCompounds.filter(c => c.is_clinical);
+      const topClin = clinAll.slice(0, 30);
+      const seen = new Set(topClin.map(c => c.compound));
+      const extraSafe = clinAll.filter(c => c.safety_risk !== 'high' && !seen.has(c.compound)).slice(0, 15);
+      const research = reversingCompounds.filter(c => !c.is_clinical).slice(0, 20);
+      return [...topClin, ...extraSafe, ...research];
+    })(),
+    reversing_combinations: reversingCombinations,
     master_regulators: masterRegulators.slice(0, 20),
   };
 }
@@ -890,4 +1289,131 @@ export function computeMultiOmicEnrichment(
     .map((r, i) => ({ ...r, fdr: fdrs[i] }))
     .filter(r => r.overlap > 0)
     .sort((a, b) => a.p_value - b.p_value || b.overlap - a.overlap);
+}
+
+function fmtMdP(p: number): string {
+  if (p >= 0.01) return p.toFixed(3);
+  if (p >= 0.0001) return p.toFixed(4);
+  return p.toExponential(2);
+}
+
+export function buildEnrichmentDossierMarkdown(
+  res: GeneSetEnrichment,
+  multiOmic: EnrichmentRow[],
+): string {
+  const lines: string[] = [
+    '# HALO Gene-Set Aging Enrichment Report',
+    '',
+    `- Input genes: ${res.input_count} (${res.matched_count} matched in HALO's ${res.background.universe_size.toLocaleString('en-US')}-gene aging atlas)`,
+    `- SenMayo SASP overlap: ${res.senmayo_benchmark.total_matched} of ${res.senmayo_benchmark.panel_size} (${res.senmayo_benchmark.atlas_matched.length} in HALO atlas)`,
+    `- Internal SIGNOR signaling edges: ${res.internal_causal_edges.length}; BioGRID physical pairs: ${res.internal_physical_pairs.length}`,
+    '',
+    '## 1. Reactome Aging Hallmarks',
+    '',
+  ];
+  const procs = res.process_enrichment.filter(r => r.overlap > 0).slice(0, 10);
+  if (procs.length) {
+    lines.push('| Hallmark | Overlap | Fold | BH-FDR | Genes |');
+    lines.push('| --- | ---: | ---: | ---: | --- |');
+    for (const r of procs) {
+      lines.push(`| ${r.name} | ${r.overlap}/${r.background} | ${r.fold_enrichment.toFixed(1)}x | ${fmtMdP(r.fdr)} | ${r.genes.slice(0, 8).join(', ')} |`);
+    }
+  } else {
+    lines.push('No matched genes map to the 14 Reactome aging processes.');
+  }
+
+  lines.push('', '## 2. Human Aging Organs (GTEx + Oh 2023)', '');
+  const organs = res.organ_enrichment.filter(r => r.overlap > 0).slice(0, 8);
+  if (organs.length) {
+    lines.push('| Organ | Overlap | Fold | BH-FDR | Genes |');
+    lines.push('| --- | ---: | ---: | ---: | --- |');
+    for (const r of organs) {
+      lines.push(`| ${r.name} | ${r.overlap}/${r.background} | ${r.fold_enrichment.toFixed(1)}x | ${fmtMdP(r.fdr)} | ${r.genes.slice(0, 8).join(', ')} |`);
+    }
+  } else {
+    lines.push('No organ-enriched aging gene overlaps.');
+  }
+
+  const sigMarkers = [...res.senescence_enrichment, ...multiOmic]
+    .filter(r => r.overlap > 0 && r.fdr < 0.05)
+    .sort((a, b) => a.fdr - b.fdr)
+    .slice(0, 10);
+  if (sigMarkers.length) {
+    lines.push('', '## 3. Significant Senescence & Multi-Omic Markers (FDR < 0.05)', '');
+    lines.push('| Marker | Overlap | Fold | BH-FDR |');
+    lines.push('| --- | ---: | ---: | ---: |');
+    for (const r of sigMarkers) {
+      lines.push(`| ${r.name} | ${r.overlap}/${r.background} | ${r.fold_enrichment.toFixed(1)}x | ${fmtMdP(r.fdr)} |`);
+    }
+  }
+
+  const clin = res.repurposing_compounds.filter(c => c.is_clinical).slice(0, 12);
+  lines.push('', '## 4. Candidate Clinical Drugs (1-to-2-Step SIGNOR Signaling)', '');
+  if (clin.length) {
+    lines.push('| Drug | Stage | Human safety | Decreased | Increased | Targets |');
+    lines.push('| --- | --- | --- | ---: | ---: | --- |');
+    for (const c of clin) {
+      const safetyText = c.safety_flags.length ? `${c.safety_risk} (${c.safety_flags.slice(0, 2).join('; ')})` : c.safety_risk;
+      lines.push(`| ${formatCompoundName(c.compound)} | ${formatClinicalStage(c.max_stage)} | ${safetyText} | ${c.decreased_genes.length} | ${c.increased_genes.length} | ${c.targets.map(t => `${t.symbol}:${t.polarity}`).join(', ')} |`);
+    }
+  } else {
+    lines.push('No clinical drugs reached at least two matched genes within 1 to 2 signaling steps.');
+  }
+
+  lines.push('', '---', 'Generated locally by HALO (https://bioassembly.github.io/halo/). Sources: Reactome 98, SIGNOR 4.0, Open Targets 26.09, HPA 26.0, GenAge 21, CellAge 3, SenMayo, Oh 2023, Sun 2023, Replogle 2022.');
+  return lines.join('\n') + '\n';
+}
+
+export function buildSignatureDossierMarkdown(res: BidirectionalSignatureResult): string {
+  const lines: string[] = [
+    '# HALO Up / Down DEG Signature Reversal Report',
+    '',
+    `- Up-regulated matched: ${res.summary.up_matched} of ${res.summary.up_input} (SenMayo SASP: ${res.summary.up_senmayo_matched})`,
+    `- Down-regulated matched: ${res.summary.down_matched} of ${res.summary.down_input} (SenMayo SASP: ${res.summary.down_senmayo_matched})`,
+    `- Clinical candidate drugs scored: ${res.reversing_compounds.filter(c => c.is_clinical).length}; upstream regulators: ${res.master_regulators.length}`,
+    '',
+    '## 1. Top Clinical Drugs Predicted to Reverse This Signature',
+    '',
+  ];
+  const clin = res.reversing_compounds.filter(c => c.is_clinical).slice(0, 15);
+  if (clin.length) {
+    lines.push('| Drug | Stage | Net | Lowers Up | Raises Down | Same dir | Human safety | Targets |');
+    lines.push('| --- | --- | ---: | ---: | ---: | ---: | --- | --- |');
+    for (const c of clin) {
+      const safetyText = c.safety_flags.length ? `${c.safety_risk} (${c.safety_flags[0]})` : c.safety_risk;
+      lines.push(`| ${formatCompoundName(c.compound)} | ${formatClinicalStage(c.max_stage)} | ${c.net_reversal > 0 ? `+${c.net_reversal}` : c.net_reversal} | ${c.reverses_up.length} | ${c.reverses_down.length} | ${c.total_aggravated} | ${safetyText} | ${c.targets.map(t => `${t.symbol}:${t.polarity}`).join(', ')} |`);
+    }
+  } else {
+    lines.push('No clinical drugs met the 2-gene reversal threshold.');
+  }
+
+  if (res.reversing_combinations.length) {
+    lines.push('', '## 2. Synergistic 2-Drug Clinical Combinations', '');
+    lines.push('| Pair | Net | Gain | Human safety | Targets |');
+    lines.push('| --- | ---: | ---: | --- | --- |');
+    for (const c of res.reversing_combinations) {
+      const safetyText = c.safety_flags.length ? `${c.safety_risk} (${c.safety_flags[0]})` : c.safety_risk;
+      lines.push(`| ${formatCompoundName(c.drug_a)} + ${formatCompoundName(c.drug_b)} | +${c.net_reversal} | +${c.synergy_gain} | ${safetyText} | ${c.targets_a.join(', ')} + ${c.targets_b.join(', ')} |`);
+    }
+  }
+
+  lines.push('', '## 3. Upstream Regulators', '');
+  if (res.master_regulators.length) {
+    lines.push('| Regulator | Role | Recommended test | Net score |');
+    lines.push('| --- | --- | --- | ---: |');
+    for (const r of res.master_regulators.slice(0, 12)) {
+      lines.push(`| ${r.symbol} | ${r.role === 'signature_driver' ? 'Driver' : 'Repressor'} | ${r.recommended_action} ${r.symbol} | ${r.net_alignment} |`);
+    }
+  }
+
+  const sigOrgansUp = res.up_enrichment.organs.filter(r => r.fdr < 0.05);
+  const sigOrgansDn = res.down_enrichment.organs.filter(r => r.fdr < 0.05);
+  if (sigOrgansUp.length || sigOrgansDn.length) {
+    lines.push('', '## 3. Significant Human Aging Organs (FDR < 0.05)', '');
+    for (const o of sigOrgansUp) lines.push(`- Up-regulated: **${o.name}** (${o.overlap}/${o.background}, ${o.fold_enrichment.toFixed(1)}x, FDR ${fmtMdP(o.fdr)})`);
+    for (const o of sigOrgansDn) lines.push(`- Down-regulated: **${o.name}** (${o.overlap}/${o.background}, ${o.fold_enrichment.toFixed(1)}x, FDR ${fmtMdP(o.fdr)})`);
+  }
+
+  lines.push('', '---', 'Generated locally by HALO (https://bioassembly.github.io/halo/). Sources: SIGNOR 4.0, Open Targets 26.09, HPA 26.0, GTEx, Oh 2023, Sun 2023, Replogle 2022, Reactome 98.');
+  return lines.join('\n') + '\n';
 }

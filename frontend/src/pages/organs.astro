@@ -58,11 +58,37 @@ import { isPages, sitePath } from '../lib/site';
   }
   .organs-page :global(.organ-detail-head h2) { margin: 0 0 4px; font-size: 1.25rem; }
   .organs-page :global(.organ-detail-head p) { margin: 0; }
+  .organs-page :global(.organ-head-links) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
   .organs-page :global(.organ-link-btn) {
     display: inline-block; padding: 6px 12px; border-radius: var(--radius);
     background: var(--selection); border: 1px solid #bfd7e0; color: var(--link);
     font-size: .85rem; font-weight: 600; text-decoration: none; white-space: nowrap;
   }
+  .organs-page :global(.organ-link-quiet) {
+    display: inline-block; padding: 6px 12px; border-radius: var(--radius);
+    background: #fff; border: 1px solid var(--control-border); color: var(--ink);
+    font-size: .85rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+  }
+  .organs-page :global(.organ-link-quiet:hover) { border-color: var(--focus); color: var(--link); }
+  .organs-page :global(.organ-drugs-box) {
+    margin-bottom: 16px; padding: 12px 14px; border-radius: var(--radius);
+    background: var(--wash); border: 1px solid var(--line);
+  }
+  .organs-page :global(.organ-drugs-box > summary) {
+    cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--ink);
+  }
+  .organs-page :global(.organ-drugs-box[open] > summary) { margin-bottom: 10px; }
+  .organs-page :global(.organ-drugs-hint) {
+    margin-left: 10px; font-weight: 400; font-size: .8rem; color: var(--subtle);
+  }
+  .organs-page :global(.org-risk) {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: .74rem; font-weight: 600;
+  }
+  .organs-page :global(.org-risk-low) { background: #e8f5ee; color: #166534; }
+  .organs-page :global(.org-risk-moderate) { background: #fef5e7; color: #92400e; }
+  .organs-page :global(.org-risk-high) { background: #fdecec; color: #991b1b; }
   .organs-page :global(.organ-metrics) {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px; margin-bottom: 16px;

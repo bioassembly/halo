@@ -5,15 +5,17 @@ import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout title="Aging targets | HALO" wide description="Filter and compare all 1,060 human aging genes across aging biology, human genetics, clinical drugs, organ expression and mouse knockout models.">
   <h1>Aging targets</h1>
-  <p>Filter 1,060 human aging genes across aging biology, human genetics, clinical drugs, GTEx organs and mouse models.</p>
+  <p class="targets-lead">Compare 1,060 human aging genes across senescence biology, human genetics, clinical drugs, organ expression, and safety data.</p>
   <div class="targets-page"><TargetWorkbench client:load /></div>
   <noscript><p>Enable JavaScript for interactive filtering or download <a href={isPages ? sitePath('data/target-profiles.tsv') : sitePath('api/v1/export/cross-source/target-profiles.tsv')}>target-profiles.tsv</a>.</p></noscript>
 </BaseLayout>
 
 <style>
+  .targets-lead { margin-top: 0; color: var(--subtle); max-width: 72ch; }
   .targets-page :global(.target-filters) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); align-items: end;
-    gap: 12px 14px; padding: 14px 16px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); align-items: end;
+    gap: 12px 14px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(27, 40, 48, .04);
   }
   .targets-page :global(.target-filters > label), .targets-page :global(.more-filters-grid > label) {
     display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--subtle); min-width: 0;
@@ -61,6 +63,11 @@ import { isPages, sitePath } from '../lib/site';
   .targets-page :global(.stage-approved) { background: #eaf7ef; color: #166534; }
   .targets-page :global(.stage-clinical) { background: #edf3fe; color: #1d4ed8; }
   .targets-page :global(.stage-caution) { background: #fef3eb; color: #9a3412; }
+  .targets-page :global(.stage-flag) { background: #fdecec; color: #991b1b; }
+  .targets-page :global(.stage-crispri) { background: #eaf3f6; color: #1c5b71; }
+  .targets-page :global(.layer-meter) { display: grid; gap: 3px; min-width: 58px; }
+  .targets-page :global(.layer-track) { height: 6px; width: 58px; border-radius: 999px; background: #e9f0f3; overflow: hidden; }
+  .targets-page :global(.layer-fill) { height: 100%; border-radius: 999px; background: #1c5b71; }
   .targets-page :global(.td-section) { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .targets-page :global(.td-section:last-child) { border-bottom: 0; }
   .targets-page :global(.td-section h3) { margin: 0 0 8px; font-size: .92rem; color: var(--subtle); text-transform: uppercase; letter-spacing: .04em; }

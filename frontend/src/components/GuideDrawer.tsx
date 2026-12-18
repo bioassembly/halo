@@ -53,15 +53,15 @@ const recipes: Recipe[] = [
     goal: 'Turn Up-regulated and Down-regulated DEG lists into mechanistic drug-repurposing hypotheses.',
     steps: [
       {
-        text: 'Open the Bidirectional DEG Signature tab and paste your Up and Down gene lists (or click a built-in senescence/mTOR preset).',
-        label: 'Open Bidirectional DEG tool',
+        text: 'Open the Up / Down DEG mode, drop a DESeq2/edgeR/Scanpy CSV or click Try demo to load the Peters et al. (2015) blood aging dataset.',
+        label: 'Open Up / Down DEG tool',
         href: sitePath('enrich/?mode=signature'),
       },
       {
-        text: 'Inspect "Bidirectional 2-hop causal compound reversal" for drugs predicted to decrease Up genes AND increase Down genes.',
+        text: 'Check Candidate drugs for compounds predicted to lower Up genes and raise Down genes within 1 to 2 SIGNOR signaling steps.',
       },
       {
-        text: 'Check "Master switch regulators" and click Inhibit or Activate to inspect the full downstream signaling path.',
+        text: 'Check Regulators and click Inhibit or Activate to inspect the downstream signaling path.',
       },
     ],
   },

@@ -655,7 +655,9 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert sig["summary"]["up_matched"] == 10
     assert sig["summary"]["down_matched"] == 8
     assert sig["summary"]["bidirectional_compounds"] >= 1
-    assert sig["reversing_compounds"][0]["compound"] == "wortmannin"
+    assert sig["reversing_compounds"][0]["is_clinical"] is True
+    assert sig["reversing_compounds"][0]["compound"] == "ALPELISIB"
+    assert any(r["compound"] == "wortmannin" for r in sig["reversing_compounds"])
     assert sig["reversing_compounds"][0]["net_reversal"] == 11
     assert sig["master_regulators"][0]["symbol"] == "MTOR"
     assert sig["master_regulators"][0]["recommended_action"] == "inhibit"
@@ -694,6 +696,11 @@ def test_bidirectional_signature_api():
     assert body["summary"]["bidirectional_compounds"] >= 1
     assert body["summary"]["master_regulators_found"] >= 1
     assert any(r["bidirectional"] for r in body["reversing_compounds"])
+    assert any(r["is_clinical"] and r["safety_risk"] in ("low", "moderate", "high") for r in body["reversing_compounds"])
+    assert len(body["reversing_combinations"]) >= 1
+    assert all(c["synergy_gain"] >= 2 and c["safety_risk"] in ("low", "moderate", "high") for c in body["reversing_combinations"])
+    assert len(body["up_enrichment"]["organs"]) >= 1
+    assert len(body["down_enrichment"]["organs"]) >= 1
 
 
 def test_plasma_biomarkers_layer():

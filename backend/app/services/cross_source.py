@@ -2053,6 +2053,192 @@ def _bh_fdr(p_values: list[float]) -> list[float]:
     return adjusted
 
 
+_ENRICH_HUMAN_ORGANS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("brain", "Brain", ("brain",)),
+    ("immune", "Immune & blood", ("immune",)),
+    ("vascular", "Vascular & artery", ("artery",)),
+    ("heart", "Heart", ("heart",)),
+    ("liver", "Liver", ("liver",)),
+    ("kidney", "Kidney", ("kidney",)),
+    ("lung", "Lung", ("lung",)),
+    ("muscle", "Skeletal muscle", ("muscle",)),
+    ("adipose", "Adipose", ("adipose",)),
+    ("skin", "Skin", ()),
+)
+
+_ENRICH_CRITICAL_CELLS: tuple[tuple[str, str], ...] = (
+    ("platelets", "Platelets"),
+    ("cardiomyocytes", "Cardiomyocytes"),
+    ("brain_neurons", "Brain neurons"),
+    ("hepatocytes", "Hepatocytes"),
+)
+
+
+def _clinical_stage_rank(stage: str | None) -> int:
+    return {
+        "APPROVAL": 4,
+        "PHASE_4": 4,
+        "PHASE_3": 3,
+        "PHASE_2_3": 2,
+        "PHASE_2": 2,
+        "PHASE_1_2": 1,
+        "PHASE_1": 1,
+    }.get(stage or "", 0)
+
+
+_SALT_SUFFIX_RE = re.compile(
+    r"\s+(?:anhydrous|hydrochloride|dihydrochloride|mesylate|dimesylate|maleate|sodium|disodium|"
+    r"potassium|sulfate|citrate|carbonate|fumarate|tartrate|tosylate|calcium|acetate|benzoate|"
+    r"phosphate|pamoate|pidolate|propanediol|l-proline|hemifumarate|succinate|malate|besylate|"
+    r"bromide|chloride|nitrate|gluconate|lactate|oxalate|triflate|tromethamine|olamine|meglumine)$",
+    re.IGNORECASE,
+)
+
+
+def _canonical_compound_key(raw: str) -> str:
+    k = raw.strip().lower()
+    for _ in range(2):
+        nxt = _SALT_SUFFIX_RE.sub("", k).strip()
+        if nxt == k or len(nxt) < 4:
+            break
+        k = nxt
+    return k
+
+
+def _build_unified_compound_catalog(idx: dict) -> list[dict]:
+    by_key: dict[str, dict] = {}
+    for cd in idx.get("clinical_drugs", []):
+        directional = [t for t in cd.get("targets", []) if t.get("polarity") in ("activates", "inhibits")]
+        if not directional:
+            continue
+        key = _canonical_compound_key(cd["compound"])
+        existing = by_key.get(key)
+        if existing is not None:
+            if (
+                _clinical_stage_rank(cd.get("max_stage")) > _clinical_stage_rank(existing["max_stage"])
+                or (
+                    _clinical_stage_rank(cd.get("max_stage")) == _clinical_stage_rank(existing["max_stage"])
+                    and len(cd["compound"]) < len(existing["compound"])
+                )
+            ):
+                existing["compound"] = cd["compound"]
+                existing["compound_id"] = cd["chembl_id"]
+                existing["max_stage"] = cd.get("max_stage")
+            if cd.get("non_oncology"):
+                existing["non_oncology"] = True
+            if not existing["drugage"] and cd.get("drugage"):
+                existing["drugage"] = cd.get("drugage")
+            seen = {(t["gene_id"], t["polarity"]) for t in existing["targets"]}
+            for t in directional:
+                if (t["gene_id"], t["polarity"]) not in seen:
+                    seen.add((t["gene_id"], t["polarity"]))
+                    existing["targets"].append({
+                        "gene_id": t["gene_id"],
+                        "symbol": t["symbol"],
+                        "polarity": t["polarity"],
+                    })
+            continue
+        by_key[key] = {
+            "compound": cd["compound"],
+            "db": "ChEMBL",
+            "compound_id": cd["chembl_id"],
+            "is_clinical": True,
+            "max_stage": cd.get("max_stage"),
+            "non_oncology": bool(cd.get("non_oncology")),
+            "drugage": cd.get("drugage"),
+            "targets": [
+                {"gene_id": t["gene_id"], "symbol": t["symbol"], "polarity": t["polarity"]}
+                for t in directional
+            ],
+        }
+
+    signor_by_name: dict[str, list[dict]] = defaultdict(list)
+    for m in idx.get("chemical_modulators", []):
+        signor_by_name[m["compound"]].append(m)
+
+    for cname, mods in signor_by_name.items():
+        key = _canonical_compound_key(cname)
+        existing = by_key.get(key)
+        if existing is not None:
+            seen = {(t["gene_id"], t["polarity"]) for t in existing["targets"]}
+            for m in mods:
+                if m["polarity"] in ("activates", "inhibits") and (m["gene_id"], m["polarity"]) not in seen:
+                    seen.add((m["gene_id"], m["polarity"]))
+                    existing["targets"].append({
+                        "gene_id": m["gene_id"],
+                        "symbol": m["gene"],
+                        "polarity": m["polarity"],
+                    })
+            if not existing["drugage"] and mods[0].get("drugage"):
+                existing["drugage"] = mods[0]["drugage"]
+        else:
+            by_key[key] = {
+                "compound": cname,
+                "db": mods[0]["db"],
+                "compound_id": mods[0]["compound_id"],
+                "is_clinical": False,
+                "max_stage": None,
+                "non_oncology": False,
+                "drugage": mods[0].get("drugage"),
+                "targets": [
+                    {"gene_id": m["gene_id"], "symbol": m["gene"], "polarity": m["polarity"]}
+                    for m in mods
+                ],
+            }
+    return list(by_key.values())
+
+
+def _slice_compound_hits(rows: list[dict], top_clinical: int, top_research: int) -> list[dict]:
+    clin = [r for r in rows if r["is_clinical"]]
+    head = clin[:top_clinical]
+    seen = {r["compound"] for r in head}
+    extra_safe = [r for r in clin if r["safety_risk"] != "high" and r["compound"] not in seen][:15]
+    research = [r for r in rows if not r["is_clinical"]][:top_research]
+    return head + extra_safe + research
+
+
+def _assess_compound_safety(targets: list[dict], prof_by_id: dict[str, dict]) -> dict:
+    high_flags: list[str] = []
+    mod_flags: list[str] = []
+    suppresses = False
+    induces = False
+    for t in targets:
+        prof = prof_by_id.get(t["gene_id"])
+        if not prof:
+            continue
+        sym = prof["symbol"]
+        sc_cells = (prof.get("single_cell") or {}).get("cells") or {}
+        for cell_key, cell_label in _ENRICH_CRITICAL_CELLS:
+            ncpm = float(sc_cells.get(cell_key) or 0.0)
+            if ncpm >= 50.0:
+                high_flags.append(f"{cell_label} {round(ncpm)} nCPM ({sym})")
+            elif ncpm >= 15.0:
+                mod_flags.append(f"{cell_label} {round(ncpm)} nCPM ({sym})")
+        if int((prof.get("clinical_trials") or {}).get("safety_stopped") or 0) > 0:
+            high_flags.append(f"Safety-stopped trial ({sym})")
+        clin = prof.get("clinical") or {}
+        if t.get("polarity") == "inhibits" and clin.get("is_essential") is True:
+            mod_flags.append(f"Essential gene ({sym})")
+        if int(clin.get("safety_liability_count") or 0) > 0:
+            mod_flags.append(f"OT safety flag ({sym})")
+        if t.get("polarity") == "inhibits":
+            sasp_dir = (prof.get("perturbseq") or {}).get("sasp_net_direction")
+            if sasp_dir == "suppresses_sasp":
+                suppresses = True
+            elif sasp_dir == "induces_sasp":
+                induces = True
+
+    flags = list(dict.fromkeys(high_flags + mod_flags))[:4]
+    if high_flags or len(mod_flags) >= 2:
+        risk = "high"
+    elif len(mod_flags) == 1:
+        risk = "moderate"
+    else:
+        risk = "low"
+    crispri = "suppresses" if suppresses else ("induces" if induces else None)
+    return {"safety_risk": risk, "safety_flags": flags, "crispri_sasp": crispri}
+
+
 def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> dict:
     """Compute Fisher exact + BH-FDR aging, senescence and pathway enrichment on HALO's 1,060-gene atlas."""
     cleaned: list[str] = []
@@ -2143,6 +2329,20 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         [(p["id"], p["name"], proc_sets[p["id"]]) for p in idx["processes"]]
     )
 
+    # 3b. 10 human aging organs (GTEx enriched organs + Oh 2023 organ plasma clocks)
+    organ_enrichment = _enrich_groups([
+        (
+            org_key,
+            org_label,
+            {
+                e for e, p in profiles.items()
+                if org_key in ((p.get("tissue_expression") or {}).get("enriched_organs") or ())
+                or ((p.get("plasma_biomarker") or {}).get("organ_clock") or "").lower() in org_clocks
+            },
+        )
+        for org_key, org_label, org_clocks in _ENRICH_HUMAN_ORGANS
+    ])
+
     # 4. Opposing-senescence Reactome switchpoint reactions hit
     matched_syms = {p["symbol"] for p in matched_list}
     switchpoints_hit = []
@@ -2227,20 +2427,20 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
     upstream_regulators.sort(key=lambda r: (-r["total_hits"], -len(r["activates_genes"]), r["symbol"]))
 
     by_id_sym = {p["id"]: p["symbol"] for p in profiles.values()}
-    by_cmp: dict[str, list[dict]] = defaultdict(list)
-    for m in idx["chemical_modulators"]:
-        by_cmp[m["compound"]].append(m)
+    prof_by_id = {p["id"]: p for p in profiles.values()}
+    catalog = _build_unified_compound_catalog(idx)
 
     repurposing_compounds = []
     if q_size >= 2:
-        for cname, mods in by_cmp.items():
-            seed_ids = {m["gene_id"] for m in mods}
-            st_map = {m["gene_id"]: _state_label({_edge_sign(m["polarity"])}) for m in mods}
+        for entry in catalog:
+            targets = entry["targets"]
+            seed_ids = {t["gene_id"] for t in targets}
+            st_map = {t["gene_id"]: _state_label({_edge_sign(t["polarity"])}) for t in targets}
             rs: dict[str, set[int]] = defaultdict(set)
             hop1: set[str] = set()
-            for m in mods:
-                s0 = _edge_sign(m["polarity"])
-                for e in adj.get(m["gene_id"], ()):
+            for t in targets:
+                s0 = _edge_sign(t["polarity"])
+                for e in adj.get(t["gene_id"], ()):
                     if e["to_id"] not in seed_ids:
                         hop1.add(e["to_id"])
                         rs[e["to_id"]].add(s0 * _edge_sign(e["polarity"]))
@@ -2257,21 +2457,27 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
             conf = sorted(by_id_sym[i] for i in matched_ids if st_map.get(i) == "conflicting")
             if len(dec) + len(inc) < 2:
                 continue
+            safety = _assess_compound_safety(targets, prof_by_id)
             repurposing_compounds.append({
-                "compound": cname,
-                "db": mods[0]["db"],
-                "compound_id": mods[0]["compound_id"],
-                "drugage": mods[0]["drugage"],
-                "targets": [{"symbol": m["gene"], "polarity": m["polarity"]} for m in mods],
+                "compound": entry["compound"],
+                "db": entry["db"],
+                "compound_id": entry["compound_id"],
+                "is_clinical": entry["is_clinical"],
+                "max_stage": entry["max_stage"],
+                "non_oncology": entry["non_oncology"],
+                "drugage": entry["drugage"],
+                "targets": [{"symbol": t["symbol"], "polarity": t["polarity"]} for t in targets],
                 "decreased_genes": dec,
                 "increased_genes": inc,
                 "conflicting_genes": conf,
                 "total_directional": len(dec) + len(inc),
+                **safety,
             })
         repurposing_compounds.sort(
             key=lambda r: (
                 -len(r["decreased_genes"]),
                 -r["total_directional"],
+                -_clinical_stage_rank(r["max_stage"]),
                 not bool(r["drugage"]),
                 r["compound"],
             )
@@ -2317,13 +2523,14 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         "senescence_enrichment": senescence_enrichment,
         "genage_basis_enrichment": genage_basis_enrichment,
         "process_enrichment": process_enrichment,
+        "organ_enrichment": organ_enrichment,
         "switchpoint_reactions": switchpoints_hit[:30],
         "gap_candidates_hit": gap_hits,
         "internal_causal_edges": internal_causal,
         "internal_physical_pairs": internal_physical,
         "chemical_modulators": chemical_hits,
         "upstream_regulators": upstream_regulators[:15],
-        "repurposing_compounds": repurposing_compounds[:15],
+        "repurposing_compounds": _slice_compound_hits(repurposing_compounds, 25, 15),
         "senmayo_benchmark": {
             "panel_size": len(idx.get("senmayo_panel", [])),
             "atlas_panel_overlap": sum(1 for e in idx.get("senmayo_panel", []) if e["entrez"]),
@@ -5357,9 +5564,8 @@ def enrich_bidirectional_signature(
         )
     )
 
-    by_compound: dict[str, list[dict]] = defaultdict(list)
-    for mod in idx["chemical_modulators"]:
-        by_compound[mod["compound"]].append(mod)
+    prof_by_id = {p["id"]: p for p in profiles.values()}
+    catalog = _build_unified_compound_catalog(idx)
 
     def _state_from_signs(signs: set[int]) -> str:
         if 0 in signs or (1 in signs and -1 in signs):
@@ -5371,18 +5577,21 @@ def enrich_bidirectional_signature(
         return "conflicting"
 
     reversing_compounds = []
+    state_by_cmp: dict[str, dict[str, str]] = {}
+    seeds_by_cmp: dict[str, set[str]] = {}
     if len(pure_up_ids) + len(pure_down_ids) >= 2:
-        for cname, mods in by_compound.items():
-            seed_ids = {m["gene_id"] for m in mods}
+        for entry in catalog:
+            targets = entry["targets"]
+            seed_ids = {t["gene_id"] for t in targets}
             state_map: dict[str, str] = {}
-            for m in mods:
-                state_map[m["gene_id"]] = _state_from_signs({_edge_sign(m["polarity"])})
+            for t in targets:
+                state_map[t["gene_id"]] = _state_from_signs({_edge_sign(t["polarity"])})
 
             reached_signs: dict[str, set[int]] = defaultdict(set)
             hop1_ids: set[str] = set()
-            for m in mods:
-                s0 = _edge_sign(m["polarity"])
-                for e in adj.get(m["gene_id"], ()):
+            for t in targets:
+                s0 = _edge_sign(t["polarity"])
+                for e in adj.get(t["gene_id"], ()):
                     if e["to_id"] not in seed_ids:
                         hop1_ids.add(e["to_id"])
                         reached_signs[e["to_id"]].add(s0 * _edge_sign(e["polarity"]))
@@ -5428,12 +5637,19 @@ def enrich_bidirectional_signature(
             tot_agg = len(agg_up) + len(agg_dn)
             if tot_rev < 2:
                 continue
+            safety = _assess_compound_safety(targets, prof_by_id)
+            if entry["is_clinical"]:
+                state_by_cmp[entry["compound"]] = state_map
+                seeds_by_cmp[entry["compound"]] = seed_ids
             reversing_compounds.append({
-                "compound": cname,
-                "db": mods[0]["db"],
-                "compound_id": mods[0]["compound_id"],
-                "drugage": mods[0]["drugage"],
-                "targets": [{"symbol": m["gene"], "polarity": m["polarity"]} for m in mods],
+                "compound": entry["compound"],
+                "db": entry["db"],
+                "compound_id": entry["compound_id"],
+                "is_clinical": entry["is_clinical"],
+                "max_stage": entry["max_stage"],
+                "non_oncology": entry["non_oncology"],
+                "drugage": entry["drugage"],
+                "targets": [{"symbol": t["symbol"], "polarity": t["polarity"]} for t in targets],
                 "reverses_up": sorted(rev_up),
                 "reverses_down": sorted(rev_dn),
                 "aggravates_up": sorted(agg_up),
@@ -5443,16 +5659,126 @@ def enrich_bidirectional_signature(
                 "total_aggravated": tot_agg,
                 "net_reversal": tot_rev - tot_agg,
                 "bidirectional": bool(rev_up and rev_dn),
+                **safety,
             })
         reversing_compounds.sort(
             key=lambda r: (
                 not r["bidirectional"],
                 -r["net_reversal"],
                 -r["total_reversed"],
+                -_clinical_stage_rank(r["max_stage"]),
                 r["drugage"] is None,
                 r["compound"],
             )
         )
+
+    # Deterministic 2-drug clinical combination solver with HPA cross-tissue toxicity overlap check.
+    clin_pos = [c for c in reversing_compounds if c["is_clinical"] and c["net_reversal"] >= 1]
+    pool_head = clin_pos[:12]
+    pool_seen = {c["compound"] for c in pool_head}
+    clin_pool = pool_head + [c for c in clin_pos if c["safety_risk"] != "high" and c["compound"] not in pool_seen][:8]
+
+    def _tissue_peak(sids: set[str], cell_key: str) -> float:
+        return max((float(((prof_by_id.get(i) or {}).get("single_cell") or {}).get("cells", {}).get(cell_key) or 0.0) for i in sids), default=0.0)
+
+    def _merge_st(sa: str | None, sb: str | None) -> str | None:
+        if not sa:
+            return sb
+        if not sb:
+            return sa
+        return sa if sa == sb else "conflicting"
+
+    risk_order = {"low": 0, "moderate": 1, "high": 2}
+    raw_combos: list[dict] = []
+    for i, a in enumerate(clin_pool):
+        sa_ids = seeds_by_cmp.get(a["compound"])
+        ma = state_by_cmp.get(a["compound"])
+        if not sa_ids or not ma:
+            continue
+        for b in clin_pool[i + 1 :]:
+            sb_ids = seeds_by_cmp.get(b["compound"])
+            mb = state_by_cmp.get(b["compound"])
+            if not sb_ids or not mb or (sa_ids & sb_ids):
+                continue
+            rev_u: list[str] = []
+            rev_d: list[str] = []
+            agg_c = 0
+            for nid in pure_up_ids:
+                st = _merge_st(ma.get(nid), mb.get(nid))
+                sym = sym_by_id.get(nid)
+                if not st or not sym:
+                    continue
+                if st == "decreased":
+                    rev_u.append(sym)
+                elif st == "increased":
+                    agg_c += 1
+            for nid in pure_down_ids:
+                st = _merge_st(ma.get(nid), mb.get(nid))
+                sym = sym_by_id.get(nid)
+                if not st or not sym:
+                    continue
+                if st == "increased":
+                    rev_d.append(sym)
+                elif st == "decreased":
+                    agg_c += 1
+            tot_r = len(rev_u) + len(rev_d)
+            net_c = tot_r - agg_c
+            gain = net_c - max(a["net_reversal"], b["net_reversal"])
+            if gain < 2 or tot_r < 4:
+                continue
+            overlaps = [
+                lbl for ckey, lbl in _ENRICH_CRITICAL_CELLS
+                if _tissue_peak(sa_ids, ckey) >= 15.0 and _tissue_peak(sb_ids, ckey) >= 15.0
+            ]
+            worst_arm = a["safety_risk"] if risk_order[a["safety_risk"]] >= risk_order[b["safety_risk"]] else b["safety_risk"]
+            combo_risk = "high" if overlaps else worst_arm
+            cflags = list(dict.fromkeys(
+                [f"Overlapping {t.lower()} exposure" for t in overlaps]
+                + a["safety_flags"][:1]
+                + b["safety_flags"][:1]
+            ))[:3]
+            raw_combos.append({
+                "drug_a": a["compound"],
+                "drug_b": b["compound"],
+                "stage_a": a["max_stage"],
+                "stage_b": b["max_stage"],
+                "targets_a": [t["symbol"] for t in a["targets"][:3]],
+                "targets_b": [t["symbol"] for t in b["targets"][:3]],
+                "reverses_up": sorted(rev_u),
+                "reverses_down": sorted(rev_d),
+                "total_reversed": tot_r,
+                "total_aggravated": agg_c,
+                "net_reversal": net_c,
+                "synergy_gain": gain,
+                "safety_risk": combo_risk,
+                "overlapping_tissues": overlaps,
+                "safety_flags": cflags,
+            })
+    raw_combos.sort(
+        key=lambda c: (
+            bool(c["overlapping_tissues"]),
+            risk_order[c["safety_risk"]],
+            -c["net_reversal"],
+            -c["synergy_gain"],
+            -(_clinical_stage_rank(c["stage_a"]) + _clinical_stage_rank(c["stage_b"])),
+            c["drug_a"],
+        )
+    )
+    reversing_combinations: list[dict] = []
+    used_counts: dict[str, int] = defaultdict(int)
+    seen_mech: set[tuple[str, str]] = set()
+    for combo in raw_combos:
+        if len(reversing_combinations) >= 8:
+            break
+        mech_key = tuple(sorted((",".join(combo["targets_a"]), ",".join(combo["targets_b"]))))
+        if mech_key in seen_mech:
+            continue
+        if used_counts[combo["drug_a"]] >= 2 or used_counts[combo["drug_b"]] >= 2:
+            continue
+        seen_mech.add(mech_key)
+        used_counts[combo["drug_a"]] += 1
+        used_counts[combo["drug_b"]] += 1
+        reversing_combinations.append(combo)
 
     return {
         "background": up_enr["background"],
@@ -5473,13 +5799,16 @@ def enrich_bidirectional_signature(
         "up_enrichment": {
             "senescence": up_enr["senescence_enrichment"],
             "processes": [r for r in up_enr["process_enrichment"] if r["overlap"] > 0],
+            "organs": [r for r in up_enr["organ_enrichment"] if r["overlap"] > 0],
             "senmayo_matched": up_enr["senmayo_benchmark"]["total_matched"],
         },
         "down_enrichment": {
             "senescence": down_enr["senescence_enrichment"],
             "processes": [r for r in down_enr["process_enrichment"] if r["overlap"] > 0],
+            "organs": [r for r in down_enr["organ_enrichment"] if r["overlap"] > 0],
             "senmayo_matched": down_enr["senmayo_benchmark"]["total_matched"],
         },
-        "reversing_compounds": reversing_compounds[:25],
+        "reversing_compounds": _slice_compound_hits(reversing_compounds, 30, 20),
+        "reversing_combinations": reversing_combinations,
         "master_regulators": master_regulators[:20],
     }

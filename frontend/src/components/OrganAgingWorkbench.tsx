@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
+import { formatClinicalStage, formatCompoundName } from '../lib/enrichment';
 import { entityPath, sitePath } from '../lib/site';
 
 type ViewTab = 'organs' | 'sex' | 'cases';
@@ -200,6 +201,84 @@ export default function OrganAgingWorkbench() {
     });
   }, [activeOrgan]);
 
+  const activeOrganDrugs = useMemo(() => {
+    if (!activeOrgan || !cross?.clinical_drugs?.length) return [];
+    const organGeneIds = new Set(activeOrgan.enriched.map(g => g.id));
+    const profById = new Map(targets.map(t => [t.id, t]));
+    // Exclude the target organ's own primary cell type when computing off-target cross-organ exposure.
+    const ownCell: Partial<Record<OrganKey, string>> = {
+      brain: 'brain_neurons',
+      heart: 'cardiomyocytes',
+      liver: 'hepatocytes',
+    };
+    const criticalCells: readonly [string, string][] = [
+      ['platelets', 'Platelets'],
+      ['cardiomyocytes', 'Cardiomyocytes'],
+      ['brain_neurons', 'Brain neurons'],
+      ['hepatocytes', 'Hepatocytes'],
+    ];
+    const stageRank = (s: string) => (s === 'APPROVAL' || s === 'PHASE_4' ? 4 : s === 'PHASE_3' ? 3 : s.startsWith('PHASE_2') ? 2 : 1);
+    const byName = new Map<string, {
+      compound: string;
+      label: string;
+      max_stage: string;
+      non_oncology: boolean;
+      organTargets: { symbol: string; id: string; polarity: string }[];
+      otherTargetCount: number;
+      risk: 'low' | 'moderate' | 'high';
+      flags: string[];
+    }>();
+
+    for (const drug of cross.clinical_drugs) {
+      const hitTargets = drug.targets.filter(t => organGeneIds.has(t.gene_id));
+      if (!hitTargets.length) continue;
+      const label = formatCompoundName(drug.compound);
+      const key = label.toLowerCase();
+      if (byName.has(key)) continue;
+      const highFlags: string[] = [];
+      const modFlags: string[] = [];
+      for (const t of drug.targets) {
+        const prof = profById.get(t.gene_id);
+        if (!prof) continue;
+        for (const [cellKey, cellLabel] of criticalCells) {
+          if (cellKey === ownCell[activeOrgan.key]) continue;
+          const ncpm = Number(prof.single_cell?.cells?.[cellKey] ?? 0);
+          if (ncpm >= 50) highFlags.push(`${cellLabel} ${Math.round(ncpm)} nCPM (${prof.symbol})`);
+          else if (ncpm >= 15) modFlags.push(`${cellLabel} ${Math.round(ncpm)} nCPM (${prof.symbol})`);
+        }
+        if ((prof.clinical_trials?.safety_stopped ?? 0) > 0) {
+          highFlags.push(`Safety-stopped trial (${prof.symbol})`);
+        }
+        if (t.polarity === 'inhibits' && prof.clinical?.is_essential === true) {
+          modFlags.push(`Essential (${prof.symbol})`);
+        }
+      }
+      const risk: 'low' | 'moderate' | 'high' = highFlags.length > 0 || modFlags.length >= 2
+        ? 'high'
+        : modFlags.length === 1
+          ? 'moderate'
+          : 'low';
+      byName.set(key, {
+        compound: drug.compound,
+        label,
+        max_stage: drug.max_stage,
+        non_oncology: drug.non_oncology,
+        organTargets: hitTargets.map(t => ({ symbol: t.symbol, id: t.gene_id, polarity: t.polarity })),
+        otherTargetCount: drug.targets.length - hitTargets.length,
+        risk,
+        flags: [...new Set([...highFlags, ...modFlags])].slice(0, 2),
+      });
+    }
+    const riskOrder = { low: 0, moderate: 1, high: 2 };
+    return [...byName.values()].sort((a, b) =>
+      Number(b.non_oncology) - Number(a.non_oncology)
+      || riskOrder[a.risk] - riskOrder[b.risk]
+      || stageRank(b.max_stage) - stageRank(a.max_stage)
+      || b.organTargets.length - a.organTargets.length
+      || a.label.localeCompare(b.label),
+    );
+  }, [activeOrgan, cross, targets]);
+
   const humanSexRows = useMemo(() => {
     const needle = sexSearch.trim().toLowerCase();
     return targets
@@ -302,9 +381,17 @@ export default function OrganAgingWorkbench() {
                 <h2>{activeOrgan.label} aging biology</h2>
                 <p className="muted">{activeOrgan.summary}</p>
               </div>
-              <a className="organ-link-btn" href={sitePath(`targets/?organ=${encodeURIComponent(activeOrgan.key)}`)}>
-                Filter all {activeOrgan.enriched.length} in Targets
-              </a>
+              <div className="organ-head-links">
+                <a className="organ-link-btn" href={sitePath(`targets/?organ=${encodeURIComponent(activeOrgan.key)}`)}>
+                  Filter all {activeOrgan.enriched.length} in Targets
+                </a>
+                <a
+                  className="organ-link-quiet"
+                  href={sitePath(`enrich/?genes=${encodeURIComponent(activeOrganTargets.slice(0, 40).map(g => g.symbol).join(','))}`)}
+                >
+                  Enrich top {Math.min(40, activeOrganTargets.length)}
+                </a>
+              </div>
             </div>
 
             <div className="organ-metrics">
@@ -340,6 +427,60 @@ export default function OrganAgingWorkbench() {
                   </span>
                 ))}
               </div>
+            )}
+
+            {activeOrganDrugs.length > 0 && (
+              <details className="organ-drugs-box" open>
+                <summary>
+                  Clinical drugs targeting {activeOrgan.label} genes ({activeOrganDrugs.length})
+                  <span className="organ-drugs-hint">Ranked by non-oncology status and low off-target organ exposure</span>
+                </summary>
+                <div className="table-scroll">
+                  <table className="data-table organ-table" aria-label={`Clinical drugs targeting ${activeOrgan.label} aging genes`}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Drug</th>
+                        <th scope="col">{activeOrgan.label} target(s)</th>
+                        <th scope="col">Off-target safety</th>
+                        <th scope="col">Signaling</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeOrganDrugs.slice(0, 8).map(d => (
+                        <tr key={d.compound}>
+                          <th scope="row">
+                            <span title={d.label !== d.compound ? d.compound : undefined}>{d.label}</span>
+                            <small>
+                              {formatClinicalStage(d.max_stage)}
+                              {d.non_oncology ? ', non-oncology' : ', oncology-only'}
+                            </small>
+                          </th>
+                          <td>
+                            {d.organTargets.map((t, i) => (
+                              <span key={`${t.id}-${t.polarity}`}>
+                                {i > 0 && ', '}
+                                <a href={entityPath(t.id, 'risk-check')}>{t.symbol}</a> ({t.polarity})
+                              </span>
+                            ))}
+                            {d.otherTargetCount > 0 && <small>+{d.otherTargetCount} other atlas {d.otherTargetCount === 1 ? 'target' : 'targets'}</small>}
+                          </td>
+                          <td>
+                            <span className={`org-risk org-risk-${d.risk}`}>
+                              {d.risk === 'low' ? 'Low risk' : d.risk === 'moderate' ? 'Caution' : 'High risk'}
+                            </span>
+                            <small>{d.flags.length ? d.flags.join('; ') : 'No off-target HPA or trial flags'}</small>
+                          </td>
+                          <td>
+                            <a href={sitePath(`cascade/?compound=${encodeURIComponent(d.compound)}&depth=2`)}>Inspect</a>
+                            {' / '}
+                            <a href={sitePath(`cascade/?tab=combo&a=${encodeURIComponent('compound:' + d.compound)}`)}>Pair</a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             )}
 
             <div className="table-scroll">

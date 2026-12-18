@@ -3,71 +3,321 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GeneEnrichWorkbench from '../components/GeneEnrichWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Gene-set enrichment | HALO" description="Analyze human gene lists or Up/Down DEG signatures for aging enrichment, causal subnetworks and reversing compounds.">
-  <h1>Gene-set enrichment</h1>
-  <p>Analyze human gene lists or Up/Down DEG signatures for aging enrichment, causal networks and reversing compounds.</p>
+<BaseLayout title="Gene enrichment | HALO" description="Test a human gene list or differential expression table against HALO aging pathways, senescence markers, and candidate drugs.">
+  <h1>Gene enrichment</h1>
+  <p class="enrich-lead">Test a human gene list or differential expression file against HALO aging pathways, senescence markers, and candidate drugs.</p>
   <div class="enrich-page"><GeneEnrichWorkbench client:load /></div>
   <noscript><p>Enable JavaScript to run enrichment in the browser, or download <a href={isPages ? sitePath('data/cross-source.json') : sitePath('api/v1/export/cross-source')}>cross-source.json</a>.</p></noscript>
 </BaseLayout>
 
 <style>
-  .enrich-page { max-width: 1080px; }
-  .enrich-page :global(.enrich-tabs) {
-    display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+  .enrich-lead { margin-top: 0; max-width: 68ch; color: var(--subtle); }
+  .enrich-page { max-width: 960px; }
+
+  .enrich-page :global(.enrich-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(27, 40, 48, .04);
   }
-  .enrich-page :global(.enrich-tabs button[role="tab"]) {
-    padding: 8px 2px; font-weight: 500; border: 0; border-bottom: 2px solid transparent; background: transparent; border-radius: 0; color: var(--subtle);
+
+  .enrich-page :global(.mode-switch) {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    margin-bottom: 16px;
   }
-  .enrich-page :global(.enrich-tabs button[aria-selected="true"]) {
-    background: transparent; border-color: var(--link); color: var(--link); font-weight: 600;
+  .enrich-page :global(.mode-switch button[role="tab"]) {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--subtle);
+    font-size: .88rem;
+    font-weight: 500;
+    cursor: pointer;
   }
-  .enrich-page :global(.sig-inputs) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;
+  .enrich-page :global(.mode-switch button[aria-selected="true"]) {
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(27, 40, 48, .08);
   }
-  .enrich-page :global(.deg-import-bar) {
-    display: grid; gap: 8px; padding: 9px 11px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+
+  .enrich-page :global(.enrich-form) { display: grid; gap: 12px; }
+  .enrich-page :global(.field-head) {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px;
   }
-  .enrich-page :global(.deg-import-head) {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  .enrich-page :global(.field-head label),
+  .enrich-page :global(.sig-inputs label) {
+    font-size: .88rem; font-weight: 600; color: var(--ink);
   }
-  .enrich-page :global(.deg-privacy-note) { font-size: .82rem; color: var(--subtle); }
-  .enrich-page :global(.deg-error) { margin: 0; font-size: .84rem; color: #991b1b; }
-  .enrich-page :global(.deg-config) { display: grid; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: .84rem; }
-  .enrich-page :global(.deg-config-meta) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .enrich-page :global(.deg-clear-btn) { margin-left: auto; font-size: .78rem; padding: 2px 8px; }
-  .enrich-page :global(.deg-config-controls) { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
-  .enrich-page :global(.deg-config-controls label) { display: grid; gap: 3px; font-size: .79rem; font-weight: 600; color: var(--subtle); }
+  .enrich-page :global(.link-btn) {
+    padding: 0; border: 0; background: transparent; color: var(--link);
+    font-size: .84rem; font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .enrich-page :global(.link-btn:hover) { color: #123e4d; }
+  .enrich-page :global(.link-btn:disabled) { opacity: .5; cursor: not-allowed; }
+
+  .enrich-page :global(.enrich-form textarea) {
+    width: 100%;
+    font: .92rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 10px 12px;
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius);
+    background: #fcfdfe;
+    color: var(--ink);
+    resize: vertical;
+    transition: border-color .15s, background .15s;
+  }
+  .enrich-page :global(.enrich-form textarea:focus) {
+    outline: 2px solid rgba(28, 91, 113, .18);
+    border-color: var(--focus);
+    background: #fff;
+  }
+  .enrich-page :global(.enrich-form textarea.is-drag) {
+    border-color: var(--focus);
+    background: var(--selection);
+  }
+
+  .enrich-page :global(.deg-dropzone) {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    gap: 3px; padding: 16px 14px;
+    border: 1.5px dashed var(--control-border); border-radius: var(--radius);
+    background: var(--wash); color: var(--ink); cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .enrich-page :global(.deg-dropzone:hover),
+  .enrich-page :global(.deg-dropzone.is-drag) {
+    border-color: var(--focus); background: var(--selection);
+  }
+  .enrich-page :global(.deg-dropzone strong) { font-size: .9rem; color: var(--link); }
+  .enrich-page :global(.deg-dropzone span) { font-size: .8rem; color: var(--subtle); }
+
+  .enrich-page :global(.deg-config) {
+    display: grid; gap: 10px; padding: 12px 14px;
+    background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius); font-size: .84rem;
+  }
+  .enrich-page :global(.deg-config-meta) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  }
+  .enrich-page :global(.deg-clear-btn) {
+    margin-left: auto; padding: 2px 8px; font-size: .78rem; background: #fff;
+  }
+  .enrich-page :global(.deg-config-controls) {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px;
+  }
+  .enrich-page :global(.deg-config-controls label) {
+    display: grid; gap: 3px; font-size: .78rem; font-weight: 600; color: var(--subtle);
+  }
   .enrich-page :global(.deg-config-controls select),
-  .enrich-page :global(.deg-config-controls input) { min-height: 30px; padding: 2px 7px; font-size: .82rem; }
-  .enrich-page :global(.deg-config-controls input[type="number"]) { width: 76px; }
-  .enrich-page :global(.deg-config-controls button) { min-height: 30px; padding: 3px 10px; font-size: .82rem; }
+  .enrich-page :global(.deg-config-controls input) {
+    min-height: 30px; padding: 2px 7px; font-size: .82rem; background: #fff;
+  }
+  .enrich-page :global(.deg-config-controls input[type="number"]) { width: 74px; }
+  .enrich-page :global(.deg-error) { margin: 0; font-size: .84rem; color: #991b1b; }
+
+  .enrich-page :global(.sig-inputs) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;
+  }
   .enrich-page :global(.sig-inputs > div) { display: grid; gap: 5px; min-width: 0; }
-  .enrich-page :global(.enrich-form) { display: grid; gap: 8px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius); }
-  .enrich-page :global(.enrich-form label) { font-weight: 600; }
-  .enrich-page :global(.enrich-form textarea) { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--control-border); border-radius: 3px; background: #fff; color: var(--ink); resize: vertical; }
-  .enrich-page :global(.enrich-controls) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .enrich-page :global(.enrich-examples-label) { font-size: .86rem; color: var(--subtle); margin-left: 4px; }
-  .enrich-page :global(.example-btn) { font-size: .83rem; padding: 4px 8px; background: #fff; }
-  .enrich-page :global(.enrich-results) { margin-top: 18px; }
-  .enrich-page :global(.enrich-summary-bar) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px 20px; padding: 12px 14px; background: var(--selection); border: 1px solid var(--line); border-radius: 3px; }
-  .enrich-page :global(.enrich-status) { margin: 0 0 4px; }
-  .enrich-page :global(.enrich-method), .enrich-page :global(.enrich-unmatched) { margin: 0 0 4px; font-size: .86rem; color: var(--subtle); max-width: 72ch; }
-  .enrich-page :global(.enrich-actions) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .enrich-page :global(.enrich-actions button), .enrich-page :global(.action-link) { padding: 5px 10px; font-size: .84rem; border-radius: var(--radius); }
-  .enrich-page :global(.action-link) { display: inline-block; background: #fff; border: 1px solid var(--control-border); text-decoration: none; font-weight: 600; }
-  .enrich-page :global(.enrich-results section) { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .enrich-page :global(.enrich-results h2) { margin: 0 0 8px; }
+
+  .enrich-page :global(.enrich-actions-row) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  }
+  .enrich-page :global(.btn-primary) {
+    padding: 8px 18px; border: 1px solid var(--link); border-radius: var(--radius);
+    background: var(--link); color: #fff; font-weight: 600; font-size: .9rem; cursor: pointer;
+  }
+  .enrich-page :global(.btn-primary:hover:not(:disabled)) { background: #154759; border-color: #154759; }
+  .enrich-page :global(.btn-primary:disabled) { opacity: .45; cursor: not-allowed; }
+  .enrich-page :global(.btn-quiet) {
+    padding: 8px 14px; border: 1px solid var(--control-border); border-radius: var(--radius);
+    background: #fff; color: var(--ink); font-weight: 500; font-size: .88rem; cursor: pointer;
+  }
+  .enrich-page :global(.btn-quiet:hover:not(:disabled)) { background: var(--wash); border-color: var(--focus); color: var(--link); }
+  .enrich-page :global(.btn-quiet:disabled) { opacity: .45; cursor: not-allowed; }
+  .enrich-page :global(.clear-btn) { margin-left: auto; color: var(--subtle); }
+
+  .enrich-page :global(.demo-note) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
+    margin-top: 12px; padding: 8px 12px;
+    background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
+    font-size: .82rem; color: var(--subtle);
+  }
+  .enrich-page :global(.demo-note-actions) { display: inline-flex; align-items: center; gap: 10px; }
+
+  .enrich-page :global(.enrich-results) { margin-top: 24px; }
+  .enrich-page :global(.enrich-summary) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    padding: 12px 16px;
+    background: var(--wash); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .enrich-page :global(.enrich-status) { margin: 0; font-size: .94rem; }
+  .enrich-page :global(.enrich-sub) { margin: 3px 0 0; font-size: .82rem; color: var(--subtle); max-width: 66ch; }
+  .enrich-page :global(.unmatched-details) { margin-top: 4px; font-size: .82rem; color: var(--subtle); }
+  .enrich-page :global(.unmatched-details summary) { cursor: pointer; color: var(--subtle); }
+  .enrich-page :global(.unmatched-details p) { margin: 4px 0 0; max-width: 66ch; }
+
+  .enrich-page :global(.summary-tools) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .enrich-page :global(.action-link) {
+    display: inline-block; padding: 6px 12px; font-size: .84rem; font-weight: 600;
+    background: #fff; border: 1px solid var(--control-border); border-radius: var(--radius);
+    text-decoration: none; color: var(--link);
+  }
+  .enrich-page :global(.action-link:hover) { background: var(--selection); border-color: var(--focus); }
+
+  .enrich-page :global(.export-menu) { position: relative; }
+  .enrich-page :global(.export-menu summary) {
+    list-style: none; padding: 6px 12px; font-size: .84rem; font-weight: 500;
+    background: #fff; border: 1px solid var(--control-border); border-radius: var(--radius);
+    color: var(--ink); cursor: pointer; user-select: none;
+  }
+  .enrich-page :global(.export-menu summary::-webkit-details-marker) { display: none; }
+  .enrich-page :global(.export-menu summary:hover) { border-color: var(--focus); color: var(--link); }
+  .enrich-page :global(.export-popover) {
+    position: absolute; right: 0; top: calc(100% + 4px); z-index: 20;
+    min-width: 200px; display: grid; padding: 4px;
+    background: #fff; border: 1px solid var(--control-border); border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(27, 40, 48, .12);
+  }
+  .enrich-page :global(.export-popover button) {
+    text-align: left; padding: 7px 10px; border: 0; border-radius: 4px;
+    background: transparent; font-size: .84rem; color: var(--ink); cursor: pointer;
+  }
+  .enrich-page :global(.export-popover button:hover) { background: var(--selection); color: var(--link); }
+
+  .enrich-page :global(.result-tabs) {
+    display: flex; flex-wrap: wrap; gap: 4px 20px;
+    margin-top: 18px; border-bottom: 1px solid var(--line);
+  }
+  .enrich-page :global(.result-tabs button[role="tab"]) {
+    padding: 9px 2px; border: 0; border-bottom: 2px solid transparent;
+    background: transparent; color: var(--subtle); font-size: .9rem; font-weight: 500; cursor: pointer;
+  }
+  .enrich-page :global(.result-tabs button[aria-selected="true"]) {
+    border-color: var(--link); color: var(--link); font-weight: 600;
+  }
+
+  .enrich-page :global(.enrich-section) { margin-top: 22px; }
+  .enrich-page :global(.enrich-section + .enrich-section) { padding-top: 18px; border-top: 1px solid var(--line); }
+  .enrich-page :global(.enrich-section h2) { margin: 0 0 6px; font-size: 1.04rem; }
+  .enrich-page :global(.enrich-section h3) { margin: 0 0 8px; font-size: .92rem; color: var(--subtle); }
+  .enrich-page :global(.section-note) { margin: 0 0 12px; font-size: .85rem; color: var(--subtle); max-width: 72ch; }
+
+  .enrich-page :global(.bar-list) { display: grid; gap: 10px; }
+  .enrich-page :global(.bar-row) {
+    display: grid; grid-template-columns: minmax(170px, 1.35fr) minmax(110px, 1fr) auto;
+    align-items: center; gap: 6px 14px;
+    padding: 8px 10px; border-radius: var(--radius); background: #fff; border: 1px solid var(--line);
+  }
+  .enrich-page :global(.bar-label) { min-width: 0; }
+  .enrich-page :global(.bar-title) { font-size: .88rem; font-weight: 600; color: var(--ink); }
+  .enrich-page :global(.bar-title a) { color: var(--ink); text-decoration: none; }
+  .enrich-page :global(.bar-title a:hover) { color: var(--link); text-decoration: underline; }
+  .enrich-page :global(.bar-genes) { margin-top: 2px; font-size: .78rem; color: var(--subtle); overflow-wrap: break-word; }
+  .enrich-page :global(.bar-genes a) { color: var(--link); text-decoration: none; }
+  .enrich-page :global(.bar-genes a:hover) { text-decoration: underline; }
+  .enrich-page :global(.bar-track) {
+    height: 10px; border-radius: 999px; background: #eef3f5; overflow: hidden;
+  }
+  .enrich-page :global(.bar-fill) {
+    height: 100%; border-radius: 999px; background: #1c5b71; min-width: 3px;
+  }
+  .enrich-page :global(.bar-fill.muted) { background: #8aa4b0; }
+  .enrich-page :global(.bar-fill.up) { background: #b84435; }
+  .enrich-page :global(.bar-fill.down) { background: #1c5b71; }
+  .enrich-page :global(.bar-metrics) {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 8px;
+    font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--subtle);
+  }
+  .enrich-page :global(.bar-metrics strong) { color: var(--ink); font-weight: 600; }
+  .enrich-page :global(.fdr-sig) {
+    padding: 1px 6px; border-radius: 999px; background: var(--selection); color: var(--link); font-weight: 600;
+  }
+
+  .enrich-page :global(.pathway-split) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;
+  }
+  .enrich-page :global(.pathway-split .bar-row) {
+    grid-template-columns: 1fr; gap: 6px;
+  }
+  .enrich-page :global(.pathway-split .bar-metrics) {
+    justify-content: flex-start;
+  }
+  .enrich-page :global(.bar-more) {
+    margin-top: 8px; font-size: .84rem;
+  }
+  .enrich-page :global(.bar-more > summary) {
+    cursor: pointer; color: var(--subtle); font-weight: 500;
+  }
+  .enrich-page :global(.bar-more[open] > summary) { margin-bottom: 8px; }
+
+  .enrich-page :global(.rev-bar) {
+    display: flex; height: 8px; width: 110px; border-radius: 999px; overflow: hidden;
+    background: #eef3f5; margin-top: 4px;
+  }
+  .enrich-page :global(.rev-pos) { background: #2e7d52; height: 100%; }
+  .enrich-page :global(.rev-neg) { background: #c45746; height: 100%; }
+
+  .enrich-page :global(.drug-filters) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px;
+  }
+  .enrich-page :global(.seg-mini) {
+    display: inline-flex; padding: 2px; gap: 2px;
+    background: var(--wash); border: 1px solid var(--line); border-radius: 6px;
+  }
+  .enrich-page :global(.seg-mini button) {
+    padding: 4px 10px; border: 0; border-radius: 4px;
+    background: transparent; color: var(--subtle); font-size: .82rem; font-weight: 500; cursor: pointer;
+  }
+  .enrich-page :global(.seg-mini button[aria-pressed="true"]) {
+    background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(27, 40, 48, .08);
+  }
+  .enrich-page :global(.safe-toggle) {
+    display: inline-flex; align-items: center; gap: 6px; font-size: .83rem; color: var(--subtle); cursor: pointer;
+  }
+  .enrich-page :global(.pill) {
+    display: inline-block; padding: 1px 6px; border-radius: 4px;
+    font-size: .72rem; font-weight: 600; vertical-align: middle;
+  }
+  .enrich-page :global(.pill-stage) { background: var(--selection); color: var(--link); }
+  .enrich-page :global(.pill-pre) { background: #eef2f5; color: #526570; }
+  .enrich-page :global(.cmp-badges) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
+  .enrich-page :global(.pill-low) { background: #e8f5ee; color: #166534; }
+  .enrich-page :global(.pill-moderate) { background: #fef5e7; color: #92400e; }
+  .enrich-page :global(.pill-high) { background: #fdecec; color: #991b1b; }
+  .enrich-page :global(.pill-crispri) { background: #edf4f7; color: #1c5b71; margin-top: 3px; }
+
+  .enrich-page :global(.fold-box) {
+    margin-top: 16px; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--wash);
+  }
+  .enrich-page :global(.fold-box > summary) {
+    cursor: pointer; font-size: .9rem; font-weight: 600; color: var(--ink);
+  }
+  .enrich-page :global(.fold-box[open] > summary) { margin-bottom: 12px; }
+
   .enrich-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
-  .enrich-page :global(.data-table) { font-size: .9rem; }
+  .enrich-page :global(.data-table) { font-size: .88rem; background: #fff; }
   .enrich-page :global(.data-table td), .enrich-page :global(.data-table th) { font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
-  .enrich-page :global(.data-table tbody th:first-child) { max-width: 280px; }
+  .enrich-page :global(.data-table tbody th:first-child) { min-width: 155px; max-width: 240px; overflow-wrap: break-word; }
   .enrich-page :global(.data-table small) { display: block; font-weight: 400; color: var(--subtle); }
-  .enrich-page :global(.pol-tag) { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .enrich-page :global(.pol-tag) { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
   .enrich-page :global(.pol-inhibits) { background: #fdecec; color: #991b1b; }
   .enrich-page :global(.pol-activates) { background: #e8f7ee; color: #166534; }
   .enrich-page :global(.pol-mixed) { background: #f8e8fb; color: #86198f; }
   .enrich-page :global(.pol-unknown) { background: #eef2f5; color: #475569; }
-  @media (max-width: 620px) {
+
+  @media (max-width: 680px) {
+    .enrich-page :global(.enrich-card) { padding: 14px; }
+    .enrich-page :global(.bar-row) { grid-template-columns: 1fr; gap: 6px; }
+    .enrich-page :global(.bar-metrics) { justify-content: flex-start; }
     .enrich-page :global(.data-table :is(th, td)) { font-size: .82rem; padding: 5px 4px; }
+    .enrich-page :global(.export-popover) { left: 0; right: auto; }
   }
 </style>

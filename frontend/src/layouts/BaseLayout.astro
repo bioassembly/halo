@@ -390,27 +390,6 @@ const currentPath = normalizePath(Astro.url.pathname);
       }
       .footer-action:hover { color: var(--ink); background: rgba(20, 34, 42, .06); text-decoration: none; }
       .footer-cta-sep { display: inline-block; width: 1px; height: 15px; background: var(--line); margin: 0 4px; flex-shrink: 0; }
-      .demo-btn {
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 6px 12px; border-radius: var(--radius);
-        background: var(--selection); border: 1px solid #b4d2dc;
-        color: var(--link); font-size: .86rem; font-weight: 600;
-        cursor: pointer; white-space: nowrap;
-        transition: background .12s ease, border-color .12s ease, color .12s ease;
-      }
-      .demo-btn:hover:not(:disabled) { background: #dcecf2; border-color: var(--focus); color: #123e4d; }
-      .demo-btn:disabled { opacity: .55; cursor: not-allowed; }
-      .demo-banner {
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
-        margin: 10px 0 14px; padding: 9px 13px; border-radius: var(--radius);
-        background: #f1f8fa; border: 1px solid #c3dce4; color: var(--ink); font-size: .87rem;
-      }
-      .demo-banner button {
-        padding: 3px 9px; font-size: .8rem; font-weight: 600;
-        background: #fff; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--subtle);
-        cursor: pointer;
-      }
-      .demo-banner button:hover { color: var(--ink); border-color: var(--ink); }
       @media (max-width: 960px) { .nav-sep { display: none; } }
       @media (max-width: 680px) {
         .gene-columns { grid-template-columns: 1fr; }
