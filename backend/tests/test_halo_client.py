@@ -88,10 +88,12 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert "perturbseq_crispri" in client.sources()
     assert "tissue_aging_degs" in client.sources()
     assert "lincs_l1000_drugs" in client.sources()
+    assert "drug_pharmacovigilance" in client.sources()
     assert len(client.table("ukb-pqtl-proteomics")) == 266
     assert len(client.table("perturbseq-crispri")) == 793
     assert len(client.table("tissue-aging-degs")) == 559
     assert len(client.table("lincs-l1000-drugs")) == 587
+    assert len(client.table("drug-pharmacovigilance")) == 1117
     assert len(client.query_targets(pqtl="cis_pqtl")) == 178
     assert len(client.query_targets(perturbseq="rpe1_non_cancer")) == 235
     assert len(client.query_targets(perturbseq="sasp_suppressor")) == 9
@@ -102,3 +104,7 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert bal["anchor"]["lincs_name"] == "Alpelisib"
     assert len(bal["partners"]) >= 3
     assert any("muscle" in p["rescued_organs"] and not p["combined_aggravates"] for p in bal["partners"])
+
+    assert cli_main(["--data-dir", str(out), "organ-balance", "--anchor", "dexamethasone", "--clinical-only", "--limit", "5"]) == 0
+    bal_out = capsys.readouterr().out
+    assert "Anchor: dexamethasone" in bal_out and "DOXYCYCLINE" in bal_out

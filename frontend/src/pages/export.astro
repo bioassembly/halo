@@ -147,6 +147,11 @@ const formats = [
         <td><a href={isPages ? sitePath('data/lincs-l1000-drugs.tsv') : sitePath('api/v1/export/cross-source/lincs-l1000-drugs.tsv')} download="lincs-l1000-drugs.tsv">lincs-l1000-drugs.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Human clinical drug pharmacovigilance &amp; FDA FAERS (Open Targets 26.09)</th>
+        <td>1,117 HALO clinical drugs, SIGNOR modulators, and LINCS compounds mapped by exact ChEMBL ID (CC0 1.0): 31 market withdrawals, 133 FDA Black-Box Warnings with toxicity classes, 484 drugs with statistically significant FDA FAERS post-marketing adverse-event signals, and 136 drugs with clinical pharmacogenomics (ClinPGx).</td>
+        <td><a href={isPages ? sitePath('data/drug-pharmacovigilance.tsv') : sitePath('api/v1/export/cross-source/drug-pharmacovigilance.tsv')} download="drug-pharmacovigilance.tsv">drug-pharmacovigilance.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

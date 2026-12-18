@@ -127,6 +127,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "perturbseq-crispri": 793,
         "tissue-aging-degs": 559,
         "lincs-l1000-drugs": 587,
+        "drug-pharmacovigilance": 1117,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -1108,3 +1109,29 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     # Risk check flags GTEx v8 cross-organ aging discordance on discordant genes (e.g. CXCL1)
     cxcl1_st = client.get("/api/v1/targets/CXCL1/risk-check", params={"action": "inhibit"}).json()
     assert cxcl1_st["blueprint"]["cross_organ_discordance_note"] is not None
+
+    # Open Targets 26.09 drug pharmacovigilance, FDA FAERS overlap, and boxed/withdrawn exclusion
+    assert cs["sources"]["drug_pharmacovigilance"]["compounds"] == 1117
+    assert cs["sources"]["drug_pharmacovigilance"]["withdrawn"] == 31
+    assert cs["sources"]["drug_pharmacovigilance"]["black_box_warning"] == 133
+
+    rap = client.get("/api/v1/cascade", params={"compound": "rapamycin", "depth": 2}).json()
+    pv = rap["summary"]["pharmacovigilance"]
+    assert pv is not None and pv["black_box_warning"] is True
+    assert pv["faers_total_signals"] >= 20 and pv["pgx_variant_count"] >= 50
+
+    combo_pv = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_compound": "sirolimus", "b_compound": "trametinib", "depth": 2},
+    ).json()
+    assert len(combo_pv["safety_audit"]["shared_faers_events"]) >= 1
+    assert any("Black-Box Warning" in w for w in combo_pv["safety_audit"]["warnings"])
+
+    clean_bal = client.get(
+        "/api/v1/organs/drug-balance",
+        params={"clinical_only": "true", "zero_aggravation": "true", "exclude_boxed_or_withdrawn": "true", "limit": 20},
+    ).json()
+    assert all(
+        not (r["pv"] and (r["pv"]["withdrawn"] or r["pv"]["black_box_warning"]))
+        for r in clean_bal["rows"]
+    )

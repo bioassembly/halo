@@ -1,5 +1,5 @@
-import type { CrossSourceIndex, GeneProfile } from './api';
-import { canonicalCompoundKey } from './enrichment';
+import type { CompactDrugPv, CrossSourceIndex, GeneProfile } from './api';
+import { canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents } from './enrichment';
 
 export const BALANCE_ORGANS = [
   'brain',
@@ -45,6 +45,7 @@ export interface OrganBalanceDrugRow {
   targets: string[];
   safety_risk: 'low' | 'moderate' | 'high';
   safety_flags: string[];
+  pv: CompactDrugPv | null;
   senmayo_down: number;
   senmayo_up: number;
   senmayo_net: number;
@@ -65,6 +66,7 @@ export interface OrganBalancePartnerHit {
   combined_net: number;
   aggravated_reduction: number;
   overlapping_tissues: string[];
+  shared_faers_events: string[];
   combo_safety_risk: 'low' | 'moderate' | 'high';
 }
 
@@ -200,6 +202,7 @@ export function solveOrganDrugBalance(
     nonOncologyOnly?: boolean;
     zeroAggravation?: boolean;
     excludeHighRisk?: boolean;
+    excludeBoxedOrWithdrawn?: boolean;
     search?: string;
     limit?: number;
   } = {},
@@ -233,18 +236,30 @@ export function solveOrganDrugBalance(
       totalNet += val;
     }
     const isClin = rec.catalog_sources.includes('clinical');
+    const pvFull = lookupDrugPv(cross, rec.halo_compound) ?? lookupDrugPv(cross, rec.lincs_name);
+    const pv = compactDrugPv(pvFull);
+    let risk: 'low' | 'moderate' | 'high' = m?.safety_risk ?? 'low';
+    let flags = [...(m?.safety_flags ?? [])];
+    if (pv?.withdrawn) {
+      risk = 'high';
+      flags = ['Market withdrawn', ...flags].slice(0, 3);
+    } else if (pv?.black_box_warning) {
+      if (risk === 'low') risk = 'moderate';
+      flags = ['FDA black-box warning', ...flags].slice(0, 3);
+    }
     const row: OrganBalanceDrugRow = {
       compound_key: key,
       compound: rec.halo_compound,
       lincs_name: rec.lincs_name,
       catalog_sources: [...rec.catalog_sources],
       is_clinical: isClin,
-      max_stage: rec.max_stage,
+      max_stage: rec.max_stage || pvFull?.max_stage || null,
       non_oncology: Boolean(m?.non_oncology),
       indication_scope: m?.indication_scope ?? (rec.catalog_sources.includes('drugage') ? 'drugage' : 'preclinical'),
       targets: (m?.targets ?? []).slice(0, 4).map(t => t.symbol),
-      safety_risk: m?.safety_risk ?? 'low',
-      safety_flags: m?.safety_flags ?? [],
+      safety_risk: risk,
+      safety_flags: flags,
+      pv,
       senmayo_down: rec.senmayo_down,
       senmayo_up: rec.senmayo_up,
       senmayo_net: rec.senmayo_net,
@@ -294,6 +309,7 @@ export function solveOrganDrugBalance(
       if (options.clinicalOnly && !b.is_clinical) continue;
       if (options.nonOncologyOnly && !b.non_oncology) continue;
       if (options.excludeHighRisk && b.safety_risk === 'high') continue;
+      if (options.excludeBoxedOrWithdrawn && b.pv && (b.pv.withdrawn || b.pv.black_box_warning)) continue;
       if (organNorm && b.organ_scores[organNorm] < 2) continue;
       if (needle && !b.compound.toLowerCase().includes(needle) && !b.lincs_name.toLowerCase().includes(needle) && !b.targets.some(t => t.toLowerCase().includes(needle))) continue;
       if (anchorEntry.targetIds.size > 0 && bEntry.targetIds.size > 0 && [...anchorEntry.targetIds].some(id => bEntry.targetIds.has(id))) continue;
@@ -321,8 +337,13 @@ export function solveOrganDrugBalance(
           overlaps.push(clabel);
         }
       }
+      const sFaers = sharedFaersEvents(a.pv, b.pv);
       const worstArm = riskOrder[a.safety_risk] >= riskOrder[b.safety_risk] ? a.safety_risk : b.safety_risk;
-      const comboRisk: 'low' | 'moderate' | 'high' = overlaps.length > 0 ? 'high' : worstArm;
+      const comboRisk: 'low' | 'moderate' | 'high' = overlaps.length > 0 || b.pv?.withdrawn
+        ? 'high'
+        : sFaers.length > 0 && worstArm === 'low'
+          ? 'moderate'
+          : worstArm;
       partners.push({
         partner: b,
         rescued_organs: rescued,
@@ -332,12 +353,15 @@ export function solveOrganDrugBalance(
         combined_net: combNet,
         aggravated_reduction: aggA.size - combAgg.length,
         overlapping_tissues: overlaps,
+        shared_faers_events: sFaers.slice(0, 6),
         combo_safety_risk: comboRisk,
       });
     }
 
     partners.sort((x, y) =>
-      Number(x.overlapping_tissues.length > 0) - Number(y.overlapping_tissues.length > 0)
+      Number(Boolean(x.partner.pv?.withdrawn)) - Number(Boolean(y.partner.pv?.withdrawn))
+      || Number(x.overlapping_tissues.length > 0) - Number(y.overlapping_tissues.length > 0)
+      || Number(x.shared_faers_events.length > 0) - Number(y.shared_faers_events.length > 0)
       || x.combined_aggravates.length - y.combined_aggravates.length
       || y.rescued_organs.length - x.rescued_organs.length
       || Number(y.partner.non_oncology) - Number(x.partner.non_oncology)
@@ -363,6 +387,7 @@ export function solveOrganDrugBalance(
       if (options.nonOncologyOnly && !r.non_oncology) return false;
       if (options.zeroAggravation && r.aggravated_count > 0) return false;
       if (options.excludeHighRisk && r.safety_risk === 'high') return false;
+      if (options.excludeBoxedOrWithdrawn && r.pv && (r.pv.withdrawn || r.pv.black_box_warning)) return false;
       if (organNorm && r.organ_scores[organNorm] < 2) return false;
       if (needle && !r.compound.toLowerCase().includes(needle) && !r.lincs_name.toLowerCase().includes(needle) && !r.targets.some(t => t.toLowerCase().includes(needle))) return false;
       return true;

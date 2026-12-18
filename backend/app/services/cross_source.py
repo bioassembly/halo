@@ -50,6 +50,7 @@ CROSS_SOURCE_TABLES = (
     "perturbseq-crispri",
     "tissue-aging-degs",
     "lincs-l1000-drugs",
+    "drug-pharmacovigilance",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1147,6 +1148,85 @@ def _lincs_l1000_data() -> tuple[dict[str, dict], list[dict]]:
     return by_key, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _drug_pharmacovigilance_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Open Targets 26.09 / ChEMBL drug warnings, FDA FAERS signals, and PGx records."""
+    manifest = source_manifest()
+    meta = manifest.get("drug_pharmacovigilance")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_key: dict[str, dict] = {}
+    for row in raw_rows:
+        key = row["compound_key"].strip()
+        faers_events = []
+        for item in (row.get("top_faers_events") or "").split("|"):
+            if ":" not in item:
+                continue
+            nm, llr_s = item.rsplit(":", 1)
+            try:
+                faers_events.append({"name": nm, "llr": int(llr_s)})
+            except ValueError:
+                continue
+        by_key[key] = {
+            "compound_key": key,
+            "chembl_id": row["chembl_id"],
+            "drug_type": row["drug_type"] or None,
+            "max_stage": row["max_stage"] or None,
+            "withdrawn": row["withdrawn"] == "YES",
+            "black_box_warning": row["black_box_warning"] == "YES",
+            "warning_count": int(row["warning_count"] or 0),
+            "toxicity_classes": [t for t in (row.get("toxicity_classes") or "").split("|") if t],
+            "warning_summary": row.get("warning_summary") or None,
+            "faers_total_signals": int(row["faers_total_signals"] or 0),
+            "top_faers_events": faers_events,
+            "pgx_variant_count": int(row["pgx_variant_count"] or 0),
+            "pgx_genes": [g for g in (row.get("pgx_genes") or "").split("|") if g],
+        }
+    return by_key, raw_rows
+
+
+_PV_SYNONYMS = {
+    "sirolimus": "rapamycin",
+    "rapamycin": "sirolimus",
+    "acetylsalicylic acid": "aspirin",
+    "aspirin": "acetylsalicylic acid",
+}
+
+
+def _lookup_pv(idx: dict, compound_name: str) -> dict | None:
+    pv_map = idx.get("drug_pharmacovigilance") or {}
+    key = _canonical_compound_key(compound_name)
+    if key in pv_map:
+        return pv_map[key]
+    alt = _PV_SYNONYMS.get(key)
+    if alt and alt in pv_map:
+        return pv_map[alt]
+    return None
+
+
+def _shared_faers(pv_a: dict | None, pv_b: dict | None) -> list[str]:
+    if not pv_a or not pv_b:
+        return []
+    set_a = {e["name"].lower(): e["name"] for e in (pv_a.get("top_faers_events") or ())}
+    set_b = {e["name"].lower() for e in (pv_b.get("top_faers_events") or ())}
+    return sorted(set_a[k] for k in (set(set_a) & set_b))
+
+
+def _compact_pv(pv: dict | None) -> dict | None:
+    if not pv:
+        return None
+    return {
+        "chembl_id": pv["chembl_id"],
+        "withdrawn": pv["withdrawn"],
+        "black_box_warning": pv["black_box_warning"],
+        "toxicity_classes": pv["toxicity_classes"][:4],
+        "faers_total_signals": pv["faers_total_signals"],
+        "top_faers_events": pv["top_faers_events"][:5],
+        "pgx_variant_count": pv["pgx_variant_count"],
+    }
+
+
 def _build_lincs_lookup(idx: dict) -> dict[str, dict]:
     lookup: dict[str, dict] = {}
     for key, rec in (idx.get("lincs_l1000_drugs") or {}).items():
@@ -1788,6 +1868,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     perturbseq_map = _perturbseq_by_entrez()
     tissue_aging_map, organ_aging_sigs, tissue_aging_raw = _tissue_aging_degs_data()
     lincs_map, _ = _lincs_l1000_data()
+    drug_pv_map, _ = _drug_pharmacovigilance_data()
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -2062,6 +2143,15 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "drugage_compounds": sum(1 for v in lincs_map.values() if "drugage" in v["catalog_sources"]),
                 "cross_organ_tradeoffs": sum(1 for v in lincs_map.values() if v["reverses_organs"] and v["aggravates_organs"]),
             },
+            "drug_pharmacovigilance": {
+                "release": manifest["drug_pharmacovigilance"]["build"],
+                "license": manifest["drug_pharmacovigilance"]["license"],
+                "compounds": len(drug_pv_map),
+                "withdrawn": sum(1 for v in drug_pv_map.values() if v["withdrawn"]),
+                "black_box_warning": sum(1 for v in drug_pv_map.values() if v["black_box_warning"]),
+                "with_faers": sum(1 for v in drug_pv_map.values() if v["faers_total_signals"] > 0),
+                "with_pgx": sum(1 for v in drug_pv_map.values() if v["pgx_variant_count"] > 0),
+            },
         },
         "processes": processes,
         "age_diseases": age_diseases,
@@ -2081,6 +2171,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         "nia_itp_outcomes": _nia_itp_outcomes(),
         "organ_aging_signatures": organ_aging_sigs,
         "lincs_l1000_drugs": lincs_map,
+        "drug_pharmacovigilance": drug_pv_map,
     }
 
 
@@ -2674,6 +2765,14 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
             if len(dec) + len(inc) < 2:
                 continue
             safety = _assess_compound_safety(targets, prof_by_id)
+            pv_rec = _lookup_pv(idx, entry["compound"])
+            if pv_rec and pv_rec["withdrawn"]:
+                safety["safety_risk"] = "high"
+                safety["safety_flags"] = ["Market withdrawn"] + safety["safety_flags"][:3]
+            elif pv_rec and pv_rec["black_box_warning"] and "FDA black-box warning" not in safety["safety_flags"]:
+                if safety["safety_risk"] == "low":
+                    safety["safety_risk"] = "moderate"
+                safety["safety_flags"] = ["FDA black-box warning"] + safety["safety_flags"][:3]
             lincs_rec = lincs_lookup.get(_canonical_compound_key(entry["compound"]))
             lincs_info = None
             if lincs_rec:
@@ -2709,6 +2808,7 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
                 "conflicting_genes": conf,
                 "total_directional": len(dec) + len(inc),
                 "lincs": lincs_info,
+                "pv": _compact_pv(pv_rec),
                 **safety,
             })
         repurposing_compounds.sort(
@@ -3597,6 +3697,21 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["gtex_organ_scores"], r["reverses_organs"], r["aggravates_organs"],
                 r["up_genes"], r["down_genes"],
             ])
+    elif table == "drug-pharmacovigilance":
+        _, raw_rows = _drug_pharmacovigilance_data()
+        writer.writerow([
+            "compound_key", "halo_compound", "chembl_id", "drug_type", "max_stage",
+            "withdrawn", "black_box_warning", "warning_count", "toxicity_classes",
+            "warning_summary", "faers_total_signals", "top_faers_events",
+            "pgx_variant_count", "pgx_genes",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["compound_key"], r["halo_compound"], r["chembl_id"], r["drug_type"], r["max_stage"],
+                r["withdrawn"], r["black_box_warning"], r["warning_count"], r["toxicity_classes"],
+                r["warning_summary"], r["faers_total_signals"], r["top_faers_events"],
+                r["pgx_variant_count"], r["pgx_genes"],
+            ])
     return buf.getvalue()
 
 
@@ -4325,6 +4440,12 @@ def causal_cascade(
                 "discordant_genes": disc_genes,
             }
 
+    pharmacovigilance = None
+    if seed_mode == "compound" and compound_info:
+        pv_rec = _lookup_pv(payload, compound_info["compound"])
+        if pv_rec:
+            pharmacovigilance = pv_rec
+
     return {
         "mode": seed_mode,
         "action": action if seed_mode == "gene" else seed_mode,
@@ -4344,6 +4465,7 @@ def causal_cascade(
             "senescence_balance": senescence_balance,
             "organ_aging_profile": organ_aging_profile,
             "lincs_empirical": lincs_empirical,
+            "pharmacovigilance": pharmacovigilance,
             "plasma_pd_readouts": {
                 "measured": len(plasma_measured),
                 "age_associated": len(plasma_age_hits),
@@ -4577,6 +4699,26 @@ def _build_combination_safety_audit(
             f"Non-human IMPC/MGI mouse knockout lethality on both arms ({', '.join(mouse_lethal_seeds['arm_a'])} and {', '.join(mouse_lethal_seeds['arm_b'])})."
         )
 
+    pv_a = arm_a["summary"].get("pharmacovigilance")
+    pv_b = arm_b["summary"].get("pharmacovigilance")
+    shared_faers = _shared_faers(pv_a, pv_b)
+    if pv_a and pv_a.get("withdrawn"):
+        warnings.append(f"Arm A drug ({arm_a['compound']['compound']}) has a ChEMBL market withdrawal warning.")
+        overall_flag = "high_risk"
+    if pv_b and pv_b.get("withdrawn"):
+        warnings.append(f"Arm B drug ({arm_b['compound']['compound']}) has a ChEMBL market withdrawal warning.")
+        overall_flag = "high_risk"
+    if pv_a and pv_a.get("black_box_warning"):
+        tox = f" ({', '.join(pv_a['toxicity_classes'][:3])})" if pv_a.get("toxicity_classes") else ""
+        warnings.append(f"Arm A drug ({arm_a['compound']['compound']}) carries an FDA Black-Box Warning{tox}.")
+    if pv_b and pv_b.get("black_box_warning"):
+        tox = f" ({', '.join(pv_b['toxicity_classes'][:3])})" if pv_b.get("toxicity_classes") else ""
+        warnings.append(f"Arm B drug ({arm_b['compound']['compound']}) carries an FDA Black-Box Warning{tox}.")
+    if shared_faers:
+        warnings.append(f"Shared FDA FAERS post-marketing adverse-event signals on both drugs: {', '.join(shared_faers[:5])}.")
+        if overall_flag == "clear":
+            overall_flag = "caution"
+
     strengths: list[str] = []
     if not shared_safety_events:
         strengths.append("No shared Open Targets safety liabilities across Arm A and Arm B seed targets.")
@@ -4603,6 +4745,9 @@ def _build_combination_safety_audit(
         "shared_safety_events": shared_safety_events,
         "arm_a_safety_events": arm_a_safety_events,
         "arm_b_safety_events": arm_b_safety_events,
+        "shared_faers_events": shared_faers,
+        "arm_a_pv": _compact_pv(pv_a),
+        "arm_b_pv": _compact_pv(pv_b),
         "trial_stops": trial_stops,
         "essential_seeds": essential_seeds,
         "oncology_only_seeds": oncology_only_seeds,
@@ -5955,6 +6100,14 @@ def enrich_bidirectional_signature(
             if tot_rev < 2:
                 continue
             safety = _assess_compound_safety(targets, prof_by_id)
+            pv_rec = _lookup_pv(idx, entry["compound"])
+            if pv_rec and pv_rec["withdrawn"]:
+                safety["safety_risk"] = "high"
+                safety["safety_flags"] = ["Market withdrawn"] + safety["safety_flags"][:3]
+            elif pv_rec and pv_rec["black_box_warning"] and "FDA black-box warning" not in safety["safety_flags"]:
+                if safety["safety_risk"] == "low":
+                    safety["safety_risk"] = "moderate"
+                safety["safety_flags"] = ["FDA black-box warning"] + safety["safety_flags"][:3]
             lincs_rec = lincs_lookup.get(_canonical_compound_key(entry["compound"]))
             lincs_info = (
                 _score_lincs_bidirectional(lincs_rec, pure_up_syms, pure_down_syms)
@@ -5983,6 +6136,7 @@ def enrich_bidirectional_signature(
                 "net_reversal": tot_rev - tot_agg,
                 "bidirectional": bool(rev_up and rev_dn),
                 "lincs": lincs_info,
+                "pv": _compact_pv(pv_rec),
                 **safety,
             })
         reversing_compounds.sort(
@@ -6027,6 +6181,7 @@ def enrich_bidirectional_signature(
                 "senmayo_net": lrec["senmayo_net"],
                 "reverses_organs": lrec["reverses_organs"],
                 "aggravates_organs": lrec["aggravates_organs"],
+                "pv": _compact_pv(_lookup_pv(idx, lrec["halo_compound"])),
             })
         lincs_empirical_compounds.sort(
             key=lambda r: (
@@ -6097,10 +6252,12 @@ def enrich_bidirectional_signature(
                 lbl for ckey, lbl in _ENRICH_CRITICAL_CELLS
                 if _tissue_peak(sa_ids, ckey) >= 15.0 and _tissue_peak(sb_ids, ckey) >= 15.0
             ]
+            s_faers = _shared_faers(_lookup_pv(idx, a["compound"]), _lookup_pv(idx, b["compound"]))
             worst_arm = a["safety_risk"] if risk_order[a["safety_risk"]] >= risk_order[b["safety_risk"]] else b["safety_risk"]
-            combo_risk = "high" if overlaps else worst_arm
+            combo_risk = "high" if overlaps else ("moderate" if s_faers and worst_arm == "low" else worst_arm)
             cflags = list(dict.fromkeys(
                 [f"Overlapping {t.lower()} exposure" for t in overlaps]
+                + ([f"Shared FAERS: {', '.join(s_faers[:2])}"] if s_faers else [])
                 + a["safety_flags"][:1]
                 + b["safety_flags"][:1]
             ))[:3]
@@ -6119,6 +6276,7 @@ def enrich_bidirectional_signature(
                 "synergy_gain": gain,
                 "safety_risk": combo_risk,
                 "overlapping_tissues": overlaps,
+                "shared_faers_events": s_faers[:6],
                 "safety_flags": cflags,
             })
     raw_combos.sort(

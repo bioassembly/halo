@@ -1,7 +1,9 @@
 import type {
   CausalInteraction,
   ChemicalModulator,
+  CompactDrugPv,
   CrossSourceIndex,
+  DrugPharmacovigilanceProfile,
   GapCandidate,
   GeneProfile,
   LincsDrugProfile,
@@ -112,6 +114,7 @@ export interface LincsEmpiricalHit {
   senmayo_net: number;
   reverses_organs: string[];
   aggravates_organs: string[];
+  pv?: CompactDrugPv | null;
 }
 
 export interface RepurposingCompoundHit {
@@ -128,6 +131,7 @@ export interface RepurposingCompoundHit {
   conflicting_genes: string[];
   total_directional: number;
   lincs?: LincsListConcordance | null;
+  pv?: CompactDrugPv | null;
   safety_risk: 'low' | 'moderate' | 'high';
   safety_flags: string[];
   crispri_sasp: 'suppresses' | 'induces' | null;
@@ -226,6 +230,54 @@ export function canonicalCompoundKey(raw: string): string {
     k = next;
   }
   return k;
+}
+
+const PV_SYNONYMS: Record<string, string> = {
+  sirolimus: 'rapamycin',
+  rapamycin: 'sirolimus',
+  'acetylsalicylic acid': 'aspirin',
+  aspirin: 'acetylsalicylic acid',
+};
+
+export function lookupDrugPv(
+  cross: CrossSourceIndex,
+  compoundName: string,
+): DrugPharmacovigilanceProfile | null {
+  const pvMap = cross.drug_pharmacovigilance;
+  if (!pvMap) return null;
+  const key = canonicalCompoundKey(compoundName);
+  if (pvMap[key]) return pvMap[key];
+  const alt = PV_SYNONYMS[key];
+  if (alt && pvMap[alt]) return pvMap[alt];
+  return null;
+}
+
+export function compactDrugPv(pv: DrugPharmacovigilanceProfile | null): CompactDrugPv | null {
+  if (!pv) return null;
+  return {
+    chembl_id: pv.chembl_id,
+    withdrawn: pv.withdrawn,
+    black_box_warning: pv.black_box_warning,
+    toxicity_classes: pv.toxicity_classes.slice(0, 4),
+    faers_total_signals: pv.faers_total_signals,
+    top_faers_events: pv.top_faers_events.slice(0, 5),
+    pgx_variant_count: pv.pgx_variant_count,
+  };
+}
+
+export function sharedFaersEvents(
+  pvA: DrugPharmacovigilanceProfile | CompactDrugPv | null,
+  pvB: DrugPharmacovigilanceProfile | CompactDrugPv | null,
+): string[] {
+  if (!pvA || !pvB) return [];
+  const aMap = new Map<string, string>();
+  for (const e of pvA.top_faers_events ?? []) aMap.set(e.name.toLowerCase(), e.name);
+  const shared: string[] = [];
+  for (const e of pvB.top_faers_events ?? []) {
+    const hit = aMap.get(e.name.toLowerCase());
+    if (hit) shared.push(hit);
+  }
+  return [...new Set(shared)].sort();
 }
 
 export function buildLincsLookup(cross: CrossSourceIndex): Map<string, LincsDrugProfile> {
@@ -710,6 +762,14 @@ export function computeGeneSetEnrichment(
       if (dec.length + inc.length < 2) continue;
       dec.sort(); inc.sort(); conf.sort();
       const safety = assessCompoundSafety(entry.targets, profById);
+      const pvRec = lookupDrugPv(cross, entry.compound);
+      if (pvRec?.withdrawn) {
+        safety.safety_risk = 'high';
+        safety.safety_flags = ['Market withdrawn', ...safety.safety_flags].slice(0, 4);
+      } else if (pvRec?.black_box_warning) {
+        if (safety.safety_risk === 'low') safety.safety_risk = 'moderate';
+        safety.safety_flags = ['FDA black-box warning', ...safety.safety_flags].slice(0, 4);
+      }
       const lincsRec = lincsLookup.get(canonicalCompoundKey(entry.compound));
       let lincsInfo: LincsListConcordance | null = null;
       if (lincsRec) {
@@ -749,6 +809,7 @@ export function computeGeneSetEnrichment(
         conflicting_genes: conf,
         total_directional: dec.length + inc.length,
         lincs: lincsInfo,
+        pv: compactDrugPv(pvRec),
         safety_risk: safety.safety_risk,
         safety_flags: safety.safety_flags,
         crispri_sasp: safety.crispri_sasp,
@@ -848,6 +909,7 @@ export interface BidirectionalCompoundHit {
   net_reversal: number;
   bidirectional: boolean;
   lincs?: LincsSignatureConcordance | null;
+  pv?: CompactDrugPv | null;
   safety_risk: 'low' | 'moderate' | 'high';
   safety_flags: string[];
   crispri_sasp: 'suppresses' | 'induces' | null;
@@ -883,6 +945,7 @@ export interface BidirectionalComboHit {
   synergy_gain: number;
   safety_risk: 'low' | 'moderate' | 'high';
   overlapping_tissues: string[];
+  shared_faers_events?: string[];
   safety_flags: string[];
 }
 
@@ -1107,6 +1170,14 @@ export function computeBidirectionalSignature(
       if (totRev < 2) continue;
       revUp.sort(); revDn.sort(); aggUp.sort(); aggDn.sort(); conf.sort();
       const safety = assessCompoundSafety(entry.targets, profById);
+      const pvRec = lookupDrugPv(cross, entry.compound);
+      if (pvRec?.withdrawn) {
+        safety.safety_risk = 'high';
+        safety.safety_flags = ['Market withdrawn', ...safety.safety_flags].slice(0, 4);
+      } else if (pvRec?.black_box_warning) {
+        if (safety.safety_risk === 'low') safety.safety_risk = 'moderate';
+        safety.safety_flags = ['FDA black-box warning', ...safety.safety_flags].slice(0, 4);
+      }
       const lincsRec = lincsLookup.get(canonicalCompoundKey(entry.compound));
       const lincsInfo = lincsRec ? scoreLincsBidirectional(lincsRec, pureUpSymSet, pureDownSymSet) : null;
       if (entry.is_clinical) {
@@ -1132,6 +1203,7 @@ export function computeBidirectionalSignature(
         net_reversal: totRev - totAgg,
         bidirectional: revUp.length > 0 && revDn.length > 0,
         lincs: lincsInfo,
+        pv: compactDrugPv(pvRec),
         safety_risk: safety.safety_risk,
         safety_flags: safety.safety_flags,
         crispri_sasp: safety.crispri_sasp,
@@ -1172,6 +1244,7 @@ export function computeBidirectionalSignature(
         senmayo_net: lrec.senmayo_net,
         reverses_organs: lrec.reverses_organs,
         aggravates_organs: lrec.aggravates_organs,
+        pv: compactDrugPv(lookupDrugPv(cross, lrec.halo_compound)),
       });
     }
     lincsEmpiricalCompounds.sort((a, b) =>
@@ -1250,14 +1323,20 @@ export function computeBidirectionalSignature(
           overlapping.push(cellLabel);
         }
       }
+      const sFaers = sharedFaersEvents(lookupDrugPv(cross, a.compound), lookupDrugPv(cross, b.compound));
       const flags = [
         ...overlapping.map(t => `Overlapping ${t.toLowerCase()} exposure`),
+        ...(sFaers.length ? [`Shared FAERS: ${sFaers.slice(0, 2).join(', ')}`] : []),
         ...a.safety_flags.slice(0, 1),
         ...b.safety_flags.slice(0, 1),
       ];
       const riskOrder = { low: 0, moderate: 1, high: 2 };
       const worstArm = riskOrder[a.safety_risk] >= riskOrder[b.safety_risk] ? a.safety_risk : b.safety_risk;
-      const comboRisk: 'low' | 'moderate' | 'high' = overlapping.length > 0 ? 'high' : worstArm;
+      const comboRisk: 'low' | 'moderate' | 'high' = overlapping.length > 0
+        ? 'high'
+        : sFaers.length > 0 && worstArm === 'low'
+          ? 'moderate'
+          : worstArm;
       revUp.sort(); revDn.sort();
       rawCombos.push({
         drug_a: a.compound,
@@ -1274,6 +1353,7 @@ export function computeBidirectionalSignature(
         synergy_gain: gain,
         safety_risk: comboRisk,
         overlapping_tissues: overlapping,
+        shared_faers_events: sFaers.slice(0, 6),
         safety_flags: [...new Set(flags)].slice(0, 3),
       });
     }

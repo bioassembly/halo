@@ -1,6 +1,6 @@
 # <img src="frontend/src/assets/halo.svg" width="36" height="36" alt=""> HALO
 
-HALO (**Hallmarks of Aging Linked Ontology**) is an open web workbench and dataset for exploring human aging biology. It connects **1,060 human aging genes** across **28 verified public datasets**, letting you move from "what does this gene do in aging?" to "is there a safe, measurable, empirically validated drug or combination that targets it in humans?" with every claim linked to its original paper and database ID.
+HALO (**Hallmarks of Aging Linked Ontology**) is an open web workbench and dataset for exploring human aging biology. It connects **1,060 human aging genes** across **29 verified public datasets**, letting you move from "what does this gene do in aging?" to "is there a safe, measurable, empirically validated drug or combination that targets it in humans?" with every claim linked to its original paper and database ID.
 
 **[Open HALO in your browser](https://bioassembly.github.io/halo/)** | **[Read the plain-English Explorer's Guide](docs/GUIDE.md)** | **[Try an example gene: FOXO3](https://bioassembly.github.io/halo/entity/?id=gene%3Afoxo3)**
 
@@ -27,7 +27,7 @@ Tip: Press **`Ctrl+K`** (or **`/`**) on any page to jump straight to any gene, d
 
 | Page | Question it answers |
 | --- | --- |
-| **[Atlas (`/`)](https://bioassembly.github.io/halo/)** | How do all 1,060 human aging genes connect physically and causally, colored by senescence effect by default with 9 multi-omic overlays? |
+| **[Atlas (`/`)](https://bioassembly.github.io/halo/)** | How do all 1,060 human aging genes connect physically and causally, colored by senescence effect by default with 10 multi-omic and cross-organ overlays? |
 | **[Gene profile (`/entity/`)](https://bioassembly.github.io/halo/entity/?id=gene%3Amtor)** | Five-tab gene dossier: aging studies, causal neighbors, drugs and trial failures, multi-omic/CRISPRi/single-cell expression, and a deterministic 10-point **Risk check** with wet-lab / trial blueprint. |
 | **[Targets (`/targets/`)](https://bioassembly.github.io/halo/targets/)** | Filter all 1,060 genes by clinical drugs, UKB-PPP cis-pQTLs, Replogle 2022 CRISPRi knockdowns, plasma/mRNA/DNAm biomarkers, and safety. Includes a persistent **Shortlist** drawer and Markdown dossiers. |
 | **[Signaling (`/cascade/`)](https://bioassembly.github.io/halo/cascade/)** | Simulate 1-to-2-hop signaling paths for any gene, 226 SIGNOR modulators, or 653 ChEMBL clinical drugs, cross-check against Replogle 2022 CRISPRi and NIH LINCS L1000 human cell-line mRNA, inspect 10-organ GTEx v8 aging trade-offs, and run a **Combination Safety & Toxicity Overlap Audit**. |
@@ -37,21 +37,21 @@ Tip: Press **`Ctrl+K`** (or **`/`**) on any page to jump straight to any gene, d
 | **[Reactions (`/reactions/`)](https://bioassembly.github.io/halo/reactions/) & Pathways tab** | Search 1,248 molecular reactions across 57 original Reactome biology diagrams (from the **Pathways** tab on Atlas) and find places where senescence-inducing and senescence-inhibiting genes collide. |
 | **[Gene pairs (`/compare/`)](https://bioassembly.github.io/halo/compare/)** | Compare any two aging genes side by side: shared papers, direct or multi-hop causal paths, physical assays, and shared drugs. |
 | **[Genes (`/explorer/`)](https://bioassembly.github.io/halo/explorer/), [Search (`/search/`)](https://bioassembly.github.io/halo/search/), [Coverage (`/dashboard/`)](https://bioassembly.github.io/halo/dashboard/)** | Browse the full gene directory, run full-text search across records, or audit dataset release versions and coverage counts. |
-| **[Export (`/export/`)](https://bioassembly.github.io/halo/export/)** | Download the entire checksummed graph and all 31 flat research tables in TSV, JSON, JSON-LD, GraphML, Cypher, Turtle, and RO-Crate 1.1 format. |
+| **[Export (`/export/`)](https://bioassembly.github.io/halo/export/)** | Download the entire checksummed graph and all 32 flat research tables in TSV, JSON, JSON-LD, GraphML, Cypher, Turtle, and RO-Crate 1.1 format. |
 
 ---
 
 ## What data is inside
 
-HALO combines **28 open-license datasets** (all SHA-256-checked against [data/sources/manifest.json](data/sources/manifest.json)) and keeps **human evidence strictly separated from animal models**:
+HALO combines **29 open-license datasets** (all SHA-256-checked against [data/sources/manifest.json](data/sources/manifest.json)) and keeps **human evidence strictly separated from animal models**:
 
 - **Aging gene & cellular senescence lists:** GenAge Human (307 genes), CellAge (949 senescence records), CellAge Expression Signatures (1,259 signatures), SenMayo in-vivo SASP panel (125 markers), and HAGR LongevityMap (550 human genetic studies).
 - **Protein networks, biochemical pathways & empirical human perturbations:** Reactome release 98 (178 pathways, 57 original diagrams, 3,031 gene-to-reaction links), BioGRID physical interactions (32,182 assays across 6,932 pairs), SIGNOR 4.0 directed human causal signaling (2,545 protein-to-protein pairs and 325 drug-to-protein edges across 226 compounds), **Replogle 2022 genome-scale human CRISPRi Perturb-seq** (793 HALO aging genes knocked down across diploid non-cancer RPE1 and genome-wide K562 cells, with empirical SenMayo SASP shifts and 1-hop SIGNOR concordance), and **NIH LINCS L1000 human small-molecule perturbation signatures** (587 HALO clinical drugs, SIGNOR modulators, and DrugAge geroprotectors with measured human mRNA reversal, SenMayo SASP suppression, and 10-organ GTEx trade-offs).
 - **Human aging omics, cross-tissue trajectories & population genetics:** Human causal aging genetics (Timmers 2020 SMR-HEIDI, McCartney 2021 epigenetic clock GWAS, Morseburg 2025 UK Biobank), **UK Biobank Pharma Proteomics Project (Sun 2023 Nature, N=54,219)** (266 proteins, 178 primary cis-pQTL MR instruments, 94 GTEx tissue eQTL colocalizations, 196 human `Age*Sex` sex-dimorphic aging proteins), **NIH GTEx v8 cross-tissue aging DEGs** (559 organ-gene age-decade directional records across all 10 organs, flagging 72 cross-organ discordant genes), human aging mRNA (Peters 2015 whole blood/brain + Yamamoto 2022 GTEx 27 tissues), human blood plasma proteomics (Oh 2023 + UK Biobank ProtAge), DNA methylation aging and mortality CpGs (Bernabeu 2023 + Horvath 2013), and UniProtKB + AlphaFold DB v6 3D protein structures.
-- **Clinical drugs, safety & human cell types:** Open Targets 26.09 / ChEMBL drugs (653 directional clinical drugs, 314 non-oncology), indication scope, and mechanism direction, DepMap CRISPR essentiality, GTEx 10-organ expression, Human Protein Atlas 26.0 single-cell expression (155 primary human cell types), ClinicalTrials.gov v2 aging trial outcomes and stop reasons, Open Targets links to 12 age-related diseases, and NCBI ClinVar.
+- **Clinical drugs, pharmacovigilance, safety & human cell types:** Open Targets 26.09 / ChEMBL drugs (653 directional clinical drugs, 314 non-oncology), indication scope, and mechanism direction, **Open Targets 26.09 / FDA FAERS drug pharmacovigilance** (1,117 HALO compounds: 31 market withdrawals, 133 FDA Black-Box Warnings, 484 drugs with FDA FAERS post-marketing adverse-event signals, 136 ClinPGx drugs), DepMap CRISPR essentiality, GTEx 10-organ expression, Human Protein Atlas 26.0 single-cell expression (155 primary human cell types), ClinicalTrials.gov v2 aging trial outcomes and stop reasons, Open Targets links to 12 age-related diseases, and NCBI ClinVar.
 - **Strictly separated non-human models:** IMPC/MGI mouse knockouts (891 genes, distinguishing viable vs. lethal knockouts), HAGR DrugAge build 5 including NIH/NIA Interventions Testing Program (ITP) multi-site mouse trials (54 compounds, 164 cohorts), and HAGR GenDR dietary restriction orthologs (36 genes).
 
-For plain-English explanations of what each dataset measures and how to interpret it, see [docs/GUIDE.md](docs/GUIDE.md#4-all-28-data-sources-in-plain-english).
+For plain-English explanations of what each dataset measures and how to interpret it, see [docs/GUIDE.md](docs/GUIDE.md#4-all-29-data-sources-in-plain-english).
 
 ---
 
@@ -79,7 +79,10 @@ halo-aging risk-check BCL2L1 --action inhibit
 halo-aging query --non-oncology --non-essential --zero-safety --plasma-aligned --no-trial-failures
 halo-aging query --pqtl cis_pqtl --non-oncology
 
-# Preview any of the 31 exported TSV tables (such as UKB cis-pQTLs, Perturb-seq CRISPRi, GTEx aging DEGs, or LINCS L1000 drugs)
+# Balance cross-organ drug trade-offs (GTEx v8 x NIH LINCS L1000 x FDA FAERS)
+halo-aging organ-balance --anchor dexamethasone --clinical-only
+
+# Preview any of the 32 exported TSV tables (such as UKB cis-pQTLs, Perturb-seq CRISPRi, GTEx aging DEGs, LINCS L1000, or FAERS pharmacovigilance)
 halo-aging table ukb-pqtl-proteomics --limit 10
 ```
 

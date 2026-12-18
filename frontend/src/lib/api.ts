@@ -428,6 +428,32 @@ export interface LincsDrugProfile {
   aggravates_organs: string[];
 }
 
+export interface DrugPharmacovigilanceProfile {
+  compound_key: string;
+  chembl_id: string;
+  drug_type: string | null;
+  max_stage: string | null;
+  withdrawn: boolean;
+  black_box_warning: boolean;
+  warning_count: number;
+  toxicity_classes: string[];
+  warning_summary: string | null;
+  faers_total_signals: number;
+  top_faers_events: { name: string; llr: number }[];
+  pgx_variant_count: number;
+  pgx_genes: string[];
+}
+
+export interface CompactDrugPv {
+  chembl_id: string;
+  withdrawn: boolean;
+  black_box_warning: boolean;
+  toxicity_classes: string[];
+  faers_total_signals: number;
+  top_faers_events: { name: string; llr: number }[];
+  pgx_variant_count: number;
+}
+
 export interface GeneProfile {
   id: string;
   symbol: string;
@@ -617,6 +643,7 @@ export interface CrossSourceIndex {
     age_disease_proxies?: { release: string; license: string; diseases: number; genes: number; rows: number };
     tissue_aging_degs?: { release: string; license: string; rows: number; genes: number; organs: number; discordant_genes: number };
     lincs_l1000_drugs?: { release: string; license: string; compounds: number; clinical_drugs: number; signor_modulators: number; drugage_compounds: number; cross_organ_tradeoffs: number };
+    drug_pharmacovigilance?: { release: string; license: string; compounds: number; withdrawn: number; black_box_warning: number; with_faers: number; with_pgx: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];
@@ -633,6 +660,7 @@ export interface CrossSourceIndex {
   nia_itp_outcomes?: NiaItpOutcome[];
   organ_aging_signatures?: Record<string, OrganAgingSignature>;
   lincs_l1000_drugs?: Record<string, LincsDrugProfile>;
+  drug_pharmacovigilance?: Record<string, DrugPharmacovigilanceProfile>;
 }
 
 export interface SearchResponse {

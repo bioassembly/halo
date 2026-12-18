@@ -14,7 +14,7 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'methylation' | 'structure';
+type ColorMode = 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'methylation' | 'structure';
 
 const colorLegend: Record<ColorMode, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
@@ -59,6 +59,13 @@ const colorLegend: Record<ColorMode, { key: string; label: string; fill: string;
     { key: 'gtex-multi', label: 'GTEx V8 multi-tissue (3+)', fill: '#6d28d9', stroke: '#4c1d95' },
     { key: 'gtex-other', label: 'GTEx 1-2 tissues / het.', fill: '#c08218', stroke: '#895b0d' },
     { key: 'none', label: 'No aging mRNA signal', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  cross_organ: [
+    { key: 'discordant', label: 'Cross-organ discordant (flips)', fill: '#7b2cbf', stroke: '#541b85' },
+    { key: 'up-organs', label: 'Up with age (GTEx v8)', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'down-organs', label: 'Down with age (GTEx v8)', fill: '#1d6f7a', stroke: '#134d55' },
+    { key: 'mixed', label: 'Mixed decade signal', fill: '#c08218', stroke: '#895b0d' },
+    { key: 'none', label: 'Not in GTEx aging DEGs', fill: '#dce4e8', stroke: '#9aaab4' },
   ],
   methylation: [
     { key: 'mortality', label: 'All-cause mortality CpG', fill: '#c81e1e', stroke: '#8b1414' },
@@ -121,6 +128,12 @@ function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: nu
       : tx?.blood_direction === 'replicated_down' ? 'blood-down'
       : (tx?.gtex_age_tissue_count ?? 0) >= 3 ? 'gtex-multi'
       : tx ? 'gtex-other' : 'none';
+  } else if (mode === 'cross_organ') {
+    const ta = profile.tissue_aging;
+    key = ta?.discordant ? 'discordant'
+      : (ta?.up_organs.length ?? 0) > 0 ? 'up-organs'
+      : (ta?.down_organs.length ?? 0) > 0 ? 'down-organs'
+      : ta ? 'mixed' : 'none';
   } else if (mode === 'methylation') {
     const ep = profile.epigenetic_methylation;
     key = (ep?.mortality_cpgs ?? 0) > 0 ? 'mortality'
@@ -581,6 +594,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
             <option value="trials">Aging clinical trials</option>
             <option value="causal">Causal aging genetics</option>
             <option value="transcriptomics">Human aging mRNA</option>
+            <option value="cross_organ">Cross-organ aging (GTEx v8)</option>
             <option value="methylation">DNA methylation clocks &amp; mortality</option>
             <option value="structure">AlphaFold 3D structure</option>
           </select>

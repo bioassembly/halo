@@ -291,6 +291,7 @@ TOOLS = [
                 "non_oncology_only": {"type": "boolean", "default": False},
                 "zero_aggravation": {"type": "boolean", "default": False},
                 "exclude_high_risk": {"type": "boolean", "default": False},
+                "exclude_boxed_or_withdrawn": {"type": "boolean", "default": False},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
             },
         },
@@ -571,6 +572,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             non_oncology_only=bool(args.get("non_oncology_only", False)),
             zero_aggravation=bool(args.get("zero_aggravation", False)),
             exclude_high_risk=bool(args.get("exclude_high_risk", False)),
+            exclude_boxed_or_withdrawn=bool(args.get("exclude_boxed_or_withdrawn", False)),
             limit=max(1, min(100, int(args.get("limit", 20)))),
         )
 

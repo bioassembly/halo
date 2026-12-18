@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 28 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, GTEx v8 cross-tissue aging DEGs, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 29 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings, GTEx v8 cross-tissue aging DEGs, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -140,7 +140,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 28 data sources in plain English
+## 4. All 29 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -180,6 +180,7 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Open Targets Platform (26.09) | 1,060 | Drug tractability (small-molecule, antibody, PROTAC), clinical drugs, DepMap essentiality, and safety liabilities. |
 | Open Targets / ChEMBL Indications (26.09) | 255 | Separates non-oncology approved/clinical targets from oncology-only targets across all 255 clinical-stage HALO genes. |
 | Open Targets / ChEMBL Drug MoA (26.09) | 255 | Inhibitor vs. agonist directionality for clinical drugs, checked against human plasma aging and SMR direction. |
+| Open Targets / ChEMBL Drug Warnings & FDA FAERS (26.09) | 1,117 | Real-world human market withdrawals (31), FDA Black-Box Warnings (133), top FDA FAERS adverse-event signals (484 drugs), and ClinPGx pharmacogenomic variants (136 drugs) enabling shared-FAERS 2-drug overlap detection. |
 | Open Targets Age-Related Disease Proxies (26.09) | 1,155 | Strictly human genetic and clinical trial links across 559 genes and 12 major age-related diseases. |
 | Open Targets / GTEx Organ Expression (26.09) | 1,058 | Adult human baseline median TPM across 10 aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin). |
 | Human Protein Atlas Single-Cell (26.0) | 1,058 | Single-cell expression across 155 primary human cell types, Tau specificity, and toxicity-sensitive cell baselines. |

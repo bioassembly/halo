@@ -466,7 +466,15 @@ def run_benchmark() -> dict:
     # Section 6: GTEx v8 cross-tissue aging DEGs & NIH LINCS L1000 empirical drug concordance
     ta_src = payload["sources"]["tissue_aging_degs"]
     lincs_src = payload["sources"]["lincs_l1000_drugs"]
+    pv_src = payload["sources"]["drug_pharmacovigilance"]
     bal_zero = organ_drug_balance(payload, clinical_only=True, zero_aggravation=True, limit=12)
+    bal_zero_clean = organ_drug_balance(
+        payload,
+        clinical_only=True,
+        zero_aggravation=True,
+        exclude_boxed_or_withdrawn=True,
+        limit=12,
+    )
 
     signor_lincs_drugs_tested = 0
     signor_lincs_conc_edges = 0
@@ -505,6 +513,8 @@ def run_benchmark() -> dict:
     cross_organ_lincs_audit = {
         "gtex_aging_summary": ta_src,
         "lincs_summary": lincs_src,
+        "pv_summary": pv_src,
+        "zero_aggravation_clean_clinical_count": bal_zero_clean["matched"],
         "tradeoff_rate_pct": round(100.0 * lincs_src["cross_organ_tradeoffs"] / max(1, lincs_src["compounds"]), 1),
         "zero_aggravation_summary": bal_zero["summary"],
         "zero_aggravation_clinical_top": [
@@ -824,7 +834,13 @@ def render_markdown(res: dict) -> str:
         lines.append(
             f"| **{ex['anchor']}** | {', '.join(ex['anchor_aggravates'])} | {ex['clinical_partners_found']} | **{ex['top_partner'] or 'none'}**{' (non-onc)' if ex['top_partner_non_oncology'] else ''} | {', '.join(ex['top_rescued'])} | {rem} | {ex['top_combined_net']:+d} |"
         )
+    pvs = col["pv_summary"]
     lines.extend([
+        "",
+        "### 6C. Human Clinical Pharmacovigilance & FDA FAERS Grounding (Open Targets 26.09 / ChEMBL, CC0 1.0)",
+        "",
+        f"- Coverage: **{pvs['compounds']}** HALO clinical drugs, SIGNOR modulators, and LINCS compounds mapped by exact ChEMBL ID with parent-molecule fallback: **{pvs['withdrawn']}** market-withdrawn drugs, **{pvs['black_box_warning']}** FDA Black-Box Warning drugs with ChEMBL toxicity classes, **{pvs['with_faers']}** drugs with statistically significant FDA FAERS post-marketing adverse-event signals (top 12 MedDRA terms by LLR), and **{pvs['with_pgx']}** drugs with clinical pharmacogenomics (ClinPGx) variants.",
+        f"- **Chronic repurposing impact:** Adding real-world FDA Black-Box Warning and withdrawal filtering narrows zero-aggravation clinical drugs from **{col['zero_aggravation_summary']['zero_aggravation_clinical']}** broad clinical hits to **{col['zero_aggravation_clean_clinical_count']}** non-boxed, non-withdrawn clinical candidates while surfacing shared FDA FAERS post-marketing adverse-event overlaps automatically on 2-drug longevity pairs.",
         "",
         "## Reproducing This Report",
         "",

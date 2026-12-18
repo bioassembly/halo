@@ -866,6 +866,33 @@ export default function CascadeWorkbench() {
                 </div>
               );
             })()}
+            {result.summary.pharmacovigilance && (() => {
+              const pv = result.summary.pharmacovigilance;
+              return (
+                <div className="chembl-drug-note pv-note" role="note">
+                  <strong>Human clinical pharmacovigilance (Open Targets 26.09 / {pv.chembl_id}):</strong>{' '}
+                  {pv.withdrawn && <span className="org-chip org-chip-neg">Market withdrawn</span>}
+                  {pv.black_box_warning && (
+                    <>
+                      {' '}<span className="org-chip org-chip-neg">FDA Black-Box Warning</span>
+                      {pv.toxicity_classes.length > 0 ? ` (${pv.toxicity_classes.slice(0, 4).join(', ')})` : ''}
+                    </>
+                  )}
+                  {!pv.withdrawn && !pv.black_box_warning && <span>No ChEMBL withdrawal or black-box warning</span>}
+                  {pv.faers_total_signals > 0 && (
+                    <span>
+                      ; FDA FAERS ({pv.faers_total_signals} signals): {pv.top_faers_events.slice(0, 5).map(e => e.name).join(', ')}
+                    </span>
+                  )}
+                  {pv.pgx_variant_count > 0 && (
+                    <span>
+                      ; ClinPGx ({pv.pgx_variant_count} variants{pv.pgx_genes.length > 0 ? `: ${pv.pgx_genes.slice(0, 4).join(', ')}` : ''})
+                    </span>
+                  )}
+                  .
+                </div>
+              );
+            })()}
             {result.summary.organ_aging_profile && result.summary.organ_aging_profile.length > 0 && (
               <div className="organ-impact-pills" aria-label="10-organ GTEx v8 aging impact">
                 <span className="organ-impact-lbl">SIGNOR 10-organ GTEx v8 aging balance:</span>

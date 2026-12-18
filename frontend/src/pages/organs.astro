@@ -6,10 +6,10 @@ import { isPages, sitePath } from '../lib/site';
 <BaseLayout
   title="Organs & sex dimorphism | HALO"
   wide
-  description="Explore organ-specific human aging across 10 organs, UK Biobank N=54,219 human Age*Sex dimorphism vs. non-human NIA ITP outcomes, and four translational case studies."
+  description="Explore organ-specific human aging across 10 organs, UK Biobank N=54,219 human Age*Sex dimorphism vs. non-human NIA ITP outcomes, and five translational case studies."
 >
   <h1>Organs, sex dimorphism &amp; case studies</h1>
-  <p>Compare aging targets across 10 human organs, separate human Age*Sex plasma dimorphism (UKB-PPP N=54,219) from non-human mouse ITP cohorts, and inspect four reproducible translational case studies.</p>
+  <p>Compare aging targets across 10 human organs, separate human Age*Sex plasma dimorphism (UKB-PPP N=54,219) from non-human mouse ITP cohorts, and inspect five reproducible translational case studies.</p>
   <div class="organs-page"><OrganAgingWorkbench client:load /></div>
   <noscript>
     <p>Enable JavaScript for interactive organ exploration or download <a href={isPages ? sitePath('data/tissue-expression.tsv') : sitePath('api/v1/export/cross-source/tissue-expression.tsv')}>tissue-expression.tsv</a> and <a href={isPages ? sitePath('data/ukb-pqtl-proteomics.tsv') : sitePath('api/v1/export/cross-source/ukb-pqtl-proteomics.tsv')}>ukb-pqtl-proteomics.tsv</a>.</p>
@@ -120,7 +120,7 @@ import { isPages, sitePath } from '../lib/site';
   .organs-page :global(.sex-controls label) { display: grid; gap: 4px; font-weight: 600; color: var(--subtle); }
   .organs-page :global(.sex-controls .sex-check) { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 6px; }
   .organs-page :global(.cases-grid) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px;
   }
   .organs-page :global(.case-card) {
     display: flex; flex-direction: column; gap: 10px;

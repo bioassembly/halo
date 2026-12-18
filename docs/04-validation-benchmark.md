@@ -133,9 +133,9 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | Drug combination | Safety audit flag | Overlapping critical cell exposure | Warnings | Counter-aging plasma PD | DNAm clock/mortality PD |
 |---|---|---|---:|---:|---:|
 | **Navitoclax [BCL2/BCL2L1] + Dasatinib-like [SRC/ABL1]** | `high_risk` | Platelets, Cardiomyocytes, Brain neurons, Hepatocytes | 5 | 55 | 57 |
-| **sirolimus + trametinib** | `high_risk` | Cardiomyocytes, Brain neurons, Hepatocytes | 6 | 36 | 53 |
-| **ANAKINRA + sirolimus** | `high_risk` | Hepatocytes | 5 | 44 | 53 |
-| **BEMPEDOIC ACID + metformin** | `high_risk` | Brain neurons, Hepatocytes | 3 | 5 | 5 |
+| **sirolimus + trametinib** | `high_risk` | Cardiomyocytes, Brain neurons, Hepatocytes | 8 | 36 | 53 |
+| **ANAKINRA + sirolimus** | `high_risk` | Hepatocytes | 6 | 44 | 53 |
+| **BEMPEDOIC ACID + metformin** | `high_risk` | Brain neurons, Hepatocytes | 4 | 5 | 5 |
 
 ## 6. Cross-Tissue Human Aging & Empirical NIH LINCS L1000 Perturbation Audit
 
@@ -171,6 +171,11 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | **ALPELISIB** | muscle | 14 | **TORCETRAPIB** (non-onc) | muscle | None (0) | +25 |
 | **metformin** | heart, muscle | 48 | **ALECTINIB HYDROCHLORIDE** | heart, muscle | None (0) | +34 |
 | **Rapamycin** | brain, lung, muscle | 18 | **TORCETRAPIB** (non-onc) | brain, lung, muscle | kidney | +1 |
+
+### 6C. Human Clinical Pharmacovigilance & FDA FAERS Grounding (Open Targets 26.09 / ChEMBL, CC0 1.0)
+
+- Coverage: **1117** HALO clinical drugs, SIGNOR modulators, and LINCS compounds mapped by exact ChEMBL ID with parent-molecule fallback: **31** market-withdrawn drugs, **133** FDA Black-Box Warning drugs with ChEMBL toxicity classes, **484** drugs with statistically significant FDA FAERS post-marketing adverse-event signals (top 12 MedDRA terms by LLR), and **136** drugs with clinical pharmacogenomics (ClinPGx) variants.
+- **Chronic repurposing impact:** Adding real-world FDA Black-Box Warning and withdrawal filtering narrows zero-aggravation clinical drugs from **16** broad clinical hits to **15** non-boxed, non-withdrawn clinical candidates while surfacing shared FDA FAERS post-marketing adverse-event overlaps automatically on 2-drug longevity pairs.
 
 ## Reproducing This Report
 

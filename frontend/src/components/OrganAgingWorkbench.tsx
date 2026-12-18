@@ -149,6 +149,7 @@ export default function OrganAgingWorkbench() {
   const [balanceClinicalOnly, setBalanceClinicalOnly] = useState(true);
   const [balanceNonOncOnly, setBalanceNonOncOnly] = useState(false);
   const [balanceZeroAgg, setBalanceZeroAgg] = useState(false);
+  const [balanceExcludeBoxed, setBalanceExcludeBoxed] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -361,10 +362,11 @@ export default function OrganAgingWorkbench() {
       clinicalOnly: balanceClinicalOnly,
       nonOncologyOnly: balanceNonOncOnly,
       zeroAggravation: balanceZeroAgg,
+      excludeBoxedOrWithdrawn: balanceExcludeBoxed,
       search: balanceSearch,
       limit: 40,
     });
-  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceSearch]);
+  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceSearch]);
 
   const caseStats = useMemo(() => {
     const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
@@ -426,7 +428,7 @@ export default function OrganAgingWorkbench() {
           aria-selected={tab === 'cases'}
           onClick={() => { setTab('cases'); syncUrl('cases', selectedOrgan); }}
         >
-          4 translational case studies
+          5 translational case studies
         </button>
       </div>
 
@@ -753,6 +755,10 @@ export default function OrganAgingWorkbench() {
               <input type="checkbox" checked={balanceNonOncOnly} onChange={e => setBalanceNonOncOnly(e.target.checked)} />
               Non-oncology only
             </label>
+            <label className="sex-check">
+              <input type="checkbox" checked={balanceExcludeBoxed} onChange={e => setBalanceExcludeBoxed(e.target.checked)} />
+              Exclude boxed / withdrawn
+            </label>
             {!balanceAnchor && (
               <label className="sex-check">
                 <input type="checkbox" checked={balanceZeroAgg} onChange={e => setBalanceZeroAgg(e.target.checked)} />
@@ -830,9 +836,14 @@ export default function OrganAgingWorkbench() {
                             <span className={`org-risk org-risk-${hit.combo_safety_risk}`}>
                               {hit.combo_safety_risk === 'low' ? 'Low risk' : hit.combo_safety_risk === 'moderate' ? 'Caution' : 'High risk'}
                             </span>
+                            {p.pv?.withdrawn && <small><strong>Market withdrawn</strong></small>}
+                            {p.pv?.black_box_warning && <small>FDA black-box warning</small>}
+                            {hit.shared_faers_events.length > 0 && (
+                              <small><strong>Shared FAERS:</strong> {hit.shared_faers_events.slice(0, 3).join(', ')}</small>
+                            )}
                             <small>
                               {hit.overlapping_tissues.length > 0
-                                ? `Overlaps: ${hit.overlapping_tissues.join(', ')}`
+                                ? `HPA overlap: ${hit.overlapping_tissues.join(', ')}`
                                 : (p.safety_flags.length > 0 ? p.safety_flags[0] : 'No HPA tissue overlap')}
                             </small>
                           </td>
@@ -908,8 +919,11 @@ export default function OrganAgingWorkbench() {
                             </span>
                             <small>
                               SASP net {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
-                              {row.safety_flags.length > 0 ? `; ${row.safety_flags[0]}` : ''}
+                              {row.pv && row.pv.faers_total_signals > 0
+                                ? `; FAERS (${row.pv.faers_total_signals}): ${row.pv.top_faers_events.slice(0, 2).map(e => e.name).join(', ')}`
+                                : ''}
                             </small>
+                            {row.safety_flags.length > 0 && <small>{row.safety_flags[0]}</small>}
                           </td>
                           <td>
                             <button
@@ -1086,6 +1100,30 @@ export default function OrganAgingWorkbench() {
             <div className="case-actions">
               <a href={sitePath('targets/?perturbseq=sasp_suppressor')}>View {caseStats.saspDownCount} CRISPRi SASP suppressors</a>
               <a href={sitePath('targets/?pqtl=cis_pqtl&clinical=non_oncology_approved')}>Non-oncology approved with cis-pQTL</a>
+            </div>
+          </article>
+
+          <article className="case-card">
+            <span className="case-kicker">Case study 5: Cross-organ trade-offs &amp; pharmacovigilance</span>
+            <h3>Why 84.7% of aging drugs help one organ while aggravating another</h3>
+            <p>
+              Joining GTEx v8 10-organ chronological aging DEGs with 587 NIH LINCS L1000 human drug signatures reveals that 497 compounds reverse aging in at least one organ while aggravating another (for example, metformin improves adipose, brain, and immune aging while aggravating skeletal muscle and heart; dexamethasone suppresses 11 SenMayo SASP genes while aggravating brain, kidney, and adipose). Pairing cross-organ balancing with Open Targets / FDA FAERS warnings filters out market-withdrawn drugs and shared post-marketing toxicities.
+            </p>
+            <div className="case-actions">
+              <button
+                type="button"
+                className="organ-link-quiet"
+                onClick={() => { setBalanceAnchor('dexamethasone'); setTab('balance'); syncUrl('balance', selectedOrgan, 'dexamethasone'); }}
+              >
+                Balance Dexamethasone trade-offs
+              </button>
+              <button
+                type="button"
+                className="organ-link-quiet"
+                onClick={() => { setBalanceAnchor('metformin'); setTab('balance'); syncUrl('balance', selectedOrgan, 'metformin'); }}
+              >
+                Inspect Metformin muscle trade-offs
+              </button>
             </div>
           </article>
         </section>

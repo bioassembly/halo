@@ -1,5 +1,5 @@
-import type { CausalInteraction, CausalPolarity, CrossSourceIndex, DrugAgeSummary } from './api';
-import { buildLincsLookup, canonicalCompoundKey } from './enrichment';
+import type { CausalInteraction, CausalPolarity, CompactDrugPv, CrossSourceIndex, DrugAgeSummary, DrugPharmacovigilanceProfile } from './api';
+import { buildLincsLookup, canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents } from './enrichment';
 
 export type PredictedState = 'increased' | 'decreased' | 'conflicting';
 
@@ -109,6 +109,7 @@ export interface CascadeResult {
     };
     organ_aging_profile?: OrganAgingImpact[];
     lincs_empirical?: CascadeLincsEmpirical | null;
+    pharmacovigilance?: DrugPharmacovigilanceProfile | null;
     plasma_pd_readouts?: {
       measured: number;
       age_associated: number;
@@ -548,6 +549,10 @@ export function computeCausalCascade(
     }
   }
 
+  const pharmacovigilance = seedMode === 'compound' && compoundInfo
+    ? lookupDrugPv(cross, compoundInfo.compound)
+    : null;
+
   return {
     mode: seedMode,
     action: seedMode === 'gene' ? action : seedMode,
@@ -567,6 +572,7 @@ export function computeCausalCascade(
       senescence_balance: balance,
       organ_aging_profile: organAgingProfile,
       lincs_empirical: lincsEmpirical,
+      pharmacovigilance,
       plasma_pd_readouts: {
         measured: plasmaMeasured.length,
         age_associated: plasmaAgeHits.length,
@@ -661,6 +667,9 @@ export interface ComboSafetyAudit {
   shared_safety_events: string[];
   arm_a_safety_events: string[];
   arm_b_safety_events: string[];
+  shared_faers_events?: string[];
+  arm_a_pv?: CompactDrugPv | null;
+  arm_b_pv?: CompactDrugPv | null;
   trial_stops: ComboTrialStop[];
   essential_seeds: { arm_a: string[]; arm_b: string[] };
   oncology_only_seeds: { arm_a: string[]; arm_b: string[] };
@@ -967,6 +976,31 @@ function buildCombinationSafetyAudit(
     );
   }
 
+  const pvA = resA.summary.pharmacovigilance ?? null;
+  const pvB = resB.summary.pharmacovigilance ?? null;
+  const shared_faers_events = sharedFaersEvents(pvA, pvB);
+  let finalFlag = overall_flag;
+  if (pvA?.withdrawn && resA.compound) {
+    warnings.push(`Arm A drug (${resA.compound.compound}) has a ChEMBL market withdrawal warning.`);
+    finalFlag = 'high_risk';
+  }
+  if (pvB?.withdrawn && resB.compound) {
+    warnings.push(`Arm B drug (${resB.compound.compound}) has a ChEMBL market withdrawal warning.`);
+    finalFlag = 'high_risk';
+  }
+  if (pvA?.black_box_warning && resA.compound) {
+    const tox = pvA.toxicity_classes.length ? ` (${pvA.toxicity_classes.slice(0, 3).join(', ')})` : '';
+    warnings.push(`Arm A drug (${resA.compound.compound}) carries an FDA Black-Box Warning${tox}.`);
+  }
+  if (pvB?.black_box_warning && resB.compound) {
+    const tox = pvB.toxicity_classes.length ? ` (${pvB.toxicity_classes.slice(0, 3).join(', ')})` : '';
+    warnings.push(`Arm B drug (${resB.compound.compound}) carries an FDA Black-Box Warning${tox}.`);
+  }
+  if (shared_faers_events.length > 0) {
+    warnings.push(`Shared FDA FAERS post-marketing adverse-event signals on both drugs: ${shared_faers_events.slice(0, 5).join(', ')}.`);
+    if (finalFlag === 'clear') finalFlag = 'caution';
+  }
+
   const strengths: string[] = [];
   if (shared_safety_events.length === 0) {
     strengths.push('No shared Open Targets safety liabilities across Arm A and Arm B seed targets.');
@@ -993,13 +1027,16 @@ function buildCombinationSafetyAudit(
   }
 
   return {
-    overall_flag,
+    overall_flag: finalFlag,
     warnings,
     strengths,
     single_cell_exposure,
     shared_safety_events,
     arm_a_safety_events,
     arm_b_safety_events,
+    shared_faers_events,
+    arm_a_pv: compactDrugPv(pvA),
+    arm_b_pv: compactDrugPv(pvB),
     trial_stops,
     essential_seeds,
     oncology_only_seeds,

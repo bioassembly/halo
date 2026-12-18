@@ -488,5 +488,21 @@
     "license": "Public Domain (NCBI GEO GSE92742 / LINCS L1000; Enrichr consensus attribution)",
     "license_url": "https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html",
     "selection": "587 HALO compounds (246 clinical drugs, 107 SIGNOR chemical modulators, and 299 DrugAge geroprotectors) matched to NIH LINCS L1000 consensus human cell-line mRNA perturbation signatures across HALO aging genes, with precomputed empirical SenMayo SASP suppression and 10-organ GTEx v8 aging reversal vs aggravation scores (497 compounds show cross-organ trade-offs)."
+  },
+  "drug_pharmacovigilance": {
+    "title": "Open Targets 26.09 / ChEMBL human drug warnings, market withdrawals, FDA FAERS adverse events, and clinical pharmacogenomics",
+    "publisher": "Open Targets Consortium / EMBL-EBI ChEMBL / FDA FAERS / ClinPGx",
+    "build": "26.09",
+    "release_date": "2026-09-01",
+    "url": "https://platform.opentargets.org/",
+    "api_url": "https://api.platform.opentargets.org/api/v4/graphql",
+    "file": "drug_pharmacovigilance.tsv",
+    "sha256": "0b49a07dff54e406285d2c1c111f28c1905d29c6f8e697657ba723cd94e48eb9",
+    "rows": 1117,
+    "citation": "Ochoa et al. (2023), The next-generation Open Targets Platform: reimagined, redesigned, rebuilt (Nucleic Acids Research 51:D1353-D1359)",
+    "doi": "10.1093/nar/gkac1046",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "selection": "1,117 HALO clinical drugs, SIGNOR chemical modulators, and LINCS L1000 compounds matched by exact ChEMBL ID with parent-molecule fallback: 31 market-withdrawn drugs, 133 FDA Black-Box Warning drugs with ChEMBL toxicity classes, 484 drugs with statistically significant FDA FAERS post-marketing adverse-event signals (top 12 MedDRA terms by LLR), and 136 drugs with clinical pharmacogenomic (PGx) variant records."
   }
 }

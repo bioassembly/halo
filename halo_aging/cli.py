@@ -61,6 +61,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_stress.add_argument("gene", help="Human gene symbol, HALO ID or NCBI Gene ID (e.g. BCL2L1, IL1R1, FOXO3).")
     p_stress.add_argument("--action", choices=["inhibit", "activate"], default="inhibit")
+
+    p_bal = sub.add_parser(
+        "organ-balance",
+        help="Audit LINCS L1000 cross-organ aging trade-offs or find organ-balancing drug partners.",
+    )
+    p_bal.add_argument("--anchor", default="", help="Anchor drug to balance (e.g. dexamethasone, rapamycin, alpelisib).")
+    p_bal.add_argument("--organ", default="", help="Focus organ (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin).")
+    p_bal.add_argument("--clinical-only", action="store_true")
+    p_bal.add_argument("--non-oncology-only", action="store_true")
+    p_bal.add_argument("--zero-aggravation", action="store_true")
+    p_bal.add_argument("--exclude-high-risk", action="store_true")
+    p_bal.add_argument("--exclude-boxed-or-withdrawn", action="store_true")
+    p_bal.add_argument("--limit", type=int, default=15)
     return parser
 
 
@@ -179,6 +192,44 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    Mouse strategy (non-human): {bp['preclinical_mouse_strategy']}")
             if bp["compartment_warning"]:
                 print(f"    Compartment warning: {bp['compartment_warning']}")
+            if bp.get("cross_organ_discordance_note"):
+                print(f"    Cross-organ discordance: {bp['cross_organ_discordance_note']}")
+        return 0
+
+    if args.command == "organ-balance":
+        res = client.organ_drug_balance(
+            anchor=args.anchor,
+            organ=args.organ,
+            clinical_only=args.clinical_only,
+            non_oncology_only=args.non_oncology_only,
+            zero_aggravation=args.zero_aggravation,
+            exclude_high_risk=args.exclude_high_risk,
+            exclude_boxed_or_withdrawn=args.exclude_boxed_or_withdrawn,
+            limit=args.limit,
+        )
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+        elif res["mode"] == "partner_balance":
+            a = res["anchor"]
+            print(f"Anchor: {a['compound']} (rev={a['reversed_count']}, agg={a['aggravated_count']}: {', '.join(a['aggravates_organs']) or 'none'})")
+            print(f"Matched {res['matched_partners']} organ-balancing partners (showing {len(res['partners'])}):")
+            for p in res["partners"]:
+                d = p["partner"]
+                sf = f" shared_faers={p['shared_faers_events'][:3]}" if p.get("shared_faers_events") else ""
+                print(
+                    f"  + {d['compound']:24s} rescues=[{', '.join(p['rescued_organs'])}] "
+                    f"comb_agg=[{', '.join(p['combined_aggravates']) or 'none'}] net={p['combined_net']:+d} risk={p['combo_safety_risk']}{sf}"
+                )
+        else:
+            s = res["summary"]
+            print(f"Cross-organ L1000 audit: {s['cross_organ_tradeoffs']}/{s['total_compounds']} trade-offs, {s['zero_aggravation_clinical']} zero-agg clinical")
+            for r in res["rows"]:
+                pv = r.get("pv") or {}
+                pv_tag = " [WITHDRAWN]" if pv.get("withdrawn") else (" [BLACK-BOX]" if pv.get("black_box_warning") else "")
+                print(
+                    f"  {r['compound']:24s} rev={r['reversed_count']} agg={r['aggravated_count']} "
+                    f"net={r['total_organ_net']:+d} sasp={r['senmayo_net']:+d} risk={r['safety_risk']}{pv_tag}"
+                )
         return 0
 
     return 0

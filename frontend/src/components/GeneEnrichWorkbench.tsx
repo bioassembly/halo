@@ -1145,9 +1145,14 @@ export default function GeneEnrichWorkbench() {
                         {hit.is_clinical && <span className="pill pill-stage">{formatClinicalStage(hit.max_stage)}</span>}
                         {hit.catalog_sources.includes('drugage') && <span className="pill pill-crispri">DrugAge</span>}
                         {hit.bidirectional && <span className="pol-tag pol-activates">2-sided</span>}
+                        {hit.pv?.withdrawn && <span className="pill pill-high">Withdrawn</span>}
+                        {hit.pv?.black_box_warning && !hit.pv?.withdrawn && <span className="pill pill-moderate">Black-box</span>}
                       </div>
                       {hit.senmayo_net !== 0 && (
                         <small>SenMayo SASP net: {hit.senmayo_net > 0 ? `+${hit.senmayo_net} suppressed` : `${hit.senmayo_net} induced`}</small>
+                      )}
+                      {hit.pv && hit.pv.faers_total_signals > 0 && (
+                        <small>FAERS ({hit.pv.faers_total_signals}): {hit.pv.top_faers_events.slice(0, 2).map(e => e.name).join(', ')}</small>
                       )}
                     </th>
                     <td>

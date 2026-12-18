@@ -370,6 +370,7 @@ def get_organ_drug_balance(
     non_oncology_only: bool = False,
     zero_aggravation: bool = False,
     exclude_high_risk: bool = False,
+    exclude_boxed_or_withdrawn: bool = False,
     limit: int = Query(30, ge=1, le=200),
 ):
     payload, _ = cached_cross_source(DB)
@@ -382,6 +383,7 @@ def get_organ_drug_balance(
             non_oncology_only=non_oncology_only,
             zero_aggravation=zero_aggravation,
             exclude_high_risk=exclude_high_risk,
+            exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
             limit=limit,
         )
     except LookupError as exc:

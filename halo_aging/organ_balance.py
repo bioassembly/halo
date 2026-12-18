@@ -145,11 +145,20 @@ def organ_drug_balance(
     non_oncology_only: bool = False,
     zero_aggravation: bool = False,
     exclude_high_risk: bool = False,
+    exclude_boxed_or_withdrawn: bool = False,
     limit: int = 30,
 ) -> dict:
     """Audit LINCS L1000 cross-organ aging trade-offs and solve for organ-balancing partners."""
     lincs_map = payload.get("lincs_l1000_drugs") or {}
+    pv_map = payload.get("drug_pharmacovigilance") or {}
     meta_map = _compound_meta_map(payload)
+    pv_syns = {"sirolimus": "rapamycin", "rapamycin": "sirolimus", "acetylsalicylic acid": "aspirin", "aspirin": "acetylsalicylic acid"}
+
+    def _find_pv(key: str, alts: list[str], lincs_nm: str) -> dict | None:
+        for cand in [key, *alts, canonical_key(lincs_nm), pv_syns.get(key, "")]:
+            if cand and cand in pv_map:
+                return pv_map[cand]
+        return None
 
     lookup: dict[str, str] = {}
     enriched: dict[str, dict] = {}
@@ -173,18 +182,44 @@ def organ_drug_balance(
         rev = list(rec.get("reverses_organs") or ())
         agg = list(rec.get("aggravates_organs") or ())
         is_clin = "clinical" in (rec.get("catalog_sources") or ())
+        pv_rec = _find_pv(key, list(rec.get("alt_keys") or ()), rec["lincs_name"])
+        risk = m["safety_risk"] if m else "low"
+        flags = list(m["safety_flags"]) if m else []
+        if pv_rec and pv_rec.get("withdrawn"):
+            risk = "high"
+            flags = ["Market withdrawn"] + flags[:2]
+        elif pv_rec and pv_rec.get("black_box_warning"):
+            if risk == "low":
+                risk = "moderate"
+            flags = ["FDA black-box warning"] + flags[:2]
+        faers_set = {e["name"].lower(): e["name"] for e in ((pv_rec or {}).get("top_faers_events") or ())}
+        compact_pv = (
+            {
+                "chembl_id": pv_rec["chembl_id"],
+                "withdrawn": bool(pv_rec["withdrawn"]),
+                "black_box_warning": bool(pv_rec["black_box_warning"]),
+                "toxicity_classes": list(pv_rec.get("toxicity_classes") or ())[:4],
+                "faers_total_signals": int(pv_rec.get("faers_total_signals") or 0),
+                "top_faers_events": list(pv_rec.get("top_faers_events") or ())[:5],
+                "pgx_variant_count": int(pv_rec.get("pgx_variant_count") or 0),
+            }
+            if pv_rec
+            else None
+        )
         enriched[key] = {
             "compound_key": key,
             "compound": rec["halo_compound"],
             "lincs_name": rec["lincs_name"],
             "catalog_sources": list(rec.get("catalog_sources") or ()),
             "is_clinical": is_clin,
-            "max_stage": rec.get("max_stage"),
+            "max_stage": rec.get("max_stage") or (pv_rec.get("max_stage") if pv_rec else None),
             "non_oncology": bool(m["non_oncology"]) if m else False,
             "indication_scope": m["indication_scope"] if m else ("drugage" if "drugage" in (rec.get("catalog_sources") or ()) else "preclinical"),
             "targets": [t["symbol"] for t in (m["targets"] if m else ())[:4]],
-            "safety_risk": m["safety_risk"] if m else "low",
-            "safety_flags": m["safety_flags"] if m else [],
+            "safety_risk": risk,
+            "safety_flags": flags[:3],
+            "pv": compact_pv,
+            "_faers_set": faers_set,
             "_cell_peaks": m["cell_peaks"] if m else {},
             "_target_ids": {t["gene_id"] for t in (m["targets"] if m else ())},
             "senmayo_down": int(rec.get("senmayo_down") or 0),
@@ -233,6 +268,8 @@ def organ_drug_balance(
                 continue
             if exclude_high_risk and b["safety_risk"] == "high":
                 continue
+            if exclude_boxed_or_withdrawn and b["pv"] and (b["pv"]["withdrawn"] or b["pv"]["black_box_warning"]):
+                continue
             if organ_norm and b["organ_scores"].get(organ_norm, 0) < 2:
                 continue
             if a["_target_ids"] and b["_target_ids"] and (a["_target_ids"] & b["_target_ids"]):
@@ -252,8 +289,11 @@ def organ_drug_balance(
                 for ckey, clabel in _CRITICAL_HPA_CELLS
                 if a["_cell_peaks"].get(ckey, 0.0) >= 15.0 and b["_cell_peaks"].get(ckey, 0.0) >= 15.0
             ]
+            shared_faers = sorted(
+                a["_faers_set"][k] for k in (set(a["_faers_set"]) & set(b["_faers_set"]))
+            )
             worst_arm = a["safety_risk"] if risk_order[a["safety_risk"]] >= risk_order[b["safety_risk"]] else b["safety_risk"]
-            combo_risk = "high" if overlaps else worst_arm
+            combo_risk = "high" if (overlaps or (b["pv"] and b["pv"]["withdrawn"])) else ("moderate" if shared_faers and worst_arm == "low" else worst_arm)
             partners.append({
                 "partner": _public_row(b),
                 "rescued_organs": rescued,
@@ -263,11 +303,14 @@ def organ_drug_balance(
                 "combined_net": sum(comb_scores.values()),
                 "aggravated_reduction": len(agg_a) - len(comb_agg),
                 "overlapping_tissues": overlaps,
+                "shared_faers_events": shared_faers[:6],
                 "combo_safety_risk": combo_risk,
             })
         partners.sort(
             key=lambda p: (
+                bool(p["partner"]["pv"] and p["partner"]["pv"]["withdrawn"]),
                 bool(p["overlapping_tissues"]),
+                bool(p["shared_faers_events"]),
                 len(p["combined_aggravates"]),
                 -len(p["rescued_organs"]),
                 not p["partner"]["non_oncology"],
@@ -294,6 +337,8 @@ def organ_drug_balance(
         if zero_aggravation and r["aggravated_count"] > 0:
             continue
         if exclude_high_risk and r["safety_risk"] == "high":
+            continue
+        if exclude_boxed_or_withdrawn and r["pv"] and (r["pv"]["withdrawn"] or r["pv"]["black_box_warning"]):
             continue
         if organ_norm and r["organ_scores"].get(organ_norm, 0) < 2:
             continue
