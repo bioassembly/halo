@@ -1,5 +1,5 @@
-import type { CausalInteraction, CausalPolarity, CompactDrugPv, CrossSourceIndex, DrugAgeSummary, DrugPharmacovigilanceProfile } from './api';
-import { buildLincsLookup, canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents } from './enrichment';
+import type { CausalInteraction, CausalPolarity, CompactDrugPv, CrossSourceIndex, DrugAgeSummary, DrugPharmacovigilanceProfile, ExerciseConcordance } from './api';
+import { buildLincsLookup, canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents, sharedPkGenes } from './enrichment';
 
 export type PredictedState = 'increased' | 'decreased' | 'conflicting';
 
@@ -67,6 +67,7 @@ export interface CascadeLincsEmpirical {
   organ_scores: Record<string, number>;
   reverses_organs: string[];
   aggravates_organs: string[];
+  exercise_concordance?: ExerciseConcordance | null;
   concordant_genes: string[];
   discordant_genes: string[];
 }
@@ -543,6 +544,7 @@ export function computeCausalCascade(
         organ_scores: lrec.organ_scores,
         reverses_organs: lrec.reverses_organs,
         aggravates_organs: lrec.aggravates_organs,
+        exercise_concordance: lrec.exercise_concordance ?? null,
         concordant_genes: conc,
         discordant_genes: disc,
       };
@@ -668,6 +670,7 @@ export interface ComboSafetyAudit {
   arm_a_safety_events: string[];
   arm_b_safety_events: string[];
   shared_faers_events?: string[];
+  shared_pk_genes?: string[];
   arm_a_pv?: CompactDrugPv | null;
   arm_b_pv?: CompactDrugPv | null;
   trial_stops: ComboTrialStop[];
@@ -979,6 +982,7 @@ function buildCombinationSafetyAudit(
   const pvA = resA.summary.pharmacovigilance ?? null;
   const pvB = resB.summary.pharmacovigilance ?? null;
   const shared_faers_events = sharedFaersEvents(pvA, pvB);
+  const shared_pk_genes = sharedPkGenes(pvA, pvB);
   let finalFlag = overall_flag;
   if (pvA?.withdrawn && resA.compound) {
     warnings.push(`Arm A drug (${resA.compound.compound}) has a ChEMBL market withdrawal warning.`);
@@ -1000,6 +1004,12 @@ function buildCombinationSafetyAudit(
     warnings.push(`Shared FDA FAERS post-marketing adverse-event signals on both drugs: ${shared_faers_events.slice(0, 5).join(', ')}.`);
     if (finalFlag === 'clear') finalFlag = 'caution';
   }
+  if (shared_pk_genes.length > 0) {
+    warnings.push(
+      `Shared ClinPGx PK/ADME clearance or transporter genes on both drugs (${shared_pk_genes.slice(0, 6).join(', ')}); monitor drug-drug pharmacokinetic interaction and plasma exposure.`,
+    );
+    if (finalFlag === 'clear') finalFlag = 'caution';
+  }
 
   const strengths: string[] = [];
   if (shared_safety_events.length === 0) {
@@ -1007,6 +1017,9 @@ function buildCombinationSafetyAudit(
   }
   if (!single_cell_exposure.some(e => e.overlapping_risk)) {
     strengths.push('No overlapping critical single-cell toxicity exposure (>= 15 nCPM on both arms).');
+  }
+  if (pvA && pvB && shared_pk_genes.length === 0) {
+    strengths.push('No shared ClinPGx CYP450 or transporter PK genes between Arm A and Arm B.');
   }
   if (!trial_stops.some(t => t.safety_stopped > 0)) {
     strengths.push('No safety-stopped ClinicalTrials.gov aging/age-disease trials on direct seed targets.');
@@ -1035,6 +1048,7 @@ function buildCombinationSafetyAudit(
     arm_a_safety_events,
     arm_b_safety_events,
     shared_faers_events,
+    shared_pk_genes,
     arm_a_pv: compactDrugPv(pvA),
     arm_b_pv: compactDrugPv(pvB),
     trial_stops,

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
+import { downloadText } from '../lib/download';
+import { buildOrganPairDossierMarkdown } from '../lib/dossier';
 import { buildLincsLookup, canonicalCompoundKey, formatClinicalStage, formatCompoundName } from '../lib/enrichment';
 import { BALANCE_ORGANS, solveOrganDrugBalance, type BalanceOrganKey } from '../lib/organBalance';
 import { entityPath, sitePath } from '../lib/site';
@@ -150,6 +152,7 @@ export default function OrganAgingWorkbench() {
   const [balanceNonOncOnly, setBalanceNonOncOnly] = useState(false);
   const [balanceZeroAgg, setBalanceZeroAgg] = useState(false);
   const [balanceExcludeBoxed, setBalanceExcludeBoxed] = useState(false);
+  const [balanceExerciseFilter, setBalanceExerciseFilter] = useState<'all' | 'exercise_mimetic' | 'no_disuse_mimic'>('all');
 
   useEffect(() => {
     let active = true;
@@ -363,10 +366,11 @@ export default function OrganAgingWorkbench() {
       nonOncologyOnly: balanceNonOncOnly,
       zeroAggravation: balanceZeroAgg,
       excludeBoxedOrWithdrawn: balanceExcludeBoxed,
+      exerciseFilter: balanceExerciseFilter,
       search: balanceSearch,
       limit: 40,
     });
-  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceSearch]);
+  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceExerciseFilter, balanceSearch]);
 
   const caseStats = useMemo(() => {
     const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
@@ -428,7 +432,7 @@ export default function OrganAgingWorkbench() {
           aria-selected={tab === 'cases'}
           onClick={() => { setTab('cases'); syncUrl('cases', selectedOrgan); }}
         >
-          5 translational case studies
+          6 translational case studies
         </button>
       </div>
 
@@ -706,6 +710,10 @@ export default function OrganAgingWorkbench() {
               <span className="om-val">{balanceResult.summary.zero_aggravation_clinical}</span>
               <span className="om-lbl">Zero-aggravation clinical drugs</span>
             </div>
+            <div className="om-stat">
+              <span className="om-val">{balanceResult.summary.exercise_mimetics} / {balanceResult.summary.disuse_mimetics}</span>
+              <span className="om-lbl">Exercise vs. disuse mimetics (MetaMEx)</span>
+            </div>
           </div>
 
           <div className="sex-controls">
@@ -736,6 +744,14 @@ export default function OrganAgingWorkbench() {
                 {ORGANS.map(o => (
                   <option key={o.key} value={o.key}>{o.label}</option>
                 ))}
+              </select>
+            </label>
+            <label>
+              MetaMEx muscle check
+              <select value={balanceExerciseFilter} onChange={e => setBalanceExerciseFilter(e.target.value as 'all' | 'exercise_mimetic' | 'no_disuse_mimic')}>
+                <option value="all">All exercise/disuse profiles</option>
+                <option value="exercise_mimetic">Exercise mimetics only ({balanceResult.summary.exercise_mimetics})</option>
+                <option value="no_disuse_mimic">Exclude disuse mimetics</option>
               </select>
             </label>
             <label>
@@ -838,6 +854,15 @@ export default function OrganAgingWorkbench() {
                             </span>
                             {p.pv?.withdrawn && <small><strong>Market withdrawn</strong></small>}
                             {p.pv?.black_box_warning && <small>FDA black-box warning</small>}
+                            {p.exercise_concordance?.flag === 'exercise_mimetic' && (
+                              <small><strong>MetaMEx:</strong> Exercise mimetic (TR {p.exercise_concordance.tr_net >= 0 ? `+${p.exercise_concordance.tr_net}` : p.exercise_concordance.tr_net}, IN {p.exercise_concordance.in_net >= 0 ? `+${p.exercise_concordance.in_net}` : p.exercise_concordance.in_net})</small>
+                            )}
+                            {p.exercise_concordance?.flag === 'disuse_mimetic' && (
+                              <small><strong>MetaMEx caution:</strong> Mimics human inactivity (IN {p.exercise_concordance.in_net})</small>
+                            )}
+                            {hit.shared_pk_genes.length > 0 && (
+                              <small><strong>Shared PK/ADME:</strong> {hit.shared_pk_genes.slice(0, 4).join(', ')}</small>
+                            )}
                             {hit.shared_faers_events.length > 0 && (
                               <small><strong>Shared FAERS:</strong> {hit.shared_faers_events.slice(0, 3).join(', ')}</small>
                             )}
@@ -855,6 +880,23 @@ export default function OrganAgingWorkbench() {
                             ) : (
                               <span className="muted">L1000 only</span>
                             )}
+                            <small>
+                              <button
+                                type="button"
+                                className="organ-link-quiet"
+                                style={{ marginTop: '4px', padding: '2px 7px', fontSize: '.76rem' }}
+                                onClick={() => {
+                                  const slug = `${balanceResult.anchor!.compound}-${p.compound}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                                  downloadText(
+                                    buildOrganPairDossierMarkdown(balanceResult.anchor!, hit),
+                                    'text/markdown;charset=utf-8',
+                                    `halo-organ-pair-${slug}.md`,
+                                  );
+                                }}
+                              >
+                                Dossier (.md)
+                              </button>
+                            </small>
                           </td>
                         </tr>
                       );
@@ -919,6 +961,11 @@ export default function OrganAgingWorkbench() {
                             </span>
                             <small>
                               SASP net {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
+                              {row.exercise_concordance?.flag === 'exercise_mimetic'
+                                ? `; Exercise mimetic (TR ${row.exercise_concordance.tr_net >= 0 ? `+${row.exercise_concordance.tr_net}` : row.exercise_concordance.tr_net})`
+                                : row.exercise_concordance?.flag === 'disuse_mimetic'
+                                  ? `; Mimics inactivity (IN ${row.exercise_concordance.in_net})`
+                                  : ''}
                               {row.pv && row.pv.faers_total_signals > 0
                                 ? `; FAERS (${row.pv.faers_total_signals}): ${row.pv.top_faers_events.slice(0, 2).map(e => e.name).join(', ')}`
                                 : ''}
@@ -1124,6 +1171,24 @@ export default function OrganAgingWorkbench() {
               >
                 Inspect Metformin muscle trade-offs
               </button>
+            </div>
+          </article>
+
+          <article className="case-card">
+            <span className="case-kicker">Case study 6: Human exercise vs. longevity drug disuse risk</span>
+            <h3>Why mTOR, PI3K and IGF1R inhibitors mimic human skeletal-muscle inactivity</h3>
+            <p>
+              Cross-referencing 587 NIH LINCS L1000 drugs against the MetaMEx meta-analysis of 66 human skeletal-muscle clinical trials (Pillon et al., Nature Communications 2020) shows that flagship nutrient-sensing inhibitors including rapamycin (IN -5), everolimus (IN -6), temsirolimus (IN -8), LY-294002 (IN -8), and BMS-754807 (IN -10) shift aging genes in the same direction as human bed-rest inactivity. Conversely, resistance-training mimetics and anti-inactivity compounds such as resveratrol (TR +17, IN +5), fisetin (TR +15, IN +4), SB 203580 (TR +16, IN +8), and gemfibrozil (TR +10, IN +8) oppose disuse transcription and highlight why sarcopenia monitoring and exercise co-interventions matter in human longevity trials.
+            </p>
+            <div className="case-actions">
+              <button
+                type="button"
+                className="organ-link-quiet"
+                onClick={() => { setBalanceAnchor(''); setBalanceExerciseFilter('exercise_mimetic'); setTab('balance'); syncUrl('balance', selectedOrgan, ''); }}
+              >
+                Filter {balanceResult?.summary.exercise_mimetics ?? 107} exercise mimetics
+              </button>
+              <a href={sitePath('cascade/?compound=rapamycin')}>Inspect Rapamycin muscle check</a>
             </div>
           </article>
         </section>

@@ -1390,7 +1390,7 @@ async function inspectLayouts(page, base) {
     await page.getByRole('tab', {name:/Human vs\. mouse sex dimorphism/}).click();
     await page.getByRole('heading', {name:/Human plasma Age\*Sex dimorphism/}).waitFor();
     await page.getByRole('heading', {name:/Non-human mouse lifespan sex dimorphism/}).waitFor();
-    await page.getByRole('tab', {name:'5 translational case studies', exact:true}).click();
+    await page.getByRole('tab', {name:'6 translational case studies', exact:true}).click();
     await page.getByRole('heading', {name:/Why Navitoclax \(BCL2L1\) triggers human thrombocytopenia/}).waitFor();
     await page.getByRole('heading', {name:/Why 84\.7% of aging drugs help one organ while aggravating another/}).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Organs page overflows');

@@ -1009,6 +1009,16 @@ export default function GeneEnrichWorkbench() {
         </button>
       </div>
 
+      {sigResult.human_intervention_alignment && sigResult.human_intervention_alignment.some(iv => iv.concordant + iv.opposite > 0) && (
+        <p className="section-note" role="note">
+          <strong>Human intervention alignment (MetaMEx 2020 &amp; Gill 2022 OSKM):</strong>{' '}
+          {sigResult.human_intervention_alignment
+            .filter(iv => iv.concordant + iv.opposite > 0)
+            .map(iv => `${iv.label.split(' (')[0]}: ${iv.net >= 0 ? `+${iv.net}` : iv.net} (${iv.concordant} same / ${iv.opposite} opposite)`)
+            .join(' | ')}
+        </p>
+      )}
+
       {sigView === 'drugs' && (() => {
         const allRev = sigResult.reversing_compounds;
         const clinRev = allRev.filter(c => c.is_clinical);
@@ -1147,6 +1157,8 @@ export default function GeneEnrichWorkbench() {
                         {hit.bidirectional && <span className="pol-tag pol-activates">2-sided</span>}
                         {hit.pv?.withdrawn && <span className="pill pill-high">Withdrawn</span>}
                         {hit.pv?.black_box_warning && !hit.pv?.withdrawn && <span className="pill pill-moderate">Black-box</span>}
+                        {hit.exercise_concordance?.flag === 'exercise_mimetic' && <span className="pol-tag pol-activates">Exercise mimetic</span>}
+                        {hit.exercise_concordance?.flag === 'disuse_mimetic' && <span className="pill pill-high">Mimics disuse</span>}
                       </div>
                       {hit.senmayo_net !== 0 && (
                         <small>SenMayo SASP net: {hit.senmayo_net > 0 ? `+${hit.senmayo_net} suppressed` : `${hit.senmayo_net} induced`}</small>

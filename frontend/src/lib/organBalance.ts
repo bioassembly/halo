@@ -1,5 +1,5 @@
-import type { CompactDrugPv, CrossSourceIndex, GeneProfile } from './api';
-import { canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents } from './enrichment';
+import type { CompactDrugPv, CrossSourceIndex, ExerciseConcordance, GeneProfile } from './api';
+import { canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents, sharedPkGenes } from './enrichment';
 
 export const BALANCE_ORGANS = [
   'brain',
@@ -46,6 +46,7 @@ export interface OrganBalanceDrugRow {
   safety_risk: 'low' | 'moderate' | 'high';
   safety_flags: string[];
   pv: CompactDrugPv | null;
+  exercise_concordance?: ExerciseConcordance | null;
   senmayo_down: number;
   senmayo_up: number;
   senmayo_net: number;
@@ -67,6 +68,7 @@ export interface OrganBalancePartnerHit {
   aggravated_reduction: number;
   overlapping_tissues: string[];
   shared_faers_events: string[];
+  shared_pk_genes: string[];
   combo_safety_risk: 'low' | 'moderate' | 'high';
 }
 
@@ -77,6 +79,8 @@ export interface OrganBalanceSummary {
   cross_organ_tradeoffs: number;
   zero_aggravation_broad: number;
   zero_aggravation_clinical: number;
+  exercise_mimetics: number;
+  disuse_mimetics: number;
 }
 
 export interface OrganBalanceResult {
@@ -203,6 +207,7 @@ export function solveOrganDrugBalance(
     zeroAggravation?: boolean;
     excludeHighRisk?: boolean;
     excludeBoxedOrWithdrawn?: boolean;
+    exerciseFilter?: 'all' | 'exercise_mimetic' | 'no_disuse_mimic';
     search?: string;
     limit?: number;
   } = {},
@@ -260,6 +265,7 @@ export function solveOrganDrugBalance(
       safety_risk: risk,
       safety_flags: flags,
       pv,
+      exercise_concordance: rec.exercise_concordance ?? null,
       senmayo_down: rec.senmayo_down,
       senmayo_up: rec.senmayo_up,
       senmayo_net: rec.senmayo_net,
@@ -285,6 +291,8 @@ export function solveOrganDrugBalance(
     cross_organ_tradeoffs: allEntries.filter(e => e.row.reversed_count > 0 && e.row.aggravated_count > 0).length,
     zero_aggravation_broad: allEntries.filter(e => e.row.aggravated_count === 0 && e.row.reversed_count >= 2).length,
     zero_aggravation_clinical: allEntries.filter(e => e.row.is_clinical && e.row.aggravated_count === 0 && e.row.reversed_count >= 2).length,
+    exercise_mimetics: allEntries.filter(e => e.row.exercise_concordance?.flag === 'exercise_mimetic').length,
+    disuse_mimetics: allEntries.filter(e => e.row.exercise_concordance?.flag === 'disuse_mimetic').length,
   };
 
   const organNorm = (options.organ ?? '').trim().toLowerCase() as BalanceOrganKey | '';
@@ -310,6 +318,8 @@ export function solveOrganDrugBalance(
       if (options.nonOncologyOnly && !b.non_oncology) continue;
       if (options.excludeHighRisk && b.safety_risk === 'high') continue;
       if (options.excludeBoxedOrWithdrawn && b.pv && (b.pv.withdrawn || b.pv.black_box_warning)) continue;
+      if (options.exerciseFilter === 'exercise_mimetic' && b.exercise_concordance?.flag !== 'exercise_mimetic') continue;
+      if (options.exerciseFilter === 'no_disuse_mimic' && b.exercise_concordance?.flag === 'disuse_mimetic') continue;
       if (organNorm && b.organ_scores[organNorm] < 2) continue;
       if (needle && !b.compound.toLowerCase().includes(needle) && !b.lincs_name.toLowerCase().includes(needle) && !b.targets.some(t => t.toLowerCase().includes(needle))) continue;
       if (anchorEntry.targetIds.size > 0 && bEntry.targetIds.size > 0 && [...anchorEntry.targetIds].some(id => bEntry.targetIds.has(id))) continue;
@@ -338,10 +348,11 @@ export function solveOrganDrugBalance(
         }
       }
       const sFaers = sharedFaersEvents(a.pv, b.pv);
+      const sPk = sharedPkGenes(a.pv, b.pv);
       const worstArm = riskOrder[a.safety_risk] >= riskOrder[b.safety_risk] ? a.safety_risk : b.safety_risk;
       const comboRisk: 'low' | 'moderate' | 'high' = overlaps.length > 0 || b.pv?.withdrawn
         ? 'high'
-        : sFaers.length > 0 && worstArm === 'low'
+        : (sFaers.length > 0 || sPk.length > 0) && worstArm === 'low'
           ? 'moderate'
           : worstArm;
       partners.push({
@@ -354,6 +365,7 @@ export function solveOrganDrugBalance(
         aggravated_reduction: aggA.size - combAgg.length,
         overlapping_tissues: overlaps,
         shared_faers_events: sFaers.slice(0, 6),
+        shared_pk_genes: sPk.slice(0, 6),
         combo_safety_risk: comboRisk,
       });
     }
@@ -362,6 +374,7 @@ export function solveOrganDrugBalance(
       Number(Boolean(x.partner.pv?.withdrawn)) - Number(Boolean(y.partner.pv?.withdrawn))
       || Number(x.overlapping_tissues.length > 0) - Number(y.overlapping_tissues.length > 0)
       || Number(x.shared_faers_events.length > 0) - Number(y.shared_faers_events.length > 0)
+      || Number(x.shared_pk_genes.length > 0) - Number(y.shared_pk_genes.length > 0)
       || x.combined_aggravates.length - y.combined_aggravates.length
       || y.rescued_organs.length - x.rescued_organs.length
       || Number(y.partner.non_oncology) - Number(x.partner.non_oncology)
@@ -388,6 +401,8 @@ export function solveOrganDrugBalance(
       if (options.zeroAggravation && r.aggravated_count > 0) return false;
       if (options.excludeHighRisk && r.safety_risk === 'high') return false;
       if (options.excludeBoxedOrWithdrawn && r.pv && (r.pv.withdrawn || r.pv.black_box_warning)) return false;
+      if (options.exerciseFilter === 'exercise_mimetic' && r.exercise_concordance?.flag !== 'exercise_mimetic') return false;
+      if (options.exerciseFilter === 'no_disuse_mimic' && r.exercise_concordance?.flag === 'disuse_mimetic') return false;
       if (organNorm && r.organ_scores[organNorm] < 2) return false;
       if (needle && !r.compound.toLowerCase().includes(needle) && !r.lincs_name.toLowerCase().includes(needle) && !r.targets.some(t => t.toLowerCase().includes(needle))) return false;
       return true;

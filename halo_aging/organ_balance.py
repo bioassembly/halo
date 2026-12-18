@@ -34,6 +34,12 @@ _CRITICAL_HPA_CELLS = (
     ("hepatocytes", "Hepatocytes"),
 )
 
+_PK_ADME_PREFIXES = (
+    "CYP", "UGT", "SLCO", "SLC", "ABCB", "ABCG", "ABCC", "NAT",
+    "TPMT", "DPYD", "NUDT15", "COMT", "VKORC1", "G6PD", "CES",
+    "SULT", "FMO", "GST", "NR1I2", "POR",
+)
+
 _SALT_SUFFIX_RE = re.compile(
     r"\s+(?:anhydrous|hydrochloride|dihydrochloride|mesylate|dimesylate|maleate|sodium|disodium|"
     r"potassium|sulfate|citrate|carbonate|fumarate|tartrate|tosylate|calcium|acetate|benzoate|"
@@ -193,6 +199,10 @@ def organ_drug_balance(
                 risk = "moderate"
             flags = ["FDA black-box warning"] + flags[:2]
         faers_set = {e["name"].lower(): e["name"] for e in ((pv_rec or {}).get("top_faers_events") or ())}
+        pk_set = {
+            g for g in ((pv_rec or {}).get("pgx_genes") or ())
+            if g.startswith(_PK_ADME_PREFIXES)
+        }
         compact_pv = (
             {
                 "chembl_id": pv_rec["chembl_id"],
@@ -202,6 +212,7 @@ def organ_drug_balance(
                 "faers_total_signals": int(pv_rec.get("faers_total_signals") or 0),
                 "top_faers_events": list(pv_rec.get("top_faers_events") or ())[:5],
                 "pgx_variant_count": int(pv_rec.get("pgx_variant_count") or 0),
+                "pgx_genes": list(pv_rec.get("pgx_genes") or ())[:10],
             }
             if pv_rec
             else None
@@ -219,7 +230,9 @@ def organ_drug_balance(
             "safety_risk": risk,
             "safety_flags": flags[:3],
             "pv": compact_pv,
+            "exercise_concordance": rec.get("exercise_concordance"),
             "_faers_set": faers_set,
+            "_pk_set": pk_set,
             "_cell_peaks": m["cell_peaks"] if m else {},
             "_target_ids": {t["gene_id"] for t in (m["targets"] if m else ())},
             "senmayo_down": int(rec.get("senmayo_down") or 0),
@@ -241,6 +254,12 @@ def organ_drug_balance(
         "cross_organ_tradeoffs": sum(1 for r in all_rows if r["reversed_count"] > 0 and r["aggravated_count"] > 0),
         "zero_aggravation_broad": sum(1 for r in all_rows if r["aggravated_count"] == 0 and r["reversed_count"] >= 2),
         "zero_aggravation_clinical": sum(1 for r in all_rows if r["is_clinical"] and r["aggravated_count"] == 0 and r["reversed_count"] >= 2),
+        "exercise_mimetics": sum(
+            1 for r in all_rows if (r.get("exercise_concordance") or {}).get("flag") == "exercise_mimetic"
+        ),
+        "disuse_mimetics": sum(
+            1 for r in all_rows if (r.get("exercise_concordance") or {}).get("flag") == "disuse_mimetic"
+        ),
     }
 
     def _public_row(r: dict) -> dict:
@@ -292,8 +311,13 @@ def organ_drug_balance(
             shared_faers = sorted(
                 a["_faers_set"][k] for k in (set(a["_faers_set"]) & set(b["_faers_set"]))
             )
+            shared_pk = sorted(a["_pk_set"] & b["_pk_set"])
             worst_arm = a["safety_risk"] if risk_order[a["safety_risk"]] >= risk_order[b["safety_risk"]] else b["safety_risk"]
-            combo_risk = "high" if (overlaps or (b["pv"] and b["pv"]["withdrawn"])) else ("moderate" if shared_faers and worst_arm == "low" else worst_arm)
+            combo_risk = (
+                "high"
+                if (overlaps or (b["pv"] and b["pv"]["withdrawn"]))
+                else ("moderate" if (shared_faers or shared_pk) and worst_arm == "low" else worst_arm)
+            )
             partners.append({
                 "partner": _public_row(b),
                 "rescued_organs": rescued,
@@ -304,6 +328,7 @@ def organ_drug_balance(
                 "aggravated_reduction": len(agg_a) - len(comb_agg),
                 "overlapping_tissues": overlaps,
                 "shared_faers_events": shared_faers[:6],
+                "shared_pk_genes": shared_pk[:6],
                 "combo_safety_risk": combo_risk,
             })
         partners.sort(
@@ -311,6 +336,7 @@ def organ_drug_balance(
                 bool(p["partner"]["pv"] and p["partner"]["pv"]["withdrawn"]),
                 bool(p["overlapping_tissues"]),
                 bool(p["shared_faers_events"]),
+                bool(p["shared_pk_genes"]),
                 len(p["combined_aggravates"]),
                 -len(p["rescued_organs"]),
                 not p["partner"]["non_oncology"],

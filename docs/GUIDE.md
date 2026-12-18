@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 29 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings, GTEx v8 cross-tissue aging DEGs, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 31 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, GTEx v8 cross-tissue aging DEGs, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -28,7 +28,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 
 **How to explore it:**
 1. Open the [Atlas](https://bioassembly.github.io/halo/). Each dot is a human gene linked to aging (from GenAge or CellAge).
-2. Use the **`Color genes by`** menu to switch between 9 lenses (opening on *Senescence effect* by default):
+2. Use the **`Color genes by`** menu to switch between 11 lenses (opening on *Senescence effect* by default):
    - *Senescence effect* (induces vs. inhibits cellular senescence, or GenAge only)
    - *Database coverage* (in GenAge, CellAge, or both)
    - *Clinical druggability* (approved drug, clinical trial, tractable, or not yet drugged)
@@ -36,6 +36,8 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
    - *Aging clinical trials* (active/completed trials vs. safety or efficacy stops)
    - *Causal aging genetics* (human genetic studies separating damaging vs. adaptive shifts)
    - *Human aging mRNA* (replicated blood/brain gene expression changes with age)
+   - *Cross-organ aging (GTEx v8)* (highlights the 72 genes whose aging direction flips across human organs)
+   - *Human exercise & OSKM (MetaMEx / Gill 2022)* (human exercise training, physical inactivity, and partial reprogramming shifts)
    - *DNA methylation clocks & mortality* (epigenetic clock and mortality-linked genes)
    - *AlphaFold 3D structure* (well-ordered protein vs. intrinsically disordered)
 3. **Click any gene** (for example, `TP53BP1`, `MTOR`, or `IL6`) to open its **360-degree radial connection viewer** alongside the right-side **Gene Inspector card** (color-coded senescence and cell-context pills, structured GenAge / SenMayo / LongevityMap facts, direct links to full records and Markdown dossiers, and collapsible pathway, signaling, chemical, and clinical cards). You can zoom, pan, rotate, search for a partner, drag nodes, or expand to **Fullscreen**.
@@ -88,11 +90,12 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - **14x12 Age-related disease matrix:** Maps aging hallmarks to 12 major human age-related diseases (Alzheimer's, Parkinson's, coronary artery disease, heart failure, type 2 diabetes, idiopathic pulmonary fibrosis, osteoarthritis, osteoporosis, sarcopenia, chronic kidney disease, atherosclerosis, and macular degeneration) using strictly human genetic and clinical trial records.
 
 ### E2. Organ Aging, Sex Dimorphism & Case Studies (`/organs/`)
-**What it is:** A translational explorer uniting 10 human organs, human vs. mouse sex dimorphism, and 4 reproducible one-click case studies.
+**What it is:** A translational explorer uniting 10 human organs, cross-organ LINCS L1000 drug balancing, human vs. mouse sex dimorphism, and 6 reproducible one-click case studies.
 
 - **10 human organs:** Inspect GTEx organ-enriched aging targets, non-oncology clinical drugs, Oh 2023 organ plasma clocks, Yamamoto 2022 GTEx V8 age-variance genes, and UKB-PPP GTEx tissue eQTL colocalizations for Brain, Heart, Vascular, Lung, Liver, Kidney, Muscle, Adipose, Immune, and Skin.
+- **Cross-organ drug balance (587):** Audit all 587 NIH LINCS L1000 drugs against 10 GTEx v8 aging organs, filter by MetaMEx human exercise mimetics or exclude FDA boxed/withdrawn drugs, solve for organ-balancing partner pairs checked against HPA single-cell, FDA FAERS, and ClinPGx PK/ADME overlap, and download reproducible Markdown pair dossiers.
 - **Human vs. mouse sex dimorphism:** Strictly separates 196 human `Age*Sex` dimorphic plasma aging proteins (Sun 2023 UKB-PPP, N=54,219) from 54 non-human NIA ITP UM-HET3 mouse cohorts so you can plan sex-stratified human trials without conflating species.
-- **4 translational case studies:** One-click walkthroughs of the `BCL2L1` platelet toxicity trap, the 23-gene blood-mRNA vs. plasma paradox, `MTOR` feedback rebound and rescue, and separating mouse ITP hype from human cis-pQTL and empirical CRISPRi SASP hits.
+- **6 translational case studies:** One-click walkthroughs of the `BCL2L1` platelet toxicity trap, the 23-gene blood-mRNA vs. plasma paradox, `MTOR` feedback rebound and rescue, separating mouse ITP hype from human cis-pQTL and empirical CRISPRi SASP hits, 84.7% cross-organ drug trade-offs & pharmacovigilance, and why mTOR/PI3K/IGF1R inhibitors mimic human skeletal-muscle disuse.
 
 ### F. Enrichment & RNA-seq Signature Reversal (`/enrich/`)
 **What it is:** A local statistical analyzer for your own gene lists (runs 100% inside your browser; your data never leaves your computer).
@@ -140,7 +143,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 29 data sources in plain English
+## 4. All 31 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -180,7 +183,9 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Open Targets Platform (26.09) | 1,060 | Drug tractability (small-molecule, antibody, PROTAC), clinical drugs, DepMap essentiality, and safety liabilities. |
 | Open Targets / ChEMBL Indications (26.09) | 255 | Separates non-oncology approved/clinical targets from oncology-only targets across all 255 clinical-stage HALO genes. |
 | Open Targets / ChEMBL Drug MoA (26.09) | 255 | Inhibitor vs. agonist directionality for clinical drugs, checked against human plasma aging and SMR direction. |
-| Open Targets / ChEMBL Drug Warnings & FDA FAERS (26.09) | 1,117 | Real-world human market withdrawals (31), FDA Black-Box Warnings (133), top FDA FAERS adverse-event signals (484 drugs), and ClinPGx pharmacogenomic variants (136 drugs) enabling shared-FAERS 2-drug overlap detection. |
+| Open Targets / ChEMBL Drug Warnings & FDA FAERS (26.09) | 1,117 | Real-world human market withdrawals (31), FDA Black-Box Warnings (133), top FDA FAERS adverse-event signals (484 drugs), and ClinPGx pharmacogenomic variants (136 drugs) enabling shared-FAERS and shared-PK/ADME 2-drug overlap detection. |
+| MetaMEx Human Exercise & Physical Inactivity (Pillon 2020) | 1,052 | Random-effects meta-analysis across 66 human skeletal-muscle clinical trials (chronic resistance/endurance training, acute exercise, and bed-rest disuse), classifying LINCS L1000 drugs into 107 exercise mimetics vs. 83 disuse mimetics. |
+| Human OSKM Partial Reprogramming (Gill 2022 eLife) | 254 | Human dermal fibroblast genes temporarily downregulated (176), temporarily upregulated (60), or persistently expressed (18) during maturation-phase transient reprogramming. |
 | Open Targets Age-Related Disease Proxies (26.09) | 1,155 | Strictly human genetic and clinical trial links across 559 genes and 12 major age-related diseases. |
 | Open Targets / GTEx Organ Expression (26.09) | 1,058 | Adult human baseline median TPM across 10 aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin). |
 | Human Protein Atlas Single-Cell (26.0) | 1,058 | Single-cell expression across 155 primary human cell types, Tau specificity, and toxicity-sensitive cell baselines. |
@@ -233,4 +238,4 @@ halo-aging table human-aging-transcriptomics --limit 10
 
 ### AI agents (`halo-mcp`)
 
-Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 14 read-only JSON-RPC tools (including `halo.stress_test`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.
+Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 15 read-only JSON-RPC tools (including `halo.stress_test` and `halo.organ_drug_balance`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.

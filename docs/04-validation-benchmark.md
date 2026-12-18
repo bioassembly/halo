@@ -175,7 +175,28 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 ### 6C. Human Clinical Pharmacovigilance & FDA FAERS Grounding (Open Targets 26.09 / ChEMBL, CC0 1.0)
 
 - Coverage: **1117** HALO clinical drugs, SIGNOR modulators, and LINCS compounds mapped by exact ChEMBL ID with parent-molecule fallback: **31** market-withdrawn drugs, **133** FDA Black-Box Warning drugs with ChEMBL toxicity classes, **484** drugs with statistically significant FDA FAERS post-marketing adverse-event signals (top 12 MedDRA terms by LLR), and **136** drugs with clinical pharmacogenomics (ClinPGx) variants.
-- **Chronic repurposing impact:** Adding real-world FDA Black-Box Warning and withdrawal filtering narrows zero-aggravation clinical drugs from **16** broad clinical hits to **15** non-boxed, non-withdrawn clinical candidates while surfacing shared FDA FAERS post-marketing adverse-event overlaps automatically on 2-drug longevity pairs.
+- **Chronic repurposing impact:** Adding real-world FDA Black-Box Warning and withdrawal filtering narrows zero-aggravation clinical drugs from **16** broad clinical hits to **15** non-boxed, non-withdrawn clinical candidates while surfacing shared FDA FAERS post-marketing adverse-event overlaps and shared ClinPGx PK/ADME clearance/transporter genes (such as `ABCB1` and `CYP3A4`) automatically on 2-drug longevity pairs.
+
+### 6D. Human Interventional Benchmarks: MetaMEx Exercise / Inactivity & Gill 2022 OSKM Reprogramming (CC BY 4.0)
+
+- **MetaMEx human skeletal-muscle meta-analysis (Pillon et al. 2020, 66 clinical trials, CC BY 4.0):** **1052** HALO genes matched (**580** FDR < 0.05 in at least one modality: **260** chronic resistance training, **30** endurance training, **159** physical inactivity / bed-rest disuse).
+- **Human OSKM transient reprogramming (Gill et al. 2022 eLife, CC BY 4.0):** **254** HALO aging genes modulated during fibroblast Maturation Phase Transient Reprogramming (**176** temporarily downregulated, **60** temporarily upregulated, **18** persistently expressed somatic-identity genes).
+- **Empirical geroprotector vs. human muscle disuse paradox:** Crossing all 587 NIH LINCS L1000 drugs against MetaMEx identifies **107** exercise-mimetic compounds and **83** disuse-mimetic compounds. Strikingly, flagship mTOR, PI3K, IGF1R, and MEK inhibitors consistently mimic human physical inactivity (`IN <= -4`), explaining translational sarcopenia risk and highlighting resistance-training / anti-inactivity counter-interventions.
+
+| Compound | Resistance training net (conc/disc) | Physical inactivity reversal (rev/mimic) | MetaMEx classification |
+|---|---:|---:|---|
+| **BMS-754807** | -1 (13/14) | -10 (2/12) | `disuse_mimetic` |
+| **LY-294002** | -2 (8/10) | -8 (2/10) | `disuse_mimetic` |
+| **Temsirolimus** | -1 (10/11) | -8 (2/10) | `disuse_mimetic` |
+| **everolimus** | +13 (20/7) | -6 (4/10) | `disuse_mimetic` |
+| **Rapamycin** | +3 (13/10) | -5 (3/8) | `disuse_mimetic` |
+| **trametinib** | +3 (12/9) | -4 (2/6) | `disuse_mimetic` |
+| **metformin** | +6 (9/3) | +1 (3/2) | `exercise_mimetic` |
+| **Fisetin** | +15 (19/4) | +4 (7/3) | `exercise_mimetic` |
+| **Resveratrol** | +17 (20/3) | +5 (10/5) | `exercise_mimetic` |
+| **gemfibrozil** | +10 (15/5) | +8 (11/3) | `exercise_mimetic` |
+| **SB 203580** | +16 (19/3) | +8 (11/3) | `exercise_mimetic` |
+| **ESTRADIOL ACETATE** | +0 (11/11) | +11 (15/4) | `exercise_mimetic` |
 
 ## Reproducing This Report
 

@@ -14,7 +14,7 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'methylation' | 'structure';
+type ColorMode = 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'interventions' | 'methylation' | 'structure';
 
 const colorLegend: Record<ColorMode, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
@@ -66,6 +66,13 @@ const colorLegend: Record<ColorMode, { key: string; label: string; fill: string;
     { key: 'down-organs', label: 'Down with age (GTEx v8)', fill: '#1d6f7a', stroke: '#134d55' },
     { key: 'mixed', label: 'Mixed decade signal', fill: '#c08218', stroke: '#895b0d' },
     { key: 'none', label: 'Not in GTEx aging DEGs', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  interventions: [
+    { key: 'exercise-rev', label: 'Exercise reverses muscle aging', fill: '#0f766e', stroke: '#115e59' },
+    { key: 'inactivity', label: 'Human physical inactivity (IN)', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'oskm', label: 'OSKM reprogramming (Gill 2022)', fill: '#7b2cbf', stroke: '#541b85' },
+    { key: 'exercise-other', label: 'Human exercise-responsive (MetaMEx)', fill: '#2563eb', stroke: '#1d4ed8' },
+    { key: 'none', label: 'No MetaMEx / OSKM shift', fill: '#dce4e8', stroke: '#9aaab4' },
   ],
   methylation: [
     { key: 'mortality', label: 'All-cause mortality CpG', fill: '#c81e1e', stroke: '#8b1414' },
@@ -134,6 +141,14 @@ function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: nu
       : (ta?.up_organs.length ?? 0) > 0 ? 'up-organs'
       : (ta?.down_organs.length ?? 0) > 0 ? 'down-organs'
       : ta ? 'mixed' : 'none';
+  } else if (mode === 'interventions') {
+    const hiv = profile.human_interventions;
+    const mm = hiv?.metamex;
+    const rel = mm?.aging_relation ?? '';
+    key = rel.includes('reversed_by_exercise') ? 'exercise-rev'
+      : Boolean(mm?.modalities?.in) ? 'inactivity'
+      : hiv?.mptr_state ? 'oskm'
+      : mm ? 'exercise-other' : 'none';
   } else if (mode === 'methylation') {
     const ep = profile.epigenetic_methylation;
     key = (ep?.mortality_cpgs ?? 0) > 0 ? 'mortality'
@@ -595,6 +610,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
             <option value="causal">Causal aging genetics</option>
             <option value="transcriptomics">Human aging mRNA</option>
             <option value="cross_organ">Cross-organ aging (GTEx v8)</option>
+            <option value="interventions">Human exercise &amp; OSKM (MetaMEx / Gill 2022)</option>
             <option value="methylation">DNA methylation clocks &amp; mortality</option>
             <option value="structure">AlphaFold 3D structure</option>
           </select>

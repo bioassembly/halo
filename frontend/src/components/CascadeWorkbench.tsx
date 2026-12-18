@@ -16,6 +16,7 @@ import {
   type ScreenSortKey,
 } from '../lib/cascade';
 import { downloadText } from '../lib/download';
+import { buildComboDossierMarkdown } from '../lib/dossier';
 import { formatCompoundName } from '../lib/enrichment';
 import { buildSubnetworkGraphML, type GraphMLEdge, type GraphMLNode } from '../lib/graphml';
 import { atlasSelectionPath, entityPath, genePairPath, isPages, sitePath } from '../lib/site';
@@ -863,6 +864,34 @@ export default function CascadeWorkbench() {
                       )}
                     </div>
                   )}
+                  {le.exercise_concordance && (le.exercise_concordance.tr_concordant + le.exercise_concordance.tr_discordant > 0 || le.exercise_concordance.in_reverses + le.exercise_concordance.in_mimics > 0) && (() => {
+                    const ex = le.exercise_concordance;
+                    return (
+                      <div className="organ-impact-pills">
+                        <span className="organ-impact-lbl">MetaMEx human muscle check (66 trials):</span>
+                        {ex.flag === 'disuse_mimetic' && (
+                          <span className="org-chip org-chip-neg">
+                            Mimics human inactivity (IN {ex.in_net}: {ex.in_reverses} rev / {ex.in_mimics} mimic)
+                          </span>
+                        )}
+                        {ex.flag === 'exercise_mimetic' && (
+                          <span className="org-chip org-chip-pos">
+                            Exercise mimetic (TR {ex.tr_net >= 0 ? `+${ex.tr_net}` : ex.tr_net}, IN {ex.in_net >= 0 ? `+${ex.in_net}` : ex.in_net})
+                          </span>
+                        )}
+                        {ex.flag === 'opposes_training' && (
+                          <span className="org-chip org-chip-neg">
+                            Opposes resistance training (TR {ex.tr_net})
+                          </span>
+                        )}
+                        {ex.flag === 'neutral' && (
+                          <span className="org-chip org-chip-neu">
+                            TR {ex.tr_net >= 0 ? `+${ex.tr_net}` : ex.tr_net} ({ex.tr_concordant}/{ex.tr_discordant}), IN {ex.in_net >= 0 ? `+${ex.in_net}` : ex.in_net} ({ex.in_reverses} rev / {ex.in_mimics} mimic)
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })()}
@@ -1094,6 +1123,10 @@ export default function CascadeWorkbench() {
             {comboHighlightIds.length > 0 && (
               <a href={atlasSelectionPath(comboHighlightIds, true)}>Highlight overlap on Atlas</a>
             )}
+            <button type="button" onClick={() => {
+              const slug = `${comboResult.arm_a.label}-${comboResult.arm_b.label}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+              downloadText(buildComboDossierMarkdown(comboResult), 'text/markdown;charset=utf-8', `halo-combo-dossier-${slug}.md`);
+            }}>Download dossier (MD)</button>
             <button type="button" onClick={exportComboGraphML}>Download subnetwork (GraphML)</button>
             <button type="button" onClick={exportComboTsv}>Download table (TSV)</button>
             <button type="button" onClick={() => downloadText(JSON.stringify(comboResult, null, 2) + '\n', 'application/json', 'halo-combo-cascade.json')}>Download JSON</button>
@@ -1551,6 +1584,18 @@ function ComboSafetyAuditCard({
                 Arm A: {audit.arm_a_safety_events.join(', ') || 'none'}. Arm B: {audit.arm_b_safety_events.join(', ') || 'none'}.
               </span>
             ) : 'None recorded on direct seeds.'}
+          </dd>
+          <dt>FDA FAERS &amp; ClinPGx PK/ADME overlap</dt>
+          <dd>
+            {(audit.shared_pk_genes ?? []).length > 0 && (
+              <strong className="st-down">Shared PK/ADME ({(audit.shared_pk_genes ?? []).join(', ')}). </strong>
+            )}
+            {(audit.shared_faers_events ?? []).length > 0 && (
+              <span>Shared FAERS: {(audit.shared_faers_events ?? []).slice(0, 4).join(', ')}. </span>
+            )}
+            {(audit.shared_pk_genes ?? []).length === 0 && (audit.shared_faers_events ?? []).length === 0 && (
+              <span>No shared top-12 FAERS signals or ClinPGx CYP/transporter genes detected.</span>
+            )}
           </dd>
 
           <dt>ClinicalTrials.gov stops</dt>

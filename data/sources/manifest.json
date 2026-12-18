@@ -504,5 +504,41 @@
     "license": "CC0 1.0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "selection": "1,117 HALO clinical drugs, SIGNOR chemical modulators, and LINCS L1000 compounds matched by exact ChEMBL ID with parent-molecule fallback: 31 market-withdrawn drugs, 133 FDA Black-Box Warning drugs with ChEMBL toxicity classes, 484 drugs with statistically significant FDA FAERS post-marketing adverse-event signals (top 12 MedDRA terms by LLR), and 136 drugs with clinical pharmacogenomic (PGx) variant records."
+  },
+  "metamex_exercise": {
+    "title": "MetaMEx human skeletal-muscle exercise and physical inactivity meta-analysis",
+    "publisher": "Nature Communications (Pillon et al. 2020; 66 human skeletal-muscle trials)",
+    "build": "MetaMEx v1 (2020)",
+    "release_date": "2020-01-24",
+    "retrieved": "2026-12-18",
+    "url": "https://doi.org/10.1038/s41467-019-13869-w",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-019-13869-w/MediaObjects/41467_2019_13869_MOESM6_ESM.xlsx",
+    "file": "metamex_exercise.tsv",
+    "sha256": "32accbace1042924cbfaed7a1d3c3c97c038674860dd47910f3897429d430075",
+    "rows": 1052,
+    "citation": "Pillon et al. (2020), Transcriptomic profiling of skeletal muscle adaptations to exercise and inactivity (Nature Communications 11:470)",
+    "doi": "10.1038/s41467-019-13869-w",
+    "pmid": "31980607",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "1,052 of 1,060 HALO human aging genes matched to MetaMEx random-effects meta-analysis across 66 human skeletal-muscle trials: chronic resistance training (260 genes FDR < 0.05), chronic aerobic training (31), acute aerobic (155), acute resistance (231), and physical inactivity / bed-rest disuse (159), aligned to GTEx v8 muscle aging DEGs."
+  },
+  "mptr_reprogramming": {
+    "title": "Human fibroblast Maturation Phase Transient Reprogramming (OSKM) gene states",
+    "publisher": "eLife (Gill et al. 2022; Babraham Institute)",
+    "build": "eLife 2022 v2",
+    "release_date": "2022-04-08",
+    "retrieved": "2026-12-18",
+    "url": "https://doi.org/10.7554/eLife.71624",
+    "archive_url": "https://cdn.elifesciences.org/articles/71624/elife-71624-supp3-v2.xlsx",
+    "file": "mptr_reprogramming.tsv",
+    "sha256": "52c4c04f125651354eb27013a428b7231de8e3b6eba1e62ca607db5198341b1b",
+    "rows": 254,
+    "citation": "Gill et al. (2022), Multi-omic rejuvenation of human cells by maturation phase transient reprogramming (eLife 11:e71624)",
+    "doi": "10.7554/eLife.71624",
+    "pmid": "35390271",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "254 of 1,060 HALO human aging genes modulated during OSKM Maturation Phase Transient Reprogramming in human dermal fibroblasts: 176 temporarily downregulated, 60 temporarily upregulated, and 18 persistently expressed fibroblast identity genes."
   }
 }

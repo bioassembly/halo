@@ -791,6 +791,29 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         if ta and ta.get("discordant")
         else None
     )
+    hiv = prof.get("human_interventions")
+    iv_parts: list[str] = []
+    if hiv:
+        mm = hiv.get("metamex") or {}
+        mods = mm.get("modalities") or {}
+        mod_labels = [("tr", "Resistance training"), ("ta", "Endurance training"), ("in", "Physical inactivity"), ("aa", "Acute aerobic"), ("ar", "Acute resistance")]
+        sig_txts = [
+            f"{lbl} {mods[k]['logfc']:+.2f} (FDR {mods[k]['fdr']:.2g})"
+            for k, lbl in mod_labels
+            if k in mods
+        ]
+        if sig_txts:
+            rel = mm.get("aging_relation")
+            rel_txt = f" [{rel.replace('_', ' ')} vs GTEx muscle aging]" if rel else ""
+            iv_parts.append(f"MetaMEx human skeletal muscle: {', '.join(sig_txts[:3])}{rel_txt}")
+        if hiv.get("mptr_state"):
+            mptr_map = {
+                "temp_down": "temporarily downregulated during OSKM transient reprogramming",
+                "temp_up": "temporarily upregulated during OSKM transient reprogramming",
+                "persistent": "persistently expressed somatic-identity gene during OSKM reprogramming",
+            }
+            iv_parts.append(f"Gill 2022 eLife: {mptr_map.get(hiv['mptr_state'], hiv['mptr_state'])}")
+    human_intervention_note = ("; ".join(iv_parts) + ".") if iv_parts else None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -838,6 +861,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "compartment_warning": compartment_warning,
         "sex_dimorphic_note": sex_dimorphic_note,
         "cross_organ_discordance_note": cross_organ_discordance_note,
+        "human_intervention_note": human_intervention_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

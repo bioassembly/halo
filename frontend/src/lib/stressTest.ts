@@ -59,6 +59,7 @@ export interface StressTestBlueprint {
   compartment_warning: string | null;
   sex_dimorphic_note: string | null;
   cross_organ_discordance_note?: string | null;
+  human_intervention_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -801,6 +802,35 @@ export function computeTargetStressTest(
   const crossOrganDiscordanceNote = ta?.discordant
     ? `GTEx v8 age-decade DEGs show opposite chronological aging directions across human organs for ${sym} (up with age in ${ta.up_organs.join(', ')}; down with age in ${ta.down_organs.join(', ')}); prefer organ-selective delivery or monitor opposing-organ biomarkers.`
     : null;
+  const hiv = prof.human_interventions;
+  const ivParts: string[] = [];
+  if (hiv?.metamex) {
+    const mods = hiv.metamex.modalities ?? {};
+    const labels: [string, string][] = [
+      ['tr', 'Resistance training'],
+      ['ta', 'Endurance training'],
+      ['in', 'Physical inactivity'],
+      ['aa', 'Acute aerobic'],
+      ['ar', 'Acute resistance'],
+    ];
+    const sigTxts = labels
+      .filter(([k]) => Boolean(mods[k]))
+      .slice(0, 3)
+      .map(([k, lbl]) => `${lbl} ${mods[k].logfc >= 0 ? '+' : ''}${mods[k].logfc.toFixed(2)} (FDR ${mods[k].fdr < 0.001 ? mods[k].fdr.toExponential(1) : mods[k].fdr.toFixed(3)})`);
+    if (sigTxts.length) {
+      const rel = hiv.metamex.aging_relation ? ` [${hiv.metamex.aging_relation.replaceAll('_', ' ')} vs GTEx muscle aging]` : '';
+      ivParts.push(`MetaMEx human skeletal muscle: ${sigTxts.join(', ')}${rel}`);
+    }
+  }
+  if (hiv?.mptr_state) {
+    const mptrMap: Record<string, string> = {
+      temp_down: 'temporarily downregulated during OSKM transient reprogramming',
+      temp_up: 'temporarily upregulated during OSKM transient reprogramming',
+      persistent: 'persistently expressed somatic-identity gene during OSKM reprogramming',
+    };
+    ivParts.push(`Gill 2022 eLife: ${mptrMap[hiv.mptr_state] ?? hiv.mptr_state}`);
+  }
+  const humanInterventionNote = ivParts.length ? `${ivParts.join('; ')}.` : null;
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -842,6 +872,7 @@ export function computeTargetStressTest(
     compartment_warning: compartmentWarning,
     sex_dimorphic_note: sexDimorphicNote,
     cross_organ_discordance_note: crossOrganDiscordanceNote,
+    human_intervention_note: humanInterventionNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

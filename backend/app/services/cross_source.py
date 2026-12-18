@@ -51,6 +51,8 @@ CROSS_SOURCE_TABLES = (
     "tissue-aging-degs",
     "lincs-l1000-drugs",
     "drug-pharmacovigilance",
+    "metamex-exercise",
+    "mptr-reprogramming",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1193,6 +1195,103 @@ _PV_SYNONYMS = {
     "aspirin": "acetylsalicylic acid",
 }
 
+_PK_ADME_PREFIXES = (
+    "CYP", "UGT", "SLCO", "SLC", "ABCB", "ABCG", "ABCC", "NAT",
+    "TPMT", "DPYD", "NUDT15", "COMT", "VKORC1", "G6PD", "CES",
+    "SULT", "FMO", "GST", "NR1I2", "POR",
+)
+
+
+@lru_cache(maxsize=1)
+def _metamex_exercise_data() -> tuple[dict[str, dict], list[dict], dict[str, set[str]]]:
+    """Load MetaMEx CC BY 4.0 human skeletal-muscle exercise & inactivity meta-analysis."""
+    manifest = source_manifest()
+    meta = manifest.get("metamex_exercise")
+    if not meta:
+        return {}, [], {"tr_up": set(), "tr_down": set(), "ta_up": set(), "ta_down": set(), "in_up": set(), "in_down": set()}
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    sets: dict[str, set[str]] = {
+        "tr_up": set(), "tr_down": set(),
+        "ta_up": set(), "ta_down": set(),
+        "in_up": set(), "in_down": set(),
+    }
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        sym = (row.get("symbol") or "").strip().upper()
+        if not entrez or not sym:
+            continue
+        sig_mods: dict[str, dict] = {}
+        for mod in ("tr", "ta", "aa", "ar", "in"):
+            lfc_s = (row.get(f"{mod}_logfc") or "").strip()
+            fdr_s = (row.get(f"{mod}_fdr") or "").strip()
+            if not lfc_s or not fdr_s:
+                continue
+            try:
+                lfc = float(lfc_s)
+                fdr = float(fdr_s)
+            except ValueError:
+                continue
+            if fdr < 0.05:
+                sig_mods[mod] = {"logfc": round(lfc, 3), "fdr": fdr}
+                if mod in ("tr", "ta", "in"):
+                    sets[f"{mod}_{'up' if lfc > 0 else 'down'}"].add(sym)
+        if sig_mods:
+            by_entrez[entrez] = {
+                "modalities": sig_mods,
+                "gtex_muscle_aging": (row.get("gtex_muscle_aging") or "").strip() or None,
+                "aging_relation": (row.get("aging_relation") or "").strip() or None,
+            }
+    return by_entrez, raw_rows, sets
+
+
+@lru_cache(maxsize=1)
+def _mptr_reprogramming_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Gill et al. (eLife 2022, CC BY 4.0) human fibroblast OSKM transient reprogramming states."""
+    manifest = source_manifest()
+    meta = manifest.get("mptr_reprogramming")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        if not entrez:
+            continue
+        by_entrez[entrez] = {
+            "state": (row.get("mptr_state") or "").strip(),
+            "label": (row.get("state_label") or "").strip(),
+        }
+    return by_entrez, raw_rows
+
+
+def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
+    up_set = set(lincs_rec["up_genes"])
+    dn_set = set(lincs_rec["down_genes"])
+    tr_conc = len(up_set & mm_sets["tr_up"]) + len(dn_set & mm_sets["tr_down"])
+    tr_disc = len(up_set & mm_sets["tr_down"]) + len(dn_set & mm_sets["tr_up"])
+    tr_net = tr_conc - tr_disc
+    in_rev = len(up_set & mm_sets["in_down"]) + len(dn_set & mm_sets["in_up"])
+    in_mim = len(up_set & mm_sets["in_up"]) + len(dn_set & mm_sets["in_down"])
+    in_net = in_rev - in_mim
+    if in_net <= -4:
+        flag = "disuse_mimetic"
+    elif (tr_net >= 6 and in_net >= 0) or (in_net >= 5 and tr_net >= 0):
+        flag = "exercise_mimetic"
+    elif tr_net <= -6:
+        flag = "opposes_training"
+    else:
+        flag = "neutral"
+    return {
+        "tr_concordant": tr_conc,
+        "tr_discordant": tr_disc,
+        "tr_net": tr_net,
+        "in_reverses": in_rev,
+        "in_mimics": in_mim,
+        "in_net": in_net,
+        "flag": flag,
+    }
+
 
 def _lookup_pv(idx: dict, compound_name: str) -> dict | None:
     pv_map = idx.get("drug_pharmacovigilance") or {}
@@ -1213,6 +1312,14 @@ def _shared_faers(pv_a: dict | None, pv_b: dict | None) -> list[str]:
     return sorted(set_a[k] for k in (set(set_a) & set_b))
 
 
+def _shared_pk_genes(pv_a: dict | None, pv_b: dict | None) -> list[str]:
+    if not pv_a or not pv_b:
+        return []
+    pk_a = {g for g in (pv_a.get("pgx_genes") or ()) if g.startswith(_PK_ADME_PREFIXES)}
+    pk_b = {g for g in (pv_b.get("pgx_genes") or ()) if g.startswith(_PK_ADME_PREFIXES)}
+    return sorted(pk_a & pk_b)
+
+
 def _compact_pv(pv: dict | None) -> dict | None:
     if not pv:
         return None
@@ -1224,6 +1331,7 @@ def _compact_pv(pv: dict | None) -> dict | None:
         "faers_total_signals": pv["faers_total_signals"],
         "top_faers_events": pv["top_faers_events"][:5],
         "pgx_variant_count": pv["pgx_variant_count"],
+        "pgx_genes": pv["pgx_genes"][:10],
     }
 
 
@@ -1867,8 +1975,14 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     ukb_pqtl_map = _ukb_pqtl_by_entrez()
     perturbseq_map = _perturbseq_by_entrez()
     tissue_aging_map, organ_aging_sigs, tissue_aging_raw = _tissue_aging_degs_data()
-    lincs_map, _ = _lincs_l1000_data()
+    raw_lincs_map, _ = _lincs_l1000_data()
     drug_pv_map, _ = _drug_pharmacovigilance_data()
+    metamex_map, metamex_raw, metamex_sets = _metamex_exercise_data()
+    mptr_map, mptr_raw = _mptr_reprogramming_data()
+    lincs_map = {
+        k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
+        for k, v in raw_lincs_map.items()
+    }
     senmayo_by_entrez, senmayo_panel = _senmayo_data()
     disease_by_entrez, age_diseases, _ = _age_disease_proxies_data()
     causal_out_counts: Counter[str] = Counter()
@@ -1953,6 +2067,16 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["ukb_pqtl"] = ukb_pqtl_map.get(entrez)
         prof["perturbseq"] = perturbseq_map.get(entrez)
         prof["tissue_aging"] = tissue_aging_map.get(entrez)
+        mm_entry = metamex_map.get(entrez)
+        mp_entry = mptr_map.get(entrez)
+        prof["human_interventions"] = (
+            {
+                "metamex": mm_entry,
+                "mptr_state": mp_entry["state"] if mp_entry else None,
+            }
+            if (mm_entry or mp_entry)
+            else None
+        )
         prof["layer_count"] = layer_count
 
     return {
@@ -2151,6 +2275,29 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "black_box_warning": sum(1 for v in drug_pv_map.values() if v["black_box_warning"]),
                 "with_faers": sum(1 for v in drug_pv_map.values() if v["faers_total_signals"] > 0),
                 "with_pgx": sum(1 for v in drug_pv_map.values() if v["pgx_variant_count"] > 0),
+            },
+            "metamex_exercise": {
+                "release": manifest["metamex_exercise"]["build"],
+                "license": manifest["metamex_exercise"]["license"],
+                "genes": len(metamex_raw),
+                "significant_genes": len(metamex_map),
+                "tr_sig": len(metamex_sets["tr_up"]) + len(metamex_sets["tr_down"]),
+                "ta_sig": len(metamex_sets["ta_up"]) + len(metamex_sets["ta_down"]),
+                "in_sig": len(metamex_sets["in_up"]) + len(metamex_sets["in_down"]),
+                "exercise_mimetic_drugs": sum(
+                    1 for v in lincs_map.values() if v["exercise_concordance"]["flag"] == "exercise_mimetic"
+                ),
+                "disuse_mimetic_drugs": sum(
+                    1 for v in lincs_map.values() if v["exercise_concordance"]["flag"] == "disuse_mimetic"
+                ),
+            },
+            "mptr_reprogramming": {
+                "release": manifest["mptr_reprogramming"]["build"],
+                "license": manifest["mptr_reprogramming"]["license"],
+                "genes": len(mptr_raw),
+                "temp_down": sum(1 for v in mptr_map.values() if v["state"] == "temp_down"),
+                "temp_up": sum(1 for v in mptr_map.values() if v["state"] == "temp_up"),
+                "persistent": sum(1 for v in mptr_map.values() if v["state"] == "persistent"),
             },
         },
         "processes": processes,
@@ -2848,6 +2995,27 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
                 "classification": entry["classification"],
             })
 
+    # 10. Human intervention benchmark enrichment (MetaMEx exercise/inactivity + Gill 2022 OSKM)
+    human_intervention_alignment = []
+    for iv_id, iv_label, iv_cond in (
+        ("metamex_tr", "Human resistance training (MetaMEx TR, FDR < 0.05)", lambda p: "tr" in (((p.get("human_interventions") or {}).get("metamex") or {}).get("modalities") or {})),
+        ("metamex_ta", "Human endurance training (MetaMEx TA, FDR < 0.05)", lambda p: "ta" in (((p.get("human_interventions") or {}).get("metamex") or {}).get("modalities") or {})),
+        ("metamex_in", "Human physical inactivity / bed rest (MetaMEx IN, FDR < 0.05)", lambda p: "in" in (((p.get("human_interventions") or {}).get("metamex") or {}).get("modalities") or {})),
+        ("mptr_oskm", "Human OSKM partial reprogramming (Gill 2022 eLife)", lambda p: bool((p.get("human_interventions") or {}).get("mptr_state"))),
+    ):
+        bg_set = {e for e, p in profiles.items() if iv_cond(p)}
+        ov_ids = matched_entrez & bg_set
+        ov_syms = sorted(profiles[e]["symbol"] for e in ov_ids)
+        pv = _fisher_right_tail(len(ov_ids), len(bg_set), q_size, universe)
+        human_intervention_alignment.append({
+            "id": iv_id,
+            "label": iv_label,
+            "overlap": len(ov_ids),
+            "background": len(bg_set),
+            "p_value": round(pv, 6),
+            "genes": ov_syms[:12],
+        })
+
     return {
         "background": {
             "universe_size": universe,
@@ -2862,6 +3030,7 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         "genage_basis_enrichment": genage_basis_enrichment,
         "process_enrichment": process_enrichment,
         "organ_enrichment": organ_enrichment,
+        "human_intervention_alignment": human_intervention_alignment,
         "switchpoint_reactions": switchpoints_hit[:30],
         "gap_candidates_hit": gap_hits,
         "internal_causal_edges": internal_causal,
@@ -3712,6 +3881,28 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["warning_summary"], r["faers_total_signals"], r["top_faers_events"],
                 r["pgx_variant_count"], r["pgx_genes"],
             ])
+    elif table == "metamex-exercise":
+        _, raw_rows, _ = _metamex_exercise_data()
+        writer.writerow([
+            "entrez", "symbol",
+            "tr_logfc", "tr_fdr", "ta_logfc", "ta_fdr",
+            "aa_logfc", "aa_fdr", "ar_logfc", "ar_fdr",
+            "in_logfc", "in_fdr", "sig_modalities",
+            "gtex_muscle_aging", "aging_relation",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["entrez"], r["symbol"],
+                r["tr_logfc"], r["tr_fdr"], r["ta_logfc"], r["ta_fdr"],
+                r["aa_logfc"], r["aa_fdr"], r["ar_logfc"], r["ar_fdr"],
+                r["in_logfc"], r["in_fdr"], r["sig_modalities"],
+                r["gtex_muscle_aging"], r["aging_relation"],
+            ])
+    elif table == "mptr-reprogramming":
+        _, raw_rows = _mptr_reprogramming_data()
+        writer.writerow(["entrez", "symbol", "ensembl_id", "mptr_state", "state_label"])
+        for r in raw_rows:
+            writer.writerow([r["entrez"], r["symbol"], r["ensembl_id"], r["mptr_state"], r["state_label"]])
     return buf.getvalue()
 
 
@@ -4436,6 +4627,7 @@ def causal_cascade(
                 "organ_scores": lrec["organ_scores"],
                 "reverses_organs": lrec["reverses_organs"],
                 "aggravates_organs": lrec["aggravates_organs"],
+                "exercise_concordance": lrec.get("exercise_concordance"),
                 "concordant_genes": conc_genes,
                 "discordant_genes": disc_genes,
             }
@@ -4702,6 +4894,7 @@ def _build_combination_safety_audit(
     pv_a = arm_a["summary"].get("pharmacovigilance")
     pv_b = arm_b["summary"].get("pharmacovigilance")
     shared_faers = _shared_faers(pv_a, pv_b)
+    shared_pk = _shared_pk_genes(pv_a, pv_b)
     if pv_a and pv_a.get("withdrawn"):
         warnings.append(f"Arm A drug ({arm_a['compound']['compound']}) has a ChEMBL market withdrawal warning.")
         overall_flag = "high_risk"
@@ -4718,12 +4911,20 @@ def _build_combination_safety_audit(
         warnings.append(f"Shared FDA FAERS post-marketing adverse-event signals on both drugs: {', '.join(shared_faers[:5])}.")
         if overall_flag == "clear":
             overall_flag = "caution"
+    if shared_pk:
+        warnings.append(
+            f"Shared ClinPGx PK/ADME clearance or transporter genes on both drugs ({', '.join(shared_pk[:6])}); monitor drug-drug pharmacokinetic interaction and plasma exposure."
+        )
+        if overall_flag == "clear":
+            overall_flag = "caution"
 
     strengths: list[str] = []
     if not shared_safety_events:
         strengths.append("No shared Open Targets safety liabilities across Arm A and Arm B seed targets.")
     if not any(e["overlapping_risk"] for e in single_cell_exposure):
         strengths.append("No overlapping critical single-cell toxicity exposure (>= 15 nCPM on both arms).")
+    if pv_a and pv_b and not shared_pk:
+        strengths.append("No shared ClinPGx CYP450 or transporter PK genes between Arm A and Arm B.")
     if not any(t["safety_stopped"] > 0 for t in trial_stops):
         strengths.append("No safety-stopped ClinicalTrials.gov aging/age-disease trials on direct seed targets.")
     if not essential_seeds["arm_a"] and not essential_seeds["arm_b"]:
@@ -4746,6 +4947,7 @@ def _build_combination_safety_audit(
         "arm_a_safety_events": arm_a_safety_events,
         "arm_b_safety_events": arm_b_safety_events,
         "shared_faers_events": shared_faers,
+        "shared_pk_genes": shared_pk,
         "arm_a_pv": _compact_pv(pv_a),
         "arm_b_pv": _compact_pv(pv_b),
         "trial_stops": trial_stops,
@@ -6181,6 +6383,7 @@ def enrich_bidirectional_signature(
                 "senmayo_net": lrec["senmayo_net"],
                 "reverses_organs": lrec["reverses_organs"],
                 "aggravates_organs": lrec["aggravates_organs"],
+                "exercise_concordance": lrec.get("exercise_concordance"),
                 "pv": _compact_pv(_lookup_pv(idx, lrec["halo_compound"])),
             })
         lincs_empirical_compounds.sort(
@@ -6252,11 +6455,15 @@ def enrich_bidirectional_signature(
                 lbl for ckey, lbl in _ENRICH_CRITICAL_CELLS
                 if _tissue_peak(sa_ids, ckey) >= 15.0 and _tissue_peak(sb_ids, ckey) >= 15.0
             ]
-            s_faers = _shared_faers(_lookup_pv(idx, a["compound"]), _lookup_pv(idx, b["compound"]))
+            pv_a_c = _lookup_pv(idx, a["compound"])
+            pv_b_c = _lookup_pv(idx, b["compound"])
+            s_faers = _shared_faers(pv_a_c, pv_b_c)
+            s_pk = _shared_pk_genes(pv_a_c, pv_b_c)
             worst_arm = a["safety_risk"] if risk_order[a["safety_risk"]] >= risk_order[b["safety_risk"]] else b["safety_risk"]
-            combo_risk = "high" if overlaps else ("moderate" if s_faers and worst_arm == "low" else worst_arm)
+            combo_risk = "high" if overlaps else ("moderate" if (s_faers or s_pk) and worst_arm == "low" else worst_arm)
             cflags = list(dict.fromkeys(
                 [f"Overlapping {t.lower()} exposure" for t in overlaps]
+                + ([f"Shared PK/ADME: {', '.join(s_pk[:3])}"] if s_pk else [])
                 + ([f"Shared FAERS: {', '.join(s_faers[:2])}"] if s_faers else [])
                 + a["safety_flags"][:1]
                 + b["safety_flags"][:1]
@@ -6277,6 +6484,7 @@ def enrich_bidirectional_signature(
                 "safety_risk": combo_risk,
                 "overlapping_tissues": overlaps,
                 "shared_faers_events": s_faers[:6],
+                "shared_pk_genes": s_pk[:6],
                 "safety_flags": cflags,
             })
     raw_combos.sort(
@@ -6305,6 +6513,39 @@ def enrich_bidirectional_signature(
         used_counts[combo["drug_b"]] += 1
         reversing_combinations.append(combo)
 
+    # Directional alignment of user Up/Down signature against human interventions (MetaMEx & Gill 2022)
+    _, _, mm_sets = _metamex_exercise_data()
+    iv_bi: list[dict] = []
+    for iv_id, iv_label, up_ref, dn_ref in (
+        ("metamex_tr", "Human resistance training (MetaMEx TR)", mm_sets["tr_up"], mm_sets["tr_down"]),
+        ("metamex_ta", "Human endurance training (MetaMEx TA)", mm_sets["ta_up"], mm_sets["ta_down"]),
+        ("metamex_in", "Human physical inactivity (MetaMEx IN)", mm_sets["in_up"], mm_sets["in_down"]),
+    ):
+        same = sorted((pure_up_syms & up_ref) | (pure_down_syms & dn_ref))
+        opp = sorted((pure_up_syms & dn_ref) | (pure_down_syms & up_ref))
+        iv_bi.append({
+            "id": iv_id,
+            "label": iv_label,
+            "concordant": len(same),
+            "opposite": len(opp),
+            "net": len(same) - len(opp),
+            "concordant_genes": same[:8],
+            "opposite_genes": opp[:8],
+        })
+    mptr_up_ref = {p["symbol"].upper() for p in idx["gene_profiles"].values() if (p.get("human_interventions") or {}).get("mptr_state") == "temp_up"}
+    mptr_dn_ref = {p["symbol"].upper() for p in idx["gene_profiles"].values() if (p.get("human_interventions") or {}).get("mptr_state") == "temp_down"}
+    mptr_same = sorted((pure_up_syms & mptr_up_ref) | (pure_down_syms & mptr_dn_ref))
+    mptr_opp = sorted((pure_up_syms & mptr_dn_ref) | (pure_down_syms & mptr_up_ref))
+    iv_bi.append({
+        "id": "mptr_oskm",
+        "label": "Human OSKM partial reprogramming (Gill 2022)",
+        "concordant": len(mptr_same),
+        "opposite": len(mptr_opp),
+        "net": len(mptr_same) - len(mptr_opp),
+        "concordant_genes": mptr_same[:8],
+        "opposite_genes": mptr_opp[:8],
+    })
+
     return {
         "background": up_enr["background"],
         "summary": {
@@ -6322,6 +6563,7 @@ def enrich_bidirectional_signature(
             "lincs_empirical_found": len(lincs_empirical_compounds),
             "master_regulators_found": len(master_regulators),
         },
+        "human_intervention_alignment": iv_bi,
         "up_enrichment": {
             "senescence": up_enr["senescence_enrichment"],
             "processes": [r for r in up_enr["process_enrichment"] if r["overlap"] > 0],

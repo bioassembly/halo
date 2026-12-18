@@ -128,6 +128,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "tissue-aging-degs": 559,
         "lincs-l1000-drugs": 587,
         "drug-pharmacovigilance": 1117,
+        "metamex-exercise": 1052,
+        "mptr-reprogramming": 254,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -1135,3 +1137,24 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
         not (r["pv"] and (r["pv"]["withdrawn"] or r["pv"]["black_box_warning"]))
         for r in clean_bal["rows"]
     )
+
+    # MetaMEx human exercise/inactivity + Gill 2022 OSKM reprogramming + ClinPGx shared PK/ADME pillar
+    assert cs["sources"]["metamex_exercise"]["genes"] == 1052
+    assert cs["sources"]["metamex_exercise"]["exercise_mimetic_drugs"] >= 90
+    assert cs["sources"]["metamex_exercise"]["disuse_mimetic_drugs"] >= 70
+    assert cs["sources"]["mptr_reprogramming"]["genes"] == 254
+    assert rap["summary"]["lincs_empirical"]["exercise_concordance"]["flag"] == "disuse_mimetic"
+    assert rap["summary"]["lincs_empirical"]["exercise_concordance"]["in_net"] <= -4
+
+    combo_pk = client.get(
+        "/api/v1/cascade/combo",
+        params={"a_compound": "sirolimus", "b_compound": "tamoxifen", "depth": 2},
+    ).json()
+    assert "CYP3A4" in combo_pk["safety_audit"]["shared_pk_genes"]
+    assert "ABCB1" in combo_pk["safety_audit"]["shared_pk_genes"]
+    assert any("ClinPGx PK/ADME" in w for w in combo_pk["safety_audit"]["warnings"])
+
+    ckb_st = client.get("/api/v1/targets/CKB/risk-check", params={"action": "activate"}).json()
+    assert "MetaMEx" in (ckb_st["blueprint"]["human_intervention_note"] or "")
+    assert "reversed by exercise" in (ckb_st["blueprint"]["human_intervention_note"] or "")
+    assert "human_intervention_alignment" in sig and len(sig["human_intervention_alignment"]) == 4

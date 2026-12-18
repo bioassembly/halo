@@ -514,7 +514,30 @@ def run_benchmark() -> dict:
         "gtex_aging_summary": ta_src,
         "lincs_summary": lincs_src,
         "pv_summary": pv_src,
+        "metamex_summary": payload["sources"]["metamex_exercise"],
+        "mptr_summary": payload["sources"]["mptr_reprogramming"],
         "zero_aggravation_clean_clinical_count": bal_zero_clean["matched"],
+        "exercise_exemplars": [
+            {
+                "compound": r["halo_compound"],
+                "tr_net": r["exercise_concordance"]["tr_net"],
+                "tr_conc": r["exercise_concordance"]["tr_concordant"],
+                "tr_disc": r["exercise_concordance"]["tr_discordant"],
+                "in_net": r["exercise_concordance"]["in_net"],
+                "in_rev": r["exercise_concordance"]["in_reverses"],
+                "in_mim": r["exercise_concordance"]["in_mimics"],
+                "flag": r["exercise_concordance"]["flag"],
+            }
+            for r in sorted(
+                (payload.get("lincs_l1000_drugs") or {}).values(),
+                key=lambda x: x["halo_compound"].lower(),
+            )
+            if r["halo_compound"].lower() in {
+                "rapamycin", "everolimus", "temsirolimus", "ly-294002",
+                "bms-754807", "trametinib", "metformin", "resveratrol",
+                "fisetin", "sb 203580", "gemfibrozil", "estradiol acetate",
+            }
+        ],
         "tradeoff_rate_pct": round(100.0 * lincs_src["cross_organ_tradeoffs"] / max(1, lincs_src["compounds"]), 1),
         "zero_aggravation_summary": bal_zero["summary"],
         "zero_aggravation_clinical_top": [
@@ -840,7 +863,22 @@ def render_markdown(res: dict) -> str:
         "### 6C. Human Clinical Pharmacovigilance & FDA FAERS Grounding (Open Targets 26.09 / ChEMBL, CC0 1.0)",
         "",
         f"- Coverage: **{pvs['compounds']}** HALO clinical drugs, SIGNOR modulators, and LINCS compounds mapped by exact ChEMBL ID with parent-molecule fallback: **{pvs['withdrawn']}** market-withdrawn drugs, **{pvs['black_box_warning']}** FDA Black-Box Warning drugs with ChEMBL toxicity classes, **{pvs['with_faers']}** drugs with statistically significant FDA FAERS post-marketing adverse-event signals (top 12 MedDRA terms by LLR), and **{pvs['with_pgx']}** drugs with clinical pharmacogenomics (ClinPGx) variants.",
-        f"- **Chronic repurposing impact:** Adding real-world FDA Black-Box Warning and withdrawal filtering narrows zero-aggravation clinical drugs from **{col['zero_aggravation_summary']['zero_aggravation_clinical']}** broad clinical hits to **{col['zero_aggravation_clean_clinical_count']}** non-boxed, non-withdrawn clinical candidates while surfacing shared FDA FAERS post-marketing adverse-event overlaps automatically on 2-drug longevity pairs.",
+        f"- **Chronic repurposing impact:** Adding real-world FDA Black-Box Warning and withdrawal filtering narrows zero-aggravation clinical drugs from **{col['zero_aggravation_summary']['zero_aggravation_clinical']}** broad clinical hits to **{col['zero_aggravation_clean_clinical_count']}** non-boxed, non-withdrawn clinical candidates while surfacing shared FDA FAERS post-marketing adverse-event overlaps and shared ClinPGx PK/ADME clearance/transporter genes (such as `ABCB1` and `CYP3A4`) automatically on 2-drug longevity pairs.",
+        "",
+        "### 6D. Human Interventional Benchmarks: MetaMEx Exercise / Inactivity & Gill 2022 OSKM Reprogramming (CC BY 4.0)",
+        "",
+        f"- **MetaMEx human skeletal-muscle meta-analysis (Pillon et al. 2020, 66 clinical trials, CC BY 4.0):** **{col['metamex_summary']['genes']}** HALO genes matched (**{col['metamex_summary']['significant_genes']}** FDR < 0.05 in at least one modality: **{col['metamex_summary']['tr_sig']}** chronic resistance training, **{col['metamex_summary']['ta_sig']}** endurance training, **{col['metamex_summary']['in_sig']}** physical inactivity / bed-rest disuse).",
+        f"- **Human OSKM transient reprogramming (Gill et al. 2022 eLife, CC BY 4.0):** **{col['mptr_summary']['genes']}** HALO aging genes modulated during fibroblast Maturation Phase Transient Reprogramming (**{col['mptr_summary']['temp_down']}** temporarily downregulated, **{col['mptr_summary']['temp_up']}** temporarily upregulated, **{col['mptr_summary']['persistent']}** persistently expressed somatic-identity genes).",
+        f"- **Empirical geroprotector vs. human muscle disuse paradox:** Crossing all 587 NIH LINCS L1000 drugs against MetaMEx identifies **{col['metamex_summary']['exercise_mimetic_drugs']}** exercise-mimetic compounds and **{col['metamex_summary']['disuse_mimetic_drugs']}** disuse-mimetic compounds. Strikingly, flagship mTOR, PI3K, IGF1R, and MEK inhibitors consistently mimic human physical inactivity (`IN <= -4`), explaining translational sarcopenia risk and highlighting resistance-training / anti-inactivity counter-interventions.",
+        "",
+        "| Compound | Resistance training net (conc/disc) | Physical inactivity reversal (rev/mimic) | MetaMEx classification |",
+        "|---|---:|---:|---|",
+    ])
+    for ex in sorted(col["exercise_exemplars"], key=lambda r: r["in_net"]):
+        lines.append(
+            f"| **{ex['compound']}** | {ex['tr_net']:+d} ({ex['tr_conc']}/{ex['tr_disc']}) | {ex['in_net']:+d} ({ex['in_rev']}/{ex['in_mim']}) | `{ex['flag']}` |"
+        )
+    lines.extend([
         "",
         "## Reproducing This Report",
         "",

@@ -1266,6 +1266,11 @@ export default function EntityIsland() {
                   <strong>Cross-organ aging discordance (GTEx v8):</strong> {stressResult.blueprint.cross_organ_discordance_note}
                 </p>
               )}
+              {stressResult.blueprint.human_intervention_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#f2f9f7', borderColor: '#b7dfd5', color: '#134e4a' }}>
+                  <strong>Human interventional benchmarks (MetaMEx 2020 &amp; Gill 2022):</strong> {stressResult.blueprint.human_intervention_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

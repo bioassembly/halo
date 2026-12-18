@@ -1,5 +1,7 @@
 import type { CrossSourceIndex, GeneProfile } from './api';
+import type { ComboCascadeResult } from './cascade';
 import { computeCrosstalkAnalysis } from './crosstalk';
+import { BALANCE_ORGANS, type OrganBalanceDrugRow, type OrganBalancePartnerHit } from './organBalance';
 import { computeTargetStressTest } from './stressTest';
 
 export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymbol: string): { symbol: string; markdown: string } | null {
@@ -331,6 +333,9 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.compartment_warning) {
       lines.push(`- **Compartment warning:** ${bp.compartment_warning}`);
     }
+    if (bp.human_intervention_note) {
+      lines.push(`- **Human interventional benchmarks (MetaMEx 2020 & Gill 2022):** ${bp.human_intervention_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,
@@ -341,4 +346,157 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
   }
 
   return { symbol: sym, markdown: lines.join('\n') };
+}
+
+function fmtSigned(n: number): string {
+  return n > 0 ? `+${n}` : `${n}`;
+}
+
+export function buildComboDossierMarkdown(combo: ComboCascadeResult): string {
+  const sa = combo.safety_audit;
+  const aLincs = combo.arm_a.summary.lincs_empirical;
+  const bLincs = combo.arm_b.summary.lincs_empirical;
+  const lines: string[] = [
+    `# HALO Translational Combination Dossier: ${combo.arm_a.label} + ${combo.arm_b.label}`,
+    '',
+    `- **Overall 3-pillar human safety verdict:** ${sa.overall_flag.replaceAll('_', ' ').toUpperCase()}`,
+    `- **Signaling scope:** ${combo.depth}-hop SIGNOR 4.0 (${combo.direct_only ? 'direct edges only' : 'all curated causal edges'})`,
+    `- **Union aging genes reached:** ${combo.summary.union_genes} (${combo.summary.convergent} convergent, ${combo.summary.opposing} opposing, ${combo.summary.only_a} Arm A only, ${combo.summary.only_b} Arm B only)`,
+    `- **Feedback-loop interception:** Arm B intercepts ${combo.summary.loops_a_intercepted_by_b} Arm A loops; Arm A intercepts ${combo.summary.loops_b_intercepted_by_a} Arm B loops`,
+    `- **Reactome hallmark expansion:** ${combo.hallmark_expansion.total_union} processes (${combo.hallmark_expansion.shared.length} shared, ${combo.hallmark_expansion.only_a.length} Arm A only, ${combo.hallmark_expansion.only_b.length} Arm B only)`,
+    '',
+    '## 1. Three-Pillar Human Combination Safety Audit',
+    '',
+  ];
+
+  if (sa.warnings.length) {
+    lines.push('### Safety & Pharmacokinetic Warnings', '');
+    for (const w of sa.warnings) lines.push(`- ${w}`);
+    lines.push('');
+  }
+  if (sa.strengths.length) {
+    lines.push('### Safety Strengths & Readiness', '');
+    for (const s of sa.strengths) lines.push(`- ${s}`);
+    lines.push('');
+  }
+
+  lines.push('### Pillar 1: Critical Human Single-Cell Exposure (HPA 26.0)', '');
+  lines.push('| Cell type | Arm A peak (nCPM) | Arm B peak (nCPM) | Overlap risk | Severity |');
+  lines.push('| --- | --- | --- | --- | --- |');
+  for (const row of sa.single_cell_exposure) {
+    const aTxt = row.arm_a_gene ? `${row.arm_a_gene} (${row.arm_a_max_ncpm.toFixed(1)})` : '0.0';
+    const bTxt = row.arm_b_gene ? `${row.arm_b_gene} (${row.arm_b_max_ncpm.toFixed(1)})` : '0.0';
+    lines.push(`| ${row.label} | ${aTxt} | ${bTxt} | ${row.overlapping_risk ? 'YES' : 'no'} | ${row.severity} |`);
+  }
+
+  lines.push('', '### Pillar 2: Post-Marketing FDA FAERS & Regulatory Warnings (Open Targets 26.09 / ChEMBL)', '');
+  lines.push(`- **Shared FDA FAERS signals:** ${(sa.shared_faers_events ?? []).length ? (sa.shared_faers_events ?? []).join(', ') : 'None in top-12 per-drug FAERS profiles'}`);
+  if (sa.arm_a_pv) {
+    lines.push(`- **Arm A (${sa.arm_a_pv.chembl_id}):** withdrawn=${sa.arm_a_pv.withdrawn ? 'YES' : 'no'}, black-box=${sa.arm_a_pv.black_box_warning ? 'YES' : 'no'}, FAERS signals=${sa.arm_a_pv.faers_total_signals}, ClinPGx variants=${sa.arm_a_pv.pgx_variant_count}`);
+  }
+  if (sa.arm_b_pv) {
+    lines.push(`- **Arm B (${sa.arm_b_pv.chembl_id}):** withdrawn=${sa.arm_b_pv.withdrawn ? 'YES' : 'no'}, black-box=${sa.arm_b_pv.black_box_warning ? 'YES' : 'no'}, FAERS signals=${sa.arm_b_pv.faers_total_signals}, ClinPGx variants=${sa.arm_b_pv.pgx_variant_count}`);
+  }
+
+  lines.push('', '### Pillar 3: Pharmacogenomic / PK Clearance & Transporter Overlap (ClinPGx)', '');
+  lines.push(`- **Shared PK/ADME genes:** ${(sa.shared_pk_genes ?? []).length ? (sa.shared_pk_genes ?? []).join(', ') : 'None detected across ClinPGx CYP/UGT/transporter records'}`);
+
+  if (aLincs || bLincs) {
+    lines.push('', '## 2. Empirical Human Cell-Line Grounding (NIH LINCS L1000 x GTEx v8 x MetaMEx)', '');
+    for (const [tag, lbl, rec] of [
+      ['Arm A', combo.arm_a.label, aLincs],
+      ['Arm B', combo.arm_b.label, bLincs],
+    ] as const) {
+      if (!rec) continue;
+      const ex = rec.exercise_concordance;
+      const exTxt = ex
+        ? `; MetaMEx exercise/disuse: TR ${fmtSigned(ex.tr_net)} (${ex.tr_concordant}/${ex.tr_discordant}), Inactivity reversal ${fmtSigned(ex.in_net)} (${ex.in_reverses} rev / ${ex.in_mimics} mimic) [${ex.flag.replaceAll('_', ' ')}]`
+        : '';
+      lines.push(
+        `- **${tag} (${lbl} / L1000 ${rec.lincs_name}):** reverses [${rec.reverses_organs.join(', ') || 'none'}], aggravates [${rec.aggravates_organs.join(', ') || 'none'}], SenMayo SASP net ${fmtSigned(rec.senmayo_net)}${exTxt}`,
+      );
+    }
+  }
+
+  lines.push('', '## 3. Human Clinical Trial Pharmacodynamic (PD) Biomarkers', '');
+  const plasma = sa.trial_pd_readouts.counter_aging_plasma.slice(0, 12);
+  if (plasma.length) {
+    lines.push('### Counter-Aging Circulating Plasma Proteins (Oh 2023 / UKB ProtAge)', '');
+    lines.push('| Gene | Predicted state | Plasma age trend | Organ clock | UKB ProtAge |');
+    lines.push('| --- | --- | --- | --- | --- |');
+    for (const p of plasma) {
+      lines.push(`| ${p.symbol} | ${p.state} | ${p.plasma_direction} | ${p.organ_clock ?? 'systemic'} | ${p.protage ? 'yes' : 'no'} |`);
+    }
+    lines.push('');
+  }
+  const dnam = sa.trial_pd_readouts.mortality_or_clock_dnam.slice(0, 10);
+  if (dnam.length) {
+    lines.push('### DNA Methylation Mortality & Clock Genes (Bernabeu 2023 / Horvath 2013)', '');
+    lines.push('| Gene | Mortality CpGs | Horvath CpGs | cAge clock probes |');
+    lines.push('| --- | ---: | ---: | ---: |');
+    for (const d of dnam) {
+      lines.push(`| ${d.symbol} | ${d.mortality_cpgs} | ${d.horvath_cpgs} | ${d.cage_clock_count} |`);
+    }
+    lines.push('');
+  }
+
+  lines.push(
+    '---',
+    'Generated locally by HALO (https://bioassembly.github.io/halo/). Primary open sources: SIGNOR 4.0 (CC BY 4.0), Human Protein Atlas 26.0 (CC BY 4.0), Open Targets 26.09 / ChEMBL / FAERS / ClinPGx (CC0 1.0), GTEx v8 (CC BY 4.0), NIH LINCS L1000 (Public Domain), MetaMEx (Pillon et al., Nature Communications 2020, DOI: 10.1038/s41467-019-13869-w, CC BY 4.0), Gill et al. (eLife 2022, DOI: 10.7554/eLife.71624, CC BY 4.0), Oh et al. (Nature 2023, CC BY 4.0), Bernabeu et al. (Genome Medicine 2023, CC BY 4.0).',
+  );
+  return lines.join('\n') + '\n';
+}
+
+export function buildOrganPairDossierMarkdown(
+  anchor: OrganBalanceDrugRow,
+  hit: OrganBalancePartnerHit,
+): string {
+  const b = hit.partner;
+  const lines: string[] = [
+    `# HALO Cross-Organ Balancing Pair Dossier: ${anchor.compound} + ${b.compound}`,
+    '',
+    `- **Anchor:** ${anchor.compound} (reverses ${anchor.reversed_count} organs, aggravates ${anchor.aggravated_count}: ${anchor.aggravates_organs.join(', ') || 'none'})`,
+    `- **Partner:** ${b.compound} (${b.max_stage ?? b.indication_scope}; targets: ${b.targets.join(', ') || 'LINCS-profiled'})`,
+    `- **Organs rescued:** ${hit.rescued_organs.join(', ') || 'none'} (aggravated organ count reduced by ${hit.aggravated_reduction})`,
+    `- **Combined profile:** reverses ${hit.combined_reverses.length} organs (${hit.combined_reverses.join(', ') || 'none'}), aggravates ${hit.combined_aggravates.length} (${hit.combined_aggravates.join(', ') || 'none'}), net score ${fmtSigned(hit.combined_net)}`,
+    `- **3-pillar combination safety verdict:** ${hit.combo_safety_risk.toUpperCase()}`,
+    `- **Pillar 1 (HPA single-cell overlap):** ${hit.overlapping_tissues.join(', ') || 'None >= 15 nCPM'}`,
+    `- **Pillar 2 (Shared FDA FAERS signals):** ${hit.shared_faers_events.join(', ') || 'None in top-12'}`,
+    `- **Pillar 3 (Shared ClinPGx PK/ADME genes):** ${hit.shared_pk_genes.join(', ') || 'None detected'}`,
+    '',
+    '## 10-Organ GTEx v8 x NIH LINCS L1000 Balance Table',
+    '',
+    '| Organ | Anchor score | Partner score | Combined score | Status |',
+    '| --- | ---: | ---: | ---: | --- |',
+  ];
+  for (const o of BALANCE_ORGANS) {
+    const sa = anchor.organ_scores[o] ?? 0;
+    const sb = b.organ_scores[o] ?? 0;
+    const sc = hit.combined_scores[o] ?? 0;
+    const status = hit.rescued_organs.includes(o)
+      ? 'Rescued'
+      : sc >= 2
+        ? 'Reverses aging'
+        : sc <= -2
+          ? 'Aggravated'
+          : 'Neutral';
+    lines.push(`| ${o} | ${fmtSigned(sa)} | ${fmtSigned(sb)} | ${fmtSigned(sc)} | ${status} |`);
+  }
+
+  lines.push('', '## Human Exercise & Disuse Concordance (MetaMEx, 66 Human Trials)', '');
+  for (const [role, drug] of [['Anchor', anchor], ['Partner', b]] as const) {
+    const ex = drug.exercise_concordance;
+    if (ex) {
+      lines.push(
+        `- **${role} (${drug.compound}):** Resistance training net ${fmtSigned(ex.tr_net)} (${ex.tr_concordant} concordant / ${ex.tr_discordant} discordant), Physical inactivity reversal ${fmtSigned(ex.in_net)} (${ex.in_reverses} rev / ${ex.in_mimics} mimic) -> **${ex.flag.replaceAll('_', ' ')}**`,
+      );
+    }
+  }
+
+  lines.push(
+    '',
+    '---',
+    'Generated locally by HALO (https://bioassembly.github.io/halo/). Sources: GTEx v8 (CC BY 4.0), NIH LINCS L1000 (Public Domain), Open Targets 26.09 / ChEMBL / FAERS / ClinPGx (CC0 1.0), Human Protein Atlas 26.0 (CC BY 4.0), MetaMEx (Pillon et al., Nature Communications 2020, DOI: 10.1038/s41467-019-13869-w, CC BY 4.0).',
+  );
+  return lines.join('\n') + '\n';
 }

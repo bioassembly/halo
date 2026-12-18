@@ -152,6 +152,16 @@ const formats = [
         <td><a href={isPages ? sitePath('data/drug-pharmacovigilance.tsv') : sitePath('api/v1/export/cross-source/drug-pharmacovigilance.tsv')} download="drug-pharmacovigilance.tsv">drug-pharmacovigilance.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Human exercise &amp; physical inactivity meta-analysis (MetaMEx / Pillon 2020)</th>
+        <td>1,052 HALO aging genes with random-effects logFC and BH-FDR across 66 human skeletal-muscle clinical trials (CC BY 4.0): chronic resistance training (260 genes FDR &lt; 0.05), chronic aerobic training (31), acute aerobic (155), acute resistance (231), and physical inactivity / bed-rest disuse (159), joined against GTEx v8 muscle aging DEGs.</td>
+        <td><a href={isPages ? sitePath('data/metamex-exercise.tsv') : sitePath('api/v1/export/cross-source/metamex-exercise.tsv')} download="metamex-exercise.tsv">metamex-exercise.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human OSKM partial reprogramming gene states (Gill 2022 eLife)</th>
+        <td>254 HALO aging genes modulated during Maturation Phase Transient Reprogramming in human dermal fibroblasts (CC BY 4.0): 176 temporarily downregulated, 60 temporarily upregulated, and 18 persistently expressed somatic-identity genes.</td>
+        <td><a href={isPages ? sitePath('data/mptr-reprogramming.tsv') : sitePath('api/v1/export/cross-source/mptr-reprogramming.tsv')} download="mptr-reprogramming.tsv">mptr-reprogramming.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

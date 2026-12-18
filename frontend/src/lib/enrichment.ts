@@ -114,6 +114,7 @@ export interface LincsEmpiricalHit {
   senmayo_net: number;
   reverses_organs: string[];
   aggravates_organs: string[];
+  exercise_concordance?: LincsDrugProfile['exercise_concordance'];
   pv?: CompactDrugPv | null;
 }
 
@@ -137,6 +138,25 @@ export interface RepurposingCompoundHit {
   crispri_sasp: 'suppresses' | 'induces' | null;
 }
 
+export interface HumanInterventionOverlap {
+  id: string;
+  label: string;
+  overlap: number;
+  background: number;
+  p_value: number;
+  genes: string[];
+}
+
+export interface BidirectionalInterventionAlignment {
+  id: string;
+  label: string;
+  concordant: number;
+  opposite: number;
+  net: number;
+  concordant_genes: string[];
+  opposite_genes: string[];
+}
+
 export interface GeneSetEnrichment {
   background: { universe_size: number; description: string };
   input_count: number;
@@ -147,6 +167,7 @@ export interface GeneSetEnrichment {
   genage_basis_enrichment: EnrichmentRow[];
   process_enrichment: EnrichmentRow[];
   organ_enrichment: EnrichmentRow[];
+  human_intervention_alignment?: HumanInterventionOverlap[];
   switchpoint_reactions: SwitchpointHit[];
   gap_candidates_hit: GapCandidate[];
   internal_causal_edges: CausalInteraction[];
@@ -262,7 +283,28 @@ export function compactDrugPv(pv: DrugPharmacovigilanceProfile | null): CompactD
     faers_total_signals: pv.faers_total_signals,
     top_faers_events: pv.top_faers_events.slice(0, 5),
     pgx_variant_count: pv.pgx_variant_count,
+    pgx_genes: pv.pgx_genes.slice(0, 10),
   };
+}
+
+const PK_ADME_PREFIXES = [
+  'CYP', 'UGT', 'SLCO', 'SLC', 'ABCB', 'ABCG', 'ABCC', 'NAT',
+  'TPMT', 'DPYD', 'NUDT15', 'COMT', 'VKORC1', 'G6PD', 'CES',
+  'SULT', 'FMO', 'GST', 'NR1I2', 'POR',
+];
+
+export function sharedPkGenes(
+  pvA: DrugPharmacovigilanceProfile | CompactDrugPv | null,
+  pvB: DrugPharmacovigilanceProfile | CompactDrugPv | null,
+): string[] {
+  if (!pvA || !pvB) return [];
+  const isPk = (g: string) => PK_ADME_PREFIXES.some(p => g.startsWith(p));
+  const aSet = new Set((pvA.pgx_genes ?? []).filter(isPk));
+  const out: string[] = [];
+  for (const g of pvB.pgx_genes ?? []) {
+    if (isPk(g) && aSet.has(g)) out.push(g);
+  }
+  return [...new Set(out)].sort();
 }
 
 export function sharedFaersEvents(
@@ -853,6 +895,26 @@ export function computeGeneSetEnrichment(
     }
   }
 
+  const humanInterventionAlignment: HumanInterventionOverlap[] = (
+    [
+      ['metamex_tr', 'Human resistance training (MetaMEx TR, FDR < 0.05)', (p: GeneProfile) => Boolean(p.human_interventions?.metamex?.modalities?.tr)],
+      ['metamex_ta', 'Human endurance training (MetaMEx TA, FDR < 0.05)', (p: GeneProfile) => Boolean(p.human_interventions?.metamex?.modalities?.ta)],
+      ['metamex_in', 'Human physical inactivity / bed rest (MetaMEx IN, FDR < 0.05)', (p: GeneProfile) => Boolean(p.human_interventions?.metamex?.modalities?.in)],
+      ['mptr_oskm', 'Human OSKM partial reprogramming (Gill 2022 eLife)', (p: GeneProfile) => Boolean(p.human_interventions?.mptr_state)],
+    ] as const
+  ).map(([id, label, cond]) => {
+    const bg = Object.entries(profiles).filter(([, p]) => cond(p)).map(([e]) => e);
+    const ov = bg.filter(e => matchedEntrez.has(e));
+    return {
+      id,
+      label,
+      overlap: ov.length,
+      background: bg.length,
+      p_value: Number(fisherRightTail(ov.length, bg.length, qSize, universe).toFixed(6)),
+      genes: ov.map(e => profiles[e].symbol).sort().slice(0, 12),
+    };
+  });
+
   return {
     background: {
       universe_size: universe,
@@ -866,6 +928,7 @@ export function computeGeneSetEnrichment(
     genage_basis_enrichment: genageBasisEnrichment,
     process_enrichment: processEnrichment,
     organ_enrichment: organEnrichment,
+    human_intervention_alignment: humanInterventionAlignment,
     switchpoint_reactions: switchpointsHit.slice(0, 30),
     gap_candidates_hit: gapHits,
     internal_causal_edges: internalCausal,
@@ -946,6 +1009,7 @@ export interface BidirectionalComboHit {
   safety_risk: 'low' | 'moderate' | 'high';
   overlapping_tissues: string[];
   shared_faers_events?: string[];
+  shared_pk_genes?: string[];
   safety_flags: string[];
 }
 
@@ -966,6 +1030,7 @@ export interface BidirectionalSignatureResult {
     lincs_empirical_found: number;
     master_regulators_found: number;
   };
+  human_intervention_alignment?: BidirectionalInterventionAlignment[];
   up_enrichment: {
     senescence: EnrichmentRow[];
     processes: EnrichmentRow[];
@@ -1244,6 +1309,7 @@ export function computeBidirectionalSignature(
         senmayo_net: lrec.senmayo_net,
         reverses_organs: lrec.reverses_organs,
         aggravates_organs: lrec.aggravates_organs,
+        exercise_concordance: lrec.exercise_concordance ?? null,
         pv: compactDrugPv(lookupDrugPv(cross, lrec.halo_compound)),
       });
     }
@@ -1323,9 +1389,13 @@ export function computeBidirectionalSignature(
           overlapping.push(cellLabel);
         }
       }
-      const sFaers = sharedFaersEvents(lookupDrugPv(cross, a.compound), lookupDrugPv(cross, b.compound));
+      const pvA = lookupDrugPv(cross, a.compound);
+      const pvB = lookupDrugPv(cross, b.compound);
+      const sFaers = sharedFaersEvents(pvA, pvB);
+      const sPk = sharedPkGenes(pvA, pvB);
       const flags = [
         ...overlapping.map(t => `Overlapping ${t.toLowerCase()} exposure`),
+        ...(sPk.length ? [`Shared PK/ADME: ${sPk.slice(0, 3).join(', ')}`] : []),
         ...(sFaers.length ? [`Shared FAERS: ${sFaers.slice(0, 2).join(', ')}`] : []),
         ...a.safety_flags.slice(0, 1),
         ...b.safety_flags.slice(0, 1),
@@ -1334,7 +1404,7 @@ export function computeBidirectionalSignature(
       const worstArm = riskOrder[a.safety_risk] >= riskOrder[b.safety_risk] ? a.safety_risk : b.safety_risk;
       const comboRisk: 'low' | 'moderate' | 'high' = overlapping.length > 0
         ? 'high'
-        : sFaers.length > 0 && worstArm === 'low'
+        : (sFaers.length > 0 || sPk.length > 0) && worstArm === 'low'
           ? 'moderate'
           : worstArm;
       revUp.sort(); revDn.sort();
@@ -1354,6 +1424,7 @@ export function computeBidirectionalSignature(
         safety_risk: comboRisk,
         overlapping_tissues: overlapping,
         shared_faers_events: sFaers.slice(0, 6),
+        shared_pk_genes: sPk.slice(0, 6),
         safety_flags: [...new Set(flags)].slice(0, 3),
       });
     }
@@ -1383,6 +1454,49 @@ export function computeBidirectionalSignature(
     reversingCombinations.push(combo);
   }
 
+  const upSetUpper = new Set(upPureSyms.map(s => s.toUpperCase()));
+  const dnSetUpper = new Set(downPureSyms.map(s => s.toUpperCase()));
+  const buildDirRef = (mod: 'tr' | 'ta' | 'in') => {
+    const u = new Set<string>();
+    const d = new Set<string>();
+    for (const p of Object.values(profiles)) {
+      const m = p.human_interventions?.metamex?.modalities?.[mod];
+      if (!m) continue;
+      if (m.logfc > 0) u.add(p.symbol.toUpperCase());
+      else if (m.logfc < 0) d.add(p.symbol.toUpperCase());
+    }
+    return { u, d };
+  };
+  const mptrU = new Set<string>();
+  const mptrD = new Set<string>();
+  for (const p of Object.values(profiles)) {
+    const st = p.human_interventions?.mptr_state;
+    if (st === 'temp_up') mptrU.add(p.symbol.toUpperCase());
+    else if (st === 'temp_down') mptrD.add(p.symbol.toUpperCase());
+  }
+  const scoreDir = (id: string, label: string, refU: Set<string>, refD: Set<string>): BidirectionalInterventionAlignment => {
+    const same = [...upSetUpper].filter(s => refU.has(s)).concat([...dnSetUpper].filter(s => refD.has(s))).sort();
+    const opp = [...upSetUpper].filter(s => refD.has(s)).concat([...dnSetUpper].filter(s => refU.has(s))).sort();
+    return {
+      id,
+      label,
+      concordant: same.length,
+      opposite: opp.length,
+      net: same.length - opp.length,
+      concordant_genes: same.slice(0, 8),
+      opposite_genes: opp.slice(0, 8),
+    };
+  };
+  const trRef = buildDirRef('tr');
+  const taRef = buildDirRef('ta');
+  const inRef = buildDirRef('in');
+  const biInterventions: BidirectionalInterventionAlignment[] = [
+    scoreDir('metamex_tr', 'Human resistance training (MetaMEx TR)', trRef.u, trRef.d),
+    scoreDir('metamex_ta', 'Human endurance training (MetaMEx TA)', taRef.u, taRef.d),
+    scoreDir('metamex_in', 'Human physical inactivity (MetaMEx IN)', inRef.u, inRef.d),
+    scoreDir('mptr_oskm', 'Human OSKM partial reprogramming (Gill 2022)', mptrU, mptrD),
+  ];
+
   return {
     background: upEnr.background,
     summary: {
@@ -1400,6 +1514,7 @@ export function computeBidirectionalSignature(
       lincs_empirical_found: lincsEmpiricalCompounds.length,
       master_regulators_found: masterRegulators.length,
     },
+    human_intervention_alignment: biInterventions,
     up_enrichment: {
       senescence: upEnr.senescence_enrichment,
       processes: upEnr.process_enrichment.filter(r => r.overlap > 0),

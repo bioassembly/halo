@@ -194,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Compartment warning: {bp['compartment_warning']}")
             if bp.get("cross_organ_discordance_note"):
                 print(f"    Cross-organ discordance: {bp['cross_organ_discordance_note']}")
+            if bp.get("human_intervention_note"):
+                print(f"    Human interventions: {bp['human_intervention_note']}")
         return 0
 
     if args.command == "organ-balance":
@@ -216,19 +218,26 @@ def main(argv: list[str] | None = None) -> int:
             for p in res["partners"]:
                 d = p["partner"]
                 sf = f" shared_faers={p['shared_faers_events'][:3]}" if p.get("shared_faers_events") else ""
+                sp = f" shared_pk={p['shared_pk_genes'][:3]}" if p.get("shared_pk_genes") else ""
                 print(
                     f"  + {d['compound']:24s} rescues=[{', '.join(p['rescued_organs'])}] "
-                    f"comb_agg=[{', '.join(p['combined_aggravates']) or 'none'}] net={p['combined_net']:+d} risk={p['combo_safety_risk']}{sf}"
+                    f"comb_agg=[{', '.join(p['combined_aggravates']) or 'none'}] net={p['combined_net']:+d} risk={p['combo_safety_risk']}{sf}{sp}"
                 )
         else:
             s = res["summary"]
-            print(f"Cross-organ L1000 audit: {s['cross_organ_tradeoffs']}/{s['total_compounds']} trade-offs, {s['zero_aggravation_clinical']} zero-agg clinical")
+            print(
+                f"Cross-organ L1000 audit: {s['cross_organ_tradeoffs']}/{s['total_compounds']} trade-offs, "
+                f"{s['zero_aggravation_clinical']} zero-agg clinical, "
+                f"{s.get('exercise_mimetics', 0)} exercise mimetics, {s.get('disuse_mimetics', 0)} disuse mimetics"
+            )
             for r in res["rows"]:
                 pv = r.get("pv") or {}
                 pv_tag = " [WITHDRAWN]" if pv.get("withdrawn") else (" [BLACK-BOX]" if pv.get("black_box_warning") else "")
+                ex = r.get("exercise_concordance") or {}
+                ex_tag = f" [{ex['flag']}]" if ex.get("flag") and ex["flag"] != "neutral" else ""
                 print(
                     f"  {r['compound']:24s} rev={r['reversed_count']} agg={r['aggravated_count']} "
-                    f"net={r['total_organ_net']:+d} sasp={r['senmayo_net']:+d} risk={r['safety_risk']}{pv_tag}"
+                    f"net={r['total_organ_net']:+d} sasp={r['senmayo_net']:+d} risk={r['safety_risk']}{pv_tag}{ex_tag}"
                 )
         return 0
 

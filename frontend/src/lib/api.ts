@@ -411,6 +411,25 @@ export interface OrganAgingSignature {
   late_down: string[];
 }
 
+export interface ExerciseConcordance {
+  tr_concordant: number;
+  tr_discordant: number;
+  tr_net: number;
+  in_reverses: number;
+  in_mimics: number;
+  in_net: number;
+  flag: 'exercise_mimetic' | 'disuse_mimetic' | 'opposes_training' | 'neutral';
+}
+
+export interface HumanInterventionsProfile {
+  metamex: {
+    modalities: Record<string, { logfc: number; fdr: number }>;
+    gtex_muscle_aging: 'up' | 'down' | null;
+    aging_relation: string | null;
+  } | null;
+  mptr_state: 'temp_down' | 'temp_up' | 'persistent' | null;
+}
+
 export interface LincsDrugProfile {
   compound_key: string;
   alt_keys: string[];
@@ -426,6 +445,7 @@ export interface LincsDrugProfile {
   organ_scores: Record<string, number>;
   reverses_organs: string[];
   aggravates_organs: string[];
+  exercise_concordance?: ExerciseConcordance | null;
 }
 
 export interface DrugPharmacovigilanceProfile {
@@ -452,6 +472,7 @@ export interface CompactDrugPv {
   faers_total_signals: number;
   top_faers_events: { name: string; llr: number }[];
   pgx_variant_count: number;
+  pgx_genes?: string[];
 }
 
 export interface GeneProfile {
@@ -489,6 +510,7 @@ export interface GeneProfile {
   ukb_pqtl?: UkbPqtlProfile | null;
   perturbseq?: PerturbSeqProfile | null;
   tissue_aging?: TissueAgingProfile | null;
+  human_interventions?: HumanInterventionsProfile | null;
   layer_count?: number;
 }
 
@@ -644,6 +666,8 @@ export interface CrossSourceIndex {
     tissue_aging_degs?: { release: string; license: string; rows: number; genes: number; organs: number; discordant_genes: number };
     lincs_l1000_drugs?: { release: string; license: string; compounds: number; clinical_drugs: number; signor_modulators: number; drugage_compounds: number; cross_organ_tradeoffs: number };
     drug_pharmacovigilance?: { release: string; license: string; compounds: number; withdrawn: number; black_box_warning: number; with_faers: number; with_pgx: number };
+    metamex_exercise?: { release: string; license: string; genes: number; significant_genes: number; tr_sig: number; ta_sig: number; in_sig: number; exercise_mimetic_drugs: number; disuse_mimetic_drugs: number };
+    mptr_reprogramming?: { release: string; license: string; genes: number; temp_down: number; temp_up: number; persistent: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];
