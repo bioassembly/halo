@@ -1,5 +1,5 @@
-import type { CausalInteraction, CausalPolarity, CompactDrugPv, CrossSourceIndex, DrugAgeSummary, DrugPharmacovigilanceProfile, ExerciseConcordance } from './api';
-import { buildLincsLookup, canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents, sharedPkGenes } from './enrichment';
+import type { CausalInteraction, CausalPolarity, CompactDrugPv, CrossSourceIndex, DrugAgeSummary, DrugBbbProfile, DrugPharmacovigilanceProfile, ExerciseConcordance } from './api';
+import { buildLincsLookup, canonicalCompoundKey, compactDrugPv, lookupDrugBbb, lookupDrugPv, sharedFaersEvents, sharedPkGenes } from './enrichment';
 
 export type PredictedState = 'increased' | 'decreased' | 'conflicting';
 
@@ -111,6 +111,7 @@ export interface CascadeResult {
     organ_aging_profile?: OrganAgingImpact[];
     lincs_empirical?: CascadeLincsEmpirical | null;
     pharmacovigilance?: DrugPharmacovigilanceProfile | null;
+    bbb_permeability?: DrugBbbProfile | null;
     plasma_pd_readouts?: {
       measured: number;
       age_associated: number;
@@ -554,6 +555,9 @@ export function computeCausalCascade(
   const pharmacovigilance = seedMode === 'compound' && compoundInfo
     ? lookupDrugPv(cross, compoundInfo.compound)
     : null;
+  const bbbPermeability = seedMode === 'compound' && compoundInfo
+    ? lookupDrugBbb(cross, compoundInfo.compound)
+    : null;
 
   return {
     mode: seedMode,
@@ -575,6 +579,7 @@ export function computeCausalCascade(
       organ_aging_profile: organAgingProfile,
       lincs_empirical: lincsEmpirical,
       pharmacovigilance,
+      bbb_permeability: bbbPermeability,
       plasma_pd_readouts: {
         measured: plasmaMeasured.length,
         age_associated: plasmaAgeHits.length,

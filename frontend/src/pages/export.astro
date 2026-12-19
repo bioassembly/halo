@@ -162,6 +162,16 @@ const formats = [
         <td><a href={isPages ? sitePath('data/mptr-reprogramming.tsv') : sitePath('api/v1/export/cross-source/mptr-reprogramming.tsv')} download="mptr-reprogramming.tsv">mptr-reprogramming.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">In-vivo human single-cell cellular senescence (SenePy / Sanborn 2025)</th>
+        <td>876 of 1,060 HALO aging genes mapped across 45 primary in-vivo human organ cell-type senescence signatures (Nature Communications 2025, CC BY 4.0): 72 Universal Human SenePy genes (including MMP9 and Tier-1 candidate AKR1B1), 178 human hippocampus senescent genes, and 592 multi-tissue senescent genes.</td>
+        <td><a href={isPages ? sitePath('data/senepy-single-cell.tsv') : sitePath('api/v1/export/cross-source/senepy-single-cell.tsv')} download="senepy-single-cell.tsv">senepy-single-cell.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Experimental blood-brain barrier permeability (B3DB / Meng 2021)</th>
+        <td>285 HALO clinical, SIGNOR, LINCS L1000, and DrugAge compounds matched to experimental blood-brain barrier permeability (Scientific Data 2021, CC0 1.0): 132 BBB+ CNS-penetrant and 153 BBB- peripherally restricted compounds (71 with measured logBB).</td>
+        <td><a href={isPages ? sitePath('data/drug-bbb-permeability.tsv') : sitePath('api/v1/export/cross-source/drug-bbb-permeability.tsv')} download="drug-bbb-permeability.tsv">drug-bbb-permeability.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

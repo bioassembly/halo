@@ -1159,6 +1159,7 @@ export default function GeneEnrichWorkbench() {
                         {hit.pv?.black_box_warning && !hit.pv?.withdrawn && <span className="pill pill-moderate">Black-box</span>}
                         {hit.exercise_concordance?.flag === 'exercise_mimetic' && <span className="pol-tag pol-activates">Exercise mimetic</span>}
                         {hit.exercise_concordance?.flag === 'disuse_mimetic' && <span className="pill pill-high">Mimics disuse</span>}
+                        {hit.bbb && <span className="pill pill-stage">{hit.bbb.bbb_class}</span>}
                       </div>
                       {hit.senmayo_net !== 0 && (
                         <small>SenMayo SASP net: {hit.senmayo_net > 0 ? `+${hit.senmayo_net} suppressed` : `${hit.senmayo_net} induced`}</small>

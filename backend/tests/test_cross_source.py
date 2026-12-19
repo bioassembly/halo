@@ -130,6 +130,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "drug-pharmacovigilance": 1117,
         "metamex-exercise": 1052,
         "mptr-reprogramming": 254,
+        "senepy-single-cell": 876,
+        "drug-bbb-permeability": 285,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -1158,3 +1160,19 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert "MetaMEx" in (ckb_st["blueprint"]["human_intervention_note"] or "")
     assert "reversed by exercise" in (ckb_st["blueprint"]["human_intervention_note"] or "")
     assert "human_intervention_alignment" in sig and len(sig["human_intervention_alignment"]) == 4
+
+    # SenePy 2025 in-vivo single-cell senescence + B3DB experimental BBB permeability
+    assert cs["sources"]["senepy_single_cell"]["genes"] == 876
+    assert cs["sources"]["senepy_single_cell"]["universal_human"] == 72
+    assert cs["sources"]["senepy_single_cell"]["hippocampus_senescent"] == 178
+    assert cs["sources"]["drug_bbb_permeability"]["compounds"] == 285
+    assert dex["summary"]["bbb_permeability"]["bbb_class"] == "BBB+"
+    assert rap["summary"]["bbb_permeability"]["bbb_class"] == "BBB-"
+    akr_st = client.get("/api/v1/targets/AKR1B1/risk-check", params={"action": "inhibit"}).json()
+    assert "SenePy 2025" in (akr_st["blueprint"]["senepy_note"] or "")
+    bbb_brain = client.get(
+        "/api/v1/organs/drug-balance",
+        params={"organ": "brain", "bbb_filter": "BBB+", "clinical_only": "true", "limit": 10},
+    ).json()
+    assert bbb_brain["matched"] >= 3
+    assert all(r["bbb"] and r["bbb"]["bbb_class"] == "BBB+" for r in bbb_brain["rows"])

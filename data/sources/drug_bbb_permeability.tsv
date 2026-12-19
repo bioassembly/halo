@@ -1,0 +1,286 @@
+compound_key	halo_compound	b3db_name	pubchem_cid	bbb_class	logbb	group	threshold
+acarbose	Acarbose	acarbose	41774	BBB-		B	-1
+acetazolamide	Acetazolamide	acetazolamide	1986	BBB+	-0.52	A	
+acitretin	ACITRETIN	acitretin	5284513	BBB-		C	
+adapalene	ADAPALENE	adapalene	60164	BBB-		C	
+alclometasone	ALCLOMETASONE DIPROPIONATE	alclometasone		BBB+		C	
+alendronate	ALENDRONATE SODIUM	alendronate sodium	2088	BBB-		C	
+alfacalcidol	ALFACALCIDOL	alfacalcidol	2091	BBB-		C	
+alpelisib	ALPELISIB	alpelisib	56649450	BBB-		C	
+amcinonide	AMCINONIDE	amcinonide	443958	BBB+		B	-1
+amethopterin	Amethopterin	amethopterin	4112	BBB-	-1.52	A	
+amikacin	Amikacin hydrate	amikacin	100002142	BBB+		B	-1
+amlexanox	Amlexanox	amlexanox	2161	BBB-		C	
+amoxapine	Amoxapine	amoxapine	2170	BBB+	0.60	A	
+amperozide	Amperozide hydrochloride	amperozide	73333	BBB+		B	-1
+ampicillin	Ampicillin	ampicillin	6249	BBB-		B	-1
+amrubicin	AMRUBICIN	amrubicin	3035016	BBB-		B	-1
+amsacrine	AMSACRINE	amsacrine	2179	BBB-		C	
+arecoline	Arecoline	arecoline	2230	BBB+		B	-1
+astemizole	Astemizole	astemizole	2247	BBB+	1.10	A	
+atorvastatin	ATORVASTATIN	atorvastatin	60823	BBB-	-1.36	A	
+atropine	Atropine	atropine	174174	BBB+	-0.06	A	
+axitinib	AXITINIB	axitinib	6450551	BBB-		C	
+bacitracin	Bacitracin	bacitracin	5311014	BBB-		B	-1
+balsalazide	BALSALAZIDE	balsalazide	54585	BBB-		C	
+bazedoxifene	BAZEDOXIFENE	bazedoxifene	154257	BBB-		C	
+benzydamine	BENZYDAMINE	benzydamine	12555	BBB+		C	
+bepridil	BEPRIDIL	bepridil	2351	BBB-		B	-1
+beta-carotene	Beta-carotene	beta-carotene	573	BBB-		C	
+betamethasone	BETAMETHASONE VALERATE	betamethasone valerate	16533	BBB+		B	-1
+bezafibrate	BEZAFIBRATE	bezafibrate	39042	BBB-		C	
+bicalutamide	BICALUTAMIDE	bicalutamide	2375	BBB-		C	
+biotin	Biotin	biotin	171548	BBB+		C	
+bosutinib	BOSUTINIB	bosutinib	5328940	BBB-		C	
+budesonide	budesonide	budesonide	10432848	BBB+		C	
+bupivacaine	Bupivacaine Hydrochloride	bupivacaine	2474	BBB-		C	
+butaclamol	Butaclamol hydrochloride	butaclamol	37459	BBB+		B	-1
+caffeine	Caffeine	caffeine	100002519	BBB+		B	-1
+calcitriol	CALCITRIOL	calcitriol	2524	BBB-		C	
+candesartan cilexetil	Candesartan cilexetil	candesartan cilexetil	2540	BBB-		C	
+cannabidiol	CANNABIDIOL	cannabidiol	644019	BBB+		E	
+capecitabine	CAPECITABINE	capecitabine	60953	BBB+		C	
+captopril	Captopril	captopril	44093	BBB-		C	
+carbidopa	Carbidopa	carbidopa	34359	BBB-		B	-1
+carbinoxamine	Carbinoxamine maleate	carbinoxamine	2564	BBB+		C	
+carfilzomib	CARFILZOMIB	carfilzomib	73005958	BBB-		C	
+carvedilol	Carvedilol	carvedilol	2585	BBB-		C	
+cefazolin	Cefazolin sodium	cefazolin	33255	BBB-		B	-1
+cerivastatin	CERIVASTATIN	cerivastatin	446156	BBB+		B	-1
+chloramphenicol	chloramphenicol	chloramphenicol	2632	BBB-		B	-1
+chloroquine	chloroquine	chloroquine	100002719	BBB+		B	-1
+chlorpheniramine	Chlorpheniramine maleate	chlorpheniramine	2725	BBB+	1.53	A	
+chlorpromazine	Chlorpromazine chloride	chlorpromazine	100002726	BBB+		B	-1
+chlorprothixene	Chlorprothixene hydrochloride	chlorprothixene	667467	BBB+		B	-1
+choline	Choline Chloride	choline	305	BBB+		B	-1
+ciclopirox	Ciclopirox olamine	ciclopirox	2749	BBB-		C	
+cinnarizine	Cinnarizine	cinnarizine	1547484	BBB+		C	
+cinoxacin	Cinoxacin	cinoxacin	2762	BBB-		D	
+ciprofibrate	CIPROFIBRATE	ciprofibrate	2763	BBB-		C	
+clobetasol	clobetasol	clobetasol	32797	BBB+		B	-1
+clofarabine	CLOFARABINE	clofarabine	354624	BBB-		C	
+cortexolone	Cortexolone maleate	cortexolone	440707	BBB+		C	
+cortisone	CORTISONE ACETATE	cortisone acetate	5745	BBB+		B	-1
+crizotinib	CRIZOTINIB	crizotinib	11597571	BBB-		C	
+cyclophosphamide	Cyclophosphamide	cyclophosphamide	2907	BBB-		C	
+cyclosporin a	Cyclosporin A	cyclosporin a	6434601	BBB+	-0.78	A	
+cyproterone	CYPROTERONE ACETATE	cyproterone	2914	BBB-		C	
+cytarabine	CYTARABINE	cytarabine	100000596	BBB+		B	-1
+dapsone	Dapsone	dapsone	100002955	BBB-		B	-1
+dasatinib	DASATINIB ANHYDROUS	dasatinib	3062316	BBB-		C	
+daunorubicin	DAUNORUBICIN HYDROCHLORIDE	daunorubicin	30323	BBB-		B	-1
+decitabine	DECITABINE	decitabine	16886	BBB-		C	
+deferoxamine	Deferoxamine	deferoxamine	2973	BBB-		C	
+demeclocycline	Demeclocycline hydrochloride	demeclocycline	54680690	BBB-		B	-1
+dexamethasone	dexamethasone	dexamethasone	5743	BBB+	-0.15	A	
+dexrazoxane	DEXRAZOXANE	dexrazoxane	71384	BBB-		B	-1
+dichloroacetate	Dichloroacetate	dichloroacetate	6597	BBB+		C	
+diflorasone diacetate	DIFLORASONE DIACETATE	diflorasone diacetate	71414	BBB+		B	-1
+diflunisal	DIFLUNISAL	diflunisal	3059	BBB+		E	
+dihydrotachysterol	DIHYDROTACHYSTEROL	dihydrotachysterol	3070	BBB-		C	
+disulfiram	DISULFIRAM	disulfiram	38521	BBB-		B	-1
+dofetilide	Dofetilide	dofetilide	71329	BBB-		D	
+doxazosin	Doxazosin mesylate	doxazosin mesylate	3157	BBB-		D	
+doxorubicin	Doxorubicin hydrochloride	doxorubicin	31703	BBB+	-0.83	A	
+doxycycline	DOXYCYCLINE	doxycycline	54687414	BBB-		B	-1
+doxylamine	Doxylamine succinate	doxylamine	3162	BBB+	0.64	A	
+dronabinol	DRONABINOL	dronabinol	16078	BBB+	0.00	A	
+enalapril	Enalapril	enalapril	5388962	BBB-		B	-1
+epalrestat	EPALRESTAT	epalrestat	3235	BBB-		C	
+eprosartan	EPROSARTAN	eprosartan	5281037	BBB-		C	
+erdafitinib	ERDAFITINIB	erdafitinib	67462786	BBB-		C	
+ertugliflozin	ERTUGLIFLOZIN PIDOLATE	ertugliflozin	44814423	BBB-		C	
+erythromycin	Erythromycin	erythromycin	12560	BBB-		B	-1
+eserine	Eserine	eserine	5983	BBB+	0.10	A	
+estradiol	ESTRADIOL ACETATE	estradiol valerate	13791	BBB-		B	-1
+estramustine	estramustine	estramustine	18140	BBB-		C	
+ethanol	Ethanol	ethanol	702	BBB+	-0.20	A	
+ethosuximide	Ethosuximide	ethosuximide	3291	BBB+	-0.30	A	
+ethotoin	Ethotoin	ethotoin	3292	BBB+		B	-1
+etoposide	etoposide	etoposide	36462	BBB-	-1.50	A	
+etretinate	ETRETINATE	etretinate	5282375	BBB-		C	
+felbinac	Felbinac	felbinac	3332	BBB-		C	
+fenofibrate	Fenofibrate	fenofibrate	3339	BBB-		C	
+floxuridine	FLOXURIDINE	floxuridine	5790	BBB-		B	-1
+flunarizine	Flunarizine	flunarizine	941361	BBB+		C	
+fluoxymesterone	FLUOXYMESTERONE	fluoxymesterone	6446	BBB-		C	
+fluprednisolone	Fluprednisolone	fluprednisolone	5876	BBB+		B	-1
+fluspirilene	Fluspirilene	fluspirilene	3396	BBB+		B	-1
+flutamide	flutamide	flutamide	3397	BBB-		D	
+fluvastatin	Fluvastatin	fluvastatin	6347538	BBB+		B	-1
+fluvoxamine	Fluvoxamine	fluvoxamine	5324346	BBB+	0.79	A	
+folic acid	Folic acid	folic acid	135398658	BBB+		B	-1
+fostamatinib	FOSTAMATINIB	fostamatinib	11671467	BBB-		C	
+furosemide	Furosemide	furosemide	3440	BBB-		B	-1
+gabapentin	GABAPENTIN	gabapentin	3446	BBB+	-0.19	A	
+gefitinib	gefitinib	gefitinib	123631	BBB+	-0.50	A	
+gemcitabine	GEMCITABINE HYDROCHLORIDE	gemcitabine	60750	BBB-		C	
+gemfibrozil	gemfibrozil	gemfibrozil	3463	BBB-		D	
+glutamic acid	glutamic acid	glutamic acid	611	BBB-		C	
+glycerol	Glycerol	glycerol	753	BBB+	-0.21	A	
+glycine	Glycine	glycine	750	BBB+		C	
+guanabenz	Guanabenz acetate	guanabenz	5353646	BBB-		B	-1
+guanidine	GUANIDINE HYDROCHLORIDE	guanidine	3520	BBB-		C	
+haloperidol	Haloperidol	haloperidol	3559	BBB+	1.30	A	
+hesperetin	Hesperetin	hesperetin	3593	BBB-		C	
+hexachlorophene	Hexachlorophene	hexachlorophene	20372044	BBB-		C	
+hydralazine	Hydralazine	hydralazine	100003637	BBB-		B	-1
+hydrocortisone	Hydrocortisone	hydrocortisone	100003640	BBB-		B	-1
+ibandronate	IBANDRONATE SODIUM	ibandronate	60852	BBB-		C	
+ibuprofen	Ibuprofen	ibuprofen	3672	BBB+	-0.20	A	
+idarubicin	IDARUBICIN	idarubicin	10006064	BBB-		C	
+iguratimod	IGURATIMOD	iguratimod	124246	BBB-		C	
+imatinib	imatinib	imatinib	5291	BBB-	-1.50	A	
+imiquimod	imiquimod	imiquimod	57469	BBB-		C	
+indomethacin	Indomethacin	indomethacin	3715	BBB-	-1.30	A	
+irinotecan	IRINOTECAN HYDROCHLORIDE	irinotecan	60838	BBB-		C	
+itraconazole	Itraconazole	itraconazole	3793	BBB+	-0.64	A	
+ivermectin	Ivermectin	ivermectin	4330618	BBB+	-1.00	A	
+ketanserin	Ketanserin tartrate	ketanserin	3822	BBB+		C	
+ketoprofen	ketoprofen	ketoprofen	667550	BBB+		B	-1
+kynurenic acid	Kynurenic acid	kynurenic acid	3845	BBB+		B	-1
+lactic acid	Lactic acid	lactic acid	612	BBB+	0.16	A	
+lamotrigine	Lamotrigine	lamotrigine	3878	BBB+	0.48	A	
+lapatinib	lapatinib	lapatinib	208908	BBB-		C	
+leucine	Leucine	leucine	857	BBB+	0.00	A	
+levodopa	Levodopa	levodopa	6047	BBB+	-0.80	A	
+levothyroxine	LEVOTHYROXINE	levothyroxine	5819	BBB-		C	
+liothyronine	LIOTHYRONINE SODIUM	liothyronine	861	BBB-		C	
+lithium	LITHIUM CITRATE	7439-93-2	3028194	BBB+	-0.30	A	
+lomefloxacin	Lomefloxacin Hydrochloride	lomefloxacin	100003948	BBB-		B	-1
+loratadine	Loratadine	loratadine	3957	BBB+	-0.30	A	
+lovastatin	LOVASTATIN	lovastatin	53232	BBB+	-0.07	A	
+loxapine	Loxapine succinate	loxapine	3964	BBB+	0.80	A	
+marimastat	MARIMASTAT	marimastat	21867770	BBB-		C	
+meclizine	Meclizine	meclizine	4034	BBB+		C	
+meclofenoxate	Meclofenoxate	meclofenoxate	4039	BBB+		B	-1
+melatonin	Melatonin	Melatonin	896	BBB+		E	
+memantine	Memantine Hydrochloride	memantine	4054	BBB+		B	-1
+menadione	Menadione	menadione	4055	BBB-		C	
+menthol	MENTHOL	menthol	1254	BBB-		C	
+methanol	Methanol	methanol	887	BBB+	0.02	A	
+methylergonovine	Methylergonovine maleate	methylergonovine	8226	BBB-		C	
+methyltestosterone	METHYLTESTOSTERONE	methyltestosterone	6010	BBB-		B	-1
+metolazone	Metolazone	metolazone	4170	BBB-		C	
+metoprolol	Metoprolol	metoprolol	4171	BBB+	1.15	A	
+mianserin	Mianserin	mianserin	100004184	BBB+		B	-1
+mifepristone	MIFEPRISTONE	mifepristone	55245	BBB-		B	-1
+milnacipran	Milnacipran Hydrochloride	milnacipran	65833	BBB+		B	-1
+minocycline	Minocycline	minocycline	54675783	BBB+	-0.52	A	
+mitoxantrone	MITOXANTRONE	mitoxantrone	4212	BBB-		C	
+mizoribine	MIZORIBINE	mizoribine	4213	BBB-		C	
+morphine	Morphine	morphine	5288826	BBB+	-0.30	A	
+mptp	MPTP	mptp	1388	BBB+		B	-1
+mycophenolic acid	Mycophenolic acid	mycophenolic acid	446541	BBB-		C	
+nabilone	NABILONE	nabilone	5284592	BBB+		B	-1
+naproxen	Naproxen	naproxen	156391	BBB+	0.10	A	
+nebivolol	Nebivolol	nebivolol	71301	BBB+	0.57	A	
+nicotinamide	Nicotinamide	nicotinamide	936	BBB+		B	-1
+nicotine	Nicotine	nicotine	942	BBB+	0.24	A	
+nilotinib	NILOTINIB HYDROCHLORIDE MONOHYDRATE	nilotinib	644241	BBB-		C	
+nilutamide	NILUTAMIDE	nilutamide	4493	BBB-		D	
+nintedanib	NINTEDANIB ESYLATE	nintedanib	135423438	BBB-		C	
+nisoldipine	Nisoldipine	nisoldipine	4499	BBB-		C	
+nitrendipine	Nitrendipine	nitrendipine	157704	BBB-		C	
+norgestrel	NORGESTREL	norgestrel	13109	BBB-		C	
+nortriptyline	Nortriptyline hydrochloride	nortriptyline	4543	BBB+	1.04	A	
+octreotide	OCTREOTIDE ACETATE	octreotide	383414	BBB-		C	
+olsalazine	OLSALAZINE	olsalazine sodium	22419	BBB-		B	-1
+oxandrolone	oxandrolone	oxandrolone	5878	BBB-		B	-1
+oxaprozin	oxaprozin	oxaprozin	100004614	BBB-		B	-1
+oxatomide	Oxatomide	oxatomide	4615	BBB+		C	
+oxcarbazepine	Oxcarbazepine	oxcarbazepine	34312	BBB+		B	-1
+oxytocin	OXYTOCIN	oxytocin	439302	BBB-		C	
+pamidronate	PAMIDRONATE DISODIUM	pamidronate	4674	BBB-		C	
+pazopanib	PAZOPANIB HYDROCHLORIDE	pazopanib		BBB+		C	
+pemetrexed	PEMETREXED DISODIUM	pemetrexed	135469568	BBB-		C	
+perhexiline	PERHEXILINE	perhexiline	4746	BBB-		C	
+perphenazine	Perphenazine	perphenazine	4748	BBB+	0.70	A	
+phenelzine	Phenelzine	phenelzine	3675	BBB+	-0.20	A	
+phenformin	Phenformin	phenformin	8249	BBB-		C	
+phenobarbital	Phenobarbital	phenobarbital	4763	BBB+	-0.12	A	
+phenol	Phenol	phenol	996	BBB-		C	
+phenoxybenzamine	Phenoxybenzamine Hydrochloride	phenoxybenzamine	4768	BBB-		B	-1
+phenylbutazone	Phenylbutazone	phenylbutazone	4781	BBB+	-0.50	A	
+pilocarpine	Pilocarpine	pilocarpine	4819	BBB-		C	
+pimozide	pimozide	pimozide	36339	BBB+		B	-1
+pinaverium	Pinaverium bromide	pinaverium	40704	BBB-		C	
+pioglitazone	PIOGLITAZONE HYDROCHLORIDE	pioglitazone	4829	BBB-		C	
+ponatinib	PONATINIB	ponatinib	24826799	BBB-		C	
+pravastatin	Pravastatin	pravastatin	100004889	BBB-		B	-1
+prednisolone	prednisolone	prednisolone	11245343	BBB+	-0.18	A	
+prednisone	prednisone	prednisone		BBB+	-0.90	A	
+pregabalin	PREGABALIN	pregabalin	4715169	BBB+	-0.54	A	
+pregnenolone	Pregnenolone	pregnenolone	8955	BBB+		C	
+procaine	Procaine	procaine	4914	BBB+	0.05	A	
+promazine	Promazine Hydrochloride	promazine	4926	BBB+	1.23	A	
+promethazine	Promethazine hydrochloride	promethazine	4927	BBB+	1.30	A	
+propafenone	Propafenone hydrochloride	propafenone	4932	BBB-		B	-1
+propantheline	Propantheline Bromide	propantheline	4934	BBB-		B	-1
+pyridoxine	Pyridoxine	pyridoxine	1054	BBB-		C	
+quercetin	Quercetin	quercetin		BBB-	-1.70	A	
+quinidine	Quinidine sulfate	quinidine		BBB+	-0.70	A	
+raltitrexed	RALTITREXED	raltitrexed	135450461	BBB-		C	
+rapamycin	Rapamycin	sirolimus	5040	BBB-		C	
+regorafenib	REGORAFENIB	regorafenib	11167602	BBB-		C	
+reserpine	Reserpine	reserpine	5770	BBB+		B	-1
+riboflavin	Riboflavin	riboflavin	1072	BBB-		C	
+rifampicin	Rifampicin	rifampicin		BBB-	-1.52	A	
+risedronate	RISEDRONATE SODIUM	risedronate	5245	BBB-		C	
+ritodrine	Ritodrine hydrochloride	ritodrine hydrochloride	31729	BBB-		C	
+rizatriptan	Rizatriptan Benzoate	rizatriptan	5078	BBB+		C	
+rosuvastatin	ROSUVASTATIN CALCIUM	rosuvastatin	4979943	BBB-		C	
+salicylamide	Salicylamide	salicylamide	5147	BBB+		E	
+salsalate	Salsalate	Salsalate	5161	BBB+		E	
+saxagliptin	SAXAGLIPTIN HYDROCHLORIDE	saxagliptin	58391580	BBB-		C	
+sch23390	SCH23390	sch-23390	3036864	BBB+		B	-1
+selinexor	SELINEXOR	selinexor	71481097	BBB-		C	
+sesamol	Sesamol	sesamol	68289	BBB+	-0.04	A	
+simvastatin	Simvastatin	simvastatin	54454	BBB+	-0.01	A	
+sirolimus	sirolimus	sirolimus	5040	BBB-		C	
+sitagliptin	SITAGLIPTIN FUMARATE	sitagliptin	11306691	BBB-		C	
+sorafenib	SORAFENIB TOSYLATE	sorafenib	216239	BBB+		C	
+sorbinil	SORBINIL	sorbinil	5252	BBB-		C	
+spermine	Spermine	spermine	1103	BBB-		C	
+stanozolol	STANOZOLOL	stanozolol	25249	BBB-		B	-1
+sucrose	Sucrose	sucrose	5988	BBB-	-1.70	A	
+sulfacetamide	Sulfacetamide	sulfacetamide	5320	BBB-		C	
+sulfamerazine	Sulfamerazine	sulfamerazine	5325	BBB-		C	
+sulfamethoxazole	Sulfamethoxazole	sulfamethoxazole	100005329	BBB+		B	-1
+sulindac	Sulindac	sulindac	1548885	BBB+		C	
+sunitinib	sunitinib	sunitinib	5329102	BBB+		C	
+tacedinaline	TACEDINALINE	tacedinaline	2746	BBB+	-0.58	A	
+talazoparib	TALAZOPARIB	talazoparib	135565082	BBB-		C	
+tamibarotene	TAMIBAROTENE	tamibarotene	108143	BBB-		C	
+tamoxifen	tamoxifen	tamoxifen	100005376	BBB+		B	-1
+tarenflurbil	TARENFLURBIL	Tarenflurbil	92337	BBB-		E	
+tazarotene	TAZAROTENE	tazarotene	5381	BBB-		C	
+tegafur	TEGAFUR	tegafur	5386	BBB-		C	
+telmisartan	telmisartan	telmisartan	65999	BBB-		D	
+temsirolimus	Temsirolimus	temsirolimus		BBB+		C	
+teniposide	TENIPOSIDE	teniposide	275784	BBB+		B	-1
+testosterone	testosterone	testosterone	5408	BBB+	0.00	A	
+tetracaine	Tetracaine	tetracaine	5411	BBB+		E	
+thalidomide	THALIDOMIDE	thalidomide	5426	BBB+	-0.05	A	
+theobromine	Theobromine	theobromine	89332960	BBB+	-0.30	A	
+theophylline	Theophylline	theophylline	2153	BBB+	-0.30	A	
+thioridazine	Thioridazine hydrochloride	thioridazine	5452	BBB+	0.20	A	
+tiapride	Tiapride Hydrochloride	tiapride	5467	BBB+		B	-1
+tibolone	tibolone	tibolone		BBB+	0.40	A	
+topiramate	TOPIRAMATE	topiramate	5284627	BBB+	-0.07	A	
+topotecan	TOPOTECAN HYDROCHLORIDE	topotecan	60700	BBB+	-0.42	A	
+trametinib	trametinib	trametinib	11707110	BBB-		C	
+tretinoin	TRETINOIN	tretinoin	444795	BBB+	-0.49	A	
+trimethadione	Trimethadione	trimethadione	5576	BBB+		B	-1
+valproic acid	valproic acid	valproic acid	100003121	BBB+		B	-1
+valrubicin	valrubicin	valrubicin	3794430	BBB-		C	
+vemurafenib	vemurafenib	vemurafenib	42611257	BBB-		C	
+verapamil	Verapamil	verapamil	2520	BBB+	-0.70	A	
+verteporfin	verteporfin	verteporfin	139031006	BBB-		C	
+vildagliptin	vildagliptin	vildagliptin	5251896	BBB-		C	
+vinblastine	Vinblastine Sulfate	vinblastine	3823887	BBB+	-0.10	A	
+vincristine	Vincristine sulfate	vincristine	3717450	BBB-	-1.03	A	
+vinpocetine	Vinpocetine	vinpocetine	443955	BBB+		C	
+vortioxetine	Vortioxetine	VORTIOXETINE	9966051	BBB+		E	
+xylose	Xylose	xylose	854	BBB-		C	
+ziprasidone	Ziprasidone hydrochloride monohydrate	ziprasidone	60854	BBB+		B	-1

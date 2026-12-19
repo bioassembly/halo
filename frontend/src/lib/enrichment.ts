@@ -3,6 +3,7 @@ import type {
   ChemicalModulator,
   CompactDrugPv,
   CrossSourceIndex,
+  DrugBbbProfile,
   DrugPharmacovigilanceProfile,
   GapCandidate,
   GeneProfile,
@@ -115,6 +116,7 @@ export interface LincsEmpiricalHit {
   reverses_organs: string[];
   aggravates_organs: string[];
   exercise_concordance?: LincsDrugProfile['exercise_concordance'];
+  bbb?: DrugBbbProfile | null;
   pv?: CompactDrugPv | null;
 }
 
@@ -270,6 +272,19 @@ export function lookupDrugPv(
   if (pvMap[key]) return pvMap[key];
   const alt = PV_SYNONYMS[key];
   if (alt && pvMap[alt]) return pvMap[alt];
+  return null;
+}
+
+export function lookupDrugBbb(
+  cross: CrossSourceIndex,
+  compoundName: string,
+): DrugBbbProfile | null {
+  const bbbMap = cross.drug_bbb;
+  if (!bbbMap) return null;
+  const key = canonicalCompoundKey(compoundName);
+  if (bbbMap[key]) return bbbMap[key];
+  const alt = PV_SYNONYMS[key];
+  if (alt && bbbMap[alt]) return bbbMap[alt];
   return null;
 }
 
@@ -1310,6 +1325,7 @@ export function computeBidirectionalSignature(
         reverses_organs: lrec.reverses_organs,
         aggravates_organs: lrec.aggravates_organs,
         exercise_concordance: lrec.exercise_concordance ?? null,
+        bbb: lookupDrugBbb(cross, lrec.halo_compound) ?? lookupDrugBbb(cross, lrec.lincs_name),
         pv: compactDrugPv(lookupDrugPv(cross, lrec.halo_compound)),
       });
     }

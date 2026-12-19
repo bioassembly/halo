@@ -336,6 +336,9 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.human_intervention_note) {
       lines.push(`- **Human interventional benchmarks (MetaMEx 2020 & Gill 2022):** ${bp.human_intervention_note}`);
     }
+    if (bp.senepy_note) {
+      lines.push(`- **In-vivo single-cell senescence (SenePy 2025):** ${bp.senepy_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,
@@ -400,6 +403,13 @@ export function buildComboDossierMarkdown(combo: ComboCascadeResult): string {
 
   lines.push('', '### Pillar 3: Pharmacogenomic / PK Clearance & Transporter Overlap (ClinPGx)', '');
   lines.push(`- **Shared PK/ADME genes:** ${(sa.shared_pk_genes ?? []).length ? (sa.shared_pk_genes ?? []).join(', ') : 'None detected across ClinPGx CYP/UGT/transporter records'}`);
+  const bbbA = combo.arm_a.summary.bbb_permeability;
+  const bbbB = combo.arm_b.summary.bbb_permeability;
+  if (bbbA || bbbB) {
+    lines.push('', '### Experimental Blood-Brain Barrier Permeability (B3DB, CC0 1.0)', '');
+    if (bbbA) lines.push(`- **Arm A (${combo.arm_a.label}):** ${bbbA.bbb_class}${bbbA.logbb != null ? ` (logBB ${bbbA.logbb.toFixed(2)})` : ''}`);
+    if (bbbB) lines.push(`- **Arm B (${combo.arm_b.label}):** ${bbbB.bbb_class}${bbbB.logbb != null ? ` (logBB ${bbbB.logbb.toFixed(2)})` : ''}`);
+  }
 
   if (aLincs || bLincs) {
     lines.push('', '## 2. Empirical Human Cell-Line Grounding (NIH LINCS L1000 x GTEx v8 x MetaMEx)', '');
@@ -463,6 +473,7 @@ export function buildOrganPairDossierMarkdown(
     `- **Pillar 1 (HPA single-cell overlap):** ${hit.overlapping_tissues.join(', ') || 'None >= 15 nCPM'}`,
     `- **Pillar 2 (Shared FDA FAERS signals):** ${hit.shared_faers_events.join(', ') || 'None in top-12'}`,
     `- **Pillar 3 (Shared ClinPGx PK/ADME genes):** ${hit.shared_pk_genes.join(', ') || 'None detected'}`,
+    `- **Blood-brain barrier permeability (B3DB):** Anchor=${anchor.bbb ? `${anchor.bbb.bbb_class}${anchor.bbb.logbb != null ? ` (logBB ${anchor.bbb.logbb.toFixed(2)})` : ''}` : 'unmeasured'}, Partner=${b.bbb ? `${b.bbb.bbb_class}${b.bbb.logbb != null ? ` (logBB ${b.bbb.logbb.toFixed(2)})` : ''}` : 'unmeasured'}`,
     '',
     '## 10-Organ GTEx v8 x NIH LINCS L1000 Balance Table',
     '',

@@ -922,6 +922,21 @@ export default function CascadeWorkbench() {
                 </div>
               );
             })()}
+            {result.summary.bbb_permeability && (() => {
+              const bbb = result.summary.bbb_permeability;
+              const isPlus = bbb.bbb_class === 'BBB+';
+              return (
+                <div className="chembl-drug-note" role="note">
+                  <strong>Blood-brain barrier permeability (B3DB, CC0):</strong>{' '}
+                  <span className={`org-chip ${isPlus ? 'org-chip-pos' : 'org-chip-neu'}`}>
+                    {bbb.bbb_class} ({isPlus ? 'CNS-penetrant' : 'peripherally restricted'})
+                  </span>
+                  {bbb.logbb != null && <span> (experimental logBB {bbb.logbb.toFixed(2)})</span>}
+                  {bbb.group && <span> [B3DB tier {bbb.group}]</span>}
+                  .
+                </div>
+              );
+            })()}
             {result.summary.organ_aging_profile && result.summary.organ_aging_profile.length > 0 && (
               <div className="organ-impact-pills" aria-label="10-organ GTEx v8 aging impact">
                 <span className="organ-impact-lbl">SIGNOR 10-organ GTEx v8 aging balance:</span>

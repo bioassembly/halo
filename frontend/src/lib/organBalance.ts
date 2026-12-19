@@ -1,5 +1,5 @@
-import type { CompactDrugPv, CrossSourceIndex, ExerciseConcordance, GeneProfile } from './api';
-import { canonicalCompoundKey, compactDrugPv, lookupDrugPv, sharedFaersEvents, sharedPkGenes } from './enrichment';
+import type { CompactDrugPv, CrossSourceIndex, DrugBbbProfile, ExerciseConcordance, GeneProfile } from './api';
+import { canonicalCompoundKey, compactDrugPv, lookupDrugBbb, lookupDrugPv, sharedFaersEvents, sharedPkGenes } from './enrichment';
 
 export const BALANCE_ORGANS = [
   'brain',
@@ -46,6 +46,7 @@ export interface OrganBalanceDrugRow {
   safety_risk: 'low' | 'moderate' | 'high';
   safety_flags: string[];
   pv: CompactDrugPv | null;
+  bbb?: DrugBbbProfile | null;
   exercise_concordance?: ExerciseConcordance | null;
   senmayo_down: number;
   senmayo_up: number;
@@ -81,6 +82,8 @@ export interface OrganBalanceSummary {
   zero_aggravation_clinical: number;
   exercise_mimetics: number;
   disuse_mimetics: number;
+  bbb_plus: number;
+  bbb_minus: number;
 }
 
 export interface OrganBalanceResult {
@@ -208,6 +211,7 @@ export function solveOrganDrugBalance(
     excludeHighRisk?: boolean;
     excludeBoxedOrWithdrawn?: boolean;
     exerciseFilter?: 'all' | 'exercise_mimetic' | 'no_disuse_mimic';
+    bbbFilter?: '' | 'BBB+' | 'BBB-';
     search?: string;
     limit?: number;
   } = {},
@@ -243,6 +247,7 @@ export function solveOrganDrugBalance(
     const isClin = rec.catalog_sources.includes('clinical');
     const pvFull = lookupDrugPv(cross, rec.halo_compound) ?? lookupDrugPv(cross, rec.lincs_name);
     const pv = compactDrugPv(pvFull);
+    const bbb = lookupDrugBbb(cross, rec.halo_compound) ?? lookupDrugBbb(cross, rec.lincs_name);
     let risk: 'low' | 'moderate' | 'high' = m?.safety_risk ?? 'low';
     let flags = [...(m?.safety_flags ?? [])];
     if (pv?.withdrawn) {
@@ -265,6 +270,7 @@ export function solveOrganDrugBalance(
       safety_risk: risk,
       safety_flags: flags,
       pv,
+      bbb,
       exercise_concordance: rec.exercise_concordance ?? null,
       senmayo_down: rec.senmayo_down,
       senmayo_up: rec.senmayo_up,
@@ -293,6 +299,8 @@ export function solveOrganDrugBalance(
     zero_aggravation_clinical: allEntries.filter(e => e.row.is_clinical && e.row.aggravated_count === 0 && e.row.reversed_count >= 2).length,
     exercise_mimetics: allEntries.filter(e => e.row.exercise_concordance?.flag === 'exercise_mimetic').length,
     disuse_mimetics: allEntries.filter(e => e.row.exercise_concordance?.flag === 'disuse_mimetic').length,
+    bbb_plus: allEntries.filter(e => e.row.bbb?.bbb_class === 'BBB+').length,
+    bbb_minus: allEntries.filter(e => e.row.bbb?.bbb_class === 'BBB-').length,
   };
 
   const organNorm = (options.organ ?? '').trim().toLowerCase() as BalanceOrganKey | '';
@@ -320,6 +328,7 @@ export function solveOrganDrugBalance(
       if (options.excludeBoxedOrWithdrawn && b.pv && (b.pv.withdrawn || b.pv.black_box_warning)) continue;
       if (options.exerciseFilter === 'exercise_mimetic' && b.exercise_concordance?.flag !== 'exercise_mimetic') continue;
       if (options.exerciseFilter === 'no_disuse_mimic' && b.exercise_concordance?.flag === 'disuse_mimetic') continue;
+      if (options.bbbFilter && b.bbb?.bbb_class !== options.bbbFilter) continue;
       if (organNorm && b.organ_scores[organNorm] < 2) continue;
       if (needle && !b.compound.toLowerCase().includes(needle) && !b.lincs_name.toLowerCase().includes(needle) && !b.targets.some(t => t.toLowerCase().includes(needle))) continue;
       if (anchorEntry.targetIds.size > 0 && bEntry.targetIds.size > 0 && [...anchorEntry.targetIds].some(id => bEntry.targetIds.has(id))) continue;
@@ -403,6 +412,7 @@ export function solveOrganDrugBalance(
       if (options.excludeBoxedOrWithdrawn && r.pv && (r.pv.withdrawn || r.pv.black_box_warning)) return false;
       if (options.exerciseFilter === 'exercise_mimetic' && r.exercise_concordance?.flag !== 'exercise_mimetic') return false;
       if (options.exerciseFilter === 'no_disuse_mimic' && r.exercise_concordance?.flag === 'disuse_mimetic') return false;
+      if (options.bbbFilter && r.bbb?.bbb_class !== options.bbbFilter) return false;
       if (organNorm && r.organ_scores[organNorm] < 2) return false;
       if (needle && !r.compound.toLowerCase().includes(needle) && !r.lincs_name.toLowerCase().includes(needle) && !r.targets.some(t => t.toLowerCase().includes(needle))) return false;
       return true;

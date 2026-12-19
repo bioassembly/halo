@@ -292,6 +292,7 @@ TOOLS = [
                 "zero_aggravation": {"type": "boolean", "default": False},
                 "exclude_high_risk": {"type": "boolean", "default": False},
                 "exclude_boxed_or_withdrawn": {"type": "boolean", "default": False},
+                "bbb_filter": {"type": "string", "enum": ["", "BBB+", "BBB-"], "default": "", "description": "Optional B3DB experimental blood-brain barrier permeability filter ('BBB+' CNS-penetrant or 'BBB-' peripherally restricted)."},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
             },
         },
@@ -573,6 +574,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             zero_aggravation=bool(args.get("zero_aggravation", False)),
             exclude_high_risk=bool(args.get("exclude_high_risk", False)),
             exclude_boxed_or_withdrawn=bool(args.get("exclude_boxed_or_withdrawn", False)),
+            bbb_filter=str(args.get("bbb_filter", "")),
             limit=max(1, min(100, int(args.get("limit", 20)))),
         )
 

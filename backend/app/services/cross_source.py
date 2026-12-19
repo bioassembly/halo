@@ -53,6 +53,8 @@ CROSS_SOURCE_TABLES = (
     "drug-pharmacovigilance",
     "metamex-exercise",
     "mptr-reprogramming",
+    "senepy-single-cell",
+    "drug-bbb-permeability",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1265,6 +1267,80 @@ def _mptr_reprogramming_data() -> tuple[dict[str, dict], list[dict]]:
     return by_entrez, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _senepy_single_cell_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load SenePy 2025 (Sanborn et al., Nature Communications, CC BY 4.0) human single-cell senescence."""
+    manifest = source_manifest()
+    meta = manifest.get("senepy_single_cell")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        if not entrez:
+            continue
+        q_raw = (row.get("universal_qval") or "").strip()
+        qval = None
+        if q_raw:
+            try:
+                qval = float(q_raw)
+            except ValueError:
+                qval = None
+        by_entrez[entrez] = {
+            "cell_type_count": int(row["cell_type_count"]),
+            "tissue_count": int(row["tissue_count"]),
+            "tissues": [t for t in (row.get("tissues") or "").split("|") if t],
+            "cell_types": [c for c in (row.get("cell_types") or "").split("|") if c][:15],
+            "hippocampus_senescent": row.get("hippocampus_senescent") == "YES",
+            "universal_human": row.get("universal_human") == "YES",
+            "universal_qval": qval,
+        }
+    return by_entrez, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _drug_bbb_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load B3DB (Meng et al., Scientific Data 2021, CC0 1.0) experimental BBB permeability."""
+    manifest = source_manifest()
+    meta = manifest.get("drug_bbb_permeability")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_key: dict[str, dict] = {}
+    for row in raw_rows:
+        key = (row.get("compound_key") or "").strip()
+        if not key:
+            continue
+        logbb_s = (row.get("logbb") or "").strip()
+        logbb = None
+        if logbb_s:
+            try:
+                logbb = float(logbb_s)
+            except ValueError:
+                logbb = None
+        by_key[key] = {
+            "compound_key": key,
+            "b3db_name": row.get("b3db_name") or "",
+            "pubchem_cid": row.get("pubchem_cid") or None,
+            "bbb_class": row["bbb_class"],
+            "logbb": logbb,
+            "group": row.get("group") or None,
+        }
+    return by_key, raw_rows
+
+
+def _lookup_bbb(idx: dict, compound_name: str) -> dict | None:
+    bbb_map = idx.get("drug_bbb") or {}
+    key = _canonical_compound_key(compound_name)
+    if key in bbb_map:
+        return bbb_map[key]
+    alt = _PV_SYNONYMS.get(key)
+    if alt and alt in bbb_map:
+        return bbb_map[alt]
+    return None
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -1979,6 +2055,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     drug_pv_map, _ = _drug_pharmacovigilance_data()
     metamex_map, metamex_raw, metamex_sets = _metamex_exercise_data()
     mptr_map, mptr_raw = _mptr_reprogramming_data()
+    senepy_map, senepy_raw = _senepy_single_cell_data()
+    drug_bbb_map, _ = _drug_bbb_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2077,6 +2155,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             if (mm_entry or mp_entry)
             else None
         )
+        prof["senepy"] = senepy_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -2299,6 +2378,22 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "temp_up": sum(1 for v in mptr_map.values() if v["state"] == "temp_up"),
                 "persistent": sum(1 for v in mptr_map.values() if v["state"] == "persistent"),
             },
+            "senepy_single_cell": {
+                "release": manifest["senepy_single_cell"]["build"],
+                "license": manifest["senepy_single_cell"]["license"],
+                "genes": len(senepy_raw),
+                "universal_human": sum(1 for v in senepy_map.values() if v["universal_human"]),
+                "hippocampus_senescent": sum(1 for v in senepy_map.values() if v["hippocampus_senescent"]),
+                "multi_tissue": sum(1 for v in senepy_map.values() if v["tissue_count"] >= 2),
+            },
+            "drug_bbb_permeability": {
+                "release": manifest["drug_bbb_permeability"]["build"],
+                "license": manifest["drug_bbb_permeability"]["license"],
+                "compounds": len(drug_bbb_map),
+                "bbb_plus": sum(1 for v in drug_bbb_map.values() if v["bbb_class"] == "BBB+"),
+                "bbb_minus": sum(1 for v in drug_bbb_map.values() if v["bbb_class"] == "BBB-"),
+                "with_logbb": sum(1 for v in drug_bbb_map.values() if v["logbb"] is not None),
+            },
         },
         "processes": processes,
         "age_diseases": age_diseases,
@@ -2319,6 +2414,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         "organ_aging_signatures": organ_aging_sigs,
         "lincs_l1000_drugs": lincs_map,
         "drug_pharmacovigilance": drug_pv_map,
+        "drug_bbb": drug_bbb_map,
     }
 
 
@@ -3903,6 +3999,28 @@ def cross_source_tsv(payload: dict, table: str) -> str:
         writer.writerow(["entrez", "symbol", "ensembl_id", "mptr_state", "state_label"])
         for r in raw_rows:
             writer.writerow([r["entrez"], r["symbol"], r["ensembl_id"], r["mptr_state"], r["state_label"]])
+    elif table == "senepy-single-cell":
+        _, raw_rows = _senepy_single_cell_data()
+        writer.writerow([
+            "entrez", "symbol", "cell_type_count", "tissue_count", "tissues",
+            "cell_types", "hippocampus_senescent", "universal_human", "universal_qval",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["entrez"], r["symbol"], r["cell_type_count"], r["tissue_count"], r["tissues"],
+                r["cell_types"], r["hippocampus_senescent"], r["universal_human"], r["universal_qval"],
+            ])
+    elif table == "drug-bbb-permeability":
+        _, raw_rows = _drug_bbb_data()
+        writer.writerow([
+            "compound_key", "halo_compound", "b3db_name", "pubchem_cid",
+            "bbb_class", "logbb", "group", "threshold",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["compound_key"], r["halo_compound"], r["b3db_name"], r["pubchem_cid"],
+                r["bbb_class"], r["logbb"], r["group"], r["threshold"],
+            ])
     return buf.getvalue()
 
 
@@ -3941,6 +4059,7 @@ def filter_targets(
     methylation: str = "",
     pqtl: str = "",
     perturbseq: str = "",
+    senepy: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -4164,6 +4283,15 @@ def filter_targets(
         if perturbseq == "sasp_inducer" and not (ps and ps["senmayo_net_suppression"] < 0):
             continue
         if perturbseq == "signor_validated" and not (ps and ps["signor_concordant"] > 0):
+            continue
+        sp = prof.get("senepy")
+        if senepy == "any" and not sp:
+            continue
+        if senepy == "universal" and not (sp and sp["universal_human"]):
+            continue
+        if senepy == "hippocampus" and not (sp and sp["hippocampus_senescent"]):
+            continue
+        if senepy == "multi_tissue" and not (sp and sp["tissue_count"] >= 2):
             continue
         if needle and not any(
             needle in str(val).casefold()
@@ -4633,10 +4761,14 @@ def causal_cascade(
             }
 
     pharmacovigilance = None
+    bbb_permeability = None
     if seed_mode == "compound" and compound_info:
         pv_rec = _lookup_pv(payload, compound_info["compound"])
         if pv_rec:
             pharmacovigilance = pv_rec
+        bbb_rec = _lookup_bbb(payload, compound_info["compound"])
+        if bbb_rec:
+            bbb_permeability = bbb_rec
 
     return {
         "mode": seed_mode,
@@ -4658,6 +4790,7 @@ def causal_cascade(
             "organ_aging_profile": organ_aging_profile,
             "lincs_empirical": lincs_empirical,
             "pharmacovigilance": pharmacovigilance,
+            "bbb_permeability": bbb_permeability,
             "plasma_pd_readouts": {
                 "measured": len(plasma_measured),
                 "age_associated": len(plasma_age_hits),
@@ -6384,6 +6517,7 @@ def enrich_bidirectional_signature(
                 "reverses_organs": lrec["reverses_organs"],
                 "aggravates_organs": lrec["aggravates_organs"],
                 "exercise_concordance": lrec.get("exercise_concordance"),
+                "bbb": _lookup_bbb(idx, lrec["halo_compound"]),
                 "pv": _compact_pv(_lookup_pv(idx, lrec["halo_compound"])),
             })
         lincs_empirical_compounds.sort(

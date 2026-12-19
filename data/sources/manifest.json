@@ -540,5 +540,39 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "254 of 1,060 HALO human aging genes modulated during OSKM Maturation Phase Transient Reprogramming in human dermal fibroblasts: 176 temporarily downregulated, 60 temporarily upregulated, and 18 persistently expressed fibroblast identity genes."
+  },
+  "senepy_single_cell": {
+    "title": "SenePy in-vivo human single-cell cellular senescence signatures across 45 primary cell types",
+    "publisher": "Nature Communications (Sanborn et al. 2025; University of Illinois Chicago)",
+    "build": "SenePy 2025 (Nature Communications)",
+    "release_date": "2025-02-22",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s41467-025-57047-7",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-025-57047-7/MediaObjects/41467_2025_57047_MOESM3_ESM.xlsx",
+    "file": "senepy_single_cell.tsv",
+    "sha256": "2cfabd110abe5865192a5e42b88cb577d6bff68adcf85369ad4ae83af12e914b",
+    "rows": 876,
+    "citation": "Sanborn et al. (2025), Unveiling the cell-type-specific landscape of cellular senescence through single-cell transcriptomics using SenePy (Nature Communications 16:1870)",
+    "doi": "10.1038/s41467-025-57047-7",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "876 of 1,060 HALO human aging genes present in >=1 of 45 primary in-vivo human cell-type senescence signatures from SenePy Supplementary Data 4 and Universal Human SenePy Supplementary Data 9 (72 universal human senescence genes, 178 hippocampus senescent genes, 592 multi-tissue)."
+  },
+  "drug_bbb_permeability": {
+    "title": "B3DB experimental blood-brain barrier permeability (BBB+/BBB- and logBB) for HALO compounds",
+    "publisher": "Scientific Data / Nature Portfolio (Meng et al. 2021; B3DB v1)",
+    "build": "B3DB v1 (2021)",
+    "release_date": "2021-10-29",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s41597-021-01069-5",
+    "archive_url": "https://raw.githubusercontent.com/theochem/B3DB/main/B3DB/B3DB_classification.tsv",
+    "file": "drug_bbb_permeability.tsv",
+    "sha256": "c1955831981ff1c24f710878ea838ac47b3d247a8b026e1aaed3a4c015bba40f",
+    "rows": 285,
+    "citation": "Meng et al. (2021), A curated diverse molecular database of blood-brain barrier permeability with chemical descriptors (Scientific Data 8:284)",
+    "doi": "10.1038/s41597-021-01069-5",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "selection": "285 HALO clinical, SIGNOR, LINCS L1000, and DrugAge compounds matched to experimental B3DB blood-brain barrier permeability (132 BBB+ CNS-penetrant, 153 BBB- peripherally restricted, 71 with numerical logBB)."
   }
 }

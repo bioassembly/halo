@@ -152,11 +152,13 @@ def organ_drug_balance(
     zero_aggravation: bool = False,
     exclude_high_risk: bool = False,
     exclude_boxed_or_withdrawn: bool = False,
+    bbb_filter: str = "",
     limit: int = 30,
 ) -> dict:
     """Audit LINCS L1000 cross-organ aging trade-offs and solve for organ-balancing partners."""
     lincs_map = payload.get("lincs_l1000_drugs") or {}
     pv_map = payload.get("drug_pharmacovigilance") or {}
+    bbb_map = payload.get("drug_bbb") or {}
     meta_map = _compound_meta_map(payload)
     pv_syns = {"sirolimus": "rapamycin", "rapamycin": "sirolimus", "acetylsalicylic acid": "aspirin", "aspirin": "acetylsalicylic acid"}
 
@@ -164,6 +166,12 @@ def organ_drug_balance(
         for cand in [key, *alts, canonical_key(lincs_nm), pv_syns.get(key, "")]:
             if cand and cand in pv_map:
                 return pv_map[cand]
+        return None
+
+    def _find_bbb(key: str, alts: list[str], lincs_nm: str) -> dict | None:
+        for cand in [key, *alts, canonical_key(lincs_nm), pv_syns.get(key, "")]:
+            if cand and cand in bbb_map:
+                return bbb_map[cand]
         return None
 
     lookup: dict[str, str] = {}
@@ -189,6 +197,7 @@ def organ_drug_balance(
         agg = list(rec.get("aggravates_organs") or ())
         is_clin = "clinical" in (rec.get("catalog_sources") or ())
         pv_rec = _find_pv(key, list(rec.get("alt_keys") or ()), rec["lincs_name"])
+        bbb_rec = _find_bbb(key, list(rec.get("alt_keys") or ()), rec["lincs_name"])
         risk = m["safety_risk"] if m else "low"
         flags = list(m["safety_flags"]) if m else []
         if pv_rec and pv_rec.get("withdrawn"):
@@ -230,6 +239,15 @@ def organ_drug_balance(
             "safety_risk": risk,
             "safety_flags": flags[:3],
             "pv": compact_pv,
+            "bbb": (
+                {
+                    "bbb_class": bbb_rec["bbb_class"],
+                    "logbb": bbb_rec.get("logbb"),
+                    "group": bbb_rec.get("group"),
+                }
+                if bbb_rec
+                else None
+            ),
             "exercise_concordance": rec.get("exercise_concordance"),
             "_faers_set": faers_set,
             "_pk_set": pk_set,
@@ -260,6 +278,8 @@ def organ_drug_balance(
         "disuse_mimetics": sum(
             1 for r in all_rows if (r.get("exercise_concordance") or {}).get("flag") == "disuse_mimetic"
         ),
+        "bbb_plus": sum(1 for r in all_rows if (r.get("bbb") or {}).get("bbb_class") == "BBB+"),
+        "bbb_minus": sum(1 for r in all_rows if (r.get("bbb") or {}).get("bbb_class") == "BBB-"),
     }
 
     def _public_row(r: dict) -> dict:
@@ -288,6 +308,8 @@ def organ_drug_balance(
             if exclude_high_risk and b["safety_risk"] == "high":
                 continue
             if exclude_boxed_or_withdrawn and b["pv"] and (b["pv"]["withdrawn"] or b["pv"]["black_box_warning"]):
+                continue
+            if bbb_filter in ("BBB+", "BBB-") and (b.get("bbb") or {}).get("bbb_class") != bbb_filter:
                 continue
             if organ_norm and b["organ_scores"].get(organ_norm, 0) < 2:
                 continue
@@ -365,6 +387,8 @@ def organ_drug_balance(
         if exclude_high_risk and r["safety_risk"] == "high":
             continue
         if exclude_boxed_or_withdrawn and r["pv"] and (r["pv"]["withdrawn"] or r["pv"]["black_box_warning"]):
+            continue
+        if bbb_filter in ("BBB+", "BBB-") and (r.get("bbb") or {}).get("bbb_class") != bbb_filter:
             continue
         if organ_norm and r["organ_scores"].get(organ_norm, 0) < 2:
             continue

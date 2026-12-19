@@ -14,7 +14,7 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'senescence' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'interventions' | 'methylation' | 'structure';
+type ColorMode = 'senescence' | 'senepy' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'interventions' | 'methylation' | 'structure';
 
 const colorLegend: Record<ColorMode, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
@@ -22,6 +22,13 @@ const colorLegend: Record<ColorMode, { key: string; label: string; fill: string;
     { key: 'inhibits', label: 'Inhibits senescence', fill: '#1d6f7a', stroke: '#134d55' },
     { key: 'unclear', label: 'Unclear effect', fill: '#7b568a', stroke: '#583b64' },
     { key: 'genage-only', label: 'GenAge only', fill: '#c08218', stroke: '#895b0d' },
+  ],
+  senepy: [
+    { key: 'universal', label: 'Universal human senescent (SenePy)', fill: '#b91c1c', stroke: '#7f1d1d' },
+    { key: 'hippocampus', label: 'Human hippocampus senescent', fill: '#7b2cbf', stroke: '#541b85' },
+    { key: 'multi-tissue', label: 'Multi-tissue senescent (2+ organs)', fill: '#0f766e', stroke: '#115e59' },
+    { key: 'single-tissue', label: 'Single-tissue senescent', fill: '#c08218', stroke: '#895b0d' },
+    { key: 'none', label: 'Not in SenePy 45 human cell types', fill: '#dce4e8', stroke: '#9aaab4' },
   ],
   source: [
     { key: 'both', label: 'GenAge and CellAge', fill: '#5e4b8b', stroke: '#413263' },
@@ -104,6 +111,12 @@ function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: nu
     key = profile.cellage_effect === 'Induces' ? 'induces'
       : profile.cellage_effect === 'Inhibits' ? 'inhibits'
       : profile.cellage_effect ? 'unclear' : 'genage-only';
+  } else if (mode === 'senepy') {
+    const sp = profile.senepy;
+    key = sp?.universal_human ? 'universal'
+      : sp?.hippocampus_senescent ? 'hippocampus'
+      : (sp?.tissue_count ?? 0) >= 2 ? 'multi-tissue'
+      : sp ? 'single-tissue' : 'none';
   } else if (mode === 'source') {
     key = profile.genage_basis && profile.cellage_effect ? 'both'
       : profile.genage_basis ? 'genage-only' : 'cellage-only';
@@ -603,6 +616,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
         <label htmlFor="network-color-mode">Color genes by
           <select id="network-color-mode" value={colorMode} onChange={e => setColorMode(e.target.value as ColorMode)}>
             <option value="senescence">Senescence effect</option>
+            <option value="senepy">In-vivo single-cell senescence (SenePy 2025)</option>
             <option value="source">Database coverage</option>
             <option value="clinical">Clinical druggability</option>
             <option value="plasma">Blood plasma aging</option>

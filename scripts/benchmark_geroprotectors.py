@@ -516,6 +516,26 @@ def run_benchmark() -> dict:
         "pv_summary": pv_src,
         "metamex_summary": payload["sources"]["metamex_exercise"],
         "mptr_summary": payload["sources"]["mptr_reprogramming"],
+        "senepy_summary": payload["sources"]["senepy_single_cell"],
+        "bbb_summary": payload["sources"]["drug_bbb_permeability"],
+        "bbb_brain_audit": {
+            "brain_rev_bbb_plus": sum(
+                1 for r in organ_drug_balance(payload, limit=600)["rows"]
+                if "brain" in r["reverses_organs"] and (r.get("bbb") or {}).get("bbb_class") == "BBB+"
+            ),
+            "brain_rev_bbb_minus": sum(
+                1 for r in organ_drug_balance(payload, limit=600)["rows"]
+                if "brain" in r["reverses_organs"] and (r.get("bbb") or {}).get("bbb_class") == "BBB-"
+            ),
+            "brain_agg_bbb_plus": sum(
+                1 for r in organ_drug_balance(payload, limit=600)["rows"]
+                if "brain" in r["aggravates_organs"] and (r.get("bbb") or {}).get("bbb_class") == "BBB+"
+            ),
+            "brain_agg_bbb_minus": sum(
+                1 for r in organ_drug_balance(payload, limit=600)["rows"]
+                if "brain" in r["aggravates_organs"] and (r.get("bbb") or {}).get("bbb_class") == "BBB-"
+            ),
+        },
         "zero_aggravation_clean_clinical_count": bal_zero_clean["matched"],
         "exercise_exemplars": [
             {
@@ -878,7 +898,25 @@ def render_markdown(res: dict) -> str:
         lines.append(
             f"| **{ex['compound']}** | {ex['tr_net']:+d} ({ex['tr_conc']}/{ex['tr_disc']}) | {ex['in_net']:+d} ({ex['in_rev']}/{ex['in_mim']}) | `{ex['flag']}` |"
         )
+    sps = col["senepy_summary"]
+    bbbs = col["bbb_summary"]
+    bba = col["bbb_brain_audit"]
+    rev_tot = bba["brain_rev_bbb_plus"] + bba["brain_rev_bbb_minus"]
+    rev_trap_pct = round(100.0 * bba["brain_rev_bbb_minus"] / max(1, rev_tot), 1)
+    agg_tot = bba["brain_agg_bbb_plus"] + bba["brain_agg_bbb_minus"]
+    agg_spare_pct = round(100.0 * bba["brain_agg_bbb_minus"] / max(1, agg_tot), 1)
     lines.extend([
+        "",
+        "### 6E. In-Vivo Human Single-Cell Senescence Grounding (SenePy 2025, 45 Primary Cell Types, CC BY 4.0)",
+        "",
+        f"- Coverage: **{sps['genes']} of 1,060 (82.6%)** HALO aging genes are detected in at least one of 45 primary in-vivo human organ cell-type senescence signatures (Sanborn et al., *Nature Communications* 2025, DOI `10.1038/s41467-025-57047-7`), expanding in-vivo human senescence annotation more than 26-fold over the 33-gene SenMayo atlas overlap.",
+        f"- Breakdown: **{sps['universal_human']}** Universal Human SenePy genes (headed by `MMP9` across 14 cell types, `q=8.09e-8`, and HALO Tier-1 translational candidate **`AKR1B1`** across 12 cell types in 5 tissues, `q=4.12e-6`), **{sps['hippocampus_senescent']}** human hippocampus senescent genes (excitatory neurons, microglia, endothelial, ependymal, choroid plexus), and **{sps['multi_tissue']}** multi-tissue in-vivo senescent genes.",
+        "",
+        "### 6F. Blood-Brain Barrier Penetration Audit (B3DB, CC0 1.0): The Brain-Reversal BBB Trap",
+        "",
+        f"- Coverage: **{bbbs['compounds']}** HALO clinical, SIGNOR, LINCS L1000, and DrugAge compounds matched to experimental blood-brain barrier permeability from B3DB (Meng et al., *Scientific Data* 2021, DOI `10.1038/s41597-021-01069-5`): **{bbbs['bbb_plus']}** `BBB+` (CNS-penetrant) vs. **{bbbs['bbb_minus']}** `BBB-` (peripherally restricted; **{bbbs['with_logbb']}** with numerical `logBB`).",
+        f"- **Brain-reversal access barrier:** Among **{rev_tot}** LINCS L1000 compounds that appear to reverse GTEx v8 Brain aging mRNA and have B3DB ground truth, **{bba['brain_rev_bbb_minus']}/{rev_tot} ({rev_trap_pct}%)** are **`BBB-`** (cannot cross the blood-brain barrier, e.g. `Rosuvastatin`, `Pioglitazone`, `Saxagliptin`, `Bezafibrate`), leaving only **{bba['brain_rev_bbb_plus']}** `BBB+` CNS-penetrant candidates.",
+        f"- **CNS-sparing peripheral asymmetry:** Conversely, among **{agg_tot}** LINCS L1000 compounds that aggravate Brain aging mRNA in cell lines, **{bba['brain_agg_bbb_minus']}/{agg_tot} ({agg_spare_pct}%)** are **`BBB-`** (peripherally restricted / CNS-sparing, including `Sirolimus/Rapamycin`, `Trametinib`, `Dasatinib`, `Quercetin`, and `Acarbose`), whereas **{bba['brain_agg_bbb_plus']}** are **`BBB+`** (true CNS penetration + brain aging aggravation risk, such as `Dexamethasone`, `logBB -0.15`).",
         "",
         "## Reproducing This Report",
         "",

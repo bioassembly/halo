@@ -60,6 +60,7 @@ export interface StressTestBlueprint {
   sex_dimorphic_note: string | null;
   cross_organ_discordance_note?: string | null;
   human_intervention_note?: string | null;
+  senepy_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -831,6 +832,10 @@ export function computeTargetStressTest(
     ivParts.push(`Gill 2022 eLife: ${mptrMap[hiv.mptr_state] ?? hiv.mptr_state}`);
   }
   const humanInterventionNote = ivParts.length ? `${ivParts.join('; ')}.` : null;
+  const sp = prof.senepy;
+  const senepyNote = sp
+    ? `SenePy 2025 in-vivo human scRNA-seq: senescent in ${sp.cell_type_count} primary human cell types across ${sp.tissue_count} tissues (${sp.tissues.slice(0, 5).join(', ')})${sp.universal_human && sp.universal_qval != null ? ` [Universal Human SenePy q=${sp.universal_qval.toExponential(2)}]` : ''}${sp.hippocampus_senescent ? ' [includes human hippocampus]' : ''}.`
+    : null;
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -873,6 +878,7 @@ export function computeTargetStressTest(
     sex_dimorphic_note: sexDimorphicNote,
     cross_organ_discordance_note: crossOrganDiscordanceNote,
     human_intervention_note: humanInterventionNote,
+    senepy_note: senepyNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

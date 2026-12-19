@@ -198,6 +198,17 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | **SB 203580** | +16 (19/3) | +8 (11/3) | `exercise_mimetic` |
 | **ESTRADIOL ACETATE** | +0 (11/11) | +11 (15/4) | `exercise_mimetic` |
 
+### 6E. In-Vivo Human Single-Cell Senescence Grounding (SenePy 2025, 45 Primary Cell Types, CC BY 4.0)
+
+- Coverage: **876 of 1,060 (82.6%)** HALO aging genes are detected in at least one of 45 primary in-vivo human organ cell-type senescence signatures (Sanborn et al., *Nature Communications* 2025, DOI `10.1038/s41467-025-57047-7`), expanding in-vivo human senescence annotation more than 26-fold over the 33-gene SenMayo atlas overlap.
+- Breakdown: **72** Universal Human SenePy genes (headed by `MMP9` across 14 cell types, `q=8.09e-8`, and HALO Tier-1 translational candidate **`AKR1B1`** across 12 cell types in 5 tissues, `q=4.12e-6`), **178** human hippocampus senescent genes (excitatory neurons, microglia, endothelial, ependymal, choroid plexus), and **592** multi-tissue in-vivo senescent genes.
+
+### 6F. Blood-Brain Barrier Penetration Audit (B3DB, CC0 1.0): The Brain-Reversal BBB Trap
+
+- Coverage: **285** HALO clinical, SIGNOR, LINCS L1000, and DrugAge compounds matched to experimental blood-brain barrier permeability from B3DB (Meng et al., *Scientific Data* 2021, DOI `10.1038/s41597-021-01069-5`): **132** `BBB+` (CNS-penetrant) vs. **153** `BBB-` (peripherally restricted; **71** with numerical `logBB`).
+- **Brain-reversal access barrier:** Among **26** LINCS L1000 compounds that appear to reverse GTEx v8 Brain aging mRNA and have B3DB ground truth, **13/26 (50.0%)** are **`BBB-`** (cannot cross the blood-brain barrier, e.g. `Rosuvastatin`, `Pioglitazone`, `Saxagliptin`, `Bezafibrate`), leaving only **13** `BBB+` CNS-penetrant candidates.
+- **CNS-sparing peripheral asymmetry:** Conversely, among **15** LINCS L1000 compounds that aggravate Brain aging mRNA in cell lines, **7/15 (46.7%)** are **`BBB-`** (peripherally restricted / CNS-sparing, including `Sirolimus/Rapamycin`, `Trametinib`, `Dasatinib`, `Quercetin`, and `Acarbose`), whereas **8** are **`BBB+`** (true CNS penetration + brain aging aggravation risk, such as `Dexamethasone`, `logBB -0.15`).
+
 ## Reproducing This Report
 
 ```bash

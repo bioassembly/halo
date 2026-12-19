@@ -1271,6 +1271,11 @@ export default function EntityIsland() {
                   <strong>Human interventional benchmarks (MetaMEx 2020 &amp; Gill 2022):</strong> {stressResult.blueprint.human_intervention_note}
                 </p>
               )}
+              {stressResult.blueprint.senepy_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#f7f4fc', borderColor: '#d8c8f2', color: '#4c1d95' }}>
+                  <strong>In-vivo human single-cell senescence (SenePy 2025):</strong> {stressResult.blueprint.senepy_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

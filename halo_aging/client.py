@@ -175,6 +175,7 @@ class HaloClient:
         zero_aggravation: bool = False,
         exclude_high_risk: bool = False,
         exclude_boxed_or_withdrawn: bool = False,
+        bbb_filter: str = "",
         limit: int = 30,
     ) -> dict:
         """Audit LINCS L1000 cross-organ aging trade-offs or solve for organ-balancing partners."""
@@ -187,5 +188,6 @@ class HaloClient:
             zero_aggravation=zero_aggravation,
             exclude_high_risk=exclude_high_risk,
             exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
+            bbb_filter=bbb_filter,
             limit=limit,
         )

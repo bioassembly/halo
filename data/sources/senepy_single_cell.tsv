@@ -1,0 +1,877 @@
+entrez	symbol	cell_type_count	tissue_count	tissues	cell_types	hippocampus_senescent	universal_human	universal_qval
+4318	MMP9	14	4	blood|bone marrow|kidney|lung	blood.memory b cell|blood.monocyte|blood.naive b cell|blood.nk cell|blood.t cell|bone marrow.t cell|kidney.macrophage|lung.basal cell|lung.ciliated epithelial cell|lung.club cell|lung.endothelial cell|lung.macrophage|lung.monocyte|lung.type ii pneumocyte	NO	YES	8.087e-08
+231	AKR1B1	12	5	bone marrow|heart|kidney|lung|skin	bone marrow.t cell|heart.cardiomyocyte|heart.endothelial cell|heart.fibroblast|heart.myeloid cell|heart.neuronal cell|heart.pericyte|kidney.epithelial cell|lung.club cell|lung.type ii pneumocyte|skin.granular cell|skin.spinous cell	NO	YES	4.115e-06
+6678	SPARC	11	5	blood|hippocampus|liver|lung|skin	blood.memory b cell|blood.naive b cell|blood.neutrophil|blood.nk cell|blood.t cell|hippocampus.excitatory neuron|liver.macrophage|lung.type ii pneumocyte|skin.granular cell|skin.immune cell|skin.spinous cell	YES	YES	2.188e-05
+6347	CCL2	10	4	heart|lung|skin|tongue	heart.cardiomyocyte|lung.club cell|lung.macrophage|lung.monocyte|lung.type ii pneumocyte|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	7.940e-05
+63967	CLSPN	10	5	blood|hippocampus|lung|skin|tongue	blood.neutrophil|blood.t cell|hippocampus.excitatory neuron|lung.macrophage|lung.monocyte|lung.t cell|skin.basal cell|skin.granular cell|skin.spinous cell|tongue.basal cell	YES	YES	7.940e-05
+1191	CLU	10	3	blood|heart|skin	blood.memory b cell|blood.naive b cell|blood.neutrophil|blood.nk cell|blood.t cell|heart.endothelial cell|heart.pericyte|skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	YES	7.940e-05
+1803	DPP4	10	4	bone marrow|intestine|lung|skin	bone marrow.t cell|intestine.epithelial cell|lung.basal cell|lung.club cell|skin.basal cell|skin.endothelial cell|skin.fibroblast|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	YES	7.940e-05
+2791	GNG11	10	3	blood|liver|skin	blood.naive b cell|blood.neutrophil|blood.nk cell|blood.t cell|liver.macrophage|skin.basal cell|skin.granular cell|skin.hair follicle|skin.mitotic cell|skin.spinous cell	NO	YES	7.940e-05
+10525	HYOU1	10	4	bone marrow|heart|lung|skin	bone marrow.t cell|heart.endothelial cell|lung.monocyte|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell	NO	YES	7.940e-05
+6850	SYK	10	4	blood|intestine|lung|skin	blood.t cell|intestine.macrophage|lung.basal cell|lung.endothelial cell|lung.t cell|skin.basal cell|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell	NO	YES	7.940e-05
+7153	TOP2A	10	3	blood|lung|skin	blood.neutrophil|lung.basal cell|lung.club cell|lung.macrophage|lung.monocyte|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	YES	7.940e-05
+1029	CDKN2A	9	3	blood|lung|skin	blood.t cell|lung.basal cell|lung.club cell|lung.type ii pneumocyte|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	YES	3.391e-04
+2113	ETS1	9	3	lung|skin|tongue	lung.basal cell|lung.ciliated epithelial cell|lung.macrophage|lung.monocyte|skin.basal cell|skin.fibroblast|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	3.391e-04
+5654	HTRA1	9	4	heart|lung|skin|tongue	heart.endothelial cell|heart.pericyte|heart.smooth muscle cell|lung.macrophage|lung.type ii pneumocyte|skin.granular cell|skin.immune cell|skin.spinous cell|tongue.basal cell	NO	YES	3.391e-04
+7014	TERF2	9	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.choroid plexus cells|lung.club cell|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.spinous cell	YES	YES	3.391e-04
+7298	TYMS	9	3	blood|lung|skin	blood.neutrophil|lung.basal cell|lung.club cell|lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	YES	3.391e-04
+545	ATR	8	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.basal cell|lung.club cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+675	BRCA2	8	3	blood|lung|skin	blood.neutrophil|blood.t cell|lung.basal cell|lung.monocyte|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle	NO	YES	0.0013
+1017	CDK2	8	4	heart|lung|skin|tongue	heart.endothelial cell|lung.basal cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+1536	CYBB	8	3	blood|lung|skin	blood.nk cell|blood.t cell|lung.basal cell|lung.club cell|lung.endothelial cell|lung.t cell|lung.type ii pneumocyte|skin.immune cell	NO	YES	0.0013
+1871	E2F3	8	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.basal cell|lung.club cell|skin.basal cell|skin.granular cell|skin.immune cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+2260	FGFR1	8	4	heart|kidney|lung|skin	heart.pericyte|heart.smooth muscle cell|kidney.endothelial cell|lung.basal cell|skin.basal cell|skin.immune cell|skin.mitotic cell|skin.spinous cell	NO	YES	0.0013
+3490	IGFBP7	8	3	blood|lung|skin	blood.neutrophil|lung.macrophage|lung.type ii pneumocyte|skin.basal cell|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell	NO	YES	0.0013
+3984	LIMK1	8	2	lung|skin	lung.basal cell|lung.monocyte|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell	NO	YES	0.0013
+4001	LMNB1	8	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.macrophage|lung.monocyte|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+112939	NACC1	8	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.immune cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+91754	NEK9	8	4	bone marrow|hippocampus|skin|tongue	bone marrow.t cell|hippocampus.choroid plexus cells|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	YES	YES	0.0013
+4976	OPA1	8	4	blood|bone marrow|lung|skin	blood.neutrophil|bone marrow.t cell|lung.basal cell|lung.club cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell	NO	YES	0.0013
+10048	RANBP9	8	3	hippocampus|lung|skin	hippocampus.ependymal cell|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell	YES	YES	0.0013
+55544	RBM38	8	3	lung|skin|tongue	lung.club cell|lung.t cell|skin.basal cell|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+9739	SETD1A	8	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.basal cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+10592	SMC2	8	5	blood|bone marrow|hippocampus|lung|skin	blood.neutrophil|bone marrow.t cell|hippocampus.excitatory neuron|lung.basal cell|lung.club cell|lung.t cell|skin.fibroblast|skin.granular cell	YES	YES	0.0013
+6714	SRC	8	3	lung|skin|tongue	lung.monocyte|skin.basal cell|skin.granular cell|skin.hair follicle|skin.immune cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+6929	TCF3	8	3	bone marrow|lung|skin	bone marrow.t cell|lung.monocyte|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	YES	0.0013
+7045	TGFBI	8	4	heart|hippocampus|lung|tongue	heart.endothelial cell|heart.lymphoid cell|hippocampus.choroid plexus cells|lung.club cell|lung.endothelial cell|lung.t cell|lung.type ii pneumocyte|tongue.basal cell	YES	YES	0.0013
+57646	USP28	8	3	lung|skin|tongue	lung.basal cell|lung.club cell|lung.t cell|skin.basal cell|skin.fibroblast|skin.hair follicle|skin.spinous cell|tongue.basal cell	NO	YES	0.0013
+54739	XAF1	8	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.basal cell|lung.club cell|lung.monocyte|lung.type ii pneumocyte|skin.fibroblast|skin.immune cell|tongue.basal cell	NO	YES	0.0013
+196	AHR	7	6	blood|bone marrow|heart|hippocampus|lung|skin	blood.nk cell|bone marrow.t cell|heart.endothelial cell|hippocampus.excitatory neuron|lung.t cell|skin.fibroblast|skin.granular cell	YES	YES	0.0042
+408	ARRB1	7	3	blood|skin|tongue	blood.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+604	BCL6	7	5	blood|bone marrow|hippocampus|lung|skin	blood.nk cell|blood.t cell|bone marrow.t cell|hippocampus.excitatory neuron|lung.t cell|skin.basal cell|skin.granular cell	YES	YES	0.0042
+8553	BHLHE40	7	4	blood|bone marrow|heart|hippocampus	blood.naive b cell|bone marrow.t cell|heart.cardiomyocyte|heart.pericyte|heart.smooth muscle cell|hippocampus.ependymal cell|hippocampus.excitatory neuron	YES	YES	0.0042
+332	BIRC5	7	3	blood|lung|skin	blood.neutrophil|lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	YES	0.0042
+648	BMI1	7	4	bone marrow|heart|skin|tongue	bone marrow.t cell|heart.pericyte|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+672	BRCA1	7	4	blood|lung|skin|tongue	blood.naive b cell|blood.neutrophil|lung.monocyte|lung.t cell|skin.basal cell|skin.granular cell|tongue.basal cell	NO	YES	0.0042
+890	CCNA2	7	3	blood|lung|skin	blood.neutrophil|lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	YES	0.0042
+26586	CKAP2	7	5	blood|bone marrow|hippocampus|lung|skin	blood.neutrophil|bone marrow.t cell|hippocampus.excitatory neuron|lung.basal cell|lung.t cell|skin.granular cell|skin.hair follicle	YES	YES	0.0042
+57472	CNOT6	7	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.ependymal cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.mitotic cell|skin.spinous cell	YES	YES	0.0042
+1958	EGR1	7	2	blood|heart	blood.neutrophil|blood.nk cell|blood.t cell|heart.cardiomyocyte|heart.endothelial cell|heart.fibroblast|heart.pericyte	NO	YES	0.0042
+57089	ENTPD7	7	3	hippocampus|skin|tongue	hippocampus.ependymal cell|hippocampus.excitatory neuron|skin.basal cell|skin.hair follicle|skin.mitotic cell|skin.spinous cell|tongue.basal cell	YES	YES	0.0042
+2146	EZH2	7	4	blood|hippocampus|lung|skin	blood.neutrophil|hippocampus.excitatory neuron|lung.basal cell|lung.monocyte|lung.t cell|skin.basal cell|skin.granular cell	YES	YES	0.0042
+9653	HS2ST1	7	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+3575	IL7R	7	5	blood|intestine|kidney|lung|tongue	blood.memory b cell|intestine.epithelial cell|intestine.plasma cell|kidney.macrophage|lung.basal cell|lung.type ii pneumocyte|tongue.basal cell	NO	YES	0.0042
+3705	ITPK1	7	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+4000	LMNA	7	5	blood|bone marrow|heart|hippocampus|kidney	blood.naive b cell|blood.nk cell|blood.t cell|bone marrow.t cell|heart.lymphoid cell|hippocampus.excitatory neuron|kidney.macrophage	YES	YES	0.0042
+4217	MAP3K5	7	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+8888	MCM3AP	7	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	YES	0.0042
+126308	MOB3A	7	4	bone marrow|hippocampus|skin|tongue	bone marrow.t cell|hippocampus.excitatory neuron|skin.basal cell|skin.fibroblast|skin.mitotic cell|skin.spinous cell|tongue.basal cell	YES	YES	0.0042
+2475	MTOR	7	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.ependymal cell|lung.basal cell|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell	YES	YES	0.0042
+4084	MXD1	7	6	blood|bone marrow|hippocampus|intestine|lung|skin	blood.naive b cell|blood.t cell|bone marrow.t cell|hippocampus.ependymal cell|intestine.epithelial cell|lung.basal cell|skin.granular cell	YES	YES	0.0042
+4615	MYD88	7	4	bone marrow|intestine|lung|skin	bone marrow.t cell|intestine.macrophage|lung.club cell|lung.t cell|lung.type ii pneumocyte|skin.fibroblast|skin.granular cell	NO	YES	0.0042
+65220	NADK	7	4	hippocampus|lung|skin|tongue	hippocampus.excitatory neuron|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell|tongue.basal cell	YES	YES	0.0042
+79671	NLRX1	7	3	hippocampus|skin|tongue	hippocampus.choroid plexus cells|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	YES	YES	0.0042
+4968	OGG1	7	5	bone marrow|hippocampus|lung|skin|tongue	bone marrow.t cell|hippocampus.excitatory neuron|lung.t cell|skin.basal cell|skin.fibroblast|skin.spinous cell|tongue.basal cell	YES	YES	0.0042
+5290	PIK3CA	7	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.t cell|skin.basal cell|skin.fibroblast|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+5423	POLB	7	4	hippocampus|kidney|lung|skin	hippocampus.ependymal cell|kidney.macrophage|lung.basal cell|lung.club cell|lung.monocyte|skin.basal cell|skin.granular cell	YES	YES	0.0042
+5836	PYGL	7	2	blood|skin	blood.memory b cell|blood.naive b cell|blood.nk cell|blood.t cell|skin.fibroblast|skin.granular cell|skin.hair follicle	NO	YES	0.0042
+5933	RBL1	7	5	blood|bone marrow|lung|skin|tongue	blood.neutrophil|bone marrow.t cell|lung.macrophage|skin.basal cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+29843	SENP1	7	3	hippocampus|skin|tongue	hippocampus.choroid plexus cells|hippocampus.excitatory neuron|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	YES	YES	0.0042
+8877	SPHK1	7	3	lung|skin|tongue	lung.macrophage|lung.monocyte|skin.basal cell|skin.immune cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	YES	0.0042
+6777	STAT5B	7	3	hippocampus|skin|tongue	hippocampus.ependymal cell|hippocampus.excitatory neuron|skin.basal cell|skin.hair follicle|skin.mitotic cell|skin.spinous cell|tongue.basal cell	YES	YES	0.0042
+7068	THRB	7	3	heart|lung|skin	heart.lymphoid cell|lung.club cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	YES	0.0042
+11065	UBE2C	7	2	lung|skin	lung.macrophage|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	YES	0.0042
+47	ACLY	6	4	bone marrow|heart|hippocampus|skin	bone marrow.t cell|heart.pericyte|hippocampus.choroid plexus cells|skin.basal cell|skin.fibroblast|skin.granular cell	YES	NO	
+207	AKT1	6	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.spinous cell	NO	NO	
+467	ATF3	6	5	blood|bone marrow|heart|hippocampus|lung	blood.naive b cell|bone marrow.t cell|heart.cardiomyocyte|heart.endothelial cell|hippocampus.ependymal cell|lung.monocyte	YES	NO	
+51374	ATRAID	6	4	blood|heart|intestine|skin	blood.neutrophil|heart.endothelial cell|heart.fibroblast|heart.pericyte|intestine.macrophage|skin.granular cell	NO	NO	
+891	CCNB1	6	2	lung|skin	lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	NO	
+983	CDK1	6	2	lung|skin	lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	NO	
+8694	DGAT1	6	3	bone marrow|intestine|skin	bone marrow.t cell|intestine.macrophage|intestine.plasma cell|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+1848	DUSP6	6	4	blood|heart|skin|tongue	blood.t cell|heart.endothelial cell|heart.pericyte|skin.fibroblast|skin.immune cell|tongue.basal cell	NO	NO	
+79791	FBXO31	6	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+2237	FEN1	6	4	blood|lung|skin|tongue	blood.t cell|lung.monocyte|skin.granular cell|skin.hair follicle|skin.spinous cell|tongue.basal cell	NO	NO	
+2308	FOXO1	6	2	lung|skin	lung.basal cell|lung.club cell|skin.basal cell|skin.fibroblast|skin.immune cell|skin.mitotic cell	NO	NO	
+2729	GCLC	6	4	bone marrow|hippocampus|intestine|skin	bone marrow.t cell|hippocampus.ependymal cell|intestine.macrophage|skin.endothelial cell|skin.granular cell|skin.spinous cell	YES	NO	
+2936	GSR	6	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.choroid plexus cells|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell	YES	NO	
+2966	GTF2H2	6	2	lung|skin	lung.basal cell|lung.club cell|lung.t cell|skin.basal cell|skin.granular cell|skin.mitotic cell	NO	NO	
+9759	HDAC4	6	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+3070	HELLS	6	2	lung|skin	lung.basal cell|lung.macrophage|lung.monocyte|lung.t cell|skin.granular cell|skin.spinous cell	NO	NO	
+3096	HIVEP1	6	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.choroid plexus cells|lung.monocyte|skin.basal cell|skin.fibroblast|skin.mitotic cell	YES	NO	
+3486	IGFBP3	6	4	heart|kidney|lung|tongue	heart.endothelial cell|heart.fibroblast|heart.pericyte|kidney.endothelial cell|lung.basal cell|tongue.basal cell	NO	NO	
+3667	IRS1	6	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell	YES	NO	
+3690	ITGB3	6	1	blood	blood.memory b cell|blood.monocyte|blood.naive b cell|blood.neutrophil|blood.nk cell|blood.t cell	NO	NO	
+3691	ITGB4	6	3	hippocampus|lung|skin	hippocampus.choroid plexus cells|lung.type ii pneumocyte|skin.fibroblast|skin.granular cell|skin.immune cell|skin.spinous cell	YES	NO	
+3710	ITPR3	6	3	blood|bone marrow|skin	blood.memory b cell|bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+9314	KLF4	6	2	heart|lung	heart.fibroblast|heart.pericyte|heart.smooth muscle cell|lung.basal cell|lung.club cell|lung.type ii pneumocyte	NO	NO	
+9113	LATS1	6	3	bone marrow|lung|skin	bone marrow.t cell|lung.endothelial cell|skin.basal cell|skin.endothelial cell|skin.fibroblast|skin.granular cell	NO	NO	
+3934	LCN2	6	2	blood|bone marrow	blood.memory b cell|blood.monocyte|blood.naive b cell|blood.nk cell|blood.t cell|bone marrow.t cell	NO	NO	
+120892	LRRK2	6	4	blood|lung|skin|tongue	blood.nk cell|blood.t cell|lung.fibroblast|skin.fibroblast|skin.spinous cell|tongue.basal cell	NO	NO	
+8379	MAD1L1	6	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.ependymal cell|lung.basal cell|lung.club cell|skin.basal cell|skin.fibroblast	YES	NO	
+4085	MAD2L1	6	2	blood|skin	blood.memory b cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	NO	
+5601	MAPK9	6	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.choroid plexus cells|lung.fibroblast|lung.t cell|skin.basal cell|skin.spinous cell	YES	NO	
+4200	ME2	6	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.ependymal cell|lung.club cell|skin.fibroblast|skin.granular cell|skin.spinous cell	YES	NO	
+4638	MYLK	6	3	blood|lung|skin	blood.monocyte|blood.naive b cell|blood.neutrophil|blood.t cell|lung.basal cell|skin.spinous cell	NO	NO	
+4750	NEK1	6	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.basal cell|lung.club cell|skin.basal cell|skin.spinous cell|tongue.basal cell	NO	NO	
+6787	NEK4	6	3	lung|skin|tongue	lung.club cell|skin.basal cell|skin.hair follicle|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+4899	NRF1	6	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+64175	P3H1	6	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.hair follicle|skin.mitotic cell|skin.spinous cell	NO	NO	
+8682	PEA15	6	4	bone marrow|heart|lung|skin	bone marrow.t cell|heart.endothelial cell|heart.pericyte|heart.smooth muscle cell|lung.t cell|skin.granular cell	NO	NO	
+27043	PELP1	6	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|lung.club cell|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+5291	PIK3CB	6	5	blood|bone marrow|lung|skin|tongue	blood.naive b cell|bone marrow.t cell|lung.t cell|skin.granular cell|skin.immune cell|tongue.basal cell	NO	NO	
+5328	PLAU	6	3	heart|lung|skin	heart.endothelial cell|lung.basal cell|lung.club cell|lung.type ii pneumocyte|skin.fibroblast|skin.granular cell	NO	NO	
+5336	PLCG2	6	3	blood|hippocampus|skin	blood.t cell|hippocampus.excitatory neuron|skin.basal cell|skin.granular cell|skin.immune cell|skin.mitotic cell	YES	NO	
+5422	POLA1	6	3	blood|lung|skin	blood.naive b cell|blood.t cell|lung.t cell|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+5424	POLD1	6	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|skin.spinous cell|tongue.basal cell	NO	NO	
+8493	PPM1D	6	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.excitatory neuron|lung.basal cell|lung.ciliated epithelial cell|skin.fibroblast|skin.granular cell	YES	NO	
+5777	PTPN6	6	3	intestine|lung|skin	intestine.macrophage|lung.basal cell|lung.club cell|lung.endothelial cell|skin.basal cell|skin.granular cell	NO	NO	
+9232	PTTG1	6	4	blood|kidney|lung|skin	blood.neutrophil|blood.t cell|kidney.macrophage|lung.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+29127	RACGAP1	6	3	lung|skin|tongue	lung.basal cell|lung.macrophage|skin.basal cell|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+6241	RRM2	6	3	blood|lung|skin	blood.neutrophil|lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+25939	SAMHD1	6	4	blood|hippocampus|lung|skin	blood.neutrophil|hippocampus.excitatory neuron|lung.type ii pneumocyte|skin.fibroblast|skin.mitotic cell|skin.spinous cell	YES	NO	
+6794	STK11	6	3	bone marrow|heart|skin	bone marrow.t cell|heart.pericyte|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+10460	TACC3	6	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell|tongue.basal cell	NO	NO	
+6876	TAGLN	6	2	heart|skin	heart.cardiomyocyte|skin.basal cell|skin.granular cell|skin.hair follicle|skin.immune cell|skin.mitotic cell	NO	NO	
+7027	TFDP1	6	4	blood|bone marrow|lung|skin	blood.naive b cell|bone marrow.t cell|lung.basal cell|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+7046	TGFBR1	6	2	lung|skin	lung.basal cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.mitotic cell	NO	NO	
+94241	TP53INP1	6	3	lung|skin|tongue	lung.type ii pneumocyte|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+7174	TPP2	6	2	blood|skin	blood.neutrophil|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|skin.spinous cell	NO	NO	
+22974	TPX2	6	3	blood|lung|skin	blood.neutrophil|lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle	NO	NO	
+8295	TRRAP	6	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+29128	UHRF1	6	2	lung|skin	lung.monocyte|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	NO	
+25989	ULK3	6	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell|tongue.basal cell	NO	NO	
+7422	VEGFA	6	4	blood|heart|lung|skin	blood.t cell|heart.pericyte|lung.monocyte|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+2	A2M	5	2	lung|skin	lung.basal cell|lung.club cell|lung.type ii pneumocyte|skin.immune cell|skin.mitotic cell	NO	NO	
+25890	ABI3BP	5	1	skin	skin.basal cell|skin.endothelial cell|skin.fibroblast|skin.hair follicle|skin.mitotic cell	NO	NO	
+203054	ADCK5	5	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.hair follicle|skin.spinous cell|tongue.basal cell	NO	NO	
+9131	AIFM1	5	3	hippocampus|intestine|skin	hippocampus.choroid plexus cells|intestine.epithelial cell|skin.basal cell|skin.fibroblast|skin.granular cell	YES	NO	
+217	ALDH2	5	4	blood|heart|hippocampus|intestine	blood.nk cell|heart.pericyte|hippocampus.excitatory neuron|intestine.macrophage|intestine.plasma cell	YES	NO	
+54443	ANLN	5	4	blood|hippocampus|lung|skin	blood.neutrophil|hippocampus.microglia|lung.macrophage|skin.basal cell|skin.granular cell	YES	NO	
+406	ARNTL	5	2	lung|skin	lung.t cell|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+10095	ARPC1B	5	4	heart|hippocampus|intestine|skin	heart.pericyte|heart.smooth muscle cell|hippocampus.endothelial cells|intestine.epithelial cell|skin.granular cell	YES	NO	
+10533	ATG7	5	3	lung|skin|tongue	lung.basal cell|skin.basal cell|skin.fibroblast|skin.granular cell|tongue.basal cell	NO	NO	
+9212	AURKB	5	3	blood|lung|skin	blood.neutrophil|lung.t cell|skin.basal cell|skin.granular cell|skin.hair follicle	NO	NO	
+10498	CARM1	5	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+3732	CD82	5	5	blood|heart|hippocampus|intestine|skin	blood.nk cell|heart.pericyte|hippocampus.ependymal cell|intestine.macrophage|skin.granular cell	YES	NO	
+1020	CDK5	5	3	lung|skin|tongue	lung.basal cell|skin.basal cell|skin.fibroblast|skin.immune cell|tongue.basal cell	NO	NO	
+1028	CDKN1C	5	4	heart|lung|skin|tongue	heart.pericyte|lung.endothelial cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+1111	CHEK1	5	2	lung|skin	lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+1147	CHUK	5	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+10229	COQ7	5	4	bone marrow|hippocampus|lung|tongue	bone marrow.t cell|hippocampus.ependymal cell|hippocampus.excitatory neuron|lung.basal cell|tongue.basal cell	YES	NO	
+1509	CTSD	5	4	heart|hippocampus|intestine|skin	heart.endothelial cell|heart.pericyte|hippocampus.excitatory neuron|intestine.plasma cell|skin.granular cell	YES	NO	
+8450	CUL4B	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell	NO	NO	
+3579	CXCR2	5	3	blood|skin|tongue	blood.t cell|skin.basal cell|skin.granular cell|skin.mitotic cell|tongue.basal cell	NO	NO	
+1627	DBN1	5	2	heart|skin	heart.endothelial cell|heart.pericyte|skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+23564	DDAH2	5	2	heart|skin	heart.endothelial cell|heart.fibroblast|heart.neuronal cell|heart.pericyte|skin.granular cell	NO	NO	
+54487	DGCR8	5	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|tongue.basal cell	NO	NO	
+10395	DLC1	5	4	hippocampus|liver|skin|tongue	hippocampus.choroid plexus cells|hippocampus.microglia|liver.macrophage|skin.mitotic cell|tongue.basal cell	YES	NO	
+9988	DMTF1	5	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+1788	DNMT3A	5	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|lung.monocyte|skin.basal cell|skin.spinous cell	NO	NO	
+84444	DOT1L	5	1	skin	skin.basal cell|skin.granular cell|skin.immune cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+1894	ECT2	5	3	blood|hippocampus|skin	blood.neutrophil|hippocampus.excitatory neuron|skin.basal cell|skin.granular cell|skin.spinous cell	YES	NO	
+9451	EIF2AK3	5	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+56648	EIF5A2	5	2	lung|skin	lung.t cell|skin.basal cell|skin.fibroblast|skin.mitotic cell|skin.spinous cell	NO	NO	
+2022	ENG	5	5	heart|intestine|kidney|lung|skin	heart.pericyte|intestine.macrophage|kidney.macrophage|lung.basal cell|skin.fibroblast	NO	NO	
+2074	ERCC6	5	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+9700	ESPL1	5	2	skin|tongue	skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+2120	ETV6	5	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+2177	FANCD2	5	2	lung|skin	lung.basal cell|lung.monocyte|lung.t cell|skin.basal cell|skin.spinous cell	NO	NO	
+355	FAS	5	4	blood|hippocampus|lung|skin	blood.nk cell|hippocampus.ependymal cell|lung.ciliated epithelial cell|lung.type ii pneumocyte|skin.granular cell	YES	NO	
+23291	FBXW11	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+2395	FXN	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.granular cell|skin.immune cell|skin.spinous cell	NO	NO	
+10912	GADD45G	5	3	heart|skin|tongue	heart.endothelial cell|heart.pericyte|skin.basal cell|skin.spinous cell|tongue.basal cell	NO	NO	
+8487	GEMIN2	5	3	hippocampus|lung|skin	hippocampus.excitatory neuron|lung.basal cell|skin.basal cell|skin.fibroblast|skin.granular cell	YES	NO	
+79017	GGCT	5	4	bone marrow|heart|intestine|skin	bone marrow.t cell|heart.endothelial cell|heart.pericyte|intestine.macrophage|skin.granular cell	NO	NO	
+51053	GMNN	5	3	blood|kidney|skin	blood.memory b cell|blood.neutrophil|blood.t cell|kidney.epithelial cell|skin.granular cell	NO	NO	
+51512	GTSE1	5	3	lung|skin|tongue	lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell|tongue.basal cell	NO	NO	
+3014	H2AFX	5	4	blood|bone marrow|lung|skin	blood.neutrophil|bone marrow.t cell|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+28996	HIPK2	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+7290	HIRA	5	2	skin|tongue	skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+3485	IGFBP2	5	5	blood|heart|hippocampus|lung|skin	blood.t cell|heart.smooth muscle cell|hippocampus.ependymal cell|lung.type ii pneumocyte|skin.granular cell	YES	NO	
+3557	IL1RN	5	1	lung	lung.basal cell|lung.club cell|lung.endothelial cell|lung.t cell|lung.type ii pneumocyte	NO	NO	
+10989	IMMT	5	4	blood|bone marrow|intestine|skin	blood.neutrophil|bone marrow.t cell|intestine.epithelial cell|intestine.macrophage|skin.granular cell	NO	NO	
+3665	IRF7	5	4	bone marrow|heart|skin|tongue	bone marrow.t cell|heart.endothelial cell|heart.pericyte|skin.fibroblast|tongue.basal cell	NO	NO	
+3717	JAK2	5	4	bone marrow|hippocampus|lung|tongue	bone marrow.t cell|hippocampus.choroid plexus cells|lung.basal cell|lung.ciliated epithelial cell|tongue.basal cell	YES	NO	
+3832	KIF11	5	3	blood|lung|skin	blood.neutrophil|lung.macrophage|lung.t cell|skin.basal cell|skin.granular cell	NO	NO	
+3833	KIFC1	5	3	lung|skin|tongue	lung.monocyte|lung.t cell|skin.basal cell|skin.granular cell|tongue.basal cell	NO	NO	
+26524	LATS2	5	4	blood|hippocampus|skin|tongue	blood.t cell|hippocampus.ependymal cell|skin.basal cell|skin.fibroblast|tongue.basal cell	YES	NO	
+3953	LEPR	5	3	kidney|lung|skin	kidney.endothelial cell|lung.fibroblast|skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+132660	LIN54	5	4	blood|bone marrow|skin|tongue	blood.memory b cell|bone marrow.t cell|skin.basal cell|skin.fibroblast|tongue.basal cell	NO	NO	
+4082	MARCKS	5	3	blood|hippocampus|lung	blood.nk cell|blood.t cell|hippocampus.choroid plexus cells|lung.t cell|lung.type ii pneumocyte	YES	NO	
+4145	MATK	5	3	bone marrow|lung|skin	bone marrow.t cell|lung.macrophage|lung.monocyte|skin.immune cell|skin.spinous cell	NO	NO	
+90550	MCU	5	3	blood|hippocampus|skin	blood.neutrophil|hippocampus.ependymal cell|skin.basal cell|skin.mitotic cell|skin.spinous cell	YES	NO	
+9656	MDC1	5	4	blood|bone marrow|skin|tongue	blood.naive b cell|bone marrow.t cell|skin.basal cell|skin.fibroblast|tongue.basal cell	NO	NO	
+4192	MDK	5	4	heart|intestine|lung|skin	heart.endothelial cell|heart.pericyte|intestine.epithelial cell|lung.type ii pneumocyte|skin.mitotic cell	NO	NO	
+4199	ME1	5	2	intestine|skin	intestine.epithelial cell|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+9968	MED12	5	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+4212	MEIS2	5	3	lung|skin|tongue	lung.basal cell|skin.endothelial cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+4311	MME	5	3	blood|intestine|skin	blood.monocyte|blood.naive b cell|intestine.epithelial cell|intestine.plasma cell|skin.fibroblast	NO	NO	
+10797	MTHFD2	5	3	blood|bone marrow|skin	blood.t cell|bone marrow.t cell|skin.basal cell|skin.granular cell|skin.hair follicle	NO	NO	
+80198	MUS81	5	4	bone marrow|lung|skin|tongue	bone marrow.t cell|lung.fibroblast|skin.fibroblast|skin.granular cell|tongue.basal cell	NO	NO	
+9961	MVP	5	4	bone marrow|heart|intestine|skin	bone marrow.t cell|heart.pericyte|intestine.epithelial cell|intestine.macrophage|skin.granular cell	NO	NO	
+10514	MYBBP1A	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+4683	NBN	5	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.choroid plexus cells|lung.monocyte|lung.t cell|skin.granular cell	YES	NO	
+54892	NCAPG2	5	2	blood|skin	blood.neutrophil|skin.basal cell|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	NO	
+10397	NDRG1	5	3	bone marrow|heart|hippocampus	bone marrow.t cell|heart.pericyte|heart.smooth muscle cell|hippocampus.ependymal cell|hippocampus.microglia	YES	NO	
+8509	NDST2	5	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+10783	NEK6	5	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.basal cell|skin.hair follicle|skin.immune cell|skin.mitotic cell	YES	NO	
+51701	NLK	5	4	hippocampus|lung|skin|tongue	hippocampus.ependymal cell|lung.t cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	YES	NO	
+80023	NRSN2	5	1	skin	skin.basal cell|skin.fibroblast|skin.hair follicle|skin.mitotic cell|skin.spinous cell	NO	NO	
+9891	NUAK1	5	3	liver|lung|skin	liver.macrophage|lung.fibroblast|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+81788	NUAK2	5	3	blood|lung|skin	blood.nk cell|lung.basal cell|skin.basal cell|skin.granular cell|skin.mitotic cell	NO	NO	
+4521	NUDT1	5	5	blood|heart|kidney|lung|skin	blood.neutrophil|heart.pericyte|kidney.macrophage|lung.basal cell|skin.granular cell	NO	NO	
+10204	NUTF2	5	4	blood|bone marrow|heart|skin	blood.neutrophil|bone marrow.t cell|heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+5069	PAPPA	5	3	hippocampus|lung|tongue	hippocampus.excitatory neuron|lung.basal cell|lung.club cell|lung.type ii pneumocyte|tongue.basal cell	YES	NO	
+5371	PML	5	4	blood|bone marrow|lung|skin	blood.neutrophil|bone marrow.t cell|lung.club cell|skin.fibroblast|skin.granular cell	NO	NO	
+10654	PMVK	5	4	bone marrow|heart|intestine|skin	bone marrow.t cell|heart.pericyte|heart.smooth muscle cell|intestine.macrophage|skin.granular cell	NO	NO	
+5428	POLG	5	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|tongue.basal cell	NO	NO	
+5578	PRKCA	5	3	bone marrow|lung|tongue	bone marrow.t cell|lung.basal cell|lung.club cell|lung.monocyte|tongue.basal cell	NO	NO	
+5831	PYCR1	5	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|skin.spinous cell	NO	NO	
+1104	RCC1	5	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|skin.basal cell|skin.granular cell|skin.hair follicle	NO	NO	
+9401	RECQL4	5	2	skin|tongue	skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+5970	RELA	5	4	bone marrow|heart|hippocampus|skin	bone marrow.t cell|heart.endothelial cell|heart.pericyte|hippocampus.endothelial cells|skin.granular cell	YES	NO	
+6198	RPS6KB1	5	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.ependymal cell|lung.t cell|skin.fibroblast|skin.granular cell	YES	NO	
+57521	RPTOR	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+6240	RRM1	5	4	blood|heart|lung|skin	blood.neutrophil|heart.smooth muscle cell|lung.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+50484	RRM2B	5	4	blood|hippocampus|skin|tongue	blood.nk cell|hippocampus.excitatory neuron|skin.basal cell|skin.mitotic cell|tongue.basal cell	YES	NO	
+112483	SAT2	5	3	blood|intestine|skin	blood.neutrophil|intestine.epithelial cell|intestine.macrophage|intestine.plasma cell|skin.granular cell	NO	NO	
+6446	SGK1	5	5	blood|bone marrow|hippocampus|intestine|lung	blood.memory b cell|bone marrow.t cell|hippocampus.ependymal cell|intestine.epithelial cell|lung.t cell	YES	NO	
+23309	SIN3B	5	2	hippocampus|skin	hippocampus.ependymal cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell	YES	NO	
+23410	SIRT3	5	3	blood|hippocampus|skin	blood.memory b cell|hippocampus.excitatory neuron|skin.basal cell|skin.fibroblast|skin.immune cell	YES	NO	
+51548	SIRT6	5	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle|tongue.basal cell	NO	NO	
+4086	SMAD1	5	3	hippocampus|lung|skin	hippocampus.ependymal cell|lung.basal cell|lung.club cell|lung.type ii pneumocyte|skin.granular cell	YES	NO	
+6612	SUMO3	5	4	blood|heart|intestine|skin	blood.neutrophil|heart.endothelial cell|heart.pericyte|intestine.macrophage|skin.granular cell	NO	NO	
+7003	TEAD1	5	2	hippocampus|skin	hippocampus.microglia|skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	YES	NO	
+7041	TGFB1I1	5	4	blood|heart|skin|tongue	blood.monocyte|blood.naive b cell|heart.endothelial cell|skin.spinous cell|tongue.basal cell	NO	NO	
+7099	TLR4	5	4	blood|heart|intestine|skin	blood.nk cell|heart.endothelial cell|intestine.macrophage|skin.fibroblast|skin.immune cell	NO	NO	
+9966	TNFSF15	5	2	lung|skin	lung.basal cell|lung.club cell|lung.macrophage|lung.type ii pneumocyte|skin.spinous cell	NO	NO	
+8940	TOP3B	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.hair follicle|skin.mitotic cell	NO	NO	
+7158	TP53BP1	5	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.mitotic cell	NO	NO	
+9540	TP53I3	5	2	blood|skin	blood.nk cell|skin.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell	NO	NO	
+10131	TRAP1	5	5	heart|hippocampus|intestine|lung|skin	heart.smooth muscle cell|hippocampus.ependymal cell|intestine.macrophage|lung.monocyte|skin.granular cell	YES	NO	
+8848	TSC22D1	5	2	blood|lung	blood.memory b cell|blood.naive b cell|blood.neutrophil|blood.nk cell|lung.monocyte	NO	NO	
+7345	UCHL1	5	2	kidney|skin	kidney.epithelial cell|skin.basal cell|skin.fibroblast|skin.mitotic cell|skin.spinous cell	NO	NO	
+25	ABL1	4	2	skin|tongue	skin.basal cell|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+226	ALDOA	4	2	heart|skin	heart.endothelial cell|heart.pericyte|heart.smooth muscle cell|skin.granular cell	NO	NO	
+221120	ALKBH3	4	3	blood|bone marrow|skin	blood.memory b cell|bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+247	ALOX15B	4	2	skin|tongue	skin.basal cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+348	APOE	4	1	heart	heart.cardiomyocyte|heart.fibroblast|heart.myeloid cell|heart.pericyte	NO	NO	
+351	APP	4	3	blood|bone marrow|heart	blood.neutrophil|blood.nk cell|bone marrow.t cell|heart.lymphoid cell	NO	NO	
+1386	ATF2	4	3	bone marrow|intestine|skin	bone marrow.t cell|intestine.macrophage|skin.basal cell|skin.spinous cell	NO	NO	
+22926	ATF6	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+23545	ATP6V0A2	4	3	hippocampus|skin|tongue	hippocampus.ependymal cell|skin.basal cell|skin.granular cell|tongue.basal cell	YES	NO	
+6790	AURKA	4	2	lung|skin	lung.macrophage|lung.t cell|lung.type ii pneumocyte|skin.basal cell	NO	NO	
+558	AXL	4	2	intestine|skin	intestine.macrophage|skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+9531	BAG3	4	3	bone marrow|heart|hippocampus	bone marrow.t cell|heart.endothelial cell|heart.pericyte|hippocampus.ependymal cell	YES	NO	
+8314	BAP1	4	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.ependymal cell|skin.fibroblast|skin.granular cell	YES	NO	
+581	BAX	4	2	heart|skin	heart.endothelial cell|heart.pericyte|heart.smooth muscle cell|skin.granular cell	NO	NO	
+598	BCL2L1	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+602	BCL3	4	3	blood|heart|skin	blood.nk cell|blood.t cell|heart.pericyte|skin.granular cell	NO	NO	
+652	BMP4	4	2	lung|skin	lung.basal cell|lung.club cell|lung.type ii pneumocyte|skin.granular cell	NO	NO	
+659	BMPR2	4	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell|skin.immune cell	NO	NO	
+9790	BMS1	4	4	bone marrow|hippocampus|lung|skin	bone marrow.t cell|hippocampus.ependymal cell|lung.monocyte|skin.granular cell	YES	NO	
+9184	BUB3	4	3	heart|hippocampus|skin	heart.endothelial cell|heart.pericyte|hippocampus.choroid plexus cells|skin.granular cell	YES	NO	
+811	CALR	4	2	blood|heart	blood.neutrophil|heart.fibroblast|heart.neuronal cell|heart.pericyte	NO	NO	
+835	CASP2	4	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+847	CAT	4	3	hippocampus|intestine|skin	hippocampus.ependymal cell|intestine.epithelial cell|intestine.macrophage|skin.granular cell	YES	NO	
+595	CCND1	4	2	heart|lung	heart.endothelial cell|heart.pericyte|lung.macrophage|lung.monocyte	NO	NO	
+896	CCND3	4	3	hippocampus|intestine|skin	hippocampus.ependymal cell|hippocampus.excitatory neuron|intestine.macrophage|skin.fibroblast	YES	NO	
+1021	CDK6	4	3	blood|bone marrow|skin	blood.neutrophil|bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+1026	CDKN1A	4	2	blood|heart	blood.nk cell|blood.t cell|heart.endothelial cell|heart.pericyte	NO	NO	
+1027	CDKN1B	4	3	heart|intestine|skin	heart.endothelial cell|heart.pericyte|intestine.macrophage|skin.granular cell	NO	NO	
+634	CEACAM1	4	2	lung|tongue	lung.basal cell|lung.club cell|lung.type ii pneumocyte|tongue.basal cell	NO	NO	
+1058	CENPA	4	2	skin|tongue	skin.basal cell|skin.granular cell|skin.hair follicle|tongue.basal cell	NO	NO	
+8208	CHAF1B	4	2	skin|tongue	skin.basal cell|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+11200	CHEK2	4	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.hair follicle|tongue.basal cell	NO	NO	
+9575	CLOCK	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+8804	CREG1	4	3	blood|heart|skin	blood.nk cell|heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+83716	CRISPLD2	4	3	heart|skin|tongue	heart.cardiomyocyte|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+8727	CTNNAL1	4	2	blood|skin	blood.monocyte|blood.neutrophil|skin.immune cell|skin.spinous cell	NO	NO	
+1643	DDB2	4	3	hippocampus|lung|skin	hippocampus.excitatory neuron|lung.club cell|skin.fibroblast|skin.granular cell	YES	NO	
+1736	DKC1	4	3	blood|bone marrow|skin	blood.neutrophil|bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+1786	DNMT1	4	3	blood|intestine|skin	blood.neutrophil|intestine.macrophage|skin.fibroblast|skin.granular cell	NO	NO	
+80824	DUSP16	4	3	bone marrow|skin|tongue	bone marrow.t cell|skin.fibroblast|skin.mitotic cell|tongue.basal cell	NO	NO	
+1845	DUSP3	4	2	heart|skin	heart.pericyte|heart.smooth muscle cell|skin.fibroblast|skin.granular cell	NO	NO	
+1859	DYRK1A	4	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+1869	E2F1	4	2	skin|tongue	skin.basal cell|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+9521	EEF1E1	4	3	blood|heart|skin	blood.neutrophil|heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+10919	EHMT2	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.club cell|lung.t cell|skin.granular cell	NO	NO	
+1978	EIF4EBP1	4	3	blood|heart|skin	blood.neutrophil|heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+2068	ERCC2	4	2	hippocampus|skin	hippocampus.excitatory neuron|skin.basal cell|skin.mitotic cell|skin.spinous cell	YES	NO	
+1161	ERCC8	4	2	blood|skin	blood.memory b cell|skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+2114	ETS2	4	3	blood|heart|hippocampus	blood.nk cell|blood.t cell|heart.lymphoid cell|hippocampus.excitatory neuron	YES	NO	
+2194	FASN	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+26263	FBXO22	4	2	lung|skin	lung.monocyte|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+26271	FBXO5	4	2	blood|skin	blood.memory b cell|blood.neutrophil|blood.t cell|skin.basal cell	NO	NO	
+100529261	FNTB	4	3	lung|skin|tongue	lung.basal cell|skin.basal cell|skin.spinous cell|tongue.basal cell	NO	NO	
+2305	FOXM1	4	2	skin|tongue	skin.basal cell|skin.granular cell|skin.spinous cell|tongue.basal cell	NO	NO	
+10220	GDF11	4	3	bone marrow|lung|tongue	bone marrow.t cell|lung.basal cell|lung.fibroblast|tongue.basal cell	NO	NO	
+2896	GRN	4	2	bone marrow|heart	bone marrow.t cell|heart.endothelial cell|heart.fibroblast|heart.pericyte	NO	NO	
+54930	HAUS4	4	3	intestine|lung|skin	intestine.macrophage|lung.basal cell|lung.t cell|skin.granular cell	NO	NO	
+3159	HMGA1	4	4	blood|intestine|kidney|skin	blood.neutrophil|intestine.epithelial cell|kidney.epithelial cell|skin.fibroblast	NO	NO	
+3148	HMGB2	4	2	heart|intestine	heart.endothelial cell|heart.pericyte|heart.smooth muscle cell|intestine.macrophage	NO	NO	
+3156	HMGCR	4	3	blood|hippocampus|skin	blood.memory b cell|hippocampus.choroid plexus cells|skin.fibroblast|skin.granular cell	YES	NO	
+27429	HTRA2	4	2	heart|skin	heart.endothelial cell|heart.pericyte|skin.fibroblast|skin.granular cell	NO	NO	
+8517	IKBKG	4	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.granular cell|tongue.basal cell	NO	NO	
+3554	IL1R1	4	3	hippocampus|skin|tongue	hippocampus.choroid plexus cells|skin.fibroblast|skin.mitotic cell|tongue.basal cell	YES	NO	
+3561	IL2RG	4	2	lung|skin	lung.basal cell|lung.ciliated epithelial cell|lung.monocyte|skin.basal cell	NO	NO	
+3663	IRF5	4	2	intestine|skin	intestine.macrophage|skin.hair follicle|skin.immune cell|skin.spinous cell	NO	NO	
+84678	KDM2B	4	3	lung|skin|tongue	lung.t cell|skin.basal cell|skin.granular cell|tongue.basal cell	NO	NO	
+23135	KDM6B	4	4	blood|bone marrow|heart|lung	blood.nk cell|bone marrow.t cell|heart.pericyte|lung.t cell	NO	NO	
+3791	KDR	4	3	heart|liver|lung	heart.pericyte|liver.macrophage|lung.basal cell|lung.club cell	NO	NO	
+123169	LEO1	4	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.choroid plexus cells|skin.fibroblast|skin.granular cell	YES	NO	
+91750	LIN52	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+23566	LPAR3	4	2	skin|tongue	skin.basal cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+4094	MAF	4	2	intestine|lung	intestine.epithelial cell|intestine.macrophage|lung.basal cell|lung.club cell	NO	NO	
+5605	MAP2K2	4	3	hippocampus|lung|skin	hippocampus.choroid plexus cells|lung.t cell|skin.fibroblast|skin.granular cell	YES	NO	
+5595	MAPK3	4	3	bone marrow|heart|skin	bone marrow.t cell|heart.pericyte|skin.basal cell|skin.granular cell	NO	NO	
+8550	MAPKAPK5	4	3	hippocampus|intestine|skin	hippocampus.ependymal cell|intestine.epithelial cell|skin.fibroblast|skin.granular cell	YES	NO	
+4176	MCM7	4	4	blood|bone marrow|lung|skin	blood.neutrophil|bone marrow.t cell|lung.fibroblast|skin.granular cell	NO	NO	
+4193	MDM2	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+5469	MED1	4	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.ependymal cell|skin.basal cell|skin.granular cell	YES	NO	
+4205	MEF2A	4	4	bone marrow|intestine|lung|skin	bone marrow.t cell|intestine.macrophage|lung.t cell|skin.granular cell	NO	NO	
+57721	METTL14	4	3	hippocampus|lung|skin	hippocampus.excitatory neuron|lung.basal cell|skin.fibroblast|skin.granular cell	YES	NO	
+50488	MINK1	4	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell|skin.immune cell	NO	NO	
+4485	MST1	4	2	intestine|skin	intestine.epithelial cell|skin.basal cell|skin.hair follicle|skin.mitotic cell	NO	NO	
+4734	NEDD4	4	2	skin|tongue	skin.basal cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+4763	NF1	4	2	lung|skin	lung.t cell|skin.fibroblast|skin.granular cell|skin.immune cell	NO	NO	
+4771	NF2	4	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+4790	NFKB1	4	3	hippocampus|lung|skin	hippocampus.choroid plexus cells|lung.t cell|skin.fibroblast|skin.granular cell	YES	NO	
+4791	NFKB2	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.macrophage|lung.monocyte|skin.fibroblast	NO	NO	
+4851	NOTCH1	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.basal cell|skin.granular cell	NO	NO	
+142	PARP1	4	3	hippocampus|intestine|skin	hippocampus.ependymal cell|intestine.macrophage|intestine.plasma cell|skin.granular cell	YES	NO	
+23598	PATZ1	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|skin.basal cell|skin.fibroblast	NO	NO	
+7703	PCGF2	4	2	heart|skin	heart.endothelial cell|skin.basal cell|skin.fibroblast|skin.spinous cell	NO	NO	
+149420	PDIK1L	4	3	blood|skin|tongue	blood.memory b cell|skin.basal cell|skin.spinous cell|tongue.basal cell	NO	NO	
+23481	PES1	4	4	blood|bone marrow|heart|skin	blood.memory b cell|bone marrow.t cell|heart.pericyte|skin.granular cell	NO	NO	
+11331	PHB2	4	3	blood|heart|skin	blood.neutrophil|heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+5307	PITX1	4	1	skin	skin.basal cell|skin.granular cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+22925	PLA2R1	4	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	YES	NO	
+5338	PLD2	4	2	lung|skin	lung.basal cell|skin.fibroblast|skin.granular cell|skin.immune cell	NO	NO	
+5465	PPARA	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|skin.basal cell|skin.fibroblast	NO	NO	
+5468	PPARG	4	3	hippocampus|lung|skin	hippocampus.excitatory neuron|lung.basal cell|skin.basal cell|skin.immune cell	YES	NO	
+5499	PPP1CA	4	3	heart|intestine|skin	heart.endothelial cell|heart.pericyte|intestine.macrophage|skin.granular cell	NO	NO	
+23368	PPP1R13B	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+5518	PPP2R1A	4	3	heart|intestine|skin	heart.endothelial cell|heart.pericyte|intestine.macrophage|skin.granular cell	NO	NO	
+55170	PRMT6	4	2	lung|skin	lung.basal cell|skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+10213	PSMD14	4	4	blood|bone marrow|intestine|skin	blood.neutrophil|bone marrow.t cell|intestine.macrophage|skin.granular cell	NO	NO	
+5743	PTGS2	4	3	blood|lung|skin	blood.monocyte|lung.type ii pneumocyte|skin.fibroblast|skin.spinous cell	NO	NO	
+2185	PTK2B	4	3	lung|skin|tongue	lung.basal cell|lung.club cell|skin.basal cell|tongue.basal cell	NO	NO	
+5889	RAD51C	4	4	heart|hippocampus|lung|skin	heart.smooth muscle cell|hippocampus.excitatory neuron|lung.club cell|skin.granular cell	YES	NO	
+8480	RAE1	4	3	hippocampus|intestine|skin	hippocampus.excitatory neuron|intestine.macrophage|skin.fibroblast|skin.granular cell	YES	NO	
+5925	RB1	4	2	intestine|skin	intestine.macrophage|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+5971	RELB	4	4	blood|bone marrow|lung|tongue	blood.neutrophil|bone marrow.t cell|lung.monocyte|tongue.basal cell	NO	NO	
+9104	RGN	4	3	hippocampus|lung|skin	hippocampus.choroid plexus cells|lung.basal cell|lung.fibroblast|skin.fibroblast	YES	NO	
+10535	RNASEH2A	4	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+6041	RNASEL	4	4	blood|lung|skin|tongue	blood.nk cell|lung.fibroblast|skin.spinous cell|tongue.basal cell	NO	NO	
+22800	RRAS2	4	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell|skin.spinous cell	NO	NO	
+10856	RUVBL2	4	3	heart|hippocampus|skin	heart.endothelial cell|heart.pericyte|hippocampus.choroid plexus cells|skin.granular cell	YES	NO	
+150094	SIK1	4	3	heart|lung|skin	heart.pericyte|lung.ciliated epithelial cell|skin.basal cell|skin.mitotic cell	NO	NO	
+1318	SLC31A2	4	3	intestine|skin|tongue	intestine.macrophage|skin.fibroblast|skin.granular cell|tongue.basal cell	NO	NO	
+4091	SMAD6	4	3	hippocampus|lung|skin	hippocampus.choroid plexus cells|lung.basal cell|lung.club cell|skin.fibroblast	YES	NO	
+8651	SOCS1	4	2	skin|tongue	skin.basal cell|skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+6648	SOD2	4	4	bone marrow|heart|hippocampus|skin	bone marrow.t cell|heart.pericyte|hippocampus.ependymal cell|skin.granular cell	YES	NO	
+6660	SOX5	4	2	lung|skin	lung.basal cell|lung.club cell|lung.type ii pneumocyte|skin.fibroblast	NO	NO	
+6667	SP1	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+6720	SREBF1	4	2	hippocampus|skin	hippocampus.microglia|skin.basal cell|skin.fibroblast|skin.granular cell	YES	NO	
+6722	SRF	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+6786	STIM1	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+83931	STK40	4	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.choroid plexus cells|skin.fibroblast|skin.immune cell	YES	NO	
+29110	TBK1	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+6908	TBP	4	2	hippocampus|skin	hippocampus.excitatory neuron|skin.basal cell|skin.fibroblast|skin.granular cell	YES	NO	
+57103	TIGAR	4	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell|skin.hair follicle	NO	NO	
+8914	TIMELESS	4	2	blood|skin	blood.memory b cell|skin.basal cell|skin.granular cell|skin.spinous cell	NO	NO	
+7097	TLR2	4	3	blood|lung|skin	blood.nk cell|lung.basal cell|lung.club cell|skin.immune cell	NO	NO	
+56674	TMEM9B	4	4	bone marrow|heart|intestine|skin	bone marrow.t cell|heart.endothelial cell|intestine.macrophage|skin.granular cell	NO	NO	
+8741	TNFSF13	4	1	skin	skin.basal cell|skin.fibroblast|skin.mitotic cell|skin.spinous cell	NO	NO	
+11073	TOPBP1	4	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.granular cell|skin.spinous cell	NO	NO	
+7159	TP53BP2	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.immune cell	NO	NO	
+8626	TP63	4	2	lung|skin	lung.club cell|lung.type ii pneumocyte|skin.fibroblast|skin.immune cell	NO	NO	
+7161	TP73	4	4	hippocampus|lung|skin|tongue	hippocampus.ependymal cell|lung.basal cell|skin.granular cell|tongue.basal cell	YES	NO	
+7297	TYK2	4	2	skin|tongue	skin.basal cell|skin.immune cell|skin.mitotic cell|tongue.basal cell	NO	NO	
+7421	VDR	4	2	lung|skin	lung.endothelial cell|lung.monocyte|skin.granular cell|skin.immune cell	NO	NO	
+7465	WEE1	4	2	blood|lung	blood.t cell|lung.macrophage|lung.monocyte|lung.t cell	NO	NO	
+55062	WIPI1	4	2	skin|tongue	skin.basal cell|skin.fibroblast|skin.spinous cell|tongue.basal cell	NO	NO	
+64393	ZMAT3	4	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+22848	AAK1	3	2	blood|intestine	blood.memory b cell|intestine.epithelial cell|intestine.macrophage	NO	NO	
+10555	AGPAT2	3	3	heart|intestine|skin	heart.pericyte|intestine.epithelial cell|skin.granular cell	NO	NO	
+64400	AKTIP	3	2	blood|skin	blood.memory b cell|skin.basal cell|skin.granular cell	NO	NO	
+64682	ANAPC1	3	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.basal cell|skin.granular cell	YES	NO	
+384	ARG2	3	3	kidney|skin|tongue	kidney.epithelial cell|skin.basal cell|tongue.basal cell	NO	NO	
+9140	ATG12	3	2	hippocampus|skin	hippocampus.choroid plexus cells|hippocampus.ependymal cell|skin.granular cell	YES	NO	
+55054	ATG16L1	3	3	bone marrow|skin|tongue	bone marrow.t cell|skin.basal cell|tongue.basal cell	NO	NO	
+84971	ATG4D	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+578	BAK1	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+274	BIN1	3	2	heart|skin	heart.pericyte|skin.basal cell|skin.spinous cell	NO	NO	
+673	BRAF	3	3	bone marrow|lung|skin	bone marrow.t cell|lung.basal cell|skin.fibroblast	NO	NO	
+701	BUB1B	3	3	lung|skin|tongue	lung.t cell|skin.basal cell|tongue.basal cell	NO	NO	
+826	CAPNS1	3	2	heart|skin	heart.lymphoid cell|heart.pericyte|skin.granular cell	NO	NO	
+79800	CARF	3	2	lung|skin	lung.basal cell|skin.basal cell|skin.fibroblast	NO	NO	
+947	CD34	3	2	heart|skin	heart.pericyte|skin.mitotic cell|skin.spinous cell	NO	NO	
+8099	CDK2AP1	3	3	blood|lung|skin	blood.neutrophil|lung.basal cell|skin.granular cell	NO	NO	
+1019	CDK4	3	3	bone marrow|kidney|skin	bone marrow.t cell|kidney.macrophage|skin.granular cell	NO	NO	
+1030	CDKN2B	3	1	skin	skin.basal cell|skin.fibroblast|skin.mitotic cell	NO	NO	
+493856	CISD2	3	3	blood|intestine|skin	blood.neutrophil|intestine.macrophage|skin.granular cell	NO	NO	
+8192	CLPP	3	2	heart|skin	heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+126129	CPT1C	3	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.hair follicle|skin.spinous cell	YES	NO	
+1508	CTSB	3	2	heart|skin	heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+1523	CUX1	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.hair follicle	NO	NO	
+2919	CXCL1	3	2	blood|heart	blood.monocyte|blood.neutrophil|heart.endothelial cell	NO	NO	
+1727	CYB5R3	3	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.choroid plexus cells|skin.granular cell	YES	NO	
+1642	DDB1	3	3	blood|bone marrow|skin	blood.neutrophil|bone marrow.t cell|skin.granular cell	NO	NO	
+1649	DDIT3	3	2	bone marrow|heart	bone marrow.t cell|heart.cardiomyocyte|heart.endothelial cell	NO	NO	
+11083	DIDO1	3	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast|skin.granular cell	YES	NO	
+84661	DPY30	3	2	heart|hippocampus	heart.endothelial cell|heart.pericyte|hippocampus.excitatory neuron	YES	NO	
+1843	DUSP1	3	2	heart|hippocampus	heart.neuronal cell|heart.pericyte|hippocampus.ependymal cell	YES	NO	
+1950	EGF	3	3	blood|hippocampus|kidney	blood.monocyte|hippocampus.excitatory neuron|kidney.epithelial cell	YES	NO	
+54583	EGLN1	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+2006	ELN	3	1	skin	skin.basal cell|skin.mitotic cell|skin.spinous cell	NO	NO	
+2010	EMD	3	3	heart|intestine|skin	heart.pericyte|intestine.plasma cell|skin.granular cell	NO	NO	
+2064	ERBB2	3	2	blood|skin	blood.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+2072	ERCC4	3	3	hippocampus|skin|tongue	hippocampus.ependymal cell|skin.granular cell|tongue.basal cell	YES	NO	
+2073	ERCC5	3	2	lung|skin	lung.club cell|skin.fibroblast|skin.granular cell	NO	NO	
+10922	FASTK	3	3	bone marrow|heart|skin	bone marrow.t cell|heart.pericyte|skin.granular cell	NO	NO	
+26272	FBXO4	3	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast|skin.granular cell	YES	NO	
+55612	FERMT1	3	2	lung|skin	lung.club cell|lung.type ii pneumocyte|skin.granular cell	NO	NO	
+2321	FLT1	3	2	liver|lung	liver.macrophage|lung.macrophage|lung.monocyte	NO	NO	
+4303	FOXO4	3	2	skin|tongue	skin.mitotic cell|skin.spinous cell|tongue.basal cell	NO	NO	
+6624	FSCN1	3	2	lung|skin	lung.macrophage|lung.monocyte|skin.granular cell	NO	NO	
+2539	G6PD	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+9518	GDF15	3	2	kidney|skin	kidney.endothelial cell|kidney.macrophage|skin.fibroblast	NO	NO	
+2879	GPX4	3	2	hippocampus|intestine	hippocampus.ependymal cell|hippocampus.excitatory neuron|intestine.epithelial cell	YES	NO	
+2931	GSK3A	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+51564	HDAC7	3	3	bone marrow|skin|tongue	bone marrow.t cell|skin.granular cell|tongue.basal cell	NO	NO	
+3090	HIC1	3	3	heart|lung|skin	heart.pericyte|lung.monocyte|skin.fibroblast	NO	NO	
+3149	HMGB3	3	2	blood|skin	blood.memory b cell|blood.neutrophil|skin.granular cell	NO	NO	
+3265	HRAS	3	2	heart|skin	heart.endothelial cell|heart.smooth muscle cell|skin.granular cell	NO	NO	
+3064	HTT	3	3	bone marrow|lung|skin	bone marrow.t cell|lung.fibroblast|skin.basal cell	NO	NO	
+3479	IGF1	3	2	intestine|skin	intestine.macrophage|skin.endothelial cell|skin.immune cell	NO	NO	
+3480	IGF1R	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+3488	IGFBP5	3	1	skin	skin.endothelial cell|skin.granular cell|skin.spinous cell	NO	NO	
+3622	ING2	3	2	hippocampus|skin	hippocampus.excitatory neuron|skin.fibroblast|skin.granular cell	YES	NO	
+84289	ING5	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+3643	INSR	3	1	skin	skin.fibroblast|skin.granular cell|skin.immune cell	NO	NO	
+8660	IRS2	3	3	bone marrow|heart|hippocampus	bone marrow.t cell|heart.cardiomyocyte|hippocampus.choroid plexus cells	YES	NO	
+3707	ITPKB	3	3	lung|skin|tongue	lung.basal cell|skin.basal cell|tongue.basal cell	NO	NO	
+23028	KDM1A	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+23081	KDM4C	3	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+11004	KIF2C	3	1	skin	skin.basal cell|skin.granular cell|skin.hair follicle	NO	NO	
+3930	LBR	3	1	skin	skin.basal cell|skin.granular cell|skin.hair follicle	NO	NO	
+51474	LIMA1	3	2	bone marrow|lung	bone marrow.t cell|lung.monocyte|lung.t cell	NO	NO	
+4015	LOX	3	2	skin|tongue	skin.endothelial cell|skin.mitotic cell|tongue.basal cell	NO	NO	
+55110	MAGOHB	3	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.excitatory neuron|skin.granular cell	YES	NO	
+5604	MAP2K1	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+9020	MAP3K14	3	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.spinous cell	NO	NO	
+6885	MAP3K7	3	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast|skin.granular cell	YES	NO	
+57506	MAVS	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+4190	MDH1	3	2	blood|heart	blood.neutrophil|heart.lymphoid cell|heart.myeloid cell	NO	NO	
+4221	MEN1	3	3	lung|skin|tongue	lung.basal cell|skin.basal cell|tongue.basal cell	NO	NO	
+4292	MLH1	3	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+23515	MORC3	3	2	lung|skin	lung.club cell|skin.fibroblast|skin.granular cell	NO	NO	
+4482	MSRA	3	2	intestine|skin	intestine.macrophage|skin.basal cell|skin.granular cell	NO	NO	
+4598	MVK	3	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+4601	MXI1	3	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.choroid plexus cells|skin.granular cell	YES	NO	
+4609	MYC	3	2	bone marrow|heart	bone marrow.t cell|heart.endothelial cell|heart.pericyte	NO	NO	
+4779	NFE2L1	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+79840	NHEJ1	3	1	skin	skin.basal cell|skin.fibroblast|skin.spinous cell	NO	NO	
+1728	NQO1	3	2	heart|skin	heart.endothelial cell|skin.fibroblast|skin.granular cell	NO	NO	
+59277	NTN4	3	2	liver|skin	liver.macrophage|skin.basal cell|skin.mitotic cell	NO	NO	
+11164	NUDT5	3	2	kidney|skin	kidney.macrophage|skin.fibroblast|skin.granular cell	NO	NO	
+84876	ORAI1	3	2	heart|skin	heart.endothelial cell|skin.fibroblast|skin.granular cell	NO	NO	
+10298	PAK4	3	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+5111	PCNA	3	2	blood|heart	blood.neutrophil|heart.endothelial cell|heart.pericyte	NO	NO	
+5155	PDGFB	3	3	heart|skin|tongue	heart.pericyte|skin.immune cell|tongue.basal cell	NO	NO	
+5170	PDPK1	3	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.excitatory neuron|skin.granular cell	YES	NO	
+5830	PEX5	3	2	skin|tongue	skin.fibroblast|skin.granular cell|tongue.basal cell	NO	NO	
+5245	PHB	3	2	heart|skin	heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+5300	PIN1	3	2	heart|skin	heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+65018	PINK1	3	2	kidney|skin	kidney.endothelial cell|skin.basal cell|skin.fibroblast	NO	NO	
+87178	PNPT1	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+5453	POU3F1	3	3	hippocampus|skin|tongue	hippocampus.excitatory neuron|skin.granular cell|tongue.basal cell	YES	NO	
+5583	PRKCH	3	3	heart|lung|skin	heart.cardiomyocyte|lung.basal cell|skin.basal cell	NO	NO	
+25865	PRKD2	3	2	lung|skin	lung.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+3276	PRMT1	3	3	blood|heart|intestine	blood.neutrophil|heart.lymphoid cell|intestine.macrophage	NO	NO	
+27339	PRPF19	3	3	bone marrow|heart|skin	bone marrow.t cell|heart.pericyte|skin.granular cell	NO	NO	
+5781	PTPN11	3	2	blood|skin	blood.neutrophil|skin.basal cell|skin.granular cell	NO	NO	
+5814	PURB	3	3	bone marrow|lung|skin	bone marrow.t cell|lung.t cell|skin.fibroblast	NO	NO	
+83937	RASSF4	3	2	blood|intestine	blood.neutrophil|blood.t cell|intestine.macrophage	NO	NO	
+5928	RBBP4	3	3	hippocampus|intestine|skin	hippocampus.ependymal cell|intestine.macrophage|skin.granular cell	YES	NO	
+5934	RBL2	3	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.fibroblast|skin.granular cell	YES	NO	
+79621	RNASEH2B	3	2	blood|skin	blood.neutrophil|skin.fibroblast|skin.granular cell	NO	NO	
+6117	RPA1	3	3	blood|bone marrow|skin	blood.neutrophil|bone marrow.t cell|skin.granular cell	NO	NO	
+8991	SELENBP1	3	1	blood	blood.memory b cell|blood.monocyte|blood.naive b cell	NO	NO	
+6464	SHC1	3	2	intestine|skin	intestine.macrophage|skin.granular cell|skin.immune cell	NO	NO	
+6477	SIAH1	3	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast|skin.granular cell	YES	NO	
+25942	SIN3A	3	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.fibroblast|skin.granular cell	YES	NO	
+6502	SKP2	3	2	lung|skin	lung.basal cell|skin.basal cell|skin.spinous cell	NO	NO	
+9194	SLC16A7	3	1	skin	skin.basal cell|skin.fibroblast|skin.granular cell	NO	NO	
+4088	SMAD3	3	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast|skin.granular cell	YES	NO	
+4090	SMAD5	3	3	blood|bone marrow|skin	blood.t cell|bone marrow.t cell|skin.granular cell	NO	NO	
+6598	SMARCB1	3	3	bone marrow|intestine|skin	bone marrow.t cell|intestine.macrophage|skin.granular cell	NO	NO	
+6602	SMARCD1	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+64750	SMURF2	3	3	bone marrow|hippocampus|skin	bone marrow.t cell|hippocampus.ependymal cell|skin.fibroblast	YES	NO	
+8835	SOCS2	3	2	blood|hippocampus	blood.t cell|hippocampus.choroid plexus cells|hippocampus.endothelial cells	YES	NO	
+6688	SPI1	3	2	blood|skin	blood.t cell|skin.basal cell|skin.mitotic cell	NO	NO	
+6776	STAT5A	3	2	bone marrow|skin	bone marrow.t cell|skin.basal cell|skin.fibroblast	NO	NO	
+282974	STK32C	3	2	skin|tongue	skin.basal cell|skin.mitotic cell|tongue.basal cell	NO	NO	
+10273	STUB1	3	2	heart|skin	heart.endothelial cell|heart.pericyte|skin.granular cell	NO	NO	
+7004	TEAD4	3	2	skin|tongue	skin.basal cell|skin.spinous cell|tongue.basal cell	NO	NO	
+7156	TOP3A	3	2	skin|tongue	skin.basal cell|skin.granular cell|tongue.basal cell	NO	NO	
+1200	TPP1	3	3	heart|hippocampus|skin	heart.endothelial cell|hippocampus.excitatory neuron|skin.granular cell	YES	NO	
+54822	TRPM7	3	2	lung|skin	lung.monocyte|skin.fibroblast|skin.granular cell	NO	NO	
+7314	UBB	3	1	heart	heart.cardiomyocyte|heart.fibroblast|heart.neuronal cell	NO	NO	
+80019	UBTD1	3	3	hippocampus|skin|tongue	hippocampus.ependymal cell|skin.fibroblast|tongue.basal cell	YES	NO	
+1462	VCAN	3	3	blood|lung|skin	blood.neutrophil|lung.basal cell|skin.immune cell	NO	NO	
+11059	WWP1	3	1	skin	skin.fibroblast|skin.granular cell|skin.immune cell	NO	NO	
+331	XIAP	3	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast|skin.granular cell	YES	NO	
+7507	XPA	3	3	hippocampus|intestine|skin	hippocampus.choroid plexus cells|intestine.macrophage|skin.granular cell	YES	NO	
+51304	ZDHHC3	3	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.fibroblast|skin.granular cell	YES	NO	
+10269	ZMPSTE24	3	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast|skin.granular cell	NO	NO	
+7764	ZNF217	3	2	lung|skin	lung.basal cell|lung.club cell|skin.fibroblast	NO	NO	
+51225	ABI3	2	2	heart|intestine	heart.endothelial cell|intestine.macrophage	NO	NO	
+10000	AKT3	2	2	heart|skin	heart.cardiomyocyte|skin.fibroblast	NO	NO	
+328	APEX1	2	2	blood|intestine	blood.neutrophil|intestine.macrophage	NO	NO	
+345	APOC3	2	1	intestine	intestine.macrophage|intestine.plasma cell	NO	NO	
+54840	APTX	2	2	blood|skin	blood.memory b cell|skin.granular cell	NO	NO	
+367	AR	2	2	lung|skin	lung.fibroblast|skin.basal cell	NO	NO	
+392	ARHGAP1	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+25842	ASF1A	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+444	ASPH	2	2	blood|skin	blood.nk cell|skin.granular cell	NO	NO	
+55252	ASXL2	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+55729	ATF7IP	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+83734	ATG10	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+9474	ATG5	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.granular cell	YES	NO	
+64919	BCL11B	2	2	lung|skin	lung.basal cell|skin.fibroblast	NO	NO	
+596	BCL2	2	2	lung|tongue	lung.fibroblast|tongue.basal cell	NO	NO	
+599	BCL2L2	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+627	BDNF	2	1	skin	skin.mitotic cell|skin.spinous cell	NO	NO	
+641	BLM	2	2	blood|skin	blood.t cell|skin.basal cell	NO	NO	
+644	BLVRA	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+29117	BRD7	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+7832	BTG2	2	1	heart	heart.cardiomyocyte|heart.pericyte	NO	NO	
+10950	BTG3	2	2	heart|lung	heart.pericyte|lung.monocyte	NO	NO	
+712	C1QA	2	2	heart|skin	heart.lymphoid cell|skin.immune cell	NO	NO	
+23468	CBX5	2	2	blood|skin	blood.neutrophil|skin.granular cell	NO	NO	
+23492	CBX7	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast	YES	NO	
+57332	CBX8	2	1	skin	skin.basal cell|skin.spinous cell	NO	NO	
+993	CDC25A	2	1	skin	skin.basal cell|skin.mitotic cell	NO	NO	
+990	CDC6	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+8317	CDC7	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+55038	CDCA4	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+999	CDH1	2	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.granular cell	YES	NO	
+5129	CDK18	2	2	hippocampus|lung	hippocampus.microglia|lung.basal cell	YES	NO	
+8851	CDK5R1	2	2	hippocampus|tongue	hippocampus.ependymal cell|tongue.basal cell	YES	NO	
+55602	CDKN2AIP	2	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast	NO	NO	
+1454	CSNK1E	2	2	bone marrow|heart	bone marrow.t cell|heart.endothelial cell	NO	NO	
+1457	CSNK2A1	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.granular cell	YES	NO	
+54541	DDIT4	2	2	heart|hippocampus	heart.pericyte|hippocampus.endothelial cells	YES	NO	
+1718	DHCR24	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+23405	DICER1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+1938	EEF2	2	1	heart	heart.cardiomyocyte|heart.fibroblast	NO	NO	
+2202	EFEMP1	2	2	hippocampus|skin	hippocampus.endothelial cells|skin.granular cell	YES	NO	
+1956	EGFR	2	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.granular cell	YES	NO	
+1959	EGR2	2	2	intestine|tongue	intestine.macrophage|tongue.basal cell	NO	NO	
+493861	EID3	2	2	skin|tongue	skin.basal cell|tongue.basal cell	NO	NO	
+1977	EIF4E	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.granular cell	YES	NO	
+2033	EP300	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+2057	EPOR	2	2	heart|lung	heart.smooth muscle cell|lung.basal cell	NO	NO	
+2067	ERCC1	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.granular cell	YES	NO	
+2071	ERCC3	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+2099	ESR1	2	2	hippocampus|lung	hippocampus.excitatory neuron|lung.type ii pneumocyte	YES	NO	
+2263	FGFR2	2	2	hippocampus|skin	hippocampus.microglia|skin.granular cell	YES	NO	
+2261	FGFR3	2	1	skin	skin.hair follicle|skin.immune cell	NO	NO	
+2309	FOXO3	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+8087	FXR1	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+2730	GCLM	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+8833	GMPS	2	2	blood|skin	blood.neutrophil|skin.granular cell	NO	NO	
+2868	GRK4	2	1	skin	skin.fibroblast|skin.spinous cell	NO	NO	
+2926	GRSF1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+2932	GSK3B	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+2937	GSS	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+26959	HBP1	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+3065	HDAC1	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+8841	HDAC3	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+3091	HIF1A	2	1	skin	skin.granular cell|skin.spinous cell	NO	NO	
+55355	HJURP	2	2	lung|skin	lung.t cell|skin.granular cell	NO	NO	
+3297	HSF1	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+3428	IFI16	2	2	hippocampus|intestine	hippocampus.excitatory neuron|intestine.macrophage	YES	NO	
+3458	IFNG	2	2	blood|intestine	blood.t cell|intestine.epithelial cell	NO	NO	
+3551	IKBKB	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+3569	IL6	2	2	heart|skin	heart.pericyte|skin.mitotic cell	NO	NO	
+3574	IL7	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.endothelial cell	YES	NO	
+3611	ILK	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+3621	ING1	2	1	lung	lung.basal cell|lung.club cell	NO	NO	
+51135	IRAK4	2	1	skin	skin.granular cell|skin.immune cell	NO	NO	
+3661	IRF3	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+3708	ITPR1	2	1	lung	lung.basal cell|lung.club cell	NO	NO	
+3709	ITPR2	2	2	intestine|lung	intestine.macrophage|lung.t cell	NO	NO	
+10524	KAT5	2	2	heart|skin	heart.pericyte|skin.granular cell	NO	NO	
+9817	KEAP1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+10112	KIF20A	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+3920	LAMP2	2	2	heart|skin	heart.pericyte|skin.granular cell	NO	NO	
+143903	LAYN	2	2	heart|skin	heart.endothelial cell|skin.immune cell	NO	NO	
+4017	LOXL2	2	2	lung|skin	lung.type ii pneumocyte|skin.fibroblast	NO	NO	
+1902	LPAR1	2	1	lung	lung.basal cell|lung.fibroblast	NO	NO	
+5608	MAP2K6	2	2	blood|bone marrow	blood.naive b cell|bone marrow.t cell	NO	NO	
+9064	MAP3K6	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+5594	MAPK1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+1432	MAPK14	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+5599	MAPK8	2	2	bone marrow|hippocampus	bone marrow.t cell|hippocampus.ependymal cell	YES	NO	
+4137	MAPT	2	2	skin|tongue	skin.fibroblast|tongue.basal cell	NO	NO	
+4149	MAX	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+145553	MDP1	2	2	lung|skin	lung.ciliated epithelial cell|skin.granular cell	NO	NO	
+4282	MIF	2	1	heart	heart.endothelial cell|heart.pericyte	NO	NO	
+4286	MITF	2	1	skin	skin.fibroblast|skin.immune cell	NO	NO	
+4316	MMP7	2	1	lung	lung.endothelial cell|lung.type ii pneumocyte	NO	NO	
+4493	MT1E	2	2	bone marrow|hippocampus	bone marrow.t cell|hippocampus.ependymal cell	YES	NO	
+4495	MT1G	2	2	intestine|skin	intestine.plasma cell|skin.granular cell	NO	NO	
+4585	MUC4	2	2	lung|tongue	lung.type ii pneumocyte|tongue.basal cell	NO	NO	
+10608	MXD4	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+4605	MYBL2	2	2	lung|skin	lung.t cell|skin.basal cell	NO	NO	
+29781	NCAPH2	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+4804	NGFR	2	2	skin|tongue	skin.mitotic cell|tongue.basal cell	NO	NO	
+4814	NINJ1	2	2	heart|skin	heart.smooth muscle cell|skin.granular cell	NO	NO	
+81614	NIPA2	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+9221	NOLC1	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+50507	NOX4	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.fibroblast	YES	NO	
+7376	NR1H2	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+4893	NRAS	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+54888	NSUN2	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+8473	OGT	2	1	skin	skin.granular cell|skin.immune cell	NO	NO	
+9060	PAPSS2	2	2	lung|skin	lung.macrophage|skin.mitotic cell	NO	NO	
+5105	PCK1	2	1	intestine	intestine.macrophage|intestine.plasma cell	NO	NO	
+22984	PDCD11	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+5037	PEBP1	2	2	blood|heart	blood.neutrophil|heart.endothelial cell	NO	NO	
+5241	PGR	2	2	hippocampus|lung	hippocampus.endothelial cells|lung.fibroblast	YES	NO	
+26227	PHGDH	2	2	hippocampus|lung	hippocampus.choroid plexus cells|lung.endothelial cell	YES	NO	
+5298	PI4KB	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+5286	PIK3C2A	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+5292	PIM1	2	1	heart	heart.cardiomyocyte|heart.pericyte	NO	NO	
+54984	PINX1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+8544	PIR	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+5347	PLK1	2	2	lung|skin	lung.t cell|skin.basal cell	NO	NO	
+25913	POT1	2	1	skin	skin.basal cell|skin.mitotic cell	NO	NO	
+5495	PPM1B	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+5563	PRKAA2	2	1	lung	lung.basal cell|lung.type ii pneumocyte	NO	NO	
+5663	PSEN1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+5683	PSMA2	2	1	heart	heart.endothelial cell|heart.pericyte	NO	NO	
+5686	PSMA5	2	2	blood|skin	blood.neutrophil|skin.granular cell	NO	NO	
+5747	PTK2	2	1	skin	skin.granular cell|skin.immune cell	NO	NO	
+5888	RAD51	2	1	skin	skin.basal cell|skin.spinous cell	NO	NO	
+5893	RAD52	2	2	lung|skin	lung.basal cell|skin.basal cell	NO	NO	
+11069	RAPGEF4	2	1	skin	skin.mitotic cell|skin.spinous cell	NO	NO	
+83593	RASSF5	2	1	skin	skin.fibroblast|skin.mitotic cell	NO	NO	
+253260	RICTOR	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+140823	ROMO1	2	1	heart	heart.endothelial cell|heart.pericyte	NO	NO	
+23378	RRP8	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+6391	SDHC	2	1	heart	heart.endothelial cell|heart.pericyte	NO	NO	
+5055	SERPINB2	2	2	blood|skin	blood.monocyte|skin.fibroblast	NO	NO	
+23411	SIRT1	2	2	bone marrow|tongue	bone marrow.t cell|tongue.basal cell	NO	NO	
+22933	SIRT2	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+51547	SIRT7	2	2	bone marrow|skin	bone marrow.t cell|skin.fibroblast	NO	NO	
+6495	SIX1	2	2	lung|skin	lung.club cell|skin.fibroblast	NO	NO	
+292	SLC25A5	2	2	blood|hippocampus	blood.neutrophil|hippocampus.ependymal cell	YES	NO	
+55065	SLC52A1	2	1	skin	skin.granular cell|skin.mitotic cell	NO	NO	
+8243	SMC1A	2	2	blood|skin	blood.neutrophil|skin.granular cell	NO	NO	
+6659	SOX4	2	2	heart|hippocampus	heart.endothelial cell|hippocampus.ependymal cell	YES	NO	
+10927	SPIN1	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+6426	SRSF1	2	2	heart|intestine	heart.endothelial cell|intestine.macrophage	NO	NO	
+6772	STAT1	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+23353	SUN1	2	2	bone marrow|hippocampus	bone marrow.t cell|hippocampus.choroid plexus cells	YES	NO	
+23512	SUZ12	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.granular cell	YES	NO	
+6872	TAF1	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+9519	TBPL1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+6926	TBX3	2	1	skin	skin.basal cell|skin.spinous cell	NO	NO	
+10342	TFG	2	2	intestine|skin	intestine.macrophage|skin.granular cell	NO	NO	
+7048	TGFBR2	2	2	skin|tongue	skin.granular cell|tongue.basal cell	NO	NO	
+51311	TLR8	2	1	blood	blood.nk cell|blood.t cell	NO	NO	
+7124	TNF	2	2	bone marrow|lung	bone marrow.t cell|lung.monocyte	NO	NO	
+10043	TOM1	2	2	hippocampus|skin	hippocampus.ependymal cell|skin.basal cell	YES	NO	
+7155	TOP2B	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+7157	TP53	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+1787	TRDMT1	2	1	skin	skin.basal cell|skin.mitotic cell	NO	NO	
+10155	TRIM28	2	1	heart	heart.endothelial cell|heart.pericyte	NO	NO	
+7272	TTK	2	1	skin	skin.basal cell|skin.granular cell	NO	NO	
+7329	UBE2I	2	2	hippocampus|intestine	hippocampus.excitatory neuron|intestine.macrophage	YES	NO	
+7336	UBE2V2	2	2	heart|skin	heart.pericyte|skin.granular cell	NO	NO	
+7337	UBE3A	2	2	blood|skin	blood.neutrophil|skin.granular cell	NO	NO	
+7351	UCP2	2	1	skin	skin.basal cell|skin.endothelial cell	NO	NO	
+7398	USP1	2	2	hippocampus|skin	hippocampus.excitatory neuron|skin.granular cell	YES	NO	
+55813	UTP6	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+7486	WRN	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+7514	XPO1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+10413	YAP1	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+8089	YEATS4	2	2	hippocampus|skin	hippocampus.choroid plexus cells|skin.granular cell	YES	NO	
+7543	ZFX	2	1	skin	skin.fibroblast|skin.granular cell	NO	NO	
+10771	ZMYND11	2	2	bone marrow|skin	bone marrow.t cell|skin.granular cell	NO	NO	
+5243	ABCB1	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+111	ADCY5	1	1	lung	lung.fibroblast	NO	NO	
+27161	AGO2	1	1	skin	skin.granular cell	NO	NO	
+10551	AGR2	1	1	skin	skin.basal cell	NO	NO	
+185	AGTR1	1	1	skin	skin.fibroblast	NO	NO	
+84335	AKT1S1	1	1	skin	skin.granular cell	NO	NO	
+308	ANXA5	1	1	skin	skin.granular cell	NO	NO	
+8289	ARID1A	1	1	skin	skin.granular cell	NO	NO	
+1820	ARID3A	1	1	tongue	tongue.basal cell	NO	NO	
+427	ASAH1	1	1	heart	heart.endothelial cell	NO	NO	
+472	ATM	1	1	lung	lung.club cell	NO	NO	
+25814	ATXN10	1	1	skin	skin.granular cell	NO	NO	
+8678	BECN1	1	1	skin	skin.granular cell	NO	NO	
+23476	BRD4	1	1	skin	skin.granular cell	NO	NO	
+83990	BRIP1	1	1	skin	skin.basal cell	NO	NO	
+26580	BSCL2	1	1	skin	skin.granular cell	NO	NO	
+699	BUB1	1	1	skin	skin.basal cell	NO	NO	
+773	CACNA1A	1	1	hippocampus	hippocampus.choroid plexus cells	YES	NO	
+857	CAV1	1	1	liver	liver.macrophage	NO	NO	
+940	CD28	1	1	bone marrow	bone marrow.t cell	NO	NO	
+8318	CDC45	1	1	skin	skin.basal cell	NO	NO	
+157313	CDCA2	1	1	skin	skin.basal cell	NO	NO	
+1022	CDK7	1	1	skin	skin.granular cell	NO	NO	
+1051	CEBPB	1	1	hippocampus	hippocampus.endothelial cells	YES	NO	
+57650	CIP2A	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+11113	CIT	1	1	skin	skin.basal cell	NO	NO	
+1152	CKB	1	1	heart	heart.pericyte	NO	NO	
+9635	CLCA2	1	1	skin	skin.fibroblast	NO	NO	
+246175	CNOT6L	1	1	skin	skin.granular cell	NO	NO	
+1385	CREB1	1	1	skin	skin.granular cell	NO	NO	
+1387	CREBBP	1	1	skin	skin.granular cell	NO	NO	
+1491	CTH	1	1	heart	heart.smooth muscle cell	NO	NO	
+1499	CTNNB1	1	1	skin	skin.granular cell	NO	NO	
+7913	DEK	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+64798	DEPTOR	1	1	lung	lung.fibroblast	NO	NO	
+1660	DHX9	1	1	skin	skin.granular cell	NO	NO	
+9077	DIRAS3	1	1	lung	lung.club cell	NO	NO	
+51514	DTL	1	1	skin	skin.basal cell	NO	NO	
+144455	E2F7	1	1	skin	skin.mitotic cell	NO	NO	
+1915	EEF1A1	1	1	heart	heart.cardiomyocyte	NO	NO	
+26298	EHF	1	1	kidney	kidney.epithelial cell	NO	NO	
+1994	ELAVL1	1	1	skin	skin.granular cell	NO	NO	
+6924	ELOA	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+2021	ENDOG	1	1	skin	skin.fibroblast	NO	NO	
+2034	EPAS1	1	1	skin	skin.granular cell	NO	NO	
+2042	EPHA3	1	1	lung	lung.fibroblast	NO	NO	
+2044	EPHA5	1	1	heart	heart.cardiomyocyte	NO	NO	
+2059	EPS8	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+2130	EWSR1	1	1	intestine	intestine.macrophage	NO	NO	
+2224	FDPS	1	1	kidney	kidney.macrophage	NO	NO	
+10979	FERMT2	1	1	hippocampus	hippocampus.choroid plexus cells	YES	NO	
+2353	FOS	1	1	heart	heart.cardiomyocyte	NO	NO	
+94234	FOXQ1	1	1	skin	skin.granular cell	NO	NO	
+2690	GHR	1	1	lung	lung.fibroblast	NO	NO	
+2697	GJA1	1	1	heart	heart.pericyte	NO	NO	
+2885	GRB2	1	1	skin	skin.granular cell	NO	NO	
+2898	GRIK2	1	1	heart	heart.smooth muscle cell	NO	NO	
+2950	GSTP1	1	1	hippocampus	hippocampus.ependymal cell	YES	NO	
+3066	HDAC2	1	1	skin	skin.granular cell	NO	NO	
+3182	HNRNPAB	1	1	blood	blood.neutrophil	NO	NO	
+84525	HOPX	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+3326	HSP90AB1	1	1	blood	blood.neutrophil	NO	NO	
+3303	HSPA1A	1	1	heart	heart.cardiomyocyte	NO	NO	
+3304	HSPA1B	1	1	heart	heart.pericyte	NO	NO	
+3306	HSPA2	1	1	skin	skin.granular cell	NO	NO	
+3309	HSPA5	1	1	heart	heart.neuronal cell	NO	NO	
+3312	HSPA8	1	1	heart	heart.neuronal cell	NO	NO	
+3313	HSPA9	1	1	blood	blood.neutrophil	NO	NO	
+3315	HSPB1	1	1	heart	heart.fibroblast	NO	NO	
+3329	HSPD1	1	1	blood	blood.neutrophil	NO	NO	
+3397	ID1	1	1	heart	heart.pericyte	NO	NO	
+3552	IL1A	1	1	tongue	tongue.basal cell	NO	NO	
+3609	ILF3	1	1	blood	blood.neutrophil	NO	NO	
+3619	INCENP	1	1	tongue	tongue.basal cell	NO	NO	
+8821	INPP4B	1	1	lung	lung.basal cell	NO	NO	
+3659	IRF1	1	1	kidney	kidney.epithelial cell	NO	NO	
+50618	ITSN2	1	1	skin	skin.granular cell	NO	NO	
+51155	JPT1	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+3725	JUN	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+3726	JUNB	1	1	heart	heart.cardiomyocyte	NO	NO	
+10765	KDM5B	1	1	bone marrow	bone marrow.t cell	NO	NO	
+9365	KL	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+3880	KRT19	1	1	kidney	kidney.epithelial cell	NO	NO	
+3958	LGALS3	1	1	bone marrow	bone marrow.t cell	NO	NO	
+286826	LIN9	1	1	skin	skin.basal cell	NO	NO	
+84944	MAEL	1	1	hippocampus	hippocampus.ependymal cell	YES	NO	
+5606	MAP2K3	1	1	bone marrow	bone marrow.t cell	NO	NO	
+5609	MAP2K7	1	1	skin	skin.granular cell	NO	NO	
+11184	MAP4K1	1	1	lung	lung.monocyte	NO	NO	
+10445	MCRS1	1	1	skin	skin.granular cell	NO	NO	
+4204	MECP2	1	1	skin	skin.granular cell	NO	NO	
+4222	MEOX1	1	1	heart	heart.pericyte	NO	NO	
+4233	MET	1	1	skin	skin.mitotic cell	NO	NO	
+23608	MKRN1	1	1	skin	skin.granular cell	NO	NO	
+4478	MSN	1	1	skin	skin.granular cell	NO	NO	
+4613	MYCN	1	1	skin	skin.hair follicle	NO	NO	
+4077	NBR1	1	1	bone marrow	bone marrow.t cell	NO	NO	
+9611	NCOR1	1	1	intestine	intestine.macrophage	NO	NO	
+9612	NCOR2	1	1	skin	skin.granular cell	NO	NO	
+4751	NEK2	1	1	skin	skin.basal cell	NO	NO	
+4803	NGF	1	1	skin	skin.spinous cell	NO	NO	
+4854	NOTCH3	1	1	skin	skin.basal cell	NO	NO	
+4869	NPM1	1	1	blood	blood.neutrophil	NO	NO	
+2908	NR3C1	1	1	skin	skin.granular cell	NO	NO	
+4998	ORC1	1	1	skin	skin.basal cell	NO	NO	
+9934	P2RY14	1	1	lung	lung.monocyte	NO	NO	
+5062	PAK2	1	1	skin	skin.granular cell	NO	NO	
+55193	PBRM1	1	1	skin	skin.granular cell	NO	NO	
+5110	PCMT1	1	1	skin	skin.granular cell	NO	NO	
+11235	PDCD10	1	1	skin	skin.granular cell	NO	NO	
+27250	PDCD4	1	1	intestine	intestine.macrophage	NO	NO	
+23037	PDZD2	1	1	skin	skin.basal cell	NO	NO	
+5824	PEX19	1	1	skin	skin.granular cell	NO	NO	
+23533	PIK3R5	1	1	skin	skin.immune cell	NO	NO	
+5320	PLA2G2A	1	1	heart	heart.cardiomyocyte	NO	NO	
+5525	PPP2R5A	1	1	skin	skin.granular cell	NO	NO	
+5052	PRDX1	1	1	heart	heart.cardiomyocyte	NO	NO	
+5580	PRKCD	1	1	lung	lung.t cell	NO	NO	
+5591	PRKDC	1	1	skin	skin.granular cell	NO	NO	
+5625	PRODH	1	1	tongue	tongue.basal cell	NO	NO	
+5629	PROX1	1	1	skin	skin.fibroblast	NO	NO	
+5693	PSMB5	1	1	kidney	kidney.macrophage	NO	NO	
+5728	PTEN	1	1	skin	skin.granular cell	NO	NO	
+5770	PTPN1	1	1	skin	skin.granular cell	NO	NO	
+10399	RACK1	1	1	hippocampus	hippocampus.ependymal cell	YES	NO	
+5885	RAD21	1	1	skin	skin.granular cell	NO	NO	
+5887	RAD23B	1	1	skin	skin.granular cell	NO	NO	
+5894	RAF1	1	1	skin	skin.granular cell	NO	NO	
+5901	RAN	1	1	blood	blood.neutrophil	NO	NO	
+5909	RAP1GAP	1	1	lung	lung.club cell	NO	NO	
+5915	RARB	1	1	hippocampus	hippocampus.ependymal cell	YES	NO	
+11186	RASSF1	1	1	skin	skin.granular cell	NO	NO	
+5947	RBP1	1	1	heart	heart.endothelial cell	NO	NO	
+5948	RBP2	1	1	intestine	intestine.plasma cell	NO	NO	
+5979	RET	1	1	skin	skin.fibroblast	NO	NO	
+6208	RPS14	1	1	heart	heart.cardiomyocyte	NO	NO	
+6203	RPS9	1	1	heart	heart.cardiomyocyte	NO	NO	
+6236	RRAD	1	1	lung	lung.basal cell	NO	NO	
+861	RUNX1	1	1	skin	skin.fibroblast	NO	NO	
+6277	S100A6	1	1	heart	heart.cardiomyocyte	NO	NO	
+280636	SELENOH	1	1	hippocampus	hippocampus.ependymal cell	YES	NO	
+2810	SFN	1	1	kidney	kidney.epithelial cell	NO	NO	
+6422	SFRP1	1	1	kidney	kidney.epithelial cell	NO	NO	
+4087	SMAD2	1	1	skin	skin.granular cell	NO	NO	
+6597	SMARCA4	1	1	blood	blood.neutrophil	NO	NO	
+23049	SMG1	1	1	skin	skin.fibroblast	NO	NO	
+6615	SNAI1	1	1	heart	heart.endothelial cell	NO	NO	
+6623	SNCG	1	1	skin	skin.basal cell	NO	NO	
+8470	SORBS2	1	1	tongue	tongue.basal cell	NO	NO	
+8405	SPOP	1	1	skin	skin.granular cell	NO	NO	
+83932	SPRTN	1	1	skin	skin.granular cell	NO	NO	
+10735	STAG2	1	1	skin	skin.granular cell	NO	NO	
+6778	STAT6	1	1	skin	skin.granular cell	NO	NO	
+7341	SUMO1	1	1	heart	heart.pericyte	NO	NO	
+6613	SUMO2	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+6829	SUPT5H	1	1	skin	skin.granular cell	NO	NO	
+6839	SUV39H1	1	1	skin	skin.basal cell	NO	NO	
+7013	TERF1	1	1	skin	skin.granular cell	NO	NO	
+7042	TGFB2	1	1	lung	lung.fibroblast	NO	NO	
+81793	TLR10	1	1	lung	lung.t cell	NO	NO	
+7098	TLR3	1	1	skin	skin.basal cell	NO	NO	
+7150	TOP1	1	1	skin	skin.granular cell	NO	NO	
+117581	TWIST2	1	1	skin	skin.mitotic cell	NO	NO	
+7295	TXN	1	1	heart	heart.neuronal cell	NO	NO	
+10628	TXNIP	1	1	hippocampus	hippocampus.choroid plexus cells	YES	NO	
+7334	UBE2N	1	1	hippocampus	hippocampus.ependymal cell	YES	NO	
+11197	WIF1	1	1	hippocampus	hippocampus.excitatory neuron	YES	NO	
+51384	WNT16	1	1	skin	skin.granular cell	NO	NO	
+7472	WNT2	1	1	skin	skin.fibroblast	NO	NO	
+7474	WNT5A	1	1	skin	skin.hair follicle	NO	NO	
+7477	WNT7B	1	1	tongue	tongue.basal cell	NO	NO	
+26118	WSB1	1	1	hippocampus	hippocampus.choroid plexus cells	YES	NO	
+7508	XPC	1	1	skin	skin.granular cell	NO	NO	
+7520	XRCC5	1	1	intestine	intestine.macrophage	NO	NO	
+2547	XRCC6	1	1	blood	blood.neutrophil	NO	NO	
+83719	YPEL3	1	1	heart	heart.endothelial cell	NO	NO	
+7528	YY1	1	1	skin	skin.granular cell	NO	NO	
+54819	ZCCHC10	1	1	skin	skin.granular cell	NO	NO	
+6935	ZEB1	1	1	bone marrow	bone marrow.t cell	NO	NO	
+7538	ZFP36	1	1	heart	heart.cardiomyocyte	NO	NO	
+7707	ZNF148	1	1	skin	skin.granular cell	NO	NO	

@@ -814,6 +814,15 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
             }
             iv_parts.append(f"Gill 2022 eLife: {mptr_map.get(hiv['mptr_state'], hiv['mptr_state'])}")
     human_intervention_note = ("; ".join(iv_parts) + ".") if iv_parts else None
+    sp = prof.get("senepy")
+    senepy_note = (
+        f"SenePy 2025 in-vivo human scRNA-seq: senescent in {sp['cell_type_count']} primary human cell types across {sp['tissue_count']} tissues ({', '.join(sp['tissues'][:5])})"
+        + (f" [Universal Human SenePy q={sp['universal_qval']:.2e}]" if sp.get("universal_human") and sp.get("universal_qval") is not None else "")
+        + (" [includes human hippocampus]" if sp.get("hippocampus_senescent") else "")
+        + "."
+        if sp
+        else None
+    )
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -862,6 +871,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "sex_dimorphic_note": sex_dimorphic_note,
         "cross_organ_discordance_note": cross_organ_discordance_note,
         "human_intervention_note": human_intervention_note,
+        "senepy_note": senepy_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

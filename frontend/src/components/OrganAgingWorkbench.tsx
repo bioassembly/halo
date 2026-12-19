@@ -153,6 +153,7 @@ export default function OrganAgingWorkbench() {
   const [balanceZeroAgg, setBalanceZeroAgg] = useState(false);
   const [balanceExcludeBoxed, setBalanceExcludeBoxed] = useState(false);
   const [balanceExerciseFilter, setBalanceExerciseFilter] = useState<'all' | 'exercise_mimetic' | 'no_disuse_mimic'>('all');
+  const [balanceBbbFilter, setBalanceBbbFilter] = useState<'' | 'BBB+' | 'BBB-'>('');
 
   useEffect(() => {
     let active = true;
@@ -367,10 +368,11 @@ export default function OrganAgingWorkbench() {
       zeroAggravation: balanceZeroAgg,
       excludeBoxedOrWithdrawn: balanceExcludeBoxed,
       exerciseFilter: balanceExerciseFilter,
+      bbbFilter: balanceBbbFilter,
       search: balanceSearch,
       limit: 40,
     });
-  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceExerciseFilter, balanceSearch]);
+  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceExerciseFilter, balanceBbbFilter, balanceSearch]);
 
   const caseStats = useMemo(() => {
     const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
@@ -755,6 +757,14 @@ export default function OrganAgingWorkbench() {
               </select>
             </label>
             <label>
+              Blood-brain barrier (B3DB)
+              <select value={balanceBbbFilter} onChange={e => setBalanceBbbFilter(e.target.value as '' | 'BBB+' | 'BBB-')}>
+                <option value="">All BBB profiles</option>
+                <option value="BBB+">BBB+ CNS-penetrant ({balanceResult.summary.bbb_plus})</option>
+                <option value="BBB-">BBB- peripherally restricted ({balanceResult.summary.bbb_minus})</option>
+              </select>
+            </label>
+            <label>
               Search drug or target
               <input
                 type="search"
@@ -854,6 +864,13 @@ export default function OrganAgingWorkbench() {
                             </span>
                             {p.pv?.withdrawn && <small><strong>Market withdrawn</strong></small>}
                             {p.pv?.black_box_warning && <small>FDA black-box warning</small>}
+                            {p.bbb && (
+                              <small>
+                                <strong>{p.bbb.bbb_class}</strong>
+                                {p.bbb.logbb != null ? ` (logBB ${p.bbb.logbb.toFixed(2)})` : ''}
+                                {p.bbb.bbb_class === 'BBB-' && hit.rescued_organs.includes('brain') ? ' [peripheral only]' : ''}
+                              </small>
+                            )}
                             {p.exercise_concordance?.flag === 'exercise_mimetic' && (
                               <small><strong>MetaMEx:</strong> Exercise mimetic (TR {p.exercise_concordance.tr_net >= 0 ? `+${p.exercise_concordance.tr_net}` : p.exercise_concordance.tr_net}, IN {p.exercise_concordance.in_net >= 0 ? `+${p.exercise_concordance.in_net}` : p.exercise_concordance.in_net})</small>
                             )}
@@ -961,6 +978,9 @@ export default function OrganAgingWorkbench() {
                             </span>
                             <small>
                               SASP net {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
+                              {row.bbb
+                                ? `; ${row.bbb.bbb_class}${row.bbb.logbb != null ? ` (logBB ${row.bbb.logbb.toFixed(2)})` : ''}${row.bbb.bbb_class === 'BBB-' && row.reverses_organs.includes('brain') ? ' [brain access barrier]' : row.bbb.bbb_class === 'BBB-' && row.aggravates_organs.includes('brain') ? ' [CNS-sparing]' : ''}`
+                                : ''}
                               {row.exercise_concordance?.flag === 'exercise_mimetic'
                                 ? `; Exercise mimetic (TR ${row.exercise_concordance.tr_net >= 0 ? `+${row.exercise_concordance.tr_net}` : row.exercise_concordance.tr_net})`
                                 : row.exercise_concordance?.flag === 'disuse_mimetic'

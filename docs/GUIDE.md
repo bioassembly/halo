@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 31 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, GTEx v8 cross-tissue aging DEGs, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 33 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -28,8 +28,9 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 
 **How to explore it:**
 1. Open the [Atlas](https://bioassembly.github.io/halo/). Each dot is a human gene linked to aging (from GenAge or CellAge).
-2. Use the **`Color genes by`** menu to switch between 11 lenses (opening on *Senescence effect* by default):
+2. Use the **`Color genes by`** menu to switch between 12 lenses (opening on *Senescence effect* by default):
    - *Senescence effect* (induces vs. inhibits cellular senescence, or GenAge only)
+   - *In-vivo single-cell senescence (SenePy 2025)* (Universal human senescent, human hippocampus, multi-tissue vs. single-tissue across 45 primary human cell types)
    - *Database coverage* (in GenAge, CellAge, or both)
    - *Clinical druggability* (approved drug, clinical trial, tractable, or not yet drugged)
    - *Blood plasma aging* (increases or decreases in human blood with age)
@@ -143,7 +144,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 31 data sources in plain English
+## 4. All 33 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -186,6 +187,8 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Open Targets / ChEMBL Drug Warnings & FDA FAERS (26.09) | 1,117 | Real-world human market withdrawals (31), FDA Black-Box Warnings (133), top FDA FAERS adverse-event signals (484 drugs), and ClinPGx pharmacogenomic variants (136 drugs) enabling shared-FAERS and shared-PK/ADME 2-drug overlap detection. |
 | MetaMEx Human Exercise & Physical Inactivity (Pillon 2020) | 1,052 | Random-effects meta-analysis across 66 human skeletal-muscle clinical trials (chronic resistance/endurance training, acute exercise, and bed-rest disuse), classifying LINCS L1000 drugs into 107 exercise mimetics vs. 83 disuse mimetics. |
 | Human OSKM Partial Reprogramming (Gill 2022 eLife) | 254 | Human dermal fibroblast genes temporarily downregulated (176), temporarily upregulated (60), or persistently expressed (18) during maturation-phase transient reprogramming. |
+| SenePy In-Vivo Human Single-Cell Senescence (Sanborn 2025) | 876 | 45 primary in-vivo human organ cell-type senescence signatures (72 Universal Human SenePy genes, 178 human hippocampus senescent, 592 multi-tissue). |
+| B3DB Blood-Brain Barrier Permeability (Meng 2021) | 285 | Experimental BBB+/BBB- classification and numerical logBB across HALO clinical, SIGNOR, LINCS L1000, and DrugAge drugs separating CNS-penetrant brain candidates from peripherally restricted CNS-sparing compounds. |
 | Open Targets Age-Related Disease Proxies (26.09) | 1,155 | Strictly human genetic and clinical trial links across 559 genes and 12 major age-related diseases. |
 | Open Targets / GTEx Organ Expression (26.09) | 1,058 | Adult human baseline median TPM across 10 aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin). |
 | Human Protein Atlas Single-Cell (26.0) | 1,058 | Single-cell expression across 155 primary human cell types, Tau specificity, and toxicity-sensitive cell baselines. |

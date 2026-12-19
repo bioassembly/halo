@@ -73,6 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_bal.add_argument("--zero-aggravation", action="store_true")
     p_bal.add_argument("--exclude-high-risk", action="store_true")
     p_bal.add_argument("--exclude-boxed-or-withdrawn", action="store_true")
+    p_bal.add_argument("--bbb", choices=["", "BBB+", "BBB-"], default="", help="Filter by B3DB blood-brain barrier permeability")
     p_bal.add_argument("--limit", type=int, default=15)
     return parser
 
@@ -196,6 +197,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Cross-organ discordance: {bp['cross_organ_discordance_note']}")
             if bp.get("human_intervention_note"):
                 print(f"    Human interventions: {bp['human_intervention_note']}")
+            if bp.get("senepy_note"):
+                print(f"    Single-cell senescence: {bp['senepy_note']}")
         return 0
 
     if args.command == "organ-balance":
@@ -207,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
             zero_aggravation=args.zero_aggravation,
             exclude_high_risk=args.exclude_high_risk,
             exclude_boxed_or_withdrawn=args.exclude_boxed_or_withdrawn,
+            bbb_filter=args.bbb,
             limit=args.limit,
         )
         if args.as_json:
@@ -235,9 +239,11 @@ def main(argv: list[str] | None = None) -> int:
                 pv_tag = " [WITHDRAWN]" if pv.get("withdrawn") else (" [BLACK-BOX]" if pv.get("black_box_warning") else "")
                 ex = r.get("exercise_concordance") or {}
                 ex_tag = f" [{ex['flag']}]" if ex.get("flag") and ex["flag"] != "neutral" else ""
+                bbb = r.get("bbb") or {}
+                bbb_tag = f" [{bbb['bbb_class']}]" if bbb.get("bbb_class") else ""
                 print(
                     f"  {r['compound']:24s} rev={r['reversed_count']} agg={r['aggravated_count']} "
-                    f"net={r['total_organ_net']:+d} sasp={r['senmayo_net']:+d} risk={r['safety_risk']}{pv_tag}{ex_tag}"
+                    f"net={r['total_organ_net']:+d} sasp={r['senmayo_net']:+d} risk={r['safety_risk']}{bbb_tag}{pv_tag}{ex_tag}"
                 )
         return 0
 

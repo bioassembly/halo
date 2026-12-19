@@ -421,6 +421,25 @@ export interface ExerciseConcordance {
   flag: 'exercise_mimetic' | 'disuse_mimetic' | 'opposes_training' | 'neutral';
 }
 
+export interface SenePyProfile {
+  cell_type_count: number;
+  tissue_count: number;
+  tissues: string[];
+  cell_types: string[];
+  hippocampus_senescent: boolean;
+  universal_human: boolean;
+  universal_qval: number | null;
+}
+
+export interface DrugBbbProfile {
+  compound_key?: string;
+  b3db_name?: string;
+  pubchem_cid?: string | null;
+  bbb_class: 'BBB+' | 'BBB-';
+  logbb: number | null;
+  group: string | null;
+}
+
 export interface HumanInterventionsProfile {
   metamex: {
     modalities: Record<string, { logfc: number; fdr: number }>;
@@ -511,6 +530,7 @@ export interface GeneProfile {
   perturbseq?: PerturbSeqProfile | null;
   tissue_aging?: TissueAgingProfile | null;
   human_interventions?: HumanInterventionsProfile | null;
+  senepy?: SenePyProfile | null;
   layer_count?: number;
 }
 
@@ -668,6 +688,8 @@ export interface CrossSourceIndex {
     drug_pharmacovigilance?: { release: string; license: string; compounds: number; withdrawn: number; black_box_warning: number; with_faers: number; with_pgx: number };
     metamex_exercise?: { release: string; license: string; genes: number; significant_genes: number; tr_sig: number; ta_sig: number; in_sig: number; exercise_mimetic_drugs: number; disuse_mimetic_drugs: number };
     mptr_reprogramming?: { release: string; license: string; genes: number; temp_down: number; temp_up: number; persistent: number };
+    senepy_single_cell?: { release: string; license: string; genes: number; universal_human: number; hippocampus_senescent: number; multi_tissue: number };
+    drug_bbb_permeability?: { release: string; license: string; compounds: number; bbb_plus: number; bbb_minus: number; with_logbb: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];
@@ -685,6 +707,7 @@ export interface CrossSourceIndex {
   organ_aging_signatures?: Record<string, OrganAgingSignature>;
   lincs_l1000_drugs?: Record<string, LincsDrugProfile>;
   drug_pharmacovigilance?: Record<string, DrugPharmacovigilanceProfile>;
+  drug_bbb?: Record<string, DrugBbbProfile>;
 }
 
 export interface SearchResponse {
