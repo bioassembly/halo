@@ -19,7 +19,19 @@ import {
   type EnrichmentRow,
 } from '../lib/enrichment';
 import { buildSubnetworkGraphML, type GraphMLEdge, type GraphMLNode } from '../lib/graphml';
+import {
+  DrugImpactChart,
+  EnrichmentDotPlot,
+  InterventionAlignmentChart,
+  SubnetworkDiagram,
+  type DotPlotItem,
+} from './EnrichVisuals';
 import { atlasSelectionPath, entityPath, genePairPath, sitePath } from '../lib/site';
+
+function formatGeneSample(genes: string[], max = 6) {
+  if (genes.length <= max) return genes.join(', ');
+  return `${genes.slice(0, max).join(', ')} (+${genes.length - max} more)`;
+}
 
 function formatP(value: number) {
   if (value >= 0.01) return value.toFixed(3);
@@ -601,6 +613,23 @@ export default function GeneEnrichWorkbench() {
       )}
     </div>
 
+    {((tab === 'single' && !result) || (tab === 'signature' && !sigResult)) && (
+      <section className="enrich-guide" aria-label="How gene enrichment works">
+        <h2>How to use Gene enrichment</h2>
+        <ul>
+          <li>
+            <strong>Gene list mode:</strong> Paste an unordered list of human genes (for example from a screen, cluster, or panel) to test which aging hallmarks, human organs, senescence markers, and signaling edges are over-represented against HALO&apos;s 1,060-gene human aging atlas (Fisher exact test with Benjamini-Hochberg FDR).
+          </li>
+          <li>
+            <strong>Up / Down DEG mode:</strong> Upload a differential expression table (DESeq2, edgeR, limma, or Scanpy) or paste Up and Down gene lists to rank clinical drugs predicted to reverse the signature (lowering Up genes and raising Down genes) and compare it against human exercise and OSKM reprogramming cohorts.
+          </li>
+          <li>
+            <strong>Privacy &amp; interpretation:</strong> Everything runs locally in your browser. Results with <code>FDR &lt; 0.05</code> indicate statistically significant enrichment above the aging-atlas background.
+          </li>
+        </ul>
+      </section>
+    )}
+
     {!cross && <p role="status">Loading HALO index...</p>}
 
     {tab === 'single' && result && <div className="enrich-results" aria-live="polite">
@@ -649,6 +678,56 @@ export default function GeneEnrichWorkbench() {
       </div>
 
       {result.matched_count > 0 && <>
+        {(() => {
+          const sigHallmarks = result.process_enrichment.filter(r => r.overlap > 0 && r.fdr < 0.05);
+          const sigOrgans = result.organ_enrichment.filter(r => r.overlap > 0 && r.fdr < 0.05);
+          const sigMarkers = [...result.senescence_enrichment, ...multiOmicRows]
+            .filter(r => r.overlap > 0 && r.fdr < 0.05)
+            .sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment);
+          const clinDrugs = result.repurposing_compounds.filter(c => c.is_clinical);
+          const saferDrug = clinDrugs.find(c => c.safety_risk !== 'high');
+          const topDrug = clinDrugs[0] ?? result.repurposing_compounds[0];
+          const topReg = result.upstream_regulators[0];
+          return (
+            <section className="enrich-takeaways" aria-label="Key findings">
+              <h2>Key findings</h2>
+              <ul>
+                <li>
+                  <strong>Top biological signals:</strong>{' '}
+                  {sigMarkers.length > 0
+                    ? `${sigMarkers[0].name} (${sigMarkers[0].overlap}/${sigMarkers[0].background}, ${sigMarkers[0].fold_enrichment.toFixed(1)}x, FDR ${formatP(sigMarkers[0].fdr)})`
+                    : 'No aging marker set crossed FDR < 0.05'}
+                  {sigOrgans.length > 0
+                    ? `; strongest organ match: ${sigOrgans.slice(0, 2).map(o => `${o.name} (FDR ${formatP(o.fdr)})`).join(', ')}`
+                    : ''}
+                  {sigHallmarks.length > 0
+                    ? `; ${sigHallmarks.length} enriched Reactome ${sigHallmarks.length === 1 ? 'hallmark' : 'hallmarks'} led by ${sigHallmarks[0].name}`
+                    : '; no Reactome hallmark crossed FDR < 0.05'}
+                  .
+                </li>
+                {result.senmayo_benchmark.total_matched > 0 && (
+                  <li>
+                    <strong>SenMayo SASP benchmark:</strong> {result.senmayo_benchmark.total_matched} of {result.senmayo_benchmark.panel_size} human SASP genes matched ({result.senmayo_benchmark.atlas_matched.length} inside HALO&apos;s aging atlas).
+                  </li>
+                )}
+                <li>
+                  <strong>Candidate drugs &amp; regulators:</strong>{' '}
+                  {topDrug
+                    ? `${clinDrugs.length} clinical ${clinDrugs.length === 1 ? 'drug' : 'drugs'} (${result.repurposing_compounds.length} total compounds) reach 2+ matched genes; top hit ${formatCompoundName(topDrug.compound)} (${topDrug.decreased_genes.length} down, ${topDrug.increased_genes.length} up, ${topDrug.safety_risk} risk)`
+                    : 'No compound reached 2+ matched genes within 2 signaling steps'}
+                  {saferDrug && saferDrug !== topDrug
+                    ? `; top lower-risk clinical option: ${formatCompoundName(saferDrug.compound)} (${saferDrug.safety_risk === 'low' ? 'low risk' : 'caution'})`
+                    : ''}
+                  {topReg ? `. Top upstream regulator: ${topReg.symbol} (${topReg.total_hits} targets).` : '.'}
+                </li>
+                <li>
+                  <strong>Internal network:</strong> {countLabel(result.internal_causal_edges.length, 'SIGNOR directed edge')} and {countLabel(result.internal_physical_pairs.length, 'BioGRID physical pair')} connect genes inside your list.
+                </li>
+              </ul>
+            </section>
+          );
+        })()}
+
         <div className="result-tabs" role="tablist" aria-label="Enrichment results">
           <button type="button" role="tab" aria-selected={singleView === 'pathways'} onClick={() => setSingleView('pathways')}>
             Pathways &amp; aging
@@ -661,12 +740,35 @@ export default function GeneEnrichWorkbench() {
           </button>
         </div>
 
-        {singleView === 'pathways' && <>
+        {singleView === 'pathways' && (() => {
+          const hallmarkRows = result.process_enrichment.filter(r => r.overlap > 0);
+          const organRows = result.organ_enrichment.filter(r => r.overlap > 0);
+          const markerRows = [
+            ...result.senescence_enrichment.filter(r => r.overlap > 0),
+            ...multiOmicRows.filter(r => r.overlap > 0),
+          ].sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment);
+          const dotItems: DotPlotItem[] = [
+            ...hallmarkRows.map(r => ({ ...r, id: `h:${r.id}`, category: 'Hallmark' })),
+            ...organRows.map(r => ({ ...r, id: `o:${r.id}`, category: 'Organ' })),
+            ...markerRows.map(r => ({ ...r, id: `m:${r.id}`, category: 'Aging marker' })),
+          ].sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment);
+          const sigHallmarkCount = hallmarkRows.filter(r => r.fdr < 0.05).length;
+
+          return <>
+          <EnrichmentDotPlot
+            title="Top enriched aging categories across HALO"
+            subtitle="Combines Reactome hallmarks, human aging organs, and multi-omic aging markers ranked by Fisher exact FDR. Terms right of the red dashed line pass FDR < 0.05."
+            items={dotItems}
+          />
+
           <section className="enrich-section" aria-labelledby="enrich-processes">
             <h2 id="enrich-processes">Reactome aging hallmarks</h2>
-            <p className="section-note">One-sided Fisher exact test with Benjamini-Hochberg FDR against HALO&apos;s 1,060-gene atlas.</p>
+            <p className="section-note">
+              One-sided Fisher exact test with Benjamini-Hochberg FDR against HALO&apos;s 1,060-gene atlas.
+              {hallmarkRows.length > 0 && sigHallmarkCount === 0 && ' None crossed FDR < 0.05 for this input; raw overlaps are shown below in gray.'}
+            </p>
             <EnrichmentBars
-              rows={result.process_enrichment.filter(r => r.overlap > 0)}
+              rows={hallmarkRows}
               emptyText="No matched genes map to the 14 Reactome aging processes."
             />
           </section>
@@ -675,7 +777,7 @@ export default function GeneEnrichWorkbench() {
             <h2 id="enrich-organs">Human aging organs</h2>
             <p className="section-note">Overlap with GTEx organ-enriched genes and Oh et al. (2023) organ plasma aging clocks. Click an organ to open its profile.</p>
             <EnrichmentBars
-              rows={result.organ_enrichment.filter(r => r.overlap > 0)}
+              rows={organRows}
               initialCount={5}
               linkForRow={row => sitePath(`organs/?organ=${encodeURIComponent(row.id)}`)}
               emptyText="No organ-enriched aging gene overlaps."
@@ -684,11 +786,9 @@ export default function GeneEnrichWorkbench() {
 
           <section className="enrich-section" aria-labelledby="enrich-senescence">
             <h2 id="enrich-senescence">Senescence &amp; human aging markers</h2>
+            <p className="section-note">Tests overlap against curated human senescence panels, plasma proteomics, single-cell aging atlases, DNA methylation clocks, and DNA layers.</p>
             <EnrichmentBars
-              rows={[
-                ...result.senescence_enrichment.filter(r => r.overlap > 0),
-                ...multiOmicRows.filter(r => r.overlap > 0),
-              ].sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment)}
+              rows={markerRows}
               initialCount={7}
               emptyText="No senescence or human biomarker overlaps."
             />
@@ -727,7 +827,8 @@ export default function GeneEnrichWorkbench() {
               </table></div>
             </details>
           )}
-        </>}
+        </>;
+        })()}
 
         {singleView === 'drugs' && (() => {
           const allDrugs = result.repurposing_compounds;
@@ -738,7 +839,7 @@ export default function GeneEnrichWorkbench() {
           return <>
           <section className="enrich-section" aria-labelledby="enrich-repurposing">
             <h2 id="enrich-repurposing">Candidate drugs ({visibleDrugs.length})</h2>
-            <p className="section-note">Open Targets clinical drugs and SIGNOR compounds predicted to reach at least two genes in your list within 1 to 2 signaling steps, with human single-cell and trial safety checks.</p>
+            <p className="section-note">Open Targets clinical drugs and SIGNOR compounds predicted to reach at least two genes in your list within 1 to 2 signaling steps, ranked with human single-cell and trial safety checks.</p>
             {allDrugs.length > 0 && (
               <div className="drug-filters">
                 <div className="seg-mini" role="group" aria-label="Drug catalog filter">
@@ -764,6 +865,7 @@ export default function GeneEnrichWorkbench() {
                 </label>
               </div>
             )}
+            {visibleDrugs.length > 0 && <DrugImpactChart mode="single" listDrugs={visibleDrugs} />}
             {visibleDrugs.length > 0 ? <div className="table-scroll"><table className="data-table" aria-labelledby="enrich-repurposing">
               <thead><tr>
                 <th scope="col">Compound</th>
@@ -777,32 +879,31 @@ export default function GeneEnrichWorkbench() {
                 const riskLabel = cmp.safety_risk === 'low' ? 'Low risk' : cmp.safety_risk === 'moderate' ? 'Caution' : 'High risk';
                 return <tr key={`${cmp.db}-${cmp.compound}`}>
                   <th scope="row">
-                    <div title={label !== cmp.compound ? cmp.compound : undefined}>{label}</div>
-                    <div className="cmp-badges">
-                      <span className={`pill ${cmp.is_clinical ? 'pill-stage' : 'pill-pre'}`}>
-                        {formatClinicalStage(cmp.max_stage)}
-                      </span>
-                    </div>
-                    <small>
-                      {cmp.targets.map((t, i) => <span key={`${t.symbol}-${t.polarity}`}>
+                    <div className="cmp-name" title={label !== cmp.compound ? cmp.compound : undefined}>{label}</div>
+                    <small className="cmp-meta">
+                      <span className={cmp.is_clinical ? 'meta-stage' : undefined}>{formatClinicalStage(cmp.max_stage)}</span>
+                      {' | '}
+                      {cmp.targets.slice(0, 4).map((t, i) => <span key={`${t.symbol}-${t.polarity}`}>
                         {i > 0 && ', '}
                         <a href={entityPath('gene:' + t.symbol.toLowerCase(), 'risk-check')}>{t.symbol}</a> ({t.polarity})
                       </span>)}
+                      {cmp.targets.length > 4 && ` (+${cmp.targets.length - 4})`}
                       {cmp.drugage ? `; DrugAge: ${cmp.drugage.name}` : ''}
                     </small>
-                    {cmp.crispri_sasp && (
-                      <small><span className="pill pill-crispri">CRISPRi: {cmp.crispri_sasp === 'suppresses' ? 'suppresses SASP' : 'induces SASP'}</span></small>
-                    )}
-                    {cmp.lincs && cmp.lincs.concordance !== 'no_overlap' && (
-                      <small>
-                        <span className={`pill pill-lincs-${cmp.lincs.concordance}`}>
-                          L1000: {cmp.lincs.concordance} ({cmp.lincs.net_suppression >= 0 ? `+${cmp.lincs.net_suppression}` : cmp.lincs.net_suppression})
-                        </span>
+                    {(cmp.crispri_sasp || (cmp.lincs && cmp.lincs.concordance !== 'no_overlap')) && (
+                      <small className="cmp-checks">
+                        {cmp.crispri_sasp && `CRISPRi: ${cmp.crispri_sasp === 'suppresses' ? 'suppresses SASP' : 'induces SASP'}`}
+                        {cmp.crispri_sasp && cmp.lincs && cmp.lincs.concordance !== 'no_overlap' ? ' | ' : ''}
+                        {cmp.lincs && cmp.lincs.concordance !== 'no_overlap' && (
+                          <span className={`tone-lincs-${cmp.lincs.concordance}`}>
+                            L1000: {cmp.lincs.concordance} ({cmp.lincs.net_suppression >= 0 ? `+${cmp.lincs.net_suppression}` : cmp.lincs.net_suppression})
+                          </span>
+                        )}
                       </small>
                     )}
                   </th>
                   <td>
-                    <span className={`pill pill-${cmp.safety_risk}`}>{riskLabel}</span>
+                    <span className={`risk-text risk-${cmp.safety_risk}`}>{riskLabel}</span>
                     <small>{cmp.safety_flags.length ? cmp.safety_flags.slice(0, 2).join('; ') : 'No HPA or trial flags'}</small>
                     {cmp.lincs && cmp.lincs.aggravates_organs.length > 0 && (
                       <small>L1000 aggravates: {cmp.lincs.aggravates_organs.slice(0, 3).join(', ')}</small>
@@ -810,11 +911,11 @@ export default function GeneEnrichWorkbench() {
                   </td>
                   <td>
                     <strong>{cmp.decreased_genes.length}</strong>
-                    {cmp.decreased_genes.length > 0 && <small>{cmp.decreased_genes.join(', ')}</small>}
+                    {cmp.decreased_genes.length > 0 && <small title={cmp.decreased_genes.join(', ')}>{formatGeneSample(cmp.decreased_genes, 6)}</small>}
                   </td>
                   <td>
                     <strong>{cmp.increased_genes.length}</strong>
-                    {cmp.increased_genes.length > 0 && <small>{cmp.increased_genes.join(', ')}</small>}
+                    {cmp.increased_genes.length > 0 && <small title={cmp.increased_genes.join(', ')}>{formatGeneSample(cmp.increased_genes, 6)}</small>}
                   </td>
                   <td>
                     <a href={sitePath(`cascade/?compound=${encodeURIComponent(cmp.compound)}&depth=2`)}>Inspect</a>
@@ -899,6 +1000,14 @@ export default function GeneEnrichWorkbench() {
         })()}
 
         {singleView === 'network' && <>
+          {(result.internal_causal_edges.length > 0 || result.internal_physical_pairs.length > 0) && (
+            <SubnetworkDiagram
+              causalEdges={result.internal_causal_edges}
+              physicalPairs={result.internal_physical_pairs}
+              matchedIdsBySymbol={new Map(result.matched_genes.map(g => [g.symbol, g.id]))}
+            />
+          )}
+
           <section className="enrich-section" aria-labelledby="enrich-causal">
             <h2 id="enrich-causal">Internal signaling edges ({result.internal_causal_edges.length})</h2>
             <p className="section-note">SIGNOR directed signaling edges inside your gene list (plus {countLabel(result.internal_physical_pairs.length, 'BioGRID physical pair')}).</p>
@@ -997,6 +1106,57 @@ export default function GeneEnrichWorkbench() {
         </div>
       </div>
 
+      {(() => {
+        const topDrug = sigResult.reversing_compounds.find(c => c.is_clinical) ?? sigResult.reversing_compounds[0];
+        const saferDrug = sigResult.reversing_compounds.find(c => c.is_clinical && c.safety_risk !== 'high');
+        const topUp = [...sigResult.up_enrichment.processes, ...sigResult.up_enrichment.senescence, ...sigResult.up_enrichment.organs]
+          .filter(r => r.overlap > 0 && r.fdr < 0.05)
+          .sort((a, b) => a.fdr - b.fdr)[0];
+        const topDown = [...sigResult.down_enrichment.processes, ...sigResult.down_enrichment.senescence, ...sigResult.down_enrichment.organs]
+          .filter(r => r.overlap > 0 && r.fdr < 0.05)
+          .sort((a, b) => a.fdr - b.fdr)[0];
+        const strongestIv = [...(sigResult.human_intervention_alignment ?? [])]
+          .filter(iv => iv.concordant + iv.opposite > 0)
+          .sort((a, b) => Math.abs(b.net) - Math.abs(a.net))[0];
+        const topReg = sigResult.master_regulators[0];
+        return (
+          <section className="enrich-takeaways" aria-label="Signature key findings">
+            <h2>Key findings</h2>
+            <ul>
+              <li>
+                <strong>Top reversing drug:</strong>{' '}
+                {topDrug
+                  ? `${formatCompoundName(topDrug.compound)} (net +${topDrug.net_reversal}: reverses ${topDrug.total_reversed}, same direction ${topDrug.total_aggravated}; ${topDrug.safety_risk} risk)`
+                  : 'No SIGNOR compound reversed this signature'}
+                {saferDrug && saferDrug !== topDrug
+                  ? `. Top lower-risk clinical drug: ${formatCompoundName(saferDrug.compound)} (net +${saferDrug.net_reversal}, ${saferDrug.safety_risk === 'low' ? 'low risk' : 'caution'})`
+                  : ''}
+                {sigResult.lincs_empirical_compounds.length > 0
+                  ? `. ${sigResult.summary.lincs_empirical_found} additional empirical hits in NIH LINCS L1000.`
+                  : '.'}
+              </li>
+              <li>
+                <strong>Up vs Down biology:</strong>{' '}
+                Up-regulated strongest hit: {topUp ? `${topUp.name} (FDR ${formatP(topUp.fdr)})` : 'none at FDR < 0.05'}.{' '}
+                Down-regulated strongest hit: {topDown ? `${topDown.name} (FDR ${formatP(topDown.fdr)})` : 'none at FDR < 0.05'}.
+              </li>
+              {strongestIv && (
+                <li>
+                  <strong>Human cohort comparison:</strong>{' '}
+                  Strongest shift vs {strongestIv.label.split(' (')[0]} ({strongestIv.net > 0 ? `similar, +${strongestIv.net}` : `opposite, ${strongestIv.net}`}: {strongestIv.concordant} same, {strongestIv.opposite} opposite).
+                </li>
+              )}
+              {topReg && (
+                <li>
+                  <strong>Top upstream regulator:</strong>{' '}
+                  {topReg.symbol} ({topReg.role === 'signature_driver' ? 'signature driver; test inhibiting' : 'signature repressor; test activating'}, net {topReg.net_alignment}).
+                </li>
+              )}
+            </ul>
+          </section>
+        );
+      })()}
+
       <div className="result-tabs" role="tablist" aria-label="DEG signature results">
         <button type="button" role="tab" aria-selected={sigView === 'drugs'} onClick={() => setSigView('drugs')}>
           Candidate drugs ({sigResult.reversing_compounds.length})
@@ -1009,16 +1169,6 @@ export default function GeneEnrichWorkbench() {
         </button>
       </div>
 
-      {sigResult.human_intervention_alignment && sigResult.human_intervention_alignment.some(iv => iv.concordant + iv.opposite > 0) && (
-        <p className="section-note" role="note">
-          <strong>Human intervention alignment (MetaMEx 2020 &amp; Gill 2022 OSKM):</strong>{' '}
-          {sigResult.human_intervention_alignment
-            .filter(iv => iv.concordant + iv.opposite > 0)
-            .map(iv => `${iv.label.split(' (')[0]}: ${iv.net >= 0 ? `+${iv.net}` : iv.net} (${iv.concordant} same / ${iv.opposite} opposite)`)
-            .join(' | ')}
-        </p>
-      )}
-
       {sigView === 'drugs' && (() => {
         const allRev = sigResult.reversing_compounds;
         const clinRev = allRev.filter(c => c.is_clinical);
@@ -1027,6 +1177,7 @@ export default function GeneEnrichWorkbench() {
         const visibleRev = excludeHighRisk ? scoped.filter(c => c.safety_risk !== 'high') : scoped;
         return <section className="enrich-section" aria-labelledby="sig-compounds">
           <h2 id="sig-compounds">Drugs predicted to reverse this signature ({visibleRev.length})</h2>
+          <p className="section-note">Net score = reversed genes (lowers Up + raises Down) minus genes pushed in the same direction. Toggle &quot;Exclude high risk&quot; to focus on safer clinical candidates.</p>
           {allRev.length > 0 && (
             <div className="drug-filters">
               <div className="seg-mini" role="group" aria-label="Drug catalog filter">
@@ -1052,6 +1203,7 @@ export default function GeneEnrichWorkbench() {
               </label>
             </div>
           )}
+          {visibleRev.length > 0 && <DrugImpactChart mode="signature" degDrugs={visibleRev} />}
           {visibleRev.length > 0 ? <div className="table-scroll"><table className="data-table" aria-labelledby="sig-compounds">
             <thead><tr>
               <th scope="col">Compound</th>
@@ -1068,35 +1220,35 @@ export default function GeneEnrichWorkbench() {
               const total = Math.max(1, cmp.total_reversed + cmp.total_aggravated);
               const revPct = Math.round((cmp.total_reversed / total) * 100);
               const aggPct = 100 - revPct;
+              const sameList = [...cmp.aggravates_up.map(g => `${g} (up)`), ...cmp.aggravates_down.map(g => `${g} (down)`)];
               return <tr key={`${cmp.db}-${cmp.compound}`}>
                 <th scope="row">
-                  <div title={label !== cmp.compound ? cmp.compound : undefined}>{label}</div>
-                  <div className="cmp-badges">
-                    <span className={`pill ${cmp.is_clinical ? 'pill-stage' : 'pill-pre'}`}>
-                      {formatClinicalStage(cmp.max_stage)}
-                    </span>
-                    {cmp.bidirectional && <span className="pol-tag pol-activates">2-sided</span>}
-                  </div>
-                  <small>
-                    {cmp.targets.map((t, i) => <span key={`${t.symbol}-${t.polarity}`}>
+                  <div className="cmp-name" title={label !== cmp.compound ? cmp.compound : undefined}>{label}</div>
+                  <small className="cmp-meta">
+                    <span className={cmp.is_clinical ? 'meta-stage' : undefined}>{formatClinicalStage(cmp.max_stage)}</span>
+                    {cmp.bidirectional ? ' | 2-sided' : ''}
+                    {' | '}
+                    {cmp.targets.slice(0, 3).map((t, i) => <span key={`${t.symbol}-${t.polarity}`}>
                       {i > 0 && ', '}
                       <a href={entityPath('gene:' + t.symbol.toLowerCase(), 'risk-check')}>{t.symbol}</a> ({t.polarity})
                     </span>)}
+                    {cmp.targets.length > 3 && ` (+${cmp.targets.length - 3})`}
                     {cmp.drugage ? `; DrugAge: ${cmp.drugage.name}` : ''}
                   </small>
-                  {cmp.crispri_sasp && (
-                    <small><span className="pill pill-crispri">CRISPRi: {cmp.crispri_sasp === 'suppresses' ? 'suppresses SASP' : 'induces SASP'}</span></small>
-                  )}
-                  {cmp.lincs && cmp.lincs.concordance !== 'no_overlap' && (
-                    <small>
-                      <span className={`pill pill-lincs-${cmp.lincs.concordance}`}>
-                        L1000: {cmp.lincs.concordance} ({cmp.lincs.net_reversal >= 0 ? `+${cmp.lincs.net_reversal}` : cmp.lincs.net_reversal})
-                      </span>
+                  {(cmp.crispri_sasp || (cmp.lincs && cmp.lincs.concordance !== 'no_overlap')) && (
+                    <small className="cmp-checks">
+                      {cmp.crispri_sasp && `CRISPRi: ${cmp.crispri_sasp === 'suppresses' ? 'suppresses SASP' : 'induces SASP'}`}
+                      {cmp.crispri_sasp && cmp.lincs && cmp.lincs.concordance !== 'no_overlap' ? ' | ' : ''}
+                      {cmp.lincs && cmp.lincs.concordance !== 'no_overlap' && (
+                        <span className={`tone-lincs-${cmp.lincs.concordance}`}>
+                          L1000: {cmp.lincs.concordance} ({cmp.lincs.net_reversal >= 0 ? `+${cmp.lincs.net_reversal}` : cmp.lincs.net_reversal})
+                        </span>
+                      )}
                     </small>
                   )}
                 </th>
                 <td>
-                  <span className={`pill pill-${cmp.safety_risk}`}>{riskLabel}</span>
+                  <span className={`risk-text risk-${cmp.safety_risk}`}>{riskLabel}</span>
                   <small>{cmp.safety_flags.length ? cmp.safety_flags.slice(0, 2).join('; ') : 'No HPA or trial flags'}</small>
                   {cmp.lincs && cmp.lincs.aggravates_organs.length > 0 && (
                     <small>L1000 aggravates: {cmp.lincs.aggravates_organs.slice(0, 3).join(', ')}</small>
@@ -1111,17 +1263,15 @@ export default function GeneEnrichWorkbench() {
                 </td>
                 <td>
                   <strong>{cmp.reverses_up.length}</strong>
-                  {cmp.reverses_up.length > 0 && <small>{cmp.reverses_up.join(', ')}</small>}
+                  {cmp.reverses_up.length > 0 && <small title={cmp.reverses_up.join(', ')}>{formatGeneSample(cmp.reverses_up, 5)}</small>}
                 </td>
                 <td>
                   <strong>{cmp.reverses_down.length}</strong>
-                  {cmp.reverses_down.length > 0 && <small>{cmp.reverses_down.join(', ')}</small>}
+                  {cmp.reverses_down.length > 0 && <small title={cmp.reverses_down.join(', ')}>{formatGeneSample(cmp.reverses_down, 5)}</small>}
                 </td>
                 <td>
                   <strong>{cmp.total_aggravated}</strong>
-                  {(cmp.aggravates_up.length > 0 || cmp.aggravates_down.length > 0) && (
-                    <small>{[...cmp.aggravates_up.map(g => `${g} (up)`), ...cmp.aggravates_down.map(g => `${g} (down)`)].join(', ')}</small>
-                  )}
+                  {sameList.length > 0 && <small title={sameList.join(', ')}>{formatGeneSample(sameList, 4)}</small>}
                 </td>
                 <td>
                   <a href={sitePath(`cascade/?compound=${encodeURIComponent(cmp.compound)}&depth=2`)}>Inspect</a>
@@ -1132,7 +1282,7 @@ export default function GeneEnrichWorkbench() {
           </table></div> : <p className="section-note">No compounds match the current filter.</p>}
 
           {sigResult.lincs_empirical_compounds.length > 0 && (
-            <details className="fold-box" open>
+            <details className="fold-box">
               <summary>
                 Empirical human cell-line hits in NIH LINCS L1000 ({sigResult.summary.lincs_empirical_found} matched, showing top {Math.min(12, sigResult.lincs_empirical_compounds.length)})
               </summary>
@@ -1148,19 +1298,23 @@ export default function GeneEnrichWorkbench() {
                   const tot = Math.max(1, hit.total_reversed + hit.total_aggravated);
                   const revPct = Math.round((hit.total_reversed / tot) * 100);
                   const label = formatCompoundName(hit.compound);
+                  const tags = [
+                    hit.is_clinical ? formatClinicalStage(hit.max_stage) : null,
+                    hit.catalog_sources.includes('drugage') ? 'DrugAge' : null,
+                    hit.bidirectional ? '2-sided' : null,
+                    hit.bbb ? hit.bbb.bbb_class : null,
+                    hit.exercise_concordance?.flag === 'exercise_mimetic' ? 'Exercise mimetic' : null,
+                  ].filter(Boolean);
+                  const warnings = [
+                    hit.pv?.withdrawn ? 'Withdrawn' : null,
+                    hit.pv?.black_box_warning && !hit.pv?.withdrawn ? 'FDA black-box' : null,
+                    hit.exercise_concordance?.flag === 'disuse_mimetic' ? 'Mimics disuse' : null,
+                  ].filter(Boolean);
                   return <tr key={hit.compound_key}>
                     <th scope="row">
-                      <div>{label}</div>
-                      <div className="cmp-badges">
-                        {hit.is_clinical && <span className="pill pill-stage">{formatClinicalStage(hit.max_stage)}</span>}
-                        {hit.catalog_sources.includes('drugage') && <span className="pill pill-crispri">DrugAge</span>}
-                        {hit.bidirectional && <span className="pol-tag pol-activates">2-sided</span>}
-                        {hit.pv?.withdrawn && <span className="pill pill-high">Withdrawn</span>}
-                        {hit.pv?.black_box_warning && !hit.pv?.withdrawn && <span className="pill pill-moderate">Black-box</span>}
-                        {hit.exercise_concordance?.flag === 'exercise_mimetic' && <span className="pol-tag pol-activates">Exercise mimetic</span>}
-                        {hit.exercise_concordance?.flag === 'disuse_mimetic' && <span className="pill pill-high">Mimics disuse</span>}
-                        {hit.bbb && <span className="pill pill-stage">{hit.bbb.bbb_class}</span>}
-                      </div>
+                      <div className="cmp-name">{label}</div>
+                      {tags.length > 0 && <small className="cmp-meta">{tags.join(' | ')}</small>}
+                      {warnings.length > 0 && <small className="risk-text risk-high">{warnings.join(' | ')}</small>}
                       {hit.senmayo_net !== 0 && (
                         <small>SenMayo SASP net: {hit.senmayo_net > 0 ? `+${hit.senmayo_net} suppressed` : `${hit.senmayo_net} induced`}</small>
                       )}
@@ -1177,8 +1331,8 @@ export default function GeneEnrichWorkbench() {
                       <small>{hit.total_reversed} reversed, {hit.total_aggravated} same</small>
                     </td>
                     <td>
-                      {hit.reverses_up.length > 0 && <div>Lowers Up ({hit.reverses_up.length}): {hit.reverses_up.slice(0, 6).join(', ')}</div>}
-                      {hit.reverses_down.length > 0 && <div>Raises Down ({hit.reverses_down.length}): {hit.reverses_down.slice(0, 6).join(', ')}</div>}
+                      {hit.reverses_up.length > 0 && <div>Lowers Up ({hit.reverses_up.length}): {formatGeneSample(hit.reverses_up, 5)}</div>}
+                      {hit.reverses_down.length > 0 && <div>Raises Down ({hit.reverses_down.length}): {formatGeneSample(hit.reverses_down, 5)}</div>}
                     </td>
                     <td>
                       <div><strong>Reverses:</strong> {hit.reverses_organs.length ? hit.reverses_organs.join(', ') : 'none'}</div>
@@ -1195,7 +1349,7 @@ export default function GeneEnrichWorkbench() {
               ? sigResult.reversing_combinations.filter(c => c.safety_risk !== 'high')
               : sigResult.reversing_combinations;
             if (!visibleCombos.length) return null;
-            return <details className="fold-box" open>
+            return <details className="fold-box">
               <summary>Synergistic 2-drug clinical combinations ({visibleCombos.length})</summary>
               <p className="section-note">Disjoint clinical drug pairs beating the stronger single agent by at least +2 net reversed genes, ranked to avoid overlapping HPA tissue toxicity.</p>
               <div className="table-scroll"><table className="data-table" aria-label="Synergistic 2-drug clinical combinations">
@@ -1212,15 +1366,13 @@ export default function GeneEnrichWorkbench() {
                   const revPct = Math.round((pair.total_reversed / tot) * 100);
                   return <tr key={`${pair.drug_a}__${pair.drug_b}`}>
                     <th scope="row">
-                      <div>{formatCompoundName(pair.drug_a)} + {formatCompoundName(pair.drug_b)}</div>
-                      <div className="cmp-badges">
-                        <span className="pill pill-stage">{formatClinicalStage(pair.stage_a)}</span>
-                        <span className="pill pill-stage">{formatClinicalStage(pair.stage_b)}</span>
-                      </div>
-                      <small>{pair.targets_a.join(', ')} + {pair.targets_b.join(', ')}</small>
+                      <div className="cmp-name">{formatCompoundName(pair.drug_a)} + {formatCompoundName(pair.drug_b)}</div>
+                      <small className="cmp-meta">
+                        {formatClinicalStage(pair.stage_a)} + {formatClinicalStage(pair.stage_b)} | {pair.targets_a.join(', ')} + {pair.targets_b.join(', ')}
+                      </small>
                     </th>
                     <td>
-                      <span className={`pill pill-${pair.safety_risk}`}>{riskLabel}</span>
+                      <span className={`risk-text risk-${pair.safety_risk}`}>{riskLabel}</span>
                       <small>{pair.safety_flags.length ? pair.safety_flags.slice(0, 2).join('; ') : 'No overlapping HPA or trial flags'}</small>
                     </td>
                     <td>
@@ -1285,15 +1437,38 @@ export default function GeneEnrichWorkbench() {
         </table></div> : <p>No upstream SIGNOR regulator aligns with at least two signature genes.</p>}
       </section>}
 
-      {sigView === 'pathways' && <>
+      {sigView === 'pathways' && (() => {
+        const upCombined = [...sigResult.up_enrichment.processes, ...sigResult.up_enrichment.senescence.filter(r => r.overlap > 0)]
+          .sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment);
+        const downCombined = [...sigResult.down_enrichment.processes, ...sigResult.down_enrichment.senescence.filter(r => r.overlap > 0)]
+          .sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment);
+        const degDotItems: DotPlotItem[] = [
+          ...upCombined.map(r => ({ ...r, id: `up:${r.id}`, category: 'Up-regulated', tone: 'up' as const })),
+          ...sigResult.up_enrichment.organs.filter(r => r.overlap > 0).map(r => ({ ...r, id: `up-org:${r.id}`, category: 'Up organ', tone: 'up' as const })),
+          ...downCombined.map(r => ({ ...r, id: `dn:${r.id}`, category: 'Down-regulated', tone: 'down' as const })),
+          ...sigResult.down_enrichment.organs.filter(r => r.overlap > 0).map(r => ({ ...r, id: `dn-org:${r.id}`, category: 'Down organ', tone: 'down' as const })),
+        ].sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment);
+
+        return <>
+        <EnrichmentDotPlot
+          title="Top Up vs Down enriched pathways and organs"
+          subtitle="Red dots show enriched Up-regulated categories; teal dots show enriched Down-regulated categories; gray dots did not cross FDR < 0.05."
+          items={degDotItems}
+          isBidirectional
+        />
+
+        {sigResult.human_intervention_alignment && (
+          <InterventionAlignmentChart items={sigResult.human_intervention_alignment} />
+        )}
+
         <section className="enrich-section" aria-labelledby="sig-split-heading">
           <h2 id="sig-split-heading">Up vs Down pathway enrichment</h2>
+          <p className="section-note">Colored bars mark significant enrichment (FDR &lt; 0.05); gray bars mark raw overlaps that did not reach FDR significance.</p>
           <div className="pathway-split">
             <div>
               <h3>Up-regulated ({sigResult.summary.up_matched} matched)</h3>
               <EnrichmentBars
-                rows={[...sigResult.up_enrichment.processes, ...sigResult.up_enrichment.senescence.filter(r => r.overlap > 0)]
-                  .sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment)}
+                rows={upCombined}
                 tone="up"
                 initialCount={6}
                 emptyText="No pathway overlaps for up-regulated genes."
@@ -1302,8 +1477,7 @@ export default function GeneEnrichWorkbench() {
             <div>
               <h3>Down-regulated ({sigResult.summary.down_matched} matched)</h3>
               <EnrichmentBars
-                rows={[...sigResult.down_enrichment.processes, ...sigResult.down_enrichment.senescence.filter(r => r.overlap > 0)]
-                  .sort((a, b) => a.fdr - b.fdr || b.fold_enrichment - a.fold_enrichment)}
+                rows={downCombined}
                 tone="down"
                 initialCount={6}
                 emptyText="No pathway overlaps for down-regulated genes."
@@ -1349,7 +1523,8 @@ export default function GeneEnrichWorkbench() {
             />
           </details>
         )}
-      </>}
+      </>;
+      })()}
     </div>}
   </div>;
 }
@@ -1368,15 +1543,16 @@ function EnrichmentBars({
   emptyText?: string;
 }) {
   if (!rows.length) return <p className="section-note">{emptyText}</p>;
-  const scores = rows.map(r => Math.min(10, Math.max(0.25, -Math.log10(Math.max(r.fdr, 1e-10)))));
-  const maxScore = Math.max(1.3, ...scores);
+  const scores = rows.map(r => Math.min(10, Math.max(0.08, -Math.log10(Math.max(r.fdr, 1e-10)))));
+  const maxScore = Math.max(1.8, ...scores);
+  const fdrThresholdPct = Math.min(95, Math.round((-Math.log10(0.05) / maxScore) * 100));
   // Always keep all FDR < 0.05 hits visible, then fold trailing non-significant rows.
   const sigCount = rows.filter(r => r.fdr < 0.05).length;
   const visibleCount = Math.min(rows.length, Math.max(initialCount, sigCount));
   const renderRow = (row: EnrichmentRow, idx: number) => {
-    const pct = Math.max(4, Math.round((scores[idx] / maxScore) * 100));
+    const pct = Math.max(3, Math.round((scores[idx] / maxScore) * 100));
     const sig = row.fdr < 0.05;
-    const fillClass = tone === 'up' ? 'up' : tone === 'down' ? 'down' : sig ? '' : 'muted';
+    const fillClass = !sig ? 'muted' : tone === 'up' ? 'up' : tone === 'down' ? 'down' : '';
     const href = linkForRow ? linkForRow(row) : undefined;
     return <div className="bar-row" role="listitem" key={row.id}>
       <div className="bar-label">
@@ -1388,8 +1564,9 @@ function EnrichmentBars({
           {row.genes.length > 8 && ` (+${row.genes.length - 8})`}
         </div>
       </div>
-      <div className="bar-track" aria-hidden="true">
+      <div className="bar-track" aria-hidden="true" title={`-log10(FDR) = ${scores[idx].toFixed(2)}; dashed line marks FDR = 0.05`}>
         <div className={`bar-fill ${fillClass}`.trim()} style={{ width: `${pct}%` }} />
+        <span className="bar-cutoff" style={{ left: `${fdrThresholdPct}%` }} />
       </div>
       <div className="bar-metrics">
         <span><strong>{row.overlap}</strong>/{row.background}</span>

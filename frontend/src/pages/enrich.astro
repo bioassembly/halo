@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GeneEnrichWorkbench from '../components/GeneEnrichWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Gene enrichment | HALO" description="Test a human gene list or differential expression table against HALO aging pathways, senescence markers, and candidate drugs.">
+<BaseLayout title="Gene enrichment | HALO" wide description="Test a human gene list or differential expression table against HALO aging pathways, senescence markers, and candidate drugs.">
   <h1>Gene enrichment</h1>
   <p class="enrich-lead">Test a human gene list or differential expression file against HALO aging pathways, senescence markers, and candidate drugs.</p>
   <div class="enrich-page"><GeneEnrichWorkbench client:load /></div>
@@ -11,15 +11,108 @@ import { isPages, sitePath } from '../lib/site';
 </BaseLayout>
 
 <style>
-  .enrich-lead { margin-top: 0; max-width: 68ch; color: var(--subtle); }
-  .enrich-page { max-width: 960px; }
+  .enrich-lead { margin-top: 0; max-width: 72ch; color: var(--subtle); }
+  .enrich-page { max-width: 1180px; }
 
   .enrich-page :global(.enrich-card) {
     background: #fff;
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 18px 20px;
+    max-width: 960px;
   }
+
+  .enrich-page :global(.enrich-guide) {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    max-width: 82ch;
+  }
+  .enrich-page :global(.enrich-guide h2) { margin: 0 0 8px; font-size: 1rem; }
+  .enrich-page :global(.enrich-guide ul) {
+    margin: 0; padding-left: 18px; display: grid; gap: 6px;
+    font-size: .88rem; color: var(--subtle); line-height: 1.55;
+  }
+  .enrich-page :global(.enrich-guide strong) { color: var(--ink); font-weight: 600; }
+
+  .enrich-page :global(.enrich-takeaways) {
+    margin: 16px 0 4px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .enrich-page :global(.enrich-takeaways h2) {
+    margin: 0 0 6px; font-size: .92rem; font-weight: 600; color: var(--subtle);
+  }
+  .enrich-page :global(.enrich-takeaways ul) {
+    margin: 0; padding-left: 18px; display: grid; gap: 4px;
+    font-size: .88rem; color: var(--ink); line-height: 1.5; max-width: 96ch;
+  }
+
+  .enrich-page :global(.enrich-viz-card) {
+    margin: 18px 0 22px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .enrich-page :global(.enrich-viz-head) {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: 8px 16px; margin-bottom: 8px;
+  }
+  .enrich-page :global(.enrich-viz-head h3) { margin: 0 0 2px; font-size: .98rem; color: var(--ink); }
+  .enrich-page :global(.enrich-viz-head p) { margin: 0; font-size: .83rem; color: var(--subtle); max-width: 78ch; }
+  .enrich-page :global(.viz-export-btn) {
+    padding: 4px 10px; font-size: .8rem; min-height: 30px; white-space: nowrap;
+  }
+  .enrich-page :global(.viz-legend) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
+    margin: 0 0 10px; font-size: .79rem; color: var(--subtle);
+  }
+  .enrich-page :global(.viz-legend > span) { display: inline-flex; align-items: center; gap: 5px; }
+  .enrich-page :global(.viz-dot) {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .enrich-page :global(.viz-line) {
+    display: inline-block; width: 18px; border-top: 2px solid #166534; flex-shrink: 0;
+  }
+  .enrich-page :global(.viz-line-dashed) { border-top-style: dashed; }
+  .enrich-page :global(.viz-svg-scroll) { overflow-x: auto; max-width: 100%; }
+  .enrich-page :global(.enrich-svg) { display: block; width: 100%; min-width: 620px; height: auto; }
+  .enrich-page :global(.viz-row-hit),
+  .enrich-page :global(.viz-node-hit) { cursor: pointer; }
+  .enrich-page :global(.viz-inspector) {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+    font-size: .83rem; color: var(--subtle); line-height: 1.5;
+  }
+  .enrich-page :global(.viz-inspector strong) { color: var(--ink); }
+
+  .enrich-page :global(.iv-bars) { display: grid; gap: 8px; margin-top: 8px; }
+  .enrich-page :global(.iv-row) {
+    display: grid; grid-template-columns: minmax(190px, 1.1fr) minmax(140px, 1.2fr) 92px;
+    align-items: center; gap: 8px 16px; padding: 6px 0; border-bottom: 1px solid var(--line);
+  }
+  .enrich-page :global(.iv-row:last-child) { border-bottom: 0; }
+  .enrich-page :global(.iv-name) { display: grid; gap: 1px; font-size: .85rem; }
+  .enrich-page :global(.iv-name strong) { color: var(--ink); font-weight: 600; }
+  .enrich-page :global(.iv-name span) { font-size: .78rem; color: var(--subtle); }
+  .enrich-page :global(.iv-track) {
+    display: grid; grid-template-columns: 1fr 2px 1fr; align-items: center; height: 12px;
+    background: var(--wash); border-radius: 4px; overflow: hidden;
+  }
+  .enrich-page :global(.iv-half) { height: 100%; display: flex; }
+  .enrich-page :global(.iv-half-left) { justify-content: flex-end; }
+  .enrich-page :global(.iv-half-right) { justify-content: flex-start; }
+  .enrich-page :global(.iv-zero) { height: 100%; background: #9fb3bd; }
+  .enrich-page :global(.iv-fill) { height: 100%; min-width: 3px; }
+  .enrich-page :global(.iv-fill-pos) { background: #2e7d52; border-radius: 0 3px 3px 0; }
+  .enrich-page :global(.iv-fill-neg) { background: #b84435; border-radius: 3px 0 0 3px; }
+  .enrich-page :global(.iv-score) {
+    text-align: right; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    display: grid; line-height: 1.2;
+  }
+  .enrich-page :global(.iv-score small) { font-size: .74rem; font-weight: 400; color: var(--subtle); }
+  .enrich-page :global(.iv-score.is-pos) { color: #166534; }
+  .enrich-page :global(.iv-score.is-neg) { color: #991b1b; }
 
   .enrich-page :global(.mode-switch) {
     display: inline-flex;
@@ -223,12 +316,17 @@ import { isPages, sitePath } from '../lib/site';
   .enrich-page :global(.bar-genes a) { color: var(--link); text-decoration: none; }
   .enrich-page :global(.bar-genes a:hover) { text-decoration: underline; }
   .enrich-page :global(.bar-track) {
+    position: relative;
     height: 10px; border-radius: 999px; background: #eef3f5; overflow: hidden;
+  }
+  .enrich-page :global(.bar-cutoff) {
+    position: absolute; top: 0; bottom: 0; width: 0;
+    border-left: 1.5px dashed rgba(185, 28, 28, .55); pointer-events: none;
   }
   .enrich-page :global(.bar-fill) {
     height: 100%; border-radius: 999px; background: #1c5b71; min-width: 3px;
   }
-  .enrich-page :global(.bar-fill.muted) { background: #8aa4b0; }
+  .enrich-page :global(.bar-fill.muted) { background: #b4c3cc; }
   .enrich-page :global(.bar-fill.up) { background: #b84435; }
   .enrich-page :global(.bar-fill.down) { background: #1c5b71; }
   .enrich-page :global(.bar-metrics) {
@@ -237,7 +335,7 @@ import { isPages, sitePath } from '../lib/site';
   }
   .enrich-page :global(.bar-metrics strong) { color: var(--ink); font-weight: 600; }
   .enrich-page :global(.fdr-sig) {
-    padding: 1px 6px; border-radius: 999px; background: var(--selection); color: var(--link); font-weight: 600;
+    color: var(--link); font-weight: 700;
   }
 
   .enrich-page :global(.pathway-split) {
@@ -281,20 +379,17 @@ import { isPages, sitePath } from '../lib/site';
   .enrich-page :global(.safe-toggle) {
     display: inline-flex; align-items: center; gap: 6px; font-size: .83rem; color: var(--subtle); cursor: pointer;
   }
-  .enrich-page :global(.pill) {
-    display: inline-block; padding: 1px 6px; border-radius: 4px;
-    font-size: .72rem; font-weight: 600; vertical-align: middle;
-  }
-  .enrich-page :global(.pill-stage) { background: var(--selection); color: var(--link); }
-  .enrich-page :global(.pill-pre) { background: #eef2f5; color: #526570; }
-  .enrich-page :global(.cmp-badges) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
-  .enrich-page :global(.pill-low) { background: #e8f5ee; color: #166534; }
-  .enrich-page :global(.pill-moderate) { background: #fef5e7; color: #92400e; }
-  .enrich-page :global(.pill-high) { background: #fdecec; color: #991b1b; }
-  .enrich-page :global(.pill-crispri) { background: #edf4f7; color: #1c5b71; margin-top: 3px; }
-  .enrich-page :global(.pill-lincs-confirmed) { background: #e6f5ec; color: #14532d; margin-top: 3px; }
-  .enrich-page :global(.pill-lincs-mixed) { background: #fef5e7; color: #92400e; margin-top: 3px; }
-  .enrich-page :global(.pill-lincs-divergent) { background: #fdecec; color: #991b1b; margin-top: 3px; }
+  .enrich-page :global(.cmp-name) { font-weight: 600; color: var(--ink); }
+  .enrich-page :global(.cmp-meta) { margin-top: 2px; font-size: .79rem; color: var(--subtle); line-height: 1.4; }
+  .enrich-page :global(.meta-stage) { color: var(--link); font-weight: 600; }
+  .enrich-page :global(.cmp-checks) { margin-top: 2px; font-size: .78rem; color: var(--subtle); }
+  .enrich-page :global(.risk-text) { display: inline-block; font-size: .82rem; font-weight: 600; }
+  .enrich-page :global(.risk-low) { color: #166534; }
+  .enrich-page :global(.risk-moderate) { color: #9a3412; }
+  .enrich-page :global(.risk-high) { color: #991b1b; }
+  .enrich-page :global(.tone-lincs-confirmed) { color: #166534; font-weight: 600; }
+  .enrich-page :global(.tone-lincs-mixed) { color: #9a3412; font-weight: 600; }
+  .enrich-page :global(.tone-lincs-divergent) { color: #991b1b; font-weight: 600; }
 
   .enrich-page :global(.fold-box) {
     margin-top: 16px; padding: 10px 0;
@@ -320,6 +415,8 @@ import { isPages, sitePath } from '../lib/site';
     .enrich-page :global(.enrich-card) { padding: 14px; }
     .enrich-page :global(.bar-row) { grid-template-columns: 1fr; gap: 6px; }
     .enrich-page :global(.bar-metrics) { justify-content: flex-start; }
+    .enrich-page :global(.iv-row) { grid-template-columns: 1fr; gap: 4px; }
+    .enrich-page :global(.iv-score) { text-align: left; }
     .enrich-page :global(.data-table :is(th, td)) { font-size: .82rem; padding: 5px 4px; }
     .enrich-page :global(.export-popover) { left: 0; right: auto; }
   }
