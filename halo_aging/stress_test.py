@@ -941,6 +941,34 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         )
     else:
         muscle_sc_note = None
+    ss = prof.get("sasp_secretome")
+    if ss:
+        cls_lbl = {
+            "core_soluble_sasp": "core soluble SASP secreted across all 3 fibroblast inducers (IR, RAS, ATV)",
+            "exosome_sasp": "exosome SASP cargo upregulated",
+            "inducer_specific_sasp": "inducer-specific secreted SASP protein",
+            "senescence_depleted": "depleted in senescent secretome",
+        }.get(ss["sasp_class"], ss["sasp_class"])
+        up_txt = f"; max log2FC {ss['max_up_log2fc']:+.2f}" if ss.get("max_up_log2fc") is not None else ""
+        cond_txt = f" ({', '.join(ss['conditions_up'])})" if ss.get("conditions_up") else ""
+        sasp_secretome_note = (
+            f"Basisty 2020 SASP Atlas proteomics (PLOS Biology, CC0 1.0): {cls_lbl} "
+            f"({ss['n_up_conditions']} up / {ss['n_down_conditions']} down of {ss['n_sig_conditions']} significant conditions{cond_txt}{up_txt})."
+        )
+    else:
+        sasp_secretome_note = None
+    bs = prof.get("brain_seaad")
+    if bs:
+        b_parts = []
+        if bs.get("sst_enrichment") is not None and bs.get("pvalb_enrichment") is not None:
+            b_parts.append(
+                f"{bs['neuron_vulnerability'].replace('_', ' ')} (Sst {bs['sst_enrichment']:+.2f}, Pvalb {bs['pvalb_enrichment']:+.2f})"
+            )
+        if bs.get("pathology_modules"):
+            b_parts.append(f"modules: {', '.join(bs['pathology_modules'])}")
+        brain_seaad_note = f"SEA-AD human cortical atlas (Gabitto 2024 Nature Neuroscience, CC BY 4.0): {'; '.join(b_parts)}."
+    else:
+        brain_seaad_note = None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -997,6 +1025,8 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "multi_ancestry_clock_note": multi_ancestry_clock_note,
         "telomere_note": telomere_note,
         "muscle_sc_note": muscle_sc_note,
+        "sasp_secretome_note": sasp_secretome_note,
+        "brain_seaad_note": brain_seaad_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

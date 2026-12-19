@@ -46,6 +46,7 @@ from backend.app.services.cross_source import (  # noqa: E402
     enrich_gene_set,
     screen_compounds,
 )
+from halo_aging.discovery_frontier import compute_discovery_frontier  # noqa: E402
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs  # noqa: E402
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance  # noqa: E402
 from halo_aging.stress_test import stress_test_target  # noqa: E402
@@ -628,6 +629,31 @@ def run_benchmark() -> dict:
                 )
             ),
         },
+        "sasp_secretome_summary": payload["sources"]["sasp_secretome_proteomics"],
+        "sasp_senmayo_overlap": {
+            "basisty_total": sum(1 for p in profiles if p.get("sasp_secretome")),
+            "basisty_up": sum(1 for p in profiles if (p.get("sasp_secretome") or {}).get("n_up_conditions", 0) > 0),
+            "senmayo_halo": sum(1 for p in profiles if p.get("senmayo")),
+            "both": sum(1 for p in profiles if p.get("senmayo") and p.get("sasp_secretome")),
+            "protein_only_new": sum(1 for p in profiles if p.get("sasp_secretome") and not p.get("senmayo")),
+        },
+        "seaad_summary": payload["sources"]["brain_vulnerable_neurons"],
+        "seaad_exemplars": sorted(
+            [
+                {
+                    "symbol": p["symbol"],
+                    "sst": p["brain_seaad"].get("sst_enrichment"),
+                    "pvalb": p["brain_seaad"].get("pvalb_enrichment"),
+                    "max_abs": p["brain_seaad"].get("max_abs_enrichment") or 0.0,
+                    "vuln": p["brain_seaad"]["neuron_vulnerability"],
+                    "wang_brain": "Brain" in ((p.get("multi_ancestry_clock") or {}).get("clock_organs") or []),
+                }
+                for p in profiles
+                if p.get("brain_seaad") and (p["brain_seaad"].get("sst_enrichment") is not None)
+            ],
+            key=lambda x: (-x["max_abs"], x["symbol"]),
+        )[:8],
+        "discovery_frontier": compute_discovery_frontier(payload, min_lines=3, max_fails=0, limit=15),
         "centenarian_youth_exemplars": sorted(
             [
                 {
@@ -1215,6 +1241,47 @@ def render_markdown(res: dict) -> str:
         f"- **Human skeletal muscle single-cell aging atlas (Kedlian et al., *Nature Aging* 2024, DOI `10.1038/s43587-024-00613-3`, CC BY 4.0):** **{msum['genes']}** of 1,060 HALO aging genes show significant aging differential expression (**{msum['sc_genes']}** scRNA, **{msum['sn_genes']}** snRNA) across human muscle compartments: **{msum['musc_genes']}** MuSC stem cells, **{msum['myofiber_genes']}** myofibers, and **{msum['nmj_genes']}** NMJ/MTJ/Schwann cells.",
         f"- **Bulk-vs-single-cell resolution gap:** Of **{mgap['sc_total']}** single-cell/single-nucleus muscle aging genes, only **{mgap['overlap']}** appear in bulk GTEx v8 skeletal-muscle aging DEGs (**{mgap['bulk_gtex_muscle']}** total bulk muscle genes); **{mgap['sc_only']} ({sc_only_pct:.1f}%)** are resolved exclusively at single-cell or single-nucleus resolution.",
     ])
+    ssum = col["sasp_secretome_summary"]
+    sov = col["sasp_senmayo_overlap"]
+    bsum = col["seaad_summary"]
+    fr = col["discovery_frontier"]
+    fs = fr["summary"]
+    lines.extend([
+        "",
+        "### 6L. SASP Atlas Secretome Proteomics (Basisty 2020, CC0 1.0), SEA-AD Aged Brain (Gabitto 2024) & Human Aging Discovery Frontier",
+        "",
+        f"- **SASP Atlas mass-spectrometry secretome (Basisty et al., *PLOS Biology* 2020, DOI `10.1371/journal.pbio.3000599`, CC0 1.0):** **{ssum['genes']}** HALO core aging genes detected at q < 0.05 (**{ssum['up_any']}** upregulated, **{ssum['core_sasp']}** core soluble SASP shared across all 3 fibroblast inducers IR/RAS/ATV, **{ssum['exosome_up']}** exosome cargo upregulated, **{ssum['depleted']}** depleted). Only **{sov['both']}** overlap transcriptomic SenMayo ({sov['senmayo_halo']} in HALO); **{sov['protein_only_new']}** are proteomic-only SASP discoveries.",
+        f"- **SEA-AD human cortical vulnerability (Gabitto et al., *Nature Neuroscience* 2024, DOI `10.1038/s41593-024-01774-5`, CC BY 4.0):** **{bsum['genes']}** HALO genes mapped (**{bsum['dual_enriched']}** dual Sst+Pvalb enriched, **{bsum['dual_depleted']}** dual depleted, **{bsum['microglia_plaque']}** microglia plaque-induced, **{bsum['interferon_brain']}** interferon-stimulated, **{bsum['ad_gwas']}** AD GWAS).",
+        "",
+        "| Top SEA-AD interneuron gene | Sst enrich. | Pvalb enrich. | Class | Wang 2026 Brain clock |",
+        "|---|---:|---:|---|---|",
+    ])
+    for sx in col["seaad_exemplars"]:
+        lines.append(
+            f"| **{sx['symbol']}** | {sx['sst']:+.2f} | {sx['pvalb']:+.2f} | `{sx['vuln']}` | {'Yes' if sx['wang_brain'] else 'No'} |"
+        )
+    lines.extend([
+        "",
+        f"- **Human Aging Discovery Frontier (>=3 / 11 independent human aging lines, 0 Risk-Check fails):** **{fs['repurpose_total']}** Track 1 ready-to-trial repurposing targets, **{fs['novel_total']}** Track 2 un-drugged novel-drug frontier targets (non-essential, zero Open Targets safety flags, non-cancer-driver), and **{fs['hallmarks_needing_novel_drugs']} / {fs['total_hallmarks']}** Reactome aging hallmarks with **0** Track 1 candidates where new drugs must be invented.",
+        "",
+        "| Track 1 (Ready-to-Trial Repurposing) | Lines | Risk Check | Scope | Top clinical drug(s) |",
+        "|---|---:|---|---|---|",
+    ])
+    for r in fr["repurpose_ready"]:
+        drugs = ", ".join(d["name"] for d in r["top_drugs"][:2]) or "n/a"
+        lines.append(
+            f"| **{r['symbol']}** | {r['evidence_count']}/11 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | `{r['indication_scope']}` | {drugs} |"
+        )
+    lines.extend([
+        "",
+        "| Track 2 (Un-drugged Novel-Drug Frontier) | Lines | Risk Check | Recommended modality | AlphaFold v6 |",
+        "|---|---:|---|---|---|",
+    ])
+    for r in fr["novel_frontier"][:10]:
+        st = (r["structural_class"] or "n/a").replace("_", " ")
+        lines.append(
+            f"| **{r['symbol']}** | {r['evidence_count']}/11 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | {r['recommended_modality']} | {st} |"
+        )
     lines.extend([
         "",
         "## Reproducing This Report",

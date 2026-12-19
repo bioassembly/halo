@@ -25,6 +25,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
+from halo_aging.discovery_frontier import compute_discovery_frontier
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
@@ -172,6 +173,8 @@ TOOLS = [
                 "chip": {"type": "string", "enum": ["any", "somatic_driver", "germline_prioritized"], "description": "Optional Kar 2022 (Nature Genetics N=200,453, CC BY 4.0) clonal hematopoiesis (CHIP) somatic driver or germline susceptibility filter."},
                 "telomere": {"type": "string", "enum": ["any", "causal_prioritized", "rare_lof", "cancer_lengthening", "attrition_shortening"], "description": "Optional Codd 2021 (Nature Genetics N=472,174, CC BY 4.0) human leukocyte telomere length GWAS, fine-mapped causal gene, or N=200k rare-LoF pleiotropy filter."},
                 "muscle_sc": {"type": "string", "enum": ["any", "musc", "myofibers", "nmj", "stroma", "vascular", "immune"], "description": "Optional Kedlian 2024 (Nature Aging, CC BY 4.0) Human Skeletal Muscle Aging Atlas single-cell/single-nucleus compartment filter."},
+                "sasp_secretome": {"type": "string", "enum": ["any", "core_sasp", "exosome_up", "secreted_up", "depleted"], "description": "Optional Basisty 2020 (PLOS Biology, CC0 1.0) SASP Atlas proteomic secretome & exosome cargo filter."},
+                "brain_seaad": {"type": "string", "enum": ["any", "dual_enriched", "dual_depleted", "enriched", "depleted", "microglia_plaque", "interferon_brain", "ad_gwas"], "description": "Optional Gabitto 2024 (Nature Neuroscience, CC BY 4.0) SEA-AD aged-brain vulnerable interneuron & pathology module filter."},
                 "sort": {"type": "string", "enum": ["layers", "clinical", "causal", "longevitymap", "switchpoints", "biogrid", "symbol"], "default": "layers"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 25},
             },
@@ -344,6 +347,19 @@ TOOLS = [
         },
     },
     {
+        "name": "halo.discovery_frontier",
+        "description": "Compute HALO's Human Aging Discovery Frontier separating Track 1 (ready-to-trial human repurposing targets) from Track 2 (un-drugged novel-drug frontier / dark matter of aging) across 11 transparent human aging evidence lines, with recommended drug modalities, liquid-biopsy PD biomarkers, 14-hallmark coverage gap map, and a Markdown Discovery Brief.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "track": {"type": "string", "enum": ["all", "repurpose", "novel"], "default": "all"},
+                "max_fails": {"type": "integer", "minimum": 0, "maximum": 10, "default": 0},
+                "min_lines": {"type": "integer", "minimum": 1, "maximum": 11, "default": 3},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 30},
+            },
+        },
+    },
+    {
         "name": "halo.export",
         "description": "Export the public HALO graph in JSON, CSV, JSON-LD, GraphML, Cypher or Turtle.",
         "inputSchema": {
@@ -513,6 +529,8 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             chip=str(args.get("chip", "")),
             telomere=str(args.get("telomere", "")),
             muscle_sc=str(args.get("muscle_sc", "")),
+            sasp_secretome=str(args.get("sasp_secretome", "")),
+            brain_seaad=str(args.get("brain_seaad", "")),
             sort=str(args.get("sort", "layers")),
             limit=max(1, min(200, int(args.get("limit", 25)))),
             offset=0,
@@ -650,6 +668,16 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
     if name == "halo.compare_drugs":
         data, _ = cached_cross_source(DB)
         return compare_drugs(data, str(args.get("a", "")), str(args.get("b", "")))
+
+    if name == "halo.discovery_frontier":
+        data, _ = cached_cross_source(DB)
+        return compute_discovery_frontier(
+            data,
+            track=str(args.get("track", "all")),
+            max_fails=int(args.get("max_fails", 0)),
+            min_lines=int(args.get("min_lines", 3)),
+            limit=int(args.get("limit", 30)),
+        )
 
     if name == "halo.export":
         fmt = str(args.get("format", "json"))

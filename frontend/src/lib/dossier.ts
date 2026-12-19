@@ -360,6 +360,12 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.muscle_sc_note) {
       lines.push(`- **Skeletal muscle single-cell aging (Kedlian 2024):** ${bp.muscle_sc_note}`);
     }
+    if (bp.sasp_secretome_note) {
+      lines.push(`- **Secreted SASP proteome (Basisty 2020):** ${bp.sasp_secretome_note}`);
+    }
+    if (bp.brain_seaad_note) {
+      lines.push(`- **Aged-brain vulnerable neurons (SEA-AD 2024):** ${bp.brain_seaad_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,

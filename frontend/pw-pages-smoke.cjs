@@ -1381,6 +1381,7 @@ async function inspectLayouts(page, base) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Crosstalk page overflows');
     await page.goto(new URL('organs/', base).href);
     await page.getByRole('heading', {name:'Brain aging biology', exact:true}).waitFor();
+    await page.getByText(/SEA-AD 2024 human cortical single-cell vulnerability/).waitFor();
     await page.getByRole('button', {name:/Liver/}).click();
     await page.getByRole('heading', {name:'Liver aging biology', exact:true}).waitFor();
     await page.getByRole('tab', {name:/Cross-organ drug balance/}).click();
@@ -1416,6 +1417,17 @@ async function inspectLayouts(page, base) {
     await page.getByText(/119 human aging targets/).waitFor();
     await page.goto(new URL('entity/?id=gene%3Aterf1#risk-check', base).href);
     await page.getByText(/Telomere length genetics & cancer\/CAD pleiotropy/).waitFor();
+    await page.goto(new URL('targets/?sasp_secretome=core_sasp', base).href);
+    await page.getByText(/44 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'GDF15', exact:true}).waitFor();
+    await page.goto(new URL('targets/?brain_seaad=dual_depleted', base).href);
+    await page.getByText(/43 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'GRIK2', exact:true}).waitFor();
+    await page.goto(new URL('targets/?view=frontier', base).href);
+    await page.getByRole('heading', {name:/Track 1: Ready-to-trial human repurposing/}).waitFor();
+    await page.getByRole('heading', {name:/Track 2: Un-drugged novel-drug frontier/}).waitFor();
+    await page.getByRole('link', {name:'EGLN1', exact:true}).waitFor();
+    await page.getByRole('link', {name:'PAPPA', exact:true}).waitFor();
     await page.getByRole('button', {name:/Quick jump/}).click();
     const qjDialog = page.getByRole('dialog', {name:'Quick jump across HALO'});
     await qjDialog.waitFor();

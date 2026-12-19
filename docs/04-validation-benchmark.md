@@ -306,6 +306,46 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 - **Human skeletal muscle single-cell aging atlas (Kedlian et al., *Nature Aging* 2024, DOI `10.1038/s43587-024-00613-3`, CC BY 4.0):** **605** of 1,060 HALO aging genes show significant aging differential expression (**524** scRNA, **341** snRNA) across human muscle compartments: **119** MuSC stem cells, **217** myofibers, and **56** NMJ/MTJ/Schwann cells.
 - **Bulk-vs-single-cell resolution gap:** Of **605** single-cell/single-nucleus muscle aging genes, only **37** appear in bulk GTEx v8 skeletal-muscle aging DEGs (**50** total bulk muscle genes); **568 (93.9%)** are resolved exclusively at single-cell or single-nucleus resolution.
 
+### 6L. SASP Atlas Secretome Proteomics (Basisty 2020, CC0 1.0), SEA-AD Aged Brain (Gabitto 2024) & Human Aging Discovery Frontier
+
+- **SASP Atlas mass-spectrometry secretome (Basisty et al., *PLOS Biology* 2020, DOI `10.1371/journal.pbio.3000599`, CC0 1.0):** **241** HALO core aging genes detected at q < 0.05 (**205** upregulated, **44** core soluble SASP shared across all 3 fibroblast inducers IR/RAS/ATV, **31** exosome cargo upregulated, **36** depleted). Only **15** overlap transcriptomic SenMayo (33 in HALO); **226** are proteomic-only SASP discoveries.
+- **SEA-AD human cortical vulnerability (Gabitto et al., *Nature Neuroscience* 2024, DOI `10.1038/s41593-024-01774-5`, CC BY 4.0):** **384** HALO genes mapped (**68** dual Sst+Pvalb enriched, **43** dual depleted, **4** microglia plaque-induced, **15** interferon-stimulated, **12** AD GWAS).
+
+| Top SEA-AD interneuron gene | Sst enrich. | Pvalb enrich. | Class | Wang 2026 Brain clock |
+|---|---:|---:|---|---|
+| **GRIK2** | -9.16 | -38.13 | `dual_depleted` | Yes |
+| **ITPR1** | -22.54 | -8.01 | `dual_depleted` | No |
+| **WNT16** | -4.67 | -20.54 | `dual_depleted` | No |
+| **SMARCA2** | +20.19 | +8.66 | `dual_enriched` | No |
+| **CNR1** | -4.09 | -18.48 | `dual_depleted` | No |
+| **EPHA5** | -18.23 | -6.21 | `dual_depleted` | No |
+| **SYT1** | +2.90 | +17.90 | `dual_enriched` | Yes |
+| **FGFR2** | -3.09 | -17.56 | `dual_depleted` | No |
+
+- **Human Aging Discovery Frontier (>=3 / 11 independent human aging lines, 0 Risk-Check fails):** **6** Track 1 ready-to-trial repurposing targets, **17** Track 2 un-drugged novel-drug frontier targets (non-essential, zero Open Targets safety flags, non-cancer-driver), and **12 / 14** Reactome aging hallmarks with **0** Track 1 candidates where new drugs must be invented.
+
+| Track 1 (Ready-to-Trial Repurposing) | Lines | Risk Check | Scope | Top clinical drug(s) |
+|---|---:|---|---|---|
+| **AKR1B1** | 5/11 | `caution` (0F/3C) | `non_oncology_approved` | CAFICRESTAT, EPALRESTAT |
+| **EGLN1** | 5/11 | `caution` (0F/5C) | `non_oncology_approved` | ENARODUSTAT, MOLIDUSTAT |
+| **CCL2** | 4/11 | `caution` (0F/3C) | `non_oncology_clinical` | CARLUMAB |
+| **FGFR1** | 4/11 | `caution` (0F/6C) | `non_oncology_approved` | E-7090, ERDAFITINIB |
+| **LPAR1** | 3/11 | `ready` (0F/1C) | `non_oncology_clinical` | BMS-986020 |
+| **ENG** | 3/11 | `caution` (0F/3C) | `non_oncology_clinical` | CAROTUXIMAB |
+
+| Track 2 (Un-drugged Novel-Drug Frontier) | Lines | Risk Check | Recommended modality | AlphaFold v6 |
+|---|---:|---|---|---|
+| **TGFBI** | 5/11 | `caution` (0F/4C) | Antibody / biologic | well ordered |
+| **MCAM** | 4/11 | `ready` (0F/2C) | Antibody / biologic | well ordered |
+| **ANXA5** | 4/11 | `caution` (0F/4C) | Small molecule or antibody | well ordered |
+| **CTSB** | 4/11 | `caution` (0F/3C) | Small molecule or antibody | well ordered |
+| **EFEMP1** | 4/11 | `caution` (0F/3C) | Antibody / biologic | well ordered |
+| **FGF21** | 3/11 | `ready` (0F/2C) | Antibody / biologic | well ordered |
+| **GDF15** | 3/11 | `ready` (0F/2C) | Antibody / biologic | well ordered |
+| **PAPPA** | 3/11 | `ready` (0F/2C) | Small molecule or antibody | well ordered |
+| **HMGB2** | 3/11 | `caution` (0F/3C) | Antibody / biologic | well ordered |
+| **NADK** | 3/11 | `caution` (0F/3C) | Small molecule | well ordered |
+
 ## Reproducing This Report
 
 ```bash

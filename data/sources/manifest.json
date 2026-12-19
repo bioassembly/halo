@@ -712,5 +712,41 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "605 of 1,060 HALO human aging genes with significant single-cell (524 genes) or single-nucleus (341 genes; 260 in both) aging differential expression across human skeletal muscle compartments: Myofibers (217), Stroma (243), Immune (290), Vascular (216), MuSC stem cells (119), and NMJ/MTJ/Schwann (56)."
+  },
+  "sasp_secretome_proteomics": {
+    "title": "SASP Atlas proteomic senescence-associated secretomes and exosome cargo (primary human cells)",
+    "publisher": "PLOS Biology (Basisty et al. 2020; Buck Institute)",
+    "build": "PLOS Biology 2020 (S1 Table)",
+    "release_date": "2020-01-16",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1371/journal.pbio.3000599",
+    "archive_url": "https://journals.plos.org/plosbiology/article/file?type=supplementary&id=10.1371/journal.pbio.3000599.s007",
+    "file": "sasp_secretome_proteomics.tsv",
+    "sha256": "bd28dbe7afb28a42299d6f2d33e4ae97af61b9ea0e4e5fe4b2c50cd6d46272af",
+    "rows": 241,
+    "citation": "Basisty et al. (2020), A proteomic atlas of senescence-associated secretomes for aging biomarker development (PLOS Biology 18:e3000599)",
+    "doi": "10.1371/journal.pbio.3000599",
+    "pmid": "31945054",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "selection": "241 HALO core aging genes detected at q < 0.05 in mass-spectrometry secretomes and exosome cargo across IR/RAS/ATV-induced primary human fibroblasts and renal epithelial cells (205 upregulated in >=1 condition, 44 core soluble SASP shared across all 3 fibroblast inducers, 31 exosome SASP cargo upregulated, 36 senescence-depleted)."
+  },
+  "brain_vulnerable_neurons": {
+    "title": "SEA-AD aged human brain vulnerable interneuron supertypes and pathology gene modules",
+    "publisher": "Nature Neuroscience (Gabitto et al. 2024; Allen Institute / UW)",
+    "build": "Nature Neuroscience 2024 (SEA-AD)",
+    "release_date": "2024-10-14",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s41593-024-01774-5",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41593-024-01774-5/MediaObjects/41593_2024_1774_MOESM3_ESM.xlsx",
+    "file": "brain_vulnerable_neurons.tsv",
+    "sha256": "d487f4a6ee4d71b58e14ddf8ed865e249b53f93d3ecd66cea6b28b5cd474559a",
+    "rows": 384,
+    "citation": "Gabitto et al. (2024), Integrated multimodal cell atlas of Alzheimer's disease (Nature Neuroscience 27:2366-2383)",
+    "doi": "10.1038/s41593-024-01774-5",
+    "pmid": "39402379",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "384 HALO core aging genes mapped to SEA-AD human cortical pathology (ST6 curated modules and ST7 vulnerable Sst/Pvalb interneuron enrichments |enrichment| >= 2.0: 68 dual-enriched, 43 dual-depleted, 4 microglia plaque-induced, 15 interferon-stimulated, 12 AD GWAS)."
   }
 }

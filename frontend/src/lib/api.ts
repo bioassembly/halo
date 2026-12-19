@@ -534,6 +534,37 @@ export interface MuscleSingleCellProfile {
   max_ltsr: number;
 }
 
+export interface SaspSecretomeProfile {
+  uniprot_id: string;
+  n_sig_conditions: number;
+  n_up_conditions: number;
+  n_down_conditions: number;
+  ir_fib_log2fc: number | null;
+  ras_fib_log2fc: number | null;
+  atv_fib_log2fc: number | null;
+  ir_epi_log2fc: number | null;
+  ir_exo_log2fc: number | null;
+  ras_exo_log2fc: number | null;
+  max_up_log2fc: number | null;
+  min_qvalue: number | null;
+  core_sasp_3inducers: boolean;
+  exosome_cargo: boolean;
+  exosome_up: boolean;
+  sasp_class: 'core_soluble_sasp' | 'exosome_sasp' | 'inducer_specific_sasp' | 'senescence_depleted' | string;
+  conditions_up: string[];
+}
+
+export interface BrainSeaAdProfile {
+  sst_enrichment: number | null;
+  pvalb_enrichment: number | null;
+  max_abs_enrichment: number;
+  neuron_vulnerability: 'dual_enriched' | 'dual_depleted' | 'sst_or_pvalb_enriched' | 'sst_or_pvalb_depleted' | 'discordant_interneuron' | 'pathology_module_only' | string;
+  pathology_modules: string[];
+  is_microglia_plaque: boolean;
+  is_interferon_brain: boolean;
+  is_ad_gwas: boolean;
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -641,6 +672,8 @@ export interface GeneProfile {
   multi_ancestry_clock?: MultiAncestryClockProfile | null;
   telomere_genetics?: TelomereGeneticsProfile | null;
   muscle_sc?: MuscleSingleCellProfile | null;
+  sasp_secretome?: SaspSecretomeProfile | null;
+  brain_seaad?: BrainSeaAdProfile | null;
   layer_count?: number;
 }
 
@@ -808,6 +841,8 @@ export interface CrossSourceIndex {
     multi_ancestry_organ_clocks?: { release: string; license: string; genes: number; organ_clock_proteins: number; organismal_clock_proteins: number; any_clock_proteins: number; cross_ancestry_pc1: number };
     telomere_genetics?: { release: string; license: string; genes: number; causal_prioritized: number; rare_lof_sig: number; cancer_lengthening: number; attrition_shortening: number };
     muscle_single_cell_aging?: { release: string; license: string; genes: number; sc_genes: number; sn_genes: number; musc_genes: number; myofiber_genes: number; nmj_genes: number };
+    sasp_secretome_proteomics?: { release: string; license: string; genes: number; up_any: number; core_sasp: number; exosome_up: number; depleted: number };
+    brain_vulnerable_neurons?: { release: string; license: string; genes: number; dual_enriched: number; dual_depleted: number; microglia_plaque: number; interferon_brain: number; ad_gwas: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];

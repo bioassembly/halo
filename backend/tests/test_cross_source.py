@@ -140,6 +140,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "multi-ancestry-organ-clocks": 284,
         "telomere-genetics": 31,
         "muscle-single-cell-aging": 605,
+        "sasp-secretome-proteomics": 241,
+        "brain-vulnerable-neurons": 384,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -621,6 +623,15 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"a": "rapamycin", "b": "metformin"},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.discovery_frontier",
+                "arguments": {"track": "all", "min_lines": 3, "max_fails": 0, "limit": 10},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -632,10 +643,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert len(tool_names) == 18
+    assert len(tool_names) == 19
     assert {
         "halo.search",
         "halo.entity",
@@ -653,6 +664,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.optimize_regimen",
         "halo.drug_scorecard",
         "halo.compare_drugs",
+        "halo.discovery_frontier",
         "halo.cross_source",
         "halo.export",
     } == set(tool_names)
@@ -1275,7 +1287,7 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
         "/api/v1/enrich",
         json={"genes": ["IL6", "IL1A", "IL1B", "MMP9", "CDKN1A", "DPP4", "IL1RN", "MIF", "AKR1B1", "GDF15", "TNF"]},
     ).json()
-    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 13
+    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 16
     assert any(r["id"] == "centenarian_youth" and r["overlap"] == 3 and r["fdr"] < 0.05 for r in enr_sw["single_cell_and_wave_enrichment"])
 
     # Kar 2022 UKB N=200,453 CHIP clonal hematopoiesis guard & Unified Human Drug Translational Scorecard
@@ -1339,3 +1351,21 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert "Codd 2021" in terf1_tnote and "sarcoma OR 2.52" in terf1_tnote
     rictor_rc = client.get("/api/v1/targets/RICTOR/risk-check", params={"action": "inhibit"}).json()
     assert "Kedlian 2024" in (rictor_rc["blueprint"]["muscle_sc_note"] or "")
+
+    # Basisty 2020 SASP Atlas + Gabitto 2024 SEA-AD + Human Aging Discovery Frontier
+    assert cs["sources"]["sasp_secretome_proteomics"]["genes"] == 241
+    assert cs["sources"]["sasp_secretome_proteomics"]["core_sasp"] == 44
+    assert cs["sources"]["brain_vulnerable_neurons"]["genes"] == 384
+    assert cs["sources"]["brain_vulnerable_neurons"]["dual_depleted"] == 43
+
+    sasp_t = client.get("/api/v1/targets", params={"sasp_secretome": "core_sasp", "limit": 60}).json()
+    assert sasp_t["total"] == 44 and {"AKR1B1", "GDF15", "HMGB1"} <= {r["symbol"] for r in sasp_t["rows"]}
+    sea_t = client.get("/api/v1/targets", params={"brain_seaad": "dual_depleted", "limit": 60}).json()
+    assert sea_t["total"] == 43 and "GRIK2" in {r["symbol"] for r in sea_t["rows"]}
+
+    fr = client.get("/api/v1/discovery/frontier", params={"track": "all", "min_lines": 3, "max_fails": 0}).json()
+    assert fr["summary"]["repurpose_total"] == 6 and fr["summary"]["novel_total"] >= 15
+    assert {"AKR1B1", "EGLN1"} <= {r["symbol"] for r in fr["repurpose_ready"]}
+    assert {"PAPPA", "TGFBI"} <= {r["symbol"] for r in fr["novel_frontier"]}
+    fr_md = client.get("/api/v1/discovery/frontier", params={"format": "markdown"})
+    assert fr_md.status_code == 200 and "# HALO Human Aging Discovery Frontier Brief" in fr_md.text

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile } from '../lib/api';
+import { computeDiscoveryFrontier } from '../lib/discoveryFrontier';
 import { buildTargetDossierMarkdown } from '../lib/dossier';
 import { downloadText } from '../lib/download';
 import { readShortlist, subscribeShortlist, toggleShortlistGene } from '../lib/shortlist';
@@ -73,6 +74,8 @@ interface FilterState {
   chip: '' | 'any' | 'somatic_driver' | 'germline_prioritized';
   telomere: '' | 'any' | 'causal_prioritized' | 'rare_lof' | 'cancer_lengthening' | 'attrition_shortening';
   muscleSc: '' | 'any' | 'musc' | 'myofibers' | 'nmj' | 'stroma' | 'vascular' | 'immune';
+  saspSecretome: '' | 'any' | 'core_sasp' | 'exosome_up' | 'secreted_up' | 'depleted';
+  brainSeaAd: '' | 'any' | 'dual_enriched' | 'dual_depleted' | 'enriched' | 'depleted' | 'microglia_plaque' | 'interferon_brain' | 'ad_gwas';
   sort: SortKey;
 }
 
@@ -117,6 +120,8 @@ const defaultFilters: FilterState = {
   chip: '',
   telomere: '',
   muscleSc: '',
+  saspSecretome: '',
+  brainSeaAd: '',
   sort: 'layers',
 };
 
@@ -191,6 +196,9 @@ export default function TargetWorkbench() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [limit, setLimit] = useState(pageSize);
   const [pinnedIds, setPinnedIds] = useState<Set<string>>(() => new Set());
+  const [viewMode, setViewMode] = useState<'browse' | 'frontier'>('browse');
+  const [frontierMinLines, setFrontierMinLines] = useState(3);
+  const [frontierMaxFails, setFrontierMaxFails] = useState(0);
 
   useEffect(() => {
     setPinnedIds(new Set(readShortlist().map(g => g.id)));
@@ -212,6 +220,7 @@ export default function TargetWorkbench() {
       .then(result => { if (active) setData(result); })
       .catch(() => { if (active) setFailed(true); });
     const params = new URLSearchParams(location.search);
+    if (params.get('view') === 'frontier') setViewMode('frontier');
     const patch: Partial<FilterState> = {};
     const qParam = params.get('q')?.trim();
     const disParam = params.get('disease')?.trim();
@@ -237,6 +246,8 @@ export default function TargetWorkbench() {
     const chipParam = params.get('chip')?.trim();
     const telParam = params.get('telomere')?.trim();
     const mscParam = params.get('muscle_sc')?.trim();
+    const saspParam = params.get('sasp_secretome')?.trim();
+    const seaParam = params.get('brain_seaad')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -362,6 +373,19 @@ export default function TargetWorkbench() {
     ) {
       patch.muscleSc = mscParam;
     }
+    if (
+      saspParam === 'any' || saspParam === 'core_sasp' || saspParam === 'exosome_up'
+      || saspParam === 'secreted_up' || saspParam === 'depleted'
+    ) {
+      patch.saspSecretome = saspParam;
+    }
+    if (
+      seaParam === 'any' || seaParam === 'dual_enriched' || seaParam === 'dual_depleted'
+      || seaParam === 'enriched' || seaParam === 'depleted' || seaParam === 'microglia_plaque'
+      || seaParam === 'interferon_brain' || seaParam === 'ad_gwas'
+    ) {
+      patch.brainSeaAd = seaParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -395,6 +419,8 @@ export default function TargetWorkbench() {
         chip: next.chip,
         telomere: next.telomere,
         muscle_sc: next.muscleSc,
+        sasp_secretome: next.saspSecretome,
+        brain_seaad: next.brainSeaAd,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -605,6 +631,21 @@ export default function TargetWorkbench() {
         const keyCap = filters.muscleSc.charAt(0).toUpperCase() + filters.muscleSc.slice(1);
         if (!msc?.compartments?.[keyCap]) return false;
       }
+      const ss = row.sasp_secretome;
+      if (filters.saspSecretome === 'any' && !ss) return false;
+      if (filters.saspSecretome === 'core_sasp' && !ss?.core_sasp_3inducers) return false;
+      if (filters.saspSecretome === 'exosome_up' && !ss?.exosome_up) return false;
+      if (filters.saspSecretome === 'secreted_up' && !((ss?.n_up_conditions ?? 0) > 0)) return false;
+      if (filters.saspSecretome === 'depleted' && ss?.sasp_class !== 'senescence_depleted') return false;
+      const bs = row.brain_seaad;
+      if (filters.brainSeaAd === 'any' && !bs) return false;
+      if (filters.brainSeaAd === 'dual_enriched' && bs?.neuron_vulnerability !== 'dual_enriched') return false;
+      if (filters.brainSeaAd === 'dual_depleted' && bs?.neuron_vulnerability !== 'dual_depleted') return false;
+      if (filters.brainSeaAd === 'enriched' && bs?.neuron_vulnerability !== 'dual_enriched' && bs?.neuron_vulnerability !== 'sst_or_pvalb_enriched') return false;
+      if (filters.brainSeaAd === 'depleted' && bs?.neuron_vulnerability !== 'dual_depleted' && bs?.neuron_vulnerability !== 'sst_or_pvalb_depleted') return false;
+      if (filters.brainSeaAd === 'microglia_plaque' && !bs?.is_microglia_plaque) return false;
+      if (filters.brainSeaAd === 'interferon_brain' && !bs?.is_interferon_brain) return false;
+      if (filters.brainSeaAd === 'ad_gwas' && !bs?.is_ad_gwas) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -665,6 +706,24 @@ export default function TargetWorkbench() {
     const res = computeTargetStressTest(data, selectedTarget.id, 'inhibit');
     return 'error' in res ? null : res;
   }, [data, selectedTarget]);
+
+  const frontier = useMemo(() => {
+    if (!data || viewMode !== 'frontier') return null;
+    return computeDiscoveryFrontier(data, {
+      track: 'all',
+      minLines: frontierMinLines,
+      maxFails: frontierMaxFails,
+      limit: 30,
+    });
+  }, [data, viewMode, frontierMinLines, frontierMaxFails]);
+
+  const switchView = (mode: 'browse' | 'frontier') => {
+    setViewMode(mode);
+    const url = new URL(location.href);
+    if (mode === 'frontier') url.searchParams.set('view', 'frontier');
+    else url.searchParams.delete('view');
+    history.replaceState(null, '', url);
+  };
 
   const exportFiltered = () => {
     const header = [
@@ -735,6 +794,8 @@ export default function TargetWorkbench() {
     filters.chip,
     filters.telomere,
     filters.muscleSc,
+    filters.saspSecretome,
+    filters.brainSeaAd,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -778,8 +839,197 @@ export default function TargetWorkbench() {
   if (filters.chip) activeChips.push({ key: 'chip', label: `CHIP (Kar 2022): ${filters.chip.replaceAll('_', ' ')}`, clear: () => update({ chip: '' }) });
   if (filters.telomere) activeChips.push({ key: 'tg', label: `Telomere genetics (Codd 2021): ${filters.telomere.replaceAll('_', ' ')}`, clear: () => update({ telomere: '' }) });
   if (filters.muscleSc) activeChips.push({ key: 'msc', label: `Muscle single-cell (Kedlian 2024): ${filters.muscleSc.replaceAll('_', ' ')}`, clear: () => update({ muscleSc: '' }) });
+  if (filters.saspSecretome) activeChips.push({ key: 'sasp', label: `SASP secretome (Basisty 2020): ${filters.saspSecretome.replaceAll('_', ' ')}`, clear: () => update({ saspSecretome: '' }) });
+  if (filters.brainSeaAd) activeChips.push({ key: 'sea', label: `Brain neurons (SEA-AD 2024): ${filters.brainSeaAd.replaceAll('_', ' ')}`, clear: () => update({ brainSeaAd: '' }) });
 
   return <div className="targets-shell">
+    <div className="target-mode-tabs" role="tablist" aria-label="Target workbench mode">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={viewMode === 'browse'}
+        onClick={() => switchView('browse')}
+      >
+        Browse &amp; filter ({allTargets.length.toLocaleString('en-US')})
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={viewMode === 'frontier'}
+        onClick={() => switchView('frontier')}
+      >
+        Discovery frontier: solve aging
+      </button>
+    </div>
+
+    {viewMode === 'frontier' && frontier && (
+      <section className="frontier-panel" aria-label="Human aging discovery frontier">
+        <div className="frontier-kpis">
+          <div className="fr-kpi">
+            <span className="fr-kpi-val">{frontier.summary.repurpose_total}</span>
+            <span className="fr-kpi-lbl">Track 1: Ready-to-trial repurposing</span>
+          </div>
+          <div className="fr-kpi">
+            <span className="fr-kpi-val">{frontier.summary.novel_total}</span>
+            <span className="fr-kpi-lbl">Track 2: Un-drugged novel-drug frontier</span>
+          </div>
+          <div className="fr-kpi">
+            <span className="fr-kpi-val">{frontier.summary.hallmarks_needing_novel_drugs}/{frontier.summary.total_hallmarks}</span>
+            <span className="fr-kpi-lbl">Hallmarks needing new drugs</span>
+          </div>
+        </div>
+
+        <div className="frontier-controls">
+          <label>Min human aging lines (of 11)
+            <select value={frontierMinLines} onChange={e => setFrontierMinLines(Number(e.target.value))}>
+              <option value={2}>2 or more lines</option>
+              <option value={3}>3 or more lines</option>
+              <option value={4}>4 or more lines</option>
+            </select>
+          </label>
+          <label>Max Risk-Check fails
+            <select value={frontierMaxFails} onChange={e => setFrontierMaxFails(Number(e.target.value))}>
+              <option value={0}>0 fails (strict)</option>
+              <option value={1}>Up to 1 fail</option>
+            </select>
+          </label>
+          <div className="frontier-actions">
+            <button
+              type="button"
+              onClick={() => downloadText(frontier.markdown, 'text/markdown;charset=utf-8', 'halo-discovery-frontier.md')}
+            >
+              Download frontier brief (.md)
+            </button>
+            <a className="fr-bridge-link" href={sitePath('organs/?view=balance')}>Optimal 2-drug regimens</a>
+          </div>
+        </div>
+
+        <div className="frontier-section">
+          <h2>Track 1: Ready-to-trial human repurposing ({frontier.summary.repurpose_total})</h2>
+          <p className="fr-lead">Non-oncology approved or clinical targets backed by multiple independent human aging datasets with {frontierMaxFails === 0 ? 'zero' : `at most ${frontierMaxFails}`} Risk-Check fail.</p>
+          {frontier.repurpose_ready.length > 0 ? (
+            <div className="table-scroll">
+              <table className="data-table frontier-table" aria-label="Track 1 ready-to-trial repurposing targets">
+                <thead>
+                  <tr>
+                    <th scope="col">Target</th>
+                    <th scope="col">Risk Check</th>
+                    <th scope="col">Human aging evidence ({frontierMinLines}+ / 11)</th>
+                    <th scope="col">Approved / clinical drugs</th>
+                    <th scope="col">Liquid-biopsy PD biomarkers</th>
+                    <th scope="col">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {frontier.repurpose_ready.map(r => (
+                    <tr key={r.id}>
+                      <th scope="row">
+                        <a href={entityPath(r.id, 'risk-check')}>{r.symbol}</a>
+                        <small>{r.indication_scope.replaceAll('_', ' ')}</small>
+                      </th>
+                      <td>
+                        <span className={`td-stress-pill td-stress-${r.verdict}`}>
+                          {r.verdict === 'ready' ? 'Ready' : r.verdict === 'caution' ? 'Caution' : 'High risk'}
+                        </span>
+                        <small>{r.risk_counts.fail}F / {r.risk_counts.caution}C / {r.risk_counts.pass}P</small>
+                      </td>
+                      <td>
+                        <strong>{r.evidence_count}/11</strong>
+                        <div className="fr-chips">
+                          {r.evidence_lines.map(k => <span key={k} className="fr-chip" title={frontier.evidence_line_catalog[k]}>{k.replaceAll('_', ' ')}</span>)}
+                        </div>
+                      </td>
+                      <td>
+                        {r.top_drugs.length > 0 ? r.top_drugs.slice(0, 3).map((d, idx) => (
+                          <span key={d.name}>
+                            {idx > 0 && ', '}
+                            <a href={sitePath(`organs/?view=balance&drug=${encodeURIComponent(d.name)}`)}>{d.name}</a>
+                          </span>
+                        )) : 'n/a'}
+                      </td>
+                      <td>{r.pd_biomarkers.length > 0 ? r.pd_biomarkers.slice(0, 2).join('; ') : 'n/a'}</td>
+                      <td><button type="button" onClick={() => setSelectedId(r.id)}>Details</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <p>No Track 1 targets meet these thresholds.</p>}
+        </div>
+
+        <div className="frontier-section">
+          <h2>Track 2: Un-drugged novel-drug frontier ({frontier.summary.novel_total})</h2>
+          <p className="fr-lead">Non-essential, non-cancer-driver targets with zero Open Targets safety liabilities where new medicines could unlock aging biology left untouched by repurposing.</p>
+          {frontier.novel_frontier.length > 0 ? (
+            <div className="table-scroll">
+              <table className="data-table frontier-table" aria-label="Track 2 un-drugged novel-drug frontier targets">
+                <thead>
+                  <tr>
+                    <th scope="col">Target</th>
+                    <th scope="col">Risk Check</th>
+                    <th scope="col">Human aging evidence ({frontierMinLines}+ / 11)</th>
+                    <th scope="col">Recommended modality</th>
+                    <th scope="col">AlphaFold v6 &amp; probes</th>
+                    <th scope="col">Liquid-biopsy PD biomarkers</th>
+                    <th scope="col">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {frontier.novel_frontier.map(r => (
+                    <tr key={r.id}>
+                      <th scope="row">
+                        <a href={entityPath(r.id, 'risk-check')}>{r.symbol}</a>
+                        <small>{r.indication_scope.replaceAll('_', ' ')}</small>
+                      </th>
+                      <td>
+                        <span className={`td-stress-pill td-stress-${r.verdict}`}>
+                          {r.verdict === 'ready' ? 'Ready' : r.verdict === 'caution' ? 'Caution' : 'High risk'}
+                        </span>
+                        <small>{r.risk_counts.fail}F / {r.risk_counts.caution}C / {r.risk_counts.pass}P</small>
+                      </td>
+                      <td>
+                        <strong>{r.evidence_count}/11</strong>
+                        <div className="fr-chips">
+                          {r.evidence_lines.map(k => <span key={k} className="fr-chip" title={frontier.evidence_line_catalog[k]}>{k.replaceAll('_', ' ')}</span>)}
+                        </div>
+                      </td>
+                      <td><span className="fr-mod-badge">{r.recommended_modality}</span></td>
+                      <td>
+                        {r.structural_class ? r.structural_class.replaceAll('_', ' ') : 'n/a'}
+                        {r.mean_plddt != null ? <small>pLDDT {r.mean_plddt.toFixed(1)}, {r.pdb_count} PDB</small> : null}
+                        {r.hq_probes.length > 0 ? <small>Probe: {r.hq_probes.join(', ')}</small> : null}
+                      </td>
+                      <td>{r.pd_biomarkers.length > 0 ? r.pd_biomarkers.slice(0, 2).join('; ') : 'n/a'}</td>
+                      <td><button type="button" onClick={() => setSelectedId(r.id)}>Details</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <p>No Track 2 targets meet these thresholds.</p>}
+        </div>
+
+        <div className="frontier-section">
+          <h2>14-hallmark translational gap map</h2>
+          <p className="fr-lead">Highlights which aging hallmarks already have ready-to-trial repurposing candidates versus where new drugs must be invented.</p>
+          <div className="fr-gap-grid">
+            {frontier.hallmark_gap_map.map(h => (
+              <div key={h.id} className={h.novel_drug_needed ? 'fr-gap-card fr-gap-missing' : 'fr-gap-card'}>
+                <div className="fr-gap-head">
+                  <strong>{h.name}</strong>
+                  <span className={h.novel_drug_needed ? 'stage-tag stage-caution' : 'stage-tag stage-approved'}>
+                    {h.novel_drug_needed ? 'New drug needed' : 'Repurpose ready'}
+                  </span>
+                </div>
+                <small>Track 1: {h.repurpose_ready} | Track 2: {h.novel_frontier} ({h.total_genes} atlas genes)</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {viewMode === 'browse' && <>
     <div className="target-filters" role="region" aria-label="Target filter criteria">
       <label>Search
         <input type="search" value={filters.q} placeholder="Gene, drug or disease..." onChange={e => { setPresetKey(''); update({ q: e.target.value }); }} />
@@ -1106,6 +1356,27 @@ export default function TargetWorkbench() {
               <option value="immune">Muscle-resident immune ({allTargets.filter(r => Boolean(r.muscle_sc?.compartments?.Immune)).length})</option>
             </select>
           </label>
+          <label>Secreted SASP proteome (Basisty 2020)
+            <select value={filters.saspSecretome} onChange={e => update({ saspSecretome: e.target.value as FilterState['saspSecretome'] })}>
+              <option value="">Any SASP secretome status</option>
+              <option value="any">Detected in SASP Atlas ({allTargets.filter(r => Boolean(r.sasp_secretome)).length})</option>
+              <option value="core_sasp">Core SASP (all 3 inducers, {allTargets.filter(r => Boolean(r.sasp_secretome?.core_sasp_3inducers)).length})</option>
+              <option value="exosome_up">Exosome SASP cargo up ({allTargets.filter(r => Boolean(r.sasp_secretome?.exosome_up)).length})</option>
+              <option value="secreted_up">Secreted up in 1+ condition ({allTargets.filter(r => (r.sasp_secretome?.n_up_conditions ?? 0) > 0).length})</option>
+              <option value="depleted">Senescence-depleted ({allTargets.filter(r => r.sasp_secretome?.sasp_class === 'senescence_depleted').length})</option>
+            </select>
+          </label>
+          <label>Brain aging neurons (SEA-AD 2024)
+            <select value={filters.brainSeaAd} onChange={e => update({ brainSeaAd: e.target.value as FilterState['brainSeaAd'] })}>
+              <option value="">Any SEA-AD brain status</option>
+              <option value="any">In SEA-AD cortical atlas ({allTargets.filter(r => Boolean(r.brain_seaad)).length})</option>
+              <option value="dual_enriched">Dual Sst+Pvalb enriched ({allTargets.filter(r => r.brain_seaad?.neuron_vulnerability === 'dual_enriched').length})</option>
+              <option value="dual_depleted">Dual Sst+Pvalb depleted ({allTargets.filter(r => r.brain_seaad?.neuron_vulnerability === 'dual_depleted').length})</option>
+              <option value="microglia_plaque">Microglia plaque-induced ({allTargets.filter(r => Boolean(r.brain_seaad?.is_microglia_plaque)).length})</option>
+              <option value="interferon_brain">Interferon-stimulated brain ({allTargets.filter(r => Boolean(r.brain_seaad?.is_interferon_brain)).length})</option>
+              <option value="ad_gwas">AD GWAS module ({allTargets.filter(r => Boolean(r.brain_seaad?.is_ad_gwas)).length})</option>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -1245,6 +1516,7 @@ export default function TargetWorkbench() {
       </table></div>
       {limit < filtered.length && <p><button type="button" onClick={() => setLimit(limit + pageSize)}>Show more ({filtered.length - limit} remaining)</button></p>}
     </> : <p>No targets match all selected criteria.</p>}
+    </>}
 
     {selectedTarget && (
       <div className="gd-backdrop" role="presentation" onClick={e => { if (e.target === e.currentTarget) setSelectedId(null); }}>
@@ -1350,10 +1622,31 @@ export default function TargetWorkbench() {
               </dl>
             </section>
 
-            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions || selectedTarget.chip || selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock || selectedTarget.telomere_genetics || selectedTarget.muscle_sc) && (
+            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions || selectedTarget.chip || selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock || selectedTarget.telomere_genetics || selectedTarget.muscle_sc || selectedTarget.sasp_secretome || selectedTarget.brain_seaad) && (
               <section className="td-section">
                 <h3>Human aging timing, single-cell &amp; centenarians</h3>
                 <dl className="td-dl">
+                  {selectedTarget.sasp_secretome && (
+                    <div>
+                      <dt>SASP proteome (Basisty 2020)</dt>
+                      <dd>
+                        {selectedTarget.sasp_secretome.sasp_class.replaceAll('_', ' ')} ({selectedTarget.sasp_secretome.n_up_conditions} up / {selectedTarget.sasp_secretome.n_down_conditions} down)
+                        {selectedTarget.sasp_secretome.max_up_log2fc != null ? `, max ${selectedTarget.sasp_secretome.max_up_log2fc >= 0 ? '+' : ''}${selectedTarget.sasp_secretome.max_up_log2fc.toFixed(2)}` : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.brain_seaad && (
+                    <div>
+                      <dt>Brain neurons (SEA-AD 2024)</dt>
+                      <dd>
+                        {selectedTarget.brain_seaad.neuron_vulnerability.replaceAll('_', ' ')}
+                        {selectedTarget.brain_seaad.sst_enrichment != null && selectedTarget.brain_seaad.pvalb_enrichment != null
+                          ? ` (Sst ${selectedTarget.brain_seaad.sst_enrichment >= 0 ? '+' : ''}${selectedTarget.brain_seaad.sst_enrichment.toFixed(1)}, Pvalb ${selectedTarget.brain_seaad.pvalb_enrichment >= 0 ? '+' : ''}${selectedTarget.brain_seaad.pvalb_enrichment.toFixed(1)})`
+                          : ''}
+                        {selectedTarget.brain_seaad.pathology_modules.length > 0 ? ` [${selectedTarget.brain_seaad.pathology_modules.join(', ')}]` : ''}
+                      </dd>
+                    </div>
+                  )}
                   {selectedTarget.telomere_genetics && (
                     <div>
                       <dt>Telomere (Codd 2021)</dt>

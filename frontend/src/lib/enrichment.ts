@@ -960,6 +960,9 @@ export function computeGeneSetEnrichment(
       ['kedlian_musc', 'Human MuSC muscle stem cell aging (Kedlian 2024)', (p: GeneProfile) => Boolean(p.muscle_sc?.musc_direction)],
       ['kedlian_myofibers', 'Human skeletal myofiber aging (Kedlian 2024)', (p: GeneProfile) => Boolean(p.muscle_sc?.myofiber_direction)],
       ['kedlian_nmj', 'Human muscle NMJ / Schwann aging (Kedlian 2024)', (p: GeneProfile) => Boolean(p.muscle_sc?.nmj_changed)],
+      ['basisty_core_sasp', 'Core secreted SASP proteins across IR/RAS/ATV (Basisty 2020)', (p: GeneProfile) => Boolean(p.sasp_secretome?.core_sasp_3inducers)],
+      ['basisty_exosome_sasp', 'Exosome SASP cargo upregulated (Basisty 2020)', (p: GeneProfile) => Boolean(p.sasp_secretome?.exosome_up)],
+      ['seaad_vulnerable_neurons', 'SEA-AD vulnerable Sst/Pvalb brain neurons (Gabitto 2024)', (p: GeneProfile) => ['dual_enriched', 'dual_depleted', 'sst_or_pvalb_enriched', 'sst_or_pvalb_depleted', 'discordant_interneuron'].includes(p.brain_seaad?.neuron_vulnerability ?? '')],
     ] as const
   ).map(([id, name, cond]) => {
     const bg = Object.entries(profiles).filter(([, p]) => cond(p)).map(([e]) => e);
@@ -1749,6 +1752,21 @@ export function computeMultiOmicEnrichment(
       id: 'kedlian_nmj',
       name: 'Human muscle NMJ / Schwann aging (Kedlian 2024)',
       test: p => Boolean(p.muscle_sc?.nmj_changed),
+    },
+    {
+      id: 'basisty_core_sasp',
+      name: 'Core secreted SASP proteins across IR/RAS/ATV (Basisty 2020)',
+      test: p => Boolean(p.sasp_secretome?.core_sasp_3inducers),
+    },
+    {
+      id: 'basisty_exosome_sasp',
+      name: 'Exosome SASP cargo upregulated (Basisty 2020)',
+      test: p => Boolean(p.sasp_secretome?.exosome_up),
+    },
+    {
+      id: 'seaad_vulnerable_neurons',
+      name: 'SEA-AD vulnerable Sst/Pvalb brain neurons (Gabitto 2024)',
+      test: p => ['dual_enriched', 'dual_depleted', 'sst_or_pvalb_enriched', 'sst_or_pvalb_depleted', 'discordant_interneuron'].includes(p.brain_seaad?.neuron_vulnerability ?? ''),
     },
   ];
 

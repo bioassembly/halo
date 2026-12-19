@@ -1318,6 +1318,16 @@ export default function EntityIsland() {
                   <strong>Human skeletal muscle single-cell aging (Kedlian 2024):</strong> {stressResult.blueprint.muscle_sc_note}
                 </p>
               )}
+              {stressResult.blueprint.sasp_secretome_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#fdf2f8', borderColor: '#fbcfe8', color: '#9d174d' }}>
+                  <strong>Secreted SASP proteome (Basisty 2020 CC0):</strong> {stressResult.blueprint.sasp_secretome_note}
+                </p>
+              )}
+              {stressResult.blueprint.brain_seaad_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#eef2ff', borderColor: '#c7d2fe', color: '#3730a3' }}>
+                  <strong>Aged-brain vulnerable neurons (SEA-AD 2024):</strong> {stressResult.blueprint.brain_seaad_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

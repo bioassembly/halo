@@ -31,6 +31,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
+from halo_aging.discovery_frontier import compute_discovery_frontier
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
@@ -49,6 +50,7 @@ cascade_rt = APIRouter(prefix="/api/v1/cascade", tags=["cascade"])
 crosstalk_rt = APIRouter(prefix="/api/v1/crosstalk", tags=["crosstalk"])
 organs_rt = APIRouter(prefix="/api/v1/organs", tags=["organs"])
 drugs_rt = APIRouter(prefix="/api/v1/drugs", tags=["drugs"])
+discovery_rt = APIRouter(prefix="/api/v1/discovery", tags=["discovery"])
 export_rt = APIRouter(prefix="/api/v1/export", tags=["export"])
 admin_rt = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 auth_rt = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -299,6 +301,8 @@ def list_targets(
     chip: str = "",
     telomere: str = "",
     muscle_sc: str = "",
+    sasp_secretome: str = "",
+    brain_seaad: str = "",
     sort: str = "layers",
     limit: int = Query(50, ge=1, le=1060),
     offset: int = Query(0, ge=0),
@@ -346,6 +350,8 @@ def list_targets(
         chip=chip,
         telomere=telomere,
         muscle_sc=muscle_sc,
+        sasp_secretome=sasp_secretome,
+        brain_seaad=brain_seaad,
         sort=sort,
         limit=limit,
         offset=offset,
@@ -458,6 +464,31 @@ def get_drug_comparison(
             headers={"Content-Disposition": f'attachment; filename="halo-drug-compare-{slug_a}-vs-{slug_b}.md"'},
         )
     return comp
+
+
+@discovery_rt.get("/frontier")
+def get_discovery_frontier(
+    track: Literal["all", "repurpose", "novel"] = "all",
+    max_fails: int = Query(0, ge=0, le=10),
+    min_lines: int = Query(3, ge=1, le=11),
+    limit: int = Query(30, ge=1, le=200),
+    format: Literal["json", "markdown"] = "json",
+):
+    payload, _ = cached_cross_source(DB)
+    res = compute_discovery_frontier(
+        payload,
+        track=track,
+        max_fails=max_fails,
+        min_lines=min_lines,
+        limit=limit,
+    )
+    if format == "markdown":
+        return Response(
+            content=res["markdown"],
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="halo-discovery-frontier.md"'},
+        )
+    return res
 
 
 @drugs_rt.get("/{compound}")

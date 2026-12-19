@@ -671,6 +671,17 @@ export default function OrganAgingWorkbench() {
               </div>
             )}
 
+            {activeOrgan.key === 'brain' && cross?.sources?.brain_vulnerable_neurons && (
+              <div className="organ-strip">
+                <strong>SEA-AD 2024 human cortical single-cell vulnerability (Gabitto et al., CC BY 4.0):</strong>{' '}
+                {cross.sources.brain_vulnerable_neurons.genes} HALO genes:{' '}
+                <a href={sitePath('targets/?brain_seaad=dual_enriched')}>{cross.sources.brain_vulnerable_neurons.dual_enriched} dual Sst+Pvalb enriched</a>,{' '}
+                <a href={sitePath('targets/?brain_seaad=dual_depleted')}>{cross.sources.brain_vulnerable_neurons.dual_depleted} dual Sst+Pvalb depleted</a>,{' '}
+                <a href={sitePath('targets/?brain_seaad=microglia_plaque')}>{cross.sources.brain_vulnerable_neurons.microglia_plaque} microglia plaque-induced</a>,{' '}
+                <a href={sitePath('targets/?brain_seaad=interferon_brain')}>{cross.sources.brain_vulnerable_neurons.interferon_brain} interferon-stimulated</a>.
+              </div>
+            )}
+
             {activeOrganSig && (activeOrganSig.up.length > 0 || activeOrganSig.down.length > 0) && (
               <div className="organ-strip">
                 <strong>GTEx v8 {activeOrgan.label} chronological aging signature (20-29 vs 30-79):</strong>{' '}

@@ -212,6 +212,16 @@ const formats = [
         <td><a href={isPages ? sitePath('data/muscle-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/muscle-single-cell-aging.tsv')} download="muscle-single-cell-aging.tsv">muscle-single-cell-aging.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">SASP Atlas proteomic secretome &amp; exosome cargo (Basisty 2020)</th>
+        <td>241 HALO core aging genes measured by mass spectrometry in senescent primary human fibroblast and renal epithelial secretomes (PLOS Biology 2020, CC0 1.0): 205 upregulated, 44 core soluble SASP shared across IR/RAS/ATV inducers (AKR1B1, GDF15, HMGB1, APP), 31 exosome SASP cargo upregulated, and 36 senescence-depleted.</td>
+        <td><a href={isPages ? sitePath('data/sasp-secretome-proteomics.tsv') : sitePath('api/v1/export/cross-source/sasp-secretome-proteomics.tsv')} download="sasp-secretome-proteomics.tsv">sasp-secretome-proteomics.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">SEA-AD aged human brain vulnerable neurons &amp; pathology modules (Gabitto 2024)</th>
+        <td>384 HALO core aging genes mapped to SEA-AD human cortical pathology (Nature Neuroscience 2024, CC BY 4.0): vulnerable Sst/Pvalb interneurons (68 dual-enriched, 43 dual-depleted including GRIK2 -38.1, SYT1 +17.9, ATG7 +14.9), 4 microglia plaque-induced, 15 interferon-stimulated, and 12 AD GWAS genes.</td>
+        <td><a href={isPages ? sitePath('data/brain-vulnerable-neurons.tsv') : sitePath('api/v1/export/cross-source/brain-vulnerable-neurons.tsv')} download="brain-vulnerable-neurons.tsv">brain-vulnerable-neurons.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

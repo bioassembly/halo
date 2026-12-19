@@ -63,6 +63,8 @@ CROSS_SOURCE_TABLES = (
     "multi-ancestry-organ-clocks",
     "telomere-genetics",
     "muscle-single-cell-aging",
+    "sasp-secretome-proteomics",
+    "brain-vulnerable-neurons",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1590,6 +1592,73 @@ def _muscle_single_cell_aging_data() -> tuple[dict[str, dict], list[dict]]:
     return by_symbol, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _sasp_secretome_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Basisty et al. (PLOS Biology 2020, CC0 1.0) SASP Atlas proteomic secretome & exosome cargo."""
+    manifest = source_manifest()
+    meta = manifest.get("sasp_secretome_proteomics")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        def _opt_f(k: str) -> float | None:
+            raw = (row.get(k) or "").strip()
+            return round(float(raw), 3) if raw else None
+        by_symbol[sym] = {
+            "uniprot_id": row.get("uniprot_id") or "",
+            "n_sig_conditions": int(row.get("n_sig_conditions") or 0),
+            "n_up_conditions": int(row.get("n_up_conditions") or 0),
+            "n_down_conditions": int(row.get("n_down_conditions") or 0),
+            "ir_fib_log2fc": _opt_f("ir_fib_log2fc"),
+            "ras_fib_log2fc": _opt_f("ras_fib_log2fc"),
+            "atv_fib_log2fc": _opt_f("atv_fib_log2fc"),
+            "ir_epi_log2fc": _opt_f("ir_epi_log2fc"),
+            "ir_exo_log2fc": _opt_f("ir_exo_log2fc"),
+            "ras_exo_log2fc": _opt_f("ras_exo_log2fc"),
+            "max_up_log2fc": _opt_f("max_up_log2fc"),
+            "min_qvalue": float(row["min_qvalue"]) if (row.get("min_qvalue") or "").strip() else None,
+            "core_sasp_3inducers": row.get("core_sasp_3inducers") == "1",
+            "exosome_cargo": row.get("exosome_cargo") == "1",
+            "exosome_up": row.get("exosome_up") == "1",
+            "sasp_class": row.get("sasp_class") or "inducer_specific_sasp",
+            "conditions_up": [x for x in (row.get("conditions_up") or "").split(";") if x],
+        }
+    return by_symbol, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _brain_vulnerable_neurons_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Gabitto et al. (Nature Neuroscience 2024, CC BY 4.0) SEA-AD aged-brain vulnerable neurons & modules."""
+    manifest = source_manifest()
+    meta = manifest.get("brain_vulnerable_neurons")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        def _opt_f(k: str) -> float | None:
+            raw = (row.get(k) or "").strip()
+            return round(float(raw), 3) if raw else None
+        by_symbol[sym] = {
+            "sst_enrichment": _opt_f("sst_enrichment"),
+            "pvalb_enrichment": _opt_f("pvalb_enrichment"),
+            "max_abs_enrichment": round(float(row["max_abs_enrichment"]), 3) if (row.get("max_abs_enrichment") or "").strip() else 0.0,
+            "neuron_vulnerability": row.get("neuron_vulnerability") or "pathology_module_only",
+            "pathology_modules": [x for x in (row.get("pathology_modules") or "").split(";") if x],
+            "is_microglia_plaque": row.get("is_microglia_plaque") == "1",
+            "is_interferon_brain": row.get("is_interferon_brain") == "1",
+            "is_ad_gwas": row.get("is_ad_gwas") == "1",
+        }
+    return by_symbol, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2314,6 +2383,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     multi_clock_map, multi_clock_raw = _multi_ancestry_organ_clocks_data()
     telomere_map, telomere_raw = _telomere_genetics_data()
     muscle_sc_map, muscle_sc_raw = _muscle_single_cell_aging_data()
+    sasp_sec_map, sasp_sec_raw = _sasp_secretome_data()
+    seaad_map, seaad_raw = _brain_vulnerable_neurons_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2420,6 +2491,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["multi_ancestry_clock"] = multi_clock_map.get(entrez)
         prof["telomere_genetics"] = telomere_map.get(prof["symbol"].upper())
         prof["muscle_sc"] = muscle_sc_map.get(prof["symbol"].upper())
+        prof["sasp_secretome"] = sasp_sec_map.get(prof["symbol"].upper())
+        prof["brain_seaad"] = seaad_map.get(prof["symbol"].upper())
         prof["layer_count"] = layer_count
 
     return {
@@ -2728,6 +2801,25 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "musc_genes": sum(1 for v in muscle_sc_map.values() if v["musc_direction"]),
                 "myofiber_genes": sum(1 for v in muscle_sc_map.values() if v["myofiber_direction"]),
                 "nmj_genes": sum(1 for v in muscle_sc_map.values() if v["nmj_changed"]),
+            },
+            "sasp_secretome_proteomics": {
+                "release": manifest["sasp_secretome_proteomics"]["build"],
+                "license": manifest["sasp_secretome_proteomics"]["license"],
+                "genes": len(sasp_sec_raw),
+                "up_any": sum(1 for v in sasp_sec_map.values() if v["n_up_conditions"] > 0),
+                "core_sasp": sum(1 for v in sasp_sec_map.values() if v["core_sasp_3inducers"]),
+                "exosome_up": sum(1 for v in sasp_sec_map.values() if v["exosome_up"]),
+                "depleted": sum(1 for v in sasp_sec_map.values() if v["sasp_class"] == "senescence_depleted"),
+            },
+            "brain_vulnerable_neurons": {
+                "release": manifest["brain_vulnerable_neurons"]["build"],
+                "license": manifest["brain_vulnerable_neurons"]["license"],
+                "genes": len(seaad_raw),
+                "dual_enriched": sum(1 for v in seaad_map.values() if v["neuron_vulnerability"] == "dual_enriched"),
+                "dual_depleted": sum(1 for v in seaad_map.values() if v["neuron_vulnerability"] == "dual_depleted"),
+                "microglia_plaque": sum(1 for v in seaad_map.values() if v["is_microglia_plaque"]),
+                "interferon_brain": sum(1 for v in seaad_map.values() if v["is_interferon_brain"]),
+                "ad_gwas": sum(1 for v in seaad_map.values() if v["is_ad_gwas"]),
             },
         },
         "processes": processes,
@@ -3464,6 +3556,9 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         ("kedlian_musc", "Human MuSC muscle stem cell aging (Kedlian 2024)", lambda p: bool((p.get("muscle_sc") or {}).get("musc_direction"))),
         ("kedlian_myofibers", "Human skeletal myofiber aging (Kedlian 2024)", lambda p: bool((p.get("muscle_sc") or {}).get("myofiber_direction"))),
         ("kedlian_nmj", "Human muscle NMJ / Schwann aging (Kedlian 2024)", lambda p: bool((p.get("muscle_sc") or {}).get("nmj_changed"))),
+        ("basisty_core_sasp", "Core secreted SASP proteins across IR/RAS/ATV (Basisty 2020)", lambda p: bool((p.get("sasp_secretome") or {}).get("core_sasp_3inducers"))),
+        ("basisty_exosome_sasp", "Exosome SASP cargo upregulated (Basisty 2020)", lambda p: bool((p.get("sasp_secretome") or {}).get("exosome_up"))),
+        ("seaad_vulnerable_neurons", "SEA-AD vulnerable Sst/Pvalb brain neurons (Gabitto 2024)", lambda p: (p.get("brain_seaad") or {}).get("neuron_vulnerability") in ("dual_enriched", "dual_depleted", "sst_or_pvalb_enriched", "sst_or_pvalb_depleted", "discordant_interneuron")),
     ):
         bg_set = {e for e, p in profiles.items() if sw_cond(p)}
         ov_ids = matched_entrez & bg_set
@@ -4496,6 +4591,34 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["consensus_direction"], r["compartments"], r["musc_direction"], r["myofiber_direction"],
                 r["nmj_changed"], r["top_celltypes"], r["max_abs_log2fc"], r["max_ltsr"], r["source_doi"],
             ])
+    elif table == "sasp-secretome-proteomics":
+        _, raw_rows = _sasp_secretome_data()
+        writer.writerow([
+            "gene_symbol", "uniprot_id", "n_sig_conditions", "n_up_conditions", "n_down_conditions",
+            "ir_fib_log2fc", "ras_fib_log2fc", "atv_fib_log2fc", "ir_epi_log2fc", "ir_exo_log2fc",
+            "ras_exo_log2fc", "max_up_log2fc", "min_qvalue", "core_sasp_3inducers", "exosome_cargo",
+            "exosome_up", "sasp_class", "conditions_up", "source_doi",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["gene_symbol"], r["uniprot_id"], r["n_sig_conditions"], r["n_up_conditions"], r["n_down_conditions"],
+                r["ir_fib_log2fc"], r["ras_fib_log2fc"], r["atv_fib_log2fc"], r["ir_epi_log2fc"], r["ir_exo_log2fc"],
+                r["ras_exo_log2fc"], r["max_up_log2fc"], r["min_qvalue"], r["core_sasp_3inducers"], r["exosome_cargo"],
+                r["exosome_up"], r["sasp_class"], r["conditions_up"], r["source_doi"],
+            ])
+    elif table == "brain-vulnerable-neurons":
+        _, raw_rows = _brain_vulnerable_neurons_data()
+        writer.writerow([
+            "gene_symbol", "sst_enrichment", "pvalb_enrichment", "max_abs_enrichment",
+            "neuron_vulnerability", "pathology_modules", "is_microglia_plaque",
+            "is_interferon_brain", "is_ad_gwas", "source_doi",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["gene_symbol"], r["sst_enrichment"], r["pvalb_enrichment"], r["max_abs_enrichment"],
+                r["neuron_vulnerability"], r["pathology_modules"], r["is_microglia_plaque"],
+                r["is_interferon_brain"], r["is_ad_gwas"], r["source_doi"],
+            ])
     return buf.getvalue()
 
 
@@ -4542,6 +4665,8 @@ def filter_targets(
     chip: str = "",
     telomere: str = "",
     muscle_sc: str = "",
+    sasp_secretome: str = "",
+    brain_seaad: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -4856,6 +4981,34 @@ def filter_targets(
         if muscle_sc == "nmj" and not (msc and msc["nmj_changed"]):
             continue
         if muscle_sc in ("stroma", "vascular", "immune") and not (msc and muscle_sc.capitalize() in msc["compartments"]):
+            continue
+        ss = prof.get("sasp_secretome")
+        if sasp_secretome == "any" and not ss:
+            continue
+        if sasp_secretome == "core_sasp" and not (ss and ss["core_sasp_3inducers"]):
+            continue
+        if sasp_secretome == "exosome_up" and not (ss and ss["exosome_up"]):
+            continue
+        if sasp_secretome == "secreted_up" and not (ss and ss["n_up_conditions"] > 0):
+            continue
+        if sasp_secretome == "depleted" and not (ss and ss["sasp_class"] == "senescence_depleted"):
+            continue
+        bs = prof.get("brain_seaad")
+        if brain_seaad == "any" and not bs:
+            continue
+        if brain_seaad == "dual_enriched" and not (bs and bs["neuron_vulnerability"] == "dual_enriched"):
+            continue
+        if brain_seaad == "dual_depleted" and not (bs and bs["neuron_vulnerability"] == "dual_depleted"):
+            continue
+        if brain_seaad == "enriched" and not (bs and bs["neuron_vulnerability"] in ("dual_enriched", "sst_or_pvalb_enriched")):
+            continue
+        if brain_seaad == "depleted" and not (bs and bs["neuron_vulnerability"] in ("dual_depleted", "sst_or_pvalb_depleted")):
+            continue
+        if brain_seaad == "microglia_plaque" and not (bs and bs["is_microglia_plaque"]):
+            continue
+        if brain_seaad == "interferon_brain" and not (bs and bs["is_interferon_brain"]):
+            continue
+        if brain_seaad == "ad_gwas" and not (bs and bs["is_ad_gwas"]):
             continue
         if needle and not any(
             needle in str(val).casefold()

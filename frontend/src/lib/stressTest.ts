@@ -68,6 +68,8 @@ export interface StressTestBlueprint {
   multi_ancestry_clock_note?: string | null;
   telomere_note?: string | null;
   muscle_sc_note?: string | null;
+  sasp_secretome_note?: string | null;
+  brain_seaad_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -939,6 +941,32 @@ export function computeTargetStressTest(
     const topTxt = (msc.top_celltypes || []).slice(0, 3).join('; ');
     muscleScNote = `Kedlian 2024 Nature Aging human skeletal muscle single-cell atlas (${msc.n_sc_celltypes} scRNA, ${msc.n_sn_celltypes} snRNA cell types): ${compTxt}${nmjTxt} (top: ${topTxt}).`;
   }
+  const ss = prof.sasp_secretome;
+  let saspSecretomeNote: string | null = null;
+  if (ss) {
+    const clsMap: Record<string, string> = {
+      core_soluble_sasp: 'core soluble SASP secreted across all 3 fibroblast inducers (IR, RAS, ATV)',
+      exosome_sasp: 'exosome SASP cargo upregulated',
+      inducer_specific_sasp: 'inducer-specific secreted SASP protein',
+      senescence_depleted: 'depleted in senescent secretome',
+    };
+    const clsLbl = clsMap[ss.sasp_class] ?? ss.sasp_class;
+    const upTxt = ss.max_up_log2fc != null ? `; max log2FC ${ss.max_up_log2fc >= 0 ? '+' : ''}${ss.max_up_log2fc.toFixed(2)}` : '';
+    const condTxt = ss.conditions_up.length ? ` (${ss.conditions_up.join(', ')})` : '';
+    saspSecretomeNote = `Basisty 2020 SASP Atlas proteomics (PLOS Biology, CC0 1.0): ${clsLbl} (${ss.n_up_conditions} up / ${ss.n_down_conditions} down of ${ss.n_sig_conditions} significant conditions${condTxt}${upTxt}).`;
+  }
+  const bs = prof.brain_seaad;
+  let brainSeaAdNote: string | null = null;
+  if (bs) {
+    const bParts: string[] = [];
+    if (bs.sst_enrichment != null && bs.pvalb_enrichment != null) {
+      const fS = `${bs.sst_enrichment >= 0 ? '+' : ''}${bs.sst_enrichment.toFixed(2)}`;
+      const fP = `${bs.pvalb_enrichment >= 0 ? '+' : ''}${bs.pvalb_enrichment.toFixed(2)}`;
+      bParts.push(`${bs.neuron_vulnerability.replaceAll('_', ' ')} (Sst ${fS}, Pvalb ${fP})`);
+    }
+    if (bs.pathology_modules.length) bParts.push(`modules: ${bs.pathology_modules.join(', ')}`);
+    brainSeaAdNote = `SEA-AD human cortical atlas (Gabitto 2024 Nature Neuroscience, CC BY 4.0): ${bParts.join('; ')}.`;
+  }
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -989,6 +1017,8 @@ export function computeTargetStressTest(
     multi_ancestry_clock_note: multiAncestryClockNote,
     telomere_note: telomereNote,
     muscle_sc_note: muscleScNote,
+    sasp_secretome_note: saspSecretomeNote,
+    brain_seaad_note: brainSeaAdNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

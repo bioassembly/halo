@@ -164,3 +164,15 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert cli_main(["--data-dir", str(out), "risk-check", "TERF1"]) == 0
     terf1_out = capsys.readouterr().out
     assert "Telomere length genetics:" in terf1_out
+
+    assert "sasp_secretome_proteomics" in client.sources()
+    assert "brain_vulnerable_neurons" in client.sources()
+    assert len(client.table("sasp-secretome-proteomics")) == 241
+    assert len(client.table("brain-vulnerable-neurons")) == 384
+    assert len(client.query_targets(sasp_secretome="core_sasp")) == 44
+    assert len(client.query_targets(brain_seaad="dual_depleted")) == 43
+    fr = client.discovery_frontier(min_lines=3, max_fails=0)
+    assert fr["summary"]["repurpose_total"] == 6 and fr["summary"]["novel_total"] >= 15
+    assert cli_main(["--data-dir", str(out), "frontier", "--markdown"]) == 0
+    fr_md = capsys.readouterr().out
+    assert "# HALO Human Aging Discovery Frontier Brief" in fr_md

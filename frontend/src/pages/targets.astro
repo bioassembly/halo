@@ -88,7 +88,66 @@ import { isPages, sitePath } from '../lib/site';
   .targets-page :global(.td-stress-high_risk) { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
   .targets-page :global(.td-stress-counts) { color: var(--subtle); font-weight: 500; }
   .targets-page :global(.td-stress-bar a) { margin-left: auto; font-weight: 600; }
+  .targets-page :global(.target-mode-tabs) {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px;
+    border-bottom: 1px solid var(--line); padding-bottom: 10px;
+  }
+  .targets-page :global(.target-mode-tabs button) {
+    padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: #fff; color: var(--subtle); font-weight: 600; font-size: .88rem; cursor: pointer;
+  }
+  .targets-page :global(.target-mode-tabs button[aria-selected="true"]) {
+    background: var(--selection); border-color: #b4d2dc; color: var(--link);
+  }
+  .targets-page :global(.frontier-panel) { display: grid; gap: 22px; }
+  .targets-page :global(.frontier-kpis) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+  }
+  .targets-page :global(.fr-kpi) {
+    padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    display: grid; gap: 4px;
+  }
+  .targets-page :global(.fr-kpi-val) { font-size: 1.55rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+  .targets-page :global(.fr-kpi-lbl) { font-size: .82rem; color: var(--subtle); font-weight: 600; }
+  .targets-page :global(.frontier-controls) {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px;
+    padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--wash);
+  }
+  .targets-page :global(.frontier-controls label) {
+    display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--subtle);
+  }
+  .targets-page :global(.frontier-actions) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: auto;
+  }
+  .targets-page :global(.fr-bridge-link) { font-size: .88rem; font-weight: 600; }
+  .targets-page :global(.frontier-section) {
+    border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 16px 18px;
+  }
+  .targets-page :global(.frontier-section h2) { margin: 0 0 4px; font-size: 1.12rem; }
+  .targets-page :global(.fr-lead) { margin: 0 0 12px; font-size: .88rem; color: var(--subtle); max-width: 78ch; }
+  .targets-page :global(.frontier-table) { font-size: .87rem; width: 100%; }
+  .targets-page :global(.frontier-table small) { display: block; font-weight: 400; font-size: .78rem; color: var(--subtle); margin-top: 2px; }
+  .targets-page :global(.fr-chips) { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .targets-page :global(.fr-chip) {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: .72rem;
+    background: #eef4f7; color: #244b5a; border: 1px solid #d7e5eb; font-weight: 500;
+  }
+  .targets-page :global(.fr-mod-badge) {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .78rem;
+    background: #f3f0ff; color: #4c1d95; border: 1px solid #ddd6fe; font-weight: 600;
+  }
+  .targets-page :global(.fr-gap-grid) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px;
+  }
+  .targets-page :global(.fr-gap-card) {
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fafcfd; display: grid; gap: 4px;
+  }
+  .targets-page :global(.fr-gap-card.fr-gap-missing) { background: #fffbf5; border-color: #fed7aa; }
+  .targets-page :global(.fr-gap-head) { display: flex; justify-content: space-between; align-items: start; gap: 8px; font-size: .88rem; }
+  .targets-page :global(.fr-gap-card small) { color: var(--subtle); font-size: .78rem; }
   @media (max-width: 680px) {
-    .targets-page :global(.target-table :is(th, td)) { font-size: .82rem; padding: 8px 6px; }
+    .targets-page :global(.target-table :is(th, td)),
+    .targets-page :global(.frontier-table :is(th, td)) { font-size: .82rem; padding: 8px 6px; }
+    .targets-page :global(.frontier-actions) { margin-left: 0; }
   }
 </style>

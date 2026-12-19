@@ -97,6 +97,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_dcmp.add_argument("a", help="First compound name or ChEMBL ID.")
     p_dcmp.add_argument("b", help="Second compound name or ChEMBL ID.")
     p_dcmp.add_argument("--markdown", action="store_true", help="Output the complete Markdown Head-to-Head Comparison Dossier.")
+
+    p_fr = sub.add_parser("frontier", help="Show Track 1 repurposing vs Track 2 un-drugged novel-drug human aging discovery frontier.")
+    p_fr.add_argument("--track", choices=["all", "repurpose", "novel"], default="all")
+    p_fr.add_argument("--max-fails", type=int, default=0)
+    p_fr.add_argument("--min-lines", type=int, default=3)
+    p_fr.add_argument("--limit", type=int, default=20)
+    p_fr.add_argument("--markdown", action="store_true", help="Output the complete Markdown Discovery Frontier Brief.")
     return parser
 
 
@@ -241,6 +248,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Telomere length genetics: {bp['telomere_note']}")
             if bp.get("muscle_sc_note"):
                 print(f"    Skeletal muscle single-cell: {bp['muscle_sc_note']}")
+            if bp.get("sasp_secretome_note"):
+                print(f"    Secreted SASP proteome: {bp['sasp_secretome_note']}")
+            if bp.get("brain_seaad_note"):
+                print(f"    Brain single-cell (SEA-AD): {bp['brain_seaad_note']}")
         return 0
 
     if args.command == "organ-balance":
@@ -349,6 +360,34 @@ def main(argv: list[str] | None = None) -> int:
                     f"  Combined 10-organ LINCS: {len(cl['combined_reverses'])} rev / {len(cl['combined_aggravates'])} agg "
                     f"(net {cl['combined_net']:+d}, SASP {cl['combined_senmayo_net']:+d})"
                 )
+        return 0
+
+    if args.command == "frontier":
+        res = client.discovery_frontier(
+            track=args.track,
+            max_fails=args.max_fails,
+            min_lines=args.min_lines,
+            limit=args.limit,
+        )
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+        elif args.markdown:
+            print(res["markdown"])
+        else:
+            s = res["summary"]
+            print(
+                f"Discovery Frontier [min_lines={args.min_lines}, max_fails={args.max_fails}]: "
+                f"Track 1 repurpose={s['repurpose_total']}, Track 2 novel={s['novel_total']}, "
+                f"hallmarks needing novel drugs={s['hallmarks_needing_novel_drugs']}/{s['total_hallmarks']}"
+            )
+            if res["repurpose_ready"]:
+                print("  Track 1 (Ready-to-Trial Repurposing):")
+                for r in res["repurpose_ready"]:
+                    print(f"    {r['symbol']:8s} {r['evidence_count']}/11 [{r['verdict']}] {r['indication_scope']}")
+            if res["novel_frontier"]:
+                print("  Track 2 (Un-drugged Novel-Drug Frontier):")
+                for r in res["novel_frontier"]:
+                    print(f"    {r['symbol']:8s} {r['evidence_count']}/11 [{r['verdict']}] {r['recommended_modality']}")
         return 0
 
     return 0

@@ -7,6 +7,7 @@ import json
 import urllib.request
 from pathlib import Path
 
+from halo_aging.discovery_frontier import compute_discovery_frontier
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from halo_aging.stress_test import stress_test_target
@@ -82,6 +83,8 @@ class HaloClient:
         plasma: str = "",
         telomere: str = "",
         muscle_sc: str = "",
+        sasp_secretome: str = "",
+        brain_seaad: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -269,6 +272,34 @@ class HaloClient:
                 continue
             if muscle_sc in ("stroma", "vascular", "immune") and muscle_sc.capitalize() not in (msc.get("compartments") or {}):
                 continue
+            ss = prof.get("sasp_secretome") or {}
+            if sasp_secretome == "any" and not ss:
+                continue
+            if sasp_secretome == "core_sasp" and not ss.get("core_sasp_3inducers"):
+                continue
+            if sasp_secretome == "exosome_up" and not ss.get("exosome_up"):
+                continue
+            if sasp_secretome == "secreted_up" and not (ss.get("n_up_conditions", 0) > 0):
+                continue
+            if sasp_secretome == "depleted" and ss.get("sasp_class") != "senescence_depleted":
+                continue
+            bs = prof.get("brain_seaad") or {}
+            if brain_seaad == "any" and not bs:
+                continue
+            if brain_seaad == "dual_enriched" and bs.get("neuron_vulnerability") != "dual_enriched":
+                continue
+            if brain_seaad == "dual_depleted" and bs.get("neuron_vulnerability") != "dual_depleted":
+                continue
+            if brain_seaad == "enriched" and bs.get("neuron_vulnerability") not in ("dual_enriched", "sst_or_pvalb_enriched"):
+                continue
+            if brain_seaad == "depleted" and bs.get("neuron_vulnerability") not in ("dual_depleted", "sst_or_pvalb_depleted"):
+                continue
+            if brain_seaad == "microglia_plaque" and not bs.get("is_microglia_plaque"):
+                continue
+            if brain_seaad == "interferon_brain" and not bs.get("is_interferon_brain"):
+                continue
+            if brain_seaad == "ad_gwas" and not bs.get("is_ad_gwas"):
+                continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
         return out
@@ -332,3 +363,20 @@ class HaloClient:
     def compare_drugs(self, compound_a: str, compound_b: str) -> dict:
         """Compare any two HALO compounds head-to-head with 3-pillar safety and combined organ balance."""
         return compare_drugs(self.cross_source(), compound_a, compound_b)
+
+    def discovery_frontier(
+        self,
+        *,
+        track: str = "all",
+        max_fails: int = 0,
+        min_lines: int = 3,
+        limit: int = 30,
+    ) -> dict:
+        """Compute Track 1 repurposing vs Track 2 un-drugged novel-drug aging discovery frontier."""
+        return compute_discovery_frontier(
+            self.cross_source(),
+            track=track,
+            max_fails=max_fails,
+            min_lines=min_lines,
+            limit=limit,
+        )
