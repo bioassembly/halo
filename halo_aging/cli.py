@@ -237,6 +237,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Clonal hematopoiesis (CHIP): {bp['chip_note']}")
             if bp.get("multi_ancestry_clock_note"):
                 print(f"    Multi-ancestry organ clock: {bp['multi_ancestry_clock_note']}")
+            if bp.get("telomere_note"):
+                print(f"    Telomere length genetics: {bp['telomere_note']}")
+            if bp.get("muscle_sc_note"):
+                print(f"    Skeletal muscle single-cell: {bp['muscle_sc_note']}")
         return 0
 
     if args.command == "organ-balance":

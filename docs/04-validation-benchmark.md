@@ -288,6 +288,24 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | **FGF21** | Liver | 0.10 | 0.06 | 0.06 | Yes (new) |
 | **MMP9** | Immune | 0.10 | 0.10 | 0.14 | No (shared) |
 
+### 6K. Causal Human Telomere Length Genetics (Codd 2021, UKB N=472,174) & Single-Cell Skeletal Muscle Aging (Kedlian 2024)
+
+- **Human leukocyte telomere length genetics (Codd et al., *Nature Genetics* 2021, DOI `10.1038/s41588-021-00944-6`, CC BY 4.0):** **31** HALO core aging genes mapped to UK Biobank N=472,174 LTL GWAS sentinels, fine-mapped causal loci (**26** prioritized), and N=200k rare-variant LoF exome burden (**8** genes at p < 0.05: **4** lengthening / cancer-risk vs. **4** shortening / CAD-cirrhosis risk).
+
+| HALO gene | UKB N=200k rare-LoF beta (SD LTL) | p-value | Carriers | Tier | Pleiotropy warning |
+|---|---:|---:|---:|---|---|
+| **TERF1** | +1.401 | 1.93e-12 | 25 | `bonferroni` | Cancer-lengthening risk |
+| **TERT** | -1.188 | 2.76e-11 | 41 | `bonferroni` | Attrition / CAD-fibrosis risk |
+| **ATM** | -0.263 | 3.18e-10 | 773 | `bonferroni` | Attrition / CAD-fibrosis risk |
+| **SAMHD1** | +0.582 | 8.57e-08 | 84 | `bonferroni` | Cancer-lengthening risk |
+| **POT1** | +1.015 | 1.81e-07 | 27 | `bonferroni` | Cancer-lengthening risk |
+| **PML** | +0.619 | 1.89e-03 | 26 | `nominal` | Cancer-lengthening risk |
+| **TP53** | -0.424 | 5.33e-03 | 47 | `nominal` | Attrition / CAD-fibrosis risk |
+| **TYMS** | -0.758 | 1.98e-02 | 32 | `nominal` | Attrition / CAD-fibrosis risk |
+
+- **Human skeletal muscle single-cell aging atlas (Kedlian et al., *Nature Aging* 2024, DOI `10.1038/s43587-024-00613-3`, CC BY 4.0):** **605** of 1,060 HALO aging genes show significant aging differential expression (**524** scRNA, **341** snRNA) across human muscle compartments: **119** MuSC stem cells, **217** myofibers, and **56** NMJ/MTJ/Schwann cells.
+- **Bulk-vs-single-cell resolution gap:** Of **605** single-cell/single-nucleus muscle aging genes, only **37** appear in bulk GTEx v8 skeletal-muscle aging DEGs (**50** total bulk muscle genes); **568 (93.9%)** are resolved exclusively at single-cell or single-nucleus resolution.
+
 ## Reproducing This Report
 
 ```bash

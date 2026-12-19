@@ -956,6 +956,10 @@ export function computeGeneSetEnrichment(
       ['shen_crest_60', 'Age ~60 late-life aging wave (Shen 2024 Crest 2)', (p: GeneProfile) => Boolean(p.aging_wave?.crest_60)],
       ['shen_rapid_rise_60', 'Age-60 rapid-rise clusters 2 & 5 (Shen 2024)', (p: GeneProfile) => p.aging_wave?.trajectory_pattern === 'rapid_rise_60'],
       ['centenarian_youth', 'Youth-preserved in 100+y centenarians (SWISS100)', (p: GeneProfile) => p.centenarian_proteome?.centenarian_class === 'youth_preserved'],
+      ['codd_telomere', 'Causal human telomere length genetics (Codd 2021 N=472k)', (p: GeneProfile) => Boolean(p.telomere_genetics)],
+      ['kedlian_musc', 'Human MuSC muscle stem cell aging (Kedlian 2024)', (p: GeneProfile) => Boolean(p.muscle_sc?.musc_direction)],
+      ['kedlian_myofibers', 'Human skeletal myofiber aging (Kedlian 2024)', (p: GeneProfile) => Boolean(p.muscle_sc?.myofiber_direction)],
+      ['kedlian_nmj', 'Human muscle NMJ / Schwann aging (Kedlian 2024)', (p: GeneProfile) => Boolean(p.muscle_sc?.nmj_changed)],
     ] as const
   ).map(([id, name, cond]) => {
     const bg = Object.entries(profiles).filter(([, p]) => cond(p)).map(([e]) => e);
@@ -1725,6 +1729,26 @@ export function computeMultiOmicEnrichment(
       id: 'centenarian_youth',
       name: 'Youth-preserved in 100+y centenarians (SWISS100)',
       test: p => p.centenarian_proteome?.centenarian_class === 'youth_preserved',
+    },
+    {
+      id: 'codd_telomere',
+      name: 'Causal human telomere length genetics (Codd 2021 N=472k)',
+      test: p => Boolean(p.telomere_genetics),
+    },
+    {
+      id: 'kedlian_musc',
+      name: 'Human MuSC muscle stem cell aging (Kedlian 2024)',
+      test: p => Boolean(p.muscle_sc?.musc_direction),
+    },
+    {
+      id: 'kedlian_myofibers',
+      name: 'Human skeletal myofiber aging (Kedlian 2024)',
+      test: p => Boolean(p.muscle_sc?.myofiber_direction),
+    },
+    {
+      id: 'kedlian_nmj',
+      name: 'Human muscle NMJ / Schwann aging (Kedlian 2024)',
+      test: p => Boolean(p.muscle_sc?.nmj_changed),
     },
   ];
 

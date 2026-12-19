@@ -80,6 +80,8 @@ class HaloClient:
         centenarian: str = "",
         chip: str = "",
         plasma: str = "",
+        telomere: str = "",
+        muscle_sc: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -244,6 +246,28 @@ class HaloClient:
             if plasma == "protage" and not pb.get("protage"):
                 continue
             if plasma == "multi_ancestry_clock" and not (mac.get("in_organ_clock") or mac.get("in_organismal_clock")):
+                continue
+            tg = prof.get("telomere_genetics") or {}
+            if telomere == "any" and not tg:
+                continue
+            if telomere == "causal_prioritized" and not tg.get("causal_prioritized"):
+                continue
+            if telomere == "rare_lof" and tg.get("rare_lof_sig") not in ("bonferroni", "nominal"):
+                continue
+            if telomere == "cancer_lengthening" and tg.get("pleiotropy_flag") != "cancer_lengthening_risk":
+                continue
+            if telomere == "attrition_shortening" and tg.get("pleiotropy_flag") != "attrition_cad_fibrosis_risk":
+                continue
+            msc = prof.get("muscle_sc") or {}
+            if muscle_sc == "any" and not msc:
+                continue
+            if muscle_sc == "musc" and not msc.get("musc_direction"):
+                continue
+            if muscle_sc == "myofibers" and not msc.get("myofiber_direction"):
+                continue
+            if muscle_sc == "nmj" and not msc.get("nmj_changed"):
+                continue
+            if muscle_sc in ("stroma", "vascular", "immune") and muscle_sc.capitalize() not in (msc.get("compartments") or {}):
                 continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))

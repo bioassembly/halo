@@ -202,6 +202,16 @@ const formats = [
         <td><a href={isPages ? sitePath('data/multi-ancestry-organ-clocks.tsv') : sitePath('api/v1/export/cross-source/multi-ancestry-organ-clocks.tsv')} download="multi-ancestry-organ-clocks.tsv">multi-ancestry-organ-clocks.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Human leukocyte telomere length genetics (Codd 2021 UKB N=472,174)</th>
+        <td>31 HALO aging genes mapped to Codd et al. (Nature Genetics 2021, UK Biobank N=472,174, CC BY 4.0): 26 fine-mapped causal LTL genes, 23 GWAS sentinels, and 8 UKB N=200k rare-LoF exome burden genes separating cancer-lengthening risk (TERF1, SAMHD1, POT1, PML) from attrition-CAD/fibrosis risk (TERT, ATM, TP53, TYMS).</td>
+        <td><a href={isPages ? sitePath('data/telomere-genetics.tsv') : sitePath('api/v1/export/cross-source/telomere-genetics.tsv')} download="telomere-genetics.tsv">telomere-genetics.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human skeletal muscle single-cell aging atlas (Kedlian 2024)</th>
+        <td>605 of 1,060 HALO aging genes with significant single-cell (524) or single-nucleus (341; 260 in both) aging differential expression across 17 human donors aged 15-75 (Nature Aging 2024, CC BY 4.0): Myofibers (217), Stroma (243), Immune (290), Vascular (216), MuSC stem cells (119), and NMJ/MTJ/Schwann (56).</td>
+        <td><a href={isPages ? sitePath('data/muscle-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/muscle-single-cell-aging.tsv')} download="muscle-single-cell-aging.tsv">muscle-single-cell-aging.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

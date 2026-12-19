@@ -66,6 +66,8 @@ export interface StressTestBlueprint {
   centenarian_note?: string | null;
   chip_note?: string | null;
   multi_ancestry_clock_note?: string | null;
+  telomere_note?: string | null;
+  muscle_sc_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -909,6 +911,34 @@ export function computeTargetStressTest(
       : '';
     multiAncestryClockNote = `Wang 2026 Nature Aging multi-ancestry plasma clocks (N=48,393 across UKB, CKB, NHS): ${mcParts.join(' and ')}${pc1Txt}.`;
   }
+  const tg = prof.telomere_genetics;
+  let telomereNote: string | null = null;
+  if (tg) {
+    const tgParts: string[] = [];
+    if ((tg.rare_lof_sig === 'bonferroni' || tg.rare_lof_sig === 'nominal') && tg.rare_lof_beta != null && tg.rare_lof_p != null) {
+      const sigLbl = tg.rare_lof_sig === 'bonferroni' ? 'Bonferroni-significant' : 'nominal';
+      tgParts.push(
+        `${sigLbl} UKB N=200k rare-LoF burden (${tg.rare_lof_beta >= 0 ? '+' : ''}${tg.rare_lof_beta.toFixed(3)} SD LTL, p=${fmtExp2(tg.rare_lof_p)}, ${tg.rare_lof_carriers} carriers)`,
+      );
+    }
+    if (tg.causal_prioritized) tgParts.push('fine-mapped causal LTL locus');
+    else if (tg.gwas_sentinel) tgParts.push('genome-wide LTL sentinel locus');
+    if (tg.eqtl_strong_tissues > 0) tgParts.push(`strong eQTL coloc in ${tg.eqtl_strong_tissues} tissues`);
+    const pleioWarn = tg.pleiotropy_flag === 'cancer_lengthening_risk'
+      ? ' Inhibiting mimics telomere-lengthening human LoF; monitor proliferative cancer/CHIP pleiotropy (Codd 2021 N=437k MR +1 SD LTL: sarcoma OR 2.52, thyroid OR 2.39, kidney OR 2.12, leukaemia OR 1.86, melanoma OR 1.56).'
+      : tg.pleiotropy_flag === 'attrition_cad_fibrosis_risk'
+        ? ' Inhibiting mimics telomere-shortening human LoF; monitor telomere attrition, coronary artery disease (MR OR 0.87 per +1 SD LTL) and cirrhosis/fibrosis risk (MR OR 0.79 per +1 SD LTL).'
+        : ' Track leukocyte telomere length (LTL) as a human pharmacodynamic/safety biomarker.';
+    telomereNote = `Codd 2021 Nature Genetics telomere genetics (UKB N=472,174): ${tgParts.join('; ')}.${pleioWarn}`;
+  }
+  const msc = prof.muscle_sc;
+  let muscleScNote: string | null = null;
+  if (msc) {
+    const compTxt = Object.entries(msc.compartments || {}).map(([k, v]) => `${k} (${v})`).join(', ');
+    const nmjTxt = msc.nmj_changed ? '; includes NMJ/MTJ/Schwann aging shift' : '';
+    const topTxt = (msc.top_celltypes || []).slice(0, 3).join('; ');
+    muscleScNote = `Kedlian 2024 Nature Aging human skeletal muscle single-cell atlas (${msc.n_sc_celltypes} scRNA, ${msc.n_sn_celltypes} snRNA cell types): ${compTxt}${nmjTxt} (top: ${topTxt}).`;
+  }
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -957,6 +987,8 @@ export function computeTargetStressTest(
     centenarian_note: centenarianNote,
     chip_note: chipNote,
     multi_ancestry_clock_note: multiAncestryClockNote,
+    telomere_note: telomereNote,
+    muscle_sc_note: muscleScNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

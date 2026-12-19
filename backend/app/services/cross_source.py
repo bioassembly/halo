@@ -61,6 +61,8 @@ CROSS_SOURCE_TABLES = (
     "chip-clonal-hematopoiesis",
     "drug-senolytic-ground-truth",
     "multi-ancestry-organ-clocks",
+    "telomere-genetics",
+    "muscle-single-cell-aging",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1519,6 +1521,75 @@ def _multi_ancestry_organ_clocks_data() -> tuple[dict[str, dict], list[dict]]:
     return by_entrez, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _telomere_genetics_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Codd et al. (Nature Genetics 2021, UK Biobank N=472,174, CC BY 4.0) leukocyte telomere genetics."""
+    manifest = source_manifest()
+    meta = manifest.get("telomere_genetics")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        by_symbol[sym] = {
+            "locus_ids": [x for x in (row.get("locus_ids") or "").split(";") if x],
+            "sentinel_rsids": [x for x in (row.get("sentinel_rsids") or "").split(";") if x],
+            "gwas_sentinel": row.get("gwas_sentinel") == "1",
+            "causal_prioritized": row.get("causal_prioritized") == "1",
+            "evidence_tiers": [x for x in (row.get("evidence_tiers") or "").split(";") if x],
+            "vep_impact": [x for x in (row.get("vep_impact") or "").split(";") if x],
+            "eqtl_strong_tissues": int(row["eqtl_strong_tissues"]) if (row.get("eqtl_strong_tissues") or "").strip() else 0,
+            "best_gwas_beta": round(float(row["best_gwas_beta"]), 4) if (row.get("best_gwas_beta") or "").strip() else None,
+            "best_gwas_p": float(row["best_gwas_p"]) if (row.get("best_gwas_p") or "").strip() else None,
+            "rare_lof_beta": round(float(row["rare_lof_beta"]), 3) if (row.get("rare_lof_beta") or "").strip() else None,
+            "rare_lof_p": float(row["rare_lof_p"]) if (row.get("rare_lof_p") or "").strip() else None,
+            "rare_lof_sig": row.get("rare_lof_sig") or "not_tested",
+            "rare_lof_carriers": int(row["rare_lof_carriers"]) if (row.get("rare_lof_carriers") or "").strip() else 0,
+            "lof_direction": row.get("lof_direction") or None,
+            "pleiotropy_flag": row.get("pleiotropy_flag") or "telomere_regulator",
+        }
+    return by_symbol, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _muscle_single_cell_aging_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Kedlian et al. (Nature Aging 2024, CC BY 4.0) Human Skeletal Muscle Aging Atlas sc/snRNA-seq DEGs."""
+    manifest = source_manifest()
+    meta = manifest.get("muscle_single_cell_aging")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        comps: dict[str, str] = {}
+        for part in (row.get("compartments") or "").split(";"):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                comps[k.strip()] = v.strip()
+        by_symbol[sym] = {
+            "n_sc_celltypes": int(row.get("n_sc_celltypes") or 0),
+            "n_sn_celltypes": int(row.get("n_sn_celltypes") or 0),
+            "n_total_hits": int(row.get("n_total_hits") or 0),
+            "n_up": int(row.get("n_up") or 0),
+            "n_down": int(row.get("n_down") or 0),
+            "consensus_direction": row.get("consensus_direction") or "mixed",
+            "compartments": comps,
+            "musc_direction": row.get("musc_direction") or None,
+            "myofiber_direction": row.get("myofiber_direction") or None,
+            "nmj_changed": row.get("nmj_changed") == "1",
+            "top_celltypes": [x for x in (row.get("top_celltypes") or "").split(";") if x],
+            "max_abs_log2fc": round(float(row["max_abs_log2fc"]), 4) if (row.get("max_abs_log2fc") or "").strip() else 0.0,
+            "max_ltsr": round(float(row["max_ltsr"]), 4) if (row.get("max_ltsr") or "").strip() else 0.0,
+        }
+    return by_symbol, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2241,6 +2312,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     chip_map, chip_raw = _chip_clonal_hematopoiesis_data()
     drug_senolytic_map, drug_senolytic_raw = _drug_senolytic_data()
     multi_clock_map, multi_clock_raw = _multi_ancestry_organ_clocks_data()
+    telomere_map, telomere_raw = _telomere_genetics_data()
+    muscle_sc_map, muscle_sc_raw = _muscle_single_cell_aging_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2345,6 +2418,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["centenarian_proteome"] = centenarian_map.get(entrez)
         prof["chip"] = chip_map.get(entrez)
         prof["multi_ancestry_clock"] = multi_clock_map.get(entrez)
+        prof["telomere_genetics"] = telomere_map.get(prof["symbol"].upper())
+        prof["muscle_sc"] = muscle_sc_map.get(prof["symbol"].upper())
         prof["layer_count"] = layer_count
 
     return {
@@ -2634,6 +2709,25 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "organismal_clock_proteins": sum(1 for v in multi_clock_map.values() if v["in_organismal_clock"]),
                 "any_clock_proteins": sum(1 for v in multi_clock_map.values() if v["in_organ_clock"] or v["in_organismal_clock"]),
                 "cross_ancestry_pc1": sum(1 for v in multi_clock_map.values() if len(v["cohorts_measured"]) == 3),
+            },
+            "telomere_genetics": {
+                "release": manifest["telomere_genetics"]["build"],
+                "license": manifest["telomere_genetics"]["license"],
+                "genes": len(telomere_raw),
+                "causal_prioritized": sum(1 for v in telomere_map.values() if v["causal_prioritized"]),
+                "rare_lof_sig": sum(1 for v in telomere_map.values() if v["rare_lof_sig"] in ("bonferroni", "nominal")),
+                "cancer_lengthening": sum(1 for v in telomere_map.values() if v["pleiotropy_flag"] == "cancer_lengthening_risk"),
+                "attrition_shortening": sum(1 for v in telomere_map.values() if v["pleiotropy_flag"] == "attrition_cad_fibrosis_risk"),
+            },
+            "muscle_single_cell_aging": {
+                "release": manifest["muscle_single_cell_aging"]["build"],
+                "license": manifest["muscle_single_cell_aging"]["license"],
+                "genes": len(muscle_sc_raw),
+                "sc_genes": sum(1 for v in muscle_sc_map.values() if v["n_sc_celltypes"] > 0),
+                "sn_genes": sum(1 for v in muscle_sc_map.values() if v["n_sn_celltypes"] > 0),
+                "musc_genes": sum(1 for v in muscle_sc_map.values() if v["musc_direction"]),
+                "myofiber_genes": sum(1 for v in muscle_sc_map.values() if v["myofiber_direction"]),
+                "nmj_genes": sum(1 for v in muscle_sc_map.values() if v["nmj_changed"]),
             },
         },
         "processes": processes,
@@ -3366,6 +3460,10 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         ("shen_crest_60", "Age ~60 late-life aging wave (Shen 2024 Crest 2)", lambda p: bool((p.get("aging_wave") or {}).get("crest_60"))),
         ("shen_rapid_rise_60", "Age-60 rapid-rise clusters 2 & 5 (Shen 2024)", lambda p: (p.get("aging_wave") or {}).get("trajectory_pattern") == "rapid_rise_60"),
         ("centenarian_youth", "Youth-preserved in 100+y centenarians (SWISS100)", lambda p: (p.get("centenarian_proteome") or {}).get("centenarian_class") == "youth_preserved"),
+        ("codd_telomere", "Causal human telomere length genetics (Codd 2021 N=472k)", lambda p: bool(p.get("telomere_genetics"))),
+        ("kedlian_musc", "Human MuSC muscle stem cell aging (Kedlian 2024)", lambda p: bool((p.get("muscle_sc") or {}).get("musc_direction"))),
+        ("kedlian_myofibers", "Human skeletal myofiber aging (Kedlian 2024)", lambda p: bool((p.get("muscle_sc") or {}).get("myofiber_direction"))),
+        ("kedlian_nmj", "Human muscle NMJ / Schwann aging (Kedlian 2024)", lambda p: bool((p.get("muscle_sc") or {}).get("nmj_changed"))),
     ):
         bg_set = {e for e, p in profiles.items() if sw_cond(p)}
         ov_ids = matched_entrez & bg_set
@@ -4370,6 +4468,34 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["entrez"], r["symbol"], r["organ_enrichment"], r["in_organ_clock"], r["in_organismal_clock"],
                 r["clock_organs"], r["pc1_organ"], r["pc1_ukb"], r["pc1_ckb"], r["pc1_nhs"], r["cohorts_measured"],
             ])
+    elif table == "telomere-genetics":
+        _, raw_rows = _telomere_genetics_data()
+        writer.writerow([
+            "gene_symbol", "locus_ids", "sentinel_rsids", "gwas_sentinel", "causal_prioritized",
+            "evidence_tiers", "vep_impact", "eqtl_strong_tissues", "best_gwas_beta", "best_gwas_p",
+            "rare_lof_beta", "rare_lof_p", "rare_lof_sig", "rare_lof_carriers",
+            "lof_direction", "pleiotropy_flag", "source_doi",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["gene_symbol"], r["locus_ids"], r["sentinel_rsids"], r["gwas_sentinel"], r["causal_prioritized"],
+                r["evidence_tiers"], r["vep_impact"], r["eqtl_strong_tissues"], r["best_gwas_beta"], r["best_gwas_p"],
+                r["rare_lof_beta"], r["rare_lof_p"], r["rare_lof_sig"], r["rare_lof_carriers"],
+                r["lof_direction"], r["pleiotropy_flag"], r["source_doi"],
+            ])
+    elif table == "muscle-single-cell-aging":
+        _, raw_rows = _muscle_single_cell_aging_data()
+        writer.writerow([
+            "gene_symbol", "n_sc_celltypes", "n_sn_celltypes", "n_total_hits", "n_up", "n_down",
+            "consensus_direction", "compartments", "musc_direction", "myofiber_direction",
+            "nmj_changed", "top_celltypes", "max_abs_log2fc", "max_ltsr", "source_doi",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["gene_symbol"], r["n_sc_celltypes"], r["n_sn_celltypes"], r["n_total_hits"], r["n_up"], r["n_down"],
+                r["consensus_direction"], r["compartments"], r["musc_direction"], r["myofiber_direction"],
+                r["nmj_changed"], r["top_celltypes"], r["max_abs_log2fc"], r["max_ltsr"], r["source_doi"],
+            ])
     return buf.getvalue()
 
 
@@ -4414,6 +4540,8 @@ def filter_targets(
     aging_wave: str = "",
     centenarian: str = "",
     chip: str = "",
+    telomere: str = "",
+    muscle_sc: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -4706,6 +4834,28 @@ def filter_targets(
         if chip == "somatic_driver" and not (ch and ch["somatic_carriers"] > 0):
             continue
         if chip == "germline_prioritized" and not (ch and (ch["magma_gw_sig"] or ch["st31_prioritized"])):
+            continue
+        tg = prof.get("telomere_genetics")
+        if telomere == "any" and not tg:
+            continue
+        if telomere == "causal_prioritized" and not (tg and tg["causal_prioritized"]):
+            continue
+        if telomere == "rare_lof" and not (tg and tg["rare_lof_sig"] in ("bonferroni", "nominal")):
+            continue
+        if telomere == "cancer_lengthening" and not (tg and tg["pleiotropy_flag"] == "cancer_lengthening_risk"):
+            continue
+        if telomere == "attrition_shortening" and not (tg and tg["pleiotropy_flag"] == "attrition_cad_fibrosis_risk"):
+            continue
+        msc = prof.get("muscle_sc")
+        if muscle_sc == "any" and not msc:
+            continue
+        if muscle_sc == "musc" and not (msc and msc["musc_direction"]):
+            continue
+        if muscle_sc == "myofibers" and not (msc and msc["myofiber_direction"]):
+            continue
+        if muscle_sc == "nmj" and not (msc and msc["nmj_changed"]):
+            continue
+        if muscle_sc in ("stroma", "vascular", "immune") and not (msc and muscle_sc.capitalize() in msc["compartments"]):
             continue
         if needle and not any(
             needle in str(val).casefold()

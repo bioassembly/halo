@@ -154,3 +154,13 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert cli_main(["--data-dir", str(out), "drug-compare", "dexamethasone", "doxycycline", "--markdown"]) == 0
     cmp_md = capsys.readouterr().out
     assert "# HALO Head-to-Head Human Drug Comparison:" in cmp_md
+
+    assert "telomere_genetics" in client.sources()
+    assert "muscle_single_cell_aging" in client.sources()
+    assert len(client.table("telomere-genetics")) == 31
+    assert len(client.table("muscle-single-cell-aging")) == 605
+    assert len(client.query_targets(telomere="rare_lof")) == 8
+    assert len(client.query_targets(muscle_sc="musc")) == 119
+    assert cli_main(["--data-dir", str(out), "risk-check", "TERF1"]) == 0
+    terf1_out = capsys.readouterr().out
+    assert "Telomere length genetics:" in terf1_out

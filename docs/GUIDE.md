@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 39 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, Smer-Barreto 2023 experimental senolytic ground truth, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Li 2025 single-cell immune aging clocks (5 human lineages), Shen 2024 Age ~44 & ~60 nonlinear aging waves, SWISS100 human centenarian plasma proteomics, Wang 2026 multi-ancestry organ proteomic clocks (N=48,393), Kar 2022 UK Biobank clonal hematopoiesis (CHIP) drivers, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 41 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, Smer-Barreto 2023 experimental senolytic ground truth, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Kedlian 2024 human skeletal muscle single-cell aging, Li 2025 single-cell immune aging clocks (5 human lineages), Shen 2024 Age ~44 & ~60 nonlinear aging waves, SWISS100 human centenarian plasma proteomics, Wang 2026 multi-ancestry organ proteomic clocks (N=48,393), Codd 2021 UK Biobank telomere length genetics (N=472,174), Kar 2022 UK Biobank clonal hematopoiesis (CHIP) drivers, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -145,7 +145,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 39 data sources in plain English
+## 4. All 41 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -196,6 +196,8 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Clonal Hematopoiesis CHIP Guard (Kar 2022 UKB N=200,453) | 29 | Somatic CHIP driver carrier counts and median VAF (16 HALO genes including DNMT3A, PPM1D, TP53, ATM, SRSF2, JAK2) plus prioritized germline CHIP susceptibility loci (TERT, ATM, PARP1, CCND3) flagging clone-expansion risk in older trial participants. |
 | Experimental Senolytic Ground Truth (Smer-Barreto 2023) | 280 | Experimental senolytic screening corpus separating 13 peer-reviewed senolytics, 8 patent-claimed senolytics, and 259 tested background negatives across HALO drug registries. |
 | Multi-Ancestry Organ Proteomic Clocks (Wang 2026 N=48,393) | 284 | Multi-ancestry organ plasma aging clocks across UK Biobank, China Kadoorie Biobank, and Nurses' Health Study (29 clock proteins including 15 organ-specific and 19 three-continent PC1 loadings). |
+| Telomere Length Genetics (Codd 2021 UKB N=472,174) | 31 | UK Biobank LTL GWAS sentinels, fine-mapped causal loci (26), and N=200k rare-LoF exome burden genes (8) separating cancer-lengthening risk (`TERF1`, `SAMHD1`, `POT1`, `PML`) from attrition-CAD/fibrosis risk (`TERT`, `ATM`, `TP53`, `TYMS`). |
+| Human Skeletal Muscle Single-Cell Aging Atlas (Kedlian 2024) | 605 | Single-cell (524) and single-nucleus (341) aging differential expression across 17 human donors aged 15-75: MuSC stem cells (119), myofibers (217), NMJ/MTJ/Schwann (56), stroma (243), vascular (216), and immune (290). |
 | Open Targets Age-Related Disease Proxies (26.09) | 1,155 | Strictly human genetic and clinical trial links across 559 genes and 12 major age-related diseases. |
 | Open Targets / GTEx Organ Expression (26.09) | 1,058 | Adult human baseline median TPM across 10 aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin). |
 | Human Protein Atlas Single-Cell (26.0) | 1,058 | Single-cell expression across 155 primary human cell types, Tau specificity, and toxicity-sensitive cell baselines. |

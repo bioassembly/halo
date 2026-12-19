@@ -701,6 +701,16 @@ export default function OrganAgingWorkbench() {
               </div>
             )}
 
+            {activeOrgan.key === 'muscle' && cross?.sources?.muscle_single_cell_aging && (
+              <div className="organ-strip">
+                <strong>Kedlian 2024 human skeletal muscle single-cell aging atlas:</strong>{' '}
+                {cross.sources.muscle_single_cell_aging.genes} HALO genes ({cross.sources.muscle_single_cell_aging.sc_genes} scRNA, {cross.sources.muscle_single_cell_aging.sn_genes} snRNA):{' '}
+                <a href={sitePath('targets/?muscle_sc=musc')}>{cross.sources.muscle_single_cell_aging.musc_genes} MuSC stem cells</a>,{' '}
+                <a href={sitePath('targets/?muscle_sc=myofibers')}>{cross.sources.muscle_single_cell_aging.myofiber_genes} myofibers</a>,{' '}
+                <a href={sitePath('targets/?muscle_sc=nmj')}>{cross.sources.muscle_single_cell_aging.nmj_genes} NMJ/MTJ/Schwann</a>.
+              </div>
+            )}
+
             {activeOrganDrugs.length > 0 && (
               <details className="organ-drugs-box" open>
                 <summary>

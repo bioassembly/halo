@@ -500,6 +500,40 @@ export interface MultiAncestryClockProfile {
   cohorts_measured: string[];
 }
 
+export interface TelomereGeneticsProfile {
+  locus_ids: string[];
+  sentinel_rsids: string[];
+  gwas_sentinel: boolean;
+  causal_prioritized: boolean;
+  evidence_tiers: string[];
+  vep_impact: string[];
+  eqtl_strong_tissues: number;
+  best_gwas_beta: number | null;
+  best_gwas_p: number | null;
+  rare_lof_beta: number | null;
+  rare_lof_p: number | null;
+  rare_lof_sig: 'bonferroni' | 'nominal' | 'tested_ns' | 'not_tested' | string;
+  rare_lof_carriers: number;
+  lof_direction: 'lengthens' | 'shortens' | null;
+  pleiotropy_flag: 'cancer_lengthening_risk' | 'attrition_cad_fibrosis_risk' | 'telomere_regulator' | string;
+}
+
+export interface MuscleSingleCellProfile {
+  n_sc_celltypes: number;
+  n_sn_celltypes: number;
+  n_total_hits: number;
+  n_up: number;
+  n_down: number;
+  consensus_direction: 'up' | 'down' | 'mixed' | string;
+  compartments: Record<string, string>;
+  musc_direction: 'up' | 'down' | 'mixed' | null;
+  myofiber_direction: 'up' | 'down' | 'mixed' | null;
+  nmj_changed: boolean;
+  top_celltypes: string[];
+  max_abs_log2fc: number;
+  max_ltsr: number;
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -605,6 +639,8 @@ export interface GeneProfile {
   centenarian_proteome?: CentenarianProteomeProfile | null;
   chip?: ChipProfile | null;
   multi_ancestry_clock?: MultiAncestryClockProfile | null;
+  telomere_genetics?: TelomereGeneticsProfile | null;
+  muscle_sc?: MuscleSingleCellProfile | null;
   layer_count?: number;
 }
 
@@ -770,6 +806,8 @@ export interface CrossSourceIndex {
     chip_clonal_hematopoiesis?: { release: string; license: string; genes: number; somatic_drivers: number; germline_gw_sig: number };
     drug_senolytic_ground_truth?: { release: string; license: string; compounds: number; peer_reviewed: number; patent_claimed: number; screened_negatives: number };
     multi_ancestry_organ_clocks?: { release: string; license: string; genes: number; organ_clock_proteins: number; organismal_clock_proteins: number; any_clock_proteins: number; cross_ancestry_pc1: number };
+    telomere_genetics?: { release: string; license: string; genes: number; causal_prioritized: number; rare_lof_sig: number; cancer_lengthening: number; attrition_shortening: number };
+    muscle_single_cell_aging?: { release: string; license: string; genes: number; sc_genes: number; sn_genes: number; musc_genes: number; myofiber_genes: number; nmj_genes: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];

@@ -778,7 +778,14 @@ export default function EntityIsland() {
                 {cl.top_drugs.length > 0 && (
                   <div className="chip-list" aria-label="Top clinical drugs">
                     {cl.top_drugs.map(d => (
-                      <span key={d.id} className="soft-chip">{d.name} ({formatStage(d.stage)})</span>
+                      <a
+                        key={d.id}
+                        className="soft-chip"
+                        href={sitePath(`organs/?view=balance&drug=${encodeURIComponent(d.name)}`)}
+                        title="Open human translational drug scorecard"
+                      >
+                        {d.name} ({formatStage(d.stage)})
+                      </a>
                     ))}
                   </div>
                 )}
@@ -1301,6 +1308,16 @@ export default function EntityIsland() {
                   <strong>Multi-ancestry organ plasma clock (Wang 2026 N=48,393):</strong> {stressResult.blueprint.multi_ancestry_clock_note}
                 </p>
               )}
+              {stressResult.blueprint.telomere_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}>
+                  <strong>Telomere length genetics &amp; cancer/CAD pleiotropy (Codd 2021 N=472,174):</strong> {stressResult.blueprint.telomere_note}
+                </p>
+              )}
+              {stressResult.blueprint.muscle_sc_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#f0fdfa', borderColor: '#99f6e4', color: '#115e59' }}>
+                  <strong>Human skeletal muscle single-cell aging (Kedlian 2024):</strong> {stressResult.blueprint.muscle_sc_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.
@@ -1317,7 +1334,7 @@ export default function EntityIsland() {
                           ? stressResult.blueprint.recommended_repurposing_drugs.map((d, idx) => (
                             <span key={d.compound}>
                               {idx > 0 && ', '}
-                              <a href={sitePath(`cascade/?compound=${encodeURIComponent(d.compound)}`)}>{d.compound}</a> ({formatStage(d.max_stage)})
+                              <a href={sitePath(`cascade/?compound=${encodeURIComponent(d.compound)}`)}>{d.compound}</a>{' ('}<a href={sitePath(`organs/?view=balance&drug=${encodeURIComponent(d.compound)}`)}>Scorecard</a>{', '}{formatStage(d.max_stage)}{')'}
                             </span>
                           ))
                           : 'None matching direction in ChEMBL'}

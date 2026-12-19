@@ -1,0 +1,32 @@
+gene_symbol	locus_ids	sentinel_rsids	gwas_sentinel	causal_prioritized	evidence_tiers	vep_impact	eqtl_strong_tissues	best_gwas_beta	best_gwas_p	rare_lof_beta	rare_lof_p	rare_lof_sig	rare_lof_carriers	lof_direction	pleiotropy_flag	source_doi
+APOE	125	rs429358	1	1	causal_prioritized;vep_moderate;gwas_sentinel	MODERATE	0	-0.0170	1.400e-10	-0.005	9.582e-01	tested_ns	96		telomere_regulator	10.1038/s41588-021-00944-6
+ATM	71	rs141379009;rs611646	1	1	rare_lof_bonferroni;causal_prioritized;functional_candidate;vep_moderate;gwas_sentinel	MODERATE	0	0.0620	2.200e-18	-0.263	3.180e-10	bonferroni	773	shortens	attrition_cad_fibrosis_risk	10.1038/s41588-021-00944-6
+ATRX	135	rs34014897	1	1	causal_prioritized;functional_candidate;gwas_sentinel		0	0.0110	4.900e-10	0.100	4.594e-01	tested_ns	52		telomere_regulator	10.1038/s41588-021-00944-6
+BRCA1	112	rs62079650	1	1	causal_prioritized;functional_candidate;gwas_sentinel		0	0.0170	4.600e-09	0.027	7.881e-01	tested_ns	99		telomere_regulator	10.1038/s41588-021-00944-6
+CEBPA	124	rs4530278	1	0	gwas_sentinel		0	-0.0140	3.300e-12			not_tested	0		telomere_regulator	10.1038/s41588-021-00944-6
+DKC1	137	rs4898396	1	1	causal_prioritized;functional_candidate;gwas_sentinel		0	0.0150	1.800e-16	-0.235	6.846e-01	tested_ns	5		telomere_regulator	10.1038/s41588-021-00944-6
+HNRNPA1	75	rs79977579	0	1	causal_prioritized;functional_candidate		0	-0.0280	3.200e-17	0.171	6.732e-01	tested_ns	7		telomere_regulator	10.1038/s41588-021-00944-6
+IRF5	51	rs4731541	0	1	causal_prioritized;eqtl_strong		26	0.0210	4.900e-25	-0.082	7.275e-01	tested_ns	19		telomere_regulator	10.1038/s41588-021-00944-6
+MAP2K2	121	rs80337039	1	0	gwas_sentinel		0	-0.0840	1.900e-10			not_tested	0		telomere_regulator	10.1038/s41588-021-00944-6
+MAX	87	rs762810	1	0	gwas_sentinel		0	0.0190	6.800e-20			not_tested	0		telomere_regulator	10.1038/s41588-021-00944-6
+MTOR	1	rs187540244	0	1	causal_prioritized;functional_candidate		0	0.0930	2.900e-10	0.169	2.730e-01	tested_ns	47		telomere_regulator	10.1038/s41588-021-00944-6
+NOLC1	66	rs4919611	0	1	causal_prioritized;functional_candidate		0	0.0210	2.100e-11	0.018	9.147e-01	tested_ns	41		telomere_regulator	10.1038/s41588-021-00944-6
+PARP1	13	rs932002	1	1	causal_prioritized;functional_candidate;vep_moderate;gwas_sentinel	MODERATE	0	0.0400	1.600e-48	0.000	9.991e-01	tested_ns	62		telomere_regulator	10.1038/s41588-021-00944-6
+PIK3CB	26	3:138398778_TA_T	1	0	gwas_sentinel		0	-0.0140	1.100e-12			not_tested	0		telomere_regulator	10.1038/s41588-021-00944-6
+PML	94	rs5742915	1	1	rare_lof_nominal;causal_prioritized;functional_candidate;vep_moderate;gwas_sentinel	MODERATE	0	-0.0190	4.800e-22	0.619	1.888e-03	nominal	26	lengthens	cancer_lengthening_risk	10.1038/s41588-021-00944-6
+POT1	50	rs7790856	1	1	rare_lof_bonferroni;causal_prioritized;functional_candidate;gwas_sentinel		0	0.0330	6.200e-32	1.015	1.810e-07	bonferroni	27	lengthens	cancer_lengthening_risk	10.1038/s41588-021-00944-6
+RPA1	109	rs7218033	1	1	causal_prioritized;functional_candidate;vep_moderate;eqtl_strong;gwas_sentinel	MODERATE	5	0.0180	1.400e-15	0.003	9.795e-01	tested_ns	83		telomere_regulator	10.1038/s41588-021-00944-6
+SAMHD1	128	rs1291143	1	1	rare_lof_bonferroni;causal_prioritized;functional_candidate;eqtl_strong;gwas_sentinel		7	-0.0400	1.700e-35	0.582	8.570e-08	bonferroni	84	lengthens	cancer_lengthening_risk	10.1038/s41588-021-00944-6
+SENP7	24	rs13062095	1	1	causal_prioritized;vep_moderate;gwas_sentinel	MODERATE	0	-0.0140	9.900e-11	-0.030	8.925e-01	tested_ns	24		telomere_regulator	10.1038/s41588-021-00944-6
+SIAH1	99	rs8053839	0	1	causal_prioritized;functional_candidate		0	0.0140	1.100e-11	-0.433	5.760e-01	tested_ns	2		telomere_regulator	10.1038/s41588-021-00944-6
+SIRT6	121	rs80337039	0	1	causal_prioritized;functional_candidate		0	-0.0840	1.900e-10	0.012	9.528e-01	tested_ns	125		telomere_regulator	10.1038/s41588-021-00944-6
+STN1	67	rs10748858	1	1	causal_prioritized;functional_candidate;eqtl_strong;gwas_sentinel		12	-0.0270	1.000e-37	0.227	6.712e-02	tested_ns	84		telomere_regulator	10.1038/s41588-021-00944-6
+TERC	28	rs2293607	1	1	causal_prioritized;functional_candidate;gwas_sentinel		0	0.0800	1.100e-71			not_tested	0		telomere_regulator	10.1038/s41588-021-00944-6
+TERF1	58	rs10112752	1	1	rare_lof_bonferroni;causal_prioritized;functional_candidate;gwas_sentinel		0	0.0280	1.200e-45	1.401	1.930e-12	bonferroni	25	lengthens	cancer_lengthening_risk	10.1038/s41588-021-00944-6
+TERF2	102	rs528301822	1	1	causal_prioritized;functional_candidate;eqtl_strong;gwas_sentinel		2	-0.0260	1.100e-32	-0.006	9.876e-01	tested_ns	8		telomere_regulator	10.1038/s41588-021-00944-6
+TERT	36	rs138895564	1	1	rare_lof_bonferroni;causal_prioritized;functional_candidate;vep_moderate;gwas_sentinel	MODERATE	0	-0.1920	1.900e-67	-1.188	2.760e-11	bonferroni	41	shortens	attrition_cad_fibrosis_risk	10.1038/s41588-021-00944-6
+THRB	20	rs869785	1	0	gwas_sentinel		0	0.0150	5.900e-13	0.183	7.057e-01	tested_ns	4		telomere_regulator	10.1038/s41588-021-00944-6
+TP53	110	rs4724	0	1	rare_lof_nominal;causal_prioritized;functional_candidate		0	0.0560	1.700e-74	-0.424	5.329e-03	nominal	47	shortens	attrition_cad_fibrosis_risk	10.1038/s41588-021-00944-6
+TYMS	116	rs9952504	1	1	rare_lof_nominal;causal_prioritized;eqtl_strong;gwas_sentinel		20	0.0380	1.900e-11	-0.758	1.978e-02	nominal	32	shortens	attrition_cad_fibrosis_risk	10.1038/s41588-021-00944-6
+WEE1	69	rs10840270	1	1	causal_prioritized;eqtl_strong;gwas_sentinel		2	-0.0140	3.200e-11	-0.017	9.269e-01	tested_ns	34		telomere_regulator	10.1038/s41588-021-00944-6
+ZCCHC10	38	rs72801474	0	1	causal_prioritized;functional_candidate		0	0.0200	4.300e-09	-0.379	5.800e-01	tested_ns	2		telomere_regulator	10.1038/s41588-021-00944-6

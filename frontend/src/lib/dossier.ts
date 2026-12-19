@@ -354,6 +354,12 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.multi_ancestry_clock_note) {
       lines.push(`- **Multi-ancestry organ plasma clock (Wang 2026 N=48,393):** ${bp.multi_ancestry_clock_note}`);
     }
+    if (bp.telomere_note) {
+      lines.push(`- **Telomere length genetics (Codd 2021 UKB N=472,174):** ${bp.telomere_note}`);
+    }
+    if (bp.muscle_sc_note) {
+      lines.push(`- **Skeletal muscle single-cell aging (Kedlian 2024):** ${bp.muscle_sc_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,

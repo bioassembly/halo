@@ -1,0 +1,606 @@
+gene_symbol	n_sc_celltypes	n_sn_celltypes	n_total_hits	n_up	n_down	consensus_direction	compartments	musc_direction	myofiber_direction	nmj_changed	top_celltypes	max_abs_log2fc	max_ltsr	source_doi
+A2M	8	3	11	5	6	mixed	Stroma:mixed;Vascular:mixed;Immune:down			1	VenEC[sc]:DW(-0.39);CapEC[sn]:UP(+0.29);ArtEC[sc]:DW(-0.28);Tenocyte[sc]:UP(+0.26);nmSchwann[sc]:DW(-0.20);cDC2[sc]:DW(-0.17)	0.3878	1.0000	10.1038/s43587-024-00613-3
+AAK1	1	0	1	0	1	down	Immune:down			0	CD4+T[sc]:DW(-0.35)	0.3496	1.0000	10.1038/s43587-024-00613-3
+ABCB1	2	0	2	0	2	down	Immune:down			0	CD16-NK[sc]:DW(-0.13);CD16+NK[sc]:DW(-0.10)	0.1300	1.0000	10.1038/s43587-024-00613-3
+ABCC6	0	1	1	1	0	up	Stroma:up			0	Adipocyte[sn]:UP(+0.18)	0.1767	0.9031	10.1038/s43587-024-00613-3
+ABI3	1	1	2	1	1	mixed	Immune:mixed			0	CD16+NK[sc]:UP(+0.23);CD16+NK[sn]:DW(-0.03)	0.2290	1.0000	10.1038/s43587-024-00613-3
+ABI3BP	2	2	4	0	4	down	Myofibers:down;MuSC:down;Stroma:down	down	down	1	MTJ[sn]:DW(-0.26);FB[sn]:DW(-0.21);MuSC[sc]:DW(-0.21);FB[sc]:DW(-0.19)	0.2574	1.0000	10.1038/s43587-024-00613-3
+ABL1	1	0	1	0	1	down	Stroma:down			0	FB[sc]:DW(-0.07)	0.0730	1.0000	10.1038/s43587-024-00613-3
+ACER2	0	2	2	2	0	up	Stroma:up;Vascular:up			0	Adipocyte[sn]:UP(+0.20);CapEC[sn]:UP(+0.14)	0.1993	1.0000	10.1038/s43587-024-00613-3
+ACKR1	1	1	2	1	1	mixed	Vascular:mixed			0	VenEC[sn]:DW(-0.16);VenEC[sc]:UP(+0.11)	0.1641	1.0000	10.1038/s43587-024-00613-3
+ADCY5	2	2	4	0	4	down	Stroma:down;Vascular:down			0	Pericyte[sc]:DW(-0.11);Adipocyte[sn]:DW(-0.09);SMC[sn]:DW(-0.07);SMC[sc]:DW(-0.04)	0.1067	1.0000	10.1038/s43587-024-00613-3
+AGO2	2	0	2	2	0	up	Myofibers:up;Immune:up		up	0	Neutrophil[sc]:UP(+0.16);MF-IIsc(fg)[sc]:UP(+0.11)	0.1593	0.9984	10.1038/s43587-024-00613-3
+AGPAT2	1	1	2	1	1	mixed	Stroma:up;Immune:down			0	Adipocyte[sn]:UP(+0.35);Macrophage[sc]:DW(-0.10)	0.3462	1.0000	10.1038/s43587-024-00613-3
+AGT	1	0	1	1	0	up	Vascular:up			0	Pericyte[sc]:UP(+0.22)	0.2231	1.0000	10.1038/s43587-024-00613-3
+AGTR1	1	1	2	0	2	down	Stroma:down;Vascular:down			0	Pericyte[sc]:DW(-0.54);FB[sn]:DW(-0.15)	0.5366	1.0000	10.1038/s43587-024-00613-3
+AHR	4	0	4	0	4	down	Vascular:down;Immune:down			0	CD14+Mono[sc]:DW(-0.21);Macrophage[sc]:DW(-0.16);cDC2[sc]:DW(-0.11);VenEC[sc]:DW(-0.08)	0.2071	1.0000	10.1038/s43587-024-00613-3
+AKR1B1	4	0	4	2	2	mixed	Myofibers:down;MuSC:up;Stroma:up;Immune:down	up	down	0	Macrophage[sc]:DW(-0.18);FB[sc]:UP(+0.16);MF-IIsc(fg)[sc]:DW(-0.14);MuSC[sc]:UP(+0.14)	0.1840	1.0000	10.1038/s43587-024-00613-3
+AKT3	3	0	3	0	3	down	Stroma:down;Vascular:down			0	VenEC[sc]:DW(-0.11);ArtEC[sc]:DW(-0.11);FB[sc]:DW(-0.08)	0.1124	0.9998	10.1038/s43587-024-00613-3
+AKTIP	3	0	3	1	2	mixed	Myofibers:down;Vascular:down;Immune:up		down	0	CapEC[sc]:DW(-0.13);CD4+T[sc]:UP(+0.11);MF-IIsc(fg)[sc]:DW(-0.09)	0.1254	1.0000	10.1038/s43587-024-00613-3
+ALDH2	2	0	2	2	0	up	Vascular:up			0	SMC[sc]:UP(+0.17);ArtEC[sc]:UP(+0.16)	0.1664	1.0000	10.1038/s43587-024-00613-3
+ALDOA	2	0	2	1	1	mixed	Myofibers:mixed		mixed	0	MF-Isc(fg)[sc]:UP(+0.21);MF-IIsc(fg)[sc]:DW(-0.13)	0.2134	1.0000	10.1038/s43587-024-00613-3
+ALOX15B	3	0	3	0	3	down	Immune:down			0	Macrophage[sc]:DW(-0.11);cDC2[sc]:DW(-0.10);CD14+Mono[sc]:DW(-0.04)	0.1085	1.0000	10.1038/s43587-024-00613-3
+ANLN	2	0	2	0	2	down	Stroma:down;Immune:down			1	nmSchwann[sc]:DW(-0.04);cDC1[sc]:DW(-0.03)	0.0385	1.0000	10.1038/s43587-024-00613-3
+ANXA5	1	3	4	3	1	mixed	MuSC:up;Stroma:up;Immune:mixed	up		0	FB[sn]:UP(+0.38);Macrophage[sn]:UP(+0.26);CD14+Mono[sc]:DW(-0.24);MuSC[sn]:UP(+0.21)	0.3835	1.0000	10.1038/s43587-024-00613-3
+APEX1	1	0	1	0	1	down	MuSC:down	down		0	MuSC[sc]:DW(-0.18)	0.1806	1.0000	10.1038/s43587-024-00613-3
+APOE	3	1	4	0	4	down	MuSC:down;Stroma:down	down		0	EnFB[sc]:DW(-0.71);PnFB[sc]:DW(-0.48);MuSC[sn]:DW(-0.24);MuSC[sc]:DW(-0.02)	0.7061	1.0000	10.1038/s43587-024-00613-3
+APP	1	2	3	0	3	down	MuSC:down;Vascular:down	down		0	ArtEC[sc]:DW(-0.33);CapEC[sn]:DW(-0.27);MuSC[sn]:DW(-0.17)	0.3268	1.0000	10.1038/s43587-024-00613-3
+AR	1	0	1	0	1	down	Stroma:down			0	FB[sc]:DW(-0.11)	0.1113	1.0000	10.1038/s43587-024-00613-3
+ARG2	1	0	1	0	1	down	Immune:down			0	B-cell[sc]:DW(-0.08)	0.0831	0.9999	10.1038/s43587-024-00613-3
+ARID3A	1	2	3	2	1	mixed	Immune:mixed			0	CD14+Mono[sn]:UP(+0.14);Macrophage[sn]:UP(+0.14);CD14+Mono[sc]:DW(-0.07)	0.1433	1.0000	10.1038/s43587-024-00613-3
+ARID4B	1	0	1	0	1	down	Immune:down			0	CD16+NK[sc]:DW(-0.19)	0.1912	0.9542	10.1038/s43587-024-00613-3
+ARNTL	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.07)	0.0712	0.9724	10.1038/s43587-024-00613-3
+ARPC1B	4	3	7	4	3	mixed	Stroma:down;Vascular:up;Immune:mixed			1	CD4+T[sc]:UP(+0.46);CD16+NK[sc]:UP(+0.31);SMC[sc]:UP(+0.17);CD14+Mono[sc]:DW(-0.17);nmSchwann[sn]:DW(-0.14);CD8+T[sn]:UP(+0.14)	0.4586	1.0000	10.1038/s43587-024-00613-3
+ARRB1	0	2	2	2	0	up	Vascular:up;Immune:up			0	CD14+Mono[sn]:UP(+0.28);VenEC[sn]:UP(+0.20)	0.2805	1.0000	10.1038/s43587-024-00613-3
+ASAH1	3	1	4	3	1	mixed	Myofibers:up;Immune:mixed		up	0	Neutrophil[sc]:DW(-0.59);MF-Isn(fg)[sn]:UP(+0.34);Mast[sc]:UP(+0.25);MF-Isc(fg)[sc]:UP(+0.17)	0.5867	1.0000	10.1038/s43587-024-00613-3
+ASPH	2	4	6	0	6	down	Myofibers:down;Immune:down		down	1	MF-II[sn]:DW(-0.61);NMJ[sn]:DW(-0.53);MF-I[sn]:DW(-0.50);MTJ[sn]:DW(-0.47);Neutrophil[sc]:DW(-0.42);CD14+Mono[sc]:DW(-0.19)	0.6078	1.0000	10.1038/s43587-024-00613-3
+ATF3	6	3	9	6	3	mixed	Myofibers:up;MuSC:down;Stroma:up;Vascular:mixed;Immune:down	down	up	0	MuSC[sc]:DW(-0.68);ArtEC[sc]:UP(+0.49);cDC2[sc]:DW(-0.48);Pericyte[sc]:UP(+0.39);MF-I[sn]:UP(+0.30);MF-Isn(fg)[sn]:UP(+0.29)	0.6768	1.0000	10.1038/s43587-024-00613-3
+ATF6	3	0	3	1	2	mixed	Stroma:down;Immune:mixed			0	Neutrophil[sc]:UP(+0.16);Macrophage[sc]:DW(-0.13);FB[sc]:DW(-0.10)	0.1640	1.0000	10.1038/s43587-024-00613-3
+ATF7IP	0	1	1	0	1	down	Immune:down			0	CD4+T[sn]:DW(-0.38)	0.3757	0.9997	10.1038/s43587-024-00613-3
+ATG16L1	0	1	1	0	1	down	Immune:down			0	CD8+T[sn]:DW(-0.18)	0.1793	0.9816	10.1038/s43587-024-00613-3
+ATG7	0	1	1	1	0	up	Immune:up			0	CD14+Mono[sn]:UP(+0.47)	0.4672	0.9910	10.1038/s43587-024-00613-3
+ATM	2	2	4	2	2	mixed	Immune:mixed			0	CD16+NK[sn]:UP(+0.51);CD14+Mono[sn]:UP(+0.42);Neutrophil[sc]:DW(-0.15);CD4+T[sc]:DW(-0.13)	0.5058	1.0000	10.1038/s43587-024-00613-3
+ATP6V0A2	1	0	1	1	0	up	Immune:up			0	Mast[sc]:UP(+0.13)	0.1282	1.0000	10.1038/s43587-024-00613-3
+ATRAID	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.22)	0.2204	1.0000	10.1038/s43587-024-00613-3
+ATRX	1	0	1	1	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.15)	0.1510	0.9875	10.1038/s43587-024-00613-3
+AURKB	1	0	1	1	0	up	Stroma:up			1	mSchwann[sc]:UP(+0.21)	0.2073	1.0000	10.1038/s43587-024-00613-3
+AXL	1	1	2	1	1	mixed	Stroma:up;Vascular:down			0	SMC[sc]:DW(-0.15);FB[sn]:UP(+0.14)	0.1489	1.0000	10.1038/s43587-024-00613-3
+BAG3	5	3	8	6	2	mixed	Myofibers:up;MuSC:mixed;Vascular:down;Immune:up	mixed	up	0	MuSC[sc]:DW(-0.49);MF-IIsc(fg)[sc]:UP(+0.47);CD16-NK[sc]:UP(+0.42);MF-Isc(fg)[sc]:UP(+0.38);MuSC[sn]:UP(+0.33);MF-I[sn]:UP(+0.32)	0.4920	1.0000	10.1038/s43587-024-00613-3
+BAX	1	0	1	1	0	up	Immune:up			0	CD4+T[sc]:UP(+0.18)	0.1848	1.0000	10.1038/s43587-024-00613-3
+BAZ1A	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.13)	0.1262	0.9883	10.1038/s43587-024-00613-3
+BCL11B	2	3	5	1	4	mixed	Immune:mixed			0	CD16+NK[sn]:DW(-0.44);CD4+T[sn]:UP(+0.23);CD8+T[sc]:DW(-0.08);CD4+T[sc]:DW(-0.06);CD8+T[sn]:DW(-0.04)	0.4369	1.0000	10.1038/s43587-024-00613-3
+BCL2	3	4	7	6	1	mixed	Stroma:up;Immune:mixed			0	CD8+T[sn]:UP(+0.49);CD16+NK[sn]:UP(+0.44);CD4+T[sn]:UP(+0.36);Adipocyte[sn]:UP(+0.29);B-cell[sc]:DW(-0.19);CD4+T[sc]:UP(+0.16)	0.4915	1.0000	10.1038/s43587-024-00613-3
+BCL2L1	0	2	2	1	1	mixed	Myofibers:down;Immune:up		down	0	Macrophage[sn]:UP(+0.40);MF-I[sn]:DW(-0.22)	0.4017	1.0000	10.1038/s43587-024-00613-3
+BCL3	3	0	3	1	2	mixed	Stroma:up;Vascular:down;Immune:down			0	CD16+Mono[sc]:DW(-0.18);VenEC[sc]:DW(-0.13);FB[sc]:UP(+0.07)	0.1760	1.0000	10.1038/s43587-024-00613-3
+BCL6	1	3	4	2	2	mixed	Myofibers:mixed;Stroma:down		mixed	0	MF-II[sn]:DW(-0.53);MF-Isn(fg)[sn]:UP(+0.50);FB[sn]:DW(-0.32);MF-IIsc(fg)[sc]:UP(+0.26)	0.5328	1.0000	10.1038/s43587-024-00613-3
+BCLAF1	3	0	3	2	1	mixed	Myofibers:up;MuSC:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.27);MF-Isc(fg)[sc]:UP(+0.23);MuSC[sc]:DW(-0.15)	0.2724	1.0000	10.1038/s43587-024-00613-3
+BDNF	0	2	2	2	0	up	Myofibers:up		up	1	MF-I[sn]:UP(+0.28);NMJ_accessory[sn]:UP(+0.22)	0.2802	1.0000	10.1038/s43587-024-00613-3
+BHLHE40	6	3	9	7	2	mixed	Myofibers:mixed;Stroma:up;Vascular:mixed		mixed	0	ArtEC[sn]:UP(+0.56);FB[sn]:UP(+0.53);VenEC[sc]:DW(-0.30);PnFB[sc]:UP(+0.27);MF-I[sn]:DW(-0.24);ArtEC[sc]:UP(+0.21)	0.5629	1.0000	10.1038/s43587-024-00613-3
+BIN1	4	3	7	3	4	mixed	Myofibers:mixed;Stroma:up;Immune:up		mixed	1	MTJ[sn]:DW(-0.44);MF-I[sn]:DW(-0.37);MF-IIsc(fg)[sc]:DW(-0.36);MF-II[sn]:DW(-0.25);CD16+NK[sc]:UP(+0.18);FB[sc]:UP(+0.13)	0.4444	1.0000	10.1038/s43587-024-00613-3
+BLK	1	1	2	2	0	up	Immune:up			0	B-cell[sn]:UP(+0.28);B-cell[sc]:UP(+0.03)	0.2838	1.0000	10.1038/s43587-024-00613-3
+BLM	1	0	1	0	1	down	Immune:down			0	CD16+Mono[sc]:DW(-0.05)	0.0550	1.0000	10.1038/s43587-024-00613-3
+BLVRA	1	1	2	2	0	up	Immune:up			0	Macrophage[sc]:UP(+0.28);Macrophage[sn]:UP(+0.20)	0.2828	1.0000	10.1038/s43587-024-00613-3
+BMP4	0	1	1	0	1	down	Stroma:down			0	FB[sn]:DW(-0.07)	0.0654	0.9998	10.1038/s43587-024-00613-3
+BMPR2	3	0	3	0	3	down	Vascular:down			0	ArtEC[sc]:DW(-0.22);VenEC[sc]:DW(-0.12);CapEC[sc]:DW(-0.10)	0.2206	1.0000	10.1038/s43587-024-00613-3
+BNIP3L	1	0	1	0	1	down	Immune:down			0	Neutrophil[sc]:DW(-0.46)	0.4562	1.0000	10.1038/s43587-024-00613-3
+BRAF	1	0	1	0	1	down	Immune:down			0	CD16-NK[sc]:DW(-0.19)	0.1883	0.9864	10.1038/s43587-024-00613-3
+BRCA2	0	2	2	1	1	mixed	Immune:mixed			0	Macrophage[sn]:UP(+0.16);cDC1[sn]:DW(-0.12)	0.1644	1.0000	10.1038/s43587-024-00613-3
+BRD7	1	0	1	0	1	down	Immune:down			0	CD16+NK[sc]:DW(-0.17)	0.1676	0.9982	10.1038/s43587-024-00613-3
+BRIP1	0	1	1	0	1	down	Myofibers:down		down	1	NMJ_accessory[sn]:DW(-0.06)	0.0612	0.9334	10.1038/s43587-024-00613-3
+BTG1	5	1	6	4	2	mixed	Myofibers:up;Vascular:up;Immune:down		up	0	CapEC[sc]:UP(+0.56);CD8+T[sn]:DW(-0.38);Neutrophil[sc]:DW(-0.35);ArtEC[sc]:UP(+0.25);MF-Isc(fg)[sc]:UP(+0.16);MF-IIsc(fg)[sc]:UP(+0.15)	0.5578	1.0000	10.1038/s43587-024-00613-3
+BTG2	6	2	8	7	1	mixed	Myofibers:up;MuSC:down;Stroma:up;Vascular:up	down	up	0	PnFB[sc]:UP(+0.54);ArtEC[sc]:UP(+0.48);Pericyte[sc]:UP(+0.46);MF-Isn(fg)[sn]:UP(+0.43);MuSC[sc]:DW(-0.43);EnFB[sc]:UP(+0.35)	0.5448	1.0000	10.1038/s43587-024-00613-3
+BTG3	1	1	2	0	2	down	MuSC:down;Stroma:down	down		1	nmSchwann[sn]:DW(-0.17);MuSC[sc]:DW(-0.15)	0.1653	1.0000	10.1038/s43587-024-00613-3
+C1QA	3	3	6	0	6	down	Immune:down			0	cDC2[sc]:DW(-0.63);cDC2[sn]:DW(-0.20);CD14+Mono[sn]:DW(-0.11);CD16+Mono[sc]:DW(-0.11);Macrophage[sn]:DW(-0.08);Macrophage[sc]:DW(-0.03)	0.6335	1.0000	10.1038/s43587-024-00613-3
+CACNA1A	1	2	3	1	2	mixed	Stroma:up;Vascular:down			1	nmSchwann[sn]:UP(+0.18);SMC[sc]:DW(-0.12);SMC[sn]:DW(-0.12)	0.1833	1.0000	10.1038/s43587-024-00613-3
+CALR	4	1	5	1	4	mixed	Myofibers:down;Immune:mixed		down	0	CD14+Mono[sn]:DW(-0.32);CD16+NK[sc]:UP(+0.29);CD14+Mono[sc]:DW(-0.26);Macrophage[sc]:DW(-0.19);MF-IIsc(fg)[sc]:DW(-0.19)	0.3193	1.0000	10.1038/s43587-024-00613-3
+CASP2	0	1	1	0	1	down	Immune:down			0	cDC1[sn]:DW(-0.11)	0.1122	0.9952	10.1038/s43587-024-00613-3
+CAT	1	0	1	0	1	down	MuSC:down	down		0	MuSC[sc]:DW(-0.11)	0.1093	0.9985	10.1038/s43587-024-00613-3
+CAV1	8	5	13	8	5	mixed	MuSC:up;Stroma:up;Vascular:mixed	up		0	VenEC[sc]:DW(-0.51);MuSC[sc]:UP(+0.33);SMC[sn]:DW(-0.31);FB[sc]:UP(+0.24);FB[sn]:UP(+0.23);PnFB[sc]:UP(+0.20)	0.5098	1.0000	10.1038/s43587-024-00613-3
+CAVIN1	6	1	7	7	0	up	MuSC:up;Stroma:up;Vascular:up	up		0	Pericyte[sc]:UP(+0.33);FB[sn]:UP(+0.32);FB[sc]:UP(+0.31);PnFB[sc]:UP(+0.30);Tenocyte[sc]:UP(+0.27);MuSC[sc]:UP(+0.16)	0.3309	1.0000	10.1038/s43587-024-00613-3
+CBS	1	0	1	0	1	down	Stroma:down			0	FB[sc]:DW(-0.04)	0.0361	0.9979	10.1038/s43587-024-00613-3
+CCL2	3	4	7	5	2	mixed	MuSC:up;Stroma:down;Vascular:mixed;Immune:up	up		0	Macrophage[sn]:UP(+0.42);Pericyte[sc]:UP(+0.39);Macrophage[sc]:UP(+0.39);Tenocyte[sn]:DW(-0.31);MuSC[sn]:UP(+0.31);ArtEC[sn]:UP(+0.28)	0.4197	1.0000	10.1038/s43587-024-00613-3
+CCND1	3	2	5	3	2	mixed	Vascular:mixed;Immune:up			0	cDC1[sn]:UP(+0.15);ArtEC[sn]:DW(-0.13);CapEC[sc]:DW(-0.11);Macrophage[sc]:UP(+0.11);SMC[sc]:UP(+0.08)	0.1466	1.0000	10.1038/s43587-024-00613-3
+CCND3	3	6	9	6	3	mixed	Stroma:up;Vascular:down;Immune:mixed			0	Tenocyte[sn]:UP(+0.33);cDC2[sn]:UP(+0.29);CD8+T[sn]:DW(-0.28);B-cell[sn]:UP(+0.26);CD16+NK[sc]:UP(+0.20);CD8+T[sc]:UP(+0.16)	0.3285	1.0000	10.1038/s43587-024-00613-3
+CD28	0	3	3	3	0	up	Immune:up			0	CD4+T[sn]:UP(+0.10);Macrophage[sn]:UP(+0.05);CD8+T[sn]:UP(+0.03)	0.0998	1.0000	10.1038/s43587-024-00613-3
+CD34	4	3	7	5	2	mixed	Stroma:up;Vascular:mixed			0	FB[sc]:UP(+0.27);ArtEC[sc]:DW(-0.19);VenEC[sn]:UP(+0.19);ArtEC[sn]:UP(+0.16);VenEC[sc]:UP(+0.15);FB[sn]:UP(+0.09)	0.2689	1.0000	10.1038/s43587-024-00613-3
+CD40LG	2	2	4	4	0	up	Immune:up			0	CD4+T[sc]:UP(+0.40);CD8+T[sn]:UP(+0.09);CD8+T[sc]:UP(+0.08);CD4+T[sn]:UP(+0.03)	0.4040	1.0000	10.1038/s43587-024-00613-3
+CD82	2	0	2	1	1	mixed	Vascular:up;Immune:down			0	CD14+Mono[sc]:DW(-0.24);CapEC[sc]:UP(+0.12)	0.2431	1.0000	10.1038/s43587-024-00613-3
+CDC42	2	0	2	2	0	up	Stroma:up;Immune:up			0	CD4+T[sc]:UP(+0.28);FB[sc]:UP(+0.15)	0.2764	1.0000	10.1038/s43587-024-00613-3
+CDK1	1	0	1	1	0	up	Vascular:up			0	CapEC[sc]:UP(+0.05)	0.0481	1.0000	10.1038/s43587-024-00613-3
+CDK18	1	0	1	1	0	up	Vascular:up			0	SMC[sc]:UP(+0.04)	0.0369	0.9828	10.1038/s43587-024-00613-3
+CDK4	0	1	1	0	1	down	Immune:down			0	B-plasma[sn]:DW(-0.08)	0.0822	0.9251	10.1038/s43587-024-00613-3
+CDK6	1	6	7	5	2	mixed	MuSC:up;Vascular:down;Immune:up	up		0	CD4+T[sn]:UP(+0.44);Macrophage[sn]:UP(+0.41);CD14+Mono[sn]:UP(+0.38);MuSC[sn]:UP(+0.37);CD16+NK[sn]:UP(+0.27);CapEC[sn]:DW(-0.16)	0.4384	1.0000	10.1038/s43587-024-00613-3
+CDKN1A	4	2	6	5	1	mixed	Myofibers:up;Stroma:up;Vascular:up;Immune:down		up	0	ArtEC[sc]:UP(+0.36);Hyb[sn]:UP(+0.30);CD14+Mono[sc]:DW(-0.24);Pericyte[sc]:UP(+0.23);MF-II[sn]:UP(+0.16);FB[sc]:UP(+0.15)	0.3609	1.0000	10.1038/s43587-024-00613-3
+CDKN1B	2	0	2	2	0	up	Stroma:up;Vascular:up			1	mSchwann[sc]:UP(+0.32);CapEC[sc]:UP(+0.15)	0.3163	1.0000	10.1038/s43587-024-00613-3
+CDKN1C	7	1	8	2	6	mixed	Myofibers:up;MuSC:mixed;Vascular:down;Immune:down	mixed	up	0	MuSC[sn]:DW(-0.26);CD4+T[sc]:DW(-0.24);ArtEC[sc]:DW(-0.21);MF-Isc(fg)[sc]:UP(+0.18);VenEC[sc]:DW(-0.17);CapEC[sc]:DW(-0.15)	0.2641	1.0000	10.1038/s43587-024-00613-3
+CDKN2B	1	1	2	1	1	mixed	Stroma:mixed			0	Adipocyte[sn]:UP(+0.16);EnFB[sc]:DW(-0.08)	0.1605	1.0000	10.1038/s43587-024-00613-3
+CEACAM1	1	1	2	2	0	up	Stroma:up;Vascular:up			0	Adipocyte[sn]:UP(+0.15);CapEC[sc]:UP(+0.06)	0.1504	1.0000	10.1038/s43587-024-00613-3
+CEBPB	5	0	5	4	1	mixed	Myofibers:up;MuSC:down;Vascular:up;Immune:up	down	up	0	ArtEC[sc]:UP(+0.35);CD14+Mono[sc]:UP(+0.23);MuSC[sc]:DW(-0.23);CapEC[sc]:UP(+0.22);MF-IIsc(fg)[sc]:UP(+0.21)	0.3496	1.0000	10.1038/s43587-024-00613-3
+CHAF1B	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.11)	0.1061	1.0000	10.1038/s43587-024-00613-3
+CIP2A	0	2	2	0	2	down	Immune:down			0	B-plasma[sn]:DW(-0.11);B-cell[sn]:DW(-0.09)	0.1096	1.0000	10.1038/s43587-024-00613-3
+CIT	1	0	1	1	0	up	Stroma:up			1	nmSchwann[sc]:UP(+0.06)	0.0618	1.0000	10.1038/s43587-024-00613-3
+CKAP2	1	0	1	0	1	down	Immune:down			0	B-cell[sc]:DW(-0.11)	0.1118	1.0000	10.1038/s43587-024-00613-3
+CKB	2	2	4	2	2	mixed	Myofibers:up;Vascular:mixed		up	0	Pericyte[sc]:UP(+0.19);SMC[sn]:DW(-0.15);MF-Isn(fg)[sn]:UP(+0.14);SMC[sc]:DW(-0.05)	0.1870	1.0000	10.1038/s43587-024-00613-3
+CLPP	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.12)	0.1238	0.9986	10.1038/s43587-024-00613-3
+CLU	4	4	8	5	3	mixed	MuSC:up;Stroma:mixed;Vascular:mixed;Immune:up	up		0	VenEC[sn]:DW(-0.31);MuSC[sn]:UP(+0.30);ArtEC[sn]:DW(-0.30);CD4+T[sc]:UP(+0.24);SMC[sc]:UP(+0.20);Tenocyte[sn]:UP(+0.19)	0.3104	1.0000	10.1038/s43587-024-00613-3
+CNOT6	1	0	1	0	1	down	Immune:down			0	Macrophage[sc]:DW(-0.06)	0.0580	0.9829	10.1038/s43587-024-00613-3
+CNOT6L	1	3	4	0	4	down	Immune:down			0	CD8+T[sn]:DW(-0.93);CD4+T[sn]:DW(-0.81);CD16+NK[sn]:DW(-0.50);CD16+NK[sc]:DW(-0.22)	0.9317	1.0000	10.1038/s43587-024-00613-3
+CNR1	3	1	4	0	4	down	MuSC:down;Vascular:down	down		0	MuSC[sn]:DW(-0.24);MuSC[sc]:DW(-0.12);Pericyte[sc]:DW(-0.08);VenEC[sc]:DW(-0.06)	0.2380	1.0000	10.1038/s43587-024-00613-3
+COX5B	2	1	3	1	2	mixed	Myofibers:down;MuSC:up;Vascular:down	up	down	0	MF-IIsc(fg)[sc]:DW(-0.28);MuSC[sn]:UP(+0.28);SMC[sc]:DW(-0.16)	0.2836	1.0000	10.1038/s43587-024-00613-3
+CREBBP	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.13)	0.1276	1.0000	10.1038/s43587-024-00613-3
+CRISPLD2	8	2	10	4	6	mixed	MuSC:down;Stroma:down;Vascular:up;Immune:up	down		0	FB[sc]:DW(-0.53);Pericyte[sc]:UP(+0.53);FB[sn]:DW(-0.51);MuSC[sn]:DW(-0.32);Tenocyte[sc]:DW(-0.29);EnFB[sc]:DW(-0.28)	0.5287	1.0000	10.1038/s43587-024-00613-3
+CSNK1A1	1	1	2	1	1	mixed	Myofibers:up;Vascular:down		up	0	SMC[sc]:DW(-0.31);MF-I[sn]:UP(+0.28)	0.3088	1.0000	10.1038/s43587-024-00613-3
+CTGF	2	3	5	4	1	mixed	Myofibers:down;Stroma:up;Vascular:up		down	1	Tenocyte[sn]:UP(+0.60);FB[sn]:UP(+0.37);VenEC[sc]:UP(+0.36);FB[sc]:UP(+0.29);MTJ[sn]:DW(-0.27)	0.5994	1.0000	10.1038/s43587-024-00613-3
+CTNNB1	2	0	2	1	1	mixed	Stroma:up;Immune:down			0	Tenocyte[sc]:UP(+0.39);Macrophage[sc]:DW(-0.25)	0.3907	1.0000	10.1038/s43587-024-00613-3
+CTSB	5	1	6	2	4	mixed	Stroma:up;Immune:mixed			0	CD14+Mono[sc]:DW(-0.35);CD16+Mono[sc]:DW(-0.32);Macrophage[sn]:UP(+0.29);Macrophage[sc]:DW(-0.24);FB[sc]:UP(+0.21);cDC2[sc]:DW(-0.17)	0.3540	1.0000	10.1038/s43587-024-00613-3
+CTSD	1	0	1	0	1	down	Immune:down			0	CD14+Mono[sc]:DW(-0.23)	0.2251	1.0000	10.1038/s43587-024-00613-3
+CUX1	2	0	2	1	1	mixed	Myofibers:up;MuSC:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.13);MuSC[sc]:DW(-0.09)	0.1306	0.9999	10.1038/s43587-024-00613-3
+CXCL1	2	0	2	1	1	mixed	Stroma:up;Immune:down			0	Neutrophil[sc]:DW(-0.27);FB[sc]:UP(+0.10)	0.2730	1.0000	10.1038/s43587-024-00613-3
+CXCR2	1	0	1	1	0	up	Immune:up			0	Neutrophil[sc]:UP(+0.17)	0.1715	1.0000	10.1038/s43587-024-00613-3
+CYB5R3	2	0	2	2	0	up	Stroma:up;Vascular:up			0	FB[sc]:UP(+0.22);Pericyte[sc]:UP(+0.17)	0.2218	1.0000	10.1038/s43587-024-00613-3
+CYBB	4	0	4	1	3	mixed	Immune:mixed			0	CD14+Mono[sc]:DW(-0.34);cDC2[sc]:DW(-0.21);CD16+Mono[sc]:DW(-0.13);Macrophage[sc]:UP(+0.02)	0.3365	1.0000	10.1038/s43587-024-00613-3
+DBN1	2	1	3	2	1	mixed	Stroma:up;Vascular:down			0	FB[sc]:UP(+0.16);CapEC[sc]:DW(-0.14);FB[sn]:UP(+0.08)	0.1629	1.0000	10.1038/s43587-024-00613-3
+DDAH2	2	2	4	3	1	mixed	MuSC:down;Stroma:up;Vascular:up;Immune:up	down		0	FB[sc]:UP(+0.20);SMC[sc]:UP(+0.13);Macrophage[sn]:UP(+0.13);MuSC[sn]:DW(-0.09)	0.1987	1.0000	10.1038/s43587-024-00613-3
+DDB2	1	0	1	1	0	up	Vascular:up			0	CapEC[sc]:UP(+0.08)	0.0816	0.9978	10.1038/s43587-024-00613-3
+DDIT3	4	0	4	2	2	mixed	Myofibers:up;Vascular:down;Immune:down		up	0	MF-IIsc(fg)[sc]:UP(+0.32);Neutrophil[sc]:DW(-0.27);MF-Isc(fg)[sc]:UP(+0.27);VenEC[sc]:DW(-0.17)	0.3173	1.0000	10.1038/s43587-024-00613-3
+DDIT4	8	1	9	6	3	mixed	Myofibers:up;MuSC:down;Stroma:mixed;Vascular:up;Immune:mixed	down	up	0	PnFB[sc]:UP(+0.63);B-cell[sc]:DW(-0.48);Neutrophil[sc]:UP(+0.45);EnFB[sc]:UP(+0.43);MuSC[sn]:DW(-0.42);FB[sc]:DW(-0.37)	0.6320	1.0000	10.1038/s43587-024-00613-3
+DEK	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.26);MF-Isc(fg)[sc]:UP(+0.22)	0.2643	1.0000	10.1038/s43587-024-00613-3
+DEPTOR	2	2	4	1	3	mixed	Myofibers:mixed;Immune:down		mixed	0	MF-II[sn]:DW(-0.41);MF-I[sn]:DW(-0.25);MF-Isc(fg)[sc]:UP(+0.15);cDC2[sc]:DW(-0.12)	0.4057	1.0000	10.1038/s43587-024-00613-3
+DHCR24	1	2	3	0	3	down	Myofibers:down;MuSC:down	down	down	0	MF-I[sn]:DW(-0.28);MF-Isn(fg)[sn]:DW(-0.27);MuSC[sc]:DW(-0.05)	0.2777	1.0000	10.1038/s43587-024-00613-3
+DICER1	2	0	2	1	1	mixed	Immune:mixed			0	Neutrophil[sc]:UP(+0.19);Macrophage[sc]:DW(-0.11)	0.1924	1.0000	10.1038/s43587-024-00613-3
+DIRAS3	2	0	2	2	0	up	MuSC:up;Stroma:up	up		0	MuSC[sc]:UP(+0.12);Tenocyte[sc]:UP(+0.07)	0.1168	1.0000	10.1038/s43587-024-00613-3
+DLC1	2	6	8	3	5	mixed	MuSC:up;Stroma:mixed;Vascular:mixed	up		1	FB[sn]:UP(+0.29);Pericyte[sc]:DW(-0.25);MuSC[sn]:UP(+0.19);Adipocyte[sn]:DW(-0.15);SMC[sn]:UP(+0.13);SMC[sc]:DW(-0.12)	0.2900	1.0000	10.1038/s43587-024-00613-3
+DNMT1	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.09)	0.0938	0.9996	10.1038/s43587-024-00613-3
+DOT1L	1	0	1	0	1	down	Immune:down			0	CD14+Mono[sc]:DW(-0.11)	0.1129	1.0000	10.1038/s43587-024-00613-3
+DPP4	2	2	4	4	0	up	Stroma:up;Immune:up			0	CD4+T[sn]:UP(+0.23);FB[sn]:UP(+0.12);FB[sc]:UP(+0.12);CD4+T[sc]:UP(+0.10)	0.2335	1.0000	10.1038/s43587-024-00613-3
+DUSP1	9	1	10	9	1	mixed	Myofibers:up;MuSC:down;Stroma:up;Vascular:up	down	up	0	ArtEC[sc]:UP(+0.69);PnFB[sc]:UP(+0.61);Tenocyte[sc]:UP(+0.54);Pericyte[sc]:UP(+0.52);EnFB[sc]:UP(+0.48);CapEC[sc]:UP(+0.47)	0.6950	1.0000	10.1038/s43587-024-00613-3
+DUSP16	0	1	1	1	0	up	Immune:up			0	Macrophage[sn]:UP(+0.21)	0.2118	0.9835	10.1038/s43587-024-00613-3
+DUSP6	4	1	5	1	4	mixed	Stroma:up;Vascular:down;Immune:down			0	CD14+Mono[sc]:DW(-0.39);CD16+Mono[sc]:DW(-0.19);Macrophage[sc]:DW(-0.13);FB[sn]:UP(+0.11);CapEC[sc]:DW(-0.10)	0.3921	1.0000	10.1038/s43587-024-00613-3
+DYRK1A	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.11)	0.1110	1.0000	10.1038/s43587-024-00613-3
+E2F3	1	1	2	0	2	down	Myofibers:down;Immune:down		down	0	MF-I[sn]:DW(-0.15);Neutrophil[sc]:DW(-0.09)	0.1550	0.9999	10.1038/s43587-024-00613-3
+EEF1A1	11	5	16	11	5	mixed	Myofibers:mixed;MuSC:down;Stroma:down;Vascular:up;Immune:up	down	mixed	1	MF-Isc(fg)[sc]:DW(-0.61);Pericyte[sc]:UP(+0.56);Neutrophil[sc]:UP(+0.53);B-cell[sn]:UP(+0.49);MF-Isn(fg)[sn]:UP(+0.37);nmSchwann[sn]:DW(-0.36)	0.6126	1.0000	10.1038/s43587-024-00613-3
+EEF2	9	0	9	7	2	mixed	Myofibers:up;Vascular:up;Immune:mixed		up	0	Neutrophil[sc]:UP(+0.49);CD14+Mono[sc]:DW(-0.49);Pericyte[sc]:UP(+0.39);SMC[sc]:UP(+0.38);MF-IIsc(fg)[sc]:UP(+0.28);VenEC[sc]:UP(+0.25)	0.4932	1.0000	10.1038/s43587-024-00613-3
+EFEMP1	3	1	4	4	0	up	Stroma:up;Vascular:up			0	FB[sc]:UP(+0.87);FB[sn]:UP(+0.55);EnFB[sc]:UP(+0.54);LymphEC[sc]:UP(+0.12)	0.8730	1.0000	10.1038/s43587-024-00613-3
+EGF	0	1	1	0	1	down	Myofibers:down		down	0	MF-I[sn]:DW(-0.27)	0.2668	0.9984	10.1038/s43587-024-00613-3
+EGFR	7	3	10	2	8	mixed	Myofibers:down;MuSC:down;Stroma:mixed;Vascular:down	down	down	0	Adipocyte[sn]:UP(+0.45);FB[sc]:DW(-0.40);MuSC[sc]:DW(-0.34);FB[sn]:UP(+0.26);EnFB[sc]:DW(-0.21);MF-II[sn]:DW(-0.20)	0.4546	1.0000	10.1038/s43587-024-00613-3
+EGLN1	2	2	4	2	2	mixed	Myofibers:mixed;MuSC:up;Immune:down	up	mixed	0	MuSC[sn]:UP(+0.29);MF-I[sn]:DW(-0.28);Neutrophil[sc]:DW(-0.17);MF-IIsc(fg)[sc]:UP(+0.15)	0.2874	1.0000	10.1038/s43587-024-00613-3
+EGR1	4	4	8	6	2	mixed	Myofibers:up;MuSC:down;Stroma:up;Vascular:mixed	down	up	1	ArtEC[sc]:UP(+0.58);MuSC[sc]:DW(-0.55);NMJ[sn]:UP(+0.48);MF-II[sn]:UP(+0.48);MF-I[sn]:UP(+0.44);FB[sn]:UP(+0.44)	0.5762	1.0000	10.1038/s43587-024-00613-3
+EGR2	2	4	6	5	1	mixed	MuSC:mixed;Stroma:up;Immune:up	mixed		1	FB[sn]:UP(+0.17);MuSC[sn]:UP(+0.15);CD14+Mono[sn]:UP(+0.12);Macrophage[sn]:UP(+0.10);MuSC[sc]:DW(-0.09);mSchwann[sc]:UP(+0.04)	0.1668	1.0000	10.1038/s43587-024-00613-3
+EHF	1	0	1	0	1	down	Immune:down			0	cDC1[sc]:DW(-0.01)	0.0078	0.9749	10.1038/s43587-024-00613-3
+EIF2AK3	2	0	2	0	2	down	Immune:down			0	CD14+Mono[sc]:DW(-0.15);B-cell[sc]:DW(-0.15)	0.1519	1.0000	10.1038/s43587-024-00613-3
+EIF4E	0	1	1	1	0	up	Myofibers:up		up	0	MF-I[sn]:UP(+0.17)	0.1697	0.9681	10.1038/s43587-024-00613-3
+EIF4EBP1	2	0	2	0	2	down	Myofibers:down;Stroma:down		down	0	FB[sc]:DW(-0.22);MF-IIsc(fg)[sc]:DW(-0.21)	0.2165	1.0000	10.1038/s43587-024-00613-3
+EIF4G2	3	0	3	2	1	mixed	Myofibers:up;Immune:down		up	0	MF-IIsc(fg)[sc]:UP(+0.42);MF-Isc(fg)[sc]:UP(+0.40);CD14+Mono[sc]:DW(-0.40)	0.4156	1.0000	10.1038/s43587-024-00613-3
+ELN	0	2	2	2	0	up	Stroma:up			0	FB[sn]:UP(+0.36);Tenocyte[sn]:UP(+0.33)	0.3558	1.0000	10.1038/s43587-024-00613-3
+ENG	5	1	6	2	4	mixed	Stroma:up;Vascular:down			0	ArtEC[sc]:DW(-0.33);VenEC[sn]:DW(-0.26);Tenocyte[sc]:UP(+0.25);FB[sc]:UP(+0.18);CapEC[sc]:DW(-0.18);VenEC[sc]:DW(-0.04)	0.3276	1.0000	10.1038/s43587-024-00613-3
+ENO1	5	0	5	3	2	mixed	Vascular:up;Immune:mixed			0	CD4+T[sc]:UP(+0.35);Macrophage[sc]:DW(-0.31);VenEC[sc]:UP(+0.25);CD14+Mono[sc]:DW(-0.25);ArtEC[sc]:UP(+0.21)	0.3537	1.0000	10.1038/s43587-024-00613-3
+EP300	2	0	2	1	1	mixed	Myofibers:up;Immune:down		up	0	Neutrophil[sc]:DW(-0.15);MF-IIsc(fg)[sc]:UP(+0.10)	0.1510	0.9984	10.1038/s43587-024-00613-3
+EPAS1	3	3	6	0	6	down	Vascular:down			0	VenEC[sc]:DW(-0.46);ArtEC[sc]:DW(-0.40);CapEC[sn]:DW(-0.28);ArtEC[sn]:DW(-0.25);CapEC[sc]:DW(-0.18);VenEC[sn]:DW(-0.04)	0.4629	1.0000	10.1038/s43587-024-00613-3
+EPHA3	0	2	2	2	0	up	Stroma:up;Vascular:up			0	SMC[sn]:UP(+0.25);Tenocyte[sn]:UP(+0.15)	0.2497	1.0000	10.1038/s43587-024-00613-3
+EPOR	1	1	2	1	1	mixed	Vascular:mixed			0	Pericyte[sn]:DW(-0.15);Pericyte[sc]:UP(+0.07)	0.1526	1.0000	10.1038/s43587-024-00613-3
+EPS8	3	3	6	4	2	mixed	Stroma:up;Vascular:mixed;Immune:up			0	Pericyte[sn]:UP(+0.42);Tenocyte[sn]:UP(+0.37);SMC[sc]:DW(-0.30);CD14+Mono[sn]:UP(+0.27);CapEC[sc]:UP(+0.12);Pericyte[sc]:DW(-0.12)	0.4248	1.0000	10.1038/s43587-024-00613-3
+ERBB2	1	0	1	1	0	up	Stroma:up			1	nmSchwann[sc]:UP(+0.11)	0.1121	0.9999	10.1038/s43587-024-00613-3
+ERCC1	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.13)	0.1313	0.9998	10.1038/s43587-024-00613-3
+ERRFI1	4	1	5	2	3	mixed	Myofibers:down;MuSC:mixed;Stroma:down;Vascular:up	mixed	down	0	MuSC[sn]:UP(+0.22);Pericyte[sc]:UP(+0.21);MF-Isc(fg)[sc]:DW(-0.18);FB[sc]:DW(-0.16);MuSC[sc]:DW(-0.16)	0.2177	1.0000	10.1038/s43587-024-00613-3
+ESR1	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.20)	0.2025	0.9979	10.1038/s43587-024-00613-3
+ETS1	6	7	13	4	9	mixed	MuSC:up;Stroma:up;Vascular:down;Immune:down	up		0	CD4+T[sn]:DW(-0.37);CD8+T[sn]:DW(-0.35);CD16+NK[sc]:DW(-0.32);CD8+T[sc]:DW(-0.31);CD16-NK[sc]:DW(-0.21);MuSC[sn]:UP(+0.19)	0.3718	1.0000	10.1038/s43587-024-00613-3
+ETS2	5	2	7	4	3	mixed	Myofibers:up;Immune:down		up	0	MF-II[sn]:UP(+0.35);CD16+Mono[sc]:DW(-0.30);Macrophage[sc]:DW(-0.26);MF-IIsc(fg)[sc]:UP(+0.25);CD14+Mono[sc]:DW(-0.22);MF-I[sn]:UP(+0.19)	0.3483	1.0000	10.1038/s43587-024-00613-3
+ETV6	0	2	2	2	0	up	Immune:up			0	CD14+Mono[sn]:UP(+0.51);Macrophage[sn]:UP(+0.37)	0.5140	1.0000	10.1038/s43587-024-00613-3
+EZH2	1	0	1	0	1	down	Immune:down			0	CD16-NK[sc]:DW(-0.16)	0.1603	1.0000	10.1038/s43587-024-00613-3
+FAS	0	2	2	1	1	mixed	MuSC:up;Vascular:down	up		0	SMC[sn]:DW(-0.16);MuSC[sn]:UP(+0.10)	0.1555	1.0000	10.1038/s43587-024-00613-3
+FASN	0	2	2	0	2	down	MuSC:down;Stroma:down	down		0	Adipocyte[sn]:DW(-0.22);MuSC[sn]:DW(-0.08)	0.2151	1.0000	10.1038/s43587-024-00613-3
+FBXO31	2	0	2	0	2	down	Vascular:down			0	VenEC[sc]:DW(-0.07);CapEC[sc]:DW(-0.06)	0.0686	0.9971	10.1038/s43587-024-00613-3
+FBXO5	0	1	1	0	1	down	Immune:down			0	B-plasma[sn]:DW(-0.07)	0.0738	1.0000	10.1038/s43587-024-00613-3
+FDPS	2	0	2	0	2	down	Vascular:down			0	ArtEC[sc]:DW(-0.21);CapEC[sc]:DW(-0.18)	0.2125	1.0000	10.1038/s43587-024-00613-3
+FERMT2	2	1	3	1	2	mixed	Stroma:up;Vascular:down			0	FB[sn]:UP(+0.18);Pericyte[sc]:DW(-0.14);CapEC[sc]:DW(-0.13)	0.1766	0.9770	10.1038/s43587-024-00613-3
+FGFR1	1	2	3	2	1	mixed	MuSC:up;Stroma:mixed	up		0	MuSC[sn]:UP(+0.15);FB[sn]:UP(+0.13);FB[sc]:DW(-0.13)	0.1538	1.0000	10.1038/s43587-024-00613-3
+FGFR2	1	0	1	0	1	down	Stroma:down			0	EnFB[sc]:DW(-0.04)	0.0435	1.0000	10.1038/s43587-024-00613-3
+FGFR3	1	0	1	0	1	down	Vascular:down			0	ArtEC[sc]:DW(-0.05)	0.0478	1.0000	10.1038/s43587-024-00613-3
+FIS1	2	0	2	0	2	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.47);MF-Isc(fg)[sc]:DW(-0.29)	0.4683	1.0000	10.1038/s43587-024-00613-3
+FLT1	4	4	8	2	6	mixed	Vascular:mixed			0	ArtEC[sn]:UP(+0.54);VenEC[sc]:DW(-0.54);Pericyte[sc]:DW(-0.32);CapEC[sn]:DW(-0.23);ArtEC[sc]:DW(-0.15);CapEC[sc]:DW(-0.10)	0.5360	1.0000	10.1038/s43587-024-00613-3
+FOS	13	4	17	9	8	mixed	Myofibers:up;MuSC:down;Stroma:up;Vascular:mixed;Immune:down	down	up	0	ArtEC[sc]:UP(+0.77);cDC2[sc]:DW(-0.68);CD4+T[sn]:DW(-0.65);Pericyte[sc]:UP(+0.58);FB[sc]:UP(+0.57);MF-II[sn]:UP(+0.55)	0.7744	1.0000	10.1038/s43587-024-00613-3
+FOXD1	2	0	2	0	2	down	Stroma:down			0	PnFB[sc]:DW(-0.07);FB[sc]:DW(-0.06)	0.0719	1.0000	10.1038/s43587-024-00613-3
+FOXO1	5	5	10	3	7	mixed	Myofibers:mixed;MuSC:down;Stroma:down;Vascular:up;Immune:up	down	mixed	1	CapEC[sn]:UP(+0.73);MTJ[sn]:DW(-0.55);MF-I[sn]:DW(-0.53);MuSC[sc]:DW(-0.40);MuSC[sn]:DW(-0.39);MF-II[sn]:DW(-0.38)	0.7313	1.0000	10.1038/s43587-024-00613-3
+FOXO3	6	4	10	5	5	mixed	Myofibers:mixed;MuSC:down;Stroma:down;Immune:up	down	mixed	0	CD14+Mono[sn]:UP(+0.68);FB[sc]:DW(-0.48);MF-II[sn]:DW(-0.45);MF-I[sn]:DW(-0.43);FB[sn]:DW(-0.31);Neutrophil[sc]:UP(+0.27)	0.6835	1.0000	10.1038/s43587-024-00613-3
+FOXP1	0	1	1	0	1	down	Myofibers:down		down	0	MF-II[sn]:DW(-0.25)	0.2500	0.9879	10.1038/s43587-024-00613-3
+FSCN1	2	0	2	2	0	up	Stroma:up;Vascular:up			1	LymphEC[sc]:UP(+0.34);mSchwann[sc]:UP(+0.16)	0.3441	1.0000	10.1038/s43587-024-00613-3
+FXR1	4	0	4	2	2	mixed	Myofibers:up;MuSC:down;Immune:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.38);MF-Isc(fg)[sc]:UP(+0.29);CD16+NK[sc]:DW(-0.21);MuSC[sc]:DW(-0.15)	0.3751	1.0000	10.1038/s43587-024-00613-3
+GADD45G	3	1	4	2	2	mixed	Myofibers:mixed;MuSC:down	down	mixed	0	MF-IIsc(fg)[sc]:UP(+0.30);MuSC[sc]:DW(-0.22);MF-I[sn]:DW(-0.21);MF-Isc(fg)[sc]:UP(+0.21)	0.2996	1.0000	10.1038/s43587-024-00613-3
+GAPDH	8	2	10	5	5	mixed	Myofibers:down;Stroma:up;Vascular:mixed;Immune:mixed		down	0	CD4+T[sc]:UP(+0.56);Neutrophil[sc]:DW(-0.44);Tenocyte[sc]:UP(+0.32);MF-IIsn(fg)[sn]:DW(-0.29);CapEC[sc]:DW(-0.28);FB[sn]:UP(+0.26)	0.5562	1.0000	10.1038/s43587-024-00613-3
+GCLM	3	0	3	3	0	up	Myofibers:up;Immune:up		up	0	Neutrophil[sc]:UP(+0.43);MF-IIsc(fg)[sc]:UP(+0.21);MF-Isc(fg)[sc]:UP(+0.11)	0.4286	1.0000	10.1038/s43587-024-00613-3
+GHR	2	2	4	1	3	mixed	Myofibers:mixed;Stroma:down		mixed	0	MF-II[sn]:DW(-0.55);MF-I[sn]:DW(-0.31);FB[sc]:DW(-0.28);MF-IIsc(fg)[sc]:UP(+0.08)	0.5534	1.0000	10.1038/s43587-024-00613-3
+GJA1	3	0	3	2	1	mixed	Vascular:mixed			0	LymphEC[sc]:UP(+0.14);ArtEC[sc]:DW(-0.08);VenEC[sc]:UP(+0.07)	0.1423	0.9994	10.1038/s43587-024-00613-3
+GLI1	2	0	2	2	0	up	Stroma:up			0	PnFB[sc]:UP(+0.12);EnFB[sc]:UP(+0.04)	0.1230	1.0000	10.1038/s43587-024-00613-3
+GMNN	1	0	1	0	1	down	Vascular:down			0	ArtEC[sc]:DW(-0.07)	0.0736	0.9138	10.1038/s43587-024-00613-3
+GNG11	6	2	8	4	4	mixed	MuSC:up;Vascular:mixed;Immune:up	up		0	MuSC[sc]:UP(+0.25);ArtEC[sc]:DW(-0.25);CapEC[sc]:DW(-0.23);VenEC[sc]:DW(-0.22);Macrophage[sc]:UP(+0.16);CapEC[sn]:UP(+0.15)	0.2511	1.0000	10.1038/s43587-024-00613-3
+GPC3	1	1	2	1	1	mixed	MuSC:up;Stroma:down	up		0	MuSC[sn]:UP(+0.17);EnFB[sc]:DW(-0.11)	0.1713	1.0000	10.1038/s43587-024-00613-3
+GPX4	5	1	6	4	2	mixed	Myofibers:down;MuSC:up;Stroma:up	up	down	0	MF-IIsc(fg)[sc]:DW(-0.41);FB[sc]:UP(+0.37);Tenocyte[sc]:UP(+0.32);FB[sn]:UP(+0.30);MF-Isc(fg)[sc]:DW(-0.21);MuSC[sc]:UP(+0.19)	0.4106	1.0000	10.1038/s43587-024-00613-3
+GRB2	1	0	1	0	1	down	Immune:down			0	CD14+Mono[sc]:DW(-0.17)	0.1708	1.0000	10.1038/s43587-024-00613-3
+GRIK2	0	1	1	0	1	down	Stroma:down			1	nmSchwann[sn]:DW(-0.17)	0.1739	1.0000	10.1038/s43587-024-00613-3
+GRK6	1	1	2	1	1	mixed	Immune:mixed			0	CD8+T[sc]:UP(+0.11);B-plasma[sn]:DW(-0.07)	0.1091	1.0000	10.1038/s43587-024-00613-3
+GRN	2	0	2	1	1	mixed	Stroma:up;Immune:down			0	FB[sc]:UP(+0.25);Macrophage[sc]:DW(-0.19)	0.2514	1.0000	10.1038/s43587-024-00613-3
+GRSF1	1	0	1	1	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.12)	0.1246	0.9997	10.1038/s43587-024-00613-3
+GSR	2	0	2	1	1	mixed	Myofibers:up;Immune:down		up	0	CD14+Mono[sc]:DW(-0.09);MF-IIsc(fg)[sc]:UP(+0.06)	0.0851	0.9999	10.1038/s43587-024-00613-3
+GSTP1	1	0	1	0	1	down	Myofibers:down		down	0	MF-Isc(fg)[sc]:DW(-0.27)	0.2664	1.0000	10.1038/s43587-024-00613-3
+GTSE1	1	0	1	0	1	down	Immune:down			0	cDC1[sc]:DW(-0.03)	0.0290	1.0000	10.1038/s43587-024-00613-3
+H2AFX	1	0	1	0	1	down	Vascular:down			0	VenEC[sc]:DW(-0.13)	0.1316	1.0000	10.1038/s43587-024-00613-3
+HAS1	1	1	2	2	0	up	Stroma:up			0	FB[sc]:UP(+0.18);FB[sn]:UP(+0.14)	0.1810	1.0000	10.1038/s43587-024-00613-3
+HBP1	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.14);MF-Isc(fg)[sc]:UP(+0.13)	0.1431	0.9986	10.1038/s43587-024-00613-3
+HDAC4	1	3	4	2	2	mixed	Myofibers:mixed;Immune:up		mixed	0	MF-II[sn]:DW(-0.56);MF-Isn(fg)[sn]:UP(+0.52);MF-I[sn]:DW(-0.39);Neutrophil[sc]:UP(+0.08)	0.5621	1.0000	10.1038/s43587-024-00613-3
+HDAC7	1	0	1	1	0	up	Stroma:up			0	FB[sc]:UP(+0.07)	0.0704	0.9359	10.1038/s43587-024-00613-3
+HEPACAM	0	2	2	1	1	mixed	Stroma:mixed			1	Adipocyte[sn]:DW(-0.03);nmSchwann[sn]:UP(+0.02)	0.0290	1.0000	10.1038/s43587-024-00613-3
+HIC1	2	0	2	2	0	up	Stroma:up			0	PnFB[sc]:UP(+0.13);FB[sc]:UP(+0.09)	0.1347	1.0000	10.1038/s43587-024-00613-3
+HIF1A	5	2	7	2	5	mixed	MuSC:down;Vascular:down;Immune:mixed	down		0	CD14+Mono[sn]:UP(+0.46);CD16+Mono[sc]:DW(-0.26);Macrophage[sn]:UP(+0.21);CD14+Mono[sc]:DW(-0.17);SMC[sc]:DW(-0.16);MuSC[sc]:DW(-0.15)	0.4558	1.0000	10.1038/s43587-024-00613-3
+HIPK2	7	5	12	5	7	mixed	Myofibers:up;MuSC:down;Stroma:mixed;Vascular:down;Immune:down	down	up	0	Macrophage[sn]:DW(-0.59);Tenocyte[sn]:DW(-0.50);MF-II[sn]:UP(+0.45);MF-I[sn]:UP(+0.33);FB[sn]:DW(-0.26);CapEC[sc]:DW(-0.23)	0.5877	1.0000	10.1038/s43587-024-00613-3
+HK3	3	0	3	1	2	mixed	Immune:mixed			0	Neutrophil[sc]:UP(+0.16);CD14+Mono[sc]:DW(-0.03);Macrophage[sc]:DW(-0.03)	0.1554	1.0000	10.1038/s43587-024-00613-3
+HMGA1	3	0	3	2	1	mixed	Myofibers:up;Immune:mixed		up	0	CD14+Mono[sc]:DW(-0.18);cDC1[sc]:UP(+0.14);MF-Isc(fg)[sc]:UP(+0.12)	0.1798	1.0000	10.1038/s43587-024-00613-3
+HMGB1	2	0	2	1	1	mixed	Immune:mixed			0	CD8+T[sc]:DW(-0.30);Neutrophil[sc]:UP(+0.28)	0.3023	0.9999	10.1038/s43587-024-00613-3
+HMGB2	2	2	4	1	3	mixed	Immune:mixed			0	CD8+T[sn]:DW(-0.28);CD14+Mono[sc]:UP(+0.23);Macrophage[sc]:DW(-0.22);CD14+Mono[sn]:DW(-0.16)	0.2830	1.0000	10.1038/s43587-024-00613-3
+HMGB3	3	0	3	1	2	mixed	Myofibers:down;MuSC:down;Stroma:up	down	down	1	MF-Isc(fg)[sc]:DW(-0.12);mSchwann[sc]:UP(+0.11);MuSC[sc]:DW(-0.07)	0.1233	1.0000	10.1038/s43587-024-00613-3
+HNRNPA1	6	0	6	3	3	mixed	Myofibers:down;MuSC:down;Stroma:down;Vascular:up	down	down	0	SMC[sc]:UP(+0.28);VenEC[sc]:UP(+0.28);MuSC[sc]:DW(-0.27);ArtEC[sc]:UP(+0.24);MF-Isc(fg)[sc]:DW(-0.20);FB[sc]:DW(-0.19)	0.2785	1.0000	10.1038/s43587-024-00613-3
+HNRNPA3	1	0	1	0	1	down	MuSC:down	down		0	MuSC[sc]:DW(-0.15)	0.1455	0.9772	10.1038/s43587-024-00613-3
+HNRNPAB	2	0	2	1	1	mixed	Myofibers:up;Stroma:down		up	0	MF-IIsc(fg)[sc]:UP(+0.22);FB[sc]:DW(-0.11)	0.2198	1.0000	10.1038/s43587-024-00613-3
+HNRNPC	1	0	1	0	1	down	Immune:down			0	CD14+Mono[sc]:DW(-0.25)	0.2455	0.9998	10.1038/s43587-024-00613-3
+HNRNPD	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.17)	0.1669	0.9982	10.1038/s43587-024-00613-3
+HOPX	4	2	6	5	1	mixed	Immune:mixed			0	CD16+NK[sc]:UP(+0.50);CD4+T[sc]:UP(+0.26);CD8+T[sn]:UP(+0.17);CD16+NK[sn]:UP(+0.17);CD8+T[sc]:UP(+0.14);CD14+Mono[sc]:DW(-0.12)	0.4984	1.0000	10.1038/s43587-024-00613-3
+HRAS	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.18)	0.1814	1.0000	10.1038/s43587-024-00613-3
+HSP90AA1	9	3	12	5	7	mixed	Myofibers:up;MuSC:down;Vascular:mixed;Immune:down	down	up	0	MF-IIsc(fg)[sc]:UP(+1.53);MF-Isc(fg)[sc]:UP(+1.50);MuSC[sc]:DW(-0.66);MF-I[sn]:UP(+0.49);Neutrophil[sc]:DW(-0.47);Macrophage[sn]:DW(-0.47)	1.5327	1.0000	10.1038/s43587-024-00613-3
+HSP90AB1	7	0	7	3	4	mixed	Myofibers:up;MuSC:down;Stroma:down;Vascular:up;Immune:down	down	up	0	B-cell[sc]:DW(-0.57);MF-IIsc(fg)[sc]:UP(+0.36);ArtEC[sc]:UP(+0.33);MuSC[sc]:DW(-0.31);CD14+Mono[sc]:DW(-0.31);MF-Isc(fg)[sc]:UP(+0.23)	0.5696	1.0000	10.1038/s43587-024-00613-3
+HSPA1A	7	2	9	5	4	mixed	Myofibers:up;MuSC:down;Vascular:mixed;Immune:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.72);MF-Isc(fg)[sc]:UP(+0.68);Pericyte[sc]:UP(+0.51);Macrophage[sn]:DW(-0.46);MuSC[sc]:DW(-0.45);ArtEC[sc]:UP(+0.43)	0.7197	1.0000	10.1038/s43587-024-00613-3
+HSPA1B	5	2	7	6	1	mixed	Myofibers:up;MuSC:down;Vascular:up	down	up	0	MF-Isn(fg)[sn]:UP(+0.67);ArtEC[sc]:UP(+0.54);Pericyte[sc]:UP(+0.44);MF-IIsc(fg)[sc]:UP(+0.34);MF-Isc(fg)[sc]:UP(+0.29);MuSC[sc]:DW(-0.25)	0.6654	1.0000	10.1038/s43587-024-00613-3
+HSPA2	3	0	3	2	1	mixed	Myofibers:up;Vascular:down		up	0	MF-IIsc(fg)[sc]:UP(+0.37);MF-Isc(fg)[sc]:UP(+0.37);VenEC[sc]:DW(-0.13)	0.3687	1.0000	10.1038/s43587-024-00613-3
+HSPA5	4	0	4	1	3	mixed	Immune:mixed			0	Neutrophil[sc]:DW(-0.70);CD16+NK[sc]:UP(+0.29);CD14+Mono[sc]:DW(-0.28);Macrophage[sc]:DW(-0.24)	0.7000	1.0000	10.1038/s43587-024-00613-3
+HSPA8	5	3	8	5	3	mixed	Myofibers:up;MuSC:down;Vascular:up;Immune:down	down	up	0	MF-Isc(fg)[sc]:UP(+0.56);MF-IIsc(fg)[sc]:UP(+0.49);MuSC[sc]:DW(-0.49);CD16+NK[sn]:DW(-0.45);CD14+Mono[sc]:DW(-0.42);ArtEC[sc]:UP(+0.27)	0.5582	1.0000	10.1038/s43587-024-00613-3
+HSPA9	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.30);MF-Isc(fg)[sc]:UP(+0.23)	0.2987	1.0000	10.1038/s43587-024-00613-3
+HSPB1	8	3	11	7	4	mixed	Myofibers:up;MuSC:mixed;Stroma:down;Vascular:mixed;Immune:up	mixed	up	0	B-cell[sc]:UP(+0.55);MF-II[sn]:UP(+0.51);MuSC[sn]:UP(+0.50);CapEC[sc]:DW(-0.46);PnFB[sc]:DW(-0.46);MF-I[sn]:UP(+0.41)	0.5496	1.0000	10.1038/s43587-024-00613-3
+HSPD1	7	0	7	4	3	mixed	Myofibers:up;MuSC:down;Immune:mixed	down	up	0	MF-IIsc(fg)[sc]:UP(+0.57);MF-Isc(fg)[sc]:UP(+0.52);MuSC[sc]:DW(-0.42);cDC1[sc]:UP(+0.41);Neutrophil[sc]:UP(+0.36);CD14+Mono[sc]:DW(-0.26)	0.5695	1.0000	10.1038/s43587-024-00613-3
+HTRA1	3	1	4	3	1	mixed	Stroma:mixed			1	Tenocyte[sc]:UP(+0.33);nmSchwann[sc]:DW(-0.21);FB[sc]:UP(+0.19);FB[sn]:UP(+0.16)	0.3342	1.0000	10.1038/s43587-024-00613-3
+HYOU1	1	0	1	0	1	down	Immune:down			0	Macrophage[sc]:DW(-0.10)	0.1022	1.0000	10.1038/s43587-024-00613-3
+ID1	7	3	10	5	5	mixed	MuSC:down;Stroma:up;Vascular:mixed	down		0	PnFB[sc]:UP(+0.81);CapEC[sc]:DW(-0.69);ArtEC[sc]:DW(-0.65);VenEC[sc]:DW(-0.62);Tenocyte[sn]:UP(+0.26);CapEC[sn]:DW(-0.21)	0.8150	1.0000	10.1038/s43587-024-00613-3
+IFI16	1	2	3	1	2	mixed	Stroma:up;Immune:down			0	CD4+T[sn]:DW(-0.39);cDC2[sc]:DW(-0.28);FB[sn]:UP(+0.17)	0.3923	1.0000	10.1038/s43587-024-00613-3
+IFNG	2	0	2	1	1	mixed	Immune:mixed			0	CD16-NK[sc]:DW(-0.18);CD16+NK[sc]:UP(+0.08)	0.1773	1.0000	10.1038/s43587-024-00613-3
+IGF1	3	3	6	1	5	mixed	MuSC:down;Stroma:down;Vascular:up	down		0	FB[sc]:DW(-1.13);Adipocyte[sn]:DW(-0.77);FB[sn]:DW(-0.74);EnFB[sc]:DW(-0.42);LymphEC[sc]:UP(+0.32);MuSC[sn]:DW(-0.22)	1.1298	1.0000	10.1038/s43587-024-00613-3
+IGF1R	4	0	4	1	3	mixed	Stroma:down;Vascular:down;Immune:up			0	ArtEC[sc]:DW(-0.13);Neutrophil[sc]:UP(+0.12);VenEC[sc]:DW(-0.08);FB[sc]:DW(-0.05)	0.1251	1.0000	10.1038/s43587-024-00613-3
+IGF2	2	0	2	0	2	down	Stroma:down;Vascular:down			0	Tenocyte[sc]:DW(-0.20);CapEC[sc]:DW(-0.17)	0.1972	1.0000	10.1038/s43587-024-00613-3
+IGFBP2	7	3	10	3	7	mixed	MuSC:up;Stroma:down;Vascular:mixed	up		0	Pericyte[sc]:DW(-0.82);ArtEC[sc]:DW(-0.40);CapEC[sc]:DW(-0.39);PnFB[sc]:DW(-0.25);SMC[sc]:UP(+0.23);VenEC[sc]:DW(-0.20)	0.8199	1.0000	10.1038/s43587-024-00613-3
+IGFBP3	2	2	4	0	4	down	Stroma:down;Vascular:down			0	FB[sc]:DW(-1.20);FB[sn]:DW(-0.23);ArtEC[sn]:DW(-0.23);ArtEC[sc]:DW(-0.19)	1.2024	1.0000	10.1038/s43587-024-00613-3
+IGFBP5	10	2	12	5	7	mixed	Myofibers:up;MuSC:down;Stroma:down;Vascular:up	down	up	0	PnFB[sc]:DW(-1.10);Pericyte[sc]:UP(+0.90);EnFB[sc]:DW(-0.79);MuSC[sc]:DW(-0.60);FB[sc]:DW(-0.60);CapEC[sc]:UP(+0.44)	1.1030	1.0000	10.1038/s43587-024-00613-3
+IGFBP7	10	7	17	8	9	mixed	MuSC:up;Stroma:down;Vascular:mixed	up		1	VenEC[sc]:UP(+1.05);FB[sc]:DW(-0.63);CapEC[sc]:UP(+0.55);ArtEC[sc]:UP(+0.53);FB[sn]:DW(-0.51);VenEC[sn]:UP(+0.48)	1.0467	1.0000	10.1038/s43587-024-00613-3
+IL1A	2	0	2	0	2	down	Immune:down			0	CD16+Mono[sc]:DW(-0.14);CD14+Mono[sc]:DW(-0.03)	0.1355	1.0000	10.1038/s43587-024-00613-3
+IL1R1	2	0	2	0	2	down	Stroma:down;Vascular:down			0	FB[sc]:DW(-0.23);VenEC[sc]:DW(-0.20)	0.2288	1.0000	10.1038/s43587-024-00613-3
+IL1RN	3	1	4	3	1	mixed	Immune:mixed			0	CD16+Mono[sc]:DW(-0.27);CD14+Mono[sn]:UP(+0.10);cDC2[sc]:UP(+0.08);CD14+Mono[sc]:UP(+0.00)	0.2679	1.0000	10.1038/s43587-024-00613-3
+IL2	1	0	1	0	1	down	Immune:down			0	CD4+T[sc]:DW(-0.07)	0.0698	1.0000	10.1038/s43587-024-00613-3
+IL2RG	4	0	4	3	1	mixed	Immune:mixed			0	CD4+T[sc]:UP(+0.31);CD8+T[sc]:UP(+0.26);Neutrophil[sc]:DW(-0.17);CD16+NK[sc]:UP(+0.16)	0.3060	1.0000	10.1038/s43587-024-00613-3
+IL6	4	3	7	6	1	mixed	Vascular:mixed;Immune:up			0	B-cell[sc]:UP(+0.20);ArtEC[sc]:UP(+0.16);VenEC[sc]:UP(+0.15);SMC[sn]:DW(-0.14);ArtEC[sn]:UP(+0.13);SMC[sc]:UP(+0.10)	0.2008	1.0000	10.1038/s43587-024-00613-3
+IL7	2	0	2	2	0	up	Vascular:up;Immune:up			0	B-cell[sc]:UP(+0.04);LymphEC[sc]:UP(+0.03)	0.0358	0.9999	10.1038/s43587-024-00613-3
+IL7R	3	3	6	2	4	mixed	Immune:mixed			0	CD4+T[sc]:DW(-0.65);CD4+T[sn]:DW(-0.56);CD8+T[sc]:DW(-0.28);CD16-NK[sc]:UP(+0.18);CD16+NK[sn]:DW(-0.10);CD8+T[sn]:UP(+0.02)	0.6509	1.0000	10.1038/s43587-024-00613-3
+ILK	1	1	2	2	0	up	Stroma:up;Immune:up			0	Macrophage[sn]:UP(+0.16);FB[sc]:UP(+0.14)	0.1637	1.0000	10.1038/s43587-024-00613-3
+IMMT	1	0	1	1	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.12)	0.1245	0.9999	10.1038/s43587-024-00613-3
+ING2	1	0	1	0	1	down	MuSC:down	down		0	MuSC[sc]:DW(-0.07)	0.0693	0.9331	10.1038/s43587-024-00613-3
+INPP4B	3	2	5	2	3	mixed	Myofibers:down;Vascular:down;Immune:up		down	0	CD4+T[sn]:UP(+0.61);Pericyte[sc]:DW(-0.30);MF-I[sn]:DW(-0.25);CD4+T[sc]:UP(+0.13);SMC[sc]:DW(-0.08)	0.6114	1.0000	10.1038/s43587-024-00613-3
+INSR	3	1	4	3	1	mixed	Myofibers:up;Stroma:down		up	0	MF-I[sn]:UP(+0.24);FB[sc]:DW(-0.14);MF-IIsc(fg)[sc]:UP(+0.11);MF-Isc(fg)[sc]:UP(+0.10)	0.2407	1.0000	10.1038/s43587-024-00613-3
+IRAK4	0	1	1	1	0	up	Immune:up			0	CD4+T[sn]:UP(+0.14)	0.1367	0.9262	10.1038/s43587-024-00613-3
+IRF1	6	0	6	3	3	mixed	MuSC:down;Stroma:up;Vascular:mixed;Immune:down	down		0	PnFB[sc]:UP(+0.41);CD4+T[sc]:DW(-0.35);ArtEC[sc]:UP(+0.30);MuSC[sc]:DW(-0.27);VenEC[sc]:DW(-0.27);FB[sc]:UP(+0.25)	0.4070	1.0000	10.1038/s43587-024-00613-3
+IRF5	3	2	5	2	3	mixed	Immune:mixed			0	cDC2[sn]:UP(+0.09);CD14+Mono[sn]:UP(+0.08);cDC2[sc]:DW(-0.06);Macrophage[sc]:DW(-0.05);CD14+Mono[sc]:DW(-0.04)	0.0880	1.0000	10.1038/s43587-024-00613-3
+IRS1	2	0	2	0	2	down	MuSC:down;Vascular:down	down		0	SMC[sc]:DW(-0.06);MuSC[sc]:DW(-0.04)	0.0577	0.9996	10.1038/s43587-024-00613-3
+IRS2	4	0	4	2	2	mixed	Myofibers:up;Stroma:down;Immune:down		up	0	MF-IIsc(fg)[sc]:UP(+0.18);Macrophage[sc]:DW(-0.15);MF-Isc(fg)[sc]:UP(+0.11);FB[sc]:DW(-0.11)	0.1846	1.0000	10.1038/s43587-024-00613-3
+ITGB4	3	2	5	1	4	mixed	Stroma:mixed;Vascular:down			1	PnFB[sc]:UP(+0.21);VenEC[sc]:DW(-0.10);nmSchwann[sn]:DW(-0.10);LymphEC[sc]:DW(-0.07);VenEC[sn]:DW(-0.04)	0.2088	1.0000	10.1038/s43587-024-00613-3
+ITPK1	0	1	1	0	1	down	Vascular:down			0	SMC[sn]:DW(-0.24)	0.2351	0.9994	10.1038/s43587-024-00613-3
+ITPKB	3	3	6	3	3	mixed	Stroma:up;Vascular:down;Immune:up			1	CapEC[sn]:DW(-0.16);CD14+Mono[sn]:UP(+0.15);Macrophage[sn]:UP(+0.12);mSchwann[sc]:UP(+0.12);ArtEC[sc]:DW(-0.09);CapEC[sc]:DW(-0.09)	0.1555	1.0000	10.1038/s43587-024-00613-3
+ITPR2	1	2	3	2	1	mixed	Vascular:down;Immune:up			0	CD14+Mono[sn]:UP(+0.62);Macrophage[sn]:UP(+0.25);ArtEC[sc]:DW(-0.09)	0.6242	1.0000	10.1038/s43587-024-00613-3
+ITSN2	0	2	2	1	1	mixed	Myofibers:down;Stroma:up		down	0	Tenocyte[sn]:UP(+0.43);MF-I[sn]:DW(-0.19)	0.4262	0.9711	10.1038/s43587-024-00613-3
+JAK2	0	2	2	1	1	mixed	Myofibers:up;Stroma:down		up	0	FB[sn]:DW(-0.35);MF-I[sn]:UP(+0.26)	0.3514	1.0000	10.1038/s43587-024-00613-3
+JPT1	4	0	4	2	2	mixed	Myofibers:down;Immune:up		down	0	Neutrophil[sc]:UP(+0.28);CD4+T[sc]:UP(+0.18);MF-Isc(fg)[sc]:DW(-0.15);MF-IIsc(fg)[sc]:DW(-0.12)	0.2848	1.0000	10.1038/s43587-024-00613-3
+JUN	14	3	17	11	6	mixed	Myofibers:up;MuSC:mixed;Stroma:up;Vascular:mixed;Immune:down	mixed	up	0	ArtEC[sc]:UP(+1.04);CapEC[sc]:UP(+0.80);FB[sc]:UP(+0.63);PnFB[sc]:UP(+0.58);MF-IIsc(fg)[sc]:UP(+0.54);MuSC[sn]:UP(+0.49)	1.0400	1.0000	10.1038/s43587-024-00613-3
+JUNB	7	2	9	7	2	mixed	MuSC:down;Stroma:up;Vascular:mixed	down		0	Pericyte[sc]:UP(+1.15);FB[sn]:UP(+0.83);ArtEC[sc]:UP(+0.82);MuSC[sc]:DW(-0.68);PnFB[sc]:UP(+0.64);FB[sc]:UP(+0.58)	1.1486	1.0000	10.1038/s43587-024-00613-3
+JUND	6	3	9	5	4	mixed	Myofibers:up;MuSC:down;Vascular:down;Immune:mixed	down	up	0	B-cell[sc]:DW(-0.75);MF-Isc(fg)[sc]:UP(+0.57);Pericyte[sn]:DW(-0.43);MF-II[sn]:UP(+0.43);MF-IIsc(fg)[sc]:UP(+0.34);Neutrophil[sc]:UP(+0.31)	0.7474	1.0000	10.1038/s43587-024-00613-3
+KCNA3	2	0	2	2	0	up	Immune:up			0	CD4+T[sc]:UP(+0.04);CD8+T[sc]:UP(+0.03)	0.0428	1.0000	10.1038/s43587-024-00613-3
+KCNJ12	1	0	1	1	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.04)	0.0351	0.9767	10.1038/s43587-024-00613-3
+KDM4C	1	0	1	0	1	down	Immune:down			0	CD16-NK[sc]:DW(-0.12)	0.1201	0.9989	10.1038/s43587-024-00613-3
+KDM5B	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.11)	0.1140	0.9905	10.1038/s43587-024-00613-3
+KDM6B	6	1	7	3	4	mixed	Stroma:up;Vascular:up;Immune:mixed			0	Neutrophil[sc]:DW(-0.40);B-cell[sc]:DW(-0.26);cDC2[sc]:UP(+0.21);CD14+Mono[sc]:DW(-0.21);CD16+Mono[sc]:DW(-0.20);FB[sn]:UP(+0.13)	0.4001	1.0000	10.1038/s43587-024-00613-3
+KDR	3	1	4	0	4	down	Vascular:down			0	CapEC[sc]:DW(-0.10);LymphEC[sc]:DW(-0.09);ArtEC[sc]:DW(-0.09);CapEC[sn]:DW(-0.06)	0.1010	1.0000	10.1038/s43587-024-00613-3
+KEAP1	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.13)	0.1280	1.0000	10.1038/s43587-024-00613-3
+KL	0	1	1	1	0	up	Vascular:up			0	CapEC[sn]:UP(+0.05)	0.0455	0.9516	10.1038/s43587-024-00613-3
+KLF4	2	1	3	3	0	up	Stroma:up;Vascular:up			0	CapEC[sc]:UP(+0.23);FB[sc]:UP(+0.17);FB[sn]:UP(+0.12)	0.2331	1.0000	10.1038/s43587-024-00613-3
+KRT19	1	0	1	1	0	up	Stroma:up			0	PnFB[sc]:UP(+0.01)	0.0083	1.0000	10.1038/s43587-024-00613-3
+LAMP2	1	0	1	0	1	down	MuSC:down	down		0	MuSC[sc]:DW(-0.12)	0.1216	0.9980	10.1038/s43587-024-00613-3
+LATS2	1	0	1	0	1	down	Stroma:down			0	FB[sc]:DW(-0.07)	0.0746	0.9986	10.1038/s43587-024-00613-3
+LAYN	3	0	3	2	1	mixed	Stroma:up;Vascular:mixed			0	LymphEC[sc]:DW(-0.31);Tenocyte[sc]:UP(+0.08);ArtEC[sc]:UP(+0.06)	0.3108	1.0000	10.1038/s43587-024-00613-3
+LCN2	1	0	1	0	1	down	Immune:down			0	Neutrophil[sc]:DW(-0.04)	0.0406	1.0000	10.1038/s43587-024-00613-3
+LEO1	1	0	1	1	0	up	Immune:up			0	Mast[sc]:UP(+0.21)	0.2068	1.0000	10.1038/s43587-024-00613-3
+LEP	0	1	1	0	1	down	Stroma:down			0	Adipocyte[sn]:DW(-0.05)	0.0470	1.0000	10.1038/s43587-024-00613-3
+LEPR	3	2	5	4	1	mixed	Stroma:up;Vascular:down			0	Tenocyte[sc]:UP(+0.54);FB[sn]:UP(+0.40);VenEC[sc]:DW(-0.14);FB[sc]:UP(+0.12);Tenocyte[sn]:UP(+0.07)	0.5416	1.0000	10.1038/s43587-024-00613-3
+LGALS3	6	2	8	4	4	mixed	Stroma:mixed;Vascular:mixed;Immune:mixed			0	VenEC[sc]:UP(+0.27);EnFB[sc]:DW(-0.26);Pericyte[sn]:DW(-0.24);CD8+T[sc]:DW(-0.22);SMC[sc]:UP(+0.19);Mast[sc]:UP(+0.13)	0.2678	1.0000	10.1038/s43587-024-00613-3
+LIMA1	3	3	6	4	2	mixed	Myofibers:down;Stroma:up;Vascular:down		down	0	Adipocyte[sn]:UP(+0.51);Tenocyte[sc]:UP(+0.30);FB[sn]:UP(+0.24);VenEC[sc]:DW(-0.22);MF-II[sn]:DW(-0.21);FB[sc]:UP(+0.18)	0.5078	1.0000	10.1038/s43587-024-00613-3
+LIN54	1	0	1	1	0	up	Immune:up			0	Neutrophil[sc]:UP(+0.07)	0.0740	0.9999	10.1038/s43587-024-00613-3
+LMNA	4	1	5	5	0	up	Myofibers:up;Stroma:up;Vascular:up		up	0	FB[sn]:UP(+0.45);Tenocyte[sc]:UP(+0.40);FB[sc]:UP(+0.34);Pericyte[sc]:UP(+0.33);MF-Isc(fg)[sc]:UP(+0.24)	0.4475	1.0000	10.1038/s43587-024-00613-3
+LMNB1	1	1	2	0	2	down	Immune:down			0	CD8+T[sn]:DW(-0.26);Neutrophil[sc]:DW(-0.16)	0.2599	1.0000	10.1038/s43587-024-00613-3
+LOX	1	1	2	1	1	mixed	Stroma:up;Vascular:down			0	Tenocyte[sn]:UP(+0.16);LymphEC[sc]:DW(-0.15)	0.1562	1.0000	10.1038/s43587-024-00613-3
+LOXL2	2	1	3	3	0	up	Stroma:up			0	FB[sn]:UP(+0.22);Tenocyte[sc]:UP(+0.09);FB[sc]:UP(+0.05)	0.2189	1.0000	10.1038/s43587-024-00613-3
+LPAR1	3	2	5	0	5	down	MuSC:down;Stroma:down	down		1	nmSchwann[sn]:DW(-0.27);FB[sn]:DW(-0.24);FB[sc]:DW(-0.20);EnFB[sc]:DW(-0.12);MuSC[sc]:DW(-0.07)	0.2665	1.0000	10.1038/s43587-024-00613-3
+LRRK2	1	1	2	0	2	down	Immune:down			0	Macrophage[sc]:DW(-0.09);cDC1[sn]:DW(-0.05)	0.0939	1.0000	10.1038/s43587-024-00613-3
+LY6D	1	0	1	0	1	down	Stroma:down			1	mSchwann[sc]:DW(-0.44)	0.4390	1.0000	10.1038/s43587-024-00613-3
+MAF	4	1	5	1	4	mixed	Myofibers:down;Stroma:up;Vascular:down;Immune:down		down	1	Macrophage[sn]:DW(-0.30);LymphEC[sc]:DW(-0.28);MF-IIsc(fg)[sc]:DW(-0.24);mSchwann[sc]:UP(+0.23);Macrophage[sc]:DW(-0.10)	0.2963	1.0000	10.1038/s43587-024-00613-3
+MAP2K1	3	0	3	0	3	down	Stroma:down;Immune:down			0	Neutrophil[sc]:DW(-0.24);Macrophage[sc]:DW(-0.15);FB[sc]:DW(-0.12)	0.2356	1.0000	10.1038/s43587-024-00613-3
+MAP2K2	1	1	2	0	2	down	Myofibers:down		down	0	MF-IIsn(fg)[sn]:DW(-0.30);MF-IIsc(fg)[sc]:DW(-0.19)	0.3031	1.0000	10.1038/s43587-024-00613-3
+MAP2K3	5	0	5	3	2	mixed	Myofibers:up;Immune:mixed		up	0	CD14+Mono[sc]:DW(-0.38);CD16+Mono[sc]:DW(-0.20);MF-IIsc(fg)[sc]:UP(+0.13);MF-Isc(fg)[sc]:UP(+0.12);Neutrophil[sc]:UP(+0.05)	0.3834	1.0000	10.1038/s43587-024-00613-3
+MAP2K6	2	1	3	0	3	down	Myofibers:down;Stroma:down;Immune:down		down	0	MF-I[sn]:DW(-0.20);cDC1[sc]:DW(-0.11);FB[sc]:DW(-0.10)	0.2017	1.0000	10.1038/s43587-024-00613-3
+MAP3K5	2	2	4	1	3	mixed	Myofibers:down;Stroma:down;Immune:mixed		down	0	Macrophage[sn]:DW(-0.21);Neutrophil[sc]:UP(+0.16);MF-I[sn]:DW(-0.13);FB[sc]:DW(-0.07)	0.2112	1.0000	10.1038/s43587-024-00613-3
+MAP3K6	2	0	2	0	2	down	Vascular:down			0	ArtEC[sc]:DW(-0.12);CapEC[sc]:DW(-0.11)	0.1190	1.0000	10.1038/s43587-024-00613-3
+MAP4K1	0	2	2	0	2	down	Myofibers:down		down	0	MF-II[sn]:DW(-0.16);MF-I[sn]:DW(-0.15)	0.1580	1.0000	10.1038/s43587-024-00613-3
+MAPK12	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.21)	0.2071	1.0000	10.1038/s43587-024-00613-3
+MAPK14	1	0	1	1	0	up	Immune:up			0	Neutrophil[sc]:UP(+0.38)	0.3755	1.0000	10.1038/s43587-024-00613-3
+MAPK3	1	0	1	1	0	up	Stroma:up			0	FB[sc]:UP(+0.13)	0.1280	1.0000	10.1038/s43587-024-00613-3
+MAPT	2	1	3	1	2	mixed	Myofibers:down;MuSC:up	up	down	0	MF-II[sn]:DW(-0.27);MF-IIsc(fg)[sc]:DW(-0.06);MuSC[sc]:UP(+0.05)	0.2726	1.0000	10.1038/s43587-024-00613-3
+MARCKS	7	2	9	3	6	mixed	Stroma:up;Vascular:down;Immune:mixed			0	Tenocyte[sc]:UP(+0.50);cDC2[sc]:DW(-0.39);Neutrophil[sc]:DW(-0.31);CD14+Mono[sc]:DW(-0.31);VenEC[sc]:DW(-0.23);Pericyte[sn]:DW(-0.23)	0.5028	1.0000	10.1038/s43587-024-00613-3
+MATK	3	2	5	4	1	mixed	Immune:mixed			0	CD8+T[sc]:UP(+0.09);CD8+T[sn]:UP(+0.07);CD16-NK[sc]:UP(+0.05);CD16+NK[sc]:UP(+0.05);CD16+NK[sn]:DW(-0.01)	0.0919	1.0000	10.1038/s43587-024-00613-3
+MAX	1	1	2	1	1	mixed	Myofibers:mixed		mixed	0	MF-II[sn]:DW(-0.36);MF-IIsc(fg)[sc]:UP(+0.12)	0.3574	1.0000	10.1038/s43587-024-00613-3
+MCAM	3	4	7	3	4	mixed	Stroma:up;Vascular:mixed			0	SMC[sn]:DW(-0.31);Adipocyte[sn]:UP(+0.19);CapEC[sc]:DW(-0.14);VenEC[sc]:DW(-0.13);SMC[sc]:UP(+0.07);VenEC[sn]:DW(-0.07)	0.3092	1.0000	10.1038/s43587-024-00613-3
+MCL1	5	1	6	4	2	mixed	Myofibers:up;MuSC:down;Vascular:up;Immune:mixed	down	up	0	Macrophage[sn]:UP(+0.33);ArtEC[sc]:UP(+0.27);MuSC[sc]:DW(-0.24);MF-IIsc(fg)[sc]:UP(+0.24);Neutrophil[sc]:DW(-0.21);MF-Isc(fg)[sc]:UP(+0.16)	0.3331	1.0000	10.1038/s43587-024-00613-3
+MCM7	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.12)	0.1164	1.0000	10.1038/s43587-024-00613-3
+MCU	0	1	1	1	0	up	Myofibers:up		up	0	MF-II[sn]:UP(+0.34)	0.3353	1.0000	10.1038/s43587-024-00613-3
+MDH1	1	1	2	1	1	mixed	Myofibers:mixed		mixed	0	MF-Isc(fg)[sc]:UP(+0.22);MF-I[sn]:DW(-0.19)	0.2174	1.0000	10.1038/s43587-024-00613-3
+MDK	4	0	4	2	2	mixed	Stroma:down;Vascular:up			0	EnFB[sc]:DW(-0.11);ArtEC[sc]:UP(+0.08);CapEC[sc]:UP(+0.07);FB[sc]:DW(-0.06)	0.1064	0.9999	10.1038/s43587-024-00613-3
+ME1	2	1	3	2	1	mixed	Myofibers:down;Immune:up		down	0	Macrophage[sn]:UP(+0.28);Macrophage[sc]:UP(+0.18);MF-Isc(fg)[sc]:DW(-0.08)	0.2753	1.0000	10.1038/s43587-024-00613-3
+MEF2A	3	1	4	0	4	down	MuSC:down;Vascular:down	down		0	MuSC[sn]:DW(-0.37);ArtEC[sc]:DW(-0.18);CapEC[sc]:DW(-0.16);MuSC[sc]:DW(-0.11)	0.3735	1.0000	10.1038/s43587-024-00613-3
+MEIS2	2	0	2	1	1	mixed	MuSC:down;Immune:up	down		0	Mast[sc]:UP(+0.18);MuSC[sc]:DW(-0.08)	0.1816	1.0000	10.1038/s43587-024-00613-3
+MEOX1	1	2	3	3	0	up	Vascular:up			0	CapEC[sn]:UP(+0.18);VenEC[sc]:UP(+0.16);VenEC[sn]:UP(+0.13)	0.1770	1.0000	10.1038/s43587-024-00613-3
+MET	1	0	1	0	1	down	Vascular:down			0	VenEC[sc]:DW(-0.10)	0.0967	1.0000	10.1038/s43587-024-00613-3
+MIF	4	0	4	1	3	mixed	Myofibers:down;MuSC:down;Stroma:down;Immune:up	down	down	0	EnFB[sc]:DW(-0.29);CD4+T[sc]:UP(+0.25);MF-IIsc(fg)[sc]:DW(-0.20);MuSC[sc]:DW(-0.14)	0.2883	0.9998	10.1038/s43587-024-00613-3
+MITF	2	1	3	2	1	mixed	Myofibers:mixed;Stroma:up		mixed	0	MF-II[sn]:DW(-0.31);MF-Isc(fg)[sc]:UP(+0.12);FB[sc]:UP(+0.08)	0.3123	1.0000	10.1038/s43587-024-00613-3
+MME	2	1	3	0	3	down	Stroma:down;Immune:down			0	Neutrophil[sc]:DW(-0.26);FB[sc]:DW(-0.25);FB[sn]:DW(-0.15)	0.2600	1.0000	10.1038/s43587-024-00613-3
+MMP9	3	0	3	2	1	mixed	Immune:mixed			0	Neutrophil[sc]:DW(-0.33);cDC2[sc]:UP(+0.14);Macrophage[sc]:UP(+0.08)	0.3256	1.0000	10.1038/s43587-024-00613-3
+MOB3A	2	0	2	0	2	down	Immune:down			0	Neutrophil[sc]:DW(-0.55);CD14+Mono[sc]:DW(-0.11)	0.5528	1.0000	10.1038/s43587-024-00613-3
+MORC3	2	0	2	2	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.12);MF-IIsc(fg)[sc]:UP(+0.11)	0.1246	1.0000	10.1038/s43587-024-00613-3
+MORF4L1	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.19)	0.1925	0.9194	10.1038/s43587-024-00613-3
+MSN	1	2	3	2	1	mixed	Vascular:up;Immune:mixed			0	ArtEC[sn]:UP(+0.35);Macrophage[sn]:UP(+0.31);CD14+Mono[sc]:DW(-0.22)	0.3518	1.0000	10.1038/s43587-024-00613-3
+MT-CO1	6	5	11	7	4	mixed	Myofibers:mixed;MuSC:up;Vascular:up;Immune:mixed	up	mixed	0	cDC2[sn]:DW(-0.57);CapEC[sn]:UP(+0.49);Macrophage[sn]:DW(-0.34);CD4+T[sc]:DW(-0.31);Pericyte[sc]:UP(+0.27);MuSC[sn]:UP(+0.27)	0.5705	1.0000	10.1038/s43587-024-00613-3
+MT1E	10	3	13	6	7	mixed	Myofibers:mixed;MuSC:down;Stroma:down;Vascular:up;Immune:up	down	mixed	0	MF-Isc(fg)[sc]:DW(-0.94);MuSC[sn]:DW(-0.65);MF-IIsc(fg)[sc]:DW(-0.55);Pericyte[sc]:UP(+0.54);Tenocyte[sc]:DW(-0.41);ArtEC[sc]:UP(+0.40)	0.9439	1.0000	10.1038/s43587-024-00613-3
+MT1G	3	0	3	0	3	down	Myofibers:down;Stroma:down		down	0	Tenocyte[sc]:DW(-0.42);FB[sc]:DW(-0.35);MF-Isc(fg)[sc]:DW(-0.26)	0.4156	1.0000	10.1038/s43587-024-00613-3
+MTHFD2	6	1	7	2	5	mixed	Myofibers:up;MuSC:down;Stroma:down;Vascular:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.86);MuSC[sc]:DW(-0.42);FB[sc]:DW(-0.25);SMC[sc]:DW(-0.23);MF-Isc(fg)[sc]:UP(+0.21);Pericyte[sc]:DW(-0.16)	0.8577	1.0000	10.1038/s43587-024-00613-3
+MVP	1	1	2	2	0	up	Stroma:up			0	FB[sc]:UP(+0.22);FB[sn]:UP(+0.11)	0.2153	1.0000	10.1038/s43587-024-00613-3
+MXD1	6	0	6	2	4	mixed	Immune:mixed			0	Neutrophil[sc]:DW(-0.31);CD16+Mono[sc]:DW(-0.28);CD16+NK[sc]:DW(-0.27);cDC2[sc]:UP(+0.20);B-cell[sc]:DW(-0.18);CD14+Mono[sc]:UP(+0.07)	0.3117	1.0000	10.1038/s43587-024-00613-3
+MXD4	3	0	3	1	2	mixed	Stroma:up;Vascular:down			0	ArtEC[sc]:DW(-0.23);Tenocyte[sc]:UP(+0.17);CapEC[sc]:DW(-0.13)	0.2343	1.0000	10.1038/s43587-024-00613-3
+MXI1	5	0	5	3	2	mixed	Myofibers:up;MuSC:down;Vascular:down;Immune:up	down	up	0	SMC[sc]:DW(-0.24);CD14+Mono[sc]:UP(+0.17);MuSC[sc]:DW(-0.17);MF-IIsc(fg)[sc]:UP(+0.15);MF-Isc(fg)[sc]:UP(+0.12)	0.2422	1.0000	10.1038/s43587-024-00613-3
+MYBBP1A	1	0	1	1	0	up	Vascular:up			0	Pericyte[sc]:UP(+0.12)	0.1197	1.0000	10.1038/s43587-024-00613-3
+MYC	3	1	4	3	1	mixed	MuSC:down;Stroma:up	down		0	PnFB[sc]:UP(+0.41);FB[sc]:UP(+0.39);FB[sn]:UP(+0.18);MuSC[sc]:DW(-0.17)	0.4088	1.0000	10.1038/s43587-024-00613-3
+MYD88	3	2	5	2	3	mixed	Immune:mixed			0	CD14+Mono[sc]:DW(-0.17);cDC2[sn]:UP(+0.10);CD16+Mono[sc]:DW(-0.09);cDC1[sn]:UP(+0.07);Macrophage[sc]:DW(-0.07)	0.1684	1.0000	10.1038/s43587-024-00613-3
+MYLK	3	3	6	4	2	mixed	Stroma:mixed;Vascular:mixed;Immune:up			0	SMC[sn]:UP(+0.23);Tenocyte[sc]:UP(+0.14);cDC1[sn]:UP(+0.12);VenEC[sc]:UP(+0.10);SMC[sc]:DW(-0.09);Tenocyte[sn]:DW(-0.08)	0.2300	1.0000	10.1038/s43587-024-00613-3
+NADK	1	0	1	0	1	down	Immune:down			0	Neutrophil[sc]:DW(-0.10)	0.1009	0.9474	10.1038/s43587-024-00613-3
+NAMPT	6	5	11	6	5	mixed	Myofibers:mixed;MuSC:down;Stroma:down;Immune:mixed	down	mixed	0	Macrophage[sn]:UP(+1.24);CD14+Mono[sn]:UP(+0.76);cDC2[sn]:UP(+0.63);MF-IIsc(fg)[sc]:UP(+0.46);MF-I[sn]:DW(-0.32);FB[sn]:DW(-0.23)	1.2391	1.0000	10.1038/s43587-024-00613-3
+NBN	2	0	2	1	1	mixed	Myofibers:up;Immune:down		up	0	Neutrophil[sc]:DW(-0.43);MF-Isc(fg)[sc]:UP(+0.09)	0.4293	1.0000	10.1038/s43587-024-00613-3
+NBR1	0	1	1	0	1	down	Immune:down			0	B-plasma[sn]:DW(-0.12)	0.1226	0.9867	10.1038/s43587-024-00613-3
+NDRG1	4	3	7	3	4	mixed	Stroma:mixed;Vascular:down			1	VenEC[sc]:DW(-0.29);EnFB[sc]:DW(-0.27);FB[sn]:UP(+0.25);nmSchwann[sn]:UP(+0.23);CapEC[sc]:DW(-0.18);FB[sc]:UP(+0.13)	0.2885	1.0000	10.1038/s43587-024-00613-3
+NDST2	1	0	1	1	0	up	Immune:up			0	Mast[sc]:UP(+0.08)	0.0797	1.0000	10.1038/s43587-024-00613-3
+NEDD4	1	1	2	1	1	mixed	Myofibers:mixed		mixed	0	MF-II[sn]:DW(-0.46);MF-IIsc(fg)[sc]:UP(+0.14)	0.4634	1.0000	10.1038/s43587-024-00613-3
+NEK1	1	0	1	0	1	down	Stroma:down			1	mSchwann[sc]:DW(-0.11)	0.1126	1.0000	10.1038/s43587-024-00613-3
+NEK6	0	1	1	1	0	up	Immune:up			0	CD14+Mono[sn]:UP(+0.12)	0.1172	0.9983	10.1038/s43587-024-00613-3
+NFE2L1	3	1	4	3	1	mixed	Myofibers:up;Vascular:down		up	0	MF-Isn(fg)[sn]:UP(+0.35);MF-IIsc(fg)[sc]:UP(+0.23);VenEC[sc]:DW(-0.14);MF-Isc(fg)[sc]:UP(+0.12)	0.3534	1.0000	10.1038/s43587-024-00613-3
+NFE2L2	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.39);MF-Isc(fg)[sc]:UP(+0.22)	0.3902	1.0000	10.1038/s43587-024-00613-3
+NFKB1	6	0	6	2	4	mixed	Immune:mixed			0	cDC2[sc]:UP(+0.35);Neutrophil[sc]:DW(-0.33);CD16-NK[sc]:DW(-0.33);CD14+Mono[sc]:DW(-0.28);B-cell[sc]:DW(-0.20);Macrophage[sc]:UP(+0.11)	0.3477	1.0000	10.1038/s43587-024-00613-3
+NFKBIA	5	0	5	3	2	mixed	Myofibers:up;MuSC:down;Vascular:up;Immune:mixed	down	up	0	CD16+NK[sc]:DW(-0.47);MuSC[sc]:DW(-0.44);MF-IIsc(fg)[sc]:UP(+0.33);Pericyte[sc]:UP(+0.30);CD14+Mono[sc]:UP(+0.24)	0.4706	1.0000	10.1038/s43587-024-00613-3
+NGF	1	1	2	2	0	up	Stroma:up;Vascular:up			1	Pericyte[sn]:UP(+0.10);mSchwann[sc]:UP(+0.07)	0.1015	1.0000	10.1038/s43587-024-00613-3
+NGFR	2	0	2	1	1	mixed	Stroma:mixed			0	PnFB[sc]:UP(+0.36);EnFB[sc]:DW(-0.22)	0.3643	1.0000	10.1038/s43587-024-00613-3
+NINJ1	2	0	2	1	1	mixed	Immune:mixed			0	Macrophage[sc]:UP(+0.21);CD16+Mono[sc]:DW(-0.20)	0.2097	1.0000	10.1038/s43587-024-00613-3
+NOLC1	1	0	1	0	1	down	Stroma:down			0	FB[sc]:DW(-0.08)	0.0797	0.9908	10.1038/s43587-024-00613-3
+NOTCH1	3	1	4	2	2	mixed	Vascular:mixed;Immune:up			0	Neutrophil[sc]:UP(+0.09);VenEC[sc]:DW(-0.08);ArtEC[sc]:DW(-0.08);ArtEC[sn]:UP(+0.07)	0.0938	1.0000	10.1038/s43587-024-00613-3
+NOTCH3	2	3	5	0	5	down	MuSC:down;Vascular:down	down		0	Pericyte[sn]:DW(-0.13);MuSC[sn]:DW(-0.06);SMC[sn]:DW(-0.06);SMC[sc]:DW(-0.05);Pericyte[sc]:DW(-0.04)	0.1299	1.0000	10.1038/s43587-024-00613-3
+NOX4	0	3	3	3	0	up	Stroma:up			0	Tenocyte[sn]:UP(+1.03);FB[sn]:UP(+0.39);Adipocyte[sn]:UP(+0.37)	1.0340	1.0000	10.1038/s43587-024-00613-3
+NPM1	4	1	5	3	2	mixed	Myofibers:up;MuSC:down;Stroma:down;Vascular:up	down	up	0	SMC[sc]:UP(+0.30);MF-Isn(fg)[sn]:UP(+0.28);MuSC[sc]:DW(-0.25);FB[sc]:DW(-0.23);MF-IIsc(fg)[sc]:UP(+0.21)	0.3004	1.0000	10.1038/s43587-024-00613-3
+NQO1	8	0	8	3	5	mixed	Myofibers:down;Stroma:up;Vascular:mixed		down	0	MF-IIsc(fg)[sc]:DW(-0.50);MF-Isc(fg)[sc]:DW(-0.27);EnFB[sc]:UP(+0.22);ArtEC[sc]:DW(-0.20);VenEC[sc]:DW(-0.20);FB[sc]:UP(+0.17)	0.5028	1.0000	10.1038/s43587-024-00613-3
+NR3C1	1	1	2	1	1	mixed	Myofibers:mixed		mixed	0	MF-I[sn]:DW(-0.37);MF-Isc(fg)[sc]:UP(+0.19)	0.3737	1.0000	10.1038/s43587-024-00613-3
+NRG1	1	0	1	1	0	up	Immune:up			0	CD14+Mono[sc]:UP(+0.06)	0.0571	1.0000	10.1038/s43587-024-00613-3
+NTN4	1	3	4	2	2	mixed	Stroma:up;Vascular:mixed			0	Pericyte[sn]:UP(+0.23);Tenocyte[sn]:UP(+0.22);SMC[sc]:DW(-0.21);SMC[sn]:DW(-0.07)	0.2337	1.0000	10.1038/s43587-024-00613-3
+NUAK1	1	2	3	2	1	mixed	Vascular:mixed			0	ArtEC[sn]:UP(+0.29);VenEC[sn]:UP(+0.26);VenEC[sc]:DW(-0.26)	0.2909	1.0000	10.1038/s43587-024-00613-3
+NUAK2	0	1	1	0	1	down	Immune:down			0	cDC2[sn]:DW(-0.08)	0.0780	1.0000	10.1038/s43587-024-00613-3
+OPA1	1	0	1	1	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.07)	0.0704	0.9690	10.1038/s43587-024-00613-3
+ORAI1	2	0	2	1	1	mixed	Myofibers:down;Immune:up		down	0	CD4+T[sc]:UP(+0.12);MF-IIsc(fg)[sc]:DW(-0.08)	0.1174	1.0000	10.1038/s43587-024-00613-3
+P2RY14	1	5	6	2	4	mixed	Vascular:down;Immune:mixed			0	Macrophage[sn]:UP(+0.34);Pericyte[sc]:DW(-0.28);Pericyte[sn]:DW(-0.24);CD14+Mono[sn]:UP(+0.19);cDC2[sn]:DW(-0.14);cDC1[sn]:DW(-0.13)	0.3450	1.0000	10.1038/s43587-024-00613-3
+P3H1	1	0	1	0	1	down	Stroma:down			1	mSchwann[sc]:DW(-0.20)	0.1962	1.0000	10.1038/s43587-024-00613-3
+PAK4	1	0	1	1	0	up	Stroma:up			0	PnFB[sc]:UP(+0.08)	0.0796	0.9318	10.1038/s43587-024-00613-3
+PAPPA	1	1	2	0	2	down	Stroma:down			0	FB[sc]:DW(-0.21);FB[sn]:DW(-0.21)	0.2149	1.0000	10.1038/s43587-024-00613-3
+PAPSS2	2	5	7	3	4	mixed	Stroma:up;Vascular:down;Immune:mixed			0	cDC2[sn]:UP(+0.29);CapEC[sn]:DW(-0.26);CapEC[sc]:DW(-0.20);cDC1[sn]:DW(-0.20);ArtEC[sc]:DW(-0.15);Macrophage[sn]:UP(+0.14)	0.2863	1.0000	10.1038/s43587-024-00613-3
+PARK7	2	0	2	0	2	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.37);MF-Isc(fg)[sc]:DW(-0.33)	0.3703	1.0000	10.1038/s43587-024-00613-3
+PARP1	1	0	1	0	1	down	Stroma:down			1	mSchwann[sc]:DW(-0.22)	0.2223	0.9956	10.1038/s43587-024-00613-3
+PAX8	0	1	1	1	0	up	Immune:up			0	Macrophage[sn]:UP(+0.08)	0.0760	0.9832	10.1038/s43587-024-00613-3
+PCK1	0	1	1	1	0	up	Stroma:up			0	Adipocyte[sn]:UP(+0.19)	0.1899	1.0000	10.1038/s43587-024-00613-3
+PCMT1	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.32);MF-Isc(fg)[sc]:UP(+0.16)	0.3218	1.0000	10.1038/s43587-024-00613-3
+PDCD4	1	2	3	0	3	down	Immune:down			0	CD16+NK[sn]:DW(-0.24);CD8+T[sn]:DW(-0.20);CD4+T[sc]:DW(-0.14)	0.2371	0.9973	10.1038/s43587-024-00613-3
+PDGFB	2	3	5	3	2	mixed	Vascular:mixed;Immune:up			0	ArtEC[sn]:UP(+0.23);CapEC[sn]:UP(+0.16);Macrophage[sn]:UP(+0.15);CapEC[sc]:DW(-0.10);ArtEC[sc]:DW(-0.05)	0.2333	1.0000	10.1038/s43587-024-00613-3
+PDGFRA	2	0	2	0	2	down	Stroma:down			0	FB[sc]:DW(-0.46);EnFB[sc]:DW(-0.19)	0.4578	1.0000	10.1038/s43587-024-00613-3
+PDGFRB	3	3	6	4	2	mixed	Stroma:up;Vascular:mixed			0	FB[sn]:UP(+0.27);Pericyte[sn]:UP(+0.16);CapEC[sc]:UP(+0.14);SMC[sc]:UP(+0.10);SMC[sn]:DW(-0.09);Pericyte[sc]:DW(-0.06)	0.2706	1.0000	10.1038/s43587-024-00613-3
+PDPK1	0	1	1	1	0	up	Immune:up			0	Macrophage[sn]:UP(+0.21)	0.2065	0.9541	10.1038/s43587-024-00613-3
+PDZD2	2	3	5	1	4	mixed	Myofibers:down;Stroma:up;Vascular:down		down	0	Adipocyte[sn]:UP(+0.63);MF-II[sn]:DW(-0.28);MF-I[sn]:DW(-0.17);Pericyte[sc]:DW(-0.08);ArtEC[sc]:DW(-0.05)	0.6270	1.0000	10.1038/s43587-024-00613-3
+PEBP1	5	0	5	3	2	mixed	Myofibers:down;Vascular:up		down	0	Pericyte[sc]:UP(+0.24);MF-IIsc(fg)[sc]:DW(-0.23);CapEC[sc]:UP(+0.22);ArtEC[sc]:UP(+0.21);MF-Isc(fg)[sc]:DW(-0.18)	0.2440	1.0000	10.1038/s43587-024-00613-3
+PGR	0	1	1	1	0	up	Stroma:up			0	Tenocyte[sn]:UP(+0.09)	0.0876	0.9839	10.1038/s43587-024-00613-3
+PHGDH	3	1	4	3	1	mixed	Stroma:mixed;Vascular:up			0	FB[sc]:UP(+0.17);PnFB[sc]:DW(-0.16);SMC[sc]:UP(+0.12);FB[sn]:UP(+0.06)	0.1724	1.0000	10.1038/s43587-024-00613-3
+PIK3C2A	2	0	2	0	2	down	Vascular:down			0	VenEC[sc]:DW(-0.22);CapEC[sc]:DW(-0.14)	0.2220	1.0000	10.1038/s43587-024-00613-3
+PIK3CA	2	0	2	0	2	down	Vascular:down			0	Pericyte[sc]:DW(-0.11);SMC[sc]:DW(-0.09)	0.1102	0.9999	10.1038/s43587-024-00613-3
+PIK3CB	0	1	1	0	1	down	Myofibers:down		down	0	MF-II[sn]:DW(-0.26)	0.2640	1.0000	10.1038/s43587-024-00613-3
+PIK3R1	3	1	4	1	3	mixed	Myofibers:up;Stroma:down;Immune:down		up	0	CD8+T[sn]:DW(-0.63);FB[sc]:DW(-0.39);PnFB[sc]:DW(-0.31);MF-Isc(fg)[sc]:UP(+0.16)	0.6293	1.0000	10.1038/s43587-024-00613-3
+PIK3R5	2	6	8	3	5	mixed	Immune:mixed			0	CD14+Mono[sn]:UP(+0.33);Macrophage[sn]:UP(+0.29);CD8+T[sn]:DW(-0.19);CD16+NK[sn]:DW(-0.12);CD14+Mono[sc]:DW(-0.08);Macrophage[sc]:DW(-0.06)	0.3310	1.0000	10.1038/s43587-024-00613-3
+PIM1	1	1	2	1	1	mixed	Immune:mixed			0	CD16+NK[sc]:UP(+0.26);B-plasma[sn]:DW(-0.14)	0.2590	1.0000	10.1038/s43587-024-00613-3
+PINK1	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.23)	0.2313	1.0000	10.1038/s43587-024-00613-3
+PIR	1	0	1	0	1	down	Vascular:down			0	VenEC[sc]:DW(-0.07)	0.0731	0.9804	10.1038/s43587-024-00613-3
+PITX1	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.08)	0.0834	1.0000	10.1038/s43587-024-00613-3
+PLA2G2A	1	1	2	2	0	up	Stroma:up			0	FB[sn]:UP(+0.67);FB[sc]:UP(+0.57)	0.6687	1.0000	10.1038/s43587-024-00613-3
+PLAU	5	2	7	5	2	mixed	Stroma:up;Vascular:up;Immune:mixed			0	FB[sc]:UP(+0.37);Macrophage[sn]:UP(+0.24);Neutrophil[sc]:DW(-0.21);FB[sn]:UP(+0.19);Pericyte[sc]:UP(+0.15);CapEC[sc]:UP(+0.14)	0.3727	1.0000	10.1038/s43587-024-00613-3
+PLCG2	5	3	8	2	6	mixed	Stroma:down;Vascular:down;Immune:mixed			0	B-cell[sc]:DW(-0.28);B-cell[sn]:UP(+0.25);CD14+Mono[sn]:UP(+0.24);CD16+NK[sc]:DW(-0.21);Tenocyte[sc]:DW(-0.17);Neutrophil[sc]:DW(-0.14)	0.2795	1.0000	10.1038/s43587-024-00613-3
+PML	1	1	2	0	2	down	Vascular:down			0	VenEC[sn]:DW(-0.22);VenEC[sc]:DW(-0.09)	0.2153	0.9999	10.1038/s43587-024-00613-3
+POLB	1	0	1	0	1	down	Immune:down			0	B-cell[sc]:DW(-0.14)	0.1370	1.0000	10.1038/s43587-024-00613-3
+POU3F1	3	1	4	3	1	mixed	Stroma:mixed			1	PnFB[sc]:DW(-0.11);mSchwann[sc]:UP(+0.01);nmSchwann[sn]:UP(+0.01);nmSchwann[sc]:UP(+0.00)	0.1111	1.0000	10.1038/s43587-024-00613-3
+PPARA	0	1	1	0	1	down	Myofibers:down		down	0	MF-I[sn]:DW(-0.16)	0.1648	0.9994	10.1038/s43587-024-00613-3
+PPARG	2	5	7	4	3	mixed	Stroma:down;Vascular:mixed;Immune:mixed			0	ArtEC[sn]:UP(+0.26);CapEC[sn]:DW(-0.25);CD4+T[sn]:UP(+0.22);Macrophage[sn]:UP(+0.18);CapEC[sc]:UP(+0.07);CD14+Mono[sc]:DW(-0.06)	0.2622	1.0000	10.1038/s43587-024-00613-3
+PPARGC1A	1	4	5	0	5	down	Myofibers:down;MuSC:down	down	down	1	Hyb[sn]:DW(-0.68);MF-I[sn]:DW(-0.61);MF-II[sn]:DW(-0.50);MTJ[sn]:DW(-0.39);MuSC[sc]:DW(-0.05)	0.6756	1.0000	10.1038/s43587-024-00613-3
+PPIB	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.18)	0.1798	1.0000	10.1038/s43587-024-00613-3
+PPM1B	4	4	8	4	4	mixed	Myofibers:up;MuSC:down;Stroma:down;Immune:down	down	up	0	MF-II[sn]:UP(+0.54);MF-I[sn]:UP(+0.41);Macrophage[sn]:DW(-0.41);MF-IIsc(fg)[sc]:UP(+0.41);FB[sn]:DW(-0.35);MF-Isc(fg)[sc]:UP(+0.23)	0.5435	1.0000	10.1038/s43587-024-00613-3
+PPP1CA	1	2	3	3	0	up	Immune:up			0	CD8+T[sn]:UP(+0.27);CD4+T[sn]:UP(+0.25);CD4+T[sc]:UP(+0.17)	0.2696	0.9991	10.1038/s43587-024-00613-3
+PPP1R13B	1	0	1	0	1	down	Vascular:down			0	VenEC[sc]:DW(-0.05)	0.0541	0.9990	10.1038/s43587-024-00613-3
+PPP2R5A	2	0	2	0	2	down	Vascular:down			0	SMC[sc]:DW(-0.23);VenEC[sc]:DW(-0.11)	0.2314	1.0000	10.1038/s43587-024-00613-3
+PRDX1	2	1	3	2	1	mixed	Stroma:up;Immune:down			0	B-cell[sc]:DW(-0.32);FB[sn]:UP(+0.24);FB[sc]:UP(+0.18)	0.3207	0.9999	10.1038/s43587-024-00613-3
+PRKAA2	1	3	4	4	0	up	Myofibers:up		up	1	MF-I[sn]:UP(+0.36);MTJ[sn]:UP(+0.35);MF-II[sn]:UP(+0.34);MF-IIsc(fg)[sc]:UP(+0.15)	0.3555	1.0000	10.1038/s43587-024-00613-3
+PRKCA	2	0	2	1	1	mixed	Stroma:up;Immune:down			1	CD4+T[sc]:DW(-0.15);nmSchwann[sc]:UP(+0.04)	0.1478	1.0000	10.1038/s43587-024-00613-3
+PRKCD	1	2	3	2	1	mixed	Stroma:up;Immune:mixed			0	CD14+Mono[sn]:UP(+0.16);Adipocyte[sn]:UP(+0.12);Macrophage[sc]:DW(-0.06)	0.1582	1.0000	10.1038/s43587-024-00613-3
+PRKCH	1	5	6	3	3	mixed	Vascular:up;Immune:mixed			0	VenEC[sn]:UP(+0.36);CD4+T[sn]:DW(-0.27);CapEC[sn]:UP(+0.26);CD8+T[sn]:DW(-0.21);CD16-NK[sc]:DW(-0.20);CD16+NK[sn]:UP(+0.04)	0.3574	1.0000	10.1038/s43587-024-00613-3
+PRKD1	1	1	2	0	2	down	MuSC:down	down		0	MuSC[sn]:DW(-0.33);MuSC[sc]:DW(-0.05)	0.3310	1.0000	10.1038/s43587-024-00613-3
+PRKD2	0	1	1	1	0	up	Vascular:up			0	CapEC[sn]:UP(+0.11)	0.1126	0.9937	10.1038/s43587-024-00613-3
+PRKDC	2	0	2	1	1	mixed	Myofibers:up;Stroma:down		up	0	FB[sc]:DW(-0.10);MF-Isc(fg)[sc]:UP(+0.10)	0.1023	0.9998	10.1038/s43587-024-00613-3
+PRKN	0	1	1	0	1	down	Myofibers:down		down	0	MF-I[sn]:DW(-0.34)	0.3352	1.0000	10.1038/s43587-024-00613-3
+PROX1	1	0	1	1	0	up	Vascular:up			0	LymphEC[sc]:UP(+0.05)	0.0493	1.0000	10.1038/s43587-024-00613-3
+PSEN1	2	1	3	1	2	mixed	Immune:mixed			0	CD14+Mono[sn]:UP(+0.31);Neutrophil[sc]:DW(-0.13);CD14+Mono[sc]:DW(-0.09)	0.3096	0.9999	10.1038/s43587-024-00613-3
+PSMA2	1	0	1	0	1	down	MuSC:down	down		0	MuSC[sc]:DW(-0.14)	0.1449	0.9983	10.1038/s43587-024-00613-3
+PSMA5	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.16)	0.1595	0.9998	10.1038/s43587-024-00613-3
+PSMB1	1	0	1	0	1	down	Myofibers:down		down	0	MF-Isc(fg)[sc]:DW(-0.17)	0.1729	0.9450	10.1038/s43587-024-00613-3
+PSMB5	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.16)	0.1611	0.9970	10.1038/s43587-024-00613-3
+PTEN	6	1	7	2	5	mixed	Stroma:down;Vascular:down;Immune:mixed			0	Adipocyte[sn]:DW(-0.63);Neutrophil[sc]:UP(+0.33);Pericyte[sc]:DW(-0.28);CD4+T[sc]:UP(+0.18);SMC[sc]:DW(-0.16);Macrophage[sc]:DW(-0.16)	0.6335	1.0000	10.1038/s43587-024-00613-3
+PTGS2	4	0	4	1	3	mixed	Immune:mixed			0	Neutrophil[sc]:UP(+0.41);CD16+Mono[sc]:DW(-0.38);CD14+Mono[sc]:DW(-0.13);Macrophage[sc]:DW(-0.09)	0.4100	1.0000	10.1038/s43587-024-00613-3
+PTK2B	3	5	8	4	4	mixed	Immune:mixed			0	CD16+NK[sn]:UP(+0.28);Macrophage[sc]:DW(-0.19);Macrophage[sn]:DW(-0.17);CD16+Mono[sc]:DW(-0.17);cDC2[sn]:UP(+0.15);CD14+Mono[sc]:DW(-0.15)	0.2827	1.0000	10.1038/s43587-024-00613-3
+PTPN1	3	2	5	1	4	mixed	MuSC:down;Stroma:down;Immune:mixed	down		0	CD4+T[sn]:DW(-0.47);FB[sn]:DW(-0.28);cDC2[sc]:UP(+0.22);MuSC[sc]:DW(-0.09);FB[sc]:DW(-0.09)	0.4740	1.0000	10.1038/s43587-024-00613-3
+PTPN11	2	0	2	0	2	down	Stroma:down			0	EnFB[sc]:DW(-0.21);FB[sc]:DW(-0.08)	0.2104	1.0000	10.1038/s43587-024-00613-3
+PTPN6	5	5	10	6	4	mixed	Immune:mixed			0	CD16+NK[sc]:UP(+0.26);CD8+T[sn]:DW(-0.17);CD8+T[sc]:UP(+0.16);CD16+NK[sn]:UP(+0.14);CD16+Mono[sc]:DW(-0.14);cDC1[sn]:UP(+0.12)	0.2596	1.0000	10.1038/s43587-024-00613-3
+PTTG1	1	0	1	1	0	up	Immune:up			0	CD4+T[sc]:UP(+0.08)	0.0764	0.9993	10.1038/s43587-024-00613-3
+PURB	1	0	1	0	1	down	Immune:down			0	CD14+Mono[sc]:DW(-0.15)	0.1513	1.0000	10.1038/s43587-024-00613-3
+PYGL	1	1	2	2	0	up	Immune:up			0	Neutrophil[sc]:UP(+0.31);Macrophage[sn]:UP(+0.11)	0.3117	1.0000	10.1038/s43587-024-00613-3
+RACK1	5	1	6	5	1	mixed	Myofibers:up;Stroma:up;Vascular:up;Immune:down		up	0	SMC[sc]:UP(+0.30);MF-IIsc(fg)[sc]:UP(+0.30);MF-Isc(fg)[sc]:UP(+0.24);FB[sn]:UP(+0.22);Macrophage[sc]:DW(-0.20);Pericyte[sc]:UP(+0.19)	0.3001	1.0000	10.1038/s43587-024-00613-3
+RAD21	2	0	2	2	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.17);MF-IIsc(fg)[sc]:UP(+0.14)	0.1708	1.0000	10.1038/s43587-024-00613-3
+RAD23B	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.40);MF-Isc(fg)[sc]:UP(+0.24)	0.4022	1.0000	10.1038/s43587-024-00613-3
+RAF1	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.18);MF-Isc(fg)[sc]:UP(+0.15)	0.1822	1.0000	10.1038/s43587-024-00613-3
+RAN	1	0	1	0	1	down	MuSC:down	down		0	MuSC[sc]:DW(-0.23)	0.2258	1.0000	10.1038/s43587-024-00613-3
+RAP1GAP	1	0	1	1	0	up	Stroma:up			1	mSchwann[sc]:UP(+0.01)	0.0132	1.0000	10.1038/s43587-024-00613-3
+RAPGEF4	2	2	4	0	4	down	Myofibers:down;Vascular:down		down	1	NMJ[sn]:DW(-0.40);VenEC[sn]:DW(-0.16);VenEC[sc]:DW(-0.04);ArtEC[sc]:DW(-0.03)	0.4007	1.0000	10.1038/s43587-024-00613-3
+RARB	1	1	2	0	2	down	Myofibers:down;Vascular:down		down	1	NMJ[sn]:DW(-0.25);VenEC[sc]:DW(-0.07)	0.2467	1.0000	10.1038/s43587-024-00613-3
+RASSF1	1	0	1	1	0	up	Vascular:up			0	ArtEC[sc]:UP(+0.13)	0.1286	0.9981	10.1038/s43587-024-00613-3
+RASSF4	2	3	5	1	4	mixed	MuSC:down;Stroma:down;Immune:up	down		0	MuSC[sc]:DW(-0.34);Macrophage[sn]:UP(+0.25);FB[sn]:DW(-0.14);MuSC[sn]:DW(-0.14);FB[sc]:DW(-0.12)	0.3414	1.0000	10.1038/s43587-024-00613-3
+RASSF5	3	0	3	1	2	mixed	Immune:mixed			0	Neutrophil[sc]:DW(-0.25);Mast[sc]:UP(+0.20);CD16+Mono[sc]:DW(-0.15)	0.2515	1.0000	10.1038/s43587-024-00613-3
+RBL1	0	1	1	0	1	down	Immune:down			0	B-plasma[sn]:DW(-0.12)	0.1155	1.0000	10.1038/s43587-024-00613-3
+RBM38	2	0	2	1	1	mixed	Myofibers:up;Immune:down		up	0	B-cell[sc]:DW(-0.19);MF-Isc(fg)[sc]:UP(+0.16)	0.1852	1.0000	10.1038/s43587-024-00613-3
+RBM39	4	0	4	2	2	mixed	Myofibers:up;MuSC:down;Immune:down	down	up	0	B-cell[sc]:DW(-0.36);MF-IIsc(fg)[sc]:UP(+0.18);MF-Isc(fg)[sc]:UP(+0.18);MuSC[sc]:DW(-0.16)	0.3605	1.0000	10.1038/s43587-024-00613-3
+RBP1	1	1	2	1	1	mixed	MuSC:up;Vascular:down	up		0	MuSC[sn]:UP(+0.13);ArtEC[sc]:DW(-0.13)	0.1350	1.0000	10.1038/s43587-024-00613-3
+RBPJ	3	5	8	4	4	mixed	Myofibers:down;Stroma:up;Immune:mixed		down	0	CD14+Mono[sn]:UP(+0.79);Macrophage[sn]:UP(+0.72);cDC2[sn]:UP(+0.32);MF-I[sn]:DW(-0.25);MF-II[sn]:DW(-0.24);FB[sc]:UP(+0.20)	0.7933	1.0000	10.1038/s43587-024-00613-3
+RBX1	1	1	2	1	1	mixed	Myofibers:mixed		mixed	0	MF-Isn(fg)[sn]:UP(+0.31);MF-IIsc(fg)[sc]:DW(-0.19)	0.3125	0.9951	10.1038/s43587-024-00613-3
+RELB	0	1	1	0	1	down	Immune:down			0	B-plasma[sn]:DW(-0.05)	0.0541	0.9982	10.1038/s43587-024-00613-3
+RET	0	1	1	0	1	down	MuSC:down	down		0	MuSC[sn]:DW(-0.05)	0.0459	0.9897	10.1038/s43587-024-00613-3
+RHOA	2	0	2	2	0	up	Stroma:up;Immune:up			0	CD4+T[sc]:UP(+0.36);FB[sc]:UP(+0.17)	0.3578	1.0000	10.1038/s43587-024-00613-3
+RICTOR	0	5	5	2	3	mixed	Myofibers:up;Stroma:down;Immune:down		up	0	CD4+T[sn]:DW(-0.63);Macrophage[sn]:DW(-0.53);MF-I[sn]:UP(+0.37);FB[sn]:DW(-0.37);MF-II[sn]:UP(+0.29)	0.6286	1.0000	10.1038/s43587-024-00613-3
+ROMO1	3	0	3	1	2	mixed	Myofibers:down;Immune:up		down	0	MF-IIsc(fg)[sc]:DW(-0.34);CD4+T[sc]:UP(+0.20);MF-Isc(fg)[sc]:DW(-0.18)	0.3398	1.0000	10.1038/s43587-024-00613-3
+RPL11	3	2	5	4	1	mixed	Myofibers:up;Vascular:up;Immune:mixed		up	0	MF-Isn(fg)[sn]:UP(+0.51);B-cell[sn]:UP(+0.46);MF-Isc(fg)[sc]:UP(+0.27);CD16+NK[sc]:DW(-0.20);SMC[sc]:UP(+0.17)	0.5139	1.0000	10.1038/s43587-024-00613-3
+RPS14	3	2	5	5	0	up	Vascular:up;Immune:up			0	Neutrophil[sc]:UP(+0.50);B-cell[sn]:UP(+0.42);CD8+T[sn]:UP(+0.40);Pericyte[sc]:UP(+0.21);SMC[sc]:UP(+0.18)	0.5024	1.0000	10.1038/s43587-024-00613-3
+RPS9	4	0	4	3	1	mixed	Vascular:up;Immune:mixed			0	Neutrophil[sc]:UP(+0.68);CD16+NK[sc]:DW(-0.21);Pericyte[sc]:UP(+0.19);SMC[sc]:UP(+0.15)	0.6792	1.0000	10.1038/s43587-024-00613-3
+RRAD	2	1	3	0	3	down	Myofibers:down;Immune:down		down	0	MF-I[sn]:DW(-0.67);MF-Isc(fg)[sc]:DW(-0.57);cDC1[sc]:DW(-0.29)	0.6676	1.0000	10.1038/s43587-024-00613-3
+RRAS2	1	7	8	6	2	mixed	Myofibers:up;MuSC:up;Stroma:down	up	up	1	MF-I[sn]:UP(+0.60);NMJ[sn]:UP(+0.47);Tenocyte[sn]:DW(-0.43);FB[sn]:DW(-0.42);MF-II[sn]:UP(+0.39);MTJ[sn]:UP(+0.36)	0.5971	1.0000	10.1038/s43587-024-00613-3
+RTN4	2	1	3	2	1	mixed	Myofibers:mixed;Stroma:up		mixed	0	MF-Isc(fg)[sc]:UP(+0.50);MF-I[sn]:DW(-0.28);FB[sc]:UP(+0.22)	0.5013	1.0000	10.1038/s43587-024-00613-3
+RUNX1	2	3	5	3	2	mixed	Myofibers:down;Immune:mixed		down	0	CD14+Mono[sn]:UP(+0.83);Macrophage[sn]:UP(+0.78);MF-I[sn]:DW(-0.38);Neutrophil[sc]:UP(+0.15);CD14+Mono[sc]:DW(-0.14)	0.8291	1.0000	10.1038/s43587-024-00613-3
+S100A6	9	2	11	6	5	mixed	Myofibers:down;MuSC:up;Stroma:up;Vascular:up;Immune:mixed	up	down	0	Pericyte[sc]:UP(+0.70);Neutrophil[sc]:DW(-0.63);CD14+Mono[sn]:DW(-0.56);MF-IIsc(fg)[sc]:DW(-0.54);FB[sc]:UP(+0.49);FB[sn]:UP(+0.48)	0.6969	1.0000	10.1038/s43587-024-00613-3
+S100B	6	3	9	5	4	mixed	Stroma:mixed;Immune:mixed			1	PnFB[sc]:DW(-0.22);mSchwann[sc]:UP(+0.17);CD16+NK[sc]:DW(-0.17);nmSchwann[sn]:UP(+0.12);cDC2[sc]:UP(+0.06);nmSchwann[sc]:DW(-0.05)	0.2187	1.0000	10.1038/s43587-024-00613-3
+SAMHD1	4	4	8	3	5	mixed	Myofibers:up;Stroma:down;Immune:mixed		up	1	FB[sc]:DW(-0.51);cDC1[sn]:UP(+0.47);CD14+Mono[sn]:UP(+0.34);FB[sn]:DW(-0.27);nmSchwann[sn]:DW(-0.22);cDC2[sc]:DW(-0.20)	0.5079	1.0000	10.1038/s43587-024-00613-3
+SDC1	1	1	2	1	1	mixed	Immune:mixed			0	B-plasma[sn]:UP(+0.06);B-plasma[sc]:DW(-0.02)	0.0573	1.0000	10.1038/s43587-024-00613-3
+SELENBP1	1	0	1	1	0	up	Vascular:up			0	CapEC[sc]:UP(+0.15)	0.1540	1.0000	10.1038/s43587-024-00613-3
+SELENOH	1	0	1	0	1	down	Myofibers:down		down	0	MF-Isc(fg)[sc]:DW(-0.20)	0.1959	1.0000	10.1038/s43587-024-00613-3
+SERPINB2	1	0	1	0	1	down	Immune:down			0	CD14+Mono[sc]:DW(-0.35)	0.3456	1.0000	10.1038/s43587-024-00613-3
+SERPINE1	2	3	5	4	1	mixed	MuSC:up;Stroma:mixed;Vascular:up	up		0	FB[sn]:UP(+0.55);Tenocyte[sn]:UP(+0.28);MuSC[sn]:UP(+0.21);VenEC[sc]:UP(+0.12);FB[sc]:DW(-0.07)	0.5525	1.0000	10.1038/s43587-024-00613-3
+SFRP1	1	0	1	1	0	up	Stroma:up			0	FB[sc]:UP(+0.08)	0.0806	1.0000	10.1038/s43587-024-00613-3
+SGK1	6	0	6	1	5	mixed	Stroma:mixed;Vascular:down;Immune:down			1	cDC2[sc]:DW(-0.33);CD16+Mono[sc]:DW(-0.28);mSchwann[sc]:DW(-0.24);CapEC[sc]:DW(-0.23);VenEC[sc]:DW(-0.13);FB[sc]:UP(+0.11)	0.3294	1.0000	10.1038/s43587-024-00613-3
+SIK1	2	0	2	2	0	up	Vascular:up			0	Pericyte[sc]:UP(+0.16);ArtEC[sc]:UP(+0.12)	0.1634	1.0000	10.1038/s43587-024-00613-3
+SIN3B	1	0	1	0	1	down	Vascular:down			0	CapEC[sc]:DW(-0.06)	0.0632	0.9630	10.1038/s43587-024-00613-3
+SIRT1	1	0	1	0	1	down	Vascular:down			0	VenEC[sc]:DW(-0.09)	0.0926	0.9986	10.1038/s43587-024-00613-3
+SIRT2	1	0	1	1	0	up	MuSC:up	up		0	MuSC[sc]:UP(+0.13)	0.1284	1.0000	10.1038/s43587-024-00613-3
+SIX1	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.24);MF-Isc(fg)[sc]:UP(+0.23)	0.2357	1.0000	10.1038/s43587-024-00613-3
+SKP2	0	1	1	0	1	down	Immune:down			0	Macrophage[sn]:DW(-0.10)	0.0965	1.0000	10.1038/s43587-024-00613-3
+SLC13A3	1	0	1	1	0	up	Stroma:up			1	mSchwann[sc]:UP(+0.07)	0.0675	1.0000	10.1038/s43587-024-00613-3
+SLC16A7	1	0	1	0	1	down	Stroma:down			0	FB[sc]:DW(-0.08)	0.0790	0.9999	10.1038/s43587-024-00613-3
+SLC25A5	1	1	2	1	1	mixed	MuSC:down;Stroma:up	down		0	MuSC[sc]:DW(-0.16);FB[sn]:UP(+0.11)	0.1588	0.9996	10.1038/s43587-024-00613-3
+SLC31A2	1	0	1	0	1	down	Immune:down			0	Macrophage[sc]:DW(-0.09)	0.0917	1.0000	10.1038/s43587-024-00613-3
+SMAD1	2	0	2	0	2	down	MuSC:down;Vascular:down	down		0	LymphEC[sc]:DW(-0.08);MuSC[sc]:DW(-0.05)	0.0800	0.9971	10.1038/s43587-024-00613-3
+SMAD3	0	2	2	1	1	mixed	Myofibers:down;Stroma:up		down	0	MF-I[sn]:DW(-0.34);FB[sn]:UP(+0.29)	0.3378	1.0000	10.1038/s43587-024-00613-3
+SMAD5	3	0	3	2	1	mixed	Myofibers:up;MuSC:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.13);MuSC[sc]:DW(-0.11);MF-Isc(fg)[sc]:UP(+0.10)	0.1283	1.0000	10.1038/s43587-024-00613-3
+SMAD6	1	1	2	1	1	mixed	Vascular:mixed			0	ArtEC[sn]:UP(+0.25);ArtEC[sc]:DW(-0.05)	0.2518	1.0000	10.1038/s43587-024-00613-3
+SMG1	0	1	1	0	1	down	Myofibers:down		down	0	MF-I[sn]:DW(-0.27)	0.2662	0.9969	10.1038/s43587-024-00613-3
+SMURF2	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.28)	0.2838	1.0000	10.1038/s43587-024-00613-3
+SNAI1	4	1	5	1	4	mixed	Vascular:mixed;Immune:down			0	CD16+Mono[sc]:DW(-0.11);VenEC[sc]:DW(-0.10);CD14+Mono[sc]:DW(-0.06);VenEC[sn]:UP(+0.06);CapEC[sc]:DW(-0.06)	0.1115	1.0000	10.1038/s43587-024-00613-3
+SNCG	5	5	10	4	6	mixed	Vascular:mixed			0	SMC[sc]:UP(+0.39);Pericyte[sc]:UP(+0.30);ArtEC[sc]:DW(-0.28);Pericyte[sn]:UP(+0.14);SMC[sn]:UP(+0.12);VenEC[sc]:DW(-0.11)	0.3866	1.0000	10.1038/s43587-024-00613-3
+SOCS1	2	1	3	1	2	mixed	MuSC:down;Immune:up	down		0	MuSC[sn]:DW(-0.22);MuSC[sc]:DW(-0.20);CD4+T[sc]:UP(+0.18)	0.2189	1.0000	10.1038/s43587-024-00613-3
+SOCS2	1	0	1	0	1	down	Vascular:down			0	CapEC[sc]:DW(-0.12)	0.1166	0.9999	10.1038/s43587-024-00613-3
+SOD1	1	0	1	0	1	down	Myofibers:down		down	0	MF-Isc(fg)[sc]:DW(-0.19)	0.1904	0.9930	10.1038/s43587-024-00613-3
+SOD2	7	0	7	5	2	mixed	Myofibers:up;MuSC:down;Vascular:up;Immune:mixed	down	up	0	MF-Isc(fg)[sc]:UP(+1.01);Neutrophil[sc]:DW(-0.78);MF-IIsc(fg)[sc]:UP(+0.44);B-cell[sc]:UP(+0.35);VenEC[sc]:UP(+0.31);CD14+Mono[sc]:UP(+0.25)	1.0124	1.0000	10.1038/s43587-024-00613-3
+SORBS2	5	2	7	3	4	mixed	Myofibers:down;Stroma:mixed;Vascular:mixed		down	1	ArtEC[sc]:DW(-0.27);nmSchwann[sn]:DW(-0.26);Pericyte[sc]:UP(+0.15);nmSchwann[sc]:UP(+0.11);MF-IIsc(fg)[sc]:DW(-0.10);SMC[sn]:UP(+0.09)	0.2671	1.0000	10.1038/s43587-024-00613-3
+SOX2	2	1	3	1	2	mixed	Stroma:mixed			1	mSchwann[sc]:DW(-0.08);nmSchwann[sc]:DW(-0.04);nmSchwann[sn]:UP(+0.02)	0.0763	1.0000	10.1038/s43587-024-00613-3
+SOX4	4	0	4	1	3	mixed	Stroma:up;Vascular:down			0	VenEC[sc]:DW(-0.32);ArtEC[sc]:DW(-0.22);CapEC[sc]:DW(-0.17);FB[sc]:UP(+0.13)	0.3171	1.0000	10.1038/s43587-024-00613-3
+SOX5	2	4	6	4	2	mixed	Stroma:mixed;Vascular:mixed			0	Tenocyte[sn]:UP(+0.45);ArtEC[sn]:UP(+0.37);SMC[sn]:UP(+0.22);Adipocyte[sn]:UP(+0.13);SMC[sc]:DW(-0.08);FB[sc]:DW(-0.05)	0.4482	1.0000	10.1038/s43587-024-00613-3
+SP1	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.08)	0.0790	0.9646	10.1038/s43587-024-00613-3
+SPAG9	2	0	2	0	2	down	Immune:down			0	Neutrophil[sc]:DW(-0.31);CD14+Mono[sc]:DW(-0.19)	0.3056	1.0000	10.1038/s43587-024-00613-3
+SPARC	5	4	9	7	2	mixed	Stroma:mixed;Vascular:mixed			1	mSchwann[sc]:UP(+0.28);Adipocyte[sn]:UP(+0.25);VenEC[sc]:UP(+0.22);FB[sc]:UP(+0.22);SMC[sc]:DW(-0.21);nmSchwann[sn]:DW(-0.19)	0.2811	1.0000	10.1038/s43587-024-00613-3
+SPHK1	4	1	5	3	2	mixed	Stroma:mixed;Vascular:up;Immune:down			0	VenEC[sc]:UP(+0.18);LymphEC[sc]:UP(+0.14);EnFB[sc]:DW(-0.12);FB[sn]:UP(+0.10);CD14+Mono[sc]:DW(-0.07)	0.1847	1.0000	10.1038/s43587-024-00613-3
+SPI1	6	4	10	6	4	mixed	Immune:mixed			0	Macrophage[sn]:UP(+0.23);Neutrophil[sc]:UP(+0.13);CD14+Mono[sc]:DW(-0.12);cDC2[sn]:UP(+0.12);Macrophage[sc]:DW(-0.10);cDC2[sc]:DW(-0.10)	0.2333	1.0000	10.1038/s43587-024-00613-3
+SPIN1	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.09)	0.0883	0.9306	10.1038/s43587-024-00613-3
+SQSTM1	6	0	6	3	3	mixed	Myofibers:up;Stroma:up;Immune:down		up	0	Neutrophil[sc]:DW(-0.68);MF-IIsc(fg)[sc]:UP(+0.60);CD4+T[sc]:DW(-0.50);CD16+NK[sc]:DW(-0.34);MF-Isc(fg)[sc]:UP(+0.23);FB[sc]:UP(+0.17)	0.6815	1.0000	10.1038/s43587-024-00613-3
+SRC	2	1	3	1	2	mixed	Immune:mixed			0	cDC1[sn]:UP(+0.11);CD16+Mono[sc]:DW(-0.07);CD14+Mono[sc]:DW(-0.04)	0.1114	1.0000	10.1038/s43587-024-00613-3
+SREBF1	0	2	2	0	2	down	MuSC:down;Stroma:down	down		0	MuSC[sn]:DW(-0.37);FB[sn]:DW(-0.15)	0.3736	1.0000	10.1038/s43587-024-00613-3
+SRF	0	1	1	1	0	up	MuSC:up	up		0	MuSC[sn]:UP(+0.14)	0.1384	1.0000	10.1038/s43587-024-00613-3
+SRSF2	1	0	1	1	0	up	Immune:up			0	Neutrophil[sc]:UP(+0.46)	0.4574	1.0000	10.1038/s43587-024-00613-3
+SRSF3	5	0	5	3	2	mixed	MuSC:down;Vascular:up;Immune:mixed	down		0	CapEC[sc]:UP(+0.37);Neutrophil[sc]:UP(+0.33);ArtEC[sc]:UP(+0.30);CD14+Mono[sc]:DW(-0.24);MuSC[sc]:DW(-0.20)	0.3722	1.0000	10.1038/s43587-024-00613-3
+STAG2	2	0	2	2	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.15);MF-IIsc(fg)[sc]:UP(+0.13)	0.1521	1.0000	10.1038/s43587-024-00613-3
+STAT1	0	1	1	0	1	down	Immune:down			0	cDC2[sn]:DW(-0.21)	0.2052	0.9026	10.1038/s43587-024-00613-3
+STAT3	3	0	3	2	1	mixed	Myofibers:up;MuSC:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.41);MF-Isc(fg)[sc]:UP(+0.28);MuSC[sc]:DW(-0.26)	0.4051	1.0000	10.1038/s43587-024-00613-3
+STAT5A	0	1	1	0	1	down	Stroma:down			0	Adipocyte[sn]:DW(-0.18)	0.1769	0.9995	10.1038/s43587-024-00613-3
+STAT5B	1	1	2	2	0	up	Myofibers:up;Immune:up		up	0	Neutrophil[sc]:UP(+0.18);MF-I[sn]:UP(+0.16)	0.1759	1.0000	10.1038/s43587-024-00613-3
+STAT6	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.12)	0.1250	1.0000	10.1038/s43587-024-00613-3
+STIM1	0	2	2	0	2	down	Myofibers:down		down	0	MF-II[sn]:DW(-0.28);MF-I[sn]:DW(-0.28)	0.2818	0.9998	10.1038/s43587-024-00613-3
+STK32C	1	0	1	1	0	up	Immune:up			0	Mast[sc]:UP(+0.13)	0.1287	1.0000	10.1038/s43587-024-00613-3
+STK4	0	4	4	2	2	mixed	Immune:mixed			0	B-cell[sn]:UP(+0.36);CD4+T[sn]:DW(-0.32);CD14+Mono[sn]:UP(+0.27);CD8+T[sn]:DW(-0.21)	0.3636	1.0000	10.1038/s43587-024-00613-3
+STN1	0	1	1	1	0	up	Immune:up			0	CD8+T[sn]:UP(+0.14)	0.1403	0.9887	10.1038/s43587-024-00613-3
+STUB1	1	0	1	0	1	down	Myofibers:down		down	0	MF-IIsc(fg)[sc]:DW(-0.19)	0.1939	1.0000	10.1038/s43587-024-00613-3
+SUMO2	2	0	2	1	1	mixed	MuSC:down;Immune:up	down		0	CD4+T[sc]:UP(+0.24);MuSC[sc]:DW(-0.16)	0.2354	0.9967	10.1038/s43587-024-00613-3
+SUMO3	1	0	1	1	0	up	Stroma:up			0	FB[sc]:UP(+0.15)	0.1545	1.0000	10.1038/s43587-024-00613-3
+SUN1	1	0	1	0	1	down	Vascular:down			0	ArtEC[sc]:DW(-0.15)	0.1506	1.0000	10.1038/s43587-024-00613-3
+SYK	3	6	9	6	3	mixed	Immune:mixed			0	B-cell[sn]:UP(+0.22);CD14+Mono[sn]:UP(+0.19);CD16+NK[sn]:UP(+0.17);cDC2[sn]:UP(+0.16);cDC1[sn]:UP(+0.16);CD14+Mono[sc]:DW(-0.15)	0.2194	1.0000	10.1038/s43587-024-00613-3
+SYT1	0	1	1	1	0	up	Vascular:up			0	ArtEC[sn]:UP(+0.12)	0.1208	1.0000	10.1038/s43587-024-00613-3
+TACC3	1	1	2	2	0	up	Immune:up			0	Macrophage[sn]:UP(+0.07);Neutrophil[sc]:UP(+0.07)	0.0717	1.0000	10.1038/s43587-024-00613-3
+TAGLN	6	5	11	9	2	mixed	MuSC:up;Stroma:up;Vascular:mixed	up		0	PnFB[sc]:UP(+0.48);Tenocyte[sc]:UP(+0.41);MuSC[sn]:UP(+0.37);Tenocyte[sn]:UP(+0.33);SMC[sn]:DW(-0.19);Pericyte[sn]:UP(+0.19)	0.4780	1.0000	10.1038/s43587-024-00613-3
+TBK1	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.11)	0.1084	1.0000	10.1038/s43587-024-00613-3
+TBX2	2	3	5	1	4	mixed	Stroma:down;Vascular:mixed			1	Pericyte[sc]:DW(-0.13);SMC[sc]:DW(-0.11);nmSchwann[sn]:DW(-0.10);SMC[sn]:DW(-0.03);Pericyte[sn]:UP(+0.02)	0.1338	1.0000	10.1038/s43587-024-00613-3
+TBX3	1	0	1	0	1	down	Vascular:down			0	CapEC[sc]:DW(-0.09)	0.0873	0.9984	10.1038/s43587-024-00613-3
+TEAD1	4	0	4	2	2	mixed	Myofibers:up;MuSC:down;Vascular:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.18);MuSC[sc]:DW(-0.14);MF-Isc(fg)[sc]:UP(+0.11);SMC[sc]:DW(-0.11)	0.1776	1.0000	10.1038/s43587-024-00613-3
+TEAD4	2	0	2	2	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.10);MF-IIsc(fg)[sc]:UP(+0.05)	0.1010	1.0000	10.1038/s43587-024-00613-3
+TFAP2A	0	1	1	0	1	down	Stroma:down			1	nmSchwann[sn]:DW(-0.08)	0.0801	1.0000	10.1038/s43587-024-00613-3
+TFDP1	1	0	1	0	1	down	Immune:down			0	Neutrophil[sc]:DW(-0.28)	0.2787	1.0000	10.1038/s43587-024-00613-3
+TGFB1	5	1	6	3	3	mixed	Stroma:up;Immune:mixed			0	CD16-NK[sc]:DW(-0.23);FB[sn]:UP(+0.18);CD4+T[sc]:UP(+0.16);Macrophage[sc]:DW(-0.16);CD14+Mono[sc]:DW(-0.13);FB[sc]:UP(+0.09)	0.2332	1.0000	10.1038/s43587-024-00613-3
+TGFB1I1	2	1	3	1	2	mixed	Stroma:up;Vascular:down			0	SMC[sn]:DW(-0.15);Pericyte[sc]:DW(-0.13);FB[sc]:UP(+0.09)	0.1525	1.0000	10.1038/s43587-024-00613-3
+TGFB2	0	3	3	2	1	mixed	Myofibers:up;Stroma:down		up	0	FB[sn]:DW(-0.29);MF-I[sn]:UP(+0.19);MF-II[sn]:UP(+0.18)	0.2856	1.0000	10.1038/s43587-024-00613-3
+TGFBI	4	2	6	3	3	mixed	MuSC:down;Vascular:up;Immune:mixed	down		0	SMC[sc]:UP(+0.51);Pericyte[sc]:UP(+0.47);MuSC[sc]:DW(-0.29);Macrophage[sn]:UP(+0.21);cDC2[sc]:DW(-0.21);MuSC[sn]:DW(-0.19)	0.5095	1.0000	10.1038/s43587-024-00613-3
+TGFBR2	3	4	7	3	4	mixed	Stroma:down;Vascular:mixed;Immune:up			1	CD14+Mono[sn]:UP(+0.47);FB[sc]:DW(-0.47);nmSchwann[sn]:DW(-0.41);Adipocyte[sn]:DW(-0.37);CapEC[sn]:UP(+0.34);CD14+Mono[sc]:UP(+0.25)	0.4749	1.0000	10.1038/s43587-024-00613-3
+THRB	0	1	1	0	1	down	Myofibers:down		down	0	MF-I[sn]:DW(-0.27)	0.2704	0.9759	10.1038/s43587-024-00613-3
+TLR10	1	2	3	2	1	mixed	Immune:mixed			0	B-cell[sn]:UP(+0.06);B-cell[sc]:DW(-0.05);cDC1[sn]:UP(+0.03)	0.0591	1.0000	10.1038/s43587-024-00613-3
+TLR2	5	3	8	5	3	mixed	Immune:mixed			0	Macrophage[sn]:UP(+0.33);Macrophage[sc]:DW(-0.27);Neutrophil[sc]:UP(+0.20);CD16+Mono[sc]:DW(-0.16);cDC2[sc]:DW(-0.15);cDC2[sn]:UP(+0.13)	0.3327	1.0000	10.1038/s43587-024-00613-3
+TLR3	0	1	1	0	1	down	Immune:down			0	cDC1[sn]:DW(-0.05)	0.0519	0.9319	10.1038/s43587-024-00613-3
+TLR4	3	0	3	0	3	down	Stroma:down;Vascular:down;Immune:down			0	Macrophage[sc]:DW(-0.15);VenEC[sc]:DW(-0.15);FB[sc]:DW(-0.14)	0.1548	1.0000	10.1038/s43587-024-00613-3
+TLR8	5	1	6	2	4	mixed	Immune:mixed			0	Neutrophil[sc]:UP(+0.11);CD16+Mono[sc]:DW(-0.08);cDC2[sn]:UP(+0.07);Macrophage[sc]:DW(-0.06);cDC2[sc]:DW(-0.04);CD14+Mono[sc]:DW(-0.04)	0.1106	1.0000	10.1038/s43587-024-00613-3
+TNF	1	1	2	1	1	mixed	Immune:mixed			0	CD16+Mono[sc]:DW(-0.12);cDC1[sn]:UP(+0.03)	0.1220	1.0000	10.1038/s43587-024-00613-3
+TNFSF15	1	0	1	1	0	up	Stroma:up			0	PnFB[sc]:UP(+0.03)	0.0335	0.9820	10.1038/s43587-024-00613-3
+TOP1	2	0	2	0	2	down	Stroma:down;Immune:down			0	B-cell[sc]:DW(-0.26);FB[sc]:DW(-0.12)	0.2639	1.0000	10.1038/s43587-024-00613-3
+TOPBP1	0	1	1	1	0	up	Immune:up			0	Macrophage[sn]:UP(+0.12)	0.1216	0.9901	10.1038/s43587-024-00613-3
+TP53BP2	0	3	3	2	1	mixed	Myofibers:up;Immune:down		up	0	CD4+T[sn]:DW(-0.25);MF-I[sn]:UP(+0.23);MF-II[sn]:UP(+0.18)	0.2527	1.0000	10.1038/s43587-024-00613-3
+TP53I3	1	0	1	0	1	down	Stroma:down			0	PnFB[sc]:DW(-0.26)	0.2572	1.0000	10.1038/s43587-024-00613-3
+TP53INP1	2	1	3	0	3	down	Immune:down			0	B-plasma[sc]:DW(-0.11);B-cell[sc]:DW(-0.09);B-plasma[sn]:DW(-0.06)	0.1095	1.0000	10.1038/s43587-024-00613-3
+TP63	0	1	1	1	0	up	Myofibers:up		up	0	MF-II[sn]:UP(+0.40)	0.4015	1.0000	10.1038/s43587-024-00613-3
+TPP1	2	0	2	0	2	down	Immune:down			0	CD14+Mono[sc]:DW(-0.13);Macrophage[sc]:DW(-0.13)	0.1296	1.0000	10.1038/s43587-024-00613-3
+TPR	2	0	2	2	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.19);MF-IIsc(fg)[sc]:UP(+0.15)	0.1871	1.0000	10.1038/s43587-024-00613-3
+TRA2B	7	0	7	2	5	mixed	Myofibers:up;MuSC:down;Vascular:down;Immune:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.31);MF-Isc(fg)[sc]:UP(+0.27);CD16+NK[sc]:DW(-0.27);MuSC[sc]:DW(-0.26);CD14+Mono[sc]:DW(-0.21);VenEC[sc]:DW(-0.21)	0.3054	1.0000	10.1038/s43587-024-00613-3
+TRIM28	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.13)	0.1331	1.0000	10.1038/s43587-024-00613-3
+TRPV1	1	0	1	0	1	down	Stroma:down			1	mSchwann[sc]:DW(-0.09)	0.0915	1.0000	10.1038/s43587-024-00613-3
+TSC22D1	4	0	4	3	1	mixed	Vascular:up;Immune:mixed			0	B-cell[sc]:DW(-0.44);Pericyte[sc]:UP(+0.25);VenEC[sc]:UP(+0.22);Macrophage[sc]:UP(+0.20)	0.4419	1.0000	10.1038/s43587-024-00613-3
+TWIST1	1	2	3	1	2	mixed	Stroma:mixed			0	Tenocyte[sn]:DW(-0.09);Adipocyte[sn]:UP(+0.08);FB[sc]:DW(-0.04)	0.0891	1.0000	10.1038/s43587-024-00613-3
+TWIST2	1	1	2	1	1	mixed	Stroma:mixed			0	Adipocyte[sn]:DW(-0.16);FB[sc]:UP(+0.06)	0.1637	1.0000	10.1038/s43587-024-00613-3
+TXN	3	2	5	3	2	mixed	Myofibers:mixed;Stroma:up		mixed	0	MF-IIsn(fg)[sn]:UP(+0.33);MF-IIsc(fg)[sc]:DW(-0.22);FB[sc]:UP(+0.21);MF-Isc(fg)[sc]:DW(-0.20);FB[sn]:UP(+0.14)	0.3333	1.0000	10.1038/s43587-024-00613-3
+TXNIP	9	4	13	8	5	mixed	Myofibers:up;MuSC:up;Stroma:down;Vascular:down;Immune:mixed	up	up	0	Neutrophil[sc]:UP(+1.59);MF-IIsc(fg)[sc]:UP(+1.39);MF-Isc(fg)[sc]:UP(+0.90);MF-Isn(fg)[sn]:UP(+0.89);MF-I[sn]:UP(+0.73);VenEC[sc]:DW(-0.63)	1.5875	1.0000	10.1038/s43587-024-00613-3
+UBB	7	1	8	4	4	mixed	Myofibers:up;MuSC:mixed;Stroma:down;Vascular:down;Immune:up	mixed	up	1	MF-IIsc(fg)[sc]:UP(+0.61);MuSC[sc]:DW(-0.50);MuSC[sn]:UP(+0.43);mSchwann[sc]:DW(-0.41);SMC[sc]:DW(-0.32);MF-Isc(fg)[sc]:UP(+0.27)	0.6086	1.0000	10.1038/s43587-024-00613-3
+UBE3A	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.12)	0.1237	0.9213	10.1038/s43587-024-00613-3
+UBTD1	1	1	2	2	0	up	Stroma:up;Vascular:up			0	FB[sn]:UP(+0.12);VenEC[sc]:UP(+0.06)	0.1165	0.9944	10.1038/s43587-024-00613-3
+UCHL1	2	0	2	0	2	down	Myofibers:down		down	0	MF-Isc(fg)[sc]:DW(-0.22);MF-IIsc(fg)[sc]:DW(-0.19)	0.2150	1.0000	10.1038/s43587-024-00613-3
+UCP2	3	3	6	4	2	mixed	Myofibers:down;Immune:mixed		down	0	CD16+NK[sc]:UP(+0.16);cDC1[sc]:UP(+0.15);MF-IIsc(fg)[sc]:DW(-0.14);CD16+NK[sn]:UP(+0.11);Macrophage[sn]:UP(+0.07);cDC1[sn]:DW(-0.04)	0.1574	1.0000	10.1038/s43587-024-00613-3
+UCP3	2	1	3	3	0	up	Myofibers:up		up	0	MF-IIsn(fg)[sn]:UP(+0.32);MF-IIsc(fg)[sc]:UP(+0.28);MF-Isc(fg)[sc]:UP(+0.26)	0.3206	1.0000	10.1038/s43587-024-00613-3
+USP28	1	2	3	3	0	up	Myofibers:up		up	0	MF-II[sn]:UP(+0.25);MF-I[sn]:UP(+0.23);MF-IIsc(fg)[sc]:UP(+0.07)	0.2494	1.0000	10.1038/s43587-024-00613-3
+VCAN	5	3	8	2	6	mixed	Stroma:down;Vascular:up;Immune:mixed			0	cDC2[sn]:UP(+0.52);FB[sc]:DW(-0.31);cDC2[sc]:DW(-0.30);Macrophage[sc]:DW(-0.24);CD14+Mono[sn]:DW(-0.20);VenEC[sc]:UP(+0.12)	0.5224	1.0000	10.1038/s43587-024-00613-3
+VCP	1	0	1	1	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.35)	0.3467	1.0000	10.1038/s43587-024-00613-3
+VDR	3	2	5	4	1	mixed	Immune:mixed			0	cDC1[sc]:UP(+0.18);cDC2[sn]:UP(+0.16);cDC1[sn]:UP(+0.11);cDC2[sc]:UP(+0.09);CD16+Mono[sc]:DW(-0.07)	0.1819	1.0000	10.1038/s43587-024-00613-3
+VEGFA	1	2	3	1	2	mixed	Myofibers:down;Immune:up		down	0	MF-I[sn]:DW(-0.41);MF-II[sn]:DW(-0.40);Mast[sc]:UP(+0.24)	0.4064	1.0000	10.1038/s43587-024-00613-3
+VENTX	2	3	5	2	3	mixed	Immune:mixed			0	cDC2[sn]:DW(-0.10);CD14+Mono[sn]:UP(+0.08);Macrophage[sc]:DW(-0.04);Macrophage[sn]:UP(+0.03);cDC2[sc]:DW(-0.02)	0.0954	1.0000	10.1038/s43587-024-00613-3
+WEE1	0	2	2	2	0	up	Myofibers:up;MuSC:up	up	up	0	MuSC[sn]:UP(+0.35);MF-I[sn]:UP(+0.11)	0.3464	1.0000	10.1038/s43587-024-00613-3
+WIPI1	2	0	2	2	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.23);MF-IIsc(fg)[sc]:UP(+0.09)	0.2340	1.0000	10.1038/s43587-024-00613-3
+WNT5A	1	0	1	0	1	down	Stroma:down			0	FB[sc]:DW(-0.04)	0.0419	0.9999	10.1038/s43587-024-00613-3
+WSB1	1	2	3	1	2	mixed	Myofibers:down;Stroma:up		down	0	MF-II[sn]:DW(-0.33);MF-I[sn]:DW(-0.25);FB[sc]:UP(+0.15)	0.3308	1.0000	10.1038/s43587-024-00613-3
+WWP1	0	1	1	0	1	down	Immune:down			0	Macrophage[sn]:DW(-0.40)	0.4025	1.0000	10.1038/s43587-024-00613-3
+XAF1	0	2	2	1	1	mixed	Vascular:mixed			0	CapEC[sn]:DW(-0.12);VenEC[sn]:UP(+0.10)	0.1161	1.0000	10.1038/s43587-024-00613-3
+XIAP	1	0	1	0	1	down	Immune:down			0	Neutrophil[sc]:DW(-0.15)	0.1525	0.9885	10.1038/s43587-024-00613-3
+XRCC5	2	0	2	2	0	up	Myofibers:up		up	0	MF-Isc(fg)[sc]:UP(+0.17);MF-IIsc(fg)[sc]:UP(+0.17)	0.1731	0.9995	10.1038/s43587-024-00613-3
+YAP1	2	1	3	1	2	mixed	Myofibers:mixed;Vascular:down		mixed	0	MF-I[sn]:DW(-0.22);SMC[sc]:DW(-0.08);MF-IIsc(fg)[sc]:UP(+0.08)	0.2218	0.9985	10.1038/s43587-024-00613-3
+YBX1	2	0	2	1	1	mixed	Myofibers:up;Immune:down		up	0	CD14+Mono[sc]:DW(-0.25);MF-IIsc(fg)[sc]:UP(+0.18)	0.2524	0.9999	10.1038/s43587-024-00613-3
+YPEL3	4	1	5	2	3	mixed	Myofibers:down;Stroma:up;Immune:mixed		down	0	CD8+T[sn]:DW(-0.33);CD4+T[sc]:DW(-0.22);MF-IIsc(fg)[sc]:DW(-0.18);CD14+Mono[sc]:UP(+0.17);FB[sc]:UP(+0.12)	0.3256	1.0000	10.1038/s43587-024-00613-3
+YWHAB	0	1	1	1	0	up	Stroma:up			0	FB[sn]:UP(+0.17)	0.1693	1.0000	10.1038/s43587-024-00613-3
+YWHAZ	4	0	4	1	3	mixed	Myofibers:up;Vascular:down;Immune:down		up	0	B-cell[sc]:DW(-0.41);Neutrophil[sc]:DW(-0.25);MF-Isc(fg)[sc]:UP(+0.19);SMC[sc]:DW(-0.16)	0.4051	1.0000	10.1038/s43587-024-00613-3
+YY1	2	0	2	1	1	mixed	Myofibers:up;MuSC:down	down	up	0	MF-IIsc(fg)[sc]:UP(+0.17);MuSC[sc]:DW(-0.11)	0.1747	1.0000	10.1038/s43587-024-00613-3
+ZEB1	2	0	2	0	2	down	Vascular:down;Immune:down			0	Neutrophil[sc]:DW(-0.20);SMC[sc]:DW(-0.12)	0.2029	0.9922	10.1038/s43587-024-00613-3
+ZFP36	7	3	10	7	3	mixed	Myofibers:up;MuSC:down;Stroma:up;Vascular:mixed;Immune:mixed	down	up	0	ArtEC[sc]:UP(+1.18);CapEC[sc]:UP(+0.87);CD8+T[sn]:DW(-0.82);FB[sn]:UP(+0.60);FB[sc]:UP(+0.58);Macrophage[sn]:UP(+0.55)	1.1830	1.0000	10.1038/s43587-024-00613-3
+ZNF148	2	0	2	2	0	up	Myofibers:up		up	0	MF-IIsc(fg)[sc]:UP(+0.13);MF-Isc(fg)[sc]:UP(+0.11)	0.1291	0.9997	10.1038/s43587-024-00613-3
+ZNF207	3	0	3	2	1	mixed	Myofibers:up;Immune:down		up	0	CD14+Mono[sc]:DW(-0.19);MF-Isc(fg)[sc]:UP(+0.16);MF-IIsc(fg)[sc]:UP(+0.15)	0.1915	1.0000	10.1038/s43587-024-00613-3
+ZNF217	1	1	2	1	1	mixed	Stroma:up;Immune:down			0	Tenocyte[sn]:UP(+0.15);Macrophage[sc]:DW(-0.08)	0.1472	0.9997	10.1038/s43587-024-00613-3

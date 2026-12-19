@@ -577,6 +577,57 @@ def run_benchmark() -> dict:
             compare_drugs(payload, "rapamycin", "metformin"),
             compare_drugs(payload, "dexamethasone", "doxycycline"),
         ],
+        "telomere_summary": payload["sources"]["telomere_genetics"],
+        "telomere_rare_lof": sorted(
+            [
+                {
+                    "symbol": p["symbol"],
+                    "rare_lof_beta": p["telomere_genetics"]["rare_lof_beta"],
+                    "rare_lof_p": p["telomere_genetics"]["rare_lof_p"],
+                    "rare_lof_carriers": p["telomere_genetics"]["rare_lof_carriers"],
+                    "rare_lof_sig": p["telomere_genetics"]["rare_lof_sig"],
+                    "pleiotropy_flag": p["telomere_genetics"]["pleiotropy_flag"],
+                }
+                for p in profiles
+                if (p.get("telomere_genetics") or {}).get("rare_lof_sig") in ("bonferroni", "nominal")
+            ],
+            key=lambda x: (x["rare_lof_p"] if x["rare_lof_p"] is not None else 1.0, x["symbol"]),
+        ),
+        "muscle_sc_summary": payload["sources"]["muscle_single_cell_aging"],
+        "muscle_sc_bulk_gap": {
+            "sc_total": sum(1 for p in profiles if p.get("muscle_sc")),
+            "bulk_gtex_muscle": sum(
+                1
+                for p in profiles
+                if p.get("tissue_aging")
+                and (
+                    "muscle" in (p["tissue_aging"].get("up_organs") or [])
+                    or "muscle" in (p["tissue_aging"].get("down_organs") or [])
+                )
+            ),
+            "overlap": sum(
+                1
+                for p in profiles
+                if p.get("muscle_sc")
+                and p.get("tissue_aging")
+                and (
+                    "muscle" in (p["tissue_aging"].get("up_organs") or [])
+                    or "muscle" in (p["tissue_aging"].get("down_organs") or [])
+                )
+            ),
+            "sc_only": sum(
+                1
+                for p in profiles
+                if p.get("muscle_sc")
+                and not (
+                    p.get("tissue_aging")
+                    and (
+                        "muscle" in (p["tissue_aging"].get("up_organs") or [])
+                        or "muscle" in (p["tissue_aging"].get("down_organs") or [])
+                    )
+                )
+            ),
+        },
         "centenarian_youth_exemplars": sorted(
             [
                 {
@@ -1141,6 +1192,29 @@ def render_markdown(res: dict) -> str:
         lines.append(
             f"| **{mx['symbol']}** | {', '.join(mx['clock_organs'])} | {u} | {c} | {n} | {'No (shared)' if mx['in_oh_organ'] else 'Yes (new)'} |"
         )
+    tsum = col["telomere_summary"]
+    msum = col["muscle_sc_summary"]
+    mgap = col["muscle_sc_bulk_gap"]
+    sc_only_pct = (100.0 * mgap["sc_only"] / max(1, mgap["sc_total"]))
+    lines.extend([
+        "",
+        "### 6K. Causal Human Telomere Length Genetics (Codd 2021, UKB N=472,174) & Single-Cell Skeletal Muscle Aging (Kedlian 2024)",
+        "",
+        f"- **Human leukocyte telomere length genetics (Codd et al., *Nature Genetics* 2021, DOI `10.1038/s41588-021-00944-6`, CC BY 4.0):** **{tsum['genes']}** HALO core aging genes mapped to UK Biobank N=472,174 LTL GWAS sentinels, fine-mapped causal loci (**{tsum['causal_prioritized']}** prioritized), and N=200k rare-variant LoF exome burden (**{tsum['rare_lof_sig']}** genes at p < 0.05: **{tsum['cancer_lengthening']}** lengthening / cancer-risk vs. **{tsum['attrition_shortening']}** shortening / CAD-cirrhosis risk).",
+        "",
+        "| HALO gene | UKB N=200k rare-LoF beta (SD LTL) | p-value | Carriers | Tier | Pleiotropy warning |",
+        "|---|---:|---:|---:|---|---|",
+    ])
+    for tr in col["telomere_rare_lof"]:
+        p_lbl = "Cancer-lengthening risk" if tr["pleiotropy_flag"] == "cancer_lengthening_risk" else "Attrition / CAD-fibrosis risk"
+        lines.append(
+            f"| **{tr['symbol']}** | {tr['rare_lof_beta']:+.3f} | {tr['rare_lof_p']:.2e} | {tr['rare_lof_carriers']} | `{tr['rare_lof_sig']}` | {p_lbl} |"
+        )
+    lines.extend([
+        "",
+        f"- **Human skeletal muscle single-cell aging atlas (Kedlian et al., *Nature Aging* 2024, DOI `10.1038/s43587-024-00613-3`, CC BY 4.0):** **{msum['genes']}** of 1,060 HALO aging genes show significant aging differential expression (**{msum['sc_genes']}** scRNA, **{msum['sn_genes']}** snRNA) across human muscle compartments: **{msum['musc_genes']}** MuSC stem cells, **{msum['myofiber_genes']}** myofibers, and **{msum['nmj_genes']}** NMJ/MTJ/Schwann cells.",
+        f"- **Bulk-vs-single-cell resolution gap:** Of **{mgap['sc_total']}** single-cell/single-nucleus muscle aging genes, only **{mgap['overlap']}** appear in bulk GTEx v8 skeletal-muscle aging DEGs (**{mgap['bulk_gtex_muscle']}** total bulk muscle genes); **{mgap['sc_only']} ({sc_only_pct:.1f}%)** are resolved exclusively at single-cell or single-nucleus resolution.",
+    ])
     lines.extend([
         "",
         "## Reproducing This Report",

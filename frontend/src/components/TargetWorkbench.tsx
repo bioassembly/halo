@@ -71,6 +71,8 @@ interface FilterState {
   agingWave: '' | 'any' | 'crest_44' | 'crest_60' | 'crest_44_only' | 'crest_60_only' | 'both_crests' | 'rapid_rise_60' | 'rapid_drop_60';
   centenarian: '' | 'any' | 'youth_preserved' | 'shared_geriatric_aging' | 'centenarian_extreme' | 'replicated_3sites';
   chip: '' | 'any' | 'somatic_driver' | 'germline_prioritized';
+  telomere: '' | 'any' | 'causal_prioritized' | 'rare_lof' | 'cancer_lengthening' | 'attrition_shortening';
+  muscleSc: '' | 'any' | 'musc' | 'myofibers' | 'nmj' | 'stroma' | 'vascular' | 'immune';
   sort: SortKey;
 }
 
@@ -113,6 +115,8 @@ const defaultFilters: FilterState = {
   agingWave: '',
   centenarian: '',
   chip: '',
+  telomere: '',
+  muscleSc: '',
   sort: 'layers',
 };
 
@@ -231,6 +235,8 @@ export default function TargetWorkbench() {
     const awParam = params.get('aging_wave')?.trim();
     const cpParam = params.get('centenarian')?.trim();
     const chipParam = params.get('chip')?.trim();
+    const telParam = params.get('telomere')?.trim();
+    const mscParam = params.get('muscle_sc')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -344,6 +350,18 @@ export default function TargetWorkbench() {
     if (chipParam === 'any' || chipParam === 'somatic_driver' || chipParam === 'germline_prioritized') {
       patch.chip = chipParam;
     }
+    if (
+      telParam === 'any' || telParam === 'causal_prioritized' || telParam === 'rare_lof'
+      || telParam === 'cancer_lengthening' || telParam === 'attrition_shortening'
+    ) {
+      patch.telomere = telParam;
+    }
+    if (
+      mscParam === 'any' || mscParam === 'musc' || mscParam === 'myofibers'
+      || mscParam === 'nmj' || mscParam === 'stroma' || mscParam === 'vascular' || mscParam === 'immune'
+    ) {
+      patch.muscleSc = mscParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -375,6 +393,8 @@ export default function TargetWorkbench() {
         aging_wave: next.agingWave,
         centenarian: next.centenarian,
         chip: next.chip,
+        telomere: next.telomere,
+        muscle_sc: next.muscleSc,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -570,6 +590,21 @@ export default function TargetWorkbench() {
       if (filters.chip === 'any' && !ch) return false;
       if (filters.chip === 'somatic_driver' && !((ch?.somatic_carriers ?? 0) > 0)) return false;
       if (filters.chip === 'germline_prioritized' && !(ch?.magma_gw_sig || ch?.st31_prioritized)) return false;
+      const tg = row.telomere_genetics;
+      if (filters.telomere === 'any' && !tg) return false;
+      if (filters.telomere === 'causal_prioritized' && !tg?.causal_prioritized) return false;
+      if (filters.telomere === 'rare_lof' && !(tg && (tg.rare_lof_sig === 'bonferroni' || tg.rare_lof_sig === 'nominal'))) return false;
+      if (filters.telomere === 'cancer_lengthening' && tg?.pleiotropy_flag !== 'cancer_lengthening_risk') return false;
+      if (filters.telomere === 'attrition_shortening' && tg?.pleiotropy_flag !== 'attrition_cad_fibrosis_risk') return false;
+      const msc = row.muscle_sc;
+      if (filters.muscleSc === 'any' && !msc) return false;
+      if (filters.muscleSc === 'musc' && !msc?.musc_direction) return false;
+      if (filters.muscleSc === 'myofibers' && !msc?.myofiber_direction) return false;
+      if (filters.muscleSc === 'nmj' && !msc?.nmj_changed) return false;
+      if (filters.muscleSc === 'stroma' || filters.muscleSc === 'vascular' || filters.muscleSc === 'immune') {
+        const keyCap = filters.muscleSc.charAt(0).toUpperCase() + filters.muscleSc.slice(1);
+        if (!msc?.compartments?.[keyCap]) return false;
+      }
       if (!term) return true;
       return [
         row.symbol,
@@ -698,6 +733,8 @@ export default function TargetWorkbench() {
     filters.agingWave,
     filters.centenarian,
     filters.chip,
+    filters.telomere,
+    filters.muscleSc,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -739,6 +776,8 @@ export default function TargetWorkbench() {
   if (filters.agingWave) activeChips.push({ key: 'aw', label: `Aging wave (Shen 2024): ${filters.agingWave.replaceAll('_', ' ')}`, clear: () => update({ agingWave: '' }) });
   if (filters.centenarian) activeChips.push({ key: 'cp', label: `Centenarians (SWISS100): ${filters.centenarian.replaceAll('_', ' ')}`, clear: () => update({ centenarian: '' }) });
   if (filters.chip) activeChips.push({ key: 'chip', label: `CHIP (Kar 2022): ${filters.chip.replaceAll('_', ' ')}`, clear: () => update({ chip: '' }) });
+  if (filters.telomere) activeChips.push({ key: 'tg', label: `Telomere genetics (Codd 2021): ${filters.telomere.replaceAll('_', ' ')}`, clear: () => update({ telomere: '' }) });
+  if (filters.muscleSc) activeChips.push({ key: 'msc', label: `Muscle single-cell (Kedlian 2024): ${filters.muscleSc.replaceAll('_', ' ')}`, clear: () => update({ muscleSc: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -1045,6 +1084,28 @@ export default function TargetWorkbench() {
               <option value="germline_prioritized">Prioritized germline CHIP locus ({allTargets.filter(r => Boolean(r.chip?.magma_gw_sig || r.chip?.st31_prioritized)).length})</option>
             </select>
           </label>
+          <label>Telomere genetics (Codd 2021 N=472k)
+            <select value={filters.telomere} onChange={e => update({ telomere: e.target.value as FilterState['telomere'] })}>
+              <option value="">Any telomere status</option>
+              <option value="any">In Codd 2021 LTL dataset ({allTargets.filter(r => Boolean(r.telomere_genetics)).length})</option>
+              <option value="causal_prioritized">Fine-mapped causal LTL locus ({allTargets.filter(r => Boolean(r.telomere_genetics?.causal_prioritized)).length})</option>
+              <option value="rare_lof">Rare-LoF burden p &lt; 0.05 ({allTargets.filter(r => r.telomere_genetics?.rare_lof_sig === 'bonferroni' || r.telomere_genetics?.rare_lof_sig === 'nominal').length})</option>
+              <option value="cancer_lengthening">Cancer-lengthening risk ({allTargets.filter(r => r.telomere_genetics?.pleiotropy_flag === 'cancer_lengthening_risk').length})</option>
+              <option value="attrition_shortening">Attrition / CAD shortening risk ({allTargets.filter(r => r.telomere_genetics?.pleiotropy_flag === 'attrition_cad_fibrosis_risk').length})</option>
+            </select>
+          </label>
+          <label>Skeletal muscle single-cell (Kedlian 2024)
+            <select value={filters.muscleSc} onChange={e => update({ muscleSc: e.target.value as FilterState['muscleSc'] })}>
+              <option value="">Any muscle sc/snRNA status</option>
+              <option value="any">Any muscle aging cell type ({allTargets.filter(r => Boolean(r.muscle_sc)).length})</option>
+              <option value="musc">MuSC muscle stem cells ({allTargets.filter(r => Boolean(r.muscle_sc?.musc_direction)).length})</option>
+              <option value="myofibers">Skeletal myofibers ({allTargets.filter(r => Boolean(r.muscle_sc?.myofiber_direction)).length})</option>
+              <option value="nmj">NMJ / MTJ / Schwann cells ({allTargets.filter(r => Boolean(r.muscle_sc?.nmj_changed)).length})</option>
+              <option value="stroma">Stroma / fibroblast ({allTargets.filter(r => Boolean(r.muscle_sc?.compartments?.Stroma)).length})</option>
+              <option value="vascular">Vascular / endothelial ({allTargets.filter(r => Boolean(r.muscle_sc?.compartments?.Vascular)).length})</option>
+              <option value="immune">Muscle-resident immune ({allTargets.filter(r => Boolean(r.muscle_sc?.compartments?.Immune)).length})</option>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -1244,7 +1305,17 @@ export default function TargetWorkbench() {
                     </div>
                   )}
                   {selectedTarget.clinical.top_drugs.length > 0 && (
-                    <div><dt>Top drugs</dt><dd>{selectedTarget.clinical.top_drugs.slice(0, 4).map(d => d.name).join(', ')}</dd></div>
+                    <div>
+                      <dt>Top drugs</dt>
+                      <dd>
+                        {selectedTarget.clinical.top_drugs.slice(0, 4).map((d, idx) => (
+                          <span key={d.id}>
+                            {idx > 0 && ', '}
+                            <a href={sitePath(`organs/?view=balance&drug=${encodeURIComponent(d.name)}`)}>{d.name}</a>
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
                   )}
                   <div><dt>DepMap / LOEUF</dt><dd>{selectedTarget.clinical.is_essential === true ? 'Essential' : selectedTarget.clinical.is_essential === false ? 'Non-essential' : 'n/a'}{selectedTarget.clinical.gnomad_loeuf != null ? `, LOEUF ${selectedTarget.clinical.gnomad_loeuf.toFixed(3)}` : ''}</dd></div>
                   <div><dt>Safety flags</dt><dd>{selectedTarget.clinical.safety_liability_count > 0 ? selectedTarget.clinical.safety_events.join(', ') : 'None recorded'}</dd></div>
@@ -1279,10 +1350,36 @@ export default function TargetWorkbench() {
               </dl>
             </section>
 
-            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions || selectedTarget.chip || selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock) && (
+            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions || selectedTarget.chip || selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock || selectedTarget.telomere_genetics || selectedTarget.muscle_sc) && (
               <section className="td-section">
                 <h3>Human aging timing, single-cell &amp; centenarians</h3>
                 <dl className="td-dl">
+                  {selectedTarget.telomere_genetics && (
+                    <div>
+                      <dt>Telomere (Codd 2021)</dt>
+                      <dd>
+                        {(selectedTarget.telomere_genetics.rare_lof_sig === 'bonferroni' || selectedTarget.telomere_genetics.rare_lof_sig === 'nominal') && selectedTarget.telomere_genetics.rare_lof_beta != null
+                          ? `Rare-LoF ${selectedTarget.telomere_genetics.rare_lof_beta >= 0 ? '+' : ''}${selectedTarget.telomere_genetics.rare_lof_beta.toFixed(3)} SD LTL (${selectedTarget.telomere_genetics.rare_lof_sig})`
+                          : selectedTarget.telomere_genetics.causal_prioritized
+                            ? 'Fine-mapped causal LTL locus'
+                            : 'GWAS sentinel'}
+                        {selectedTarget.telomere_genetics.pleiotropy_flag === 'cancer_lengthening_risk' ? ' [Cancer-lengthening risk]' : ''}
+                        {selectedTarget.telomere_genetics.pleiotropy_flag === 'attrition_cad_fibrosis_risk' ? ' [Attrition/CAD risk]' : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.muscle_sc && (
+                    <div>
+                      <dt>Muscle scRNA (Kedlian 2024)</dt>
+                      <dd>
+                        {selectedTarget.muscle_sc.n_sc_celltypes} scRNA, {selectedTarget.muscle_sc.n_sn_celltypes} snRNA
+                        {Object.keys(selectedTarget.muscle_sc.compartments || {}).length > 0
+                          ? `: ${Object.entries(selectedTarget.muscle_sc.compartments).map(([k, v]) => `${k} (${v})`).join(', ')}`
+                          : ''}
+                        {selectedTarget.muscle_sc.nmj_changed ? ' [NMJ/MTJ]' : ''}
+                      </dd>
+                    </div>
+                  )}
                   {(selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock) && (
                     <div>
                       <dt>Wang 2026 clocks (N=48k)</dt>

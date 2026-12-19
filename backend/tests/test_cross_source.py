@@ -138,6 +138,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "chip-clonal-hematopoiesis": 29,
         "drug-senolytic-ground-truth": 280,
         "multi-ancestry-organ-clocks": 284,
+        "telomere-genetics": 31,
+        "muscle-single-cell-aging": 605,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -1273,7 +1275,7 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
         "/api/v1/enrich",
         json={"genes": ["IL6", "IL1A", "IL1B", "MMP9", "CDKN1A", "DPP4", "IL1RN", "MIF", "AKR1B1", "GDF15", "TNF"]},
     ).json()
-    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 9
+    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 13
     assert any(r["id"] == "centenarian_youth" and r["overlap"] == 3 and r["fdr"] < 0.05 for r in enr_sw["single_cell_and_wave_enrichment"])
 
     # Kar 2022 UKB N=200,453 CHIP clonal hematopoiesis guard & Unified Human Drug Translational Scorecard
@@ -1320,3 +1322,20 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     cmp_md = client.get("/api/v1/drugs/compare", params={"a": "dexamethasone", "b": "doxycycline", "format": "markdown"})
     assert cmp_md.status_code == 200 and "# HALO Head-to-Head Human Drug Comparison" in cmp_md.text
     assert client.get("/api/v1/drugs/compare", params={"a": "rapamycin", "b": "sirolimus"}).status_code == 422
+
+    # Codd 2021 telomere length genetics + Kedlian 2024 human skeletal muscle single-cell atlas
+    assert cs["sources"]["telomere_genetics"]["genes"] == 31
+    assert cs["sources"]["telomere_genetics"]["rare_lof_sig"] == 8
+    assert cs["sources"]["muscle_single_cell_aging"]["genes"] == 605
+    assert cs["sources"]["muscle_single_cell_aging"]["musc_genes"] == 119
+
+    tel_t = client.get("/api/v1/targets", params={"telomere": "rare_lof", "limit": 50}).json()
+    assert tel_t["total"] == 8 and {"TERF1", "TERT", "POT1", "ATM"} <= {r["symbol"] for r in tel_t["rows"]}
+    musc_t = client.get("/api/v1/targets", params={"muscle_sc": "musc", "limit": 200}).json()
+    assert musc_t["total"] == 119
+
+    terf1_rc = client.get("/api/v1/targets/TERF1/risk-check", params={"action": "inhibit"}).json()
+    terf1_tnote = terf1_rc["blueprint"]["telomere_note"] or ""
+    assert "Codd 2021" in terf1_tnote and "sarcoma OR 2.52" in terf1_tnote
+    rictor_rc = client.get("/api/v1/targets/RICTOR/risk-check", params={"action": "inhibit"}).json()
+    assert "Kedlian 2024" in (rictor_rc["blueprint"]["muscle_sc_note"] or "")

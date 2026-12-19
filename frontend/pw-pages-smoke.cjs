@@ -1409,6 +1409,13 @@ async function inspectLayouts(page, base) {
     await page.goto(new URL('targets/?plasma=multi_ancestry_clock', base).href);
     await page.getByText(/29 human aging targets/).waitFor();
     await page.getByRole('link', {name:'MAPT', exact:true}).waitFor();
+    await page.goto(new URL('targets/?telomere=rare_lof', base).href);
+    await page.getByText(/8 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'TERF1', exact:true}).waitFor();
+    await page.goto(new URL('targets/?muscle_sc=musc', base).href);
+    await page.getByText(/119 human aging targets/).waitFor();
+    await page.goto(new URL('entity/?id=gene%3Aterf1#risk-check', base).href);
+    await page.getByText(/Telomere length genetics & cancer\/CAD pleiotropy/).waitFor();
     await page.getByRole('button', {name:/Quick jump/}).click();
     const qjDialog = page.getByRole('dialog', {name:'Quick jump across HALO'});
     await qjDialog.waitFor();

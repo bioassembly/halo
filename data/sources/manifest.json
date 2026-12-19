@@ -676,5 +676,41 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "284 of 1,060 HALO human aging plasma proteins mapped to Wang et al. (2026) Olink Explore 3072 organ enrichment (ST3), multi-ancestry organ-specific and organismal aging clocks (ST4: 29 HALO clock proteins including 15 organ-specific across Brain, Artery, Liver, Immune, and Intestine), and cross-ancestry PC1 organ-aging loadings across UK Biobank (n=43,616), China Kadoorie Biobank (n=3,977), and Nurses' Health Study (n=800) (19 proteins)."
+  },
+  "telomere_genetics": {
+    "title": "Human leukocyte telomere length GWAS, fine-mapped causal genes, and rare-variant LoF exome burden (UK Biobank N=472,174)",
+    "publisher": "Nature Genetics (Codd et al. 2021; University of Leicester / UK Biobank)",
+    "build": "Nature Genetics 2021 (UK Biobank N=472,174)",
+    "release_date": "2021-10-05",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s41588-021-00944-6",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41588-021-00944-6/MediaObjects/41588_2021_944_MOESM4_ESM.xlsx",
+    "file": "telomere_genetics.tsv",
+    "sha256": "230d5d5d71646a35cf7afa56df1d5cbb6073c9e8e77d5994c03b1528d2916861",
+    "rows": 31,
+    "citation": "Codd et al. (2021), Polygenic basis and biomedical consequences of telomere length variation (Nature Genetics 53:1425-1433)",
+    "doi": "10.1038/s41588-021-00944-6",
+    "pmid": "34611362",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "31 HALO core aging genes mapped to Codd et al. 2021 UK Biobank leukocyte telomere length genetics (Supplementary Tables 1, 6, and 7: 197 conditionally independent sentinels, fine-mapped causal genes, and N=200k rare-variant LoF exome burden identifying directional cancer-lengthening vs attrition-CAD/fibrosis pleiotropy)."
+  },
+  "muscle_single_cell_aging": {
+    "title": "Human Skeletal Muscle Aging Atlas single-cell and single-nucleus aging differential expression",
+    "publisher": "Nature Aging (Kedlian et al. 2024; Wellcome Sanger Institute / Sun Yat-sen University)",
+    "build": "Nature Aging 2024 (17 human donors aged 15-75)",
+    "release_date": "2024-04-15",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s43587-024-00613-3",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs43587-024-00613-3/MediaObjects/43587_2024_613_MOESM5_ESM.xlsx",
+    "file": "muscle_single_cell_aging.tsv",
+    "sha256": "aac7e69d10f49df47c9c5701e047f0c6c9d4babc70c3da965fdfe02b7ca12cce",
+    "rows": 605,
+    "citation": "Kedlian et al. (2024), Human skeletal muscle aging atlas (Nature Aging 4:727-744)",
+    "doi": "10.1038/s43587-024-00613-3",
+    "pmid": "38622350",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "605 of 1,060 HALO human aging genes with significant single-cell (524 genes) or single-nucleus (341 genes; 260 in both) aging differential expression across human skeletal muscle compartments: Myofibers (217), Stroma (243), Immune (290), Vascular (216), MuSC stem cells (119), and NMJ/MTJ/Schwann (56)."
   }
 }

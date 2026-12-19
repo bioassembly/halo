@@ -901,6 +901,46 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         )
     else:
         multi_ancestry_clock_note = None
+    tg = prof.get("telomere_genetics")
+    if tg:
+        tg_parts = []
+        if tg.get("rare_lof_sig") in ("bonferroni", "nominal") and tg.get("rare_lof_beta") is not None and tg.get("rare_lof_p") is not None:
+            sig_lbl = "Bonferroni-significant" if tg["rare_lof_sig"] == "bonferroni" else "nominal"
+            tg_parts.append(
+                f"{sig_lbl} UKB N=200k rare-LoF burden ({tg['rare_lof_beta']:+.3f} SD LTL, p={tg['rare_lof_p']:.2e}, {tg.get('rare_lof_carriers', 0)} carriers)"
+            )
+        if tg.get("causal_prioritized"):
+            tg_parts.append("fine-mapped causal LTL locus")
+        elif tg.get("gwas_sentinel"):
+            tg_parts.append("genome-wide LTL sentinel locus")
+        if tg.get("eqtl_strong_tissues", 0) > 0:
+            tg_parts.append(f"strong eQTL coloc in {tg['eqtl_strong_tissues']} tissues")
+        if tg.get("pleiotropy_flag") == "cancer_lengthening_risk":
+            pleio_warn = (
+                " Inhibiting mimics telomere-lengthening human LoF; monitor proliferative cancer/CHIP pleiotropy "
+                "(Codd 2021 N=437k MR +1 SD LTL: sarcoma OR 2.52, thyroid OR 2.39, kidney OR 2.12, leukaemia OR 1.86, melanoma OR 1.56)."
+            )
+        elif tg.get("pleiotropy_flag") == "attrition_cad_fibrosis_risk":
+            pleio_warn = (
+                " Inhibiting mimics telomere-shortening human LoF; monitor telomere attrition, coronary artery disease "
+                "(MR OR 0.87 per +1 SD LTL) and cirrhosis/fibrosis risk (MR OR 0.79 per +1 SD LTL)."
+            )
+        else:
+            pleio_warn = " Track leukocyte telomere length (LTL) as a human pharmacodynamic/safety biomarker."
+        telomere_note = f"Codd 2021 Nature Genetics telomere genetics (UKB N=472,174): {'; '.join(tg_parts)}.{pleio_warn}"
+    else:
+        telomere_note = None
+    msc = prof.get("muscle_sc")
+    if msc:
+        comp_txt = ", ".join(f"{k} ({v})" for k, v in (msc.get("compartments") or {}).items())
+        nmj_txt = "; includes NMJ/MTJ/Schwann aging shift" if msc.get("nmj_changed") else ""
+        top_txt = "; ".join((msc.get("top_celltypes") or [])[:3])
+        muscle_sc_note = (
+            f"Kedlian 2024 Nature Aging human skeletal muscle single-cell atlas ({msc['n_sc_celltypes']} scRNA, {msc['n_sn_celltypes']} snRNA cell types): "
+            f"{comp_txt}{nmj_txt} (top: {top_txt})."
+        )
+    else:
+        muscle_sc_note = None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -955,6 +995,8 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "centenarian_note": centenarian_note,
         "chip_note": chip_note,
         "multi_ancestry_clock_note": multi_ancestry_clock_note,
+        "telomere_note": telomere_note,
+        "muscle_sc_note": muscle_sc_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,
