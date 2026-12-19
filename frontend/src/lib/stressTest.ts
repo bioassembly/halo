@@ -64,6 +64,7 @@ export interface StressTestBlueprint {
   sc_immune_clock_note?: string | null;
   aging_wave_note?: string | null;
   centenarian_note?: string | null;
+  chip_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -877,6 +878,25 @@ export function computeTargetStressTest(
     const repTxt = cp.replicated_3sites ? ' [replicated across 3 sites]' : '';
     centenarianNote = `SWISS100 centenarian plasma proteome (Delhaes 2026 Aging Cell): ${cLbl} (Geriatric vs Healthy ${f2(cp.gh_log2fc)}, Centenarian vs Healthy ${f2(cp.ch_log2fc)}, Centenarian vs Geriatric ${f2(cp.cg_log2fc)} log2FC)${repTxt}.`;
   }
+  const ch = prof.chip;
+  let chipNote: string | null = null;
+  if (ch) {
+    const parts: string[] = [];
+    if (ch.somatic_carriers > 0) {
+      const vafTxt = ch.median_vaf != null ? ` (median VAF ${ch.median_vaf.toFixed(2)})` : '';
+      parts.push(`somatic CHIP driver in ${ch.somatic_carriers.toLocaleString('en-US')} UKB carriers${vafTxt}`);
+    }
+    if (ch.magma_gw_sig && ch.magma_p != null) {
+      parts.push(`genome-wide germline CHIP susceptibility (${ch.magma_trait}, MAGMA p=${fmtExp2(ch.magma_p)})`);
+    } else if (ch.st31_prioritized) {
+      parts.push('multi-method prioritized germline CHIP locus (ST31)');
+    } else if (ch.smr_p != null) {
+      parts.push(`suggestive CHIP SMR (${ch.smr_trait}, p=${fmtExp2(ch.smr_p)})`);
+    } else if (ch.magma_p != null) {
+      parts.push(`suggestive germline CHIP MAGMA (${ch.magma_trait}, p=${fmtExp2(ch.magma_p)})`);
+    }
+    chipNote = `Kar 2022 Nature Genetics clonal hematopoiesis (UKB N=200,453): ${parts.join('; ')}; screen older trial participants for somatic CHIP clone expansion if modulating this pathway.`;
+  }
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -923,6 +943,7 @@ export function computeTargetStressTest(
     sc_immune_clock_note: scImmuneClockNote,
     aging_wave_note: agingWaveNote,
     centenarian_note: centenarianNote,
+    chip_note: chipNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

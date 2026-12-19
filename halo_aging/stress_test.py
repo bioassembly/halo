@@ -865,6 +865,26 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         )
     else:
         centenarian_note = None
+    ch = prof.get("chip")
+    if ch:
+        parts = []
+        if ch.get("somatic_carriers", 0) > 0:
+            vaf_txt = f" (median VAF {ch['median_vaf']:.2f})" if ch.get("median_vaf") is not None else ""
+            parts.append(f"somatic CHIP driver in {ch['somatic_carriers']:,} UKB carriers{vaf_txt}")
+        if ch.get("magma_gw_sig") and ch.get("magma_p") is not None:
+            parts.append(f"genome-wide germline CHIP susceptibility ({ch.get('magma_trait')}, MAGMA p={ch['magma_p']:.2e})")
+        elif ch.get("st31_prioritized"):
+            parts.append("multi-method prioritized germline CHIP locus (ST31)")
+        elif ch.get("smr_p") is not None:
+            parts.append(f"suggestive CHIP SMR ({ch.get('smr_trait')}, p={ch['smr_p']:.2e})")
+        elif ch.get("magma_p") is not None:
+            parts.append(f"suggestive germline CHIP MAGMA ({ch.get('magma_trait')}, p={ch['magma_p']:.2e})")
+        chip_note = (
+            f"Kar 2022 Nature Genetics clonal hematopoiesis (UKB N=200,453): {'; '.join(parts)}; "
+            "screen older trial participants for somatic CHIP clone expansion if modulating this pathway."
+        )
+    else:
+        chip_note = None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -917,6 +937,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "sc_immune_clock_note": sc_immune_clock_note,
         "aging_wave_note": aging_wave_note,
         "centenarian_note": centenarian_note,
+        "chip_note": chip_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

@@ -70,6 +70,7 @@ interface FilterState {
   scImmune: '' | 'any' | 'multi_lineage' | 'accelerates' | 'youthful' | 'divergent';
   agingWave: '' | 'any' | 'crest_44' | 'crest_60' | 'crest_44_only' | 'crest_60_only' | 'both_crests' | 'rapid_rise_60' | 'rapid_drop_60';
   centenarian: '' | 'any' | 'youth_preserved' | 'shared_geriatric_aging' | 'centenarian_extreme' | 'replicated_3sites';
+  chip: '' | 'any' | 'somatic_driver' | 'germline_prioritized';
   sort: SortKey;
 }
 
@@ -111,6 +112,7 @@ const defaultFilters: FilterState = {
   scImmune: '',
   agingWave: '',
   centenarian: '',
+  chip: '',
   sort: 'layers',
 };
 
@@ -228,6 +230,7 @@ export default function TargetWorkbench() {
     const sicParam = params.get('sc_immune')?.trim();
     const awParam = params.get('aging_wave')?.trim();
     const cpParam = params.get('centenarian')?.trim();
+    const chipParam = params.get('chip')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -337,6 +340,9 @@ export default function TargetWorkbench() {
     ) {
       patch.centenarian = cpParam;
     }
+    if (chipParam === 'any' || chipParam === 'somatic_driver' || chipParam === 'germline_prioritized') {
+      patch.chip = chipParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -367,6 +373,7 @@ export default function TargetWorkbench() {
         sc_immune: next.scImmune,
         aging_wave: next.agingWave,
         centenarian: next.centenarian,
+        chip: next.chip,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -556,6 +563,10 @@ export default function TargetWorkbench() {
       if (filters.centenarian === 'shared_geriatric_aging' && cp?.centenarian_class !== 'shared_geriatric_aging') return false;
       if (filters.centenarian === 'centenarian_extreme' && cp?.centenarian_class !== 'centenarian_extreme') return false;
       if (filters.centenarian === 'replicated_3sites' && !cp?.replicated_3sites) return false;
+      const ch = row.chip;
+      if (filters.chip === 'any' && !ch) return false;
+      if (filters.chip === 'somatic_driver' && !((ch?.somatic_carriers ?? 0) > 0)) return false;
+      if (filters.chip === 'germline_prioritized' && !(ch?.magma_gw_sig || ch?.st31_prioritized)) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -683,6 +694,7 @@ export default function TargetWorkbench() {
     filters.scImmune,
     filters.agingWave,
     filters.centenarian,
+    filters.chip,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -723,6 +735,7 @@ export default function TargetWorkbench() {
   if (filters.scImmune) activeChips.push({ key: 'sic', label: `Single-cell immune clock: ${filters.scImmune.replaceAll('_', ' ')}`, clear: () => update({ scImmune: '' }) });
   if (filters.agingWave) activeChips.push({ key: 'aw', label: `Aging wave (Shen 2024): ${filters.agingWave.replaceAll('_', ' ')}`, clear: () => update({ agingWave: '' }) });
   if (filters.centenarian) activeChips.push({ key: 'cp', label: `Centenarians (SWISS100): ${filters.centenarian.replaceAll('_', ' ')}`, clear: () => update({ centenarian: '' }) });
+  if (filters.chip) activeChips.push({ key: 'chip', label: `CHIP (Kar 2022): ${filters.chip.replaceAll('_', ' ')}`, clear: () => update({ chip: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -1020,6 +1033,14 @@ export default function TargetWorkbench() {
               <option value="replicated_3sites">Replicated across 3 Swiss sites ({allTargets.filter(r => Boolean(r.centenarian_proteome?.replicated_3sites)).length})</option>
             </select>
           </label>
+          <label>Clonal hematopoiesis (CHIP, Kar 2022)
+            <select value={filters.chip} onChange={e => update({ chip: e.target.value as FilterState['chip'] })}>
+              <option value="">Any CHIP status</option>
+              <option value="any">In Kar 2022 CHIP dataset ({allTargets.filter(r => Boolean(r.chip)).length})</option>
+              <option value="somatic_driver">Somatic CHIP driver ({allTargets.filter(r => (r.chip?.somatic_carriers ?? 0) > 0).length})</option>
+              <option value="germline_prioritized">Prioritized germline CHIP locus ({allTargets.filter(r => Boolean(r.chip?.magma_gw_sig || r.chip?.st31_prioritized)).length})</option>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -1254,10 +1275,21 @@ export default function TargetWorkbench() {
               </dl>
             </section>
 
-            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions) && (
+            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions || selectedTarget.chip) && (
               <section className="td-section">
                 <h3>Human aging timing, single-cell &amp; centenarians</h3>
                 <dl className="td-dl">
+                  {selectedTarget.chip && (
+                    <div>
+                      <dt>CHIP (Kar 2022)</dt>
+                      <dd>
+                        {selectedTarget.chip.somatic_carriers > 0
+                          ? `Somatic driver (${selectedTarget.chip.somatic_carriers.toLocaleString('en-US')} UKB carriers${selectedTarget.chip.median_vaf != null ? `, VAF ${selectedTarget.chip.median_vaf.toFixed(2)}` : ''})`
+                          : selectedTarget.chip.chip_role.replaceAll('_', ' ')}
+                        {selectedTarget.chip.magma_gw_sig ? ' [GW-sig germline]' : selectedTarget.chip.st31_prioritized ? ' [Prioritized germline]' : ''}
+                      </dd>
+                    </div>
+                  )}
                   {selectedTarget.senepy && (
                     <div>
                       <dt>SenePy 2025</dt>

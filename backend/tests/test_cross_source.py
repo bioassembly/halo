@@ -135,6 +135,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "sc-immune-clocks": 206,
         "nonlinear-aging-waves": 668,
         "centenarian-proteome": 78,
+        "chip-clonal-hematopoiesis": 29,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -598,6 +599,15 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"goal": "whole_body", "approved_only": True, "limit": 5},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.drug_scorecard",
+                "arguments": {"compound": "rapamycin"},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -609,10 +619,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert len(tool_names) == 16
+    assert len(tool_names) == 17
     assert {
         "halo.search",
         "halo.entity",
@@ -628,6 +638,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.hallmark_crosstalk",
         "halo.organ_drug_balance",
         "halo.optimize_regimen",
+        "halo.drug_scorecard",
         "halo.cross_source",
         "halo.export",
     } == set(tool_names)
@@ -719,6 +730,12 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert reg_mcp["total_clean_pairs"] >= 10
     assert len(reg_mcp["regimens"]) >= 3
     assert all(r["three_pillar_clean"] and not r["combined_aggravates"] for r in reg_mcp["regimens"])
+
+    dsc_mcp = responses[21]["result"]["structuredContent"]
+    assert dsc_mcp["compound_key"] == "rapamycin"
+    assert dsc_mcp["bbb_permeability"]["bbb_class"] == "BBB-"
+    assert dsc_mcp["non_human_models"]["nia_itp"]["verdict"] == "positive"
+    assert dsc_mcp["exercise_concordance"]["flag"] == "disuse_mimetic"
 
 
 def test_bidirectional_signature_api():
@@ -1239,3 +1256,25 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     ).json()
     assert len(enr_sw["single_cell_and_wave_enrichment"]) == 9
     assert any(r["id"] == "centenarian_youth" and r["overlap"] == 3 and r["fdr"] < 0.05 for r in enr_sw["single_cell_and_wave_enrichment"])
+
+    # Kar 2022 UKB N=200,453 CHIP clonal hematopoiesis guard & Unified Human Drug Translational Scorecard
+    assert cs["sources"]["chip_clonal_hematopoiesis"]["genes"] == 29
+    assert cs["sources"]["chip_clonal_hematopoiesis"]["somatic_drivers"] == 16
+    t_chip = client.get("/api/v1/targets", params={"chip": "somatic_driver", "limit": 50}).json()
+    assert t_chip["total"] == 16 and {"DNMT3A", "PPM1D", "TP53", "ATM"} <= {r["symbol"] for r in t_chip["rows"]}
+    dnmt_rc = client.get("/api/v1/targets/DNMT3A/risk-check", params={"action": "inhibit"}).json()
+    assert "Kar 2022" in (dnmt_rc["blueprint"]["chip_note"] or "") and "5,844" in (dnmt_rc["blueprint"]["chip_note"] or "")
+
+    dsc_rap = client.get("/api/v1/drugs/rapamycin")
+    assert dsc_rap.status_code == 200
+    dr = dsc_rap.json()
+    assert dr["bbb_permeability"]["bbb_class"] == "BBB-"
+    assert "CNS-sparing" in dr["bbb_permeability"]["advisory"]
+    assert dr["non_human_models"]["nia_itp"]["verdict"] == "positive"
+    assert dr["exercise_concordance"]["flag"] == "disuse_mimetic"
+
+    dsc_md = client.get("/api/v1/drugs/rapamycin", params={"format": "markdown"})
+    assert dsc_md.status_code == 200 and "# HALO Human Translational Drug Dossier:" in dsc_md.text
+    dsc_ana = client.get("/api/v1/drugs/anakinra").json()
+    assert dsc_ana["is_clinical"] is True and dsc_ana["non_oncology"] is True
+    assert client.get("/api/v1/drugs/NO_SUCH_DRUG_XYZ").status_code == 404

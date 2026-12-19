@@ -129,3 +129,16 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert cli_main(["--data-dir", str(out), "risk-check", "IL1A"]) == 0
     il1a_out = capsys.readouterr().out
     assert "Nonlinear aging wave:" in il1a_out and "Centenarian proteome:" in il1a_out
+
+    assert "chip_clonal_hematopoiesis" in client.sources()
+    assert len(client.table("chip-clonal-hematopoiesis")) == 29
+    assert len(client.query_targets(chip="somatic_driver")) == 16
+    dsc = client.drug_scorecard("rapamycin")
+    assert dsc["bbb_permeability"]["bbb_class"] == "BBB-"
+    assert dsc["non_human_models"]["nia_itp"]["verdict"] == "positive"
+    assert cli_main(["--data-dir", str(out), "drug", "rapamycin"]) == 0
+    drug_out = capsys.readouterr().out
+    assert "Rapamycin" in drug_out and "BBB- CNS-sparing" in drug_out
+    assert cli_main(["--data-dir", str(out), "drug", "doxycycline", "--markdown"]) == 0
+    drug_md = capsys.readouterr().out
+    assert "# HALO Human Translational Drug Dossier:" in drug_md and "BBB- brain access barrier" in drug_md

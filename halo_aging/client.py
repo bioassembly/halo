@@ -7,6 +7,7 @@ import json
 import urllib.request
 from pathlib import Path
 
+from halo_aging.drug_scorecard import build_drug_scorecard
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from halo_aging.stress_test import stress_test_target
 
@@ -77,6 +78,7 @@ class HaloClient:
         sc_immune: str = "",
         aging_wave: str = "",
         centenarian: str = "",
+        chip: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -221,6 +223,13 @@ class HaloClient:
                 continue
             if centenarian == "replicated_3sites" and not cp.get("replicated_3sites"):
                 continue
+            ch = prof.get("chip") or {}
+            if chip == "any" and not ch:
+                continue
+            if chip == "somatic_driver" and not (ch.get("somatic_carriers", 0) > 0):
+                continue
+            if chip == "germline_prioritized" and not (ch.get("magma_gw_sig") or ch.get("st31_prioritized")):
+                continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
         return out
@@ -274,3 +283,7 @@ class HaloClient:
             exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
             limit=limit,
         )
+
+    def drug_scorecard(self, compound: str) -> dict:
+        """Build a unified human translational scorecard and Markdown dossier for any HALO compound."""
+        return build_drug_scorecard(self.cross_source(), compound)

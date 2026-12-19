@@ -625,5 +625,22 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "78 of 1,060 HALO human aging plasma proteins quantified by Olink Explore across Swiss Centenarians (100+ y), Geriatric hospitalized adults (80-90 y), and Healthy adults (30-60 y) in SWISS100 Table S2 (2 sites) with 3-site replication flags from Table S6: separates youth-preserved centenarian proteins (22, including IL1A, IL1RN, DPP4, EIF4EBP1, IKBKG) from universal geriatric aging markers (39, including GDF15, IL6, PLA2G2A) and centenarian-extreme shifts (5)."
+  },
+  "chip_clonal_hematopoiesis": {
+    "title": "Human clonal hematopoiesis (CHIP) somatic drivers and germline susceptibility (UK Biobank N=200,453)",
+    "publisher": "Nature Genetics (Kar et al. 2022; University of Cambridge / Wellcome Sanger Institute)",
+    "build": "Nature Genetics 2022",
+    "release_date": "2022-07-14",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s41588-022-01121-z",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41588-022-01121-z/MediaObjects/41588_2022_1121_MOESM3_ESM.xlsx",
+    "file": "chip_clonal_hematopoiesis.tsv",
+    "sha256": "883bddf567e79f0ea943528eb56ffe1ded3896afbf0f46f6a3fd88755bcc402d",
+    "rows": 29,
+    "citation": "Kar et al. (2022), Genome-wide analyses of 200,453 individuals yield new insights into the causes and consequences of clonal hematopoiesis (Nature Genetics 54:1155-1166)",
+    "doi": "10.1038/s41588-022-01121-z",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "29 of 1,060 HALO human aging genes linked to age-related clonal hematopoiesis (CHIP) in 200,453 UK Biobank participants: 16 somatic CHIP driver genes with observed UKB carrier counts (DNMT3A 5,844, PPM1D 321, TP53 305, ATM 178, SRSF2 155, JAK2 123, etc.) plus germline MAGMA/SMR/ST31 CHIP susceptibility loci (TERT, ATM, PARP1, CCND3, ZMAT3, SRF, RBPJ)."
   }
 }

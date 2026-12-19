@@ -468,6 +468,18 @@ export interface CentenarianProteomeProfile {
   centenarian_class: 'youth_preserved' | 'shared_geriatric_aging' | 'centenarian_extreme' | 'centenarian_only' | 'age_invariant' | string;
 }
 
+export interface ChipProfile {
+  somatic_carriers: number;
+  median_vaf: number | null;
+  magma_trait: string | null;
+  magma_p: number | null;
+  magma_gw_sig: boolean;
+  smr_trait: string | null;
+  smr_p: number | null;
+  st31_prioritized: boolean;
+  chip_role: 'somatic_and_germline' | 'somatic_driver' | 'germline_prioritized' | 'germline_suggestive' | string;
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -571,6 +583,7 @@ export interface GeneProfile {
   sc_immune_clock?: ScImmuneClockProfile | null;
   aging_wave?: AgingWaveProfile | null;
   centenarian_proteome?: CentenarianProteomeProfile | null;
+  chip?: ChipProfile | null;
   layer_count?: number;
 }
 
@@ -733,6 +746,7 @@ export interface CrossSourceIndex {
     sc_immune_clocks?: { release: string; license: string; genes: number; multi_lineage: number; accelerates: number; youthful: number; divergent: number };
     nonlinear_aging_waves?: { release: string; license: string; genes: number; crest_44: number; crest_60: number; both_crests: number; rapid_rise_60: number; rapid_drop_60: number };
     centenarian_proteome?: { release: string; license: string; genes: number; youth_preserved: number; shared_geriatric_aging: number; centenarian_extreme: number; replicated_3sites: number };
+    chip_clonal_hematopoiesis?: { release: string; license: string; genes: number; somatic_drivers: number; germline_gw_sig: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];

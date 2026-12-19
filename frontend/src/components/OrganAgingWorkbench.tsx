@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
 import { downloadText } from '../lib/download';
 import { buildOrganPairDossierMarkdown, buildRegimenDossierMarkdown } from '../lib/dossier';
+import { buildDrugScorecard, buildDrugScorecardMarkdown } from '../lib/drugScorecard';
 import { buildLincsLookup, canonicalCompoundKey, formatClinicalStage, formatCompoundName } from '../lib/enrichment';
 import { BALANCE_ORGANS, solveOptimalRegimens, solveOrganDrugBalance, type BalanceOrganKey, type RegimenGoal } from '../lib/organBalance';
 import { entityPath, sitePath } from '../lib/site';
@@ -159,6 +160,21 @@ export default function OrganAgingWorkbench() {
   const [regimenApprovedOnly, setRegimenApprovedOnly] = useState(true);
   const [regimenNonOncOnly, setRegimenNonOncOnly] = useState(false);
   const [regimenExcludeBoxed, setRegimenExcludeBoxed] = useState(true);
+  const [selectedDrug, setSelectedDrug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedDrug) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedDrug(null);
+        const url = new URL(location.href);
+        url.searchParams.delete('drug');
+        history.replaceState(null, '', url);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedDrug]);
 
   useEffect(() => {
     let active = true;
@@ -185,6 +201,11 @@ export default function OrganAgingWorkbench() {
       setRegimenGoal(goalParam);
       if (!modeParam && v === 'balance') setBalanceView('regimens');
     }
+    const drugParam = params.get('drug')?.trim();
+    if (drugParam) {
+      setSelectedDrug(drugParam);
+      if (!v) setTab('balance');
+    }
     return () => { active = false; };
   }, []);
 
@@ -210,6 +231,20 @@ export default function OrganAgingWorkbench() {
       if (nextTab === 'balance' && nextAnchor.trim()) url.searchParams.set('anchor', nextAnchor.trim());
       else url.searchParams.delete('anchor');
     }
+    history.replaceState(null, '', url);
+  };
+
+  const openDrugScorecard = (compound: string) => {
+    setSelectedDrug(compound);
+    const url = new URL(location.href);
+    url.searchParams.set('drug', compound);
+    history.replaceState(null, '', url);
+  };
+
+  const closeDrugScorecard = () => {
+    setSelectedDrug(null);
+    const url = new URL(location.href);
+    url.searchParams.delete('drug');
     history.replaceState(null, '', url);
   };
 
@@ -414,6 +449,11 @@ export default function OrganAgingWorkbench() {
     });
   }, [cross, balanceView, regimenGoal, regimenApprovedOnly, regimenNonOncOnly, regimenExcludeBoxed]);
 
+  const drugScorecard = useMemo(() => {
+    if (!cross || !selectedDrug) return null;
+    return buildDrugScorecard(cross, selectedDrug);
+  }, [cross, selectedDrug]);
+
   const caseStats = useMemo(() => {
     const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
     const saspDownCount = targets.filter(t => (t.perturbseq?.senmayo_net_suppression ?? 0) > 0).length;
@@ -615,7 +655,14 @@ export default function OrganAgingWorkbench() {
                       {activeOrganDrugs.slice(0, 8).map(d => (
                         <tr key={d.compound}>
                           <th scope="row">
-                            <span title={d.label !== d.compound ? d.compound : undefined}>{d.label}</span>
+                            <button
+                              type="button"
+                              className="drug-link-btn"
+                              title={d.label !== d.compound ? `${d.compound} (open scorecard)` : 'Open translational drug scorecard'}
+                              onClick={() => openDrugScorecard(d.compound)}
+                            >
+                              {d.label}
+                            </button>
                             <small>
                               {formatClinicalStage(d.max_stage)}
                               {d.non_oncology ? ', non-oncology' : ', oncology-only'}
@@ -813,7 +860,11 @@ export default function OrganAgingWorkbench() {
                         return (
                           <tr key={`${a.compound_key}__${b.compound_key}`}>
                             <th scope="row">
-                              <span>{labelA} + {labelB}</span>
+                              <span>
+                                <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(a.compound)}>{labelA}</button>
+                                {' + '}
+                                <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(b.compound)}>{labelB}</button>
+                              </span>
                               <small>
                                 {formatClinicalStage(a.max_stage)}{a.targets.length ? ` (${a.targets.slice(0, 2).join(', ')})` : ''}
                                 {' + '}
@@ -1018,7 +1069,7 @@ export default function OrganAgingWorkbench() {
                       return (
                         <tr key={p.compound_key}>
                           <th scope="row">
-                            <span>{label}</span>
+                            <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(p.compound)}>{label}</button>
                             <small>
                               {p.is_clinical ? formatClinicalStage(p.max_stage) : (p.catalog_sources.includes('drugage') ? 'DrugAge' : 'SIGNOR')}
                               {p.non_oncology ? ', non-oncology' : (p.is_clinical ? ', oncology/other' : '')}
@@ -1137,7 +1188,7 @@ export default function OrganAgingWorkbench() {
                       return (
                         <tr key={row.compound_key}>
                           <th scope="row">
-                            <span>{label}</span>
+                            <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(row.compound)}>{label}</button>
                             <small>
                               {row.is_clinical ? formatClinicalStage(row.max_stage) : (row.catalog_sources.includes('drugage') ? 'DrugAge' : 'SIGNOR')}
                               {row.non_oncology ? ', non-oncology' : (row.is_clinical ? ', oncology/other' : '')}
@@ -1295,7 +1346,11 @@ export default function OrganAgingWorkbench() {
                 <tbody>
                   {itpRows.slice(0, 35).map(r => (
                     <tr key={r.compound}>
-                      <th scope="row">{r.compound}</th>
+                      <th scope="row">
+                        <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(r.compound)}>
+                          {formatCompoundName(r.compound)}
+                        </button>
+                      </th>
                       <td>{r.verdict.replaceAll('_', ' ')}</td>
                       <td>{r.sig_increases} / {r.cohorts}</td>
                       <td>{r.male_best_pct != null ? `${r.male_best_pct >= 0 ? '+' : ''}${r.male_best_pct}%` : 'n/a'}</td>
@@ -1451,6 +1506,240 @@ export default function OrganAgingWorkbench() {
             </div>
           </article>
         </section>
+      )}
+
+      {selectedDrug && (
+        <div
+          className="gd-backdrop"
+          role="presentation"
+          onClick={e => { if (e.target === e.currentTarget) closeDrugScorecard(); }}
+        >
+          <aside
+            className="gd-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Human drug translational scorecard for ${drugScorecard ? formatCompoundName(drugScorecard.compound) : selectedDrug}`}
+          >
+            <div className="gd-head">
+              <div>
+                <h2>{drugScorecard ? formatCompoundName(drugScorecard.compound) : selectedDrug}</h2>
+                <p>
+                  {drugScorecard ? (
+                    <>
+                      {drugScorecard.max_stage ? formatClinicalStage(drugScorecard.max_stage) : 'Preclinical'}
+                      {drugScorecard.is_clinical
+                        ? (drugScorecard.non_oncology ? ' | Non-oncology' : ` | ${drugScorecard.indication_scope.replaceAll('_', ' ')}`)
+                        : ''}
+                      {drugScorecard.chembl_id ? ` | ${drugScorecard.chembl_id}` : ''}
+                    </>
+                  ) : 'Compound lookup'}
+                </p>
+              </div>
+              <button type="button" className="qj-close" onClick={closeDrugScorecard} aria-label="Close drug scorecard">Close</button>
+            </div>
+            <div className="gd-body">
+              {!drugScorecard ? (
+                <p className="muted">Compound &quot;{selectedDrug}&quot; was not found in HALO&apos;s clinical, SIGNOR, LINCS L1000, pharmacovigilance, B3DB, or NIA ITP registries.</p>
+              ) : (
+                <>
+                  <div className="sl-actions">
+                    {(drugScorecard.is_clinical || drugScorecard.catalog_sources.includes('signor')) && (
+                      <a
+                        className="sl-primary-link"
+                        href={sitePath(`cascade/?compound=${encodeURIComponent(drugScorecard.compound)}&depth=2`)}
+                      >
+                        Simulate signaling
+                      </a>
+                    )}
+                    {drugScorecard.lincs_organs && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBalanceView('audit');
+                          setBalanceAnchor(drugScorecard.compound_key);
+                          setTab('balance');
+                          closeDrugScorecard();
+                          syncUrl('balance', selectedOrgan, drugScorecard.compound_key, 'audit');
+                        }}
+                      >
+                        Balance partners
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const slug = drugScorecard.compound.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                        downloadText(
+                          buildDrugScorecardMarkdown(drugScorecard),
+                          'text/markdown;charset=utf-8',
+                          `halo-drug-scorecard-${slug}.md`,
+                        );
+                      }}
+                    >
+                      Drug dossier (.md)
+                    </button>
+                  </div>
+
+                  <div className="ds-summary-bar" aria-label="Human drug safety verdict">
+                    <span className={`org-risk org-risk-${drugScorecard.safety_summary.risk}`}>
+                      {drugScorecard.safety_summary.risk === 'low'
+                        ? 'Low risk'
+                        : drugScorecard.safety_summary.risk === 'moderate'
+                          ? 'Caution'
+                          : 'High risk'}
+                    </span>
+                    <span className="muted">
+                      {drugScorecard.catalog_sources.length} HALO layers ({drugScorecard.catalog_sources.join(', ')})
+                    </span>
+                  </div>
+
+                  {drugScorecard.safety_summary.flags.length > 0 && (
+                    <div className="ds-flags" aria-label="Safety and CHIP flags">
+                      {drugScorecard.safety_summary.flags.map(flag => (
+                        <span key={flag} className="ds-flag-chip">{flag}</span>
+                      ))}
+                    </div>
+                  )}
+
+                  {drugScorecard.lincs_organs && (
+                    <section className="td-section">
+                      <h3>10-organ aging balance (GTEx v8 x LINCS L1000)</h3>
+                      <p className="muted" style={{ margin: '0 0 8px', fontSize: '.84rem' }}>
+                        Reverses {drugScorecard.lincs_organs.reverses_organs.length} ({drugScorecard.lincs_organs.reverses_organs.join(', ') || 'none'}), aggravates {drugScorecard.lincs_organs.aggravates_organs.length} ({drugScorecard.lincs_organs.aggravates_organs.join(', ') || 'none'}); SenMayo SASP {drugScorecard.lincs_organs.senmayo_down} down / {drugScorecard.lincs_organs.senmayo_up} up (net {drugScorecard.lincs_organs.senmayo_net >= 0 ? `+${drugScorecard.lincs_organs.senmayo_net}` : drugScorecard.lincs_organs.senmayo_net}).
+                      </p>
+                      <div className="org-heatmap">
+                        {BALANCE_ORGANS.map(o => {
+                          const v = drugScorecard.lincs_organs!.organ_scores[o];
+                          return (
+                            <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
+                              {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
+                  {drugScorecard.targets.length > 0 && (
+                    <section className="td-section">
+                      <h3>Direct HALO aging targets ({drugScorecard.targets.length})</h3>
+                      <dl className="td-dl">
+                        {drugScorecard.targets.slice(0, 8).map(t => (
+                          <div key={`${t.gene_id}-${t.polarity}`}>
+                            <dt>
+                              <a href={entityPath(t.gene_id, 'risk-check')}>{t.symbol}</a> ({t.polarity})
+                            </dt>
+                            <dd>
+                              {[
+                                t.is_essential === true ? 'Essential' : t.is_essential === false ? 'Non-essential' : null,
+                                t.aging_wave ? `Wave: ${t.aging_wave.replaceAll('_', ' ')}` : null,
+                                t.centenarian_class ? `SWISS100: ${t.centenarian_class.replaceAll('_', ' ')}` : null,
+                                t.chip_role ? `CHIP: ${t.chip_role.replaceAll('_', ' ')}` : null,
+                                ...t.critical_cells.slice(0, 1),
+                              ].filter(Boolean).join('; ') || 'No safety flags'}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </section>
+                  )}
+
+                  {(drugScorecard.bbb_permeability || drugScorecard.exercise_concordance) && (
+                    <section className="td-section">
+                      <h3>BBB delivery &amp; human muscle exercise check</h3>
+                      <dl className="td-dl">
+                        {drugScorecard.bbb_permeability && (
+                          <div>
+                            <dt>Blood-brain barrier (B3DB)</dt>
+                            <dd>
+                              <strong>{drugScorecard.bbb_permeability.bbb_class}</strong>
+                              {drugScorecard.bbb_permeability.logbb != null ? ` (logBB ${drugScorecard.bbb_permeability.logbb.toFixed(2)})` : ''}
+                              {`: ${drugScorecard.bbb_permeability.advisory}`}
+                            </dd>
+                          </div>
+                        )}
+                        {drugScorecard.exercise_concordance && (
+                          <div>
+                            <dt>MetaMEx muscle (66 trials)</dt>
+                            <dd>
+                              {drugScorecard.exercise_concordance.flag.replaceAll('_', ' ')} (TR {drugScorecard.exercise_concordance.tr_net >= 0 ? `+${drugScorecard.exercise_concordance.tr_net}` : drugScorecard.exercise_concordance.tr_net}, IN {drugScorecard.exercise_concordance.in_net >= 0 ? `+${drugScorecard.exercise_concordance.in_net}` : drugScorecard.exercise_concordance.in_net})
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                    </section>
+                  )}
+
+                  {drugScorecard.pharmacovigilance && (
+                    <section className="td-section">
+                      <h3>Pharmacovigilance, FDA FAERS &amp; PK/ADME</h3>
+                      <dl className="td-dl">
+                        <div>
+                          <dt>Regulatory status</dt>
+                          <dd>
+                            {drugScorecard.pharmacovigilance.withdrawn
+                              ? 'Market withdrawn'
+                              : drugScorecard.pharmacovigilance.black_box_warning
+                                ? 'FDA black-box warning'
+                                : 'No withdrawal or boxed warning'}
+                          </dd>
+                        </div>
+                        {drugScorecard.pharmacovigilance.toxicity_classes.length > 0 && (
+                          <div>
+                            <dt>Toxicity classes</dt>
+                            <dd>{drugScorecard.pharmacovigilance.toxicity_classes.join(', ')}</dd>
+                          </div>
+                        )}
+                        <div>
+                          <dt>FDA FAERS signals</dt>
+                          <dd>
+                            {drugScorecard.pharmacovigilance.faers_total_signals > 0
+                              ? `${drugScorecard.pharmacovigilance.faers_total_signals} total (${drugScorecard.pharmacovigilance.top_faers_events.slice(0, 3).map(e => e.name).join(', ')})`
+                              : 'None recorded'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>ClinPGx PK/ADME</dt>
+                          <dd>
+                            {drugScorecard.pharmacovigilance.pk_adme_genes.length > 0
+                              ? drugScorecard.pharmacovigilance.pk_adme_genes.join(', ')
+                              : (drugScorecard.pharmacovigilance.pgx_variant_count > 0
+                                ? `${drugScorecard.pharmacovigilance.pgx_variant_count} pharmacogenomic variants`
+                                : 'None recorded')}
+                          </dd>
+                        </div>
+                      </dl>
+                    </section>
+                  )}
+
+                  {(drugScorecard.non_human_models.nia_itp || drugScorecard.non_human_models.drugage) && (
+                    <section className="td-section ds-model-card">
+                      <h3>Non-human model lifespan (strictly separated)</h3>
+                      <dl className="td-dl">
+                        {drugScorecard.non_human_models.nia_itp && (
+                          <div>
+                            <dt>NIA ITP UM-HET3 mice</dt>
+                            <dd>
+                              {drugScorecard.non_human_models.nia_itp.verdict.replaceAll('_', ' ')} ({drugScorecard.non_human_models.nia_itp.sig_increases}/{drugScorecard.non_human_models.nia_itp.cohorts} cohorts; M {drugScorecard.non_human_models.nia_itp.male_best_pct != null ? `${drugScorecard.non_human_models.nia_itp.male_best_pct >= 0 ? '+' : ''}${drugScorecard.non_human_models.nia_itp.male_best_pct}%` : 'n/a'}, F {drugScorecard.non_human_models.nia_itp.female_best_pct != null ? `${drugScorecard.non_human_models.nia_itp.female_best_pct >= 0 ? '+' : ''}${drugScorecard.non_human_models.nia_itp.female_best_pct}%` : 'n/a'})
+                            </dd>
+                          </div>
+                        )}
+                        {drugScorecard.non_human_models.drugage && (
+                          <div>
+                            <dt>HAGR DrugAge 5</dt>
+                            <dd>
+                              {drugScorecard.non_human_models.drugage.significant_increases}/{drugScorecard.non_human_models.drugage.assays} significant increases ({drugScorecard.non_human_models.drugage.species.slice(0, 3).join(', ')})
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                    </section>
+                  )}
+                </>
+              )}
+            </div>
+          </aside>
+        </div>
       )}
     </div>
   );

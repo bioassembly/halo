@@ -238,6 +238,32 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | **LGALS3** | +0.89 | +0.67 | -0.21 | Yes |
 | **MVK** | +0.77 | +0.34 | -0.43 | No |
 
+### 6I. Clonal Hematopoiesis Somatic Guard (Kar 2022 UKB N=200,453) & Unified Human Drug Translational Scorecards
+
+- **Human clonal hematopoiesis (CHIP) guardrail (Kar et al., *Nature Genetics* 2022, DOI `10.1038/s41588-022-01121-z`, UK Biobank N=200,453, CC BY 4.0):** **29** HALO human aging genes overlap somatic CHIP drivers or germline CHIP susceptibility loci: **16** somatic driver genes (including `DNMT3A` in 5,844 UKB carriers, `PPM1D` in 321, `TP53` in 305, `ATM` in 178, `SRSF2` in 155, and `JAK2` in 123) plus **4** multi-method prioritized / genome-wide germline loci (`TERT`, `ATM`, `PARP1`, `CCND3`). Modulating DNA-damage, telomere, or epigenetic pathways in older adults warrants somatic CHIP clone monitoring.
+
+| Somatic CHIP driver | UKB carriers (N=200,453) | Median VAF | Role | Open Targets clinical drugs |
+|---|---:|---:|---|---:|
+| **DNMT3A** | 5,844 | 0.07 | `somatic_and_germline` | 2 |
+| **PPM1D** | 321 | 0.07 | `somatic_driver` | 0 |
+| **TP53** | 305 | 0.06 | `somatic_driver` | 9 |
+| **ATM** | 178 | 0.06 | `somatic_and_germline` | 0 |
+| **SRSF2** | 155 | 0.12 | `somatic_driver` | 0 |
+| **JAK2** | 123 | 0.25 | `somatic_driver` | 31 |
+| **CALR** | 61 | 0.19 | `somatic_driver` | 0 |
+| **RUNX1** | 55 | 0.04 | `somatic_driver` | 0 |
+
+#### Unified Human Drug Translational Scorecard Comparison (6 Flagship Compounds)
+
+| Compound | Stage / Risk | 10-organ LINCS balance (SASP net) | MetaMEx muscle | B3DB BBB | FAERS / Boxed | Non-human NIA ITP |
+|---|---|---|---|---|---|---|
+| **Rapamycin** | APPROVAL (`high`) | 1 rev / 3 agg (SASP +0) | disuse mimetic (IN -5) | BBB- | 32 FAERS, boxed | positive (14/16) |
+| **metformin** | APPROVAL (`high`) | 4 rev / 2 agg (SASP +2) | exercise mimetic (IN +1) | n/a | 28 FAERS, boxed | non significant (0/2) |
+| **DOXYCYCLINE** | PHASE_4 (`high`) | 5 rev / 3 agg (SASP -1) | disuse mimetic (IN -6) | BBB- | 14 FAERS, boxed | Not tested |
+| **dexamethasone** | APPROVAL (`high`) | 5 rev / 3 agg (SASP +10) | neutral (IN +0) | BBB+ (-0.15) | 10 FAERS | Not tested |
+| **ANAKINRA** | PHASE_4 (`high`) | n/a (not in L1000) | n/a | n/a | 113 FAERS | Not tested |
+| **CALCITRIOL** | PHASE_4 (`moderate`) | 6 rev / 2 agg (SASP -2) | neutral (IN -2) | BBB- | 93 FAERS | Not tested |
+
 ## Reproducing This Report
 
 ```bash

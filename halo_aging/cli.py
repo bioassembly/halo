@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_query.add_argument("--sc-immune", default="")
     p_query.add_argument("--aging-wave", default="")
     p_query.add_argument("--centenarian", default="")
+    p_query.add_argument("--chip", default="")
     p_query.add_argument("--limit", type=int, default=25)
 
     p_table = sub.add_parser("table", help="Preview rows from any of HALO's RO-Crate TSV tables.")
@@ -87,6 +88,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_reg.add_argument("--non-oncology", action="store_true")
     p_reg.add_argument("--include-boxed", action="store_true")
     p_reg.add_argument("--limit", type=int, default=10)
+
+    p_drug = sub.add_parser("drug", help="Print a unified human translational scorecard or Markdown dossier for any HALO drug.")
+    p_drug.add_argument("compound", help="Compound name or ChEMBL ID (e.g. rapamycin, metformin, doxycycline, anakinra).")
+    p_drug.add_argument("--markdown", action="store_true", help="Output the complete Markdown Drug Translational Dossier.")
     return parser
 
 
@@ -164,6 +169,7 @@ def main(argv: list[str] | None = None) -> int:
             sc_immune=args.sc_immune,
             aging_wave=args.aging_wave,
             centenarian=args.centenarian,
+            chip=args.chip,
         )
         shown = rows[: max(1, args.limit)]
         if args.as_json:
@@ -222,6 +228,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Nonlinear aging wave: {bp['aging_wave_note']}")
             if bp.get("centenarian_note"):
                 print(f"    Centenarian proteome: {bp['centenarian_note']}")
+            if bp.get("chip_note"):
+                print(f"    Clonal hematopoiesis (CHIP): {bp['chip_note']}")
         return 0
 
     if args.command == "organ-balance":
@@ -290,6 +298,22 @@ def main(argv: list[str] | None = None) -> int:
                     f"net={reg['combined_net']:+d} sasp={reg['combined_senmayo_net']:+d} "
                     f"bbb_brain={'yes' if reg['bbb_brain_covered'] else 'no'}"
                 )
+        return 0
+
+    if args.command == "drug":
+        try:
+            sc = client.drug_scorecard(args.compound)
+        except (LookupError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        if args.as_json:
+            print(json.dumps(sc, indent=2))
+        elif args.markdown:
+            print(sc["markdown"])
+        else:
+            print(f"{sc['compound']} [{sc['max_stage'] or 'Preclinical'}, {'non-oncology' if sc['non_oncology'] else sc['indication_scope']}] risk={sc['safety_summary']['risk']}")
+            for h in sc["highlights"]:
+                print(f"  - {h}")
         return 0
 
     return 0

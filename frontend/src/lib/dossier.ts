@@ -348,6 +348,9 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.centenarian_note) {
       lines.push(`- **Centenarian plasma proteome (SWISS100 / Delhaes 2026):** ${bp.centenarian_note}`);
     }
+    if (bp.chip_note) {
+      lines.push(`- **Clonal hematopoiesis guard (Kar 2022 UKB N=200,453):** ${bp.chip_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,

@@ -25,6 +25,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
+from halo_aging.drug_scorecard import build_drug_scorecard
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
 from backend.app.services.normalizer import add_entity_aliases
@@ -168,6 +169,7 @@ TOOLS = [
                 "sc_immune": {"type": "string", "enum": ["any", "multi_lineage", "accelerates", "youthful", "divergent"], "description": "Optional Li 2025 (Nature Aging, CC BY 4.0) single-cell human immune aging clock filter."},
                 "aging_wave": {"type": "string", "enum": ["any", "crest_44", "crest_60", "crest_44_only", "crest_60_only", "both_crests", "rapid_rise_60", "rapid_drop_60"], "description": "Optional Shen 2024 (Nature Aging, CC BY 4.0) nonlinear human aging wave (Age ~44 Crest 1, Age ~60 Crest 2, rapid-rise/drop clusters) filter."},
                 "centenarian": {"type": "string", "enum": ["any", "youth_preserved", "shared_geriatric_aging", "centenarian_extreme", "replicated_3sites"], "description": "Optional SWISS100 (Delhaes 2026 Aging Cell, CC BY 4.0) human centenarian plasma proteome filter."},
+                "chip": {"type": "string", "enum": ["any", "somatic_driver", "germline_prioritized"], "description": "Optional Kar 2022 (Nature Genetics N=200,453, CC BY 4.0) clonal hematopoiesis (CHIP) somatic driver or germline susceptibility filter."},
                 "sort": {"type": "string", "enum": ["layers", "clinical", "causal", "longevitymap", "switchpoints", "biogrid", "symbol"], "default": "layers"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 25},
             },
@@ -314,6 +316,17 @@ TOOLS = [
                 "exclude_boxed_or_withdrawn": {"type": "boolean", "default": True},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
             },
+        },
+    },
+    {
+        "name": "halo.drug_scorecard",
+        "description": "Return a unified human translational drug scorecard and Markdown dossier for any HALO clinical drug, SIGNOR modulator, NIH LINCS L1000 compound, or NIA ITP compound (targets, HPA single-cell safety, Open Targets / FDA FAERS / ClinPGx pharmacovigilance, B3DB blood-brain barrier permeability, 10-organ GTEx x LINCS L1000 balance, MetaMEx exercise/disuse check, and strictly separated non-human NIA ITP mouse lifespan ground truth).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "compound": {"type": "string", "description": "Drug or compound name or ChEMBL ID (e.g. 'rapamycin', 'metformin', 'doxycycline', 'anakinra', 'calcitriol')."},
+            },
+            "required": ["compound"],
         },
     },
     {
@@ -483,6 +496,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             sc_immune=str(args.get("sc_immune", "")),
             aging_wave=str(args.get("aging_wave", "")),
             centenarian=str(args.get("centenarian", "")),
+            chip=str(args.get("chip", "")),
             sort=str(args.get("sort", "layers")),
             limit=max(1, min(200, int(args.get("limit", 25)))),
             offset=0,
@@ -612,6 +626,10 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             exclude_boxed_or_withdrawn=bool(args.get("exclude_boxed_or_withdrawn", True)),
             limit=max(1, min(50, int(args.get("limit", 10)))),
         )
+
+    if name == "halo.drug_scorecard":
+        data, _ = cached_cross_source(DB)
+        return build_drug_scorecard(data, str(args.get("compound", "")))
 
     if name == "halo.export":
         fmt = str(args.get("format", "json"))

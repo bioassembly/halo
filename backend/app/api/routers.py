@@ -31,6 +31,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
+from halo_aging.drug_scorecard import build_drug_scorecard
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
@@ -47,6 +48,7 @@ targets_rt = APIRouter(prefix="/api/v1/targets", tags=["targets"])
 cascade_rt = APIRouter(prefix="/api/v1/cascade", tags=["cascade"])
 crosstalk_rt = APIRouter(prefix="/api/v1/crosstalk", tags=["crosstalk"])
 organs_rt = APIRouter(prefix="/api/v1/organs", tags=["organs"])
+drugs_rt = APIRouter(prefix="/api/v1/drugs", tags=["drugs"])
 export_rt = APIRouter(prefix="/api/v1/export", tags=["export"])
 admin_rt = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 auth_rt = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -294,6 +296,7 @@ def list_targets(
     sc_immune: str = "",
     aging_wave: str = "",
     centenarian: str = "",
+    chip: str = "",
     sort: str = "layers",
     limit: int = Query(50, ge=1, le=1060),
     offset: int = Query(0, ge=0),
@@ -338,6 +341,7 @@ def list_targets(
         sc_immune=sc_immune,
         aging_wave=aging_wave,
         centenarian=centenarian,
+        chip=chip,
         sort=sort,
         limit=limit,
         offset=offset,
@@ -424,6 +428,25 @@ def get_optimal_regimens(
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@drugs_rt.get("/{compound}")
+def get_drug_scorecard(compound: str, format: Literal["json", "markdown"] = "json"):
+    payload, _ = cached_cross_source(DB)
+    try:
+        sc = build_drug_scorecard(payload, compound)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if format == "markdown":
+        slug = sc["compound_key"].replace(" ", "-")
+        return Response(
+            content=sc["markdown"],
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="halo-drug-{slug}.md"'},
+        )
+    return sc
 
 
 @cascade_rt.get("")

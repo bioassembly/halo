@@ -187,6 +187,11 @@ const formats = [
         <td><a href={isPages ? sitePath('data/centenarian-proteome.tsv') : sitePath('api/v1/export/cross-source/centenarian-proteome.tsv')} download="centenarian-proteome.tsv">centenarian-proteome.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Human clonal hematopoiesis somatic &amp; germline guard (Kar 2022 UKB)</th>
+        <td>29 HALO aging genes mapped to Kar et al. (Nature Genetics 2022, UK Biobank N=200,453, CC BY 4.0): 16 somatic CHIP driver genes with carrier counts and median VAF (DNMT3A 5,844 carriers, PPM1D 321, TP53 305, ATM 178, SRSF2 155, JAK2 123) and 4 genome-wide / prioritized germline CHIP loci (TERT, ATM, PARP1, CCND3).</td>
+        <td><a href={isPages ? sitePath('data/chip-clonal-hematopoiesis.tsv') : sitePath('api/v1/export/cross-source/chip-clonal-hematopoiesis.tsv')} download="chip-clonal-hematopoiesis.tsv">chip-clonal-hematopoiesis.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

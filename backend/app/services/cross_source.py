@@ -58,6 +58,7 @@ CROSS_SOURCE_TABLES = (
     "sc-immune-clocks",
     "nonlinear-aging-waves",
     "centenarian-proteome",
+    "chip-clonal-hematopoiesis",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1436,6 +1437,34 @@ def _centenarian_proteome_data() -> tuple[dict[str, dict], list[dict]]:
     return by_entrez, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _chip_clonal_hematopoiesis_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Kar et al. (Nature Genetics 2022, N=200,453, CC BY 4.0) clonal hematopoiesis (CHIP)."""
+    manifest = source_manifest()
+    meta = manifest.get("chip_clonal_hematopoiesis")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        if not entrez:
+            continue
+        by_entrez[entrez] = {
+            "chip_role": row["chip_role"],
+            "somatic_carriers": int(row["somatic_carriers"]),
+            "median_vaf": round(float(row["median_vaf"]), 3) if (row.get("median_vaf") or "").strip() else None,
+            "magma_trait": row.get("magma_trait") or None,
+            "magma_p": float(row["magma_p"]) if (row.get("magma_p") or "").strip() else None,
+            "magma_gw_sig": row.get("magma_gw_sig") == "YES",
+            "smr_trait": row.get("smr_trait") or None,
+            "smr_beta": round(float(row["smr_beta"]), 3) if (row.get("smr_beta") or "").strip() else None,
+            "smr_p": float(row["smr_p"]) if (row.get("smr_p") or "").strip() else None,
+            "st31_prioritized": row.get("st31_prioritized") == "YES",
+        }
+    return by_entrez, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2155,6 +2184,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     sc_immune_map, sc_immune_raw = _sc_immune_clocks_data()
     aging_wave_map, aging_wave_raw = _nonlinear_aging_waves_data()
     centenarian_map, centenarian_raw = _centenarian_proteome_data()
+    chip_map, chip_raw = _chip_clonal_hematopoiesis_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2257,6 +2287,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["sc_immune_clock"] = sc_immune_map.get(entrez)
         prof["aging_wave"] = aging_wave_map.get(entrez)
         prof["centenarian_proteome"] = centenarian_map.get(entrez)
+        prof["chip"] = chip_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -2522,6 +2553,13 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "shared_geriatric_aging": sum(1 for v in centenarian_map.values() if v["centenarian_class"] == "shared_geriatric_aging"),
                 "centenarian_extreme": sum(1 for v in centenarian_map.values() if v["centenarian_class"] == "centenarian_extreme"),
                 "replicated_3sites": sum(1 for v in centenarian_map.values() if v["replicated_3sites"]),
+            },
+            "chip_clonal_hematopoiesis": {
+                "release": manifest["chip_clonal_hematopoiesis"]["build"],
+                "license": manifest["chip_clonal_hematopoiesis"]["license"],
+                "genes": len(chip_raw),
+                "somatic_drivers": sum(1 for v in chip_map.values() if v["somatic_carriers"] > 0),
+                "germline_gw_sig": sum(1 for v in chip_map.values() if v["magma_gw_sig"] or v["st31_prioritized"]),
             },
         },
         "processes": processes,
@@ -4222,6 +4260,19 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["gh_log2fc"], r["gh_padj"], r["gh_sig"], r["ch_log2fc"], r["ch_padj"], r["ch_sig"],
                 r["cg_log2fc"], r["cg_padj"], r["cg_sig"], r["replicated_3sites"], r["centenarian_class"],
             ])
+    elif table == "chip-clonal-hematopoiesis":
+        _, raw_rows = _chip_clonal_hematopoiesis_data()
+        writer.writerow([
+            "entrez", "symbol", "chip_role", "somatic_carriers", "median_vaf",
+            "magma_trait", "magma_p", "magma_gw_sig", "smr_trait", "smr_beta",
+            "smr_p", "smr_heidi_p", "st31_prioritized",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["entrez"], r["symbol"], r["chip_role"], r["somatic_carriers"], r["median_vaf"],
+                r["magma_trait"], r["magma_p"], r["magma_gw_sig"], r["smr_trait"], r["smr_beta"],
+                r["smr_p"], r["smr_heidi_p"], r["st31_prioritized"],
+            ])
     return buf.getvalue()
 
 
@@ -4265,6 +4316,7 @@ def filter_targets(
     sc_immune: str = "",
     aging_wave: str = "",
     centenarian: str = "",
+    chip: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -4547,6 +4599,13 @@ def filter_targets(
         if centenarian == "centenarian_extreme" and not (cp and cp["centenarian_class"] == "centenarian_extreme"):
             continue
         if centenarian == "replicated_3sites" and not (cp and cp["replicated_3sites"]):
+            continue
+        ch = prof.get("chip")
+        if chip == "any" and not ch:
+            continue
+        if chip == "somatic_driver" and not (ch and ch["somatic_carriers"] > 0):
+            continue
+        if chip == "germline_prioritized" and not (ch and (ch["magma_gw_sig"] or ch["st31_prioritized"])):
             continue
         if needle and not any(
             needle in str(val).casefold()

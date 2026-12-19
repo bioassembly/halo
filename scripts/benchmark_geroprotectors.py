@@ -46,6 +46,7 @@ from backend.app.services.cross_source import (  # noqa: E402
     enrich_gene_set,
     screen_compounds,
 )
+from halo_aging.drug_scorecard import build_drug_scorecard  # noqa: E402
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance  # noqa: E402
 from halo_aging.stress_test import stress_test_target  # noqa: E402
 from backend.app.services.normalizer import add_entity_aliases  # noqa: E402
@@ -521,6 +522,25 @@ def run_benchmark() -> dict:
         "sc_immune_summary": payload["sources"]["sc_immune_clocks"],
         "aging_wave_summary": payload["sources"]["nonlinear_aging_waves"],
         "centenarian_summary": payload["sources"]["centenarian_proteome"],
+        "chip_summary": payload["sources"]["chip_clonal_hematopoiesis"],
+        "chip_somatic_exemplars": sorted(
+            [
+                {
+                    "symbol": p["symbol"],
+                    "somatic_carriers": p["chip"]["somatic_carriers"],
+                    "median_vaf": p["chip"].get("median_vaf"),
+                    "chip_role": p["chip"]["chip_role"],
+                    "clinical_drugs": (p.get("clinical") or {}).get("clinical_drug_count", 0),
+                }
+                for p in profiles
+                if (p.get("chip") or {}).get("somatic_carriers", 0) > 0
+            ],
+            key=lambda x: (-x["somatic_carriers"], x["symbol"]),
+        )[:8],
+        "drug_scorecards": [
+            build_drug_scorecard(payload, drug_name)
+            for drug_name in ("rapamycin", "metformin", "doxycycline", "dexamethasone", "anakinra", "calcitriol")
+        ],
         "centenarian_youth_exemplars": sorted(
             [
                 {
@@ -1004,6 +1024,50 @@ def render_markdown(res: dict) -> str:
     for cy in col["centenarian_youth_exemplars"]:
         lines.append(
             f"| **{cy['symbol']}** | {cy['gh_log2fc']:+.2f} | {cy['ch_log2fc']:+.2f} | {cy['cg_log2fc']:+.2f} | {'Yes' if cy['replicated_3sites'] else 'No'} |"
+        )
+    chs = col["chip_summary"]
+    lines.extend([
+        "",
+        "### 6I. Clonal Hematopoiesis Somatic Guard (Kar 2022 UKB N=200,453) & Unified Human Drug Translational Scorecards",
+        "",
+        f"- **Human clonal hematopoiesis (CHIP) guardrail (Kar et al., *Nature Genetics* 2022, DOI `10.1038/s41588-022-01121-z`, UK Biobank N=200,453, CC BY 4.0):** **{chs['genes']}** HALO human aging genes overlap somatic CHIP drivers or germline CHIP susceptibility loci: **{chs['somatic_drivers']}** somatic driver genes (including `DNMT3A` in 5,844 UKB carriers, `PPM1D` in 321, `TP53` in 305, `ATM` in 178, `SRSF2` in 155, and `JAK2` in 123) plus **{chs['germline_gw_sig']}** multi-method prioritized / genome-wide germline loci (`TERT`, `ATM`, `PARP1`, `CCND3`). Modulating DNA-damage, telomere, or epigenetic pathways in older adults warrants somatic CHIP clone monitoring.",
+        "",
+        "| Somatic CHIP driver | UKB carriers (N=200,453) | Median VAF | Role | Open Targets clinical drugs |",
+        "|---|---:|---:|---|---:|",
+    ])
+    for ch_ex in col["chip_somatic_exemplars"]:
+        vaf_s = f"{ch_ex['median_vaf']:.2f}" if ch_ex["median_vaf"] is not None else "n/a"
+        lines.append(
+            f"| **{ch_ex['symbol']}** | {ch_ex['somatic_carriers']:,} | {vaf_s} | `{ch_ex['chip_role']}` | {ch_ex['clinical_drugs']} |"
+        )
+    lines.extend([
+        "",
+        "#### Unified Human Drug Translational Scorecard Comparison (6 Flagship Compounds)",
+        "",
+        "| Compound | Stage / Risk | 10-organ LINCS balance (SASP net) | MetaMEx muscle | B3DB BBB | FAERS / Boxed | Non-human NIA ITP |",
+        "|---|---|---|---|---|---|---|",
+    ])
+    for dsc in col["drug_scorecards"]:
+        lo = dsc["lincs_organs"]
+        org_s = (
+            f"{len(lo['reverses_organs'])} rev / {len(lo['aggravates_organs'])} agg (SASP {lo['senmayo_net']:+d})"
+            if lo
+            else "n/a (not in L1000)"
+        )
+        ex = dsc["exercise_concordance"]
+        ex_s = f"{ex['flag'].replace('_', ' ')} (IN {ex['in_net']:+d})" if ex else "n/a"
+        bb = dsc["bbb_permeability"]
+        bb_s = f"{bb['bbb_class']}" + (f" ({bb['logbb']:.2f})" if bb["logbb"] is not None else "") if bb else "n/a"
+        pv = dsc["pharmacovigilance"]
+        pv_s = (
+            f"{pv['faers_total_signals']} FAERS" + (", boxed" if pv["black_box_warning"] else "")
+            if pv
+            else "n/a"
+        )
+        itp = dsc["non_human_models"]["nia_itp"]
+        itp_s = f"{itp['verdict'].replace('_', ' ')} ({itp['sig_increases']}/{itp['cohorts']})" if itp else "Not tested"
+        lines.append(
+            f"| **{dsc['compound']}** | {dsc['max_stage'] or 'Preclinical'} (`{dsc['safety_summary']['risk']}`) | {org_s} | {ex_s} | {bb_s} | {pv_s} | {itp_s} |"
         )
     lines.extend([
         "",
