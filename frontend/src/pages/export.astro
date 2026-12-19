@@ -222,6 +222,21 @@ const formats = [
         <td><a href={isPages ? sitePath('data/brain-vulnerable-neurons.tsv') : sitePath('api/v1/export/cross-source/brain-vulnerable-neurons.tsv')} download="brain-vulnerable-neurons.tsv">brain-vulnerable-neurons.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Human heart single-nucleus RNA + ATAC aging atlas (Read 2024)</th>
+        <td>238 HALO core aging genes with age-associated cardiac snRNA-seq DEGs or snATAC-seq TF motifs at FDR &lt;= 0.1 (Communications Biology 2024, CC BY 4.0): 98 primary snRNA, 99 6-study 74-donor meta-analysis, 76 snATAC motif TFs (187 cardiomyocyte, 47 fibroblast, 31 vascular, 33 immune).</td>
+        <td><a href={isPages ? sitePath('data/heart-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/heart-single-cell-aging.tsv')} download="heart-single-cell-aging.tsv">heart-single-cell-aging.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human white adipose single-nucleus RNA aging atlas (Whytock 2024)</th>
+        <td>191 HALO core aging genes with Older vs Younger snRNA-seq DEGs (p_val_adj &lt; 0.05) across 6 human subcutaneous adipose clusters (Aging Cell 2024, CC BY 4.0): 114 pre-adipocytes, 75 mature adipocytes, 23 stem, 33 vascular, 7 macrophage, and 46 WHR-correlated genes.</td>
+        <td><a href={isPages ? sitePath('data/adipose-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/adipose-single-cell-aging.tsv')} download="adipose-single-cell-aging.tsv">adipose-single-cell-aging.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human dermal fibroblast single-cell RNA aging atlas (Sole-Boldo 2020)</th>
+        <td>137 HALO core aging genes with age-related DEGs across 4 human skin dermal fibroblast subpopulations (Communications Biology 2020, CC BY 4.0): 69 secretory-reticular, 57 pro-inflammatory, 56 secretory-papillary, 73 mesenchymal (83 Bonferroni p_val_adj &lt; 0.05).</td>
+        <td><a href={isPages ? sitePath('data/skin-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/skin-single-cell-aging.tsv')} download="skin-single-cell-aging.tsv">skin-single-cell-aging.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

@@ -969,6 +969,28 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         brain_seaad_note = f"SEA-AD human cortical atlas (Gabitto 2024 Nature Neuroscience, CC BY 4.0): {'; '.join(b_parts)}."
     else:
         brain_seaad_note = None
+    hsc = prof.get("heart_sc")
+    adsc = prof.get("adipose_sc")
+    sksc = prof.get("skin_sc")
+    sc_orgs = prof.get("sc_organs") or []
+    sc_org_n = int(prof.get("sc_organ_count") or len(sc_orgs))
+    osc_parts: list[str] = []
+    if sc_org_n >= 2:
+        osc_parts.append(f"Multi-organ single-cell aging ({sc_org_n}/6 organs: {', '.join(sc_orgs)})")
+    if hsc:
+        h_lbls = [k for k in ("cardiomyocyte", "fibroblast", "vascular", "immune") if hsc.get(f"{k}_dir")]
+        if hsc.get("in_snatac_motif"):
+            h_lbls.append("snATAC motif")
+        h_txt = "/".join(h_lbls) if h_lbls else "cardiac cell types"
+        osc_parts.append(f"Heart (Read 2024): {h_txt} ({hsc.get('consensus_direction', 'mixed')})")
+    if adsc:
+        a_cts = "/".join(list((adsc.get("celltypes_detail") or {}).keys())[:3]) or "adipose clusters"
+        whr = ", WHR-correlated" if adsc.get("whr_correlated") else ""
+        osc_parts.append(f"Adipose (Whytock 2024): {a_cts} ({adsc.get('consensus_direction', 'mixed')}{whr})")
+    if sksc:
+        s_cts = "/".join(list((sksc.get("subpops_detail") or {}).keys())[:3]) or "dermal fibroblasts"
+        osc_parts.append(f"Skin (Sole-Boldo 2020): {s_cts} ({sksc.get('consensus_direction', 'mixed')})")
+    organ_sc_note = ("; ".join(osc_parts) + ".") if osc_parts else None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -1027,6 +1049,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "muscle_sc_note": muscle_sc_note,
         "sasp_secretome_note": sasp_secretome_note,
         "brain_seaad_note": brain_seaad_note,
+        "organ_sc_note": organ_sc_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

@@ -1,0 +1,138 @@
+gene_symbol	n_subpops	n_up	n_down	consensus_direction	reticular_dir	proinf_dir	papillary_dir	mesenchymal_dir	subpops_detail	max_abs_logfc	min_padj	bonferroni_sig
+A2M	1	0	1	down				down	Mes:down	0.3244	1.000e+00	0
+ABI3BP	1	1	0	up			up		Sec.Pap:up	0.3974	1.714e-02	1
+AGTR1	1	0	1	down	down				Sec.Ret:down	0.2547	4.915e-07	1
+ALDH2	1	0	1	down	down				Sec.Ret:down	0.2585	7.709e-11	1
+ANXA5	1	0	1	down	down				Sec.Ret:down	0.3538	5.776e-12	1
+APOE	1	1	0	up				up	Mes:up	0.3341	1.000e+00	0
+APP	1	0	1	down				down	Mes:down	0.3724	1.440e-02	1
+ARF1	1	0	1	down				down	Mes:down	0.2600	1.000e+00	0
+ARID1A	2	2	0	up			up	up	Sec.Pap:up;Mes:up	0.2739	1.000e+00	0
+ATF3	1	0	1	down	down				Sec.Ret:down	0.2899	1.000e+00	0
+AXL	1	1	0	up	up				Sec.Ret:up	0.3676	1.803e-01	0
+BCL3	1	1	0	up	up				Sec.Ret:up	0.2653	1.000e+00	0
+BHLHE40	1	1	0	up				up	Mes:up	0.4627	1.000e+00	0
+BMP4	1	0	1	down			down		Sec.Pap:down	0.2506	1.031e-04	1
+BMPR2	1	1	0	up				up	Mes:up	0.3000	1.000e+00	0
+BTG1	1	1	0	up	up				Sec.Ret:up	0.5131	3.199e-19	1
+BTG2	2	0	2	down		down	down		Pro-inf:down;Sec.Pap:down	0.4261	2.192e-09	1
+CALR	1	0	1	down				down	Mes:down	0.3262	1.000e+00	0
+CAV1	3	3	0	up	up	up		up	Sec.Ret:up;Pro-inf:up;Mes:up	0.6559	3.909e-08	1
+CCND1	2	2	0	up	up	up			Sec.Ret:up;Pro-inf:up	0.3221	1.000e+00	0
+CD34	2	0	2	down	down			down	Sec.Ret:down;Mes:down	0.4921	2.795e-14	1
+CD82	1	1	0	up				up	Mes:up	0.2875	7.547e-01	0
+CDKN1A	3	3	0	up	up	up		up	Sec.Ret:up;Pro-inf:up;Mes:up	0.4293	2.552e-05	1
+CEBPB	1	1	0	up	up				Sec.Ret:up	0.2776	1.785e-05	1
+CLU	2	2	0	up		up		up	Pro-inf:up;Mes:up	0.9945	1.358e-02	1
+CSNK1A1	2	2	0	up	up	up			Sec.Ret:up;Pro-inf:up	0.4460	1.827e-03	1
+CTSB	1	1	0	up				up	Mes:up	0.2940	1.000e+00	0
+CTSD	1	0	1	down	down				Sec.Ret:down	0.3296	1.008e-08	1
+CXCL1	3	3	0	up	up	up	up		Sec.Ret:up;Pro-inf:up;Sec.Pap:up	1.0894	3.378e-27	1
+DDIT3	1	0	1	down		down			Pro-inf:down	0.2577	2.165e-05	1
+DUSP1	3	1	2	mixed	down		down	up	Sec.Ret:down;Sec.Pap:down;Mes:up	0.3440	2.852e-09	1
+EFEMP1	2	0	2	down	down	down			Sec.Ret:down;Pro-inf:down	0.5788	3.292e-18	1
+EGR1	2	0	2	down		down	down		Pro-inf:down;Sec.Pap:down	0.4100	2.032e-07	1
+EIF4E	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.4579	1.925e-03	1
+EIF4G2	1	1	0	up		up			Pro-inf:up	0.2509	1.000e+00	0
+ELN	2	1	1	mixed			down	up	Sec.Pap:down;Mes:up	0.4837	6.666e-04	1
+ERRFI1	3	3	0	up	up	up	up		Sec.Ret:up;Pro-inf:up;Sec.Pap:up	0.6868	1.326e-10	1
+ETS1	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.3839	3.171e-02	1
+ETS2	2	2	0	up		up	up		Pro-inf:up;Sec.Pap:up	0.3394	2.782e-02	1
+FIS1	1	0	1	down				down	Mes:down	0.3102	1.480e-01	0
+FOS	1	0	1	down			down		Sec.Pap:down	0.3001	1.708e-05	1
+FOXP1	3	3	0	up	up	up		up	Sec.Ret:up;Pro-inf:up;Mes:up	0.5628	2.512e-05	1
+FSCN1	2	0	2	down	down		down		Sec.Ret:down;Sec.Pap:down	0.2688	3.617e-10	1
+GAPDH	1	1	0	up	up				Sec.Ret:up	0.3543	1.038e-13	1
+GDF15	1	0	1	down	down				Sec.Ret:down	0.2870	1.372e-06	1
+GNG11	2	0	2	down			down	down	Sec.Pap:down;Mes:down	0.4492	2.067e-14	1
+GPC3	1	0	1	down		down			Pro-inf:down	0.4859	7.552e-13	1
+GPX4	2	2	0	up	up		up		Sec.Ret:up;Sec.Pap:up	0.4795	2.721e-28	1
+HIF1A	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.3945	1.185e-01	0
+HNRNPA1	2	0	2	down			down	down	Sec.Pap:down;Mes:down	0.2871	9.982e-09	1
+HNRNPC	2	2	0	up	up		up		Sec.Ret:up;Sec.Pap:up	0.3202	1.000e+00	0
+HNRNPD	1	1	0	up				up	Mes:up	0.2686	1.000e+00	0
+HSP90AA1	1	0	1	down				down	Mes:down	0.2535	1.000e+00	0
+HSPA1A	4	0	4	down	down	down	down	down	Sec.Ret:down;Pro-inf:down;Sec.Pap:down;Mes:down	0.8703	1.302e-61	1
+HSPA1B	2	0	2	down	down		down		Sec.Ret:down;Sec.Pap:down	0.3949	2.034e-15	1
+HSPA2	1	0	1	down				down	Mes:down	0.4132	1.000e+00	0
+HSPA5	3	0	3	down	down	down	down		Sec.Ret:down;Pro-inf:down;Sec.Pap:down	0.5476	6.790e-26	1
+HSPA8	1	0	1	down			down		Sec.Pap:down	0.2528	6.595e-06	1
+HSPB1	1	0	1	down	down				Sec.Ret:down	0.3172	2.867e-02	1
+HSPD1	3	0	3	down	down	down		down	Sec.Ret:down;Pro-inf:down;Mes:down	0.3426	7.616e-08	1
+HTRA1	1	0	1	down				down	Mes:down	0.3126	1.000e+00	0
+ID1	3	0	3	down	down		down	down	Sec.Ret:down;Sec.Pap:down;Mes:down	0.5051	1.750e-07	1
+IGF1	3	0	3	down	down	down		down	Sec.Ret:down;Pro-inf:down;Mes:down	0.5703	3.624e-28	1
+IGF2	1	1	0	up				up	Mes:up	0.4216	1.000e+00	0
+IGFBP3	1	0	1	down		down			Pro-inf:down	0.2526	1.000e+00	0
+IGFBP5	1	0	1	down		down			Pro-inf:down	0.2775	1.061e-07	1
+IGFBP7	2	0	2	down	down	down			Sec.Ret:down;Pro-inf:down	0.6985	2.779e-44	1
+IL1R1	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.4202	3.938e-03	1
+IL6	2	0	2	down		down		down	Pro-inf:down;Mes:down	0.3516	1.000e+00	0
+JUN	4	0	4	down	down	down	down	down	Sec.Ret:down;Pro-inf:down;Sec.Pap:down;Mes:down	0.7927	3.288e-30	1
+JUNB	4	0	4	down	down	down	down	down	Sec.Ret:down;Pro-inf:down;Sec.Pap:down;Mes:down	0.4340	5.579e-25	1
+JUND	1	1	0	up				up	Mes:up	0.5860	1.735e-02	1
+KDM6B	1	1	0	up				up	Mes:up	0.3471	1.000e+00	0
+KLF4	4	0	4	down	down	down	down	down	Sec.Ret:down;Pro-inf:down;Sec.Pap:down;Mes:down	0.3743	7.665e-04	1
+LATS2	2	2	0	up			up	up	Sec.Pap:up;Mes:up	0.3418	6.000e-01	0
+LEPR	3	3	0	up		up	up	up	Pro-inf:up;Sec.Pap:up;Mes:up	0.6518	4.661e-15	1
+LGALS3	4	0	4	down	down	down	down	down	Sec.Ret:down;Pro-inf:down;Sec.Pap:down;Mes:down	0.4812	4.382e-18	1
+LIMA1	1	1	0	up	up				Sec.Ret:up	0.2944	1.000e+00	0
+LY6D	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.5841	7.988e-18	1
+MAF	1	1	0	up			up		Sec.Pap:up	0.2926	1.000e+00	0
+MARCKS	1	1	0	up				up	Mes:up	0.2703	1.000e+00	0
+MDH1	1	0	1	down				down	Mes:down	0.2706	1.000e+00	0
+MDK	2	0	2	down	down	down			Sec.Ret:down;Pro-inf:down	0.3173	9.694e-09	1
+MEIS2	1	0	1	down				down	Mes:down	0.4951	2.521e-03	1
+MIF	2	2	0	up	up			up	Sec.Ret:up;Mes:up	0.3408	1.288e-01	0
+MORF4L1	3	3	0	up	up	up	up		Sec.Ret:up;Pro-inf:up;Sec.Pap:up	0.3139	6.176e-06	1
+MT-CO1	3	0	3	down	down	down		down	Sec.Ret:down;Pro-inf:down;Mes:down	0.5107	1.138e-30	1
+MT1E	1	0	1	down			down		Sec.Pap:down	0.3019	6.697e-08	1
+NAMPT	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.5404	4.328e-11	1
+NCOR1	1	0	1	down				down	Mes:down	0.3173	2.799e-02	1
+NDRG1	3	3	0	up	up		up	up	Sec.Ret:up;Sec.Pap:up;Mes:up	0.3219	1.000e+00	0
+NFE2L2	1	1	0	up			up		Sec.Pap:up	0.3317	1.000e+00	0
+NFKB1	3	3	0	up	up	up	up		Sec.Ret:up;Pro-inf:up;Sec.Pap:up	0.4006	1.000e+00	0
+NFKBIA	1	1	0	up				up	Mes:up	0.2527	1.000e+00	0
+NPM1	1	0	1	down			down		Sec.Pap:down	0.2690	3.081e-08	1
+P2RY14	1	0	1	down		down			Pro-inf:down	0.3744	5.887e-16	1
+PAPPA	1	1	0	up			up		Sec.Pap:up	0.4021	3.440e-02	1
+PARK7	2	0	2	down		down	down		Pro-inf:down;Sec.Pap:down	0.3506	5.505e-17	1
+PDGFRB	1	0	1	down	down				Sec.Ret:down	0.3736	4.987e-11	1
+PEBP1	1	0	1	down				down	Mes:down	0.3493	3.541e-03	1
+PIM1	1	1	0	up			up		Sec.Pap:up	0.3556	1.111e-03	1
+PLA2G2A	3	3	0	up	up	up	up		Sec.Ret:up;Pro-inf:up;Sec.Pap:up	1.9320	6.452e-31	1
+PPIB	1	0	1	down	down				Sec.Ret:down	0.3130	7.400e-10	1
+PTGS2	1	1	0	up		up			Pro-inf:up	0.2608	1.000e+00	0
+RBBP4	1	1	0	up		up			Pro-inf:up	0.2512	1.000e+00	0
+RBM39	2	2	0	up	up		up		Sec.Ret:up;Sec.Pap:up	0.2900	1.000e+00	0
+RHOA	1	1	0	up				up	Mes:up	0.3240	1.000e+00	0
+RPS14	1	1	0	up	up				Sec.Ret:up	0.3031	1.512e-32	1
+RRAD	1	1	0	up		up			Pro-inf:up	0.3670	1.000e+00	0
+RUNX1	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.6828	9.492e-11	1
+S100A6	1	0	1	down				down	Mes:down	0.2791	1.000e+00	0
+SDHC	1	0	1	down				down	Mes:down	0.3037	1.237e-01	0
+SERPINB2	2	2	0	up		up	up		Pro-inf:up;Sec.Pap:up	0.3289	3.176e-05	1
+SFN	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.9575	2.449e-33	1
+SFRP1	1	0	1	down				down	Mes:down	0.6373	2.765e-08	1
+SGK1	1	1	0	up			up		Sec.Pap:up	0.2672	1.000e+00	0
+SIAH1	3	3	0	up	up	up	up		Sec.Ret:up;Pro-inf:up;Sec.Pap:up	0.4442	1.712e-02	1
+SIRT1	1	1	0	up		up			Pro-inf:up	0.2596	1.000e+00	0
+SOD2	3	3	0	up	up	up		up	Sec.Ret:up;Pro-inf:up;Mes:up	0.4860	2.748e-13	1
+SOX4	2	2	0	up	up	up			Sec.Ret:up;Pro-inf:up	0.3366	1.000e+00	0
+SPARC	3	1	2	mixed	down		down	up	Sec.Ret:down;Sec.Pap:down;Mes:up	0.3888	1.362e-11	1
+SPHK1	1	1	0	up				up	Mes:up	0.2837	1.000e+00	0
+SUMO1	3	3	0	up	up		up	up	Sec.Ret:up;Sec.Pap:up;Mes:up	0.3421	1.000e+00	0
+TAGLN	3	1	2	mixed	down	down		up	Sec.Ret:down;Pro-inf:down;Mes:up	0.3539	6.454e-05	1
+TGFBR2	2	2	0	up	up			up	Sec.Ret:up;Mes:up	0.3509	1.000e+00	0
+TSC22D1	1	0	1	down				down	Mes:down	0.3814	1.248e-01	0
+TWIST1	1	1	0	up				up	Mes:up	0.2754	1.000e+00	0
+TXN	1	1	0	up	up				Sec.Ret:up	0.2577	6.499e-02	0
+TXNIP	2	0	2	down		down		down	Pro-inf:down;Mes:down	0.4821	6.354e-10	1
+UBE2N	1	1	0	up		up			Pro-inf:up	0.2820	1.000e+00	0
+UBE2V2	1	0	1	down				down	Mes:down	0.3445	2.975e-03	1
+VCAN	3	3	0	up	up		up	up	Sec.Ret:up;Sec.Pap:up;Mes:up	0.4698	1.228e-06	1
+VEGFA	1	1	0	up				up	Mes:up	0.3680	1.000e+00	0
+YBX1	1	1	0	up	up				Sec.Ret:up	0.2840	1.813e-06	1
+YWHAZ	4	4	0	up	up	up	up	up	Sec.Ret:up;Pro-inf:up;Sec.Pap:up;Mes:up	0.7263	2.083e-18	1
+YY1	3	3	0	up	up	up	up		Sec.Ret:up;Pro-inf:up;Sec.Pap:up	0.2810	1.000e+00	0
+ZFP36	4	0	4	down	down	down	down	down	Sec.Ret:down;Pro-inf:down;Sec.Pap:down;Mes:down	0.6214	5.661e-28	1

@@ -13,6 +13,7 @@ export const EVIDENCE_LINE_LABELS: Record<string, string> = {
   Kedlian2024_MuSC: 'MuSC stem-cell aging (Kedlian 2024)',
   Shen2024_60: 'Age ~60 wave crest (Shen 2024)',
   SEAAD_brain: 'Vulnerable aged-brain neurons (SEA-AD 2024)',
+  PanOrgan_SC: 'Pan-organ single-cell aging (4+ of 6 human organs)',
 };
 
 export interface FrontierTargetItem {
@@ -36,6 +37,8 @@ export interface FrontierTargetItem {
   pd_biomarkers: string[];
   processes: string[];
   process_ids: string[];
+  sc_organ_count: number;
+  sc_organs: string[];
 }
 
 export interface HallmarkGapItem {
@@ -83,6 +86,7 @@ function evidenceLinesForProfile(prof: GeneProfile): string[] {
   if (bs && ((bs.max_abs_enrichment ?? 0) >= 2.0 || (bs.pathology_modules?.length ?? 0) > 0)) {
     lines.push('SEAAD_brain');
   }
+  if ((prof.sc_organ_count ?? 0) >= 4) lines.push('PanOrgan_SC');
   return lines;
 }
 
@@ -142,7 +146,7 @@ export function computeDiscoveryFrontier(
 ): DiscoveryFrontierResult {
   const normTrack = options.track ?? 'all';
   const mf = Math.max(0, Math.min(10, Math.trunc(options.maxFails ?? 0)));
-  const ml = Math.max(1, Math.min(11, Math.trunc(options.minLines ?? 3)));
+  const ml = Math.max(1, Math.min(12, Math.trunc(options.minLines ?? 3)));
   const lim = Math.max(1, Math.min(200, Math.trunc(options.limit ?? 30)));
 
   const procNames = new Map((data.processes ?? []).map(p => [p.id, p.name]));
@@ -195,6 +199,8 @@ export function computeDiscoveryFrontier(
       pd_biomarkers: pdBiomarkers(prof),
       processes: (prof.processes ?? []).map(pid => procNames.get(pid) ?? pid),
       process_ids: [...(prof.processes ?? [])],
+      sc_organ_count: prof.sc_organ_count ?? 0,
+      sc_organs: [...(prof.sc_organs ?? [])],
     };
 
     if (isNonOnc) {
@@ -262,7 +268,7 @@ export function buildDiscoveryFrontierMarkdown(res: DiscoveryFrontierResult): st
   const lines = [
     '# HALO Human Aging Discovery Frontier Brief',
     '',
-    `Thresholds: **>=${p.min_lines} / 11** independent human aging evidence lines, **<=${p.max_fails}** Risk-Check fails (non-essential, zero safety flags, non-cancer-driver for Track 2).`,
+    `Thresholds: **>=${p.min_lines} / 12** independent human aging evidence lines, **<=${p.max_fails}** Risk-Check fails (non-essential, zero safety flags, non-cancer-driver for Track 2).`,
     '',
     `- **Track 1 (Ready-to-Trial Human Repurposing):** ${s.repurpose_total} targets`,
     `- **Track 2 (Un-drugged Novel-Drug Frontier):** ${s.novel_total} targets`,
@@ -280,7 +286,7 @@ export function buildDiscoveryFrontierMarkdown(res: DiscoveryFrontierResult): st
       const drugs = r.top_drugs.slice(0, 3).map(d => d.name).join(', ') || 'n/a';
       const pds = r.pd_biomarkers.slice(0, 2).join('; ') || 'n/a';
       lines.push(
-        `| **${r.symbol}** | ${r.evidence_count}/11 | \`${r.verdict}\` (${r.risk_counts.fail}F/${r.risk_counts.caution}C) | \`${r.indication_scope}\` | ${drugs} | ${pds} |`,
+        `| **${r.symbol}** | ${r.evidence_count}/12 | \`${r.verdict}\` (${r.risk_counts.fail}F/${r.risk_counts.caution}C) | \`${r.indication_scope}\` | ${drugs} | ${pds} |`,
       );
     }
     lines.push('');
@@ -297,7 +303,7 @@ export function buildDiscoveryFrontierMarkdown(res: DiscoveryFrontierResult): st
       if (r.mean_plddt != null) st += ` (pLDDT ${r.mean_plddt.toFixed(1)})`;
       const pds = r.pd_biomarkers.slice(0, 2).join('; ') || 'n/a';
       lines.push(
-        `| **${r.symbol}** | ${r.evidence_count}/11 | \`${r.verdict}\` (${r.risk_counts.fail}F/${r.risk_counts.caution}C) | ${r.recommended_modality} | ${st} | ${pds} |`,
+        `| **${r.symbol}** | ${r.evidence_count}/12 | \`${r.verdict}\` (${r.risk_counts.fail}F/${r.risk_counts.caution}C) | ${r.recommended_modality} | ${st} | ${pds} |`,
       );
     }
     lines.push('');

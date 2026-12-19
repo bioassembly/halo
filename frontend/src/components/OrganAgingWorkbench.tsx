@@ -682,6 +682,55 @@ export default function OrganAgingWorkbench() {
               </div>
             )}
 
+            {activeOrgan.key === 'heart' && cross?.sources?.heart_single_cell_aging && (
+              <div className="organ-strip">
+                <strong>Read 2024 human heart single-nucleus RNA + ATAC aging atlas (CC BY 4.0):</strong>{' '}
+                {cross.sources.heart_single_cell_aging.genes} HALO genes ({cross.sources.heart_single_cell_aging.primary_snrna} primary snRNA, {cross.sources.heart_single_cell_aging.meta_snrna} 6-study meta-analysis, {cross.sources.heart_single_cell_aging.snatac_motif} snATAC motif TFs; 98.3% missed by GTEx bulk Heart):{' '}
+                <a href={sitePath('targets/?organ_sc=heart_cardiomyocyte')}>{cross.sources.heart_single_cell_aging.cardiomyocyte_genes} cardiomyocytes</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=heart_fibroblast')}>{cross.sources.heart_single_cell_aging.fibroblast_genes} fibroblasts</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} vascular</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=heart_atac')}>{cross.sources.heart_single_cell_aging.snatac_motif} snATAC motifs</a>.
+              </div>
+            )}
+
+            {activeOrgan.key === 'adipose' && cross?.sources?.adipose_single_cell_aging && (
+              <div className="organ-strip">
+                <strong>Whytock 2024 human white adipose single-nucleus aging atlas (CC BY 4.0):</strong>{' '}
+                {cross.sources.adipose_single_cell_aging.genes} HALO genes ({cross.sources.adipose_single_cell_aging.whr_correlated} WHR-correlated; 97.9% missed by GTEx bulk Adipose):{' '}
+                <a href={sitePath('targets/?organ_sc=adipose_preadipocyte')}>{cross.sources.adipose_single_cell_aging.preadipocyte_genes} pre-adipocytes</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=adipose_mature')}>{cross.sources.adipose_single_cell_aging.adipocyte_genes} mature adipocytes</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=adipose_stem')}>{cross.sources.adipose_single_cell_aging.stem_genes} stem</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} vascular</a>.
+              </div>
+            )}
+
+            {activeOrgan.key === 'skin' && cross?.sources?.skin_single_cell_aging && (
+              <div className="organ-strip">
+                <strong>Sole-Boldo 2020 human dermal fibroblast single-cell aging atlas (CC BY 4.0):</strong>{' '}
+                {cross.sources.skin_single_cell_aging.genes} HALO genes ({cross.sources.skin_single_cell_aging.bonferroni_sig} Bonferroni p_val_adj &lt; 0.05; 94.9% missed by GTEx bulk Skin):{' '}
+                <a href={sitePath('targets/?organ_sc=skin_reticular')}>{cross.sources.skin_single_cell_aging.reticular_genes} secretory-reticular</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=skin_proinf')}>{cross.sources.skin_single_cell_aging.proinf_genes} pro-inflammatory</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=skin_papillary')}>{cross.sources.skin_single_cell_aging.papillary_genes} secretory-papillary</a>,{' '}
+                <a href={sitePath('targets/?organ_sc=skin_mesenchymal')}>{cross.sources.skin_single_cell_aging.mesenchymal_genes} mesenchymal</a>.
+              </div>
+            )}
+
+            {activeOrgan.key === 'vascular' && (cross?.sources?.heart_single_cell_aging || cross?.sources?.adipose_single_cell_aging || cross?.sources?.muscle_single_cell_aging) && (
+              <div className="organ-strip">
+                <strong>Cross-atlas human single-cell vascular aging compartments (CC BY 4.0):</strong>{' '}
+                {cross?.sources?.heart_single_cell_aging && (
+                  <><a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} cardiac endothelium/mural (Read 2024)</a>,{' '}</>
+                )}
+                {cross?.sources?.adipose_single_cell_aging && (
+                  <><a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} adipose vascular (Whytock 2024)</a>,{' '}</>
+                )}
+                {cross?.sources?.muscle_single_cell_aging && (
+                  <a href={sitePath('targets/?muscle_sc=vascular')}>skeletal muscle vascular (Kedlian 2024)</a>
+                )}
+                .
+              </div>
+            )}
+
             {activeOrganSig && (activeOrganSig.up.length > 0 || activeOrganSig.down.length > 0) && (
               <div className="organ-strip">
                 <strong>GTEx v8 {activeOrgan.label} chronological aging signature (20-29 vs 30-79):</strong>{' '}

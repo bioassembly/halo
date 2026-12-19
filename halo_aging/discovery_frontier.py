@@ -23,6 +23,7 @@ EVIDENCE_LINE_LABELS = {
     "Kedlian2024_MuSC": "MuSC stem-cell aging (Kedlian 2024)",
     "Shen2024_60": "Age ~60 wave crest (Shen 2024)",
     "SEAAD_brain": "Vulnerable aged-brain neurons (SEA-AD 2024)",
+    "PanOrgan_SC": "Pan-organ single-cell aging (4+ of 6 human organs)",
 }
 
 
@@ -51,6 +52,8 @@ def _evidence_lines_for_profile(prof: dict) -> list[str]:
     bs = prof.get("brain_seaad")
     if bs and ((bs.get("max_abs_enrichment") or 0.0) >= 2.0 or bs.get("pathology_modules")):
         lines.append("SEAAD_brain")
+    if (prof.get("sc_organ_count") or 0) >= 4:
+        lines.append("PanOrgan_SC")
     return lines
 
 
@@ -110,7 +113,7 @@ def compute_discovery_frontier(
     if norm_track not in ("all", "repurpose", "novel"):
         raise ValueError("track must be one of: all, repurpose, novel")
     mf = max(0, min(10, int(max_fails)))
-    ml = max(1, min(11, int(min_lines)))
+    ml = max(1, min(12, int(min_lines)))
     lim = max(1, min(200, int(limit)))
 
     profiles = payload.get("gene_profiles") or {}
@@ -175,6 +178,8 @@ def compute_discovery_frontier(
             "pd_biomarkers": _pd_biomarkers(prof),
             "processes": [proc_names.get(pid, pid) for pid in (prof.get("processes") or ())],
             "process_ids": list(prof.get("processes") or ()),
+            "sc_organ_count": int(prof.get("sc_organ_count") or 0),
+            "sc_organs": list(prof.get("sc_organs") or ()),
         }
         if is_non_onc:
             repurpose_all.append(item)
@@ -230,7 +235,7 @@ def discovery_frontier_markdown(res: dict) -> str:
     lines = [
         "# HALO Human Aging Discovery Frontier Brief",
         "",
-        f"Thresholds: **>={p['min_lines']} / 11** independent human aging evidence lines, **<={p['max_fails']}** Risk-Check fails (non-essential, zero safety flags, non-cancer-driver for Track 2).",
+        f"Thresholds: **>={p['min_lines']} / 12** independent human aging evidence lines, **<={p['max_fails']}** Risk-Check fails (non-essential, zero safety flags, non-cancer-driver for Track 2).",
         "",
         f"- **Track 1 (Ready-to-Trial Human Repurposing):** {s['repurpose_total']} targets",
         f"- **Track 2 (Un-drugged Novel-Drug Frontier):** {s['novel_total']} targets",
@@ -248,7 +253,7 @@ def discovery_frontier_markdown(res: dict) -> str:
             drugs = ", ".join(d["name"] for d in r["top_drugs"][:3]) or "n/a"
             pds = "; ".join(r["pd_biomarkers"][:2]) or "n/a"
             lines.append(
-                f"| **{r['symbol']}** | {r['evidence_count']}/11 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | `{r['indication_scope']}` | {drugs} | {pds} |"
+                f"| **{r['symbol']}** | {r['evidence_count']}/12 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | `{r['indication_scope']}` | {drugs} | {pds} |"
             )
         lines.append("")
     if res["novel_frontier"]:
@@ -264,7 +269,7 @@ def discovery_frontier_markdown(res: dict) -> str:
                 st += f" (pLDDT {r['mean_plddt']:.1f})"
             pds = "; ".join(r["pd_biomarkers"][:2]) or "n/a"
             lines.append(
-                f"| **{r['symbol']}** | {r['evidence_count']}/11 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | {r['recommended_modality']} | {st} | {pds} |"
+                f"| **{r['symbol']}** | {r['evidence_count']}/12 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | {r['recommended_modality']} | {st} | {pds} |"
             )
         lines.append("")
     lines.extend([

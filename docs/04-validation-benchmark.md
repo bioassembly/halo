@@ -322,29 +322,45 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | **SYT1** | +2.90 | +17.90 | `dual_enriched` | Yes |
 | **FGFR2** | -3.09 | -17.56 | `dual_depleted` | No |
 
-- **Human Aging Discovery Frontier (>=3 / 11 independent human aging lines, 0 Risk-Check fails):** **6** Track 1 ready-to-trial repurposing targets, **17** Track 2 un-drugged novel-drug frontier targets (non-essential, zero Open Targets safety flags, non-cancer-driver), and **12 / 14** Reactome aging hallmarks with **0** Track 1 candidates where new drugs must be invented.
+- **Human Aging Discovery Frontier (>=3 / 12 independent human aging lines, 0 Risk-Check fails):** **7** Track 1 ready-to-trial repurposing targets, **19** Track 2 un-drugged novel-drug frontier targets (non-essential, zero Open Targets safety flags, non-cancer-driver), and **12 / 14** Reactome aging hallmarks with **0** Track 1 candidates where new drugs must be invented.
 
 | Track 1 (Ready-to-Trial Repurposing) | Lines | Risk Check | Scope | Top clinical drug(s) |
 |---|---:|---|---|---|
-| **AKR1B1** | 5/11 | `caution` (0F/3C) | `non_oncology_approved` | CAFICRESTAT, EPALRESTAT |
-| **EGLN1** | 5/11 | `caution` (0F/5C) | `non_oncology_approved` | ENARODUSTAT, MOLIDUSTAT |
-| **CCL2** | 4/11 | `caution` (0F/3C) | `non_oncology_clinical` | CARLUMAB |
-| **FGFR1** | 4/11 | `caution` (0F/6C) | `non_oncology_approved` | E-7090, ERDAFITINIB |
-| **LPAR1** | 3/11 | `ready` (0F/1C) | `non_oncology_clinical` | BMS-986020 |
-| **ENG** | 3/11 | `caution` (0F/3C) | `non_oncology_clinical` | CAROTUXIMAB |
+| **AKR1B1** | 5/12 | `caution` (0F/3C) | `non_oncology_approved` | CAFICRESTAT, EPALRESTAT |
+| **EGLN1** | 5/12 | `caution` (0F/5C) | `non_oncology_approved` | ENARODUSTAT, MOLIDUSTAT |
+| **CCL2** | 4/12 | `caution` (0F/3C) | `non_oncology_clinical` | CARLUMAB |
+| **FGFR1** | 4/12 | `caution` (0F/6C) | `non_oncology_approved` | E-7090, ERDAFITINIB |
+| **LPAR1** | 3/12 | `ready` (0F/1C) | `non_oncology_clinical` | BMS-986020 |
+| **ENG** | 3/12 | `caution` (0F/3C) | `non_oncology_clinical` | CAROTUXIMAB |
+| **LGALS3** | 3/12 | `caution` (0F/4C) | `non_oncology_clinical` | BELAPECTIN, DAVANAT |
 
 | Track 2 (Un-drugged Novel-Drug Frontier) | Lines | Risk Check | Recommended modality | AlphaFold v6 |
 |---|---:|---|---|---|
-| **TGFBI** | 5/11 | `caution` (0F/4C) | Antibody / biologic | well ordered |
-| **MCAM** | 4/11 | `ready` (0F/2C) | Antibody / biologic | well ordered |
-| **ANXA5** | 4/11 | `caution` (0F/4C) | Small molecule or antibody | well ordered |
-| **CTSB** | 4/11 | `caution` (0F/3C) | Small molecule or antibody | well ordered |
-| **EFEMP1** | 4/11 | `caution` (0F/3C) | Antibody / biologic | well ordered |
-| **FGF21** | 3/11 | `ready` (0F/2C) | Antibody / biologic | well ordered |
-| **GDF15** | 3/11 | `ready` (0F/2C) | Antibody / biologic | well ordered |
-| **PAPPA** | 3/11 | `ready` (0F/2C) | Small molecule or antibody | well ordered |
-| **HMGB2** | 3/11 | `caution` (0F/3C) | Antibody / biologic | well ordered |
-| **NADK** | 3/11 | `caution` (0F/3C) | Small molecule | well ordered |
+| **ANXA5** | 5/12 | `caution` (0F/4C) | Small molecule or antibody | well ordered |
+| **CTSB** | 5/12 | `caution` (0F/3C) | Small molecule or antibody | well ordered |
+| **TGFBI** | 5/12 | `caution` (0F/4C) | Antibody / biologic | well ordered |
+| **MCAM** | 4/12 | `ready` (0F/2C) | Antibody / biologic | well ordered |
+| **PAPPA** | 4/12 | `ready` (0F/2C) | Small molecule or antibody | well ordered |
+| **EFEMP1** | 4/12 | `caution` (0F/3C) | Antibody / biologic | well ordered |
+| **PDCD4** | 4/12 | `caution` (0F/3C) | Small molecule | well ordered |
+| **VCAN** | 4/12 | `caution` (0F/6C) | Antibody / biologic | well ordered |
+| **NINJ1** | 4/12 | `caution` (0F/4C) | Small molecule or antibody | mixed domain |
+| **FGF21** | 3/12 | `ready` (0F/2C) | Antibody / biologic | well ordered |
+
+### 6M. Pan-Organ Human Single-Cell Aging Resolution Gap (6 Human Organs)
+
+Adding **Heart** (Read et al., *Communications Biology* 2024, DOI `10.1038/s42003-024-06582-y`, CC BY 4.0, 238 genes), **Adipose** (Whytock et al., *Aging Cell* 2024, DOI `10.1111/acel.14287`, CC BY 4.0, 191 genes), and **Skin** (Sole-Boldo et al., *Communications Biology* 2020, DOI `10.1038/s42003-020-0922-4`, CC BY 4.0, 137 genes) expands HALO single-cell coverage to **6 human organs** (Brain, Heart, Muscle, Adipose, Immune, Skin): **842 / 1,060 (79.4%)** HALO genes appear in >=1 organ atlas, **81** in >=4 organs, **20** in >=5 organs, and **4** across all 6 organs.
+
+| Solid organ | Single-cell atlas | SC HALO genes | Bulk GTEx v8 DEGs | Overlap | Missed by bulk GTEx | % single-cell only |
+|---|---|---:|---:|---:|---:|---:|
+| **Heart** | Read 2024 (snRNA+snATAC) | 238 | 38 | 4 | **234** | **98.3%** |
+| **Adipose** | Whytock 2024 (snRNA) | 191 | 45 | 4 | **187** | **97.9%** |
+| **Skin** | Sole-Boldo 2020 (scRNA) | 137 | 47 | 7 | **130** | **94.9%** |
+| **Skeletal Muscle** | Kedlian 2024 (scRNA+snRNA) | 605 | 50 | 37 | **568** | **93.9%** |
+
+- **Universal 6-organ single-cell aging hubs (4 genes):** `CTSB`, `JUN`, `MARCKS`, `SOX4`
+- **5-organ single-cell aging hubs (16 genes):** `CAV1`, `CSNK1A1`, `CTSD`, `FOXP1`, `GAPDH`, `HIF1A`, `HIPK2`, `IGF1`, `IGFBP3`, `IGFBP7`, `LGALS3`, `MT-CO1`, `NFE2L2`, `NFKB1`, `S100A6`, `VEGFA`
+- **Discovery Frontier expansion (12 evidence lines adding `PanOrgan_SC`):** Track 1 grows from 6 to **7** targets (unlocking `LGALS3` as a 5-organ clinical target) and Track 2 grows from 17 to **19** targets.
 
 ## Reproducing This Report
 

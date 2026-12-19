@@ -54,6 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_query.add_argument("--aging-wave", default="")
     p_query.add_argument("--centenarian", default="")
     p_query.add_argument("--chip", default="")
+    p_query.add_argument("--organ-sc", default="")
     p_query.add_argument("--limit", type=int, default=25)
 
     p_table = sub.add_parser("table", help="Preview rows from any of HALO's RO-Crate TSV tables.")
@@ -182,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
             aging_wave=args.aging_wave,
             centenarian=args.centenarian,
             chip=args.chip,
+            organ_sc=args.organ_sc,
         )
         shown = rows[: max(1, args.limit)]
         if args.as_json:
@@ -252,6 +254,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Secreted SASP proteome: {bp['sasp_secretome_note']}")
             if bp.get("brain_seaad_note"):
                 print(f"    Brain single-cell (SEA-AD): {bp['brain_seaad_note']}")
+            if bp.get("organ_sc_note"):
+                print(f"    Organ single-cell aging: {bp['organ_sc_note']}")
         return 0
 
     if args.command == "organ-balance":

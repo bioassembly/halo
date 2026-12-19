@@ -1,0 +1,239 @@
+gene_symbol	in_primary_snrna	in_meta_snrna	in_snatac_motif	n_celltypes_rna	n_celltypes_atac	consensus_direction	cardiomyocyte_dir	fibroblast_dir	vascular_dir	immune_dir	compartments	top_celltypes	max_abs_coef_rna	min_qval
+ABL1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0045	8.991e-02
+AKTIP	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0417	8.341e-02
+AR	1	1	0	2	0	down	down				cardiomyocyte:down	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0356	1.136e-02
+ARID3A	0	0	1	0	3	atac_only	up	up		up	cardiomyocyte:up;fibroblast:up;immune:up	Cardiomyocyte;Macrophage;Fibroblast		1.244e-03
+ARNTL	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		5.892e-03
+ASXL2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0035	7.765e-02
+ATF2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0032	3.505e-02
+ATF3	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0205	8.263e-02
+ATG5	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0409	2.168e-03
+ATM	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0177	4.804e-02
+ATRX	1	1	0	2	0	down	down	down			cardiomyocyte:down;fibroblast:down	Fibroblast;Ventricular_Cardiomyocytes	0.0176	7.286e-02
+ATXN10	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0029	9.143e-02
+BCL6	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		1.117e-02
+BHLHE40	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		6.180e-02
+BLM	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0162	7.995e-03
+BMPR2	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0280	2.970e-08
+BTG2	1	1	0	4	0	up	up		up		cardiomyocyte:up;vascular:up	Cardiomyocyte;Lymphatic_Endothelium;Ventricular_Cardiomyocytes;Endocardium	0.0777	4.413e-02
+CACNA1A	0	1	0	2	0	up	up	up			cardiomyocyte:up;fibroblast:up	Ventricular_Cardiomyocytes;Fibroblast	0.0155	4.753e-02
+CAV1	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0350	8.969e-02
+CAVIN1	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0127	6.108e-02
+CBX5	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0040	4.329e-02
+CDK18	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0280	9.799e-03
+CDK6	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0347	1.066e-07
+CEBPA	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		5.990e-04
+CEBPB	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		8.148e-02
+CEBPG	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		1.705e-02
+CLOCK	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		1.553e-03
+COX5B	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0318	9.358e-02
+CREB1	1	0	1	1	1	down	down				cardiomyocyte:down	Cardiomyocyte	0.0226	3.383e-02
+CSNK1A1	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0114	6.614e-02
+CSNK2A1	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0218	6.474e-03
+CTH	0	1	0	1	0	down		down			fibroblast:down	Fibroblast	0.0160	6.608e-02
+CTNNAL1	1	0	0	1	0	down			down		vascular:down	Endocardium	0.0559	9.240e-02
+CTNNB1	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0202	8.167e-02
+CTSB	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0372	1.674e-02
+CUX1	1	0	1	1	2	up	up		up	up	cardiomyocyte:up;immune:up;vascular:up	Cardiomyocyte;Lymphatic_Endothelium;Macrophage	0.0597	6.885e-07
+CYB5R3	1	0	0	1	0	down			down		vascular:down	Lymphatic_Endothelium	0.1028	1.352e-02
+DBN1	1	0	0	1	0	up			up		vascular:up	Vascular_Endothelium	0.0807	2.954e-02
+DICER1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0054	1.467e-02
+DNMT1	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0315	3.976e-02
+DNMT3A	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0467	7.135e-06
+DUSP1	1	1	0	2	0	up	up		up		cardiomyocyte:up;vascular:up	Endocardium;Ventricular_Cardiomyocytes	0.0527	8.992e-03
+E2F3	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		5.180e-02
+EGR1	0	1	1	1	1	up	mixed				cardiomyocyte:mixed	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0421	8.864e-03
+EGR2	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		5.449e-03
+EHMT2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0101	5.579e-02
+EIF2AK2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0047	7.041e-02
+EPHA3	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0174	1.493e-02
+EPOR	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0073	9.750e-02
+ERBB2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0062	9.260e-02
+ERCC1	0	1	0	1	0	up					adipocyte:up	Adipocytes	0.0260	8.324e-02
+ERCC3	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0518	4.630e-02
+ERCC8	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0050	6.662e-02
+ESR1	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		2.428e-05
+ETS1	0	0	1	0	2	atac_only	down	down			cardiomyocyte:down;fibroblast:down	Cardiomyocyte;Fibroblast		5.945e-02
+ETV6	1	0	0	1	0	down			down		vascular:down	Endocardium	0.0376	5.558e-02
+FASN	1	0	0	1	0	up					adipocyte:up	Adipocytes	0.0710	1.286e-02
+FBXO22	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0040	6.177e-02
+FBXW11	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0233	1.275e-02
+FOS	0	1	1	1	1	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0604	6.495e-04
+FOXA1	0	0	1	0	3	atac_only	up		up	up	cardiomyocyte:up;immune:up;vascular:up	VSM_and_Pericyte;Cardiomyocyte;Macrophage		3.077e-05
+FOXD1	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		4.073e-03
+FOXO1	0	0	1	0	2	atac_only		down		down	fibroblast:down;immune:down	Fibroblast;Macrophage		9.276e-02
+FOXO3	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0240	8.341e-02
+FOXO4	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		2.818e-02
+FOXP1	1	0	1	1	2	down	up	down	up		cardiomyocyte:up;fibroblast:down;vascular:up	Cardiomyocyte;Fibroblast;VSM_and_Pericyte	0.0202	5.990e-04
+FOXP3	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		2.215e-03
+FOXQ1	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		8.262e-04
+GAPDH	1	0	0	2	0	up		up	up		fibroblast:up;vascular:up	Fibroblast;Endocardium	0.0302	7.465e-02
+GATA4	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0204	6.863e-02
+GCLC	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0363	1.262e-02
+GHR	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0445	1.459e-02
+GMPS	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0061	1.122e-03
+GRSF1	0	1	0	1	0	down		down			fibroblast:down	Fibroblast	0.0046	7.796e-02
+GSK3B	1	0	0	1	0	down				down	immune:down	Macrophage	0.0154	8.920e-02
+HDAC3	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0045	8.124e-02
+HDAC7	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0072	6.452e-02
+HESX1	0	0	1	0	3	atac_only	up	up		up	cardiomyocyte:up;fibroblast:up;immune:up	Cardiomyocyte;Fibroblast;Macrophage		5.990e-04
+HIF1A	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		1.965e-04
+HIPK2	1	0	0	1	0	up				up	immune:up	T_Cell	0.0396	4.489e-03
+HIVEP1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0060	4.166e-02
+HNRNPC	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0314	1.087e-03
+HNRNPD	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0040	1.897e-02
+HOXA9	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		4.090e-03
+HS2ST1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0058	3.359e-03
+HSF1	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		1.249e-02
+HSP90AA1	1	0	0	1	0	down			down		vascular:down	Endocardium	0.0541	1.913e-02
+HSPA1A	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0449	3.527e-02
+HSPA1B	1	0	0	2	0	down	down	down			cardiomyocyte:down;fibroblast:down	Fibroblast;Cardiomyocyte	0.0549	2.925e-02
+HSPB1	1	0	0	1	0	down			down		vascular:down	Lymphatic_Endothelium	0.0890	3.203e-02
+ID1	1	0	0	1	0	up			up		vascular:up	Endocardium	0.0261	8.519e-02
+IGF1	1	0	0	1	0	up				up	immune:up	Macrophage	0.0622	7.783e-02
+IGF1R	1	1	0	2	0	mixed	up			down	cardiomyocyte:up;immune:down	Ventricular_Cardiomyocytes;Macrophage	0.0289	2.640e-02
+IGFBP7	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0252	8.262e-02
+IL1R1	1	1	0	2	0	mixed	up		down		cardiomyocyte:up;vascular:down	Vascular_Endothelium;Ventricular_Cardiomyocytes	0.0984	1.582e-04
+INPP4B	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0281	7.310e-02
+IRF1	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		6.020e-04
+IRF3	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		1.771e-02
+IRF7	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		4.489e-03
+ITPR1	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0357	2.939e-02
+ITPR2	1	0	0	1	0	down			down		vascular:down	Endocardium	0.0269	5.594e-02
+JAK2	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0359	9.529e-02
+JUN	1	1	1	3	1	up	up		up		adipocyte:up;cardiomyocyte:up;vascular:up	Cardiomyocyte;Adipocytes;Ventricular_Cardiomyocytes;Lymphatic_Endothelium	0.1039	2.656e-05
+JUNB	1	1	0	2	0	up	up		up		cardiomyocyte:up;vascular:up	Lymphatic_Endothelium;Ventricular_Cardiomyocytes	0.2446	3.708e-02
+JUND	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		9.490e-02
+KDM1A	0	1	0	2	0	down	down				adipocyte:down;cardiomyocyte:down	Ventricular_Cardiomyocytes;Adipocytes	0.0120	6.888e-02
+KDM2B	1	1	0	2	0	mixed		down			fibroblast:down;neuronal:up	Neuron;Fibroblast	0.0368	9.406e-02
+KLF4	0	1	1	1	1	up	down	up			cardiomyocyte:down;fibroblast:up	Cardiomyocyte;Fibroblast	0.0185	4.022e-02
+KSR2	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0151	1.862e-02
+LGALS3	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0184	3.015e-02
+LIMK1	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0641	6.659e-02
+LIN54	0	0	1	0	4	atac_only	up	up		up	adipocyte:up;cardiomyocyte:up;fibroblast:up;immune:up	Cardiomyocyte;Adipocytes;Macrophage;Fibroblast		1.468e-04
+LIN9	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0307	1.414e-02
+LRRK2	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0109	6.189e-02
+MAP3K7	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0031	5.919e-02
+MAPK9	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0459	5.288e-03
+MARCHF5	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0327	2.811e-03
+MARCKS	1	0	0	1	0	down			down		vascular:down	Lymphatic_Endothelium	0.1147	6.687e-03
+MAX	0	1	1	1	1	down	down				cardiomyocyte:down	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0043	1.058e-03
+MCL1	1	0	0	1	0	up			up		vascular:up	Endocardium	0.0662	1.081e-03
+MCM3AP	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0046	3.357e-02
+MCRS1	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0448	3.094e-02
+MCU	1	1	0	2	0	down	down				cardiomyocyte:down	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0337	2.760e-02
+MEF2A	0	0	1	0	3	atac_only	up	up		up	cardiomyocyte:up;fibroblast:up;immune:up	Cardiomyocyte;Fibroblast;Macrophage		2.719e-03
+MEOX1	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		2.596e-04
+MITF	0	0	1	0	2	atac_only	down	down			cardiomyocyte:down;fibroblast:down	Cardiomyocyte;Fibroblast		4.724e-02
+MLH1	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0284	6.169e-02
+MME	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0194	8.912e-02
+MNX1	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		1.599e-03
+MRTFB	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0055	7.887e-03
+MT-CO1	1	0	0	1	0	up			up		vascular:up	Lymphatic_Endothelium	0.0466	5.126e-02
+MTDH	1	1	0	2	0	down	down				cardiomyocyte:down	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0185	2.279e-02
+MXI1	0	0	1	0	3	atac_only	down	down		down	cardiomyocyte:down;fibroblast:down;immune:down	Cardiomyocyte;Macrophage;Fibroblast		1.723e-03
+MYBL2	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		2.570e-02
+MYC	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		5.330e-04
+MYCN	0	0	1	0	3	atac_only	down	down		down	cardiomyocyte:down;fibroblast:down;immune:down	Cardiomyocyte;Macrophage;Fibroblast		1.209e-03
+NBN	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0065	8.991e-02
+NCOR1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0030	7.341e-03
+NCOR2	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0233	6.046e-05
+NFE2L2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0033	9.174e-02
+NFKB1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0039	7.550e-02
+NFKB2	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		5.153e-02
+NLK	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0227	5.052e-03
+NR2E1	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		1.729e-02
+NRF1	0	0	1	0	4	atac_only	down	down	down	down	cardiomyocyte:down;fibroblast:down;immune:down;vascular:down	Cardiomyocyte;VSM_and_Pericyte;Macrophage;Fibroblast		8.134e-03
+NTN4	0	1	0	1	0	up		up			fibroblast:up	Fibroblast	0.0106	7.796e-02
+NUDT5	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0048	3.659e-02
+OPA1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0032	6.858e-02
+P3H1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0042	4.481e-02
+PAPPA	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0256	2.840e-03
+PARP1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0052	9.808e-02
+PBRM1	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0228	1.584e-02
+PDCD4	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0264	3.015e-02
+PDPK1	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0476	3.357e-02
+PES1	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0126	4.361e-02
+PIK3C2A	1	1	0	2	0	mixed	down		up		cardiomyocyte:down;vascular:up	Ventricular_Cardiomyocytes;Endocardium	0.0333	3.534e-02
+PIM1	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0244	6.030e-02
+PITX1	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		8.572e-02
+POLA1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0035	5.106e-02
+POU1F1	0	0	1	0	4	atac_only	up	up	up	up	cardiomyocyte:up;fibroblast:up;immune:up;vascular:up	Cardiomyocyte;Fibroblast;Vascular_Endothelium;Macrophage		4.722e-04
+POU3F1	0	0	1	0	2	atac_only	up	up			cardiomyocyte:up;fibroblast:up	Cardiomyocyte;Fibroblast		1.091e-05
+POU5F1	0	0	1	0	2	atac_only	up	up			cardiomyocyte:up;fibroblast:up	Cardiomyocyte;Fibroblast		9.115e-07
+PPARA	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0463	2.976e-03
+PPARG	1	0	1	1	1	down	down				cardiomyocyte:down	Cardiomyocyte	0.0329	2.734e-02
+PPARGC1A	1	1	0	2	0	up	up				cardiomyocyte:up	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0485	1.575e-04
+PRKD1	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0231	3.263e-03
+PROP1	0	0	1	0	3	atac_only	up		up	up	cardiomyocyte:up;immune:up;vascular:up	Cardiomyocyte;Vascular_Endothelium;Macrophage		3.733e-04
+PTK2	1	1	0	2	0	down	down				cardiomyocyte:down	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0235	1.803e-04
+RACK1	1	0	0	1	0	up			up		vascular:up	Lymphatic_Endothelium	0.0471	9.955e-02
+RAD21	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0202	7.885e-02
+RAD23B	0	1	0	2	0	down	down				adipocyte:down;cardiomyocyte:down	Ventricular_Cardiomyocytes;Adipocytes	0.0101	6.893e-02
+RAF1	1	0	0	1	0	down			down		vascular:down	Endocardium	0.0548	4.764e-02
+RAN	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0086	4.639e-02
+RANBP9	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0038	4.160e-02
+RASSF5	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0075	9.045e-02
+RB1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0054	2.692e-03
+RBL1	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0360	7.934e-02
+RBX1	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0360	3.796e-02
+RECK	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0056	7.356e-02
+RELB	0	0	1	0	2	atac_only	down			down	cardiomyocyte:down;immune:down	Cardiomyocyte;Macrophage		8.261e-02
+RTN4	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0821	4.565e-02
+RUNX1	0	1	1	1	1	up	up				cardiomyocyte:up	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0193	5.945e-02
+S100A6	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0197	4.804e-02
+SENP7	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0298	2.946e-02
+SERPINE1	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.1557	6.046e-05
+SIX1	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		8.988e-03
+SMARCD1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0045	9.013e-02
+SMURF2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0043	2.033e-02
+SOX1	0	0	1	0	2	atac_only	up	up			cardiomyocyte:up;fibroblast:up	Cardiomyocyte;Fibroblast		1.705e-03
+SOX4	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		2.055e-04
+SOX5	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		6.946e-04
+SP1	0	0	1	0	2	atac_only	down			down	cardiomyocyte:down;immune:down	Cardiomyocyte;Macrophage		2.593e-03
+SPI1	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		4.857e-04
+SPIN1	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0048	7.511e-02
+SRF	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0084	8.456e-02
+STAT1	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		7.791e-04
+STAT3	0	0	1	0	1	atac_only		down			fibroblast:down	Fibroblast		8.019e-02
+STAT6	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		4.771e-03
+STK4	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0043	9.658e-02
+SYK	1	0	0	1	0	up				up	immune:up	T_Cell	0.0725	4.884e-02
+SYT1	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0143	7.584e-02
+TAGLN	1	0	0	1	0	up			up		vascular:up	Endocardium	0.0928	2.500e-06
+TBP	0	0	1	0	3	atac_only	up	up		up	cardiomyocyte:up;fibroblast:up;immune:up	Cardiomyocyte;Macrophage;Fibroblast		2.666e-04
+TBX2	0	0	1	0	1	atac_only			up		vascular:up	Vascular_Endothelium		6.405e-02
+TCF3	0	0	1	0	1	atac_only	down				cardiomyocyte:down	Cardiomyocyte		2.429e-03
+TFAP2A	0	0	1	0	2	atac_only	down			down	cardiomyocyte:down;immune:down	Cardiomyocyte;Macrophage		1.705e-03
+TFDP1	0	0	1	0	2	atac_only	down		down		cardiomyocyte:down;vascular:down	Cardiomyocyte;VSM_and_Pericyte		6.484e-03
+TGFBI	1	0	0	1	0	up				up	immune:up	Macrophage	0.0306	8.920e-02
+TIGAR	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0056	5.312e-02
+TOM1	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0066	6.393e-02
+TP53BP1	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0573	3.786e-03
+TP63	0	1	1	1	2	up	up	up	up		cardiomyocyte:up;fibroblast:up;vascular:up	Fibroblast;Cardiomyocyte;Endocardium	0.0152	3.141e-03
+TP73	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		2.378e-02
+TPP2	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0038	6.885e-02
+TPR	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0046	5.636e-02
+TRPM7	0	1	0	1	0	down					neuronal:down	Neuron	0.0068	8.521e-02
+TRRAP	1	1	0	2	0	down	down				cardiomyocyte:down	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0291	2.020e-02
+TWIST1	0	1	0	1	0	down					adipocyte:down	Adipocytes	0.0202	9.905e-02
+TWIST2	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		4.605e-02
+UBE3A	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0034	6.523e-02
+UBTD1	1	0	0	1	0	up		up			fibroblast:up	Fibroblast	0.0517	4.531e-02
+VDR	0	0	1	0	2	atac_only	up			up	cardiomyocyte:up;immune:up	Cardiomyocyte;Macrophage		2.911e-02
+VENTX	0	0	1	0	1	atac_only	up				cardiomyocyte:up	Cardiomyocyte		2.278e-03
+WSB1	1	0	0	1	0	down	down				cardiomyocyte:down	Cardiomyocyte	0.0366	8.712e-09
+WWP1	1	1	0	2	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes;Cardiomyocyte	0.0377	1.583e-03
+XAF1	1	0	0	1	0	down		down			fibroblast:down	Fibroblast	0.0257	9.397e-02
+XPA	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0053	1.059e-02
+XPO1	1	0	0	1	0	down				down	immune:down	Macrophage	0.0290	9.870e-05
+XRCC5	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0031	6.140e-02
+YAP1	1	0	0	1	0	up	up				cardiomyocyte:up	Cardiomyocyte	0.0188	8.256e-02
+YY1	0	1	1	1	1	down	down				cardiomyocyte:down	Cardiomyocyte;Ventricular_Cardiomyocytes	0.0031	5.668e-02
+ZEB1	0	0	1	0	2	atac_only	down			down	cardiomyocyte:down;immune:down	Cardiomyocyte;Macrophage		6.020e-04
+ZFP36	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0297	2.320e-02
+ZFX	0	0	1	0	3	atac_only	down		down	down	cardiomyocyte:down;immune:down;vascular:down	Cardiomyocyte;VSM_and_Pericyte;Macrophage		8.794e-04
+ZMAT3	0	1	0	1	0	up		up			fibroblast:up	Fibroblast	0.0118	7.796e-02
+ZMPSTE24	0	1	0	1	0	up	up				cardiomyocyte:up	Ventricular_Cardiomyocytes	0.0038	7.277e-02
+ZMYND11	0	1	0	1	0	down	down				cardiomyocyte:down	Ventricular_Cardiomyocytes	0.0039	2.063e-02
+ZNF207	0	1	0	2	0	down	down	down			cardiomyocyte:down;fibroblast:down	Fibroblast;Ventricular_Cardiomyocytes	0.0044	9.884e-03

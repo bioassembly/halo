@@ -654,6 +654,58 @@ def run_benchmark() -> dict:
             key=lambda x: (-x["max_abs"], x["symbol"]),
         )[:8],
         "discovery_frontier": compute_discovery_frontier(payload, min_lines=3, max_fails=0, limit=15),
+        "pan_organ_sc_benchmark": {
+            "summary": payload["summary"]["pan_organ_single_cell"],
+            "heart_summary": payload["sources"]["heart_single_cell_aging"],
+            "adipose_summary": payload["sources"]["adipose_single_cell_aging"],
+            "skin_summary": payload["sources"]["skin_single_cell_aging"],
+            "universal_6_organs": sorted(p["symbol"] for p in profiles if (p.get("sc_organ_count") or 0) == 6),
+            "five_organ_hubs": sorted(p["symbol"] for p in profiles if (p.get("sc_organ_count") or 0) == 5),
+            "bulk_vs_sc_gaps": [
+                {
+                    "organ": label,
+                    "study": study,
+                    "sc_total": sum(1 for p in profiles if p.get(field)),
+                    "bulk_gtex": sum(
+                        1
+                        for p in profiles
+                        if p.get("tissue_aging")
+                        and (
+                            gtex_key in (p["tissue_aging"].get("up_organs") or [])
+                            or gtex_key in (p["tissue_aging"].get("down_organs") or [])
+                        )
+                    ),
+                    "overlap": sum(
+                        1
+                        for p in profiles
+                        if p.get(field)
+                        and p.get("tissue_aging")
+                        and (
+                            gtex_key in (p["tissue_aging"].get("up_organs") or [])
+                            or gtex_key in (p["tissue_aging"].get("down_organs") or [])
+                        )
+                    ),
+                    "sc_only": sum(
+                        1
+                        for p in profiles
+                        if p.get(field)
+                        and not (
+                            p.get("tissue_aging")
+                            and (
+                                gtex_key in (p["tissue_aging"].get("up_organs") or [])
+                                or gtex_key in (p["tissue_aging"].get("down_organs") or [])
+                            )
+                        )
+                    ),
+                }
+                for label, study, field, gtex_key in (
+                    ("Heart", "Read 2024 (snRNA+snATAC)", "heart_sc", "heart"),
+                    ("Adipose", "Whytock 2024 (snRNA)", "adipose_sc", "adipose"),
+                    ("Skin", "Sole-Boldo 2020 (scRNA)", "skin_sc", "skin"),
+                    ("Skeletal Muscle", "Kedlian 2024 (scRNA+snRNA)", "muscle_sc", "muscle"),
+                )
+            ],
+        },
         "centenarian_youth_exemplars": sorted(
             [
                 {
@@ -1262,7 +1314,7 @@ def render_markdown(res: dict) -> str:
         )
     lines.extend([
         "",
-        f"- **Human Aging Discovery Frontier (>=3 / 11 independent human aging lines, 0 Risk-Check fails):** **{fs['repurpose_total']}** Track 1 ready-to-trial repurposing targets, **{fs['novel_total']}** Track 2 un-drugged novel-drug frontier targets (non-essential, zero Open Targets safety flags, non-cancer-driver), and **{fs['hallmarks_needing_novel_drugs']} / {fs['total_hallmarks']}** Reactome aging hallmarks with **0** Track 1 candidates where new drugs must be invented.",
+        f"- **Human Aging Discovery Frontier (>=3 / 12 independent human aging lines, 0 Risk-Check fails):** **{fs['repurpose_total']}** Track 1 ready-to-trial repurposing targets, **{fs['novel_total']}** Track 2 un-drugged novel-drug frontier targets (non-essential, zero Open Targets safety flags, non-cancer-driver), and **{fs['hallmarks_needing_novel_drugs']} / {fs['total_hallmarks']}** Reactome aging hallmarks with **0** Track 1 candidates where new drugs must be invented.",
         "",
         "| Track 1 (Ready-to-Trial Repurposing) | Lines | Risk Check | Scope | Top clinical drug(s) |",
         "|---|---:|---|---|---|",
@@ -1270,7 +1322,7 @@ def render_markdown(res: dict) -> str:
     for r in fr["repurpose_ready"]:
         drugs = ", ".join(d["name"] for d in r["top_drugs"][:2]) or "n/a"
         lines.append(
-            f"| **{r['symbol']}** | {r['evidence_count']}/11 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | `{r['indication_scope']}` | {drugs} |"
+            f"| **{r['symbol']}** | {r['evidence_count']}/12 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | `{r['indication_scope']}` | {drugs} |"
         )
     lines.extend([
         "",
@@ -1280,8 +1332,33 @@ def render_markdown(res: dict) -> str:
     for r in fr["novel_frontier"][:10]:
         st = (r["structural_class"] or "n/a").replace("_", " ")
         lines.append(
-            f"| **{r['symbol']}** | {r['evidence_count']}/11 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | {r['recommended_modality']} | {st} |"
+            f"| **{r['symbol']}** | {r['evidence_count']}/12 | `{r['verdict']}` ({r['risk_counts']['fail']}F/{r['risk_counts']['caution']}C) | {r['recommended_modality']} | {st} |"
         )
+    po = col["pan_organ_sc_benchmark"]
+    pos = po["summary"]
+    lines.extend([
+        "",
+        "### 6M. Pan-Organ Human Single-Cell Aging Resolution Gap (6 Human Organs)",
+        "",
+        f"Adding **Heart** (Read et al., *Communications Biology* 2024, DOI `10.1038/s42003-024-06582-y`, CC BY 4.0, {po['heart_summary']['genes']} genes), **Adipose** (Whytock et al., *Aging Cell* 2024, DOI `10.1111/acel.14287`, CC BY 4.0, {po['adipose_summary']['genes']} genes), and **Skin** (Sole-Boldo et al., *Communications Biology* 2020, DOI `10.1038/s42003-020-0922-4`, CC BY 4.0, {po['skin_summary']['genes']} genes) expands HALO single-cell coverage to **{pos['organs_profiled']} human organs** (Brain, Heart, Muscle, Adipose, Immune, Skin): **{pos['covered_genes']} / 1,060 ({100.0 * pos['covered_genes'] / 1060.0:.1f}%)** HALO genes appear in >=1 organ atlas, **{pos['multi_organ_4plus']}** in >=4 organs, **{pos['multi_organ_5plus']}** in >=5 organs, and **{pos['all_6_organs']}** across all 6 organs.",
+        "",
+        "| Solid organ | Single-cell atlas | SC HALO genes | Bulk GTEx v8 DEGs | Overlap | Missed by bulk GTEx | % single-cell only |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ])
+    for g in po["bulk_vs_sc_gaps"]:
+        pct = 100.0 * g["sc_only"] / max(1, g["sc_total"])
+        lines.append(
+            f"| **{g['organ']}** | {g['study']} | {g['sc_total']} | {g['bulk_gtex']} | {g['overlap']} | **{g['sc_only']}** | **{pct:.1f}%** |"
+        )
+    lines.extend([
+        "",
+        f"- **Universal 6-organ single-cell aging hubs ({len(po['universal_6_organs'])} genes):** "
+        + ", ".join(f"`{s}`" for s in po["universal_6_organs"]),
+        f"- **5-organ single-cell aging hubs ({len(po['five_organ_hubs'])} genes):** "
+        + ", ".join(f"`{s}`" for s in po["five_organ_hubs"]),
+        "- **Discovery Frontier expansion (12 evidence lines adding `PanOrgan_SC`):** Track 1 grows from 6 to **"
+        f"{fs['repurpose_total']}** targets (unlocking `LGALS3` as a 5-organ clinical target) and Track 2 grows from 17 to **{fs['novel_total']}** targets.",
+    ])
     lines.extend([
         "",
         "## Reproducing This Report",

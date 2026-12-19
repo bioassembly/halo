@@ -565,6 +565,54 @@ export interface BrainSeaAdProfile {
   is_ad_gwas: boolean;
 }
 
+export interface HeartSingleCellAging {
+  in_primary_snrna: boolean;
+  in_meta_snrna: boolean;
+  in_snatac_motif: boolean;
+  n_celltypes_rna: number;
+  n_celltypes_atac: number;
+  consensus_direction: 'up' | 'down' | 'mixed' | 'atac_only' | string;
+  cardiomyocyte_dir: string | null;
+  fibroblast_dir: string | null;
+  vascular_dir: string | null;
+  immune_dir: string | null;
+  compartments: Record<string, string>;
+  top_celltypes: string[];
+  max_abs_coef_rna: number | null;
+  min_qval: number | null;
+}
+
+export interface AdiposeSingleCellAging {
+  n_celltypes: number;
+  n_up: number;
+  n_down: number;
+  consensus_direction: 'up' | 'down' | 'mixed' | string;
+  preadipocyte_dir: string | null;
+  adipocyte_dir: string | null;
+  stem_dir: string | null;
+  vascular_dir: string | null;
+  macrophage_dir: string | null;
+  celltypes_detail: Record<string, string>;
+  max_abs_log2fc: number;
+  min_padj: number | null;
+  whr_correlated: boolean;
+}
+
+export interface SkinSingleCellAging {
+  n_subpops: number;
+  n_up: number;
+  n_down: number;
+  consensus_direction: 'up' | 'down' | 'mixed' | string;
+  reticular_dir: string | null;
+  proinf_dir: string | null;
+  papillary_dir: string | null;
+  mesenchymal_dir: string | null;
+  subpops_detail: Record<string, string>;
+  max_abs_logfc: number;
+  min_padj: number | null;
+  bonferroni_sig: boolean;
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -674,6 +722,11 @@ export interface GeneProfile {
   muscle_sc?: MuscleSingleCellProfile | null;
   sasp_secretome?: SaspSecretomeProfile | null;
   brain_seaad?: BrainSeaAdProfile | null;
+  heart_sc?: HeartSingleCellAging | null;
+  adipose_sc?: AdiposeSingleCellAging | null;
+  skin_sc?: SkinSingleCellAging | null;
+  sc_organs?: string[];
+  sc_organ_count?: number;
   layer_count?: number;
 }
 
@@ -843,6 +896,18 @@ export interface CrossSourceIndex {
     muscle_single_cell_aging?: { release: string; license: string; genes: number; sc_genes: number; sn_genes: number; musc_genes: number; myofiber_genes: number; nmj_genes: number };
     sasp_secretome_proteomics?: { release: string; license: string; genes: number; up_any: number; core_sasp: number; exosome_up: number; depleted: number };
     brain_vulnerable_neurons?: { release: string; license: string; genes: number; dual_enriched: number; dual_depleted: number; microglia_plaque: number; interferon_brain: number; ad_gwas: number };
+    heart_single_cell_aging?: { release: string; license: string; genes: number; primary_snrna: number; meta_snrna: number; snatac_motif: number; cardiomyocyte_genes: number; fibroblast_genes: number; vascular_genes: number; immune_genes: number };
+    adipose_single_cell_aging?: { release: string; license: string; genes: number; preadipocyte_genes: number; adipocyte_genes: number; stem_genes: number; vascular_genes: number; macrophage_genes: number; whr_correlated: number };
+    skin_single_cell_aging?: { release: string; license: string; genes: number; reticular_genes: number; proinf_genes: number; papillary_genes: number; mesenchymal_genes: number; bonferroni_sig: number };
+  };
+  summary?: {
+    pan_organ_single_cell?: {
+      organs_profiled: number;
+      covered_genes: number;
+      multi_organ_4plus: number;
+      multi_organ_5plus: number;
+      all_6_organs: number;
+    };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];

@@ -963,6 +963,10 @@ export function computeGeneSetEnrichment(
       ['basisty_core_sasp', 'Core secreted SASP proteins across IR/RAS/ATV (Basisty 2020)', (p: GeneProfile) => Boolean(p.sasp_secretome?.core_sasp_3inducers)],
       ['basisty_exosome_sasp', 'Exosome SASP cargo upregulated (Basisty 2020)', (p: GeneProfile) => Boolean(p.sasp_secretome?.exosome_up)],
       ['seaad_vulnerable_neurons', 'SEA-AD vulnerable Sst/Pvalb brain neurons (Gabitto 2024)', (p: GeneProfile) => ['dual_enriched', 'dual_depleted', 'sst_or_pvalb_enriched', 'sst_or_pvalb_depleted', 'discordant_interneuron'].includes(p.brain_seaad?.neuron_vulnerability ?? '')],
+      ['heart_sc_aging', 'Heart snRNA+snATAC aging (Read 2024)', (p: GeneProfile) => Boolean(p.heart_sc)],
+      ['adipose_sc_aging', 'Adipose snRNA aging (Whytock 2024)', (p: GeneProfile) => Boolean(p.adipose_sc)],
+      ['skin_sc_aging', 'Skin fibroblast scRNA aging (Sole-Boldo 2020)', (p: GeneProfile) => Boolean(p.skin_sc)],
+      ['pan_organ_sc_4plus', 'Pan-organ single-cell aging (4+ of 6 organs)', (p: GeneProfile) => (p.sc_organ_count ?? 0) >= 4],
     ] as const
   ).map(([id, name, cond]) => {
     const bg = Object.entries(profiles).filter(([, p]) => cond(p)).map(([e]) => e);
@@ -1767,6 +1771,26 @@ export function computeMultiOmicEnrichment(
       id: 'seaad_vulnerable_neurons',
       name: 'SEA-AD vulnerable Sst/Pvalb brain neurons (Gabitto 2024)',
       test: p => ['dual_enriched', 'dual_depleted', 'sst_or_pvalb_enriched', 'sst_or_pvalb_depleted', 'discordant_interneuron'].includes(p.brain_seaad?.neuron_vulnerability ?? ''),
+    },
+    {
+      id: 'heart_sc_aging',
+      name: 'Heart snRNA+snATAC aging (Read 2024)',
+      test: p => Boolean(p.heart_sc),
+    },
+    {
+      id: 'adipose_sc_aging',
+      name: 'Adipose snRNA aging (Whytock 2024)',
+      test: p => Boolean(p.adipose_sc),
+    },
+    {
+      id: 'skin_sc_aging',
+      name: 'Skin fibroblast scRNA aging (Sole-Boldo 2020)',
+      test: p => Boolean(p.skin_sc),
+    },
+    {
+      id: 'pan_organ_sc_4plus',
+      name: 'Pan-organ single-cell aging (4+ of 6 organs)',
+      test: p => (p.sc_organ_count ?? 0) >= 4,
     },
   ];
 

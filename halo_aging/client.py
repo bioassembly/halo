@@ -85,6 +85,7 @@ class HaloClient:
         muscle_sc: str = "",
         sasp_secretome: str = "",
         brain_seaad: str = "",
+        organ_sc: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -300,6 +301,32 @@ class HaloClient:
                 continue
             if brain_seaad == "ad_gwas" and not bs.get("is_ad_gwas"):
                 continue
+            if organ_sc:
+                hs = prof.get("heart_sc") or {}
+                ads = prof.get("adipose_sc") or {}
+                sks = prof.get("skin_sc") or {}
+                sc_n = prof.get("sc_organ_count") or 0
+                match_osc = (
+                    (organ_sc == "heart_any" and bool(hs))
+                    or (organ_sc == "heart_cardiomyocyte" and bool(hs.get("cardiomyocyte_dir")))
+                    or (organ_sc == "heart_fibroblast" and bool(hs.get("fibroblast_dir")))
+                    or (organ_sc == "heart_vascular" and bool(hs.get("vascular_dir")))
+                    or (organ_sc == "heart_atac" and bool(hs.get("in_snatac_motif")))
+                    or (organ_sc == "adipose_any" and bool(ads))
+                    or (organ_sc == "adipose_preadipocyte" and bool(ads.get("preadipocyte_dir")))
+                    or (organ_sc == "adipose_mature" and bool(ads.get("adipocyte_dir")))
+                    or (organ_sc == "adipose_stem" and bool(ads.get("stem_dir")))
+                    or (organ_sc == "adipose_vascular" and bool(ads.get("vascular_dir")))
+                    or (organ_sc == "skin_any" and bool(sks))
+                    or (organ_sc == "skin_reticular" and bool(sks.get("reticular_dir")))
+                    or (organ_sc == "skin_proinf" and bool(sks.get("proinf_dir")))
+                    or (organ_sc == "skin_papillary" and bool(sks.get("papillary_dir")))
+                    or (organ_sc == "skin_mesenchymal" and bool(sks.get("mesenchymal_dir")))
+                    or (organ_sc == "pan_organ_4plus" and sc_n >= 4)
+                    or (organ_sc == "pan_organ_5plus" and sc_n >= 5)
+                )
+                if not match_osc:
+                    continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
         return out

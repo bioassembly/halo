@@ -142,6 +142,9 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "muscle-single-cell-aging": 605,
         "sasp-secretome-proteomics": 241,
         "brain-vulnerable-neurons": 384,
+        "heart-single-cell-aging": 238,
+        "adipose-single-cell-aging": 191,
+        "skin-single-cell-aging": 137,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -1287,7 +1290,7 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
         "/api/v1/enrich",
         json={"genes": ["IL6", "IL1A", "IL1B", "MMP9", "CDKN1A", "DPP4", "IL1RN", "MIF", "AKR1B1", "GDF15", "TNF"]},
     ).json()
-    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 16
+    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 20
     assert any(r["id"] == "centenarian_youth" and r["overlap"] == 3 and r["fdr"] < 0.05 for r in enr_sw["single_cell_and_wave_enrichment"])
 
     # Kar 2022 UKB N=200,453 CHIP clonal hematopoiesis guard & Unified Human Drug Translational Scorecard
@@ -1364,8 +1367,29 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert sea_t["total"] == 43 and "GRIK2" in {r["symbol"] for r in sea_t["rows"]}
 
     fr = client.get("/api/v1/discovery/frontier", params={"track": "all", "min_lines": 3, "max_fails": 0}).json()
-    assert fr["summary"]["repurpose_total"] == 6 and fr["summary"]["novel_total"] >= 15
-    assert {"AKR1B1", "EGLN1"} <= {r["symbol"] for r in fr["repurpose_ready"]}
-    assert {"PAPPA", "TGFBI"} <= {r["symbol"] for r in fr["novel_frontier"]}
+    assert fr["summary"]["repurpose_total"] == 7 and fr["summary"]["novel_total"] >= 19
+    assert {"AKR1B1", "EGLN1", "LGALS3"} <= {r["symbol"] for r in fr["repurpose_ready"]}
+    assert {"PAPPA", "TGFBI", "CAVIN1"} <= {r["symbol"] for r in fr["novel_frontier"]}
     fr_md = client.get("/api/v1/discovery/frontier", params={"format": "markdown"})
     assert fr_md.status_code == 200 and "# HALO Human Aging Discovery Frontier Brief" in fr_md.text
+
+    # Heart (Read 2024), Adipose (Whytock 2024), and Skin (Sole-Boldo 2020) single-cell aging atlases
+    assert cs["sources"]["heart_single_cell_aging"]["genes"] == 238
+    assert cs["sources"]["heart_single_cell_aging"]["cardiomyocyte_genes"] == 187
+    assert cs["sources"]["heart_single_cell_aging"]["snatac_motif"] == 76
+    assert cs["sources"]["adipose_single_cell_aging"]["genes"] == 191
+    assert cs["sources"]["adipose_single_cell_aging"]["preadipocyte_genes"] == 114
+    assert cs["sources"]["skin_single_cell_aging"]["genes"] == 137
+    assert cs["sources"]["skin_single_cell_aging"]["bonferroni_sig"] == 83
+    assert cs["summary"]["pan_organ_single_cell"]["covered_genes"] == 842
+    assert cs["summary"]["pan_organ_single_cell"]["multi_organ_4plus"] == 81
+    assert cs["summary"]["pan_organ_single_cell"]["all_6_organs"] == 4
+
+    assert client.get("/api/v1/targets", params={"organ_sc": "heart_cardiomyocyte", "limit": 250}).json()["total"] == 187
+    assert client.get("/api/v1/targets", params={"organ_sc": "adipose_preadipocyte", "limit": 200}).json()["total"] == 114
+    assert client.get("/api/v1/targets", params={"organ_sc": "skin_proinf", "limit": 100}).json()["total"] == 57
+    pan4 = client.get("/api/v1/targets", params={"organ_sc": "pan_organ_4plus", "limit": 120}).json()
+    assert pan4["total"] == 81 and {"CTSB", "JUN", "MARCKS", "SOX4"} <= {r["symbol"] for r in pan4["rows"]}
+
+    lg_rc = client.get("/api/v1/targets/LGALS3/risk-check", params={"action": "inhibit"}).json()
+    assert "5/6 organs" in (lg_rc["blueprint"]["organ_sc_note"] or "")

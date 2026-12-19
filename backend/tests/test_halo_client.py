@@ -172,7 +172,15 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert len(client.query_targets(sasp_secretome="core_sasp")) == 44
     assert len(client.query_targets(brain_seaad="dual_depleted")) == 43
     fr = client.discovery_frontier(min_lines=3, max_fails=0)
-    assert fr["summary"]["repurpose_total"] == 6 and fr["summary"]["novel_total"] >= 15
+    assert fr["summary"]["repurpose_total"] == 7 and fr["summary"]["novel_total"] >= 19
     assert cli_main(["--data-dir", str(out), "frontier", "--markdown"]) == 0
     fr_md = capsys.readouterr().out
     assert "# HALO Human Aging Discovery Frontier Brief" in fr_md
+
+    assert "heart_single_cell_aging" in client.sources()
+    assert "adipose_single_cell_aging" in client.sources()
+    assert "skin_single_cell_aging" in client.sources()
+    assert len(client.table("heart-single-cell-aging")) == 238
+    assert len(client.table("adipose-single-cell-aging")) == 191
+    assert len(client.table("skin-single-cell-aging")) == 137
+    assert len(client.query_targets(organ_sc="pan_organ_4plus")) == 81

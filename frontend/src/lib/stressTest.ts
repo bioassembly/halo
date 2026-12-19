@@ -70,6 +70,7 @@ export interface StressTestBlueprint {
   muscle_sc_note?: string | null;
   sasp_secretome_note?: string | null;
   brain_seaad_note?: string | null;
+  organ_sc_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -967,6 +968,35 @@ export function computeTargetStressTest(
     if (bs.pathology_modules.length) bParts.push(`modules: ${bs.pathology_modules.join(', ')}`);
     brainSeaAdNote = `SEA-AD human cortical atlas (Gabitto 2024 Nature Neuroscience, CC BY 4.0): ${bParts.join('; ')}.`;
   }
+  const hsc = prof.heart_sc;
+  const adsc = prof.adipose_sc;
+  const sksc = prof.skin_sc;
+  const scOrgs = prof.sc_organs ?? [];
+  const scOrgN = prof.sc_organ_count ?? scOrgs.length;
+  const oscParts: string[] = [];
+  if (scOrgN >= 2) {
+    oscParts.push(`Multi-organ single-cell aging (${scOrgN}/6 organs: ${scOrgs.join(', ')})`);
+  }
+  if (hsc) {
+    const hLbls: string[] = [];
+    if (hsc.cardiomyocyte_dir) hLbls.push('cardiomyocyte');
+    if (hsc.fibroblast_dir) hLbls.push('fibroblast');
+    if (hsc.vascular_dir) hLbls.push('vascular');
+    if (hsc.immune_dir) hLbls.push('immune');
+    if (hsc.in_snatac_motif) hLbls.push('snATAC motif');
+    const hTxt = hLbls.length ? hLbls.join('/') : 'cardiac cell types';
+    oscParts.push(`Heart (Read 2024): ${hTxt} (${hsc.consensus_direction || 'mixed'})`);
+  }
+  if (adsc) {
+    const aCts = Object.keys(adsc.celltypes_detail ?? {}).slice(0, 3).join('/') || 'adipose clusters';
+    const whr = adsc.whr_correlated ? ', WHR-correlated' : '';
+    oscParts.push(`Adipose (Whytock 2024): ${aCts} (${adsc.consensus_direction || 'mixed'}${whr})`);
+  }
+  if (sksc) {
+    const sCts = Object.keys(sksc.subpops_detail ?? {}).slice(0, 3).join('/') || 'dermal fibroblasts';
+    oscParts.push(`Skin (Sole-Boldo 2020): ${sCts} (${sksc.consensus_direction || 'mixed'})`);
+  }
+  const organScNote = oscParts.length ? `${oscParts.join('; ')}.` : null;
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -1019,6 +1049,7 @@ export function computeTargetStressTest(
     muscle_sc_note: muscleScNote,
     sasp_secretome_note: saspSecretomeNote,
     brain_seaad_note: brainSeaAdNote,
+    organ_sc_note: organScNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

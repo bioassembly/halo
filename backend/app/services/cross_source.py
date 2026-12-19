@@ -65,6 +65,9 @@ CROSS_SOURCE_TABLES = (
     "muscle-single-cell-aging",
     "sasp-secretome-proteomics",
     "brain-vulnerable-neurons",
+    "heart-single-cell-aging",
+    "adipose-single-cell-aging",
+    "skin-single-cell-aging",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1659,6 +1662,114 @@ def _brain_vulnerable_neurons_data() -> tuple[dict[str, dict], list[dict]]:
     return by_symbol, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _heart_single_cell_aging_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Read et al. (Communications Biology 2024, CC BY 4.0) human heart snRNA+snATAC aging."""
+    manifest = source_manifest()
+    meta = manifest.get("heart_single_cell_aging")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        comps: dict[str, str] = {}
+        for part in (row.get("compartments") or "").split(";"):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                comps[k.strip()] = v.strip()
+        by_symbol[sym] = {
+            "in_primary_snrna": row.get("in_primary_snrna") == "1",
+            "in_meta_snrna": row.get("in_meta_snrna") == "1",
+            "in_snatac_motif": row.get("in_snatac_motif") == "1",
+            "n_celltypes_rna": int(row.get("n_celltypes_rna") or 0),
+            "n_celltypes_atac": int(row.get("n_celltypes_atac") or 0),
+            "consensus_direction": row.get("consensus_direction") or "mixed",
+            "cardiomyocyte_dir": row.get("cardiomyocyte_dir") or None,
+            "fibroblast_dir": row.get("fibroblast_dir") or None,
+            "vascular_dir": row.get("vascular_dir") or None,
+            "immune_dir": row.get("immune_dir") or None,
+            "compartments": comps,
+            "top_celltypes": [x for x in (row.get("top_celltypes") or "").split(";") if x],
+            "max_abs_coef_rna": round(float(row["max_abs_coef_rna"]), 4) if (row.get("max_abs_coef_rna") or "").strip() else None,
+            "min_qval": float(row["min_qval"]) if (row.get("min_qval") or "").strip() else None,
+        }
+    return by_symbol, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _adipose_single_cell_aging_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Whytock et al. (Aging Cell 2024, CC BY 4.0) human subcutaneous WAT snRNA aging."""
+    manifest = source_manifest()
+    meta = manifest.get("adipose_single_cell_aging")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        detail: dict[str, str] = {}
+        for part in (row.get("celltypes_detail") or "").split(";"):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                detail[k.strip()] = v.strip()
+        by_symbol[sym] = {
+            "n_celltypes": int(row.get("n_celltypes") or 0),
+            "n_up": int(row.get("n_up") or 0),
+            "n_down": int(row.get("n_down") or 0),
+            "consensus_direction": row.get("consensus_direction") or "mixed",
+            "preadipocyte_dir": row.get("preadipocyte_dir") or None,
+            "adipocyte_dir": row.get("adipocyte_dir") or None,
+            "stem_dir": row.get("stem_dir") or None,
+            "vascular_dir": row.get("vascular_dir") or None,
+            "macrophage_dir": row.get("macrophage_dir") or None,
+            "celltypes_detail": detail,
+            "max_abs_log2fc": round(float(row["max_abs_log2fc"]), 4) if (row.get("max_abs_log2fc") or "").strip() else 0.0,
+            "min_padj": float(row["min_padj"]) if (row.get("min_padj") or "").strip() else None,
+            "whr_correlated": row.get("whr_correlated") == "1",
+        }
+    return by_symbol, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _skin_single_cell_aging_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Sole-Boldo et al. (Communications Biology 2020, CC BY 4.0) human dermal fibroblast scRNA aging."""
+    manifest = source_manifest()
+    meta = manifest.get("skin_single_cell_aging")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        detail: dict[str, str] = {}
+        for part in (row.get("subpops_detail") or "").split(";"):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                detail[k.strip()] = v.strip()
+        by_symbol[sym] = {
+            "n_subpops": int(row.get("n_subpops") or 0),
+            "n_up": int(row.get("n_up") or 0),
+            "n_down": int(row.get("n_down") or 0),
+            "consensus_direction": row.get("consensus_direction") or "mixed",
+            "reticular_dir": row.get("reticular_dir") or None,
+            "proinf_dir": row.get("proinf_dir") or None,
+            "papillary_dir": row.get("papillary_dir") or None,
+            "mesenchymal_dir": row.get("mesenchymal_dir") or None,
+            "subpops_detail": detail,
+            "max_abs_logfc": round(float(row["max_abs_logfc"]), 4) if (row.get("max_abs_logfc") or "").strip() else 0.0,
+            "min_padj": float(row["min_padj"]) if (row.get("min_padj") or "").strip() else None,
+            "bonferroni_sig": row.get("bonferroni_sig") == "1",
+        }
+    return by_symbol, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2385,6 +2496,9 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     muscle_sc_map, muscle_sc_raw = _muscle_single_cell_aging_data()
     sasp_sec_map, sasp_sec_raw = _sasp_secretome_data()
     seaad_map, seaad_raw = _brain_vulnerable_neurons_data()
+    heart_sc_map, heart_sc_raw = _heart_single_cell_aging_data()
+    adipose_sc_map, adipose_sc_raw = _adipose_single_cell_aging_data()
+    skin_sc_map, skin_sc_raw = _skin_single_cell_aging_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2493,6 +2607,22 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["muscle_sc"] = muscle_sc_map.get(prof["symbol"].upper())
         prof["sasp_secretome"] = sasp_sec_map.get(prof["symbol"].upper())
         prof["brain_seaad"] = seaad_map.get(prof["symbol"].upper())
+        sym_up = prof["symbol"].upper()
+        prof["heart_sc"] = heart_sc_map.get(sym_up)
+        prof["adipose_sc"] = adipose_sc_map.get(sym_up)
+        prof["skin_sc"] = skin_sc_map.get(sym_up)
+        sc_organs = [
+            name for name, flag in (
+                ("adipose", prof["adipose_sc"]),
+                ("brain", prof["brain_seaad"]),
+                ("heart", prof["heart_sc"]),
+                ("immune", prof["sc_immune_clock"]),
+                ("muscle", prof["muscle_sc"]),
+                ("skin", prof["skin_sc"]),
+            ) if flag
+        ]
+        prof["sc_organs"] = sc_organs
+        prof["sc_organ_count"] = len(sc_organs)
         prof["layer_count"] = layer_count
 
     return {
@@ -2820,6 +2950,48 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "microglia_plaque": sum(1 for v in seaad_map.values() if v["is_microglia_plaque"]),
                 "interferon_brain": sum(1 for v in seaad_map.values() if v["is_interferon_brain"]),
                 "ad_gwas": sum(1 for v in seaad_map.values() if v["is_ad_gwas"]),
+            },
+            "heart_single_cell_aging": {
+                "release": manifest["heart_single_cell_aging"]["build"],
+                "license": manifest["heart_single_cell_aging"]["license"],
+                "genes": len(heart_sc_raw),
+                "primary_snrna": sum(1 for v in heart_sc_map.values() if v["in_primary_snrna"]),
+                "meta_snrna": sum(1 for v in heart_sc_map.values() if v["in_meta_snrna"]),
+                "snatac_motif": sum(1 for v in heart_sc_map.values() if v["in_snatac_motif"]),
+                "cardiomyocyte_genes": sum(1 for v in heart_sc_map.values() if v["cardiomyocyte_dir"]),
+                "fibroblast_genes": sum(1 for v in heart_sc_map.values() if v["fibroblast_dir"]),
+                "vascular_genes": sum(1 for v in heart_sc_map.values() if v["vascular_dir"]),
+                "immune_genes": sum(1 for v in heart_sc_map.values() if v["immune_dir"]),
+            },
+            "adipose_single_cell_aging": {
+                "release": manifest["adipose_single_cell_aging"]["build"],
+                "license": manifest["adipose_single_cell_aging"]["license"],
+                "genes": len(adipose_sc_raw),
+                "preadipocyte_genes": sum(1 for v in adipose_sc_map.values() if v["preadipocyte_dir"]),
+                "adipocyte_genes": sum(1 for v in adipose_sc_map.values() if v["adipocyte_dir"]),
+                "stem_genes": sum(1 for v in adipose_sc_map.values() if v["stem_dir"]),
+                "vascular_genes": sum(1 for v in adipose_sc_map.values() if v["vascular_dir"]),
+                "macrophage_genes": sum(1 for v in adipose_sc_map.values() if v["macrophage_dir"]),
+                "whr_correlated": sum(1 for v in adipose_sc_map.values() if v["whr_correlated"]),
+            },
+            "skin_single_cell_aging": {
+                "release": manifest["skin_single_cell_aging"]["build"],
+                "license": manifest["skin_single_cell_aging"]["license"],
+                "genes": len(skin_sc_raw),
+                "reticular_genes": sum(1 for v in skin_sc_map.values() if v["reticular_dir"]),
+                "proinf_genes": sum(1 for v in skin_sc_map.values() if v["proinf_dir"]),
+                "papillary_genes": sum(1 for v in skin_sc_map.values() if v["papillary_dir"]),
+                "mesenchymal_genes": sum(1 for v in skin_sc_map.values() if v["mesenchymal_dir"]),
+                "bonferroni_sig": sum(1 for v in skin_sc_map.values() if v["bonferroni_sig"]),
+            },
+        },
+        "summary": {
+            "pan_organ_single_cell": {
+                "organs_profiled": 6,
+                "covered_genes": sum(1 for p in gene_profiles.values() if p["sc_organ_count"] >= 1),
+                "multi_organ_4plus": sum(1 for p in gene_profiles.values() if p["sc_organ_count"] >= 4),
+                "multi_organ_5plus": sum(1 for p in gene_profiles.values() if p["sc_organ_count"] >= 5),
+                "all_6_organs": sum(1 for p in gene_profiles.values() if p["sc_organ_count"] == 6),
             },
         },
         "processes": processes,
@@ -3559,6 +3731,10 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         ("basisty_core_sasp", "Core secreted SASP proteins across IR/RAS/ATV (Basisty 2020)", lambda p: bool((p.get("sasp_secretome") or {}).get("core_sasp_3inducers"))),
         ("basisty_exosome_sasp", "Exosome SASP cargo upregulated (Basisty 2020)", lambda p: bool((p.get("sasp_secretome") or {}).get("exosome_up"))),
         ("seaad_vulnerable_neurons", "SEA-AD vulnerable Sst/Pvalb brain neurons (Gabitto 2024)", lambda p: (p.get("brain_seaad") or {}).get("neuron_vulnerability") in ("dual_enriched", "dual_depleted", "sst_or_pvalb_enriched", "sst_or_pvalb_depleted", "discordant_interneuron")),
+        ("heart_sc_aging", "Heart snRNA+snATAC aging (Read 2024)", lambda p: bool(p.get("heart_sc"))),
+        ("adipose_sc_aging", "Adipose snRNA aging (Whytock 2024)", lambda p: bool(p.get("adipose_sc"))),
+        ("skin_sc_aging", "Skin fibroblast scRNA aging (Sole-Boldo 2020)", lambda p: bool(p.get("skin_sc"))),
+        ("pan_organ_sc_4plus", "Pan-organ single-cell aging (4+ of 6 organs)", lambda p: (p.get("sc_organ_count") or 0) >= 4),
     ):
         bg_set = {e for e, p in profiles.items() if sw_cond(p)}
         ov_ids = matched_entrez & bg_set
@@ -4619,6 +4795,38 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["neuron_vulnerability"], r["pathology_modules"], r["is_microglia_plaque"],
                 r["is_interferon_brain"], r["is_ad_gwas"], r["source_doi"],
             ])
+    elif table == "heart-single-cell-aging":
+        _, raw_rows = _heart_single_cell_aging_data()
+        cols = [
+            "gene_symbol", "in_primary_snrna", "in_meta_snrna", "in_snatac_motif",
+            "n_celltypes_rna", "n_celltypes_atac", "consensus_direction",
+            "cardiomyocyte_dir", "fibroblast_dir", "vascular_dir", "immune_dir",
+            "compartments", "top_celltypes", "max_abs_coef_rna", "min_qval",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "adipose-single-cell-aging":
+        _, raw_rows = _adipose_single_cell_aging_data()
+        cols = [
+            "gene_symbol", "n_celltypes", "n_up", "n_down", "consensus_direction",
+            "preadipocyte_dir", "adipocyte_dir", "stem_dir", "vascular_dir",
+            "macrophage_dir", "celltypes_detail", "max_abs_log2fc", "min_padj",
+            "whr_correlated",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "skin-single-cell-aging":
+        _, raw_rows = _skin_single_cell_aging_data()
+        cols = [
+            "gene_symbol", "n_subpops", "n_up", "n_down", "consensus_direction",
+            "reticular_dir", "proinf_dir", "papillary_dir", "mesenchymal_dir",
+            "subpops_detail", "max_abs_logfc", "min_padj", "bonferroni_sig",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
     return buf.getvalue()
 
 
@@ -4667,6 +4875,7 @@ def filter_targets(
     muscle_sc: str = "",
     sasp_secretome: str = "",
     brain_seaad: str = "",
+    organ_sc: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -5010,6 +5219,32 @@ def filter_targets(
             continue
         if brain_seaad == "ad_gwas" and not (bs and bs["is_ad_gwas"]):
             continue
+        if organ_sc:
+            hs = prof.get("heart_sc")
+            ads = prof.get("adipose_sc")
+            sks = prof.get("skin_sc")
+            sc_n = prof.get("sc_organ_count") or 0
+            match_osc = (
+                (organ_sc == "heart_any" and bool(hs))
+                or (organ_sc == "heart_cardiomyocyte" and bool(hs and hs["cardiomyocyte_dir"]))
+                or (organ_sc == "heart_fibroblast" and bool(hs and hs["fibroblast_dir"]))
+                or (organ_sc == "heart_vascular" and bool(hs and hs["vascular_dir"]))
+                or (organ_sc == "heart_atac" and bool(hs and hs["in_snatac_motif"]))
+                or (organ_sc == "adipose_any" and bool(ads))
+                or (organ_sc == "adipose_preadipocyte" and bool(ads and ads["preadipocyte_dir"]))
+                or (organ_sc == "adipose_mature" and bool(ads and ads["adipocyte_dir"]))
+                or (organ_sc == "adipose_stem" and bool(ads and ads["stem_dir"]))
+                or (organ_sc == "adipose_vascular" and bool(ads and ads["vascular_dir"]))
+                or (organ_sc == "skin_any" and bool(sks))
+                or (organ_sc == "skin_reticular" and bool(sks and sks["reticular_dir"]))
+                or (organ_sc == "skin_proinf" and bool(sks and sks["proinf_dir"]))
+                or (organ_sc == "skin_papillary" and bool(sks and sks["papillary_dir"]))
+                or (organ_sc == "skin_mesenchymal" and bool(sks and sks["mesenchymal_dir"]))
+                or (organ_sc == "pan_organ_4plus" and sc_n >= 4)
+                or (organ_sc == "pan_organ_5plus" and sc_n >= 5)
+            )
+            if not match_osc:
+                continue
         if needle and not any(
             needle in str(val).casefold()
             for val in (

@@ -76,6 +76,7 @@ interface FilterState {
   muscleSc: '' | 'any' | 'musc' | 'myofibers' | 'nmj' | 'stroma' | 'vascular' | 'immune';
   saspSecretome: '' | 'any' | 'core_sasp' | 'exosome_up' | 'secreted_up' | 'depleted';
   brainSeaAd: '' | 'any' | 'dual_enriched' | 'dual_depleted' | 'enriched' | 'depleted' | 'microglia_plaque' | 'interferon_brain' | 'ad_gwas';
+  organSc: '' | 'heart_any' | 'heart_cardiomyocyte' | 'heart_fibroblast' | 'heart_vascular' | 'heart_atac' | 'adipose_any' | 'adipose_preadipocyte' | 'adipose_mature' | 'adipose_stem' | 'adipose_vascular' | 'skin_any' | 'skin_reticular' | 'skin_proinf' | 'skin_papillary' | 'skin_mesenchymal' | 'pan_organ_4plus' | 'pan_organ_5plus';
   sort: SortKey;
 }
 
@@ -122,6 +123,7 @@ const defaultFilters: FilterState = {
   muscleSc: '',
   saspSecretome: '',
   brainSeaAd: '',
+  organSc: '',
   sort: 'layers',
 };
 
@@ -248,6 +250,7 @@ export default function TargetWorkbench() {
     const mscParam = params.get('muscle_sc')?.trim();
     const saspParam = params.get('sasp_secretome')?.trim();
     const seaParam = params.get('brain_seaad')?.trim();
+    const oscParam = params.get('organ_sc')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -386,6 +389,17 @@ export default function TargetWorkbench() {
     ) {
       patch.brainSeaAd = seaParam;
     }
+    if (
+      oscParam === 'heart_any' || oscParam === 'heart_cardiomyocyte' || oscParam === 'heart_fibroblast'
+      || oscParam === 'heart_vascular' || oscParam === 'heart_atac'
+      || oscParam === 'adipose_any' || oscParam === 'adipose_preadipocyte' || oscParam === 'adipose_mature'
+      || oscParam === 'adipose_stem' || oscParam === 'adipose_vascular'
+      || oscParam === 'skin_any' || oscParam === 'skin_reticular' || oscParam === 'skin_proinf'
+      || oscParam === 'skin_papillary' || oscParam === 'skin_mesenchymal'
+      || oscParam === 'pan_organ_4plus' || oscParam === 'pan_organ_5plus'
+    ) {
+      patch.organSc = oscParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -421,6 +435,7 @@ export default function TargetWorkbench() {
         muscle_sc: next.muscleSc,
         sasp_secretome: next.saspSecretome,
         brain_seaad: next.brainSeaAd,
+        organ_sc: next.organSc,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -646,6 +661,33 @@ export default function TargetWorkbench() {
       if (filters.brainSeaAd === 'microglia_plaque' && !bs?.is_microglia_plaque) return false;
       if (filters.brainSeaAd === 'interferon_brain' && !bs?.is_interferon_brain) return false;
       if (filters.brainSeaAd === 'ad_gwas' && !bs?.is_ad_gwas) return false;
+      if (filters.organSc) {
+        const hs = row.heart_sc;
+        const ads = row.adipose_sc;
+        const sks = row.skin_sc;
+        const scN = row.sc_organ_count ?? 0;
+        const osc = filters.organSc;
+        const matchOsc = (
+          (osc === 'heart_any' && Boolean(hs))
+          || (osc === 'heart_cardiomyocyte' && Boolean(hs?.cardiomyocyte_dir))
+          || (osc === 'heart_fibroblast' && Boolean(hs?.fibroblast_dir))
+          || (osc === 'heart_vascular' && Boolean(hs?.vascular_dir))
+          || (osc === 'heart_atac' && Boolean(hs?.in_snatac_motif))
+          || (osc === 'adipose_any' && Boolean(ads))
+          || (osc === 'adipose_preadipocyte' && Boolean(ads?.preadipocyte_dir))
+          || (osc === 'adipose_mature' && Boolean(ads?.adipocyte_dir))
+          || (osc === 'adipose_stem' && Boolean(ads?.stem_dir))
+          || (osc === 'adipose_vascular' && Boolean(ads?.vascular_dir))
+          || (osc === 'skin_any' && Boolean(sks))
+          || (osc === 'skin_reticular' && Boolean(sks?.reticular_dir))
+          || (osc === 'skin_proinf' && Boolean(sks?.proinf_dir))
+          || (osc === 'skin_papillary' && Boolean(sks?.papillary_dir))
+          || (osc === 'skin_mesenchymal' && Boolean(sks?.mesenchymal_dir))
+          || (osc === 'pan_organ_4plus' && scN >= 4)
+          || (osc === 'pan_organ_5plus' && scN >= 5)
+        );
+        if (!matchOsc) return false;
+      }
       if (!term) return true;
       return [
         row.symbol,
@@ -796,6 +838,7 @@ export default function TargetWorkbench() {
     filters.muscleSc,
     filters.saspSecretome,
     filters.brainSeaAd,
+    filters.organSc,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -841,6 +884,7 @@ export default function TargetWorkbench() {
   if (filters.muscleSc) activeChips.push({ key: 'msc', label: `Muscle single-cell (Kedlian 2024): ${filters.muscleSc.replaceAll('_', ' ')}`, clear: () => update({ muscleSc: '' }) });
   if (filters.saspSecretome) activeChips.push({ key: 'sasp', label: `SASP secretome (Basisty 2020): ${filters.saspSecretome.replaceAll('_', ' ')}`, clear: () => update({ saspSecretome: '' }) });
   if (filters.brainSeaAd) activeChips.push({ key: 'sea', label: `Brain neurons (SEA-AD 2024): ${filters.brainSeaAd.replaceAll('_', ' ')}`, clear: () => update({ brainSeaAd: '' }) });
+  if (filters.organSc) activeChips.push({ key: 'osc', label: `Organ single-cell: ${filters.organSc.replaceAll('_', ' ')}`, clear: () => update({ organSc: '' }) });
 
   return <div className="targets-shell">
     <div className="target-mode-tabs" role="tablist" aria-label="Target workbench mode">
@@ -880,7 +924,7 @@ export default function TargetWorkbench() {
         </div>
 
         <div className="frontier-controls">
-          <label>Min human aging lines (of 11)
+          <label>Min human aging lines (of 12)
             <select value={frontierMinLines} onChange={e => setFrontierMinLines(Number(e.target.value))}>
               <option value={2}>2 or more lines</option>
               <option value={3}>3 or more lines</option>
@@ -914,7 +958,7 @@ export default function TargetWorkbench() {
                   <tr>
                     <th scope="col">Target</th>
                     <th scope="col">Risk Check</th>
-                    <th scope="col">Human aging evidence ({frontierMinLines}+ / 11)</th>
+                    <th scope="col">Human aging evidence ({frontierMinLines}+ / 12)</th>
                     <th scope="col">Approved / clinical drugs</th>
                     <th scope="col">Liquid-biopsy PD biomarkers</th>
                     <th scope="col">Inspect</th>
@@ -934,7 +978,8 @@ export default function TargetWorkbench() {
                         <small>{r.risk_counts.fail}F / {r.risk_counts.caution}C / {r.risk_counts.pass}P</small>
                       </td>
                       <td>
-                        <strong>{r.evidence_count}/11</strong>
+                        <strong>{r.evidence_count}/12</strong>
+                        {r.sc_organ_count >= 4 ? <small>{r.sc_organ_count}/6 SC organs</small> : null}
                         <div className="fr-chips">
                           {r.evidence_lines.map(k => <span key={k} className="fr-chip" title={frontier.evidence_line_catalog[k]}>{k.replaceAll('_', ' ')}</span>)}
                         </div>
@@ -967,7 +1012,7 @@ export default function TargetWorkbench() {
                   <tr>
                     <th scope="col">Target</th>
                     <th scope="col">Risk Check</th>
-                    <th scope="col">Human aging evidence ({frontierMinLines}+ / 11)</th>
+                    <th scope="col">Human aging evidence ({frontierMinLines}+ / 12)</th>
                     <th scope="col">Recommended modality</th>
                     <th scope="col">AlphaFold v6 &amp; probes</th>
                     <th scope="col">Liquid-biopsy PD biomarkers</th>
@@ -988,7 +1033,8 @@ export default function TargetWorkbench() {
                         <small>{r.risk_counts.fail}F / {r.risk_counts.caution}C / {r.risk_counts.pass}P</small>
                       </td>
                       <td>
-                        <strong>{r.evidence_count}/11</strong>
+                        <strong>{r.evidence_count}/12</strong>
+                        {r.sc_organ_count >= 4 ? <small>{r.sc_organ_count}/6 SC organs</small> : null}
                         <div className="fr-chips">
                           {r.evidence_lines.map(k => <span key={k} className="fr-chip" title={frontier.evidence_line_catalog[k]}>{k.replaceAll('_', ' ')}</span>)}
                         </div>
@@ -1377,6 +1423,36 @@ export default function TargetWorkbench() {
               <option value="ad_gwas">AD GWAS module ({allTargets.filter(r => Boolean(r.brain_seaad?.is_ad_gwas)).length})</option>
             </select>
           </label>
+          <label>Organ single-cell aging
+            <select aria-label="Organ single-cell aging" value={filters.organSc} onChange={e => update({ organSc: e.target.value as FilterState['organSc'] })}>
+              <option value="">Any organ single-cell atlas</option>
+              <optgroup label="Pan-organ convergence (6 organs)">
+                <option value="pan_organ_4plus">4+ of 6 human organs ({allTargets.filter(r => (r.sc_organ_count ?? 0) >= 4).length})</option>
+                <option value="pan_organ_5plus">5+ of 6 human organs ({allTargets.filter(r => (r.sc_organ_count ?? 0) >= 5).length})</option>
+              </optgroup>
+              <optgroup label="Heart snRNA + snATAC (Read 2024)">
+                <option value="heart_any">Any heart cell type ({allTargets.filter(r => Boolean(r.heart_sc)).length})</option>
+                <option value="heart_cardiomyocyte">Cardiomyocytes ({allTargets.filter(r => Boolean(r.heart_sc?.cardiomyocyte_dir)).length})</option>
+                <option value="heart_fibroblast">Cardiac fibroblasts ({allTargets.filter(r => Boolean(r.heart_sc?.fibroblast_dir)).length})</option>
+                <option value="heart_vascular">Cardiac endothelium/mural ({allTargets.filter(r => Boolean(r.heart_sc?.vascular_dir)).length})</option>
+                <option value="heart_atac">snATAC age TF motifs ({allTargets.filter(r => Boolean(r.heart_sc?.in_snatac_motif)).length})</option>
+              </optgroup>
+              <optgroup label="Adipose snRNA (Whytock 2024)">
+                <option value="adipose_any">Any adipose cluster ({allTargets.filter(r => Boolean(r.adipose_sc)).length})</option>
+                <option value="adipose_preadipocyte">Pre-adipocytes ({allTargets.filter(r => Boolean(r.adipose_sc?.preadipocyte_dir)).length})</option>
+                <option value="adipose_mature">Mature adipocytes ({allTargets.filter(r => Boolean(r.adipose_sc?.adipocyte_dir)).length})</option>
+                <option value="adipose_stem">Adipose stem cells ({allTargets.filter(r => Boolean(r.adipose_sc?.stem_dir)).length})</option>
+                <option value="adipose_vascular">Adipose vascular ({allTargets.filter(r => Boolean(r.adipose_sc?.vascular_dir)).length})</option>
+              </optgroup>
+              <optgroup label="Skin fibroblasts scRNA (Sole-Boldo 2020)">
+                <option value="skin_any">Any dermal fibroblast ({allTargets.filter(r => Boolean(r.skin_sc)).length})</option>
+                <option value="skin_reticular">Secretory-reticular ({allTargets.filter(r => Boolean(r.skin_sc?.reticular_dir)).length})</option>
+                <option value="skin_proinf">Pro-inflammatory ({allTargets.filter(r => Boolean(r.skin_sc?.proinf_dir)).length})</option>
+                <option value="skin_papillary">Secretory-papillary ({allTargets.filter(r => Boolean(r.skin_sc?.papillary_dir)).length})</option>
+                <option value="skin_mesenchymal">Mesenchymal ({allTargets.filter(r => Boolean(r.skin_sc?.mesenchymal_dir)).length})</option>
+              </optgroup>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -1670,6 +1746,48 @@ export default function TargetWorkbench() {
                           ? `: ${Object.entries(selectedTarget.muscle_sc.compartments).map(([k, v]) => `${k} (${v})`).join(', ')}`
                           : ''}
                         {selectedTarget.muscle_sc.nmj_changed ? ' [NMJ/MTJ]' : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {(selectedTarget.sc_organ_count ?? 0) >= 2 && (
+                    <div>
+                      <dt>Pan-organ SC aging</dt>
+                      <dd>{selectedTarget.sc_organ_count}/6 human organs ({(selectedTarget.sc_organs ?? []).join(', ')})</dd>
+                    </div>
+                  )}
+                  {selectedTarget.heart_sc && (
+                    <div>
+                      <dt>Heart SC (Read 2024)</dt>
+                      <dd>
+                        {selectedTarget.heart_sc.consensus_direction}
+                        {Object.keys(selectedTarget.heart_sc.compartments || {}).length > 0
+                          ? `: ${Object.entries(selectedTarget.heart_sc.compartments).map(([k, v]) => `${k} (${v})`).join(', ')}`
+                          : ''}
+                        {selectedTarget.heart_sc.in_snatac_motif ? ' [snATAC motif]' : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.adipose_sc && (
+                    <div>
+                      <dt>Adipose SC (Whytock 2024)</dt>
+                      <dd>
+                        {selectedTarget.adipose_sc.consensus_direction}
+                        {Object.keys(selectedTarget.adipose_sc.celltypes_detail || {}).length > 0
+                          ? `: ${Object.entries(selectedTarget.adipose_sc.celltypes_detail).map(([k, v]) => `${k} (${v})`).join(', ')}`
+                          : ''}
+                        {selectedTarget.adipose_sc.whr_correlated ? ' [WHR-corr]' : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.skin_sc && (
+                    <div>
+                      <dt>Skin SC (Sole-Boldo 2020)</dt>
+                      <dd>
+                        {selectedTarget.skin_sc.consensus_direction}
+                        {Object.keys(selectedTarget.skin_sc.subpops_detail || {}).length > 0
+                          ? `: ${Object.entries(selectedTarget.skin_sc.subpops_detail).map(([k, v]) => `${k} (${v})`).join(', ')}`
+                          : ''}
+                        {selectedTarget.skin_sc.bonferroni_sig ? ' [Bonferroni sig]' : ''}
                       </dd>
                     </div>
                   )}
