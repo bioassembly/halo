@@ -440,6 +440,34 @@ export interface ScImmuneClockProfile {
   weights: Record<string, number>;
 }
 
+export interface AgingWaveProfile {
+  omics_layers: string[];
+  primary_cluster: number | null;
+  primary_membership: number | null;
+  all_clusters: string[];
+  trajectory_pattern: 'rapid_rise_60' | 'rapid_drop_60' | 'rise_to_50_decline_56' | 'nonlinear_other' | 'crest_only' | string;
+  crest_44: boolean;
+  crest_60: boolean;
+  wave_class: 'both_44_and_60' | 'crest_44_only' | 'crest_60_only' | 'clustered_only' | string;
+}
+
+export interface CentenarianProteomeProfile {
+  olink_assay: string;
+  uniprot_id: string;
+  panel: string;
+  gh_log2fc: number;
+  gh_padj: number;
+  gh_sig: boolean;
+  ch_log2fc: number;
+  ch_padj: number;
+  ch_sig: boolean;
+  cg_log2fc: number;
+  cg_padj: number;
+  cg_sig: boolean;
+  replicated_3sites: boolean;
+  centenarian_class: 'youth_preserved' | 'shared_geriatric_aging' | 'centenarian_extreme' | 'centenarian_only' | 'age_invariant' | string;
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -541,6 +569,8 @@ export interface GeneProfile {
   human_interventions?: HumanInterventionsProfile | null;
   senepy?: SenePyProfile | null;
   sc_immune_clock?: ScImmuneClockProfile | null;
+  aging_wave?: AgingWaveProfile | null;
+  centenarian_proteome?: CentenarianProteomeProfile | null;
   layer_count?: number;
 }
 
@@ -701,6 +731,8 @@ export interface CrossSourceIndex {
     senepy_single_cell?: { release: string; license: string; genes: number; universal_human: number; hippocampus_senescent: number; multi_tissue: number };
     drug_bbb_permeability?: { release: string; license: string; compounds: number; bbb_plus: number; bbb_minus: number; with_logbb: number };
     sc_immune_clocks?: { release: string; license: string; genes: number; multi_lineage: number; accelerates: number; youthful: number; divergent: number };
+    nonlinear_aging_waves?: { release: string; license: string; genes: number; crest_44: number; crest_60: number; both_crests: number; rapid_rise_60: number; rapid_drop_60: number };
+    centenarian_proteome?: { release: string; license: string; genes: number; youth_preserved: number; shared_geriatric_aging: number; centenarian_extreme: number; replicated_3sites: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];

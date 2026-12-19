@@ -177,6 +177,16 @@ const formats = [
         <td><a href={isPages ? sitePath('data/sc-immune-clocks.tsv') : sitePath('api/v1/export/cross-source/sc-immune-clocks.tsv')} download="sc-immune-clocks.tsv">sc-immune-clocks.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Nonlinear human aging waves (Shen 2024 Nature Aging)</th>
+        <td>668 HALO aging genes mapped to longitudinal multi-omic trajectory clusters (Clusters 1-11 including rapid-rise-60 Clusters 2 &amp; 5 and rapid-drop-60 Cluster 4) and published Age ~44 Crest 1 (469 genes) and Age ~60 Crest 2 (280 genes; 212 in both crests) nonlinear aging waves (CC BY 4.0).</td>
+        <td><a href={isPages ? sitePath('data/nonlinear-aging-waves.tsv') : sitePath('api/v1/export/cross-source/nonlinear-aging-waves.tsv')} download="nonlinear-aging-waves.tsv">nonlinear-aging-waves.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Human centenarian plasma proteome (SWISS100 / Delhaes 2026)</th>
+        <td>78 HALO aging plasma proteins quantified across Swiss Centenarians (100+ y), hospitalized Geriatric (80-90 y), and Healthy adults (30-60 y) (Aging Cell 2026, Zenodo 10.5281/zenodo.18403090, CC BY 4.0): 22 youth-preserved centenarian proteins (IL1A, IL1RN, DPP4, EIF4EBP1, IKBKG), 39 shared geriatric aging markers (GDF15, IL6, PLA2G2A), and 5 centenarian-extreme shifts.</td>
+        <td><a href={isPages ? sitePath('data/centenarian-proteome.tsv') : sitePath('api/v1/export/cross-source/centenarian-proteome.tsv')} download="centenarian-proteome.tsv">centenarian-proteome.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

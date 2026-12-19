@@ -829,6 +829,42 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         if sic
         else None
     )
+    aw = prof.get("aging_wave")
+    if aw:
+        wave_lbl = {
+            "both_44_and_60": "both Age ~44 (Crest 1) and Age ~60 (Crest 2) nonlinear waves",
+            "crest_44_only": "Age ~44 mid-life nonlinear wave (Crest 1 only)",
+            "crest_60_only": "Age ~60 late-life nonlinear wave (Crest 2 only)",
+            "clustered_only": "longitudinal nonlinear trajectory cluster",
+        }.get(aw["wave_class"], aw["wave_class"])
+        pat_lbl = {
+            "rapid_rise_60": "rapid rise after age ~55-60",
+            "rapid_drop_60": "rapid drop after age ~60",
+            "rise_to_50_decline_56": "rise to age 50 then decline to 56",
+        }.get(aw["trajectory_pattern"], "")
+        cl_txt = f"Cluster {aw['primary_cluster']}" if aw.get("primary_cluster") else "Crest pathway"
+        if pat_lbl:
+            cl_txt += f" ({pat_lbl})"
+        aging_wave_note = f"Shen 2024 Nature Aging: {wave_lbl}; {cl_txt}."
+    else:
+        aging_wave_note = None
+    cp = prof.get("centenarian_proteome")
+    if cp:
+        c_lbl = {
+            "youth_preserved": "youth-preserved in 100+y centenarians vs. hospitalized 80-90y geriatric patients",
+            "shared_geriatric_aging": "shared chronological aging shift in both 80-90y geriatric and 100+y centenarians",
+            "centenarian_extreme": "further shifted in 100+y centenarians beyond 80-90y geriatric levels",
+            "centenarian_only": "centenarian-specific plasma shift",
+            "age_invariant": "age-invariant across healthy, geriatric, and centenarian cohorts",
+        }.get(cp["centenarian_class"], cp["centenarian_class"])
+        rep_txt = " [replicated across 3 sites]" if cp.get("replicated_3sites") else ""
+        centenarian_note = (
+            f"SWISS100 centenarian plasma proteome (Delhaes 2026 Aging Cell): {c_lbl} "
+            f"(Geriatric vs Healthy {cp['gh_log2fc']:+.2f}, Centenarian vs Healthy {cp['ch_log2fc']:+.2f}, "
+            f"Centenarian vs Geriatric {cp['cg_log2fc']:+.2f} log2FC){rep_txt}."
+        )
+    else:
+        centenarian_note = None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -879,6 +915,8 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "human_intervention_note": human_intervention_note,
         "senepy_note": senepy_note,
         "sc_immune_clock_note": sc_immune_clock_note,
+        "aging_wave_note": aging_wave_note,
+        "centenarian_note": centenarian_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

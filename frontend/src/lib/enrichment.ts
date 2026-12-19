@@ -170,6 +170,7 @@ export interface GeneSetEnrichment {
   process_enrichment: EnrichmentRow[];
   organ_enrichment: EnrichmentRow[];
   human_intervention_alignment?: HumanInterventionOverlap[];
+  single_cell_and_wave_enrichment?: EnrichmentRow[];
   switchpoint_reactions: SwitchpointHit[];
   gap_candidates_hit: GapCandidate[];
   internal_causal_edges: CausalInteraction[];
@@ -930,6 +931,38 @@ export function computeGeneSetEnrichment(
     };
   });
 
+  const scWaveRaw: EnrichmentRow[] = (
+    [
+      ['senepy_universal', 'Universal human single-cell senescence (SenePy 2025)', (p: GeneProfile) => Boolean(p.senepy?.universal_human)],
+      ['senepy_hippocampus', 'Human hippocampus senescent cells (SenePy 2025)', (p: GeneProfile) => Boolean(p.senepy?.hippocampus_senescent)],
+      ['senepy_multi_tissue', 'Multi-tissue in-vivo senescence (SenePy 2025)', (p: GeneProfile) => (p.senepy?.tissue_count ?? 0) >= 2],
+      ['sc_immune_multi', 'Multi-lineage single-cell immune clocks (Li 2025)', (p: GeneProfile) => (p.sc_immune_clock?.lineage_count ?? 0) >= 2],
+      ['sc_immune_divergent', 'Lineage-divergent immune clock genes (Li 2025)', (p: GeneProfile) => p.sc_immune_clock?.direction === 'lineage_divergent'],
+      ['shen_crest_44', 'Age ~44 mid-life aging wave (Shen 2024 Crest 1)', (p: GeneProfile) => Boolean(p.aging_wave?.crest_44)],
+      ['shen_crest_60', 'Age ~60 late-life aging wave (Shen 2024 Crest 2)', (p: GeneProfile) => Boolean(p.aging_wave?.crest_60)],
+      ['shen_rapid_rise_60', 'Age-60 rapid-rise clusters 2 & 5 (Shen 2024)', (p: GeneProfile) => p.aging_wave?.trajectory_pattern === 'rapid_rise_60'],
+      ['centenarian_youth', 'Youth-preserved in 100+y centenarians (SWISS100)', (p: GeneProfile) => p.centenarian_proteome?.centenarian_class === 'youth_preserved'],
+    ] as const
+  ).map(([id, name, cond]) => {
+    const bg = Object.entries(profiles).filter(([, p]) => cond(p)).map(([e]) => e);
+    const ov = bg.filter(e => matchedEntrez.has(e));
+    const expected = universe > 0 ? (qSize * bg.length) / universe : 0;
+    return {
+      id,
+      name,
+      overlap: ov.length,
+      background: bg.length,
+      fold_enrichment: expected > 0 ? ov.length / expected : 0,
+      p_value: fisherRightTail(ov.length, bg.length, qSize, universe),
+      fdr: 1,
+      genes: ov.map(e => profiles[e].symbol).sort().slice(0, 12),
+    };
+  });
+  const scWaveFdrs = benjaminiHochberg(scWaveRaw.map(r => r.p_value));
+  const singleCellAndWaveEnrichment = scWaveRaw
+    .map((r, i) => ({ ...r, fdr: scWaveFdrs[i] }))
+    .sort((a, b) => a.p_value - b.p_value || b.overlap - a.overlap || a.id.localeCompare(b.id));
+
   return {
     background: {
       universe_size: universe,
@@ -944,6 +977,7 @@ export function computeGeneSetEnrichment(
     process_enrichment: processEnrichment,
     organ_enrichment: organEnrichment,
     human_intervention_alignment: humanInterventionAlignment,
+    single_cell_and_wave_enrichment: singleCellAndWaveEnrichment,
     switchpoint_reactions: switchpointsHit.slice(0, 30),
     gap_candidates_hit: gapHits,
     internal_causal_edges: internalCausal,
@@ -1637,6 +1671,46 @@ export function computeMultiOmicEnrichment(
       id: 'clinical_non_essential',
       name: 'Clinical-stage DepMap non-essential drug targets (Open Targets)',
       test: p => Boolean(p.clinical && p.clinical.clinical_drug_count > 0 && p.clinical.is_essential === false),
+    },
+    {
+      id: 'senepy_universal',
+      name: 'Universal human single-cell senescence (SenePy 2025)',
+      test: p => Boolean(p.senepy?.universal_human),
+    },
+    {
+      id: 'senepy_hippocampus',
+      name: 'Human hippocampus senescent cells (SenePy 2025)',
+      test: p => Boolean(p.senepy?.hippocampus_senescent),
+    },
+    {
+      id: 'sc_immune_multi',
+      name: 'Multi-lineage single-cell immune clocks (Li 2025)',
+      test: p => (p.sc_immune_clock?.lineage_count ?? 0) >= 2,
+    },
+    {
+      id: 'sc_immune_divergent',
+      name: 'Lineage-divergent immune clock genes (Li 2025)',
+      test: p => p.sc_immune_clock?.direction === 'lineage_divergent',
+    },
+    {
+      id: 'shen_crest_44',
+      name: 'Age ~44 mid-life aging wave (Shen 2024 Crest 1)',
+      test: p => Boolean(p.aging_wave?.crest_44),
+    },
+    {
+      id: 'shen_crest_60',
+      name: 'Age ~60 late-life aging wave (Shen 2024 Crest 2)',
+      test: p => Boolean(p.aging_wave?.crest_60),
+    },
+    {
+      id: 'shen_rapid_rise_60',
+      name: 'Age-60 rapid-rise clusters 2 & 5 (Shen 2024)',
+      test: p => p.aging_wave?.trajectory_pattern === 'rapid_rise_60',
+    },
+    {
+      id: 'centenarian_youth',
+      name: 'Youth-preserved in 100+y centenarians (SWISS100)',
+      test: p => p.centenarian_proteome?.centenarian_class === 'youth_preserved',
     },
   ];
 

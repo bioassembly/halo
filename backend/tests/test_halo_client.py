@@ -119,3 +119,13 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert cli_main(["--data-dir", str(out), "regimens", "--goal", "brain_cns", "--limit", "3"]) == 0
     reg_out = capsys.readouterr().out
     assert "Optimal 2-drug clinical regimens [goal=brain_cns" in reg_out and "bbb_brain=yes" in reg_out
+
+    assert "nonlinear_aging_waves" in client.sources()
+    assert "centenarian_proteome" in client.sources()
+    assert len(client.table("nonlinear-aging-waves")) == 668
+    assert len(client.table("centenarian-proteome")) == 78
+    assert len(client.query_targets(aging_wave="crest_60_only")) == 68
+    assert len(client.query_targets(centenarian="youth_preserved")) == 22
+    assert cli_main(["--data-dir", str(out), "risk-check", "IL1A"]) == 0
+    il1a_out = capsys.readouterr().out
+    assert "Nonlinear aging wave:" in il1a_out and "Centenarian proteome:" in il1a_out

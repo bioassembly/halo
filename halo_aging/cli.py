@@ -48,6 +48,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_query.add_argument("--methylation", default="")
     p_query.add_argument("--pqtl", default="")
     p_query.add_argument("--perturbseq", default="")
+    p_query.add_argument("--senepy", default="")
+    p_query.add_argument("--interventions", default="")
+    p_query.add_argument("--sc-immune", default="")
+    p_query.add_argument("--aging-wave", default="")
+    p_query.add_argument("--centenarian", default="")
     p_query.add_argument("--limit", type=int, default=25)
 
     p_table = sub.add_parser("table", help="Preview rows from any of HALO's RO-Crate TSV tables.")
@@ -154,6 +159,11 @@ def main(argv: list[str] | None = None) -> int:
             methylation=args.methylation,
             pqtl=args.pqtl,
             perturbseq=args.perturbseq,
+            senepy=args.senepy,
+            interventions=args.interventions,
+            sc_immune=args.sc_immune,
+            aging_wave=args.aging_wave,
+            centenarian=args.centenarian,
         )
         shown = rows[: max(1, args.limit)]
         if args.as_json:
@@ -208,6 +218,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Single-cell senescence: {bp['senepy_note']}")
             if bp.get("sc_immune_clock_note"):
                 print(f"    Single-cell immune clock: {bp['sc_immune_clock_note']}")
+            if bp.get("aging_wave_note"):
+                print(f"    Nonlinear aging wave: {bp['aging_wave_note']}")
+            if bp.get("centenarian_note"):
+                print(f"    Centenarian proteome: {bp['centenarian_note']}")
         return 0
 
     if args.command == "organ-balance":

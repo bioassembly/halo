@@ -1281,6 +1281,16 @@ export default function EntityIsland() {
                   <strong>Single-cell human immune aging clock (Li 2025 Nature Aging):</strong> {stressResult.blueprint.sc_immune_clock_note}
                 </p>
               )}
+              {stressResult.blueprint.aging_wave_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#f0f4ff', borderColor: '#c7d2fe', color: '#312e81' }}>
+                  <strong>Nonlinear aging wave timing (Shen 2024 Nature Aging):</strong> {stressResult.blueprint.aging_wave_note}
+                </p>
+              )}
+              {stressResult.blueprint.centenarian_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#ecfdf5', borderColor: '#a7f3d0', color: '#065f46' }}>
+                  <strong>Human centenarian plasma proteome (SWISS100 / Delhaes 2026):</strong> {stressResult.blueprint.centenarian_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

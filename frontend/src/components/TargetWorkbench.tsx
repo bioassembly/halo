@@ -68,6 +68,8 @@ interface FilterState {
   senepy: '' | 'any' | 'universal' | 'hippocampus' | 'multi_tissue';
   interventions: '' | 'metamex_tr' | 'metamex_in' | 'reverses_muscle_aging' | 'mptr_oskm';
   scImmune: '' | 'any' | 'multi_lineage' | 'accelerates' | 'youthful' | 'divergent';
+  agingWave: '' | 'any' | 'crest_44' | 'crest_60' | 'crest_44_only' | 'crest_60_only' | 'both_crests' | 'rapid_rise_60' | 'rapid_drop_60';
+  centenarian: '' | 'any' | 'youth_preserved' | 'shared_geriatric_aging' | 'centenarian_extreme' | 'replicated_3sites';
   sort: SortKey;
 }
 
@@ -107,6 +109,8 @@ const defaultFilters: FilterState = {
   senepy: '',
   interventions: '',
   scImmune: '',
+  agingWave: '',
+  centenarian: '',
   sort: 'layers',
 };
 
@@ -202,6 +206,8 @@ export default function TargetWorkbench() {
     const spParam = params.get('senepy')?.trim();
     const ivParam = params.get('interventions')?.trim();
     const sicParam = params.get('sc_immune')?.trim();
+    const awParam = params.get('aging_wave')?.trim();
+    const cpParam = params.get('centenarian')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -298,6 +304,19 @@ export default function TargetWorkbench() {
     ) {
       patch.scImmune = sicParam;
     }
+    if (
+      awParam === 'any' || awParam === 'crest_44' || awParam === 'crest_60'
+      || awParam === 'crest_44_only' || awParam === 'crest_60_only' || awParam === 'both_crests'
+      || awParam === 'rapid_rise_60' || awParam === 'rapid_drop_60'
+    ) {
+      patch.agingWave = awParam;
+    }
+    if (
+      cpParam === 'any' || cpParam === 'youth_preserved' || cpParam === 'shared_geriatric_aging'
+      || cpParam === 'centenarian_extreme' || cpParam === 'replicated_3sites'
+    ) {
+      patch.centenarian = cpParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -326,6 +345,8 @@ export default function TargetWorkbench() {
         senepy: next.senepy,
         interventions: next.interventions,
         sc_immune: next.scImmune,
+        aging_wave: next.agingWave,
+        centenarian: next.centenarian,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -500,6 +521,21 @@ export default function TargetWorkbench() {
       if (filters.scImmune === 'accelerates' && sic?.direction !== 'accelerates_immune_age') return false;
       if (filters.scImmune === 'youthful' && sic?.direction !== 'youthful_immune') return false;
       if (filters.scImmune === 'divergent' && sic?.direction !== 'lineage_divergent') return false;
+      const aw = row.aging_wave;
+      if (filters.agingWave === 'any' && !aw) return false;
+      if (filters.agingWave === 'crest_44' && !aw?.crest_44) return false;
+      if (filters.agingWave === 'crest_60' && !aw?.crest_60) return false;
+      if (filters.agingWave === 'crest_44_only' && aw?.wave_class !== 'crest_44_only') return false;
+      if (filters.agingWave === 'crest_60_only' && aw?.wave_class !== 'crest_60_only') return false;
+      if (filters.agingWave === 'both_crests' && aw?.wave_class !== 'both_44_and_60') return false;
+      if (filters.agingWave === 'rapid_rise_60' && aw?.trajectory_pattern !== 'rapid_rise_60') return false;
+      if (filters.agingWave === 'rapid_drop_60' && aw?.trajectory_pattern !== 'rapid_drop_60') return false;
+      const cp = row.centenarian_proteome;
+      if (filters.centenarian === 'any' && !cp) return false;
+      if (filters.centenarian === 'youth_preserved' && cp?.centenarian_class !== 'youth_preserved') return false;
+      if (filters.centenarian === 'shared_geriatric_aging' && cp?.centenarian_class !== 'shared_geriatric_aging') return false;
+      if (filters.centenarian === 'centenarian_extreme' && cp?.centenarian_class !== 'centenarian_extreme') return false;
+      if (filters.centenarian === 'replicated_3sites' && !cp?.replicated_3sites) return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -625,6 +661,8 @@ export default function TargetWorkbench() {
     filters.senepy,
     filters.interventions,
     filters.scImmune,
+    filters.agingWave,
+    filters.centenarian,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -663,6 +701,8 @@ export default function TargetWorkbench() {
   if (filters.senepy) activeChips.push({ key: 'sp', label: `SenePy 2025: ${filters.senepy.replaceAll('_', ' ')}`, clear: () => update({ senepy: '' }) });
   if (filters.interventions) activeChips.push({ key: 'iv', label: `Human interventions: ${filters.interventions.replaceAll('_', ' ')}`, clear: () => update({ interventions: '' }) });
   if (filters.scImmune) activeChips.push({ key: 'sic', label: `Single-cell immune clock: ${filters.scImmune.replaceAll('_', ' ')}`, clear: () => update({ scImmune: '' }) });
+  if (filters.agingWave) activeChips.push({ key: 'aw', label: `Aging wave (Shen 2024): ${filters.agingWave.replaceAll('_', ' ')}`, clear: () => update({ agingWave: '' }) });
+  if (filters.centenarian) activeChips.push({ key: 'cp', label: `Centenarians (SWISS100): ${filters.centenarian.replaceAll('_', ' ')}`, clear: () => update({ centenarian: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -935,6 +975,29 @@ export default function TargetWorkbench() {
               <option value="accelerates">Age-accelerating immune weight ({allTargets.filter(r => r.sc_immune_clock?.direction === 'accelerates_immune_age').length})</option>
               <option value="youthful">Youthful immune weight ({allTargets.filter(r => r.sc_immune_clock?.direction === 'youthful_immune').length})</option>
               <option value="divergent">Lineage-divergent across cell types ({allTargets.filter(r => r.sc_immune_clock?.direction === 'lineage_divergent').length})</option>
+            </select>
+          </label>
+          <label>Nonlinear aging waves (Shen 2024)
+            <select value={filters.agingWave} onChange={e => update({ agingWave: e.target.value as FilterState['agingWave'] })}>
+              <option value="">Any aging wave</option>
+              <option value="any">In Shen 2024 waves / clusters ({allTargets.filter(r => Boolean(r.aging_wave)).length})</option>
+              <option value="crest_44">Age ~44 mid-life Crest 1 ({allTargets.filter(r => Boolean(r.aging_wave?.crest_44)).length})</option>
+              <option value="crest_60">Age ~60 late-life Crest 2 ({allTargets.filter(r => Boolean(r.aging_wave?.crest_60)).length})</option>
+              <option value="crest_44_only">Age ~44 only ({allTargets.filter(r => r.aging_wave?.wave_class === 'crest_44_only').length})</option>
+              <option value="crest_60_only">Age ~60 only ({allTargets.filter(r => r.aging_wave?.wave_class === 'crest_60_only').length})</option>
+              <option value="both_crests">Both Age ~44 &amp; ~60 ({allTargets.filter(r => r.aging_wave?.wave_class === 'both_44_and_60').length})</option>
+              <option value="rapid_rise_60">Rapid rise after age 60 (Clusters 2 &amp; 5, {allTargets.filter(r => r.aging_wave?.trajectory_pattern === 'rapid_rise_60').length})</option>
+              <option value="rapid_drop_60">Rapid drop after age 60 (Cluster 4, {allTargets.filter(r => r.aging_wave?.trajectory_pattern === 'rapid_drop_60').length})</option>
+            </select>
+          </label>
+          <label>Centenarian plasma (SWISS100)
+            <select value={filters.centenarian} onChange={e => update({ centenarian: e.target.value as FilterState['centenarian'] })}>
+              <option value="">Any centenarian status</option>
+              <option value="any">Quantified in SWISS100 ({allTargets.filter(r => Boolean(r.centenarian_proteome)).length})</option>
+              <option value="youth_preserved">Youth-preserved in 100+y centenarians ({allTargets.filter(r => r.centenarian_proteome?.centenarian_class === 'youth_preserved').length})</option>
+              <option value="shared_geriatric_aging">Shared geriatric aging ({allTargets.filter(r => r.centenarian_proteome?.centenarian_class === 'shared_geriatric_aging').length})</option>
+              <option value="centenarian_extreme">Centenarian-extreme shift ({allTargets.filter(r => r.centenarian_proteome?.centenarian_class === 'centenarian_extreme').length})</option>
+              <option value="replicated_3sites">Replicated across 3 Swiss sites ({allTargets.filter(r => Boolean(r.centenarian_proteome?.replicated_3sites)).length})</option>
             </select>
           </label>
         </div>

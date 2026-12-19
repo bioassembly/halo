@@ -56,6 +56,8 @@ CROSS_SOURCE_TABLES = (
     "senepy-single-cell",
     "drug-bbb-permeability",
     "sc-immune-clocks",
+    "nonlinear-aging-waves",
+    "centenarian-proteome",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1374,6 +1376,66 @@ def _sc_immune_clocks_data() -> tuple[dict[str, dict], list[dict]]:
     return by_entrez, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _nonlinear_aging_waves_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Shen et al. (Nature Aging 2024, CC BY 4.0) nonlinear aging waves (Age ~44 & ~60)."""
+    manifest = source_manifest()
+    meta = manifest.get("nonlinear_aging_waves")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        if not entrez:
+            continue
+        prim_cl = int(row["primary_cluster"]) if (row.get("primary_cluster") or "").strip() else None
+        prim_mem = round(float(row["primary_membership"]), 3) if (row.get("primary_membership") or "").strip() else None
+        by_entrez[entrez] = {
+            "omics_layers": [x for x in (row.get("omics_layers") or "").split("|") if x],
+            "primary_cluster": prim_cl,
+            "primary_membership": prim_mem,
+            "all_clusters": [x for x in (row.get("all_clusters") or "").split("|") if x],
+            "trajectory_pattern": row["trajectory_pattern"],
+            "crest_44": row.get("crest_44") == "YES",
+            "crest_60": row.get("crest_60") == "YES",
+            "wave_class": row["wave_class"],
+        }
+    return by_entrez, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _centenarian_proteome_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load SWISS100 centenarian plasma proteome (Delhaes et al., Aging Cell 2026, CC BY 4.0)."""
+    manifest = source_manifest()
+    meta = manifest.get("centenarian_proteome")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        if not entrez:
+            continue
+        by_entrez[entrez] = {
+            "olink_assay": row["olink_assay"],
+            "uniprot_id": row["uniprot_id"],
+            "panel": row["panel"],
+            "gh_log2fc": round(float(row["gh_log2fc"]), 3),
+            "gh_padj": float(row["gh_padj"]),
+            "gh_sig": row.get("gh_sig") == "YES",
+            "ch_log2fc": round(float(row["ch_log2fc"]), 3),
+            "ch_padj": float(row["ch_padj"]),
+            "ch_sig": row.get("ch_sig") == "YES",
+            "cg_log2fc": round(float(row["cg_log2fc"]), 3),
+            "cg_padj": float(row["cg_padj"]),
+            "cg_sig": row.get("cg_sig") == "YES",
+            "replicated_3sites": row.get("replicated_3sites") == "YES",
+            "centenarian_class": row["centenarian_class"],
+        }
+    return by_entrez, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2091,6 +2153,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     senepy_map, senepy_raw = _senepy_single_cell_data()
     drug_bbb_map, _ = _drug_bbb_data()
     sc_immune_map, sc_immune_raw = _sc_immune_clocks_data()
+    aging_wave_map, aging_wave_raw = _nonlinear_aging_waves_data()
+    centenarian_map, centenarian_raw = _centenarian_proteome_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2191,6 +2255,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         )
         prof["senepy"] = senepy_map.get(entrez)
         prof["sc_immune_clock"] = sc_immune_map.get(entrez)
+        prof["aging_wave"] = aging_wave_map.get(entrez)
+        prof["centenarian_proteome"] = centenarian_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -2437,6 +2503,25 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "accelerates": sum(1 for v in sc_immune_map.values() if v["direction"] == "accelerates_immune_age"),
                 "youthful": sum(1 for v in sc_immune_map.values() if v["direction"] == "youthful_immune"),
                 "divergent": sum(1 for v in sc_immune_map.values() if v["direction"] == "lineage_divergent"),
+            },
+            "nonlinear_aging_waves": {
+                "release": manifest["nonlinear_aging_waves"]["build"],
+                "license": manifest["nonlinear_aging_waves"]["license"],
+                "genes": len(aging_wave_raw),
+                "crest_44": sum(1 for v in aging_wave_map.values() if v["crest_44"]),
+                "crest_60": sum(1 for v in aging_wave_map.values() if v["crest_60"]),
+                "both_crests": sum(1 for v in aging_wave_map.values() if v["wave_class"] == "both_44_and_60"),
+                "rapid_rise_60": sum(1 for v in aging_wave_map.values() if v["trajectory_pattern"] == "rapid_rise_60"),
+                "rapid_drop_60": sum(1 for v in aging_wave_map.values() if v["trajectory_pattern"] == "rapid_drop_60"),
+            },
+            "centenarian_proteome": {
+                "release": manifest["centenarian_proteome"]["build"],
+                "license": manifest["centenarian_proteome"]["license"],
+                "genes": len(centenarian_raw),
+                "youth_preserved": sum(1 for v in centenarian_map.values() if v["centenarian_class"] == "youth_preserved"),
+                "shared_geriatric_aging": sum(1 for v in centenarian_map.values() if v["centenarian_class"] == "shared_geriatric_aging"),
+                "centenarian_extreme": sum(1 for v in centenarian_map.values() if v["centenarian_class"] == "centenarian_extreme"),
+                "replicated_3sites": sum(1 for v in centenarian_map.values() if v["replicated_3sites"]),
             },
         },
         "processes": processes,
@@ -3156,6 +3241,39 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
             "genes": ov_syms[:12],
         })
 
+    # 11. Single-cell senescence (SenePy 2025), immune clocks (Li 2025), aging waves (Shen 2024) & centenarians (SWISS100)
+    sc_wave_raw = []
+    for sw_id, sw_label, sw_cond in (
+        ("senepy_universal", "Universal human single-cell senescence (SenePy 2025)", lambda p: bool((p.get("senepy") or {}).get("universal_human"))),
+        ("senepy_hippocampus", "Human hippocampus senescent cells (SenePy 2025)", lambda p: bool((p.get("senepy") or {}).get("hippocampus_senescent"))),
+        ("senepy_multi_tissue", "Multi-tissue in-vivo senescence (SenePy 2025)", lambda p: ((p.get("senepy") or {}).get("tissue_count") or 0) >= 2),
+        ("sc_immune_multi", "Multi-lineage single-cell immune clocks (Li 2025)", lambda p: ((p.get("sc_immune_clock") or {}).get("lineage_count") or 0) >= 2),
+        ("sc_immune_divergent", "Lineage-divergent immune clock genes (Li 2025)", lambda p: (p.get("sc_immune_clock") or {}).get("direction") == "lineage_divergent"),
+        ("shen_crest_44", "Age ~44 mid-life aging wave (Shen 2024 Crest 1)", lambda p: bool((p.get("aging_wave") or {}).get("crest_44"))),
+        ("shen_crest_60", "Age ~60 late-life aging wave (Shen 2024 Crest 2)", lambda p: bool((p.get("aging_wave") or {}).get("crest_60"))),
+        ("shen_rapid_rise_60", "Age-60 rapid-rise clusters 2 & 5 (Shen 2024)", lambda p: (p.get("aging_wave") or {}).get("trajectory_pattern") == "rapid_rise_60"),
+        ("centenarian_youth", "Youth-preserved in 100+y centenarians (SWISS100)", lambda p: (p.get("centenarian_proteome") or {}).get("centenarian_class") == "youth_preserved"),
+    ):
+        bg_set = {e for e, p in profiles.items() if sw_cond(p)}
+        ov_ids = matched_entrez & bg_set
+        ov_syms = sorted(profiles[e]["symbol"] for e in ov_ids)
+        pv = _fisher_right_tail(len(ov_ids), len(bg_set), q_size, universe)
+        expected = round(q_size * len(bg_set) / universe, 2) if universe else 0.0
+        sc_wave_raw.append({
+            "id": sw_id,
+            "label": sw_label,
+            "overlap": len(ov_ids),
+            "background": len(bg_set),
+            "expected": expected,
+            "fold_enrichment": round(len(ov_ids) / expected, 2) if expected > 0 else 0.0,
+            "p_value": round(pv, 8),
+            "genes": ov_syms[:12],
+        })
+    sw_fdrs = _bh_fdr([r["p_value"] for r in sc_wave_raw])
+    for row, fdr in zip(sc_wave_raw, sw_fdrs):
+        row["fdr"] = round(fdr, 8)
+    sc_wave_raw.sort(key=lambda r: (r["p_value"], -r["overlap"], r["id"]))
+
     return {
         "background": {
             "universe_size": universe,
@@ -3171,6 +3289,7 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         "process_enrichment": process_enrichment,
         "organ_enrichment": organ_enrichment,
         "human_intervention_alignment": human_intervention_alignment,
+        "single_cell_and_wave_enrichment": sc_wave_raw,
         "switchpoint_reactions": switchpoints_hit[:30],
         "gap_candidates_hit": gap_hits,
         "internal_causal_edges": internal_causal,
@@ -4078,6 +4197,31 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["dominant_lineage"], r["dominant_coef"], r["b_coef"], r["nk_coef"],
                 r["mono_coef"], r["cd8t_coef"], r["cd4t_coef"],
             ])
+    elif table == "nonlinear-aging-waves":
+        _, raw_rows = _nonlinear_aging_waves_data()
+        writer.writerow([
+            "entrez", "symbol", "omics_layers", "primary_cluster", "primary_membership",
+            "all_clusters", "trajectory_pattern", "crest_44", "crest_60", "wave_class",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["entrez"], r["symbol"], r["omics_layers"], r["primary_cluster"],
+                r["primary_membership"], r["all_clusters"], r["trajectory_pattern"],
+                r["crest_44"], r["crest_60"], r["wave_class"],
+            ])
+    elif table == "centenarian-proteome":
+        _, raw_rows = _centenarian_proteome_data()
+        writer.writerow([
+            "entrez", "symbol", "olink_assay", "uniprot_id", "panel",
+            "gh_log2fc", "gh_padj", "gh_sig", "ch_log2fc", "ch_padj", "ch_sig",
+            "cg_log2fc", "cg_padj", "cg_sig", "replicated_3sites", "centenarian_class",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["entrez"], r["symbol"], r["olink_assay"], r["uniprot_id"], r["panel"],
+                r["gh_log2fc"], r["gh_padj"], r["gh_sig"], r["ch_log2fc"], r["ch_padj"], r["ch_sig"],
+                r["cg_log2fc"], r["cg_padj"], r["cg_sig"], r["replicated_3sites"], r["centenarian_class"],
+            ])
     return buf.getvalue()
 
 
@@ -4119,6 +4263,8 @@ def filter_targets(
     senepy: str = "",
     interventions: str = "",
     sc_immune: str = "",
+    aging_wave: str = "",
+    centenarian: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -4373,6 +4519,34 @@ def filter_targets(
         if sc_immune == "youthful" and not (sic and sic["direction"] == "youthful_immune"):
             continue
         if sc_immune == "divergent" and not (sic and sic["direction"] == "lineage_divergent"):
+            continue
+        aw = prof.get("aging_wave")
+        if aging_wave == "any" and not aw:
+            continue
+        if aging_wave == "crest_44" and not (aw and aw["crest_44"]):
+            continue
+        if aging_wave == "crest_60" and not (aw and aw["crest_60"]):
+            continue
+        if aging_wave == "crest_44_only" and not (aw and aw["wave_class"] == "crest_44_only"):
+            continue
+        if aging_wave == "crest_60_only" and not (aw and aw["wave_class"] == "crest_60_only"):
+            continue
+        if aging_wave == "both_crests" and not (aw and aw["wave_class"] == "both_44_and_60"):
+            continue
+        if aging_wave == "rapid_rise_60" and not (aw and aw["trajectory_pattern"] == "rapid_rise_60"):
+            continue
+        if aging_wave == "rapid_drop_60" and not (aw and aw["trajectory_pattern"] == "rapid_drop_60"):
+            continue
+        cp = prof.get("centenarian_proteome")
+        if centenarian == "any" and not cp:
+            continue
+        if centenarian == "youth_preserved" and not (cp and cp["centenarian_class"] == "youth_preserved"):
+            continue
+        if centenarian == "shared_geriatric_aging" and not (cp and cp["centenarian_class"] == "shared_geriatric_aging"):
+            continue
+        if centenarian == "centenarian_extreme" and not (cp and cp["centenarian_class"] == "centenarian_extreme"):
+            continue
+        if centenarian == "replicated_3sites" and not (cp and cp["replicated_3sites"]):
             continue
         if needle and not any(
             needle in str(val).casefold()
@@ -6783,12 +6957,14 @@ def enrich_bidirectional_signature(
             "senescence": up_enr["senescence_enrichment"],
             "processes": [r for r in up_enr["process_enrichment"] if r["overlap"] > 0],
             "organs": [r for r in up_enr["organ_enrichment"] if r["overlap"] > 0],
+            "single_cell_waves": [r for r in up_enr["single_cell_and_wave_enrichment"] if r["overlap"] > 0],
             "senmayo_matched": up_enr["senmayo_benchmark"]["total_matched"],
         },
         "down_enrichment": {
             "senescence": down_enr["senescence_enrichment"],
             "processes": [r for r in down_enr["process_enrichment"] if r["overlap"] > 0],
             "organs": [r for r in down_enr["organ_enrichment"] if r["overlap"] > 0],
+            "single_cell_waves": [r for r in down_enr["single_cell_and_wave_enrichment"] if r["overlap"] > 0],
             "senmayo_matched": down_enr["senmayo_benchmark"]["total_matched"],
         },
         "reversing_compounds": _slice_compound_hits(reversing_compounds, 30, 20),

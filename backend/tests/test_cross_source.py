@@ -133,6 +133,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "senepy-single-cell": 876,
         "drug-bbb-permeability": 285,
         "sc-immune-clocks": 206,
+        "nonlinear-aging-waves": 668,
+        "centenarian-proteome": 78,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -1217,3 +1219,23 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
             assert all(r["bbb_brain_covered"] for r in reg["regimens"])
         if g == "whole_body":
             assert all(len(r["combined_aggravates"]) == 0 for r in reg["regimens"])
+
+    # Shen 2024 nonlinear aging waves (Age ~44 & ~60) + SWISS100 centenarian plasma proteome + single-cell/wave enrichment
+    assert cs["sources"]["nonlinear_aging_waves"]["genes"] == 668
+    assert cs["sources"]["nonlinear_aging_waves"]["crest_44"] == 469
+    assert cs["sources"]["nonlinear_aging_waves"]["crest_60"] == 280
+    assert cs["sources"]["centenarian_proteome"]["genes"] == 78
+    assert cs["sources"]["centenarian_proteome"]["youth_preserved"] == 22
+    t_c60 = client.get("/api/v1/targets", params={"aging_wave": "crest_60_only", "limit": 100}).json()
+    assert t_c60["total"] == 68 and any(r["symbol"] == "MTOR" for r in t_c60["rows"])
+    t_yp = client.get("/api/v1/targets", params={"centenarian": "youth_preserved", "limit": 50}).json()
+    assert t_yp["total"] == 22 and {"IL1A", "DPP4", "IL1RN"} <= {r["symbol"] for r in t_yp["rows"]}
+    il1a_rc = client.get("/api/v1/targets/IL1A/risk-check", params={"action": "inhibit"}).json()
+    assert "Shen 2024" in (il1a_rc["blueprint"]["aging_wave_note"] or "")
+    assert "SWISS100" in (il1a_rc["blueprint"]["centenarian_note"] or "")
+    enr_sw = client.post(
+        "/api/v1/enrich",
+        json={"genes": ["IL6", "IL1A", "IL1B", "MMP9", "CDKN1A", "DPP4", "IL1RN", "MIF", "AKR1B1", "GDF15", "TNF"]},
+    ).json()
+    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 9
+    assert any(r["id"] == "centenarian_youth" and r["overlap"] == 3 and r["fdr"] < 0.05 for r in enr_sw["single_cell_and_wave_enrichment"])

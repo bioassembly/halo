@@ -62,6 +62,8 @@ export interface StressTestBlueprint {
   human_intervention_note?: string | null;
   senepy_note?: string | null;
   sc_immune_clock_note?: string | null;
+  aging_wave_note?: string | null;
+  centenarian_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -841,6 +843,40 @@ export function computeTargetStressTest(
   const scImmuneClockNote = sic
     ? `Li 2025 Nature Aging single-cell immune clock: ${sic.direction.replaceAll('_', ' ')} across ${sic.lineage_count} human immune lineage(s) (${Object.entries(sic.weights).map(([k, v]) => `${k} ${v >= 0 ? '+' : ''}${v.toFixed(2)}`).join(', ')}).`
     : null;
+  const aw = prof.aging_wave;
+  let agingWaveNote: string | null = null;
+  if (aw) {
+    const waveMap: Record<string, string> = {
+      both_44_and_60: 'both Age ~44 (Crest 1) and Age ~60 (Crest 2) nonlinear waves',
+      crest_44_only: 'Age ~44 mid-life nonlinear wave (Crest 1 only)',
+      crest_60_only: 'Age ~60 late-life nonlinear wave (Crest 2 only)',
+      clustered_only: 'longitudinal nonlinear trajectory cluster',
+    };
+    const patMap: Record<string, string> = {
+      rapid_rise_60: 'rapid rise after age ~55-60',
+      rapid_drop_60: 'rapid drop after age ~60',
+      rise_to_50_decline_56: 'rise to age 50 then decline to 56',
+    };
+    const wLbl = waveMap[aw.wave_class] ?? aw.wave_class;
+    const pLbl = patMap[aw.trajectory_pattern] ?? '';
+    const clTxt = `${aw.primary_cluster != null ? `Cluster ${aw.primary_cluster}` : 'Crest pathway'}${pLbl ? ` (${pLbl})` : ''}`;
+    agingWaveNote = `Shen 2024 Nature Aging: ${wLbl}; ${clTxt}.`;
+  }
+  const cp = prof.centenarian_proteome;
+  let centenarianNote: string | null = null;
+  if (cp) {
+    const cMap: Record<string, string> = {
+      youth_preserved: 'youth-preserved in 100+y centenarians vs. hospitalized 80-90y geriatric patients',
+      shared_geriatric_aging: 'shared chronological aging shift in both 80-90y geriatric and 100+y centenarians',
+      centenarian_extreme: 'further shifted in 100+y centenarians beyond 80-90y geriatric levels',
+      centenarian_only: 'centenarian-specific plasma shift',
+      age_invariant: 'age-invariant across healthy, geriatric, and centenarian cohorts',
+    };
+    const cLbl = cMap[cp.centenarian_class] ?? cp.centenarian_class;
+    const f2 = (n: number) => `${n >= 0 ? '+' : ''}${n.toFixed(2)}`;
+    const repTxt = cp.replicated_3sites ? ' [replicated across 3 sites]' : '';
+    centenarianNote = `SWISS100 centenarian plasma proteome (Delhaes 2026 Aging Cell): ${cLbl} (Geriatric vs Healthy ${f2(cp.gh_log2fc)}, Centenarian vs Healthy ${f2(cp.ch_log2fc)}, Centenarian vs Geriatric ${f2(cp.cg_log2fc)} log2FC)${repTxt}.`;
+  }
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -885,6 +921,8 @@ export function computeTargetStressTest(
     human_intervention_note: humanInterventionNote,
     senepy_note: senepyNote,
     sc_immune_clock_note: scImmuneClockNote,
+    aging_wave_note: agingWaveNote,
+    centenarian_note: centenarianNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

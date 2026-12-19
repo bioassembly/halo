@@ -222,6 +222,22 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 
 - **Non-oncology chronic-repurposing filter (`non_oncology_only=True`):** Restricting the solver to the **15** non-oncology approved drugs removes oncology-approved compounds (such as `DOXIFLURIDINE` and `ROMIDEPSIN`) and surfaces **`CALCITRIOL + OCTREOTIDE ACETATE`** (5 organs reversed, 0 aggravated, net +22, SASP +1) for whole-body aging and **`BENZYDAMINE + FOSTAMATINIB`** (7 organs reversed, 1 aggravated, net +39, SASP +4, `BBB+` brain covered) for CNS aging.
 
+### 6H. Nonlinear Human Aging Waves (Age ~44 & ~60, Shen 2024) & Extreme-Longevity Centenarian Proteome (SWISS100 / Delhaes 2026)
+
+- **Intervention timing across nonlinear aging waves (Shen et al., *Nature Aging* 2024, DOI `10.1038/s43587-024-00692-2`, CC BY 4.0):** **668 of 1,060 (63.0%)** HALO human aging genes map to longitudinal nonlinear multi-omic trajectories: **469** participate in the **Age ~44 mid-life wave (Crest 1)**, **280** in the **Age ~60 late-life wave (Crest 2)** (**212** in both crests), **201** sit in Fig. 2c rapid-rise-after-60 Clusters 2 & 5 (including `MTOR` and `IL1A`), and **35** sit in rapid-drop-after-60 Cluster 4 (including `TLR2` and `GDF15`). Separating mid-life Crest-1-only targets (e.g. `TLR2`) from late-life Crest-2-only targets (e.g. `MTOR`, `BCL2L1`) informs when in adulthood a geroprotector should be trialed.
+- **Human centenarian plasma proteome (SWISS100; Delhaes et al., *Aging Cell* 2026, DOI `10.1111/acel.70409`, Zenodo `10.5281/zenodo.18403090`, CC BY 4.0):** **78** HALO plasma proteins quantified across Swiss Centenarians (100+y), hospitalized Geriatric patients (80-90y), and Healthy adults (30-60y): **22** are **youth-preserved in centenarians** (shifting sharply in geriatric 80-90y patients yet remaining attenuated or near-healthy in 100-year-olds), **39** show universal chronological aging in both geriatric and centenarian cohorts (including `GDF15`, `IL6`, `PLA2G2A`, `CTGF`, `TNF`), and **5** shift even further in centenarians (`CTSB`, `NOTCH3`, `EFEMP1`, `MCAM`, `LEPR`; **45** of 78 replicate class assignment across 3 Swiss clinical sites). *Methodological note: SWISS100's 80-90y comparator group comprises hospitalized geriatric patients, so youth-preserved signals capture both extreme longevity resilience and avoidance of acute geriatric morbidity.*
+
+| Youth-preserved centenarian protein | Geriatric vs. Healthy (log2FC) | Centenarian vs. Healthy (log2FC) | Centenarian vs. Geriatric (log2FC) | Replicated 3 sites |
+|---|---:|---:|---:|---|
+| **IL1RN** | +1.67 | +0.81 | -0.86 | Yes |
+| **SDC1** | +1.45 | +0.65 | -0.80 | Yes |
+| **EGLN1** | +1.10 | +0.79 | -0.32 | No |
+| **IKBKG** | +1.09 | +0.74 | -0.35 | No |
+| **NADK** | +0.98 | +0.53 | -0.44 | Yes |
+| **EIF4EBP1** | +0.94 | +0.51 | -0.43 | No |
+| **LGALS3** | +0.89 | +0.67 | -0.21 | Yes |
+| **MVK** | +0.77 | +0.34 | -0.43 | No |
+
 ## Reproducing This Report
 
 ```bash

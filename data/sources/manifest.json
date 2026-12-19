@@ -591,5 +591,39 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "206 of 1,060 HALO human aging genes with non-zero elastic-net single-cell immune aging clock coefficients across B cells, NK cells, monocytes, CD8+ T cells, and CD4+ T cells (55 multi-lineage, 85 age-accelerating, 100 youthful, 21 lineage-divergent)."
+  },
+  "nonlinear_aging_waves": {
+    "title": "Nonlinear human multi-omic aging waves (Age ~44 & ~60 crests and longitudinal trajectory clusters)",
+    "publisher": "Nature Aging (Shen et al. 2024; Stanford University)",
+    "build": "Nature Aging 2024",
+    "release_date": "2024-08-14",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s43587-024-00692-2",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs43587-024-00692-2/MediaObjects/43587_2024_692_MOESM3_ESM.xlsx",
+    "file": "nonlinear_aging_waves.tsv",
+    "sha256": "45a7dd183da71b9020024ba34cd352eb1c1526712b7d1b4a852bebf7a151ac2f",
+    "rows": 668,
+    "citation": "Shen et al. (2024), Nonlinear dynamics of multi-omics profiles during human aging (Nature Aging 4:1619-1634)",
+    "doi": "10.1038/s43587-024-00692-2",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "668 of 1,060 HALO human aging genes mapped to longitudinal multi-omic nonlinear trajectory clusters (665 genes across transcriptome, proteomics, and cytokines; Clusters 1-11 including Fig. 2c age-60 rapid-rise Clusters 2/5 and rapid-drop Cluster 4) and published Crest 1 (Age ~44, 469 genes) and Crest 2 (Age ~60, 280 genes; 212 in both crests) pathway sets."
+  },
+  "centenarian_proteome": {
+    "title": "SWISS100 human centenarian plasma proteome (Centenarians vs. Geriatric 80-90y vs. Healthy 30-60y)",
+    "publisher": "Aging Cell / SWISS100 Consortium (Delhaes et al. 2026; University of Geneva)",
+    "build": "Aging Cell 2026 (SWISS100)",
+    "release_date": "2026-01-24",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1111/acel.70409",
+    "archive_url": "https://zenodo.org/records/18403090",
+    "file": "centenarian_proteome.tsv",
+    "sha256": "3f98b2d867ade4d61626f6ebc81055abf2021a92fd4126acaddf26a8b099a7d3",
+    "rows": 78,
+    "citation": "Delhaes et al. (2026), Plasma Proteome Profiling of Centenarians Across Switzerland Reveals Key Youth-Associated Proteins (Aging Cell 25:e70409; Zenodo 10.5281/zenodo.18403090)",
+    "doi": "10.1111/acel.70409",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "78 of 1,060 HALO human aging plasma proteins quantified by Olink Explore across Swiss Centenarians (100+ y), Geriatric hospitalized adults (80-90 y), and Healthy adults (30-60 y) in SWISS100 Table S2 (2 sites) with 3-site replication flags from Table S6: separates youth-preserved centenarian proteins (22, including IL1A, IL1RN, DPP4, EIF4EBP1, IKBKG) from universal geriatric aging markers (39, including GDF15, IL6, PLA2G2A) and centenarian-extreme shifts (5)."
   }
 }

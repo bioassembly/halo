@@ -342,6 +342,12 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.sc_immune_clock_note) {
       lines.push(`- **Single-cell human immune aging clock (Li 2025):** ${bp.sc_immune_clock_note}`);
     }
+    if (bp.aging_wave_note) {
+      lines.push(`- **Nonlinear human aging wave (Shen 2024):** ${bp.aging_wave_note}`);
+    }
+    if (bp.centenarian_note) {
+      lines.push(`- **Centenarian plasma proteome (SWISS100 / Delhaes 2026):** ${bp.centenarian_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,

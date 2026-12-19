@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 34 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Li 2025 single-cell immune aging clocks (5 human lineages), MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 36 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Li 2025 single-cell immune aging clocks (5 human lineages), Shen 2024 Age ~44 & ~60 nonlinear aging waves, SWISS100 human centenarian plasma proteomics, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -28,9 +28,10 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 
 **How to explore it:**
 1. Open the [Atlas](https://bioassembly.github.io/halo/). Each dot is a human gene linked to aging (from GenAge or CellAge).
-2. Use the **`Color genes by`** menu to switch between 12 lenses (opening on *Senescence effect* by default):
+2. Use the **`Color genes by`** menu to switch between 13 lenses (opening on *Senescence effect* by default):
    - *Senescence effect* (induces vs. inhibits cellular senescence, or GenAge only)
    - *In-vivo single-cell senescence (SenePy 2025)* (Universal human senescent, human hippocampus, multi-tissue vs. single-tissue across 45 primary human cell types)
+   - *Nonlinear aging waves (Age 44 & 60, Shen 2024)* (mid-life Age ~44 wave only, late-life Age ~60 wave only, both waves, vs. clustered nonlinear trajectories)
    - *Database coverage* (in GenAge, CellAge, or both)
    - *Clinical druggability* (approved drug, clinical trial, tractable, or not yet drugged)
    - *Blood plasma aging* (increases or decreases in human blood with age)
@@ -144,7 +145,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 34 data sources in plain English
+## 4. All 36 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -175,6 +176,8 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Human CRISPRi Perturb-seq (Replogle 2022) | 793 | Empirical human CRISPRi knockdown transcriptomes across diploid non-cancer RPE1 (235 genes) and genome-wide K562 (558 additional), with empirical SenMayo SASP shifts and 1-hop SIGNOR causal concordance. |
 | NIH GTEx v8 Cross-Tissue Aging DEGs (2021) | 559 | Organ-specific Up/Down human chronological aging signatures across all 10 HALO organs (20-29 vs 30-79 decades; 255 genes, flagging 72 cross-organ discordant genes). |
 | Single-Cell Human Immune Aging Clocks (Li 2025 Nature Aging) | 206 | Elastic-net aging clock weights across 5 circulating human immune lineages (`B`, `NK`, `MONO`, `CD8T`, `CD4T`), flagging 21 lineage-divergent aging genes including `MIF` and `CCND3`. |
+| Nonlinear Human Multi-Omic Aging Waves (Shen 2024 Nature Aging) | 668 | Longitudinal human multi-omic trajectory clusters (201 age-60 rapid-rise, 35 age-60 rapid-drop) plus published Age ~44 Crest 1 (469) and Age ~60 Crest 2 (280) intervention timing waves. |
+| SWISS100 Human Centenarian Plasma Proteome (Delhaes 2026 Aging Cell) | 78 | Olink plasma proteins across 100+y centenarians, hospitalized 80-90y geriatric patients, and 30-60y healthy adults separating 22 youth-preserved centenarian proteins (`IL1A`, `IL1RN`, `DPP4`) from 39 universal geriatric aging markers (`GDF15`, `IL6`). |
 | NIH LINCS L1000 Human Drug Signatures (GEO GSE92742) | 587 | Empirical human cell-line consensus mRNA perturbation signatures matched to 246 clinical drugs, 107 SIGNOR modulators, and 299 DrugAge geroprotectors, with SenMayo SASP suppression and 10-organ GTEx trade-offs. |
 | DNA Methylation Aging & Mortality (Bernabeu 2023, Horvath 2013) | 453 | Epigenome-wide linear and non-linear age CpGs, all-cause mortality CpGs (N=18,413), and Horvath / cAge clock weights. |
 | UniProtKB & AlphaFold DB v6 | 1,057 | Reviewed human protein accessions, 3D AlphaFold structural order (pLDDT), disorder fraction, and experimental PDB counts. |

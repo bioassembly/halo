@@ -14,7 +14,7 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'senescence' | 'senepy' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'interventions' | 'methylation' | 'structure';
+type ColorMode = 'senescence' | 'senepy' | 'aging_waves' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'interventions' | 'methylation' | 'structure';
 
 const colorLegend: Record<ColorMode, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
@@ -29,6 +29,13 @@ const colorLegend: Record<ColorMode, { key: string; label: string; fill: string;
     { key: 'multi-tissue', label: 'Multi-tissue senescent (2+ organs)', fill: '#0f766e', stroke: '#115e59' },
     { key: 'single-tissue', label: 'Single-tissue senescent', fill: '#c08218', stroke: '#895b0d' },
     { key: 'none', label: 'Not in SenePy 45 human cell types', fill: '#dce4e8', stroke: '#9aaab4' },
+  ],
+  aging_waves: [
+    { key: 'both-crests', label: 'Both Age ~44 & ~60 waves', fill: '#7b2cbf', stroke: '#541b85' },
+    { key: 'crest-44', label: 'Age ~44 mid-life wave only', fill: '#2563eb', stroke: '#1d4ed8' },
+    { key: 'crest-60', label: 'Age ~60 late-life wave only', fill: '#c44d34', stroke: '#8f3320' },
+    { key: 'clustered', label: 'Clustered nonlinear (other)', fill: '#c08218', stroke: '#895b0d' },
+    { key: 'none', label: 'Not in Shen 2024 waves', fill: '#dce4e8', stroke: '#9aaab4' },
   ],
   source: [
     { key: 'both', label: 'GenAge and CellAge', fill: '#5e4b8b', stroke: '#413263' },
@@ -117,6 +124,12 @@ function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: nu
       : sp?.hippocampus_senescent ? 'hippocampus'
       : (sp?.tissue_count ?? 0) >= 2 ? 'multi-tissue'
       : sp ? 'single-tissue' : 'none';
+  } else if (mode === 'aging_waves') {
+    const aw = profile.aging_wave;
+    key = aw?.wave_class === 'both_44_and_60' ? 'both-crests'
+      : aw?.wave_class === 'crest_44_only' ? 'crest-44'
+      : aw?.wave_class === 'crest_60_only' ? 'crest-60'
+      : aw ? 'clustered' : 'none';
   } else if (mode === 'source') {
     key = profile.genage_basis && profile.cellage_effect ? 'both'
       : profile.genage_basis ? 'genage-only' : 'cellage-only';
@@ -617,6 +630,7 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
           <select id="network-color-mode" value={colorMode} onChange={e => setColorMode(e.target.value as ColorMode)}>
             <option value="senescence">Senescence effect</option>
             <option value="senepy">In-vivo single-cell senescence (SenePy 2025)</option>
+            <option value="aging_waves">Nonlinear aging waves (Age 44 &amp; 60, Shen 2024)</option>
             <option value="source">Database coverage</option>
             <option value="clinical">Clinical druggability</option>
             <option value="plasma">Blood plasma aging</option>

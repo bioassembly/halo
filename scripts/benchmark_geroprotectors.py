@@ -519,6 +519,22 @@ def run_benchmark() -> dict:
         "senepy_summary": payload["sources"]["senepy_single_cell"],
         "bbb_summary": payload["sources"]["drug_bbb_permeability"],
         "sc_immune_summary": payload["sources"]["sc_immune_clocks"],
+        "aging_wave_summary": payload["sources"]["nonlinear_aging_waves"],
+        "centenarian_summary": payload["sources"]["centenarian_proteome"],
+        "centenarian_youth_exemplars": sorted(
+            [
+                {
+                    "symbol": p["symbol"],
+                    "gh_log2fc": p["centenarian_proteome"]["gh_log2fc"],
+                    "ch_log2fc": p["centenarian_proteome"]["ch_log2fc"],
+                    "cg_log2fc": p["centenarian_proteome"]["cg_log2fc"],
+                    "replicated_3sites": p["centenarian_proteome"]["replicated_3sites"],
+                }
+                for p in profiles
+                if (p.get("centenarian_proteome") or {}).get("centenarian_class") == "youth_preserved"
+            ],
+            key=lambda x: -abs(x["gh_log2fc"]),
+        )[:8],
         "optimal_regimens": {
             goal: optimize_aging_regimens(payload, goal=goal, approved_only=True, exclude_boxed_or_withdrawn=True, limit=5)
             for goal in ("whole_body", "brain_cns", "senomorphic")
@@ -973,6 +989,22 @@ def render_markdown(res: dict) -> str:
             "",
             f"- **Non-oncology chronic-repurposing filter (`non_oncology_only=True`):** Restricting the solver to the **{opt_no['whole_body']['eligible_clinical_drugs']}** non-oncology approved drugs removes oncology-approved compounds (such as `DOXIFLURIDINE` and `ROMIDEPSIN`) and surfaces **`{no_wb['drug_a']['compound']} + {no_wb['drug_b']['compound']}`** ({len(no_wb['combined_reverses'])} organs reversed, 0 aggravated, net {no_wb['combined_net']:+d}, SASP {no_wb['combined_senmayo_net']:+d}) for whole-body aging and **`{no_br['drug_a']['compound']} + {no_br['drug_b']['compound']}`** ({len(no_br['combined_reverses'])} organs reversed, {len(no_br['combined_aggravates'])} aggravated, net {no_br['combined_net']:+d}, SASP {no_br['combined_senmayo_net']:+d}, `BBB+` brain covered) for CNS aging.",
         ])
+    aws = col["aging_wave_summary"]
+    cps = col["centenarian_summary"]
+    lines.extend([
+        "",
+        "### 6H. Nonlinear Human Aging Waves (Age ~44 & ~60, Shen 2024) & Extreme-Longevity Centenarian Proteome (SWISS100 / Delhaes 2026)",
+        "",
+        f"- **Intervention timing across nonlinear aging waves (Shen et al., *Nature Aging* 2024, DOI `10.1038/s43587-024-00692-2`, CC BY 4.0):** **{aws['genes']} of 1,060 (63.0%)** HALO human aging genes map to longitudinal nonlinear multi-omic trajectories: **{aws['crest_44']}** participate in the **Age ~44 mid-life wave (Crest 1)**, **{aws['crest_60']}** in the **Age ~60 late-life wave (Crest 2)** (**{aws['both_crests']}** in both crests), **{aws['rapid_rise_60']}** sit in Fig. 2c rapid-rise-after-60 Clusters 2 & 5 (including `MTOR` and `IL1A`), and **{aws['rapid_drop_60']}** sit in rapid-drop-after-60 Cluster 4 (including `TLR2` and `GDF15`). Separating mid-life Crest-1-only targets (e.g. `TLR2`) from late-life Crest-2-only targets (e.g. `MTOR`, `BCL2L1`) informs when in adulthood a geroprotector should be trialed.",
+        f"- **Human centenarian plasma proteome (SWISS100; Delhaes et al., *Aging Cell* 2026, DOI `10.1111/acel.70409`, Zenodo `10.5281/zenodo.18403090`, CC BY 4.0):** **{cps['genes']}** HALO plasma proteins quantified across Swiss Centenarians (100+y), hospitalized Geriatric patients (80-90y), and Healthy adults (30-60y): **{cps['youth_preserved']}** are **youth-preserved in centenarians** (shifting sharply in geriatric 80-90y patients yet remaining attenuated or near-healthy in 100-year-olds), **{cps['shared_geriatric_aging']}** show universal chronological aging in both geriatric and centenarian cohorts (including `GDF15`, `IL6`, `PLA2G2A`, `CTGF`, `TNF`), and **{cps['centenarian_extreme']}** shift even further in centenarians (`CTSB`, `NOTCH3`, `EFEMP1`, `MCAM`, `LEPR`; **{cps['replicated_3sites']}** of 78 replicate class assignment across 3 Swiss clinical sites). *Methodological note: SWISS100's 80-90y comparator group comprises hospitalized geriatric patients, so youth-preserved signals capture both extreme longevity resilience and avoidance of acute geriatric morbidity.*",
+        "",
+        "| Youth-preserved centenarian protein | Geriatric vs. Healthy (log2FC) | Centenarian vs. Healthy (log2FC) | Centenarian vs. Geriatric (log2FC) | Replicated 3 sites |",
+        "|---|---:|---:|---:|---|",
+    ])
+    for cy in col["centenarian_youth_exemplars"]:
+        lines.append(
+            f"| **{cy['symbol']}** | {cy['gh_log2fc']:+.2f} | {cy['ch_log2fc']:+.2f} | {cy['cg_log2fc']:+.2f} | {'Yes' if cy['replicated_3sites'] else 'No'} |"
+        )
     lines.extend([
         "",
         "## Reproducing This Report",

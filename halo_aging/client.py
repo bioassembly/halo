@@ -72,6 +72,11 @@ class HaloClient:
         methylation: str = "",
         pqtl: str = "",
         perturbseq: str = "",
+        senepy: str = "",
+        interventions: str = "",
+        sc_immune: str = "",
+        aging_wave: str = "",
+        centenarian: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -156,6 +161,65 @@ class HaloClient:
             if perturbseq == "sasp_inducer" and not (ps.get("senmayo_net_suppression", 0) < 0):
                 continue
             if perturbseq == "signor_validated" and not (ps.get("signor_concordant", 0) > 0):
+                continue
+            sp = prof.get("senepy") or {}
+            if senepy == "any" and not sp:
+                continue
+            if senepy == "universal" and not sp.get("universal_human"):
+                continue
+            if senepy == "hippocampus" and not sp.get("hippocampus_senescent"):
+                continue
+            if senepy == "multi_tissue" and not (sp.get("tissue_count", 0) >= 2):
+                continue
+            hiv = prof.get("human_interventions") or {}
+            mm_mods = (hiv.get("metamex") or {}).get("modalities") or {}
+            mm_rel = (hiv.get("metamex") or {}).get("aging_relation") or ""
+            if interventions == "metamex_tr" and "tr" not in mm_mods:
+                continue
+            if interventions == "metamex_in" and "in" not in mm_mods:
+                continue
+            if interventions == "reverses_muscle_aging" and "reversed_by_exercise" not in mm_rel:
+                continue
+            if interventions == "mptr_oskm" and not hiv.get("mptr_state"):
+                continue
+            sic = prof.get("sc_immune_clock") or {}
+            if sc_immune == "any" and not sic:
+                continue
+            if sc_immune == "multi_lineage" and not (sic.get("lineage_count", 0) >= 2):
+                continue
+            if sc_immune == "accelerates" and sic.get("direction") != "accelerates_immune_age":
+                continue
+            if sc_immune == "youthful" and sic.get("direction") != "youthful_immune":
+                continue
+            if sc_immune == "divergent" and sic.get("direction") != "lineage_divergent":
+                continue
+            aw = prof.get("aging_wave") or {}
+            if aging_wave == "any" and not aw:
+                continue
+            if aging_wave == "crest_44" and not aw.get("crest_44"):
+                continue
+            if aging_wave == "crest_60" and not aw.get("crest_60"):
+                continue
+            if aging_wave == "crest_44_only" and aw.get("wave_class") != "crest_44_only":
+                continue
+            if aging_wave == "crest_60_only" and aw.get("wave_class") != "crest_60_only":
+                continue
+            if aging_wave == "both_crests" and aw.get("wave_class") != "both_44_and_60":
+                continue
+            if aging_wave == "rapid_rise_60" and aw.get("trajectory_pattern") != "rapid_rise_60":
+                continue
+            if aging_wave == "rapid_drop_60" and aw.get("trajectory_pattern") != "rapid_drop_60":
+                continue
+            cp = prof.get("centenarian_proteome") or {}
+            if centenarian == "any" and not cp:
+                continue
+            if centenarian == "youth_preserved" and cp.get("centenarian_class") != "youth_preserved":
+                continue
+            if centenarian == "shared_geriatric_aging" and cp.get("centenarian_class") != "shared_geriatric_aging":
+                continue
+            if centenarian == "centenarian_extreme" and cp.get("centenarian_class") != "centenarian_extreme":
+                continue
+            if centenarian == "replicated_3sites" and not cp.get("replicated_3sites"):
                 continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
