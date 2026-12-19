@@ -413,3 +413,121 @@ def organ_drug_balance(
         "matched": len(filtered),
         "rows": [_public_row(r) for r in filtered[: max(1, min(200, limit))]],
     }
+
+
+def optimize_aging_regimens(
+    payload: dict,
+    *,
+    goal: str = "whole_body",
+    approved_only: bool = True,
+    non_oncology_only: bool = False,
+    exclude_boxed_or_withdrawn: bool = True,
+    limit: int = 15,
+) -> dict:
+    """Deterministically solve optimal 2-drug clinical regimens across 10 GTEx organs and 3-pillar safety."""
+    valid_goals = ("whole_body", "brain_cns", "senomorphic")
+    if goal not in valid_goals:
+        raise ValueError(f"Unknown regimen goal '{goal}'. Choose from: {', '.join(valid_goals)}")
+
+    audit = organ_drug_balance(
+        payload,
+        clinical_only=True,
+        non_oncology_only=non_oncology_only,
+        exclude_high_risk=True,
+        exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
+        limit=600,
+    )
+    meta_map = _compound_meta_map(payload)
+    pool = []
+    for r in audit["rows"]:
+        if approved_only and r.get("max_stage") not in ("APPROVAL", "PHASE_4"):
+            continue
+        if r.get("pv") and r["pv"].get("withdrawn"):
+            continue
+        m = meta_map.get(r["compound_key"]) or meta_map.get(canonical_key(r["lincs_name"]))
+        pool.append({
+            "row": r,
+            "targets": set(r.get("targets") or ()),
+            "faers": {e["name"].lower() for e in ((r.get("pv") or {}).get("top_faers_events") or ())},
+            "pk": {g for g in ((r.get("pv") or {}).get("pgx_genes") or ()) if g.startswith(_PK_ADME_PREFIXES)},
+            "cell_peaks": m["cell_peaks"] if m else {},
+        })
+
+    raw_pairs: list[tuple[tuple, dict]] = []
+    for i, a in enumerate(pool):
+        ra = a["row"]
+        ex_a = (ra.get("exercise_concordance") or {}).get("flag")
+        for b in pool[i + 1 :]:
+            rb = b["row"]
+            if a["targets"] and b["targets"] and (a["targets"] & b["targets"]):
+                continue
+            if (a["faers"] & b["faers"]) or (a["pk"] & b["pk"]):
+                continue
+            if any(
+                a["cell_peaks"].get(ck, 0.0) >= 15.0 and b["cell_peaks"].get(ck, 0.0) >= 15.0
+                for ck, _ in _CRITICAL_HPA_CELLS
+            ):
+                continue
+            comb = {o: ra["organ_scores"][o] + rb["organ_scores"][o] for o in ORGANS}
+            rev = [o for o in ORGANS if comb[o] >= 2]
+            agg = [o for o in ORGANS if comb[o] <= -2]
+            net = sum(comb.values())
+            sasp = int(ra["senmayo_net"]) + int(rb["senmayo_net"])
+            ex_b = (rb.get("exercise_concordance") or {}).get("flag")
+            bbb_brain = (
+                ((ra.get("bbb") or {}).get("bbb_class") == "BBB+" and ra["organ_scores"]["brain"] >= 2)
+                or ((rb.get("bbb") or {}).get("bbb_class") == "BBB+" and rb["organ_scores"]["brain"] >= 2)
+            )
+            if goal == "whole_body":
+                if agg or ex_a == "disuse_mimetic" or ex_b == "disuse_mimetic" or len(rev) < 3:
+                    continue
+                score_key = (len(rev), net, sasp, int(bbb_brain), int(ra["non_oncology"]) + int(rb["non_oncology"]))
+            elif goal == "brain_cns":
+                if not bbb_brain or comb["brain"] < 2 or len(agg) > 1:
+                    continue
+                score_key = (comb["brain"], -len(agg), len(rev), net, sasp)
+            else:  # senomorphic
+                if ex_a == "disuse_mimetic" or ex_b == "disuse_mimetic" or sasp < 2 or len(agg) > 1:
+                    continue
+                score_key = (sasp, -len(agg), len(rev), net, int(ra["non_oncology"]) + int(rb["non_oncology"]))
+
+            raw_pairs.append((
+                score_key,
+                {
+                    "drug_a": ra,
+                    "drug_b": rb,
+                    "combined_scores": comb,
+                    "combined_reverses": rev,
+                    "combined_aggravates": agg,
+                    "combined_net": net,
+                    "combined_senmayo_net": sasp,
+                    "bbb_brain_covered": bbb_brain,
+                    "three_pillar_clean": True,
+                },
+            ))
+
+    raw_pairs.sort(key=lambda item: item[0], reverse=True)
+    # Diversity cap: each drug appears at most twice in top regimens so users see distinct therapeutic pairs.
+    regimens: list[dict] = []
+    used: dict[str, int] = {}
+    cap = max(1, min(50, limit))
+    for _, rec in raw_pairs:
+        ka = rec["drug_a"]["compound_key"]
+        kb = rec["drug_b"]["compound_key"]
+        if used.get(ka, 0) >= 2 or used.get(kb, 0) >= 2:
+            continue
+        used[ka] = used.get(ka, 0) + 1
+        used[kb] = used.get(kb, 0) + 1
+        regimens.append(rec)
+        if len(regimens) >= cap:
+            break
+
+    return {
+        "goal": goal,
+        "approved_only": approved_only,
+        "non_oncology_only": non_oncology_only,
+        "exclude_boxed_or_withdrawn": exclude_boxed_or_withdrawn,
+        "eligible_clinical_drugs": len(pool),
+        "total_clean_pairs": len(raw_pairs),
+        "regimens": regimens,
+    }

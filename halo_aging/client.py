@@ -7,7 +7,7 @@ import json
 import urllib.request
 from pathlib import Path
 
-from halo_aging.organ_balance import organ_drug_balance
+from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from halo_aging.stress_test import stress_test_target
 
 DEFAULT_REMOTE_BASE = "https://bioassembly.github.io/halo/data"
@@ -189,5 +189,24 @@ class HaloClient:
             exclude_high_risk=exclude_high_risk,
             exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
             bbb_filter=bbb_filter,
+            limit=limit,
+        )
+
+    def optimize_regimens(
+        self,
+        *,
+        goal: str = "whole_body",
+        approved_only: bool = True,
+        non_oncology_only: bool = False,
+        exclude_boxed_or_withdrawn: bool = True,
+        limit: int = 15,
+    ) -> dict:
+        """Solve optimal 3-pillar-safe 2-drug human clinical aging regimens across 10 organs."""
+        return optimize_aging_regimens(
+            self.cross_source(),
+            goal=goal,
+            approved_only=approved_only,
+            non_oncology_only=non_oncology_only,
+            exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
             limit=limit,
         )

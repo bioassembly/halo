@@ -431,6 +431,15 @@ export interface SenePyProfile {
   universal_qval: number | null;
 }
 
+export interface ScImmuneClockProfile {
+  lineage_count: number;
+  lineages: string[];
+  direction: 'accelerates_immune_age' | 'youthful_immune' | 'lineage_divergent' | string;
+  dominant_lineage: string;
+  dominant_coef: number;
+  weights: Record<string, number>;
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -531,6 +540,7 @@ export interface GeneProfile {
   tissue_aging?: TissueAgingProfile | null;
   human_interventions?: HumanInterventionsProfile | null;
   senepy?: SenePyProfile | null;
+  sc_immune_clock?: ScImmuneClockProfile | null;
   layer_count?: number;
 }
 
@@ -690,6 +700,7 @@ export interface CrossSourceIndex {
     mptr_reprogramming?: { release: string; license: string; genes: number; temp_down: number; temp_up: number; persistent: number };
     senepy_single_cell?: { release: string; license: string; genes: number; universal_human: number; hippocampus_senescent: number; multi_tissue: number };
     drug_bbb_permeability?: { release: string; license: string; compounds: number; bbb_plus: number; bbb_minus: number; with_logbb: number };
+    sc_immune_clocks?: { release: string; license: string; genes: number; multi_lineage: number; accelerates: number; youthful: number; divergent: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];

@@ -108,3 +108,14 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert cli_main(["--data-dir", str(out), "organ-balance", "--anchor", "dexamethasone", "--clinical-only", "--limit", "5"]) == 0
     bal_out = capsys.readouterr().out
     assert "Anchor: dexamethasone" in bal_out and "DOXYCYCLINE" in bal_out
+
+    assert "sc_immune_clocks" in client.sources()
+    assert len(client.table("sc-immune-clocks")) == 206
+    reg = client.optimize_regimens(goal="whole_body", approved_only=True, limit=5)
+    assert reg["total_clean_pairs"] >= 10
+    assert len(reg["regimens"]) >= 3
+    assert all(r["three_pillar_clean"] and not r["combined_aggravates"] for r in reg["regimens"])
+
+    assert cli_main(["--data-dir", str(out), "regimens", "--goal", "brain_cns", "--limit", "3"]) == 0
+    reg_out = capsys.readouterr().out
+    assert "Optimal 2-drug clinical regimens [goal=brain_cns" in reg_out and "bbb_brain=yes" in reg_out

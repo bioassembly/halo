@@ -1,7 +1,7 @@
 import type { CrossSourceIndex, GeneProfile } from './api';
 import type { ComboCascadeResult } from './cascade';
 import { computeCrosstalkAnalysis } from './crosstalk';
-import { BALANCE_ORGANS, type OrganBalanceDrugRow, type OrganBalancePartnerHit } from './organBalance';
+import { BALANCE_ORGANS, type OptimalRegimenHit, type OrganBalanceDrugRow, type OrganBalancePartnerHit, type RegimenGoal } from './organBalance';
 import { computeTargetStressTest } from './stressTest';
 
 export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymbol: string): { symbol: string; markdown: string } | null {
@@ -339,6 +339,9 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.senepy_note) {
       lines.push(`- **In-vivo single-cell senescence (SenePy 2025):** ${bp.senepy_note}`);
     }
+    if (bp.sc_immune_clock_note) {
+      lines.push(`- **Single-cell human immune aging clock (Li 2025):** ${bp.sc_immune_clock_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,
@@ -508,6 +511,57 @@ export function buildOrganPairDossierMarkdown(
     '',
     '---',
     'Generated locally by HALO (https://bioassembly.github.io/halo/). Sources: GTEx v8 (CC BY 4.0), NIH LINCS L1000 (Public Domain), Open Targets 26.09 / ChEMBL / FAERS / ClinPGx (CC0 1.0), Human Protein Atlas 26.0 (CC BY 4.0), MetaMEx (Pillon et al., Nature Communications 2020, DOI: 10.1038/s41467-019-13869-w, CC BY 4.0).',
+  );
+  return lines.join('\n') + '\n';
+}
+
+export function buildRegimenDossierMarkdown(
+  regimen: OptimalRegimenHit,
+  goal: RegimenGoal,
+): string {
+  const a = regimen.drug_a;
+  const b = regimen.drug_b;
+  const goalLabels: Record<RegimenGoal, string> = {
+    whole_body: 'Whole-body healthy aging (0 aggravated organs, muscle-sparing)',
+    brain_cns: 'Brain & CNS protection (requires BBB+ brain-reversing arm)',
+    senomorphic: 'Senomorphic & muscle-sparing (maximizes SenMayo SASP suppression)',
+  };
+  const lines: string[] = [
+    `# HALO Optimal 2-Drug Clinical Regimen Dossier: ${a.compound} + ${b.compound}`,
+    '',
+    `- **Optimization goal:** ${goalLabels[goal]}`,
+    `- **Arm A:** ${a.compound} (${a.max_stage ?? a.indication_scope}${a.non_oncology ? ', non-oncology' : ''}; targets: ${a.targets.join(', ') || 'LINCS-profiled'})`,
+    `- **Arm B:** ${b.compound} (${b.max_stage ?? b.indication_scope}${b.non_oncology ? ', non-oncology' : ''}; targets: ${b.targets.join(', ') || 'LINCS-profiled'})`,
+    `- **Three-pillar human safety status:** CLEAN (zero shared targets, zero HPA single-cell overlap >= 15 nCPM, zero shared top-12 FDA FAERS signals, zero shared ClinPGx PK/ADME clearance/transporter genes)`,
+    `- **Combined organ balance:** reverses ${regimen.combined_reverses.length} organs (${regimen.combined_reverses.join(', ') || 'none'}), aggravates ${regimen.combined_aggravates.length} (${regimen.combined_aggravates.join(', ') || 'none'}), net organ score ${fmtSigned(regimen.combined_net)}`,
+    `- **Combined SenMayo SASP suppression net:** ${fmtSigned(regimen.combined_senmayo_net)}`,
+    `- **BBB+ brain reversal coverage:** ${regimen.bbb_brain_covered ? 'YES' : 'No'} (Arm A=${a.bbb ? a.bbb.bbb_class : 'unmeasured'}, Arm B=${b.bbb ? b.bbb.bbb_class : 'unmeasured'})`,
+    '',
+    '## 10-Organ GTEx v8 x NIH LINCS L1000 Regimen Table',
+    '',
+    '| Organ | Arm A score | Arm B score | Combined score | Status |',
+    '| --- | ---: | ---: | ---: | --- |',
+  ];
+  for (const o of BALANCE_ORGANS) {
+    const sa = a.organ_scores[o] ?? 0;
+    const sb = b.organ_scores[o] ?? 0;
+    const sc = regimen.combined_scores[o] ?? 0;
+    const status = sc >= 2 ? 'Reverses aging' : sc <= -2 ? 'Aggravated' : 'Neutral';
+    lines.push(`| ${o} | ${fmtSigned(sa)} | ${fmtSigned(sb)} | ${fmtSigned(sc)} | ${status} |`);
+  }
+  lines.push('', '## Human Exercise & Disuse Check (MetaMEx, 66 Human Trials)', '');
+  for (const [role, drug] of [['Arm A', a], ['Arm B', b]] as const) {
+    const ex = drug.exercise_concordance;
+    if (ex) {
+      lines.push(
+        `- **${role} (${drug.compound}):** Resistance training net ${fmtSigned(ex.tr_net)}, Inactivity reversal ${fmtSigned(ex.in_net)} -> **${ex.flag.replaceAll('_', ' ')}**`,
+      );
+    }
+  }
+  lines.push(
+    '',
+    '---',
+    'Generated locally by HALO (https://bioassembly.github.io/halo/). Research catalogue only; not for clinical decision-making. Sources: GTEx v8 (CC BY 4.0), NIH LINCS L1000 (Public Domain), Open Targets 26.09 / ChEMBL / FAERS / ClinPGx (CC0 1.0), Human Protein Atlas 26.0 (CC BY 4.0), B3DB (Meng et al., Scientific Data 2021, DOI: 10.1038/s41597-021-01069-5, CC0 1.0), MetaMEx (Pillon et al., Nature Communications 2020, DOI: 10.1038/s41467-019-13869-w, CC BY 4.0).',
   );
   return lines.join('\n') + '\n';
 }

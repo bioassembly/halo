@@ -95,6 +95,30 @@ export interface OrganBalanceResult {
   matched: number;
 }
 
+export type RegimenGoal = 'whole_body' | 'brain_cns' | 'senomorphic';
+
+export interface OptimalRegimenHit {
+  drug_a: OrganBalanceDrugRow;
+  drug_b: OrganBalanceDrugRow;
+  combined_scores: Record<BalanceOrganKey, number>;
+  combined_reverses: string[];
+  combined_aggravates: string[];
+  combined_net: number;
+  combined_senmayo_net: number;
+  bbb_brain_covered: boolean;
+  three_pillar_clean: boolean;
+}
+
+export interface OptimalRegimensResult {
+  goal: RegimenGoal;
+  approved_only: boolean;
+  non_oncology_only: boolean;
+  exclude_boxed_or_withdrawn: boolean;
+  eligible_clinical_drugs: number;
+  total_clean_pairs: number;
+  regimens: OptimalRegimenHit[];
+}
+
 interface InternalMeta {
   non_oncology: boolean;
   indication_scope: string;
@@ -435,5 +459,147 @@ export function solveOrganDrugBalance(
     rows: rows.slice(0, limit),
     partners: [],
     matched: rows.length,
+  };
+}
+
+function cmpTupleDesc(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i] !== b[i]) return b[i] - a[i];
+  }
+  return 0;
+}
+
+export function solveOptimalRegimens(
+  cross: CrossSourceIndex,
+  options: {
+    goal?: RegimenGoal;
+    approvedOnly?: boolean;
+    nonOncologyOnly?: boolean;
+    excludeBoxedOrWithdrawn?: boolean;
+    limit?: number;
+  } = {},
+): OptimalRegimensResult {
+  const goal: RegimenGoal = options.goal ?? 'whole_body';
+  const approvedOnly = options.approvedOnly ?? true;
+  const nonOncologyOnly = options.nonOncologyOnly ?? false;
+  const excludeBoxedOrWithdrawn = options.excludeBoxedOrWithdrawn ?? true;
+  const limit = Math.max(1, Math.min(50, options.limit ?? 15));
+
+  const audit = solveOrganDrugBalance(cross, {
+    clinicalOnly: true,
+    nonOncologyOnly,
+    excludeHighRisk: true,
+    excludeBoxedOrWithdrawn,
+    limit: 600,
+  });
+  const metaMap = buildCompoundMeta(cross);
+  const pool: {
+    row: OrganBalanceDrugRow;
+    targets: Set<string>;
+    cellPeaks: Record<string, number>;
+  }[] = [];
+
+  for (const row of audit.rows) {
+    if (approvedOnly && row.max_stage !== 'APPROVAL' && row.max_stage !== 'PHASE_4') continue;
+    if (row.pv?.withdrawn) continue;
+    const m = metaMap.get(row.compound_key) ?? metaMap.get(canonicalCompoundKey(row.lincs_name));
+    pool.push({
+      row,
+      targets: new Set(row.targets),
+      cellPeaks: m?.cell_peaks ?? {},
+    });
+  }
+
+  const rawPairs: { score: number[]; hit: OptimalRegimenHit }[] = [];
+  for (let i = 0; i < pool.length; i++) {
+    const a = pool[i];
+    const ra = a.row;
+    const exA = ra.exercise_concordance?.flag;
+    for (let j = i + 1; j < pool.length; j++) {
+      const b = pool[j];
+      const rb = b.row;
+      if (a.targets.size > 0 && b.targets.size > 0 && [...a.targets].some(t => b.targets.has(t))) continue;
+      if (sharedFaersEvents(ra.pv, rb.pv).length > 0 || sharedPkGenes(ra.pv, rb.pv).length > 0) continue;
+      let hpaOverlap = false;
+      for (const [ck] of CRITICAL_HPA_CELLS) {
+        if ((a.cellPeaks[ck] ?? 0) >= 15 && (b.cellPeaks[ck] ?? 0) >= 15) {
+          hpaOverlap = true;
+          break;
+        }
+      }
+      if (hpaOverlap) continue;
+
+      const comb = {} as Record<BalanceOrganKey, number>;
+      const rev: string[] = [];
+      const agg: string[] = [];
+      let net = 0;
+      for (const o of BALANCE_ORGANS) {
+        const v = ra.organ_scores[o] + rb.organ_scores[o];
+        comb[o] = v;
+        net += v;
+        if (v >= 2) rev.push(o);
+        else if (v <= -2) agg.push(o);
+      }
+      const sasp = ra.senmayo_net + rb.senmayo_net;
+      const exB = rb.exercise_concordance?.flag;
+      const bbbBrain = (ra.bbb?.bbb_class === 'BBB+' && ra.organ_scores.brain >= 2)
+        || (rb.bbb?.bbb_class === 'BBB+' && rb.organ_scores.brain >= 2);
+      const nonOncSum = Number(ra.non_oncology) + Number(rb.non_oncology);
+
+      let score: number[];
+      if (goal === 'whole_body') {
+        if (agg.length > 0 || exA === 'disuse_mimetic' || exB === 'disuse_mimetic' || rev.length < 3) continue;
+        score = [rev.length, net, sasp, Number(bbbBrain), nonOncSum];
+      } else if (goal === 'brain_cns') {
+        if (!bbbBrain || comb.brain < 2 || agg.length > 1) continue;
+        score = [comb.brain, -agg.length, rev.length, net, sasp];
+      } else {
+        if (exA === 'disuse_mimetic' || exB === 'disuse_mimetic' || sasp < 2 || agg.length > 1) continue;
+        score = [sasp, -agg.length, rev.length, net, nonOncSum];
+      }
+
+      rawPairs.push({
+        score,
+        hit: {
+          drug_a: ra,
+          drug_b: rb,
+          combined_scores: comb,
+          combined_reverses: rev,
+          combined_aggravates: agg,
+          combined_net: net,
+          combined_senmayo_net: sasp,
+          bbb_brain_covered: bbbBrain,
+          three_pillar_clean: true,
+        },
+      });
+    }
+  }
+
+  rawPairs.sort((x, y) =>
+    cmpTupleDesc(x.score, y.score)
+    || x.hit.drug_a.compound.localeCompare(y.hit.drug_a.compound)
+    || x.hit.drug_b.compound.localeCompare(y.hit.drug_b.compound),
+  );
+
+  const regimens: OptimalRegimenHit[] = [];
+  const used = new Map<string, number>();
+  for (const item of rawPairs) {
+    const ka = item.hit.drug_a.compound_key;
+    const kb = item.hit.drug_b.compound_key;
+    if ((used.get(ka) ?? 0) >= 2 || (used.get(kb) ?? 0) >= 2) continue;
+    used.set(ka, (used.get(ka) ?? 0) + 1);
+    used.set(kb, (used.get(kb) ?? 0) + 1);
+    regimens.push(item.hit);
+    if (regimens.length >= limit) break;
+  }
+
+  return {
+    goal,
+    approved_only: approvedOnly,
+    non_oncology_only: nonOncologyOnly,
+    exclude_boxed_or_withdrawn: excludeBoxedOrWithdrawn,
+    eligible_clinical_drugs: pool.length,
+    total_clean_pairs: rawPairs.length,
+    regimens,
   };
 }

@@ -1,0 +1,207 @@
+entrez	symbol	lineage_count	lineages	direction	dominant_lineage	dominant_coef	b_coef	nk_coef	mono_coef	cd8t_coef	cd4t_coef
+896	CCND3	5	B|NK|MONO|CD8T|CD4T	lineage_divergent	B	9.7681	9.7681	-1.0689	2.2542	0.4399	-1.0584
+1499	CTNNB1	4	B|NK|MONO|CD4T	accelerates_immune_age	B	4.3872	4.3872	2.0944	3.1991		0.5076
+1977	EIF4E	4	B|NK|CD8T|CD4T	lineage_divergent	B	-3.4229	-3.4229	-1.0446		0.5376	-0.4444
+10095	ARPC1B	4	NK|MONO|CD8T|CD4T	lineage_divergent	CD4T	-3.3842		0.4204	-2.2867	0.3578	-3.3842
+3066	HDAC2	4	B|NK|CD8T|CD4T	youthful_immune	CD4T	-3.1579	-3.0906	-0.7926		-1.1321	-3.1579
+1982	EIF4G2	4	B|NK|MONO|CD4T	lineage_divergent	MONO	-2.9454	0.2624	-0.0139	-2.9454		0.4518
+4282	MIF	4	B|NK|MONO|CD4T	lineage_divergent	B	1.9562	1.9562	0.8498	-1.0262		0.2436
+1029	CDKN2A	3	NK|CD8T|CD4T	accelerates_immune_age	NK	20.0406		20.0406		10.4619	2.7079
+6659	SOX4	3	NK|CD8T|CD4T	youthful_immune	CD4T	-17.4945		-9.1670		-7.9355	-17.4945
+1871	E2F3	3	B|NK|CD4T	youthful_immune	B	-5.4329	-5.4329	-2.6941			-4.0521
+3091	HIF1A	3	B|NK|MONO	accelerates_immune_age	NK	4.4937	1.0112	4.4937	0.2798		
+27250	PDCD4	3	B|NK|CD4T	youthful_immune	CD4T	-3.5824	-0.4933	-0.7492			-3.5824
+1508	CTSB	3	B|NK|MONO	lineage_divergent	NK	3.3535	1.1730	3.3535	-0.0110		
+3148	HMGB2	3	NK|MONO|CD8T	accelerates_immune_age	MONO	3.3274		1.3917	3.3274	1.5821	
+5728	PTEN	3	NK|MONO|CD4T	accelerates_immune_age	CD4T	3.3226		2.9217	0.8147		3.3226
+3303	HSPA1A	3	NK|MONO|CD4T	youthful_immune	MONO	-3.2929		-2.5090	-3.2929		-2.8681
+3930	LBR	3	B|NK|CD8T	lineage_divergent	B	-2.8479	-2.8479	0.6768		-0.9909	
+998	CDC42	3	B|NK|CD4T	youthful_immune	B	-2.0019	-2.0019	-1.7830			-0.5634
+26959	HBP1	3	NK|MONO|CD4T	accelerates_immune_age	NK	0.7383		0.7383	0.6513		0.1866
+4200	ME2	3	B|NK|CD4T	lineage_divergent	B	0.6799	0.6799	-0.1861			-0.6203
+3486	IGFBP3	2	CD8T|CD4T	accelerates_immune_age	CD4T	15.2676				5.4827	15.2676
+3490	IGFBP7	2	NK|CD8T	accelerates_immune_age	CD8T	8.3135		3.7229		8.3135	
+9241	NOG	2	CD8T|CD4T	lineage_divergent	CD4T	-5.4778				2.3713	-5.4778
+2876	GPX1	2	B|MONO	lineage_divergent	MONO	-4.9369	0.5721		-4.9369		
+9519	TBPL1	2	B|CD4T	lineage_divergent	B	-4.4050	-4.4050				0.8254
+2730	GCLM	2	B|MONO	accelerates_immune_age	B	4.1937	4.1937		0.3614		
+3297	HSF1	2	B|MONO	accelerates_immune_age	MONO	4.0190	0.5010		4.0190		
+3726	JUNB	2	MONO|CD4T	lineage_divergent	MONO	-3.6852			-3.6852		2.5226
+5605	MAP2K2	2	NK|CD4T	youthful_immune	CD4T	-3.6157		-0.3930			-3.6157
+5052	PRDX1	2	B|MONO	accelerates_immune_age	B	3.4677	3.4677		2.2976		
+308	ANXA5	2	B|MONO	youthful_immune	MONO	-3.3415	-2.2331		-3.3415		
+10269	ZMPSTE24	2	B|CD4T	lineage_divergent	CD4T	-3.2134	0.7850				-3.2134
+1509	CTSD	2	CD8T|CD4T	youthful_immune	CD4T	-3.1567				-2.0693	-3.1567
+54888	NSUN2	2	B|CD4T	youthful_immune	CD4T	-2.8722	-0.6537				-2.8722
+55170	PRMT6	2	B|CD4T	youthful_immune	CD4T	-2.7163	-1.5407				-2.7163
+9575	CLOCK	2	B|CD4T	youthful_immune	CD4T	-2.6767	-1.1245				-2.6767
+25842	ASF1A	2	NK|CD4T	accelerates_immune_age	CD4T	2.6506		0.3242			2.6506
+6277	S100A6	2	NK|CD8T	accelerates_immune_age	NK	2.5580		2.5580		1.1941	
+6347	CCL2	2	NK|MONO	youthful_immune	MONO	-2.3578		-0.2220	-2.3578		
+3428	IFI16	2	B|NK	accelerates_immune_age	B	1.7432	1.7432	1.5248			
+84525	HOPX	2	NK|CD8T	lineage_divergent	CD8T	-1.7240		0.7148		-1.7240	
+10771	ZMYND11	2	NK|CD4T	lineage_divergent	NK	1.5872		1.5872			-0.1491
+7415	VCP	2	B|MONO	lineage_divergent	B	-1.5139	-1.5139		0.4956		
+10933	MORF4L1	2	B|CD4T	youthful_immune	B	-1.4812	-1.4812				-0.9597
+27086	FOXP1	2	NK|CD8T	youthful_immune	CD8T	-1.4213		-0.3387		-1.4213	
+7155	TOP2B	2	B|CD4T	lineage_divergent	B	-1.3130	-1.3130				1.2076
+1843	DUSP1	2	B|MONO	lineage_divergent	B	1.1821	1.1821		-0.2871		
+2879	GPX4	2	MONO|CD8T	accelerates_immune_age	MONO	1.1509			1.1509	1.0731	
+9978	RBX1	2	B|CD4T	accelerates_immune_age	B	1.0021	1.0021				0.3895
+4609	MYC	2	NK|CD8T	youthful_immune	CD8T	-0.7782		-0.4484		-0.7782	
+7295	TXN	2	MONO|CD8T	lineage_divergent	MONO	0.6543			0.6543	-0.0327	
+2908	NR3C1	2	B|NK	lineage_divergent	B	0.5410	0.5410	-0.4437			
+835	CASP2	2	B|CD4T	lineage_divergent	B	-0.3990	-0.3990				0.3918
+1385	CREB1	2	NK|CD4T	youthful_immune	CD4T	-0.3527		-0.0598			-0.3527
+3156	HMGCR	2	B|NK	accelerates_immune_age	B	0.3110	0.3110	0.3006			
+4222	MEOX1	1	CD4T	accelerates_immune_age	CD4T	11.3345					11.3345
+5243	ABCB1	1	CD4T	youthful_immune	CD4T	-7.2794					-7.2794
+857	CAV1	1	B	youthful_immune	B	-7.0136	-7.0136				
+26227	PHGDH	1	CD8T	youthful_immune	CD8T	-6.2632				-6.2632	
+3665	IRF7	1	B	youthful_immune	B	-6.0692	-6.0692				
+4145	MATK	1	CD4T	youthful_immune	CD4T	-5.7637					-5.7637
+5831	PYCR1	1	B	youthful_immune	B	-5.4921	-5.4921				
+56648	EIF5A2	1	B	youthful_immune	B	-4.9603	-4.9603				
+2120	ETV6	1	MONO	youthful_immune	MONO	-4.9132			-4.9132		
+87178	PNPT1	1	B	youthful_immune	B	-4.7393	-4.7393				
+3732	CD82	1	NK	youthful_immune	NK	-4.5458		-4.5458			
+598	BCL2L1	1	CD8T	accelerates_immune_age	CD8T	4.4944				4.4944	
+5885	RAD21	1	MONO	youthful_immune	MONO	-4.4060			-4.4060		
+3159	HMGA1	1	MONO	accelerates_immune_age	MONO	4.2217			4.2217		
+57089	ENTPD7	1	B	youthful_immune	B	-3.9569	-3.9569				
+4512	MT-CO1	1	MONO	accelerates_immune_age	MONO	3.6161			3.6161		
+6772	STAT1	1	MONO	accelerates_immune_age	MONO	3.5318			3.5318		
+65018	PINK1	1	CD4T	youthful_immune	CD4T	-3.4621					-3.4621
+10213	PSMD14	1	B	accelerates_immune_age	B	3.3796	3.3796				
+7422	VEGFA	1	MONO	accelerates_immune_age	MONO	3.3448			3.3448		
+6285	S100B	1	CD8T	youthful_immune	CD8T	-3.2547				-3.2547	
+27161	AGO2	1	MONO	accelerates_immune_age	MONO	3.2084			3.2084		
+9184	BUB3	1	B	accelerates_immune_age	B	3.1748	3.1748				
+23515	MORC3	1	NK	youthful_immune	NK	-3.1016		-3.1016			
+6208	RPS14	1	MONO	accelerates_immune_age	MONO	2.9753			2.9753		
+6135	RPL11	1	MONO	accelerates_immune_age	MONO	2.9106			2.9106		
+8487	GEMIN2	1	B	youthful_immune	B	-2.9033	-2.9033				
+11235	PDCD10	1	B	accelerates_immune_age	B	2.8950	2.8950				
+23049	SMG1	1	MONO	youthful_immune	MONO	-2.8854			-2.8854		
+444	ASPH	1	MONO	accelerates_immune_age	MONO	2.8285			2.8285		
+8877	SPHK1	1	MONO	accelerates_immune_age	MONO	2.7829			2.7829		
+4791	NFKB2	1	MONO	accelerates_immune_age	MONO	2.7330			2.7330		
+5111	PCNA	1	B	accelerates_immune_age	B	2.7307	2.7307				
+79800	CARF	1	CD8T	youthful_immune	CD8T	-2.7246				-2.7246	
+6598	SMARCB1	1	B	youthful_immune	B	-2.6589	-2.6589				
+1978	EIF4EBP1	1	NK	youthful_immune	NK	-2.5975		-2.5975			
+8682	PEA15	1	MONO	youthful_immune	MONO	-2.5968			-2.5968		
+29110	TBK1	1	CD8T	accelerates_immune_age	CD8T	2.5663				2.5663	
+57721	METTL14	1	B	youthful_immune	B	-2.5519	-2.5519				
+3096	HIVEP1	1	MONO	accelerates_immune_age	MONO	2.5382			2.5382		
+79991	STN1	1	CD4T	accelerates_immune_age	CD4T	2.4449					2.4449
+3326	HSP90AB1	1	B	accelerates_immune_age	B	2.3810	2.3810				
+10919	EHMT2	1	NK	youthful_immune	NK	-2.3657		-2.3657			
+84444	DOT1L	1	MONO	youthful_immune	MONO	-2.3515			-2.3515		
+2547	XRCC6	1	B	youthful_immune	B	-2.3363	-2.3363				
+4493	MT1E	1	CD8T	accelerates_immune_age	CD8T	2.2519				2.2519	
+5686	PSMA5	1	B	accelerates_immune_age	B	2.2283	2.2283				
+7124	TNF	1	MONO	youthful_immune	MONO	-2.2163			-2.2163		
+5578	PRKCA	1	CD8T	accelerates_immune_age	CD8T	2.2060				2.2060	
+8888	MCM3AP	1	B	youthful_immune	B	-2.2045	-2.2045				
+4763	NF1	1	NK	youthful_immune	NK	-2.1847		-2.1847			
+2729	GCLC	1	CD4T	youthful_immune	CD4T	-2.0858					-2.0858
+4170	MCL1	1	MONO	youthful_immune	MONO	-1.9983			-1.9983		
+6787	NEK4	1	CD4T	accelerates_immune_age	CD4T	1.9381					1.9381
+7756	ZNF207	1	MONO	youthful_immune	MONO	-1.9355			-1.9355		
+5693	PSMB5	1	B	youthful_immune	B	-1.9049	-1.9049				
+4000	LMNA	1	MONO	youthful_immune	MONO	-1.8689			-1.8689		
+10460	TACC3	1	CD8T	youthful_immune	CD8T	-1.8491				-1.8491	
+5604	MAP2K1	1	NK	youthful_immune	NK	-1.8434		-1.8434			
+25913	POT1	1	CD4T	accelerates_immune_age	CD4T	1.8348					1.8348
+7534	YWHAZ	1	MONO	youthful_immune	MONO	-1.8059			-1.8059		
+10399	RACK1	1	MONO	accelerates_immune_age	MONO	1.7915			1.7915		
+5110	PCMT1	1	B	youthful_immune	B	-1.7905	-1.7905				
+7520	XRCC5	1	B	accelerates_immune_age	B	1.7737	1.7737				
+10797	MTHFD2	1	MONO	youthful_immune	MONO	-1.7172			-1.7172		
+2966	GTF2H2	1	B	accelerates_immune_age	B	1.6626	1.6626				
+1788	DNMT3A	1	CD8T	youthful_immune	CD8T	-1.5940				-1.5940	
+23533	PIK3R5	1	MONO	accelerates_immune_age	MONO	1.5716			1.5716		
+47	ACLY	1	CD4T	accelerates_immune_age	CD4T	1.5191					1.5191
+7099	TLR4	1	MONO	accelerates_immune_age	MONO	1.4233			1.4233		
+10220	GDF11	1	B	accelerates_immune_age	B	1.3645	1.3645				
+23564	DDAH2	1	NK	accelerates_immune_age	NK	1.3176		1.3176			
+4176	MCM7	1	B	youthful_immune	B	-1.2431	-1.2431				
+8405	SPOP	1	B	accelerates_immune_age	B	1.2427	1.2427				
+10628	TXNIP	1	MONO	accelerates_immune_age	MONO	1.2368			1.2368		
+23411	SIRT1	1	NK	accelerates_immune_age	NK	1.2189		1.2189			
+3552	IL1A	1	MONO	accelerates_immune_age	MONO	1.2166			1.2166		
+2353	FOS	1	MONO	youthful_immune	MONO	-1.1897			-1.1897		
+9020	MAP3K14	1	B	accelerates_immune_age	B	1.1815	1.1815				
+4790	NFKB1	1	MONO	accelerates_immune_age	MONO	1.1807			1.1807		
+10000	AKT3	1	MONO	youthful_immune	MONO	-1.1653			-1.1653		
+28996	HIPK2	1	MONO	accelerates_immune_age	MONO	1.1606			1.1606		
+1026	CDKN1A	1	MONO	accelerates_immune_age	MONO	1.1583			1.1583		
+472	ATM	1	CD8T	youthful_immune	CD8T	-1.1178				-1.1178	
+8450	CUL4B	1	NK	youthful_immune	NK	-1.1138		-1.1138			
+280636	SELENOH	1	CD8T	youthful_immune	CD8T	-1.0680				-1.0680	
+274	BIN1	1	CD4T	accelerates_immune_age	CD4T	1.0555					1.0555
+5814	PURB	1	MONO	accelerates_immune_age	MONO	1.0331			1.0331		
+3958	LGALS3	1	B	youthful_immune	B	-0.9759	-0.9759				
+11186	RASSF1	1	CD8T	youthful_immune	CD8T	-0.9681				-0.9681	
+7351	UCP2	1	MONO	accelerates_immune_age	MONO	0.9612			0.9612		
+3725	JUN	1	MONO	accelerates_immune_age	MONO	0.9583			0.9583		
+2885	GRB2	1	MONO	youthful_immune	MONO	-0.9389			-0.9389		
+3329	HSPD1	1	B	accelerates_immune_age	B	0.9317	0.9317				
+57142	RTN4	1	MONO	youthful_immune	MONO	-0.9312			-0.9312		
+3611	ILK	1	B	youthful_immune	B	-0.9224	-0.9224				
+6648	SOD2	1	MONO	youthful_immune	MONO	-0.9031			-0.9031		
+6428	SRSF3	1	B	youthful_immune	B	-0.8985	-0.8985				
+50484	RRM2B	1	NK	accelerates_immune_age	NK	0.8851		0.8851			
+4814	NINJ1	1	MONO	youthful_immune	MONO	-0.8752			-0.8752		
+8878	SQSTM1	1	B	youthful_immune	B	-0.8435	-0.8435				
+7336	UBE2V2	1	B	youthful_immune	B	-0.8225	-0.8225				
+3575	IL7R	1	CD8T	youthful_immune	CD8T	-0.8090				-0.8090	
+7334	UBE2N	1	B	youthful_immune	B	-0.7872	-0.7872				
+10155	TRIM28	1	B	youthful_immune	B	-0.7612	-0.7612				
+9043	SPAG9	1	MONO	youthful_immune	MONO	-0.7391			-0.7391		
+7341	SUMO1	1	B	youthful_immune	B	-0.7244	-0.7244				
+4001	LMNB1	1	B	youthful_immune	B	-0.6978	-0.6978				
+57337	SENP7	1	CD4T	youthful_immune	CD4T	-0.6885					-0.6885
+4780	NFE2L2	1	MONO	youthful_immune	MONO	-0.5933			-0.5933		
+2926	GRSF1	1	B	accelerates_immune_age	B	0.5872	0.5872				
+2237	FEN1	1	B	youthful_immune	B	-0.5643	-0.5643				
+3458	IFNG	1	CD8T	accelerates_immune_age	CD8T	0.5595				0.5595	
+64919	BCL11B	1	CD8T	youthful_immune	CD8T	-0.5561				-0.5561	
+9521	EEF1E1	1	B	accelerates_immune_age	B	0.5531	0.5531				
+10048	RANBP9	1	NK	youthful_immune	NK	-0.5259		-0.5259			
+811	CALR	1	MONO	accelerates_immune_age	MONO	0.5161			0.5161		
+3516	RBPJ	1	MONO	accelerates_immune_age	MONO	0.5126			0.5126		
+4869	NPM1	1	CD8T	accelerates_immune_age	CD8T	0.4844				0.4844	
+5887	RAD23B	1	B	accelerates_immune_age	B	0.4777	0.4777				
+1736	DKC1	1	B	accelerates_immune_age	B	0.4760	0.4760				
+9474	ATG5	1	B	accelerates_immune_age	B	0.4727	0.4727				
+2033	EP300	1	MONO	youthful_immune	MONO	-0.4499			-0.4499		
+4190	MDH1	1	B	youthful_immune	B	-0.4494	-0.4494				
+4085	MAD2L1	1	CD8T	accelerates_immune_age	CD8T	0.4458				0.4458	
+4204	MECP2	1	MONO	youthful_immune	MONO	-0.4358			-0.4358		
+3480	IGF1R	1	CD8T	accelerates_immune_age	CD8T	0.4135				0.4135	
+55110	MAGOHB	1	CD4T	accelerates_immune_age	CD4T	0.4000					0.4000
+2021	ENDOG	1	CD4T	youthful_immune	CD4T	-0.3959					-0.3959
+8089	YEATS4	1	CD8T	youthful_immune	CD8T	-0.3912				-0.3912	
+196	AHR	1	MONO	accelerates_immune_age	MONO	0.3565			0.3565		
+5525	PPP2R5A	1	B	youthful_immune	B	-0.3562	-0.3562				
+5499	PPP1CA	1	CD8T	youthful_immune	CD8T	-0.3547				-0.3547	
+10735	STAG2	1	MONO	youthful_immune	MONO	-0.3525			-0.3525		
+25989	ULK3	1	CD8T	accelerates_immune_age	CD8T	0.3459				0.3459	
+9232	PTTG1	1	CD8T	youthful_immune	CD8T	-0.3145				-0.3145	
+1848	DUSP6	1	MONO	accelerates_immune_age	MONO	0.2610			0.2610		
+2022	ENG	1	MONO	youthful_immune	MONO	-0.2426			-0.2426		
+54819	ZCCHC10	1	CD4T	accelerates_immune_age	CD4T	0.2391					0.2391
+3309	HSPA5	1	MONO	youthful_immune	MONO	-0.1970			-0.1970		
+64750	SMURF2	1	NK	youthful_immune	NK	-0.1890		-0.1890			
+5901	RAN	1	B	accelerates_immune_age	B	0.1481	0.1481				
+1022	CDK7	1	B	youthful_immune	B	-0.0941	-0.0941				
+55813	UTP6	1	B	youthful_immune	B	-0.0905	-0.0905				
+5689	PSMB1	1	NK	youthful_immune	NK	-0.0857		-0.0857			
+4082	MARCKS	1	B	accelerates_immune_age	B	0.0781	0.0781				
+9314	KLF4	1	MONO	accelerates_immune_age	MONO	0.0737			0.0737		
+4193	MDM2	1	MONO	accelerates_immune_age	MONO	0.0602			0.0602		
+10927	SPIN1	1	CD4T	youthful_immune	CD4T	-0.0601					-0.0601
+6885	MAP3K7	1	B	youthful_immune	B	-0.0591	-0.0591				
+493856	CISD2	1	B	accelerates_immune_age	B	0.0153	0.0153				

@@ -574,5 +574,22 @@
     "license": "CC0 1.0",
     "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
     "selection": "285 HALO clinical, SIGNOR, LINCS L1000, and DrugAge compounds matched to experimental B3DB blood-brain barrier permeability (132 BBB+ CNS-penetrant, 153 BBB- peripherally restricted, 71 with numerical logBB)."
+  },
+  "sc_immune_clocks": {
+    "title": "Human single-cell immune aging clock elastic-net gene weights (5 circulating lineages)",
+    "publisher": "Nature Aging (Li et al. 2025; HZI / Radboudumc)",
+    "build": "Nature Aging 2025",
+    "release_date": "2025-03-05",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s43587-025-00819-z",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs43587-025-00819-z/MediaObjects/43587_2025_819_MOESM2_ESM.xlsx",
+    "file": "sc_immune_clocks.tsv",
+    "sha256": "39c024e6399877fa1417bea79afe6c1908dc44a6aceae7861f72f675feed4fbd",
+    "rows": 206,
+    "citation": "Li et al. (2025), Single-cell immune aging clocks reveal inter-individual heterogeneity during infection and vaccination (Nature Aging 5:664-678)",
+    "doi": "10.1038/s43587-025-00819-z",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "206 of 1,060 HALO human aging genes with non-zero elastic-net single-cell immune aging clock coefficients across B cells, NK cells, monocytes, CD8+ T cells, and CD4+ T cells (55 multi-lineage, 85 age-accelerating, 100 youthful, 21 lineage-divergent)."
   }
 }

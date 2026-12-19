@@ -209,6 +209,19 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 - **Brain-reversal access barrier:** Among **26** LINCS L1000 compounds that appear to reverse GTEx v8 Brain aging mRNA and have B3DB ground truth, **13/26 (50.0%)** are **`BBB-`** (cannot cross the blood-brain barrier, e.g. `Rosuvastatin`, `Pioglitazone`, `Saxagliptin`, `Bezafibrate`), leaving only **13** `BBB+` CNS-penetrant candidates.
 - **CNS-sparing peripheral asymmetry:** Conversely, among **15** LINCS L1000 compounds that aggravate Brain aging mRNA in cell lines, **7/15 (46.7%)** are **`BBB-`** (peripherally restricted / CNS-sparing, including `Sirolimus/Rapamycin`, `Trametinib`, `Dasatinib`, `Quercetin`, and `Acarbose`), whereas **8** are **`BBB+`** (true CNS penetration + brain aging aggravation risk, such as `Dexamethasone`, `logBB -0.15`).
 
+### 6G. Single-Cell Human Immune Aging Clocks (Li 2025 Nature Aging) & Whole-Body Optimal Clinical Regimens
+
+- **Single-cell immune aging lineage divergence (Li et al., *Nature Aging* 2025, DOI `10.1038/s43587-025-00819-z`, CC BY 4.0):** **206** HALO aging genes carry elastic-net clock weights across 5 circulating human immune lineages (`B`, `NK`, `MONO`, `CD8T`, `CD4T`): **85** age-accelerating, **100** youthful, and **21** lineage-divergent. Among the **55** multi-lineage genes, **21/55 (38.2%)** flip clock-weight sign across immune cell lineages (including `CCND3` across all 5 lineages and HALO Tier-1 candidate `MIF`: `B +1.96`, `NK +0.85`, `CD4T +0.24` vs. `MONO -1.03`), reinforcing why bulk whole-blood mRNA blurs immune-cell aging polarity.
+- **Whole-body optimal 2-drug clinical regimens (approved / Phase 4, non-boxed, non-withdrawn, strict 3-pillar safety):** Searching all pairwise combinations of **34** eligible approved clinical drugs with zero shared targets, zero HPA critical-cell overlap (`>= 15 nCPM`), zero shared top-12 FDA FAERS adverse-event signals, and zero shared ClinPGx PK/ADME clearance/transporter genes yields **26** clean whole-body pairs (0 aggravated organs, muscle-sparing), **10** clean `BBB+` brain/CNS pairs, and **18** clean senomorphic muscle-sparing pairs.
+
+| Translational goal | Clean pairs | Top 3-pillar-safe approved 2-drug regimen | Combined organs reversed / aggravated (net) | Combined SASP net | BBB+ brain |
+|---|---:|---|---|---:|---|
+| Whole-body healthy aging | 26 | **DOXIFLURIDINE + BENZYDAMINE** | 9 rev (brain, heart, vascular, lung) / 0 agg (+46) | -1 | Yes |
+| Brain & CNS (BBB+ required) | 10 | **DOXIFLURIDINE + BENZYDAMINE** | 9 rev (brain, heart, vascular, lung) / 0 agg (+46) | -1 | Yes |
+| Senomorphic & muscle-sparing | 18 | **ROMIDEPSIN + LESTAURTINIB** | 3 rev (brain, immune, skin) / 1 agg (+0) | +10 | No |
+
+- **Non-oncology chronic-repurposing filter (`non_oncology_only=True`):** Restricting the solver to the **15** non-oncology approved drugs removes oncology-approved compounds (such as `DOXIFLURIDINE` and `ROMIDEPSIN`) and surfaces **`CALCITRIOL + OCTREOTIDE ACETATE`** (5 organs reversed, 0 aggravated, net +22, SASP +1) for whole-body aging and **`BENZYDAMINE + FOSTAMATINIB`** (7 organs reversed, 1 aggravated, net +39, SASP +4, `BBB+` brain covered) for CNS aging.
+
 ## Reproducing This Report
 
 ```bash

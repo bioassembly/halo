@@ -65,6 +65,9 @@ interface FilterState {
   methylation: '' | 'any' | 'mortality_ewas' | 'horvath_clock' | 'cage_clock' | 'linear_age' | 'hypermethylated' | 'hypomethylated' | 'nonlinear_age';
   pqtl: '' | 'any' | 'cis_pqtl' | 'gtex_coloc' | 'sex_dimorphic' | 'ukb_age_up' | 'ukb_age_down';
   perturbseq: '' | 'any' | 'rpe1_non_cancer' | 'strong_hit' | 'sasp_suppressor' | 'sasp_inducer' | 'signor_validated';
+  senepy: '' | 'any' | 'universal' | 'hippocampus' | 'multi_tissue';
+  interventions: '' | 'metamex_tr' | 'metamex_in' | 'reverses_muscle_aging' | 'mptr_oskm';
+  scImmune: '' | 'any' | 'multi_lineage' | 'accelerates' | 'youthful' | 'divergent';
   sort: SortKey;
 }
 
@@ -101,6 +104,9 @@ const defaultFilters: FilterState = {
   methylation: '',
   pqtl: '',
   perturbseq: '',
+  senepy: '',
+  interventions: '',
+  scImmune: '',
   sort: 'layers',
 };
 
@@ -193,6 +199,9 @@ export default function TargetWorkbench() {
     const epParam = params.get('methylation')?.trim();
     const pqtlParam = params.get('pqtl')?.trim();
     const psParam = params.get('perturbseq')?.trim();
+    const spParam = params.get('senepy')?.trim();
+    const ivParam = params.get('interventions')?.trim();
+    const sicParam = params.get('sc_immune')?.trim();
     if (qParam) patch.q = qParam;
     if (disParam) patch.disease = disParam;
     if (procParam) patch.process = procParam;
@@ -274,6 +283,21 @@ export default function TargetWorkbench() {
     ) {
       patch.perturbseq = psParam;
     }
+    if (spParam === 'any' || spParam === 'universal' || spParam === 'hippocampus' || spParam === 'multi_tissue') {
+      patch.senepy = spParam;
+    }
+    if (
+      ivParam === 'metamex_tr' || ivParam === 'metamex_in'
+      || ivParam === 'reverses_muscle_aging' || ivParam === 'mptr_oskm'
+    ) {
+      patch.interventions = ivParam;
+    }
+    if (
+      sicParam === 'any' || sicParam === 'multi_lineage'
+      || sicParam === 'accelerates' || sicParam === 'youthful' || sicParam === 'divergent'
+    ) {
+      patch.scImmune = sicParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -299,6 +323,9 @@ export default function TargetWorkbench() {
         methylation: next.methylation,
         pqtl: next.pqtl,
         perturbseq: next.perturbseq,
+        senepy: next.senepy,
+        interventions: next.interventions,
+        sc_immune: next.scImmune,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -455,6 +482,24 @@ export default function TargetWorkbench() {
       if (filters.perturbseq === 'sasp_suppressor' && !((ps?.senmayo_net_suppression ?? 0) > 0)) return false;
       if (filters.perturbseq === 'sasp_inducer' && !((ps?.senmayo_net_suppression ?? 0) < 0)) return false;
       if (filters.perturbseq === 'signor_validated' && !((ps?.signor_concordant ?? 0) > 0)) return false;
+      const sp = row.senepy;
+      if (filters.senepy === 'any' && !sp) return false;
+      if (filters.senepy === 'universal' && !sp?.universal_human) return false;
+      if (filters.senepy === 'hippocampus' && !sp?.hippocampus_senescent) return false;
+      if (filters.senepy === 'multi_tissue' && !((sp?.tissue_count ?? 0) >= 2)) return false;
+      const hiv = row.human_interventions;
+      const mmMods = hiv?.metamex?.modalities ?? {};
+      const mmRel = hiv?.metamex?.aging_relation ?? '';
+      if (filters.interventions === 'metamex_tr' && !mmMods.tr) return false;
+      if (filters.interventions === 'metamex_in' && !mmMods.in) return false;
+      if (filters.interventions === 'reverses_muscle_aging' && !mmRel.includes('reversed_by_exercise')) return false;
+      if (filters.interventions === 'mptr_oskm' && !hiv?.mptr_state) return false;
+      const sic = row.sc_immune_clock;
+      if (filters.scImmune === 'any' && !sic) return false;
+      if (filters.scImmune === 'multi_lineage' && !((sic?.lineage_count ?? 0) >= 2)) return false;
+      if (filters.scImmune === 'accelerates' && sic?.direction !== 'accelerates_immune_age') return false;
+      if (filters.scImmune === 'youthful' && sic?.direction !== 'youthful_immune') return false;
+      if (filters.scImmune === 'divergent' && sic?.direction !== 'lineage_divergent') return false;
       if (!term) return true;
       return [
         row.symbol,
@@ -577,6 +622,9 @@ export default function TargetWorkbench() {
     filters.methylation,
     filters.pqtl,
     filters.perturbseq,
+    filters.senepy,
+    filters.interventions,
+    filters.scImmune,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -612,6 +660,9 @@ export default function TargetWorkbench() {
   if (filters.methylation) activeChips.push({ key: 'ep', label: `DNA methylation: ${filters.methylation.replaceAll('_', ' ')}`, clear: () => update({ methylation: '' }) });
   if (filters.pqtl) activeChips.push({ key: 'pqtl', label: `UKB-PPP pQTL: ${filters.pqtl.replaceAll('_', ' ')}`, clear: () => update({ pqtl: '' }) });
   if (filters.perturbseq) activeChips.push({ key: 'ps', label: `CRISPRi Perturb-seq: ${filters.perturbseq.replaceAll('_', ' ')}`, clear: () => update({ perturbseq: '' }) });
+  if (filters.senepy) activeChips.push({ key: 'sp', label: `SenePy 2025: ${filters.senepy.replaceAll('_', ' ')}`, clear: () => update({ senepy: '' }) });
+  if (filters.interventions) activeChips.push({ key: 'iv', label: `Human interventions: ${filters.interventions.replaceAll('_', ' ')}`, clear: () => update({ interventions: '' }) });
+  if (filters.scImmune) activeChips.push({ key: 'sic', label: `Single-cell immune clock: ${filters.scImmune.replaceAll('_', ' ')}`, clear: () => update({ scImmune: '' }) });
 
   return <div className="targets-shell">
     <div className="target-filters" role="region" aria-label="Target filter criteria">
@@ -856,6 +907,34 @@ export default function TargetWorkbench() {
               <option value="sasp_suppressor">Knockdown suppresses SenMayo SASP ({allTargets.filter(r => (r.perturbseq?.senmayo_net_suppression ?? 0) > 0).length})</option>
               <option value="sasp_inducer">Knockdown induces SenMayo SASP ({allTargets.filter(r => (r.perturbseq?.senmayo_net_suppression ?? 0) < 0).length})</option>
               <option value="signor_validated">1-hop SIGNOR concordant knockdown ({allTargets.filter(r => (r.perturbseq?.signor_concordant ?? 0) > 0).length})</option>
+            </select>
+          </label>
+          <label>In-vivo single-cell senescence (SenePy 2025)
+            <select value={filters.senepy} onChange={e => update({ senepy: e.target.value as FilterState['senepy'] })}>
+              <option value="">Any SenePy status</option>
+              <option value="any">In primary human senescent cells ({allTargets.filter(r => Boolean(r.senepy)).length})</option>
+              <option value="universal">Universal Human SenePy ({allTargets.filter(r => Boolean(r.senepy?.universal_human)).length})</option>
+              <option value="hippocampus">Human hippocampus senescent ({allTargets.filter(r => Boolean(r.senepy?.hippocampus_senescent)).length})</option>
+              <option value="multi_tissue">Multi-tissue (2+ human organs, {allTargets.filter(r => (r.senepy?.tissue_count ?? 0) >= 2).length})</option>
+            </select>
+          </label>
+          <label>Human interventions (MetaMEx &amp; OSKM)
+            <select value={filters.interventions} onChange={e => update({ interventions: e.target.value as FilterState['interventions'] })}>
+              <option value="">Any human intervention</option>
+              <option value="metamex_tr">Resistance training modulated ({allTargets.filter(r => Boolean(r.human_interventions?.metamex?.modalities?.tr)).length})</option>
+              <option value="metamex_in">Physical inactivity / bed rest ({allTargets.filter(r => Boolean(r.human_interventions?.metamex?.modalities?.in)).length})</option>
+              <option value="reverses_muscle_aging">Exercise reverses GTEx muscle aging ({allTargets.filter(r => (r.human_interventions?.metamex?.aging_relation ?? '').includes('reversed_by_exercise')).length})</option>
+              <option value="mptr_oskm">Gill 2022 OSKM reprogramming ({allTargets.filter(r => Boolean(r.human_interventions?.mptr_state)).length})</option>
+            </select>
+          </label>
+          <label>Single-cell immune clocks (Li 2025)
+            <select value={filters.scImmune} onChange={e => update({ scImmune: e.target.value as FilterState['scImmune'] })}>
+              <option value="">Any immune clock status</option>
+              <option value="any">In 5-lineage human immune clocks ({allTargets.filter(r => Boolean(r.sc_immune_clock)).length})</option>
+              <option value="multi_lineage">Multi-lineage (2+ immune cell types, {allTargets.filter(r => (r.sc_immune_clock?.lineage_count ?? 0) >= 2).length})</option>
+              <option value="accelerates">Age-accelerating immune weight ({allTargets.filter(r => r.sc_immune_clock?.direction === 'accelerates_immune_age').length})</option>
+              <option value="youthful">Youthful immune weight ({allTargets.filter(r => r.sc_immune_clock?.direction === 'youthful_immune').length})</option>
+              <option value="divergent">Lineage-divergent across cell types ({allTargets.filter(r => r.sc_immune_clock?.direction === 'lineage_divergent').length})</option>
             </select>
           </label>
         </div>

@@ -28,6 +28,16 @@ import { isPages, sitePath } from '../lib/site';
   .organs-page :global(.org-tabs button[aria-selected="true"]) {
     background: var(--selection); border-color: #b4d2dc; color: var(--link);
   }
+  .organs-page :global(.balance-mode-row) {
+    display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+  }
+  .organs-page :global(.balance-mode-row button) {
+    padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: #fff; color: var(--subtle); font-weight: 600; font-size: .84rem; cursor: pointer;
+  }
+  .organs-page :global(.balance-mode-row button[aria-pressed="true"]) {
+    background: var(--selection); border-color: #b4d2dc; color: var(--link);
+  }
   .organs-page :global(.organ-grid) {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 10px; margin-bottom: 20px;

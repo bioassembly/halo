@@ -25,7 +25,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
-from halo_aging.organ_balance import organ_drug_balance
+from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.search import build_answer_card, nl_to_filters, search_rows
@@ -294,6 +294,20 @@ TOOLS = [
                 "exclude_boxed_or_withdrawn": {"type": "boolean", "default": False},
                 "bbb_filter": {"type": "string", "enum": ["", "BBB+", "BBB-"], "default": "", "description": "Optional B3DB experimental blood-brain barrier permeability filter ('BBB+' CNS-penetrant or 'BBB-' peripherally restricted)."},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+            },
+        },
+    },
+    {
+        "name": "halo.optimize_regimen",
+        "description": "Deterministically solve optimal 2-drug human clinical aging regimens across 10 GTEx v8 organs, NIH LINCS L1000 mRNA, SenMayo SASP, MetaMEx exercise/disuse, B3DB blood-brain barrier permeability, and 3-pillar human safety (zero HPA single-cell overlap, zero shared FDA FAERS signals, zero shared ClinPGx PK/ADME clearance genes).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "goal": {"type": "string", "enum": ["whole_body", "brain_cns", "senomorphic"], "default": "whole_body"},
+                "approved_only": {"type": "boolean", "default": True},
+                "non_oncology_only": {"type": "boolean", "default": False},
+                "exclude_boxed_or_withdrawn": {"type": "boolean", "default": True},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
             },
         },
     },
@@ -576,6 +590,17 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             exclude_boxed_or_withdrawn=bool(args.get("exclude_boxed_or_withdrawn", False)),
             bbb_filter=str(args.get("bbb_filter", "")),
             limit=max(1, min(100, int(args.get("limit", 20)))),
+        )
+
+    if name == "halo.optimize_regimen":
+        data, _ = cached_cross_source(DB)
+        return optimize_aging_regimens(
+            data,
+            goal=str(args.get("goal", "whole_body")),
+            approved_only=bool(args.get("approved_only", True)),
+            non_oncology_only=bool(args.get("non_oncology_only", False)),
+            exclude_boxed_or_withdrawn=bool(args.get("exclude_boxed_or_withdrawn", True)),
+            limit=max(1, min(50, int(args.get("limit", 10)))),
         )
 
     if name == "halo.export":

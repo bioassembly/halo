@@ -132,6 +132,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "mptr-reprogramming": 254,
         "senepy-single-cell": 876,
         "drug-bbb-permeability": 285,
+        "sc-immune-clocks": 206,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -586,6 +587,15 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"anchor": "dexamethasone", "clinical_only": True, "limit": 5},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.optimize_regimen",
+                "arguments": {"goal": "whole_body", "approved_only": True, "limit": 5},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -597,10 +607,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert len(tool_names) == 15
+    assert len(tool_names) == 16
     assert {
         "halo.search",
         "halo.entity",
@@ -615,6 +625,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.screen_compounds",
         "halo.hallmark_crosstalk",
         "halo.organ_drug_balance",
+        "halo.optimize_regimen",
         "halo.cross_source",
         "halo.export",
     } == set(tool_names)
@@ -700,6 +711,12 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert bal_mcp["mode"] == "partner_balance"
     assert bal_mcp["anchor"]["lincs_name"] == "Dexamethasone"
     assert any(p["partner"]["compound"] == "DOXYCYCLINE" and not p["combined_aggravates"] for p in bal_mcp["partners"])
+
+    reg_mcp = responses[20]["result"]["structuredContent"]
+    assert reg_mcp["goal"] == "whole_body"
+    assert reg_mcp["total_clean_pairs"] >= 10
+    assert len(reg_mcp["regimens"]) >= 3
+    assert all(r["three_pillar_clean"] and not r["combined_aggravates"] for r in reg_mcp["regimens"])
 
 
 def test_bidirectional_signature_api():
@@ -1176,3 +1193,27 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     ).json()
     assert bbb_brain["matched"] >= 3
     assert all(r["bbb"] and r["bbb"]["bbb_class"] == "BBB+" for r in bbb_brain["rows"])
+
+    # Li 2025 single-cell human immune aging clocks + new target filters + Whole-Body Regimen Optimizer
+    assert cs["sources"]["sc_immune_clocks"]["genes"] == 206
+    assert cs["sources"]["sc_immune_clocks"]["divergent"] == 21
+    t_sp = client.get("/api/v1/targets", params={"senepy": "universal", "limit": 100}).json()
+    assert t_sp["total"] == 72 and any(r["symbol"] == "AKR1B1" for r in t_sp["rows"])
+    t_iv = client.get("/api/v1/targets", params={"interventions": "mptr_oskm", "limit": 300}).json()
+    assert t_iv["total"] == 254
+    t_sc = client.get("/api/v1/targets", params={"sc_immune": "divergent", "limit": 50}).json()
+    assert t_sc["total"] == 21 and any(r["symbol"] == "MIF" for r in t_sc["rows"])
+    mif_rc = client.get("/api/v1/targets/MIF/risk-check", params={"action": "inhibit"}).json()
+    assert "Li 2025" in (mif_rc["blueprint"]["sc_immune_clock_note"] or "")
+    assert "lineage divergent" in (mif_rc["blueprint"]["sc_immune_clock_note"] or "")
+
+    for g in ("whole_body", "brain_cns", "senomorphic"):
+        reg = client.get("/api/v1/organs/regimens", params={"goal": g, "approved_only": "true", "limit": 5}).json()
+        assert reg["goal"] == g
+        assert reg["total_clean_pairs"] >= 5
+        assert len(reg["regimens"]) >= (2 if g == "brain_cns" else 3)
+        assert all(r["three_pillar_clean"] for r in reg["regimens"])
+        if g == "brain_cns":
+            assert all(r["bbb_brain_covered"] for r in reg["regimens"])
+        if g == "whole_body":
+            assert all(len(r["combined_aggravates"]) == 0 for r in reg["regimens"])

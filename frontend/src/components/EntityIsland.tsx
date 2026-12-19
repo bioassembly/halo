@@ -1276,6 +1276,11 @@ export default function EntityIsland() {
                   <strong>In-vivo human single-cell senescence (SenePy 2025):</strong> {stressResult.blueprint.senepy_note}
                 </p>
               )}
+              {stressResult.blueprint.sc_immune_clock_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#eef5fb', borderColor: '#c3d9ee', color: '#1e3a5f' }}>
+                  <strong>Single-cell human immune aging clock (Li 2025 Nature Aging):</strong> {stressResult.blueprint.sc_immune_clock_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

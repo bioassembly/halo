@@ -46,7 +46,7 @@ from backend.app.services.cross_source import (  # noqa: E402
     enrich_gene_set,
     screen_compounds,
 )
-from halo_aging.organ_balance import organ_drug_balance  # noqa: E402
+from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance  # noqa: E402
 from halo_aging.stress_test import stress_test_target  # noqa: E402
 from backend.app.services.normalizer import add_entity_aliases  # noqa: E402
 from backend.app.core.persistence import SCHEMA  # noqa: E402
@@ -518,6 +518,22 @@ def run_benchmark() -> dict:
         "mptr_summary": payload["sources"]["mptr_reprogramming"],
         "senepy_summary": payload["sources"]["senepy_single_cell"],
         "bbb_summary": payload["sources"]["drug_bbb_permeability"],
+        "sc_immune_summary": payload["sources"]["sc_immune_clocks"],
+        "optimal_regimens": {
+            goal: optimize_aging_regimens(payload, goal=goal, approved_only=True, exclude_boxed_or_withdrawn=True, limit=5)
+            for goal in ("whole_body", "brain_cns", "senomorphic")
+        },
+        "optimal_regimens_non_oncology": {
+            goal: optimize_aging_regimens(
+                payload,
+                goal=goal,
+                approved_only=True,
+                non_oncology_only=True,
+                exclude_boxed_or_withdrawn=True,
+                limit=5,
+            )
+            for goal in ("whole_body", "brain_cns", "senomorphic")
+        },
         "bbb_brain_audit": {
             "brain_rev_bbb_plus": sum(
                 1 for r in organ_drug_balance(payload, limit=600)["rows"]
@@ -917,6 +933,47 @@ def render_markdown(res: dict) -> str:
         f"- Coverage: **{bbbs['compounds']}** HALO clinical, SIGNOR, LINCS L1000, and DrugAge compounds matched to experimental blood-brain barrier permeability from B3DB (Meng et al., *Scientific Data* 2021, DOI `10.1038/s41597-021-01069-5`): **{bbbs['bbb_plus']}** `BBB+` (CNS-penetrant) vs. **{bbbs['bbb_minus']}** `BBB-` (peripherally restricted; **{bbbs['with_logbb']}** with numerical `logBB`).",
         f"- **Brain-reversal access barrier:** Among **{rev_tot}** LINCS L1000 compounds that appear to reverse GTEx v8 Brain aging mRNA and have B3DB ground truth, **{bba['brain_rev_bbb_minus']}/{rev_tot} ({rev_trap_pct}%)** are **`BBB-`** (cannot cross the blood-brain barrier, e.g. `Rosuvastatin`, `Pioglitazone`, `Saxagliptin`, `Bezafibrate`), leaving only **{bba['brain_rev_bbb_plus']}** `BBB+` CNS-penetrant candidates.",
         f"- **CNS-sparing peripheral asymmetry:** Conversely, among **{agg_tot}** LINCS L1000 compounds that aggravate Brain aging mRNA in cell lines, **{bba['brain_agg_bbb_minus']}/{agg_tot} ({agg_spare_pct}%)** are **`BBB-`** (peripherally restricted / CNS-sparing, including `Sirolimus/Rapamycin`, `Trametinib`, `Dasatinib`, `Quercetin`, and `Acarbose`), whereas **{bba['brain_agg_bbb_plus']}** are **`BBB+`** (true CNS penetration + brain aging aggravation risk, such as `Dexamethasone`, `logBB -0.15`).",
+        "",
+    ])
+    sic_s = col["sc_immune_summary"]
+    opt_r = col["optimal_regimens"]
+    div_pct = round(100.0 * sic_s["divergent"] / max(1, sic_s["multi_lineage"]), 1)
+    lines.extend([
+        "### 6G. Single-Cell Human Immune Aging Clocks (Li 2025 Nature Aging) & Whole-Body Optimal Clinical Regimens",
+        "",
+        f"- **Single-cell immune aging lineage divergence (Li et al., *Nature Aging* 2025, DOI `10.1038/s43587-025-00819-z`, CC BY 4.0):** **{sic_s['genes']}** HALO aging genes carry elastic-net clock weights across 5 circulating human immune lineages (`B`, `NK`, `MONO`, `CD8T`, `CD4T`): **{sic_s['accelerates']}** age-accelerating, **{sic_s['youthful']}** youthful, and **{sic_s['divergent']}** lineage-divergent. Among the **{sic_s['multi_lineage']}** multi-lineage genes, **{sic_s['divergent']}/{sic_s['multi_lineage']} ({div_pct}%)** flip clock-weight sign across immune cell lineages (including `CCND3` across all 5 lineages and HALO Tier-1 candidate `MIF`: `B +1.96`, `NK +0.85`, `CD4T +0.24` vs. `MONO -1.03`), reinforcing why bulk whole-blood mRNA blurs immune-cell aging polarity.",
+        f"- **Whole-body optimal 2-drug clinical regimens (approved / Phase 4, non-boxed, non-withdrawn, strict 3-pillar safety):** Searching all pairwise combinations of **{opt_r['whole_body']['eligible_clinical_drugs']}** eligible approved clinical drugs with zero shared targets, zero HPA critical-cell overlap (`>= 15 nCPM`), zero shared top-12 FDA FAERS adverse-event signals, and zero shared ClinPGx PK/ADME clearance/transporter genes yields **{opt_r['whole_body']['total_clean_pairs']}** clean whole-body pairs (0 aggravated organs, muscle-sparing), **{opt_r['brain_cns']['total_clean_pairs']}** clean `BBB+` brain/CNS pairs, and **{opt_r['senomorphic']['total_clean_pairs']}** clean senomorphic muscle-sparing pairs.",
+        "",
+        "| Translational goal | Clean pairs | Top 3-pillar-safe approved 2-drug regimen | Combined organs reversed / aggravated (net) | Combined SASP net | BBB+ brain |",
+        "|---|---:|---|---|---:|---|",
+    ])
+    goal_titles = {
+        "whole_body": "Whole-body healthy aging",
+        "brain_cns": "Brain & CNS (BBB+ required)",
+        "senomorphic": "Senomorphic & muscle-sparing",
+    }
+    for gkey, gtitle in goal_titles.items():
+        gres = opt_r[gkey]
+        if gres["regimens"]:
+            top = gres["regimens"][0]
+            pair_lbl = f"**{top['drug_a']['compound']} + {top['drug_b']['compound']}**"
+            org_lbl = f"{len(top['combined_reverses'])} rev ({', '.join(top['combined_reverses'][:4])}) / {len(top['combined_aggravates'])} agg ({top['combined_net']:+d})"
+            sasp_lbl = f"{top['combined_senmayo_net']:+d}"
+            bbb_lbl = "Yes" if top["bbb_brain_covered"] else "No"
+        else:
+            pair_lbl, org_lbl, sasp_lbl, bbb_lbl = "None", "n/a", "0", "No"
+        lines.append(
+            f"| {gtitle} | {gres['total_clean_pairs']} | {pair_lbl} | {org_lbl} | {sasp_lbl} | {bbb_lbl} |"
+        )
+    opt_no = col["optimal_regimens_non_oncology"]
+    no_wb = opt_no["whole_body"]["regimens"][0] if opt_no["whole_body"]["regimens"] else None
+    no_br = opt_no["brain_cns"]["regimens"][0] if opt_no["brain_cns"]["regimens"] else None
+    if no_wb and no_br:
+        lines.extend([
+            "",
+            f"- **Non-oncology chronic-repurposing filter (`non_oncology_only=True`):** Restricting the solver to the **{opt_no['whole_body']['eligible_clinical_drugs']}** non-oncology approved drugs removes oncology-approved compounds (such as `DOXIFLURIDINE` and `ROMIDEPSIN`) and surfaces **`{no_wb['drug_a']['compound']} + {no_wb['drug_b']['compound']}`** ({len(no_wb['combined_reverses'])} organs reversed, 0 aggravated, net {no_wb['combined_net']:+d}, SASP {no_wb['combined_senmayo_net']:+d}) for whole-body aging and **`{no_br['drug_a']['compound']} + {no_br['drug_b']['compound']}`** ({len(no_br['combined_reverses'])} organs reversed, {len(no_br['combined_aggravates'])} aggravated, net {no_br['combined_net']:+d}, SASP {no_br['combined_senmayo_net']:+d}, `BBB+` brain covered) for CNS aging.",
+        ])
+    lines.extend([
         "",
         "## Reproducing This Report",
         "",

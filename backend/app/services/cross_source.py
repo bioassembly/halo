@@ -55,6 +55,7 @@ CROSS_SOURCE_TABLES = (
     "mptr-reprogramming",
     "senepy-single-cell",
     "drug-bbb-permeability",
+    "sc-immune-clocks",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1341,6 +1342,38 @@ def _lookup_bbb(idx: dict, compound_name: str) -> dict | None:
     return None
 
 
+@lru_cache(maxsize=1)
+def _sc_immune_clocks_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Li et al. (Nature Aging 2025, CC BY 4.0) single-cell human immune aging clocks."""
+    manifest = source_manifest()
+    meta = manifest.get("sc_immune_clocks")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        if not entrez:
+            continue
+        weights: dict[str, float] = {}
+        for lin, col in (("B", "b_coef"), ("NK", "nk_coef"), ("MONO", "mono_coef"), ("CD8T", "cd8t_coef"), ("CD4T", "cd4t_coef")):
+            val_s = (row.get(col) or "").strip()
+            if val_s:
+                try:
+                    weights[lin] = round(float(val_s), 3)
+                except ValueError:
+                    pass
+        by_entrez[entrez] = {
+            "lineage_count": int(row["lineage_count"]),
+            "lineages": [x for x in (row.get("lineages") or "").split("|") if x],
+            "direction": row["direction"],
+            "dominant_lineage": row["dominant_lineage"],
+            "dominant_coef": round(float(row["dominant_coef"]), 3),
+            "weights": weights,
+        }
+    return by_entrez, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2057,6 +2090,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     mptr_map, mptr_raw = _mptr_reprogramming_data()
     senepy_map, senepy_raw = _senepy_single_cell_data()
     drug_bbb_map, _ = _drug_bbb_data()
+    sc_immune_map, sc_immune_raw = _sc_immune_clocks_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2156,6 +2190,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             else None
         )
         prof["senepy"] = senepy_map.get(entrez)
+        prof["sc_immune_clock"] = sc_immune_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -2393,6 +2428,15 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "bbb_plus": sum(1 for v in drug_bbb_map.values() if v["bbb_class"] == "BBB+"),
                 "bbb_minus": sum(1 for v in drug_bbb_map.values() if v["bbb_class"] == "BBB-"),
                 "with_logbb": sum(1 for v in drug_bbb_map.values() if v["logbb"] is not None),
+            },
+            "sc_immune_clocks": {
+                "release": manifest["sc_immune_clocks"]["build"],
+                "license": manifest["sc_immune_clocks"]["license"],
+                "genes": len(sc_immune_raw),
+                "multi_lineage": sum(1 for v in sc_immune_map.values() if v["lineage_count"] >= 2),
+                "accelerates": sum(1 for v in sc_immune_map.values() if v["direction"] == "accelerates_immune_age"),
+                "youthful": sum(1 for v in sc_immune_map.values() if v["direction"] == "youthful_immune"),
+                "divergent": sum(1 for v in sc_immune_map.values() if v["direction"] == "lineage_divergent"),
             },
         },
         "processes": processes,
@@ -4021,6 +4065,19 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["compound_key"], r["halo_compound"], r["b3db_name"], r["pubchem_cid"],
                 r["bbb_class"], r["logbb"], r["group"], r["threshold"],
             ])
+    elif table == "sc-immune-clocks":
+        _, raw_rows = _sc_immune_clocks_data()
+        writer.writerow([
+            "entrez", "symbol", "lineage_count", "lineages", "direction",
+            "dominant_lineage", "dominant_coef", "b_coef", "nk_coef",
+            "mono_coef", "cd8t_coef", "cd4t_coef",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["entrez"], r["symbol"], r["lineage_count"], r["lineages"], r["direction"],
+                r["dominant_lineage"], r["dominant_coef"], r["b_coef"], r["nk_coef"],
+                r["mono_coef"], r["cd8t_coef"], r["cd4t_coef"],
+            ])
     return buf.getvalue()
 
 
@@ -4060,6 +4117,8 @@ def filter_targets(
     pqtl: str = "",
     perturbseq: str = "",
     senepy: str = "",
+    interventions: str = "",
+    sc_immune: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -4292,6 +4351,28 @@ def filter_targets(
         if senepy == "hippocampus" and not (sp and sp["hippocampus_senescent"]):
             continue
         if senepy == "multi_tissue" and not (sp and sp["tissue_count"] >= 2):
+            continue
+        hiv = prof.get("human_interventions") or {}
+        mm_mods = (hiv.get("metamex") or {}).get("modalities") or {}
+        mm_rel = (hiv.get("metamex") or {}).get("aging_relation") or ""
+        if interventions == "metamex_tr" and "tr" not in mm_mods:
+            continue
+        if interventions == "metamex_in" and "in" not in mm_mods:
+            continue
+        if interventions == "reverses_muscle_aging" and "reversed_by_exercise" not in mm_rel:
+            continue
+        if interventions == "mptr_oskm" and not hiv.get("mptr_state"):
+            continue
+        sic = prof.get("sc_immune_clock")
+        if sc_immune == "any" and not sic:
+            continue
+        if sc_immune == "multi_lineage" and not (sic and sic["lineage_count"] >= 2):
+            continue
+        if sc_immune == "accelerates" and not (sic and sic["direction"] == "accelerates_immune_age"):
+            continue
+        if sc_immune == "youthful" and not (sic and sic["direction"] == "youthful_immune"):
+            continue
+        if sc_immune == "divergent" and not (sic and sic["direction"] == "lineage_divergent"):
             continue
         if needle and not any(
             needle in str(val).casefold()

@@ -823,6 +823,12 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         if sp
         else None
     )
+    sic = prof.get("sc_immune_clock")
+    sc_immune_clock_note = (
+        f"Li 2025 Nature Aging single-cell immune clock: {sic['direction'].replace('_', ' ')} across {sic['lineage_count']} human immune lineage(s) ({', '.join(f'{k} {v:+.2f}' for k, v in sic['weights'].items())})."
+        if sic
+        else None
+    )
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -872,6 +878,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "cross_organ_discordance_note": cross_organ_discordance_note,
         "human_intervention_note": human_intervention_note,
         "senepy_note": senepy_note,
+        "sc_immune_clock_note": sc_immune_clock_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

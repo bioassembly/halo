@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 33 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 34 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Li 2025 single-cell immune aging clocks (5 human lineages), MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -94,7 +94,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 **What it is:** A translational explorer uniting 10 human organs, cross-organ LINCS L1000 drug balancing, human vs. mouse sex dimorphism, and 6 reproducible one-click case studies.
 
 - **10 human organs:** Inspect GTEx organ-enriched aging targets, non-oncology clinical drugs, Oh 2023 organ plasma clocks, Yamamoto 2022 GTEx V8 age-variance genes, and UKB-PPP GTEx tissue eQTL colocalizations for Brain, Heart, Vascular, Lung, Liver, Kidney, Muscle, Adipose, Immune, and Skin.
-- **Cross-organ drug balance (587):** Audit all 587 NIH LINCS L1000 drugs against 10 GTEx v8 aging organs, filter by MetaMEx human exercise mimetics or exclude FDA boxed/withdrawn drugs, solve for organ-balancing partner pairs checked against HPA single-cell, FDA FAERS, and ClinPGx PK/ADME overlap, and download reproducible Markdown pair dossiers.
+- **Cross-organ drug balance (587) & Optimal 2-drug clinical regimens:** Audit all 587 NIH LINCS L1000 drugs against 10 GTEx v8 aging organs, filter by MetaMEx human exercise mimetics, B3DB BBB permeability, or exclude FDA boxed/withdrawn drugs, solve for organ-balancing partner pairs or optimal 2-drug clinical regimens across whole-body, BBB+ brain/CNS, and senomorphic muscle-sparing goals checked against HPA single-cell, FDA FAERS, and ClinPGx PK/ADME overlap, and download reproducible Markdown pair/regimen dossiers.
 - **Human vs. mouse sex dimorphism:** Strictly separates 196 human `Age*Sex` dimorphic plasma aging proteins (Sun 2023 UKB-PPP, N=54,219) from 54 non-human NIA ITP UM-HET3 mouse cohorts so you can plan sex-stratified human trials without conflating species.
 - **6 translational case studies:** One-click walkthroughs of the `BCL2L1` platelet toxicity trap, the 23-gene blood-mRNA vs. plasma paradox, `MTOR` feedback rebound and rescue, separating mouse ITP hype from human cis-pQTL and empirical CRISPRi SASP hits, 84.7% cross-organ drug trade-offs & pharmacovigilance, and why mTOR/PI3K/IGF1R inhibitors mimic human skeletal-muscle disuse.
 
@@ -144,7 +144,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 33 data sources in plain English
+## 4. All 34 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -174,6 +174,7 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | UK Biobank Pharma Proteomics (Sun 2023, N=54,219) | 266 | Primary cis-pQTL Mendelian randomization instruments (178 genes), GTEx tissue eQTL colocalization PP.H4 >= 0.8 (94 genes), and human `Age*Sex` sex-dimorphic plasma aging (196 genes). |
 | Human CRISPRi Perturb-seq (Replogle 2022) | 793 | Empirical human CRISPRi knockdown transcriptomes across diploid non-cancer RPE1 (235 genes) and genome-wide K562 (558 additional), with empirical SenMayo SASP shifts and 1-hop SIGNOR causal concordance. |
 | NIH GTEx v8 Cross-Tissue Aging DEGs (2021) | 559 | Organ-specific Up/Down human chronological aging signatures across all 10 HALO organs (20-29 vs 30-79 decades; 255 genes, flagging 72 cross-organ discordant genes). |
+| Single-Cell Human Immune Aging Clocks (Li 2025 Nature Aging) | 206 | Elastic-net aging clock weights across 5 circulating human immune lineages (`B`, `NK`, `MONO`, `CD8T`, `CD4T`), flagging 21 lineage-divergent aging genes including `MIF` and `CCND3`. |
 | NIH LINCS L1000 Human Drug Signatures (GEO GSE92742) | 587 | Empirical human cell-line consensus mRNA perturbation signatures matched to 246 clinical drugs, 107 SIGNOR modulators, and 299 DrugAge geroprotectors, with SenMayo SASP suppression and 10-organ GTEx trade-offs. |
 | DNA Methylation Aging & Mortality (Bernabeu 2023, Horvath 2013) | 453 | Epigenome-wide linear and non-linear age CpGs, all-cause mortality CpGs (N=18,413), and Horvath / cAge clock weights. |
 | UniProtKB & AlphaFold DB v6 | 1,057 | Reviewed human protein accessions, 3D AlphaFold structural order (pLDDT), disorder fraction, and experimental PDB counts. |
@@ -241,4 +242,4 @@ halo-aging table human-aging-transcriptomics --limit 10
 
 ### AI agents (`halo-mcp`)
 
-Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 15 read-only JSON-RPC tools (including `halo.stress_test` and `halo.organ_drug_balance`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.
+Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 16 read-only JSON-RPC tools (including `halo.stress_test`, `halo.organ_drug_balance`, and `halo.optimize_regimen`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.

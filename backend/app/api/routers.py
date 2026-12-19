@@ -31,7 +31,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
-from halo_aging.organ_balance import organ_drug_balance
+from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.pubmed import efetch, esearch
@@ -289,6 +289,9 @@ def list_targets(
     methylation: str = "",
     pqtl: str = "",
     perturbseq: str = "",
+    senepy: str = "",
+    interventions: str = "",
+    sc_immune: str = "",
     sort: str = "layers",
     limit: int = Query(50, ge=1, le=1060),
     offset: int = Query(0, ge=0),
@@ -328,6 +331,9 @@ def list_targets(
         methylation=methylation,
         pqtl=pqtl,
         perturbseq=perturbseq,
+        senepy=senepy,
+        interventions=interventions,
+        sc_immune=sc_immune,
         sort=sort,
         limit=limit,
         offset=offset,
@@ -390,6 +396,28 @@ def get_organ_drug_balance(
         )
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@organs_rt.get("/regimens")
+def get_optimal_regimens(
+    goal: Literal["whole_body", "brain_cns", "senomorphic"] = "whole_body",
+    approved_only: bool = True,
+    non_oncology_only: bool = False,
+    exclude_boxed_or_withdrawn: bool = True,
+    limit: int = Query(15, ge=1, le=50),
+):
+    payload, _ = cached_cross_source(DB)
+    try:
+        return optimize_aging_regimens(
+            payload,
+            goal=goal,
+            approved_only=approved_only,
+            non_oncology_only=non_oncology_only,
+            exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
+            limit=limit,
+        )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

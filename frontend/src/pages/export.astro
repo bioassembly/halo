@@ -172,6 +172,11 @@ const formats = [
         <td><a href={isPages ? sitePath('data/drug-bbb-permeability.tsv') : sitePath('api/v1/export/cross-source/drug-bbb-permeability.tsv')} download="drug-bbb-permeability.tsv">drug-bbb-permeability.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Single-cell human immune aging clocks (Li 2025 Nature Aging)</th>
+        <td>206 HALO aging genes with elastic-net weights across 5 circulating human immune lineages (B, NK, MONO, CD8T, CD4T; Nature Aging 2025, CC BY 4.0): 55 multi-lineage genes, 85 age-accelerating, 100 youthful, and 21 lineage-divergent genes (including CCND3 across all 5 lineages and MIF across 4 lineages).</td>
+        <td><a href={isPages ? sitePath('data/sc-immune-clocks.tsv') : sitePath('api/v1/export/cross-source/sc-immune-clocks.tsv')} download="sc-immune-clocks.tsv">sc-immune-clocks.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

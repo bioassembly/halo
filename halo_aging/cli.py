@@ -75,6 +75,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_bal.add_argument("--exclude-boxed-or-withdrawn", action="store_true")
     p_bal.add_argument("--bbb", choices=["", "BBB+", "BBB-"], default="", help="Filter by B3DB blood-brain barrier permeability")
     p_bal.add_argument("--limit", type=int, default=15)
+
+    p_reg = sub.add_parser("regimens", help="Solve optimal 3-pillar-safe 2-drug human clinical aging regimens")
+    p_reg.add_argument("--goal", choices=["whole_body", "brain_cns", "senomorphic"], default="whole_body")
+    p_reg.add_argument("--include-investigational", action="store_true", help="Include Phase 1-3 drugs (default: approved only)")
+    p_reg.add_argument("--non-oncology", action="store_true")
+    p_reg.add_argument("--include-boxed", action="store_true")
+    p_reg.add_argument("--limit", type=int, default=10)
     return parser
 
 
@@ -199,6 +206,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Human interventions: {bp['human_intervention_note']}")
             if bp.get("senepy_note"):
                 print(f"    Single-cell senescence: {bp['senepy_note']}")
+            if bp.get("sc_immune_clock_note"):
+                print(f"    Single-cell immune clock: {bp['sc_immune_clock_note']}")
         return 0
 
     if args.command == "organ-balance":
@@ -244,6 +253,28 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"  {r['compound']:24s} rev={r['reversed_count']} agg={r['aggravated_count']} "
                     f"net={r['total_organ_net']:+d} sasp={r['senmayo_net']:+d} risk={r['safety_risk']}{bbb_tag}{pv_tag}{ex_tag}"
+                )
+        return 0
+
+    if args.command == "regimens":
+        res = client.optimize_regimens(
+            goal=args.goal,
+            approved_only=not args.include_investigational,
+            non_oncology_only=args.non_oncology,
+            exclude_boxed_or_withdrawn=not args.include_boxed,
+            limit=args.limit,
+        )
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"Optimal 2-drug clinical regimens [goal={res['goal']}, eligible={res['eligible_clinical_drugs']}, clean_pairs={res['total_clean_pairs']}]:")
+            for idx_r, reg in enumerate(res["regimens"], 1):
+                a, b = reg["drug_a"], reg["drug_b"]
+                print(
+                    f"  {idx_r:2d}. {a['compound']} + {b['compound']} | "
+                    f"rev={len(reg['combined_reverses'])}/10 agg={len(reg['combined_aggravates'])} "
+                    f"net={reg['combined_net']:+d} sasp={reg['combined_senmayo_net']:+d} "
+                    f"bbb_brain={'yes' if reg['bbb_brain_covered'] else 'no'}"
                 )
         return 0
 

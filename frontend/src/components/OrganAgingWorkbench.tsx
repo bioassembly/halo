@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
 import { downloadText } from '../lib/download';
-import { buildOrganPairDossierMarkdown } from '../lib/dossier';
+import { buildOrganPairDossierMarkdown, buildRegimenDossierMarkdown } from '../lib/dossier';
 import { buildLincsLookup, canonicalCompoundKey, formatClinicalStage, formatCompoundName } from '../lib/enrichment';
-import { BALANCE_ORGANS, solveOrganDrugBalance, type BalanceOrganKey } from '../lib/organBalance';
+import { BALANCE_ORGANS, solveOptimalRegimens, solveOrganDrugBalance, type BalanceOrganKey, type RegimenGoal } from '../lib/organBalance';
 import { entityPath, sitePath } from '../lib/site';
 
 type ViewTab = 'organs' | 'balance' | 'sex' | 'cases';
@@ -154,6 +154,11 @@ export default function OrganAgingWorkbench() {
   const [balanceExcludeBoxed, setBalanceExcludeBoxed] = useState(false);
   const [balanceExerciseFilter, setBalanceExerciseFilter] = useState<'all' | 'exercise_mimetic' | 'no_disuse_mimic'>('all');
   const [balanceBbbFilter, setBalanceBbbFilter] = useState<'' | 'BBB+' | 'BBB-'>('');
+  const [balanceView, setBalanceView] = useState<'audit' | 'regimens'>('audit');
+  const [regimenGoal, setRegimenGoal] = useState<RegimenGoal>('whole_body');
+  const [regimenApprovedOnly, setRegimenApprovedOnly] = useState(true);
+  const [regimenNonOncOnly, setRegimenNonOncOnly] = useState(false);
+  const [regimenExcludeBoxed, setRegimenExcludeBoxed] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -170,17 +175,41 @@ export default function OrganAgingWorkbench() {
       setBalanceAnchor(anc);
       if (!v) setTab('balance');
     }
+    const modeParam = params.get('mode')?.trim();
+    if (modeParam === 'regimens') {
+      setBalanceView('regimens');
+      if (!v) setTab('balance');
+    }
+    const goalParam = params.get('goal')?.trim();
+    if (goalParam === 'whole_body' || goalParam === 'brain_cns' || goalParam === 'senomorphic') {
+      setRegimenGoal(goalParam);
+      if (!modeParam && v === 'balance') setBalanceView('regimens');
+    }
     return () => { active = false; };
   }, []);
 
-  const syncUrl = (nextTab: ViewTab, nextOrgan: OrganKey, nextAnchor = balanceAnchor) => {
+  const syncUrl = (
+    nextTab: ViewTab,
+    nextOrgan: OrganKey,
+    nextAnchor = balanceAnchor,
+    nextBalanceView: 'audit' | 'regimens' = balanceView,
+    nextGoal: RegimenGoal = regimenGoal,
+  ) => {
     const url = new URL(location.href);
     if (nextTab === 'organs') url.searchParams.delete('view');
     else url.searchParams.set('view', nextTab);
     if (nextTab === 'organs' && nextOrgan !== 'brain') url.searchParams.set('organ', nextOrgan);
     else url.searchParams.delete('organ');
-    if (nextTab === 'balance' && nextAnchor.trim()) url.searchParams.set('anchor', nextAnchor.trim());
-    else url.searchParams.delete('anchor');
+    if (nextTab === 'balance' && nextBalanceView === 'regimens') {
+      url.searchParams.set('mode', 'regimens');
+      url.searchParams.set('goal', nextGoal);
+      url.searchParams.delete('anchor');
+    } else {
+      url.searchParams.delete('mode');
+      url.searchParams.delete('goal');
+      if (nextTab === 'balance' && nextAnchor.trim()) url.searchParams.set('anchor', nextAnchor.trim());
+      else url.searchParams.delete('anchor');
+    }
     history.replaceState(null, '', url);
   };
 
@@ -373,6 +402,17 @@ export default function OrganAgingWorkbench() {
       limit: 40,
     });
   }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceExerciseFilter, balanceBbbFilter, balanceSearch]);
+
+  const regimenResult = useMemo(() => {
+    if (!cross || balanceView !== 'regimens') return null;
+    return solveOptimalRegimens(cross, {
+      goal: regimenGoal,
+      approvedOnly: regimenApprovedOnly,
+      nonOncologyOnly: regimenNonOncOnly,
+      excludeBoxedOrWithdrawn: regimenExcludeBoxed,
+      limit: 15,
+    });
+  }, [cross, balanceView, regimenGoal, regimenApprovedOnly, regimenNonOncOnly, regimenExcludeBoxed]);
 
   const caseStats = useMemo(() => {
     const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
@@ -684,16 +724,164 @@ export default function OrganAgingWorkbench() {
                 {balanceResult.summary.cross_organ_tradeoffs} of {balanceResult.summary.total_compounds} profiled compounds reverse aging in at least one human organ while aggravating another. Audit zero-aggravation drugs or pick an anchor drug to solve for organ-balancing partners.
               </p>
             </div>
-            {balanceAnchor && (
+            {balanceView === 'audit' && balanceAnchor && (
               <button
                 type="button"
                 className="organ-link-quiet"
-                onClick={() => { setBalanceAnchor(''); syncUrl('balance', selectedOrgan, ''); }}
+                onClick={() => { setBalanceAnchor(''); syncUrl('balance', selectedOrgan, '', 'audit'); }}
               >
                 Show all drugs
               </button>
             )}
           </div>
+
+          <div className="balance-mode-row" role="group" aria-label="Cross-organ drug explorer mode">
+            <button
+              type="button"
+              aria-pressed={balanceView === 'audit'}
+              onClick={() => { setBalanceView('audit'); syncUrl('balance', selectedOrgan, balanceAnchor, 'audit', regimenGoal); }}
+            >
+              Single-drug / Partner balance
+            </button>
+            <button
+              type="button"
+              aria-pressed={balanceView === 'regimens'}
+              onClick={() => { setBalanceView('regimens'); syncUrl('balance', selectedOrgan, balanceAnchor, 'regimens', regimenGoal); }}
+            >
+              Optimal 2-drug clinical regimens
+            </button>
+          </div>
+
+          {balanceView === 'regimens' && regimenResult && (
+            <>
+              <div className="sex-controls">
+                <label>
+                  Translational goal
+                  <select
+                    aria-label="Translational regimen goal"
+                    value={regimenGoal}
+                    onChange={e => {
+                      const g = e.target.value as RegimenGoal;
+                      setRegimenGoal(g);
+                      syncUrl('balance', selectedOrgan, balanceAnchor, 'regimens', g);
+                    }}
+                  >
+                    <option value="whole_body">Whole-body healthy aging (0 aggravated, muscle-sparing)</option>
+                    <option value="brain_cns">Brain &amp; CNS protection (requires BBB+ brain reversal)</option>
+                    <option value="senomorphic">Senomorphic &amp; muscle-sparing (maximizes SenMayo SASP)</option>
+                  </select>
+                </label>
+                <label className="sex-check">
+                  <input type="checkbox" checked={regimenApprovedOnly} onChange={e => setRegimenApprovedOnly(e.target.checked)} />
+                  Approved / Phase 4 drugs only
+                </label>
+                <label className="sex-check">
+                  <input type="checkbox" checked={regimenNonOncOnly} onChange={e => setRegimenNonOncOnly(e.target.checked)} />
+                  Non-oncology only
+                </label>
+                <label className="sex-check">
+                  <input type="checkbox" checked={regimenExcludeBoxed} onChange={e => setRegimenExcludeBoxed(e.target.checked)} />
+                  Exclude boxed / withdrawn
+                </label>
+              </div>
+
+              <div className="organ-strip">
+                <strong>Deterministic 3-pillar clean regimen solver:</strong>{' '}
+                Evaluated {regimenResult.eligible_clinical_drugs} eligible clinical drugs, yielding{' '}
+                <strong>{regimenResult.total_clean_pairs} clean 2-drug pairs</strong> with zero shared targets, zero HPA single-cell overlap (&gt;= 15 nCPM), zero shared top-12 FDA FAERS signals, and zero shared ClinPGx PK/ADME clearance/transporter genes (diversity-capped at 2 appearances per drug).
+              </div>
+
+              {regimenResult.regimens.length > 0 ? (
+                <div className="table-scroll">
+                  <table className="data-table organ-table" aria-label="Optimal 2-drug clinical aging regimens">
+                    <thead>
+                      <tr>
+                        <th scope="col">Clinical drug pair</th>
+                        <th scope="col">Combined 10-organ balance</th>
+                        <th scope="col">SASP, BBB &amp; MetaMEx</th>
+                        <th scope="col">3-pillar safety</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {regimenResult.regimens.map(reg => {
+                        const a = reg.drug_a;
+                        const b = reg.drug_b;
+                        const labelA = formatCompoundName(a.compound);
+                        const labelB = formatCompoundName(b.compound);
+                        const slug = `${a.compound}-${b.compound}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                        return (
+                          <tr key={`${a.compound_key}__${b.compound_key}`}>
+                            <th scope="row">
+                              <span>{labelA} + {labelB}</span>
+                              <small>
+                                {formatClinicalStage(a.max_stage)}{a.targets.length ? ` (${a.targets.slice(0, 2).join(', ')})` : ''}
+                                {' + '}
+                                {formatClinicalStage(b.max_stage)}{b.targets.length ? ` (${b.targets.slice(0, 2).join(', ')})` : ''}
+                              </small>
+                            </th>
+                            <td>
+                              <div className="org-heatmap">
+                                {BALANCE_ORGANS.map(o => {
+                                  const v = reg.combined_scores[o];
+                                  return (
+                                    <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
+                                      {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                              <small>
+                                {reg.combined_reverses.length} rev, {reg.combined_aggravates.length} agg (net {reg.combined_net >= 0 ? `+${reg.combined_net}` : reg.combined_net})
+                              </small>
+                            </td>
+                            <td>
+                              <strong>SASP net {reg.combined_senmayo_net >= 0 ? `+${reg.combined_senmayo_net}` : reg.combined_senmayo_net}</strong>
+                              <small>
+                                BBB: {a.bbb ? a.bbb.bbb_class : 'n/a'} / {b.bbb ? b.bbb.bbb_class : 'n/a'}
+                                {reg.bbb_brain_covered ? ' [BBB+ brain covered]' : ''}
+                              </small>
+                              <small>
+                                MetaMEx: {(a.exercise_concordance?.flag ?? 'neutral').replaceAll('_', ' ')} / {(b.exercise_concordance?.flag ?? 'neutral').replaceAll('_', ' ')}
+                              </small>
+                            </td>
+                            <td>
+                              <span className="org-risk org-risk-low">3-pillar clean</span>
+                              <small>0 HPA, 0 FAERS, 0 PK overlap</small>
+                            </td>
+                            <td>
+                              <a href={sitePath(`cascade/?tab=combo&a=${encodeURIComponent('compound:' + a.compound)}&b=${encodeURIComponent('compound:' + b.compound)}`)}>
+                                Simulate pair
+                              </a>
+                              <small>
+                                <button
+                                  type="button"
+                                  className="organ-link-quiet"
+                                  style={{ marginTop: '4px', padding: '2px 7px', fontSize: '.76rem' }}
+                                  onClick={() => downloadText(
+                                    buildRegimenDossierMarkdown(reg, regimenGoal),
+                                    'text/markdown;charset=utf-8',
+                                    `halo-regimen-${regimenGoal}-${slug}.md`,
+                                  )}
+                                >
+                                  Dossier (.md)
+                                </button>
+                              </small>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="muted">No 3-pillar clean clinical regimens match the current constraints. Try unchecking Non-oncology only or Approved only.</p>
+              )}
+            </>
+          )}
+
+          {balanceView === 'audit' && (
+            <>
 
           <div className="organ-metrics">
             <div className="om-stat">
@@ -1009,6 +1197,8 @@ export default function OrganAgingWorkbench() {
               </div>
             </>
           )}
+            </>
+          )}
         </section>
       )}
 
@@ -1180,14 +1370,14 @@ export default function OrganAgingWorkbench() {
               <button
                 type="button"
                 className="organ-link-quiet"
-                onClick={() => { setBalanceAnchor('dexamethasone'); setTab('balance'); syncUrl('balance', selectedOrgan, 'dexamethasone'); }}
+                onClick={() => { setBalanceView('audit'); setBalanceAnchor('dexamethasone'); setTab('balance'); syncUrl('balance', selectedOrgan, 'dexamethasone', 'audit'); }}
               >
                 Balance Dexamethasone trade-offs
               </button>
               <button
                 type="button"
                 className="organ-link-quiet"
-                onClick={() => { setBalanceAnchor('metformin'); setTab('balance'); syncUrl('balance', selectedOrgan, 'metformin'); }}
+                onClick={() => { setBalanceView('audit'); setBalanceAnchor('metformin'); setTab('balance'); syncUrl('balance', selectedOrgan, 'metformin', 'audit'); }}
               >
                 Inspect Metformin muscle trade-offs
               </button>
@@ -1204,7 +1394,7 @@ export default function OrganAgingWorkbench() {
               <button
                 type="button"
                 className="organ-link-quiet"
-                onClick={() => { setBalanceAnchor(''); setBalanceExerciseFilter('exercise_mimetic'); setTab('balance'); syncUrl('balance', selectedOrgan, ''); }}
+                onClick={() => { setBalanceView('audit'); setBalanceAnchor(''); setBalanceExerciseFilter('exercise_mimetic'); setTab('balance'); syncUrl('balance', selectedOrgan, '', 'audit'); }}
               >
                 Filter {balanceResult?.summary.exercise_mimetics ?? 107} exercise mimetics
               </button>
