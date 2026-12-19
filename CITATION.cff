@@ -4,8 +4,8 @@ type: software
 title: "HALO: Hallmarks of Aging Linked Ontology"
 authors:
   - name: Bioassembly
-version: 1.0.0
-date-released: 2026-12-12
+version: 1.5.0
+date-released: 2026-12-19
 repository-code: https://github.com/bioassembly/halo
 url: https://bioassembly.github.io/halo/
 license: MIT
@@ -15,5 +15,5 @@ preferred-citation:
   authors:
     - name: Bioassembly
   year: 2026
-  version: 1.0.0
-  url: https://github.com/bioassembly/halo/tree/v1.0.0
+  version: 1.5.0
+  url: https://github.com/bioassembly/halo/tree/v1.5.0
