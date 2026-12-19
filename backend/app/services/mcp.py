@@ -364,11 +364,11 @@ TOOLS = [
     },
     {
         "name": "halo.dna_planner",
-        "description": "Compute plain-English gene-editing, AAV/LNP-mRNA/CRISPR delivery fit, DNA repair crew, premature-aging syndrome, nuclear mtDNA genetics, normal-tissue somatic mutation, transient human cell reset, and 61-mammal longevity evolution plans across all 1,060 HALO human aging genes.",
+        "description": "Query GRCh38 coordinates, AAV coding-size capacity, DNA repair crews, premature-aging syndromes, nuclear mtDNA genetics, normal-tissue somatic mutations, transient human cell reset, and 61-mammal longevity evolution across all 1,060 HALO human aging genes.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "enum": ["boost_aav_or_crispra", "silence_crispri", "base_or_prime_edit", "do_not_knock_out", "research_needed"]},
+                "profile": {"type": "string", "enum": ["variant_locus", "repair_protective", "age_elevated", "constrained_somatic", "grch38_mapped"]},
                 "aav_fit": {"type": "string", "enum": ["single_aav", "tight_single_aav", "dual_aav_or_mrna", "crispr_only", "ncrna_compact"]},
                 "dna_crew": {"type": "string", "enum": ["any_repair", "double_strand_break", "nucleotide_excision", "base_excision", "damage_bypass_checkpoint", "mismatch_and_crosslink", "chromatin_remodeling", "telomere_maintenance", "mitochondrial_biogenesis"]},
                 "progeroid_only": {"type": "boolean", "default": False},
@@ -708,7 +708,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
         data, _ = cached_cross_source(DB)
         return compute_dna_plan(
             data,
-            action=str(args.get("action", "")),
+            profile=str(args.get("profile", "")),
             aav_fit=str(args.get("aav_fit", "")),
             dna_crew=str(args.get("dna_crew", "")),
             progeroid_only=bool(args.get("progeroid_only", False)),

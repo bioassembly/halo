@@ -1,90 +1,63 @@
-"""Pure-stdlib HALO DNA Editing & Gene Therapy Planner.
+"""Pure-stdlib HALO DNA & Genome Profile engine.
 
-Turns HALO's human aging atlas and 6 pinned DNA source-code layers into
-transparent, plain-English gene-editing, gene-delivery, and safety guidance
-without LLM hallucinations.
+Summarizes GRCh38 coordinates, coding-DNA vector capacity, DNA maintenance
+crews, premature-aging syndromes, nuclear mtDNA genetics, normal-tissue
+somatic mutations, human cell-reset consensus, and comparative mammal evolution
+across all 1,060 HALO genes using strictly factual, non-prescriptive labels.
 """
 from __future__ import annotations
 
-ACTION_META = {
-    "boost_aav_or_crispra": {
-        "label": "Boost / restore gene",
-        "plain_english": "Add a healthy copy or gently turn up this gene",
-        "tone": "good",
-    },
-    "silence_crispri": {
-        "label": "Turn down (CRISPRi)",
-        "plain_english": "Dial down an overactive aging gene without cutting DNA",
-        "tone": "info",
-    },
-    "base_or_prime_edit": {
-        "label": "Rewrite DNA letter",
-        "plain_english": "Use base or prime editing to swap in a protective human version",
+PROFILE_META = {
+    "variant_locus": {
+        "label": "Human variant locus",
+        "description": "Mapped human longevity, telomere, or mtDNA genetic locus",
         "tone": "accent",
     },
-    "do_not_knock_out": {
-        "label": "High-risk: do not break",
-        "plain_english": "Essential cell gene, cancer driver, or mutates in aging tissues",
-        "tone": "danger",
+    "repair_protective": {
+        "label": "Repair / protective",
+        "description": "DNA repair crew, mtDNA biogenesis, progeroid gene, protective SMR, or centenarian preserved",
+        "tone": "good",
     },
-    "research_needed": {
-        "label": "Needs human direction",
-        "plain_english": "DNA size and safety are mapped, but human causal direction is still open",
+    "age_elevated": {
+        "label": "Age-elevated / SASP",
+        "description": "Aging-upward plasma, core SASP, universal senescence, or damaging SMR",
+        "tone": "info",
+    },
+    "constrained_somatic": {
+        "label": "Constrained / somatic",
+        "description": "Essential gene, cancer driver, LOEUF < 0.35, or somatic tissue mutations",
+        "tone": "warn",
+    },
+    "grch38_mapped": {
+        "label": "GRCh38 mapped",
+        "description": "Coordinates and coding size mapped on GRCh38",
         "tone": "neutral",
     },
 }
 
 AAV_FIT_LABELS = {
-    "single_aav": "Fits one AAV (<=3.3 kb)",
+    "single_aav": "Single AAV (<=3.3 kb)",
     "tight_single_aav": "Tight single AAV (3.3-4.0 kb)",
-    "dual_aav_or_mrna": "Needs dual AAV or mRNA (4.0-7.5 kb)",
-    "crispr_only": "Too large for AAV (>7.5 kb, use CRISPRa/i)",
-    "ncrna_compact": "Compact non-coding RNA (fits one AAV)",
-    "unknown": "Size pending",
+    "dual_aav_or_mrna": "Dual AAV / mRNA (4.0-7.5 kb)",
+    "crispr_only": ">7.5 kb (exceeds AAV)",
+    "ncrna_compact": "Compact ncRNA",
+    "unknown": "Size unmapped",
 }
 
 DNA_CREW_LABELS = {
-    "double_strand_break": "Double-strand DNA break repair",
-    "nucleotide_excision": "Bulky DNA damage repair (NER)",
-    "base_excision": "Single-letter DNA repair (BER)",
-    "damage_bypass_checkpoint": "DNA damage alarm & bypass",
+    "double_strand_break": "Double-strand break repair",
+    "nucleotide_excision": "Nucleotide excision repair (NER)",
+    "base_excision": "Base excision repair (BER)",
+    "damage_bypass_checkpoint": "Damage checkpoint & bypass",
     "mismatch_and_crosslink": "Mismatch & crosslink repair",
-    "chromatin_remodeling": "DNA packaging & chromatin",
-    "telomere_maintenance": "Chromosome cap (telomere) crew",
-    "mitochondrial_biogenesis": "Cell battery (mtDNA) builder",
+    "chromatin_remodeling": "Chromatin remodeling",
+    "telomere_maintenance": "Telomere maintenance",
+    "mitochondrial_biogenesis": "Mitochondrial biogenesis",
 }
 
 
-def _delivery_tool(action: str, aav_fit: str) -> str:
-    if action == "do_not_knock_out":
-        return "Safety guard: do not cut or knock out directly"
-    if action == "base_or_prime_edit":
-        return "Base or prime editing (exact DNA letter rewrite)"
-    if action == "silence_crispri":
-        return "CRISPRi or epigenetic off-switch (no DNA cuts)"
-    if action == "boost_aav_or_crispra":
-        if aav_fit == "single_aav":
-            return "Single AAV gene delivery (fits easily, <=3.3 kb)"
-        if aav_fit == "tight_single_aav":
-            return "Tight single AAV (needs compact promoter, 3.3-4.0 kb)"
-        if aav_fit == "dual_aav_or_mrna":
-            return "Dual AAV or LNP-mRNA delivery (4.0-7.5 kb)"
-        if aav_fit == "crispr_only":
-            return "CRISPRa gene booster (too large for AAV, >7.5 kb)"
-        if aav_fit == "ncrna_compact":
-            return "Compact RNA or single AAV delivery"
-        return "CRISPRa gene booster or LNP-mRNA delivery"
-    if aav_fit == "single_aav":
-        return "Fits single AAV (confirm human direction first)"
-    if aav_fit == "tight_single_aav":
-        return "Tight single AAV (confirm human direction first)"
-    if aav_fit == "dual_aav_or_mrna":
-        return "Dual AAV or mRNA size (confirm human direction first)"
-    return "CRISPRa/i size (confirm human direction first)"
-
-
 def plan_gene_dna(entrez: str, prof: dict) -> dict:
-    """Compute a deterministic plain-English DNA editing & delivery plan for one HALO gene."""
+    """Build a deterministic, factual DNA and genome evidence profile for one HALO gene."""
     sym = prof["symbol"]
     gid = prof["id"]
     dna = prof.get("dna_arch") or {}
@@ -122,30 +95,30 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
     progeroid = list(dna.get("progeroid_syndromes") or [])
     sasp_inducer = bool(ps and (int(ps.get("senmayo_up") or 0) - int(ps.get("senmayo_down") or 0)) >= 3)
 
-    safety_guards: list[str] = []
+    safety_context: list[str] = []
     if is_essential:
-        safety_guards.append("Essential cell survival gene (DepMap)")
+        safety_context.append("DepMap essential gene")
     if is_cancer:
-        safety_guards.append("Human cancer driver (do not knock out)")
+        safety_context.append("IntOGen cancer driver")
     if loeuf is not None and loeuf < 0.35:
-        safety_guards.append(f"Intolerant to breaking in humans (gnomAD LOEUF {loeuf:.2f})")
+        safety_context.append(f"gnomAD LOEUF {loeuf:.2f}")
     if chip_carriers > 0:
-        safety_guards.append(f"Mutates in aging human blood (CHIP: {chip_carriers:,} UKB carriers)")
+        safety_context.append(f"Blood CHIP ({chip_carriers:,} UKB carriers)")
     if stomach_donors >= 2:
-        safety_guards.append(f"Mutates in normal aging stomach ({stomach_muts} muts across {stomach_donors} donors)")
+        safety_context.append(f"Stomach somatic ({stomach_muts} muts, {stomach_donors} donors)")
     if progeroid:
-        safety_guards.append(f"Premature-aging / DNA-instability syndrome ({progeroid[0]})")
+        safety_context.append(f"ClinVar: {progeroid[0]}")
     if tg.get("pleiotropy_flag") == "cancer_lengthening_risk":
-        safety_guards.append("Telomere cancer-risk trade-off (Codd 2021)")
+        safety_context.append("Telomere cancer pleiotropy (Codd 2021)")
     elif tg.get("pleiotropy_flag") == "attrition_cad_fibrosis_risk":
-        safety_guards.append("Telomere shortening & heart/fibrosis trade-off (Codd 2021)")
+        safety_context.append("Telomere shortening pleiotropy (Codd 2021)")
     if sasp_inducer:
-        safety_guards.append("Knockdown triggers inflammatory SASP in human cells (Perturb-seq)")
+        safety_context.append("Perturb-seq SASP increase")
     if (clin.get("safety_liability_count") or 0) > 0:
-        safety_guards.append(f"Open Targets clinical safety flags ({clin['safety_liability_count']})")
+        safety_context.append(f"Open Targets safety flags ({clin['safety_liability_count']})")
 
-    high_risk_somatic_or_cancer = bool(is_cancer or chip_carriers >= 5 or stomach_donors >= 3)
-    has_variant_anchor = bool(
+    high_constraint_or_somatic = bool(is_cancer or is_essential or chip_carriers >= 5 or stomach_donors >= 3)
+    has_variant_locus = bool(
         (lm.get("significant") or 0) >= 1
         or tg.get("causal_prioritized")
         or tg.get("rare_lof_sig") == "bonferroni"
@@ -154,118 +127,114 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         or (mtdna.get("in_chong_exwas") and mtdna.get("exwas_p") is not None and mtdna["exwas_p"] < 1e-4)
     )
 
-    damaging_signals: list[str] = []
+    age_elevated_facts: list[str] = []
     if cg.get("smr_direction") == "damaging_higher_expr":
-        damaging_signals.append("higher human expression causally shortens lifespan (Timmers 2020)")
+        age_elevated_facts.append("SMR damaging higher expression (Timmers 2020)")
     if pb.get("direction") == "increases":
-        damaging_signals.append("rises in aging human blood plasma")
+        age_elevated_facts.append("Rises in aging plasma")
     if sasp.get("core_sasp_3inducers"):
-        damaging_signals.append("core secreted SASP protein across 3 senescence triggers")
+        age_elevated_facts.append("Core SASP secretome")
     if sp.get("universal_human"):
-        damaging_signals.append("universal in-vivo human senescent-cell marker (SenePy)")
+        age_elevated_facts.append("Universal SenePy marker")
     if prof.get("cellage_effect") == "Induces" and prof.get("cellage_cancer") == "No":
-        damaging_signals.append("induces senescence in normal human cells (CellAge)")
+        age_elevated_facts.append("Induces non-cancer senescence")
 
-    protective_signals: list[str] = []
-    if cg.get("smr_direction") == "protective_higher_expr":
-        protective_signals.append("higher human expression causally extends lifespan (Timmers 2020)")
-    if dna.get("is_dna_repair"):
-        protective_signals.append("part of human DNA repair crew (Reactome 98)")
-    if dna.get("is_mito_biogenesis"):
-        protective_signals.append("builds cell batteries / mitochondrial DNA (Reactome 98)")
+    repair_protective_facts: list[str] = []
     if progeroid:
-        protective_signals.append(f"loss causes human premature aging ({progeroid[0]})")
+        repair_protective_facts.append(f"{progeroid[0]} (ClinVar)")
+    if cg.get("smr_direction") == "protective_higher_expr":
+        repair_protective_facts.append("SMR protective higher expression (Timmers 2020)")
+    if dna.get("is_dna_repair"):
+        repair_protective_facts.append("DNA repair crew (Reactome 98)")
+    if dna.get("is_mito_biogenesis"):
+        repair_protective_facts.append("Mitochondrial biogenesis")
     if cp.get("centenarian_class") == "youth_preserved":
-        protective_signals.append("preserved at youthful levels in 100+ year old humans (SWISS100)")
+        repair_protective_facts.append("Centenarian youth-preserved (SWISS100)")
     if pb.get("direction") == "decreases":
-        protective_signals.append("declines with age in human blood plasma")
+        repair_protective_facts.append("Declines in aging plasma")
     if mevo.get("dir_3l") == "constrained" or mevo.get("dir_ell") == "constrained":
-        protective_signals.append("tightly protected across 61 long-lived mammals (Kowalczyk 2020)")
+        repair_protective_facts.append("Constrained across 61 mammals")
     if prof.get("cellage_effect") == "Inhibits" and prof.get("cellage_cancer") == "No":
-        protective_signals.append("protects normal human cells against senescence (CellAge)")
+        repair_protective_facts.append("Inhibits non-cancer senescence")
 
-    safe_to_silence = (loeuf is None or loeuf >= 0.35) and not sasp_inducer
-
-    if high_risk_somatic_or_cancer:
-        action = "do_not_knock_out"
-        reasons = []
-        if is_cancer:
-            reasons.append("it is a known human cancer driver")
-        if chip_carriers >= 5:
-            reasons.append(f"somatic mutations expand in aging blood ({chip_carriers:,} UKB carriers)")
-        if stomach_donors >= 3:
-            reasons.append(f"it repeatedly mutates in normal aging stomach lining ({stomach_donors} donors)")
-        why = f"Keep {sym} guarded: " + " and ".join(reasons) + "."
-    elif progeroid and not is_essential:
-        if has_variant_anchor:
-            action = "base_or_prime_edit"
-            why = f"Target exact DNA letter repair in {sym}: broken copies cause {progeroid[0]}, and human variant genetics are mapped."
-        else:
-            action = "boost_aav_or_crispra"
-            why = f"Restore healthy {sym} levels ({AAV_FIT_LABELS.get(aav_fit, aav_fit).lower()}): loss causes {progeroid[0]}."
-    elif is_essential:
-        action = "do_not_knock_out"
-        why = f"Do not break {sym}: human cells require it to survive (DepMap essential gene)."
-    elif cg.get("smr_direction") == "damaging_higher_expr" and safe_to_silence:
-        action = "silence_crispri"
-        why = f"Safely dial down {sym} without cutting DNA: {damaging_signals[0]} and human DNA loss tolerance is acceptable."
-    elif cg.get("smr_direction") == "protective_higher_expr":
-        action = "boost_aav_or_crispra"
-        why = f"Boost {sym} ({AAV_FIT_LABELS.get(aav_fit, aav_fit).lower()}): {protective_signals[0]}."
-    elif has_variant_anchor and not sasp_inducer:
-        action = "base_or_prime_edit"
-        anchors = []
-        if (lm.get("significant") or 0) >= 1:
-            anchors.append(f"{lm['significant']} significant human longevity variant study(ies)")
-        if tg.get("causal_prioritized") or tg.get("rare_lof_sig") == "bonferroni":
-            anchors.append("causal human telomere genetics (Codd 2021)")
-        if mtdna.get("in_chong_gwas") or mtdna.get("in_gupta_heteroplasmy") or (mtdna.get("in_chong_exwas") and (mtdna.get("exwas_p") or 1.0) < 1e-4):
-            anchors.append("human mitochondrial DNA genetic control (UKB)")
-        why = f"Prefer exact DNA letter editing in {sym}: backed by " + " and ".join(anchors) + "."
-    elif protective_signals and (len(protective_signals) >= len(damaging_signals) or (loeuf is not None and loeuf < 0.35)):
-        action = "boost_aav_or_crispra"
-        why = f"Restore or gently boost {sym}: {protective_signals[0]}."
-    elif damaging_signals and safe_to_silence:
-        action = "silence_crispri"
-        why = f"Dial down {sym} with reversible CRISPRi/epigenetic silencing: {damaging_signals[0]}."
+    if high_constraint_or_somatic and not progeroid:
+        dna_profile = "constrained_somatic"
+    elif has_variant_locus:
+        dna_profile = "variant_locus"
+    elif repair_protective_facts and len(repair_protective_facts) >= len(age_elevated_facts):
+        dna_profile = "repair_protective"
+    elif age_elevated_facts:
+        dna_profile = "age_elevated"
     elif loeuf is not None and loeuf < 0.35:
-        action = "do_not_knock_out"
-        why = f"Handle {sym} cautiously: human populations rarely tolerate loss of this gene (gnomAD LOEUF {loeuf:.2f})."
+        dna_profile = "constrained_somatic"
     else:
-        action = "research_needed"
-        why = f"{sym} is mapped on GRCh38 ({AAV_FIT_LABELS.get(aav_fit, aav_fit).lower()}), but needs clearer human causal direction before editing."
+        dna_profile = "grch38_mapped"
 
     consensus_reset = bool(trep and hiv.get("mptr_state"))
     dna_evidence_tags: list[str] = []
     if dna.get("is_dna_repair"):
-        dna_evidence_tags.append("DNA repair crew")
+        dna_evidence_tags.append("DNA repair")
     if dna.get("is_chromatin"):
-        dna_evidence_tags.append("DNA packaging")
+        dna_evidence_tags.append("Chromatin")
     if dna.get("is_telomere_crew") or tg:
-        dna_evidence_tags.append("Telomere DNA")
+        dna_evidence_tags.append("Telomere")
     if dna.get("is_mito_biogenesis") or mtdna:
-        dna_evidence_tags.append("Cell battery (mtDNA)")
+        dna_evidence_tags.append("mtDNA")
     if progeroid:
-        dna_evidence_tags.append("Premature-aging gene")
+        dna_evidence_tags.append("Progeroid syndrome")
     if consensus_reset:
         dna_evidence_tags.append("Consensus cell reset")
     elif trep:
-        dna_evidence_tags.append("Human cell reset (Sarkar)")
+        dna_evidence_tags.append("Sarkar 2020 reset")
     elif hiv.get("mptr_state"):
-        dna_evidence_tags.append("Human cell reset (Gill)")
+        dna_evidence_tags.append("Gill 2022 reset")
     if ep and ((ep.get("mortality_cpgs") or 0) > 0 or ep.get("horvath_cpgs") or (ep.get("cage_clock_count") or 0) > 0):
-        dna_evidence_tags.append("DNA methylation clock")
+        dna_evidence_tags.append("DNAm clock / mortality")
     if chip_carriers > 0 or stomach_muts > 0:
-        dna_evidence_tags.append("Aging somatic mutations")
+        dna_evidence_tags.append("Somatic mutations")
     if mevo:
-        lbl = "Protected in long-lived mammals" if mevo.get("evolution_class") == "constrained_long_lived" else (
-            "Rapidly evolved in long-lived mammals" if mevo.get("evolution_class") == "accelerated_long_lived" else "Dual mammal longevity evolution"
+        lbl = "Mammal constrained" if mevo.get("evolution_class") == "constrained_long_lived" else (
+            "Mammal accelerated" if mevo.get("evolution_class") == "accelerated_long_lived" else "Mammal dual longevity"
         )
         dna_evidence_tags.append(lbl)
     if (lm.get("significant") or 0) >= 1:
-        dna_evidence_tags.append("Human longevity DNA variant")
+        dna_evidence_tags.append(f"LongevityMap ({lm['significant']} sig)")
 
-    dna_signal_count = len(dna_evidence_tags)
+    # Build a crisp, factual 1-line evidence summary (zero commands)
+    summary_bits: list[str] = []
+    if progeroid:
+        summary_bits.append(progeroid[0])
+    if (lm.get("significant") or 0) >= 1:
+        summary_bits.append(f"{lm['significant']} LongevityMap study(ies)")
+    if tg.get("causal_prioritized") or tg.get("rare_lof_sig") == "bonferroni":
+        summary_bits.append("Causal telomere locus (Codd 2021)")
+    if mtdna:
+        summary_bits.append("UKB mtDNA control")
+    if dna.get("is_dna_repair"):
+        summary_bits.append("DNA repair crew")
+    elif dna.get("is_mito_biogenesis"):
+        summary_bits.append("mtDNA biogenesis")
+    if consensus_reset:
+        summary_bits.append("Consensus cell reset (Sarkar + Gill)")
+    if chip_carriers > 0:
+        summary_bits.append(f"Blood CHIP ({chip_carriers:,} carriers)")
+    if stomach_donors >= 2:
+        summary_bits.append(f"Stomach somatic ({stomach_donors} donors)")
+    if not summary_bits:
+        if repair_protective_facts:
+            summary_bits.append(repair_protective_facts[0])
+        elif age_elevated_facts:
+            summary_bits.append(age_elevated_facts[0])
+        elif is_cancer:
+            summary_bits.append("IntOGen cancer driver")
+        elif is_essential:
+            summary_bits.append("DepMap essential gene")
+        elif loeuf is not None and loeuf < 0.35:
+            summary_bits.append(f"gnomAD LOEUF {loeuf:.2f}")
+        else:
+            summary_bits.append("GRCh38 coordinates and coding size mapped")
+    evidence_summary = "; ".join(summary_bits[:3])
+
     sc_organs = list(prof.get("sc_organs") or [])
 
     return {
@@ -280,13 +249,12 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         "cds_bp": cds_bp,
         "aav_fit": aav_fit,
         "aav_fit_label": AAV_FIT_LABELS.get(aav_fit, aav_fit),
-        "recommended_action": action,
-        "action_label": ACTION_META[action]["label"],
-        "action_tone": ACTION_META[action]["tone"],
-        "delivery_tool": _delivery_tool(action, aav_fit),
-        "plain_english_why": why,
-        "safety_guards": safety_guards,
-        "safety_guard_count": len(safety_guards),
+        "dna_profile": dna_profile,
+        "profile_label": PROFILE_META[dna_profile]["label"],
+        "profile_tone": PROFILE_META[dna_profile]["tone"],
+        "evidence_summary": evidence_summary,
+        "safety_context": safety_context,
+        "safety_flag_count": len(safety_context),
         "dna_crews": list(dna.get("dna_crews") or []),
         "is_dna_repair": bool(dna.get("is_dna_repair")),
         "is_chromatin": bool(dna.get("is_chromatin")),
@@ -311,7 +279,7 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         "sc_organs": sc_organs,
         "sc_organ_count": len(sc_organs),
         "dna_evidence_tags": dna_evidence_tags,
-        "dna_signal_count": dna_signal_count,
+        "dna_signal_count": len(dna_evidence_tags),
         "layer_count": int(prof.get("layer_count") or 0),
     }
 
@@ -319,7 +287,7 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
 def compute_dna_plan(
     payload: dict,
     *,
-    action: str = "",
+    profile: str = "",
     aav_fit: str = "",
     dna_crew: str = "",
     progeroid_only: bool = False,
@@ -332,10 +300,10 @@ def compute_dna_plan(
     limit: int = 50,
     offset: int = 0,
 ) -> dict:
-    """Compute and filter HALO's DNA Editing & Gene Therapy plan across all 1,060 atlas genes."""
-    norm_action = (action or "").strip().lower()
-    if norm_action and norm_action not in ACTION_META:
-        raise ValueError(f"action must be one of: {', '.join(ACTION_META)}")
+    """Compute and filter HALO's DNA & genome profiles across all 1,060 atlas genes."""
+    norm_profile = (profile or "").strip().lower()
+    if norm_profile and norm_profile not in PROFILE_META:
+        raise ValueError(f"profile must be one of: {', '.join(PROFILE_META)}")
     norm_aav = (aav_fit or "").strip().lower()
     if norm_aav and norm_aav not in AAV_FIT_LABELS:
         raise ValueError(f"aav_fit must be one of: {', '.join(AAV_FIT_LABELS)}")
@@ -349,16 +317,16 @@ def compute_dna_plan(
     profiles = payload.get("gene_profiles") or {}
     all_plans = [plan_gene_dna(ent, prof) for ent, prof in profiles.items()]
 
-    action_counts = {k: 0 for k in ACTION_META}
+    profile_counts = {k: 0 for k in PROFILE_META}
     aav_counts = {k: 0 for k in AAV_FIT_LABELS}
     for row in all_plans:
-        action_counts[row["recommended_action"]] += 1
+        profile_counts[row["dna_profile"]] += 1
         aav_counts[row["aav_fit"]] = aav_counts.get(row["aav_fit"], 0) + 1
 
     needle = (q or "").strip().casefold()
     filtered: list[dict] = []
     for row in all_plans:
-        if norm_action and row["recommended_action"] != norm_action:
+        if norm_profile and row["dna_profile"] != norm_profile:
             continue
         if norm_aav and row["aav_fit"] != norm_aav:
             continue
@@ -386,8 +354,8 @@ def compute_dna_plan(
                 row["symbol"],
                 row["entrez"],
                 row["locus"],
-                row["delivery_tool"],
-                row["plain_english_why"],
+                row["aav_fit_label"],
+                row["evidence_summary"],
                 *row["progeroid_syndromes"],
                 *row["dna_evidence_tags"],
             )
@@ -395,17 +363,17 @@ def compute_dna_plan(
             continue
         filtered.append(row)
 
-    action_priority = {
-        "boost_aav_or_crispra": 0,
-        "base_or_prime_edit": 1,
-        "silence_crispri": 2,
-        "do_not_knock_out": 3,
-        "research_needed": 4,
+    profile_order = {
+        "variant_locus": 0,
+        "repair_protective": 1,
+        "age_elevated": 2,
+        "constrained_somatic": 3,
+        "grch38_mapped": 4,
     }
     filtered.sort(
         key=lambda r: (
             -r["dna_signal_count"],
-            action_priority.get(r["recommended_action"], 9),
+            profile_order.get(r["dna_profile"], 9),
             -r["sc_organ_count"],
             -r["layer_count"],
             r["symbol"],
@@ -419,7 +387,7 @@ def compute_dna_plan(
         "summary": {
             "total_genes": len(all_plans),
             "matched_genes": len(filtered),
-            "action_counts": action_counts,
+            "profile_counts": profile_counts,
             "aav_counts": aav_counts,
             "dna_repair_genes": sum(1 for r in all_plans if r["is_dna_repair"]),
             "chromatin_genes": sum(1 for r in all_plans if r["is_chromatin"]),
@@ -438,38 +406,37 @@ def compute_dna_plan(
     }
 
 
-def dna_plan_markdown(result: dict, *, title: str = "HALO DNA Editing & Gene Therapy Plan") -> str:
-    """Format a compute_dna_plan() response as plain-English Markdown."""
+def dna_plan_markdown(result: dict, *, title: str = "HALO DNA & Genome Report") -> str:
+    """Format a compute_dna_plan() response as Markdown."""
     s = result["summary"]
-    ac = s["action_counts"]
+    pc = s["profile_counts"]
     lines = [
         f"# {title}",
         "",
         f"Matched **{result['total']:,}** of **{s['total_genes']:,}** HALO human aging genes.",
         "",
         "## Atlas DNA Summary",
-        f"- Boost / restore gene (AAV or CRISPRa): **{ac.get('boost_aav_or_crispra', 0)}**",
-        f"- Rewrite exact DNA letter (Base / Prime edit): **{ac.get('base_or_prime_edit', 0)}**",
-        f"- Turn down safely (CRISPRi / epigenetic off-switch): **{ac.get('silence_crispri', 0)}**",
-        f"- High-risk (do not break: essential, cancer, or somatic driver): **{ac.get('do_not_knock_out', 0)}**",
-        f"- Needs human direction: **{ac.get('research_needed', 0)}**",
-        f"- Fits a single AAV delivery vector (<=3.3 kb coding DNA): **{s['aav_counts'].get('single_aav', 0)} / {s['total_genes']}**",
+        f"- Human variant locus: **{pc.get('variant_locus', 0)}**",
+        f"- Repair / protective: **{pc.get('repair_protective', 0)}**",
+        f"- Age-elevated / SASP: **{pc.get('age_elevated', 0)}**",
+        f"- Constrained / somatic: **{pc.get('constrained_somatic', 0)}**",
+        f"- GRCh38 mapped baseline: **{pc.get('grch38_mapped', 0)}**",
+        f"- Single AAV coding size (<=3.3 kb): **{s['aav_counts'].get('single_aav', 0)} / {s['total_genes']}**",
         "",
-        "## Top Gene Plans",
+        "## Gene Profiles",
         "",
-        "| Gene | GRCh38 Locus | Coding DNA | Action | Delivery Tool | DNA Signals | Safety Guards |",
+        "| Gene | GRCh38 Locus | Coding DNA | AAV Capacity | Evidence Profile | Key Evidence | Safety Context |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in result["rows"]:
         cds = f"{r['cds_bp']:,} bp" if r["cds_bp"] else "ncRNA"
-        sigs = ", ".join(r["dna_evidence_tags"][:4]) or "GRCh38 mapped"
-        guards = "; ".join(r["safety_guards"][:2]) or "None flagged"
+        safety = "; ".join(r["safety_context"][:2]) or "-"
         lines.append(
-            f"| **{r['symbol']}** | {r['locus'] or '-'} | {cds} | {r['action_label']} | {r['delivery_tool']} | {sigs} | {guards} |"
+            f"| **{r['symbol']}** | {r['locus'] or '-'} | {cds} | {r['aav_fit_label']} | {r['profile_label']} | {r['evidence_summary']} | {safety} |"
         )
     lines.append("")
     lines.append(
-        "> Research use only. Every delivery fit, DNA repair crew, somatic mutation flag, and safety guard "
-        "is computed deterministically from HALO's pinned open-license human and comparative DNA datasets."
+        "> Research use only. Every coordinate, coding size, repair crew, somatic mutation count, and constraint metric "
+        "is compiled directly from HALO's pinned open-license datasets."
     )
     return "\n".join(lines) + "\n"

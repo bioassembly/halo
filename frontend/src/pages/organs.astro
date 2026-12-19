@@ -6,10 +6,10 @@ import { isPages, sitePath } from '../lib/site';
 <BaseLayout
   title="Organs & sex dimorphism | HALO"
   wide
-  description="Explore organ-specific human aging across 10 organs, UK Biobank N=54,219 human Age*Sex dimorphism vs. non-human NIA ITP outcomes, and eight translational case studies."
+  description="Compare human aging across 10 organs, audit cross-organ drug trade-offs, separate human Age*Sex plasma dimorphism from mouse ITP cohorts, and explore eight case studies."
 >
-  <h1>Organs, sex dimorphism &amp; case studies</h1>
-  <p>Compare aging targets across 10 human organs, separate human Age*Sex plasma dimorphism (UKB-PPP N=54,219) from non-human mouse ITP cohorts, and inspect eight reproducible translational case studies.</p>
+  <h1>Organs &amp; sex dimorphism</h1>
+  <p class="organs-lead">Compare aging across 10 human organs, audit cross-organ drug trade-offs, inspect human vs. mouse sex differences, and explore 8 case studies.</p>
   <div class="organs-page"><OrganAgingWorkbench client:load /></div>
   <noscript>
     <p>Enable JavaScript for interactive organ exploration or download <a href={isPages ? sitePath('data/tissue-expression.tsv') : sitePath('api/v1/export/cross-source/tissue-expression.tsv')}>tissue-expression.tsv</a> and <a href={isPages ? sitePath('data/ukb-pqtl-proteomics.tsv') : sitePath('api/v1/export/cross-source/ukb-pqtl-proteomics.tsv')}>ukb-pqtl-proteomics.tsv</a>.</p>
@@ -17,144 +17,147 @@ import { isPages, sitePath } from '../lib/site';
 </BaseLayout>
 
 <style>
+  .organs-lead { margin-top: 0; color: var(--subtle); max-width: 78ch; }
   .organs-page :global(.org-tabs) {
-    display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 20px;
-    border-bottom: 1px solid var(--line); padding-bottom: 10px;
+    display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 16px;
+    border-bottom: 1px solid var(--line);
   }
   .organs-page :global(.org-tabs button) {
-    padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--line);
-    background: #fff; color: var(--subtle); font-weight: 600; font-size: .88rem; cursor: pointer;
+    padding: 8px 2px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    background: transparent; color: var(--subtle); font-weight: 500; font-size: .9rem; cursor: pointer;
   }
   .organs-page :global(.org-tabs button[aria-selected="true"]) {
-    background: var(--selection); border-color: #b4d2dc; color: var(--link);
+    border-bottom-color: var(--link); color: var(--link); font-weight: 600;
   }
   .organs-page :global(.balance-mode-row) {
-    display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+    display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
   }
   .organs-page :global(.balance-mode-row button) {
-    padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--line);
-    background: #fff; color: var(--subtle); font-weight: 600; font-size: .84rem; cursor: pointer;
+    padding: 5px 11px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: transparent; color: var(--subtle); font-weight: 500; font-size: .84rem; cursor: pointer;
   }
   .organs-page :global(.balance-mode-row button[aria-pressed="true"]) {
-    background: var(--selection); border-color: #b4d2dc; color: var(--link);
+    background: var(--selection); border-color: #b4d2dc; color: var(--link); font-weight: 600;
   }
   .organs-page :global(.organ-grid) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 10px; margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
   }
   .organs-page :global(.organ-card) {
-    display: flex; flex-direction: column; gap: 6px; text-align: left;
-    padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--line);
-    background: #fff; cursor: pointer; transition: border-color .12s ease, background .12s ease;
+    display: inline-flex; align-items: baseline; gap: 6px;
+    padding: 5px 11px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: #fff; cursor: pointer; font-size: .86rem; color: var(--ink);
   }
   .organs-page :global(.organ-card:hover) { border-color: var(--control-border); background: var(--wash); }
   .organs-page :global(.organ-card.is-active) {
-    border-color: var(--link); background: var(--selection);
+    border-color: var(--link); background: var(--selection); color: var(--link);
   }
-  .organs-page :global(.organ-card-top) {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  }
-  .organs-page :global(.organ-card-top strong) { font-size: .98rem; color: var(--ink); }
-  .organs-page :global(.organ-card-top span) { font-size: .8rem; color: var(--subtle); font-weight: 600; }
-  .organs-page :global(.organ-card-meta) {
-    display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .78rem; color: var(--subtle);
-  }
+  .organs-page :global(.organ-card strong) { font-weight: 600; color: inherit; }
+  .organs-page :global(.organ-card span) { font-size: .78rem; color: var(--subtle); font-variant-numeric: tabular-nums; }
   .organs-page :global(.organ-detail) {
-    border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; background: #fff;
+    padding-top: 4px;
   }
   .organs-page :global(.organ-detail-head) {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
-    margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 16px;
+    margin-bottom: 10px;
   }
-  .organs-page :global(.organ-detail-head > div:first-child) { flex: 1 1 420px; }
-  .organs-page :global(.organ-detail-head h2) { margin: 0 0 4px; font-size: 1.25rem; }
-  .organs-page :global(.organ-detail-head p) { margin: 0; }
+  .organs-page :global(.organ-detail-head > div:first-child) { flex: 1 1 380px; }
+  .organs-page :global(.organ-detail-head h2) { margin: 0 0 3px; font-size: 1.2rem; }
+  .organs-page :global(.organ-detail-head p) { margin: 0; font-size: .88rem; }
   .organs-page :global(.organ-head-links) {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   }
   .organs-page :global(.organ-link-btn) {
-    display: inline-block; padding: 6px 12px; border-radius: var(--radius);
+    display: inline-block; padding: 5px 11px; border-radius: var(--radius);
     background: var(--selection); border: 1px solid #bfd7e0; color: var(--link);
-    font-size: .85rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+    font-size: .83rem; font-weight: 600; text-decoration: none; white-space: nowrap;
   }
   .organs-page :global(.organ-link-quiet) {
-    display: inline-block; padding: 6px 12px; border-radius: var(--radius);
-    background: #fff; border: 1px solid var(--control-border); color: var(--ink);
-    font-size: .85rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+    display: inline-block; padding: 5px 11px; border-radius: var(--radius);
+    background: transparent; border: 1px solid var(--line); color: var(--ink);
+    font-size: .83rem; font-weight: 500; text-decoration: none; white-space: nowrap;
   }
   .organs-page :global(.organ-link-quiet:hover) { border-color: var(--focus); color: var(--link); }
+  .organs-page :global(.organ-inline-stats) {
+    display: flex; flex-wrap: wrap; gap: 4px 16px;
+    padding: 8px 0; margin-bottom: 10px;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: .84rem; color: var(--subtle);
+  }
+  .organs-page :global(.organ-inline-stats strong) { color: var(--ink); font-weight: 600; }
+  .organs-page :global(.organ-strips-group) {
+    margin-bottom: 12px;
+  }
+  .organs-page :global(.organ-strip) {
+    padding: 6px 0; border-bottom: 1px solid var(--line);
+    font-size: .85rem; color: var(--ink); line-height: 1.5;
+  }
   .organs-page :global(.organ-drugs-box) {
-    margin-bottom: 16px; padding: 12px 14px; border-radius: var(--radius);
-    background: var(--wash); border: 1px solid var(--line);
+    margin: 12px 0 14px; padding: 8px 0;
+    border-bottom: 1px solid var(--line);
   }
   .organs-page :global(.organ-drugs-box > summary) {
-    cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--ink);
+    cursor: pointer; font-weight: 600; font-size: .88rem; color: var(--link);
   }
   .organs-page :global(.organ-drugs-box[open] > summary) { margin-bottom: 10px; }
   .organs-page :global(.organ-drugs-hint) {
-    margin-left: 10px; font-weight: 400; font-size: .8rem; color: var(--subtle);
+    margin-left: 8px; font-weight: 400; font-size: .8rem; color: var(--subtle);
   }
   .organs-page :global(.org-risk) {
-    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: .74rem; font-weight: 600;
+    display: inline-block; font-size: .8rem; font-weight: 600;
   }
-  .organs-page :global(.org-risk-low) { background: #e8f5ee; color: #166534; }
-  .organs-page :global(.org-risk-moderate) { background: #fef5e7; color: #92400e; }
-  .organs-page :global(.org-risk-high) { background: #fdecec; color: #991b1b; }
-  .organs-page :global(.organ-metrics) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px; margin-bottom: 16px;
-  }
-  .organs-page :global(.om-stat) {
-    padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--wash);
-  }
-  .organs-page :global(.om-val) { display: block; font-size: 1.35rem; font-weight: 700; color: var(--ink); }
-  .organs-page :global(.om-lbl) { display: block; font-size: .78rem; color: var(--subtle); }
-  .organs-page :global(.organ-strip) {
-    margin-bottom: 14px; padding: 10px 12px; border-radius: var(--radius);
-    background: #f3f9fb; border: 1px solid #d2e4eb; font-size: .88rem;
-  }
+  .organs-page :global(.org-risk-low) { color: #166534; }
+  .organs-page :global(.org-risk-moderate) { color: #9a3412; }
+  .organs-page :global(.org-risk-high) { color: #991b1b; }
   .organs-page :global(.table-scroll) { overflow-x: auto; max-width: 100%; }
-  .organs-page :global(.organ-table) { font-size: .88rem; }
-  .organs-page :global(.organ-table small) { display: block; font-weight: 400; font-size: .78rem; color: var(--subtle); }
+  .organs-page :global(.organ-table) { font-size: .86rem; }
+  .organs-page :global(.organ-table small) { display: block; font-weight: 400; font-size: .77rem; color: var(--subtle); }
   .organs-page :global(.sex-section) { display: grid; gap: 22px; }
   .organs-page :global(.sex-card) {
-    border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; background: #fff;
+    padding: 4px 0 18px; border-bottom: 1px solid var(--line);
   }
-  .organs-page :global(.sex-card-mouse) { background: #fdfcf8; border-color: #e6dfc7; }
-  .organs-page :global(.sex-card h2) { margin: 0 0 6px; font-size: 1.15rem; }
+  .organs-page :global(.sex-card-mouse) { border-bottom: 0; }
+  .organs-page :global(.sex-card h2) { margin: 0 0 6px; font-size: 1.12rem; }
   .organs-page :global(.sex-controls) {
-    display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px;
-    margin: 14px 0; padding: 10px 12px; background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
-    font-size: .85rem;
+    display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px;
+    margin: 10px 0 12px; padding: 8px 0 10px; border-bottom: 1px solid var(--line);
+    font-size: .84rem;
   }
-  .organs-page :global(.sex-controls label) { display: grid; gap: 4px; font-weight: 600; color: var(--subtle); }
-  .organs-page :global(.sex-controls .sex-check) { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 6px; }
+  .organs-page :global(.sex-controls label) { display: grid; gap: 3px; font-weight: 600; color: var(--subtle); }
+  .organs-page :global(.sex-controls .sex-check) { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 5px; font-weight: 500; color: var(--ink); }
+  .organs-page :global(.balance-more-filters) { margin: -4px 0 12px; font-size: .84rem; }
+  .organs-page :global(.balance-more-filters > summary) { cursor: pointer; font-weight: 600; color: var(--link); }
+  .organs-page :global(.balance-more-grid) {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px;
+    padding: 10px 0 4px;
+  }
+  .organs-page :global(.balance-more-grid label) { display: grid; gap: 3px; font-weight: 600; color: var(--subtle); }
+  .organs-page :global(.balance-more-grid .sex-check) { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 5px; font-weight: 500; color: var(--ink); }
   .organs-page :global(.cases-grid) {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px;
   }
   .organs-page :global(.case-card) {
-    display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-wrap: anywhere;
-    padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+    display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere;
+    padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
   }
   .organs-page :global(.case-kicker) {
-    font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--link);
+    font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--link);
   }
-  .organs-page :global(.case-card h3) { margin: 0; font-size: 1.05rem; color: var(--ink); }
-  .organs-page :global(.case-card p) { margin: 0; font-size: .9rem; color: var(--ink); line-height: 1.55; }
+  .organs-page :global(.case-card h3) { margin: 0; font-size: 1.02rem; color: var(--ink); }
+  .organs-page :global(.case-card p) { margin: 0; font-size: .88rem; color: var(--ink); line-height: 1.55; }
   .organs-page :global(.case-actions) {
     display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: auto; padding-top: 8px;
-    border-top: 1px solid var(--line); font-size: .86rem; font-weight: 600;
+    border-top: 1px solid var(--line); font-size: .84rem; font-weight: 600;
   }
   .organs-page :global(.org-heatmap) {
-    display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;
+    display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 2px;
+    font-variant-numeric: tabular-nums;
   }
   .organs-page :global(.ohm-cell) {
-    display: inline-block; padding: 1px 5px; border-radius: 3px;
-    font-size: .73rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    display: inline-block; font-size: .77rem; font-weight: 600;
   }
-  .organs-page :global(.ohm-pos) { background: #e8f5ee; color: #166534; }
-  .organs-page :global(.ohm-neg) { background: #fdecec; color: #991b1b; }
-  .organs-page :global(.ohm-neu) { background: #f1f5f7; color: #64748b; }
+  .organs-page :global(.ohm-pos) { color: #166534; }
+  .organs-page :global(.ohm-neg) { color: #991b1b; }
+  .organs-page :global(.ohm-neu) { color: #94a3b8; font-weight: 400; }
   .organs-page :global(.drug-link-btn) {
     padding: 0; border: 0; background: transparent; color: var(--link);
     font: inherit; font-weight: 600; text-align: left; text-decoration: underline;
@@ -163,21 +166,19 @@ import { isPages, sitePath } from '../lib/site';
   .organs-page :global(.drug-link-btn:hover) { color: var(--ink); }
   .organs-page :global(.ds-summary-bar) {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
-    margin: 10px 0 8px; padding: 8px 10px; background: var(--wash);
-    border: 1px solid var(--line); border-radius: var(--radius); font-size: .83rem;
+    margin: 10px 0 8px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: .83rem;
   }
   .organs-page :global(.ds-flags) {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px;
   }
   .organs-page :global(.ds-flag-chip) {
-    display: inline-block; padding: 2px 8px; border-radius: 999px;
-    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
-    font-size: .76rem; font-weight: 600;
+    display: inline-block; color: #991b1b; font-size: .79rem; font-weight: 600;
   }
   .organs-page :global(.td-section) { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .organs-page :global(.td-section:last-child) { border-bottom: 0; }
   .organs-page :global(.td-section h3) {
-    margin: 0 0 8px; font-size: .88rem; color: var(--subtle);
+    margin: 0 0 8px; font-size: .86rem; color: var(--subtle);
     text-transform: uppercase; letter-spacing: .04em;
   }
   .organs-page :global(.td-dl) { display: grid; gap: 6px; margin: 0; font-size: .86rem; }
@@ -185,8 +186,7 @@ import { isPages, sitePath } from '../lib/site';
   .organs-page :global(.td-dl dt) { font-weight: 500; color: var(--subtle); }
   .organs-page :global(.td-dl dd) { margin: 0; text-align: right; color: var(--ink); font-weight: 500; max-width: 64%; }
   .organs-page :global(.ds-model-card) {
-    margin-top: 8px; padding: 12px 14px; border-radius: var(--radius);
-    background: #fdfcf8; border: 1px solid #e6dfc7;
+    margin-top: 8px; padding: 10px 12px; border-left: 2px solid #d4c496; background: #fdfcf8;
   }
   .organs-page :global(.ds-compare-select) {
     padding: 5px 8px; border-radius: var(--radius); border: 1px solid var(--control-border);

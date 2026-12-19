@@ -434,7 +434,7 @@ class HaloClient:
     def dna_planner(
         self,
         *,
-        action: str = "",
+        profile: str = "",
         aav_fit: str = "",
         dna_crew: str = "",
         progeroid_only: bool = False,
@@ -446,10 +446,10 @@ class HaloClient:
         q: str = "",
         limit: int = 50,
     ) -> dict:
-        """Compute HALO's plain-English DNA Editing & Gene Therapy plan offline."""
+        """Query HALO's DNA & genome evidence profiles offline."""
         res = compute_dna_plan(
             self.cross_source(),
-            action=action,
+            profile=profile,
             aav_fit=aav_fit,
             dna_crew=dna_crew,
             progeroid_only=progeroid_only,

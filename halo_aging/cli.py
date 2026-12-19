@@ -107,8 +107,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_fr.add_argument("--limit", type=int, default=20)
     p_fr.add_argument("--markdown", action="store_true", help="Output the complete Markdown Discovery Frontier Brief.")
 
-    p_dna = sub.add_parser("dna", help="Run HALO's plain-English DNA Editing & Gene Therapy Planner.")
-    p_dna.add_argument("--action", default="", help="boost_aav_or_crispra, silence_crispri, base_or_prime_edit, do_not_knock_out, or research_needed")
+    p_dna = sub.add_parser("dna", help="Query HALO DNA & genome evidence profiles.")
+    p_dna.add_argument("--profile", default="", help="variant_locus, repair_protective, age_elevated, constrained_somatic, or grch38_mapped")
     p_dna.add_argument("--aav-fit", default="", help="single_aav, tight_single_aav, dual_aav_or_mrna, crispr_only, ncrna_compact")
     p_dna.add_argument("--dna-crew", default="", help="any_repair, double_strand_break, nucleotide_excision, base_excision, chromatin_remodeling, telomere_maintenance, mitochondrial_biogenesis")
     p_dna.add_argument("--progeroid-only", action="store_true")
@@ -119,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dna.add_argument("--mammal-evo", default="")
     p_dna.add_argument("--q", default="")
     p_dna.add_argument("--limit", type=int, default=20)
-    p_dna.add_argument("--markdown", action="store_true", help="Output a plain-English Markdown DNA plan.")
+    p_dna.add_argument("--markdown", action="store_true", help="Output a Markdown DNA report.")
     return parser
 
 
@@ -415,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "dna":
         try:
             res = client.dna_planner(
-                action=args.action,
+                profile=args.profile,
                 aav_fit=args.aav_fit,
                 dna_crew=args.dna_crew,
                 progeroid_only=args.progeroid_only,
@@ -436,16 +436,16 @@ def main(argv: list[str] | None = None) -> int:
             print(res["markdown"])
         else:
             s = res["summary"]
-            ac = s["action_counts"]
+            pc = s["profile_counts"]
             print(
-                f"HALO DNA Planner: matched {res['total']}/{s['total_genes']} genes | "
-                f"boost={ac['boost_aav_or_crispra']}, rewrite={ac['base_or_prime_edit']}, "
-                f"turn_down={ac['silence_crispri']}, guard={ac['do_not_knock_out']} | "
+                f"HALO DNA Profiles: matched {res['total']}/{s['total_genes']} genes | "
+                f"variant={pc['variant_locus']}, repair={pc['repair_protective']}, "
+                f"age_elevated={pc['age_elevated']}, constrained={pc['constrained_somatic']} | "
                 f"single_AAV={s['aav_counts'].get('single_aav', 0)}"
             )
             for r in res["rows"]:
                 cds = f"{r['cds_bp']:,}bp" if r["cds_bp"] else "ncRNA"
-                print(f"  {r['symbol']:10s} [{r['action_label']}] {cds:9s} | {r['delivery_tool']}")
+                print(f"  {r['symbol']:10s} [{r['profile_label']}] {cds:9s} | {r['evidence_summary']}")
         return 0
 
     return 0

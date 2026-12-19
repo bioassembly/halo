@@ -4,18 +4,16 @@ import DnaWorkbench from '../components/DnaWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout
-  title="DNA & Gene Therapy Workbench | HALO"
+  title="DNA & Genome | HALO"
   wide
-  description="Explore aging at the human DNA level: plain-English gene-editing and AAV delivery planner, DNA repair crews, premature-aging genes, cell battery DNA (mtDNA), human cell reset, and long-lived mammal longevity code."
+  description="GRCh38 coding sizes and AAV capacity, DNA repair crews, premature-aging syndromes, nuclear mtDNA genetics, human cell reset, and comparative mammal longevity."
 >
-  <h1>DNA &amp; Gene Therapy Workbench</h1>
-  <p>
-    Explore human aging at the DNA source-code level instead of daily drugs. Every tab leads with plain English alongside exact, open-license human and comparative DNA datasets.
-  </p>
+  <h1>DNA &amp; Genome</h1>
+  <p class="dna-sub">GRCh38 coding sizes, DNA repair crews, mtDNA genetics, human cell reset, and comparative mammal longevity across 1,060 aging genes.</p>
   <div class="dna-page"><DnaWorkbench client:load /></div>
   <noscript>
     <p>
-      Enable JavaScript for the interactive DNA workbench, or download
+      Enable JavaScript for the interactive DNA view, or download
       <a href={isPages ? sitePath('data/gene-dna-architecture.tsv') : sitePath('api/v1/export/cross-source/gene-dna-architecture.tsv')}>gene-dna-architecture.tsv</a>,
       <a href={isPages ? sitePath('data/mtdna-genetics.tsv') : sitePath('api/v1/export/cross-source/mtdna-genetics.tsv')}>mtdna-genetics.tsv</a>,
       <a href={isPages ? sitePath('data/somatic-tissue-mutations.tsv') : sitePath('api/v1/export/cross-source/somatic-tissue-mutations.tsv')}>somatic-tissue-mutations.tsv</a>,
@@ -27,84 +25,60 @@ import { isPages, sitePath } from '../lib/site';
 </BaseLayout>
 
 <style>
-  .dna-page :global(.dna-kpi-grid) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 10px;
-    margin: 14px 0 18px;
-  }
-  .dna-page :global(.dna-kpi) {
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--wash);
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .dna-page :global(.dna-kpi strong) {
-    font-size: 1.25rem;
-    color: var(--ink);
-    line-height: 1.2;
-  }
-  .dna-page :global(.dna-kpi span) {
-    font-size: .84rem;
-    font-weight: 600;
-    color: var(--link);
-  }
-  .dna-page :global(.dna-kpi small) {
-    font-size: .78rem;
-    color: var(--subtle);
-  }
+  .dna-sub { margin-top: 0; color: var(--subtle); max-width: 78ch; }
   .dna-page :global(.dna-tabs) {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 0 0 18px;
+    gap: 4px 22px;
+    margin: 12px 0 16px;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 10px;
   }
   .dna-page :global(.dna-tabs button) {
-    padding: 7px 14px;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: #fff;
+    padding: 8px 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
     color: var(--subtle);
-    font-weight: 600;
-    font-size: .88rem;
+    font-weight: 500;
+    font-size: .9rem;
     cursor: pointer;
   }
   .dna-page :global(.dna-tabs button[aria-selected="true"]) {
-    background: var(--selection);
-    border-color: #b4d2dc;
+    border-bottom-color: var(--link);
     color: var(--link);
+    font-weight: 600;
   }
   .dna-page :global(.dna-subtabs) {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 12px 0 16px;
+    gap: 6px 14px;
+    margin: 0 0 14px;
   }
   .dna-page :global(.dna-subtabs button) {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: #fff;
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--subtle);
-    font-weight: 600;
-    font-size: .82rem;
+    font-weight: 500;
+    font-size: .84rem;
     cursor: pointer;
+  }
+  .dna-page :global(.dna-subtabs button:hover) {
+    color: var(--ink);
+    background: var(--wash);
   }
   .dna-page :global(.dna-subtabs button[aria-pressed="true"]) {
     background: var(--selection);
-    border-color: var(--focus);
     color: var(--link);
+    font-weight: 600;
   }
-  .dna-page :global(.dna-lead) {
-    margin: 0 0 14px;
+  .dna-page :global(.dna-note) {
+    margin: 0 0 12px;
     color: var(--subtle);
-    font-size: .92rem;
-    max-width: 920px;
+    font-size: .88rem;
+    max-width: 84ch;
   }
   .dna-page :global(.dna-filters) {
     display: flex;
@@ -112,38 +86,34 @@ import { isPages, sitePath } from '../lib/site';
     gap: 8px;
     align-items: center;
     margin-bottom: 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--wash);
   }
   .dna-page :global(.dna-filters input[type="search"]) {
-    flex: 1 1 240px;
-    min-width: 200px;
-    padding: 7px 10px;
+    flex: 1 1 220px;
+    min-width: 190px;
+    padding: 6px 10px;
     border: 1px solid var(--control-border);
     border-radius: var(--radius);
     background: #fff;
-    font-size: .88rem;
+    font-size: .86rem;
   }
   .dna-page :global(.dna-filters select) {
     flex: 0 1 auto;
     max-width: 100%;
-    padding: 7px 10px;
+    padding: 6px 9px;
     border: 1px solid var(--control-border);
     border-radius: var(--radius);
     background: #fff;
-    font-size: .85rem;
+    font-size: .84rem;
     color: var(--ink);
   }
   .dna-page :global(.dna-btn) {
-    padding: 6px 12px;
+    padding: 6px 11px;
     border-radius: var(--radius);
     border: 1px solid var(--control-border);
     background: #fff;
     color: var(--ink);
-    font-size: .84rem;
-    font-weight: 600;
+    font-size: .83rem;
+    font-weight: 500;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
@@ -153,13 +123,13 @@ import { isPages, sitePath } from '../lib/site';
   .dna-page :global(.dna-btn:hover:not(:disabled)) {
     border-color: var(--focus);
     color: var(--link);
-    background: var(--wash);
     text-decoration: none;
   }
   .dna-page :global(.dna-btn-primary) {
     background: var(--link);
     border-color: var(--link);
     color: #fff;
+    font-weight: 600;
   }
   .dna-page :global(.dna-btn-primary:hover:not(:disabled)) {
     background: #14495b;
@@ -168,20 +138,17 @@ import { isPages, sitePath } from '../lib/site';
   }
   .dna-page :global(.dna-split) {
     display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+    gap: 20px;
     align-items: start;
   }
-  @media (max-width: 1040px) {
+  @media (max-width: 1020px) {
     .dna-page :global(.dna-split) {
       grid-template-columns: minmax(0, 1fr);
     }
   }
   .dna-page :global(.dna-table-wrap) {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
     overflow-x: auto;
-    background: #fff;
   }
   .dna-page :global(.dna-table) {
     width: 100%;
@@ -190,12 +157,10 @@ import { isPages, sitePath } from '../lib/site';
   }
   .dna-page :global(.dna-table th) {
     text-align: left;
-    padding: 9px 10px;
-    background: var(--wash);
-    border-bottom: 1px solid var(--line);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--control-border);
     font-size: .78rem;
-    text-transform: uppercase;
-    letter-spacing: .04em;
+    font-weight: 600;
     color: var(--subtle);
     white-space: nowrap;
   }
@@ -204,77 +169,57 @@ import { isPages, sitePath } from '../lib/site';
     border-bottom: 1px solid var(--line);
     vertical-align: top;
   }
-  .dna-page :global(.dna-table tr.is-row-clickable) {
-    cursor: pointer;
+  .dna-page :global(.dna-table tr.is-row-clickable) { cursor: pointer; }
+  .dna-page :global(.dna-table tr.is-row-clickable:hover) { background: var(--wash); }
+  .dna-page :global(.dna-table tr.is-selected) { background: var(--selection); }
+  .dna-page :global(.dna-sub-meta) {
+    display: block;
+    font-size: .76rem;
+    color: var(--subtle);
+    font-weight: 400;
   }
-  .dna-page :global(.dna-table tr.is-row-clickable:hover) {
-    background: var(--wash);
-  }
-  .dna-page :global(.dna-table tr.is-selected) {
-    background: var(--selection);
-  }
-  .dna-page :global(.dna-pill) {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: .75rem;
-    font-weight: 600;
-    line-height: 1.4;
-    white-space: nowrap;
-  }
-  .dna-page :global(.dna-tone-good) { background: #e8f5ee; color: #166534; }
-  .dna-page :global(.dna-tone-info) { background: #e8f1fb; color: #1d4ed8; }
-  .dna-page :global(.dna-tone-accent) { background: #f3ecfb; color: #6d28d9; }
-  .dna-page :global(.dna-tone-danger) { background: #fdecec; color: #991b1b; }
-  .dna-page :global(.dna-tone-neutral) { background: #eef3f5; color: #475569; }
-  .dna-page :global(.dna-tone-warn) { background: #fef3c7; color: #92400e; }
-  .dna-page :global(.dna-tag) {
-    display: inline-block;
-    padding: 1px 7px;
-    margin: 2px 4px 2px 0;
-    border-radius: 4px;
-    font-size: .74rem;
-    background: var(--wash);
-    border: 1px solid var(--line);
-    color: var(--ink);
-  }
-  .dna-page :global(.dna-detail-card) {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #fff;
-    padding: 16px 18px;
+  .dna-page :global(.dna-tone) { font-weight: 600; font-size: .83rem; }
+  .dna-page :global(.dna-tone-good) { color: #166534; }
+  .dna-page :global(.dna-tone-info) { color: #1d4ed8; }
+  .dna-page :global(.dna-tone-accent) { color: #6d28d9; }
+  .dna-page :global(.dna-tone-warn) { color: #9a3412; }
+  .dna-page :global(.dna-tone-neutral) { color: var(--subtle); }
+  .dna-page :global(.dna-detail) {
+    border-left: 1px solid var(--line);
+    padding: 4px 0 12px 18px;
     position: sticky;
-    top: 14px;
+    top: 16px;
   }
-  .dna-page :global(.dna-detail-card h2) {
-    margin: 0 0 4px;
-    font-size: 1.2rem;
+  @media (max-width: 1020px) {
+    .dna-page :global(.dna-detail) {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding: 16px 0 0;
+      position: static;
+    }
   }
-  .dna-page :global(.dna-detail-meta) {
-    font-size: .82rem;
+  .dna-page :global(.dna-detail h2) { margin: 0 0 2px; font-size: 1.18rem; }
+  .dna-page :global(.dna-locus) {
+    font-size: .8rem;
     color: var(--subtle);
     margin: 0 0 12px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     word-break: break-word;
   }
-  .dna-page :global(.dna-callout) {
-    padding: 10px 12px;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: var(--wash);
-    margin: 0 0 12px;
-    font-size: .88rem;
-  }
-  .dna-page :global(.dna-callout strong) {
-    display: block;
-    margin-bottom: 4px;
-  }
-  .dna-page :global(.dna-list) {
-    margin: 4px 0 12px;
-    padding-left: 18px;
-    font-size: .85rem;
+  .dna-page :global(.dna-kv) {
     display: grid;
-    gap: 4px;
+    gap: 8px;
+    margin: 0 0 14px;
+    font-size: .85rem;
+  }
+  .dna-page :global(.dna-kv dt) { font-size: .76rem; color: var(--subtle); font-weight: 600; }
+  .dna-page :global(.dna-kv dd) { margin: 1px 0 0; color: var(--ink); }
+  .dna-page :global(.dna-list) {
+    margin: 4px 0 14px;
+    padding-left: 17px;
+    font-size: .84rem;
+    display: grid;
+    gap: 3px;
   }
   .dna-page :global(.dna-pager) {
     display: flex;
@@ -283,30 +228,18 @@ import { isPages, sitePath } from '../lib/site';
     align-items: center;
     gap: 8px;
     margin-top: 10px;
-    font-size: .84rem;
+    font-size: .83rem;
     color: var(--subtle);
-  }
-  .dna-page :global(.dna-notice) {
-    padding: 11px 14px;
-    border-radius: var(--radius);
-    border: 1px solid #f0d79a;
-    background: #fffbeb;
-    color: #78350f;
-    font-size: .86rem;
-    margin-bottom: 14px;
   }
   .dna-page :global(.dna-bars) {
     display: grid;
-    gap: 8px;
-    margin: 12px 0 18px;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #fff;
+    gap: 7px;
+    margin: 10px 0 22px;
+    max-width: 900px;
   }
   .dna-page :global(.dna-bar-row) {
     display: grid;
-    grid-template-columns: 160px minmax(0, 1fr) 150px;
+    grid-template-columns: 165px minmax(0, 1fr) 155px;
     gap: 10px;
     align-items: center;
     font-size: .84rem;
@@ -314,30 +247,25 @@ import { isPages, sitePath } from '../lib/site';
   @media (max-width: 720px) {
     .dna-page :global(.dna-bar-row) {
       grid-template-columns: minmax(0, 1fr);
-      gap: 4px;
+      gap: 3px;
     }
   }
   .dna-page :global(.dna-bar-track) {
-    height: 14px;
+    height: 11px;
     border-radius: 999px;
     background: var(--wash);
-    border: 1px solid var(--line);
     overflow: hidden;
   }
   .dna-page :global(.dna-bar-fill) {
     height: 100%;
     border-radius: 999px;
-    background: #2f7d94;
+    background: #3d7d92;
   }
-  .dna-page :global(.dna-bar-fill.is-human) {
-    background: #15803d;
-  }
-  .dna-page :global(.dna-bar-fill.is-mouse) {
-    background: #b91c1c;
-  }
+  .dna-page :global(.dna-bar-fill.is-human) { background: #15803d; }
+  .dna-page :global(.dna-bar-fill.is-mouse) { background: #b91c1c; }
   .dna-page :global(.dna-section-head) {
-    margin: 20px 0 8px;
-    font-size: 1.05rem;
+    margin: 18px 0 6px;
+    font-size: 1rem;
     color: var(--ink);
   }
   .dna-page :global(.dna-actions-row) {

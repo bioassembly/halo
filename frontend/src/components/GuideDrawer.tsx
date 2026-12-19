@@ -168,7 +168,7 @@ export default function GuideDrawer() {
           <div className="gd-head">
             <div>
               <h2>HALO Research Guide</h2>
-              <p>Step-by-step workflows and plain-English metric definitions.</p>
+              <p>Step-by-step workflows and metric definitions.</p>
             </div>
             <button ref={closeRef} type="button" className="qj-close" onClick={close} aria-label="Close research guide">Close</button>
           </div>

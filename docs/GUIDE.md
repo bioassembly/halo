@@ -75,14 +75,14 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 3. You just narrowed 1,060 genes down to **5 Tier-1 candidates** (`MIF`, `IL1R1`, `TLR2`, `PLA2G2A`, `AKR1B1`).
 4. Click **`Details`** on any row to open the slide-out drawer, **`Pin`** to save genes into your persistent **`Shortlist`** in the top bar, or **`Dossier`** to download a clean Markdown target validation report.
 
-### C2. DNA & Gene Therapy Workbench (`/dna/`)
-**What it is:** A plain-English workspace for exploring human aging at the DNA source-code level instead of daily drugs.
+### C2. DNA & Genome (`/dna/`)
+**What it is:** A factual explorer for GRCh38 gene sizes, DNA repair crews, mtDNA genetics, human cell reset, and comparative mammal longevity.
 
-**Four tabs you can explore:**
-1. **Gene Editing & Delivery:** Pick any of HALO's 1,060 genes to see its GRCh38 chromosome location, coding DNA size, whether it fits inside one AAV gene-therapy carrier (`<=3.3 kb`, 917 genes) or needs dual AAV / LNP-mRNA / CRISPRa, and whether human genetics say to boost it, dial it down (CRISPRi), rewrite one DNA letter (base/prime editing), or leave it guarded. Click any row to download a plain-English Markdown DNA Blueprint.
-2. **DNA Damage, Repair & Battery DNA:** Inspect HALO's 99 Reactome 98 human DNA repair crew genes across 6 aging organs, 35 ClinVar premature-aging/progeroid syndrome genes (`LMNA`, `WRN`, `BLM`, `ERCC6`, `TERT`), somatic mutations accumulating in normal aging blood (CHIP) and stomach lining (Coorens 2025), and 65 UK Biobank nuclear genes controlling human cell battery DNA / mitochondrial DNA (Chong 2022 & Gupta 2023).
-3. **Cell Reset & DNA Bookmarks:** Explore the **27 consensus human cell-reset genes** confirmed across both Sarkar 2020 (non-integrative OSKMLN mRNA in aged human fibroblasts/endothelial cells) and Gill 2022 (OSKM maturation-phase transient reprogramming) alongside DNA methylation mortality bookmarks (Bernabeu 2023 / Horvath 2013) and 69 chromatin remodelers.
-4. **Nature's Longevity Code (non-human comparative):** Compare annual somatic DNA mutation speeds across 15 mammals (Cagan 2022: Human 47.1/yr vs. Mouse 796.4/yr, ~17x faster) and 146 HALO genes tightly protected or rapidly adapted across 61 long-lived mammals (Kowalczyk 2020), kept clearly labeled as non-human comparative genomics alongside human centenarian and DNA repair cross-checks.
+**Four tabs:**
+1. **Genes & AAV size:** Inspect GRCh38 chromosome coordinates, coding DNA size, AAV vector capacity (`<=3.3 kb`, 917 genes), evidence profiles (human variant locus, repair/protective, age-elevated/SASP, constrained/somatic), and safety context across all 1,060 genes, with 1-click Markdown export.
+2. **Damage, repair & mtDNA:** Inspect HALO's 99 Reactome 98 human DNA repair crew genes across 6 aging organs, 35 ClinVar premature-aging/progeroid syndrome genes (`LMNA`, `WRN`, `BLM`, `ERCC6`, `TERT`), somatic mutations in normal aging blood (CHIP) and stomach lining (Coorens 2025), and 65 UK Biobank nuclear genes linked to human mitochondrial DNA (Chong 2022 & Gupta 2023).
+3. **Cell reset & clocks:** Explore the **27 two-study consensus human cell-reset genes** reproduced across both Sarkar 2020 (non-integrative OSKMLN mRNA in aged human fibroblasts/endothelial cells) and Gill 2022 (OSKM maturation-phase transient reprogramming) alongside DNA methylation mortality CpGs (Bernabeu 2023 / Horvath 2013) and 69 chromatin remodelers.
+4. **Mammals & evolution (non-human comparative):** Compare annual somatic DNA mutation rates across 15 mammals (Cagan 2022: Human 47.1/yr vs. Mouse 796.4/yr) and 146 HALO genes correlated with longevity across 61 mammals (Kowalczyk 2020), separated from human clinical data.
 
 ### D. Signaling & Combinations (`Signaling` tab, `/cascade/`)
 **What it is:** A causal signaling simulator built on SIGNOR 4.0.

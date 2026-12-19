@@ -202,4 +202,4 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert dp["total"] == 35 and {"LMNA", "WRN"} <= {r["symbol"] for r in dp["rows"]}
     assert cli_main(["--data-dir", str(out), "dna", "--progeroid-only", "--markdown"]) == 0
     dna_out = capsys.readouterr().out
-    assert "# HALO DNA Editing & Gene Therapy Plan" in dna_out
+    assert "# HALO DNA & Genome Report" in dna_out

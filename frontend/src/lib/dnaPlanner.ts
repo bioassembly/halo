@@ -1,70 +1,70 @@
 /**
- * Deterministic client-side HALO DNA Editing & Gene Therapy Planner.
+ * Deterministic client-side HALO DNA & Genome Profile engine.
  *
- * Mirrors halo_aging/dna_planner.py identically so GitHub Pages static mode
- * and the FastAPI / MCP / CLI server produce matching plain-English DNA plans.
+ * Mirrors halo_aging/dna_planner.py identically using factual,
+ * non-prescriptive evidence labels across all 1,060 HALO genes.
  */
 import type { CrossSourceIndex, GeneProfile, MammalSomaticRateRow } from './api';
 
-export type DnaActionKey =
-  | 'boost_aav_or_crispra'
-  | 'silence_crispri'
-  | 'base_or_prime_edit'
-  | 'do_not_knock_out'
-  | 'research_needed';
+export type DnaProfileKey =
+  | 'variant_locus'
+  | 'repair_protective'
+  | 'age_elevated'
+  | 'constrained_somatic'
+  | 'grch38_mapped';
 
-export interface DnaActionMeta {
+export interface DnaProfileMeta {
   label: string;
-  plain_english: string;
-  tone: 'good' | 'info' | 'accent' | 'danger' | 'neutral';
+  description: string;
+  tone: 'good' | 'info' | 'accent' | 'warn' | 'neutral';
 }
 
-export const ACTION_META: Record<DnaActionKey, DnaActionMeta> = {
-  boost_aav_or_crispra: {
-    label: 'Boost / restore gene',
-    plain_english: 'Add a healthy copy or gently turn up this gene',
-    tone: 'good',
-  },
-  silence_crispri: {
-    label: 'Turn down (CRISPRi)',
-    plain_english: 'Dial down an overactive aging gene without cutting DNA',
-    tone: 'info',
-  },
-  base_or_prime_edit: {
-    label: 'Rewrite DNA letter',
-    plain_english: 'Use base or prime editing to swap in a protective human version',
+export const PROFILE_META: Record<DnaProfileKey, DnaProfileMeta> = {
+  variant_locus: {
+    label: 'Human variant locus',
+    description: 'Mapped human longevity, telomere, or mtDNA genetic locus',
     tone: 'accent',
   },
-  do_not_knock_out: {
-    label: 'High-risk: do not break',
-    plain_english: 'Essential cell gene, cancer driver, or mutates in aging tissues',
-    tone: 'danger',
+  repair_protective: {
+    label: 'Repair / protective',
+    description: 'DNA repair crew, mtDNA biogenesis, progeroid gene, protective SMR, or centenarian preserved',
+    tone: 'good',
   },
-  research_needed: {
-    label: 'Needs human direction',
-    plain_english: 'DNA size and safety are mapped, but human causal direction is still open',
+  age_elevated: {
+    label: 'Age-elevated / SASP',
+    description: 'Aging-upward plasma, core SASP, universal senescence, or damaging SMR',
+    tone: 'info',
+  },
+  constrained_somatic: {
+    label: 'Constrained / somatic',
+    description: 'Essential gene, cancer driver, LOEUF < 0.35, or somatic tissue mutations',
+    tone: 'warn',
+  },
+  grch38_mapped: {
+    label: 'GRCh38 mapped',
+    description: 'Coordinates and coding size mapped on GRCh38',
     tone: 'neutral',
   },
 };
 
 export const AAV_FIT_LABELS: Record<string, string> = {
-  single_aav: 'Fits one AAV (<=3.3 kb)',
+  single_aav: 'Single AAV (<=3.3 kb)',
   tight_single_aav: 'Tight single AAV (3.3-4.0 kb)',
-  dual_aav_or_mrna: 'Needs dual AAV or mRNA (4.0-7.5 kb)',
-  crispr_only: 'Too large for AAV (>7.5 kb, use CRISPRa/i)',
-  ncrna_compact: 'Compact non-coding RNA (fits one AAV)',
-  unknown: 'Size pending',
+  dual_aav_or_mrna: 'Dual AAV / mRNA (4.0-7.5 kb)',
+  crispr_only: '>7.5 kb (exceeds AAV)',
+  ncrna_compact: 'Compact ncRNA',
+  unknown: 'Size unmapped',
 };
 
 export const DNA_CREW_LABELS: Record<string, string> = {
-  double_strand_break: 'Double-strand DNA break repair',
-  nucleotide_excision: 'Bulky DNA damage repair (NER)',
-  base_excision: 'Single-letter DNA repair (BER)',
-  damage_bypass_checkpoint: 'DNA damage alarm & bypass',
+  double_strand_break: 'Double-strand break repair',
+  nucleotide_excision: 'Nucleotide excision repair (NER)',
+  base_excision: 'Base excision repair (BER)',
+  damage_bypass_checkpoint: 'Damage checkpoint & bypass',
   mismatch_and_crosslink: 'Mismatch & crosslink repair',
-  chromatin_remodeling: 'DNA packaging & chromatin',
-  telomere_maintenance: 'Chromosome cap (telomere) crew',
-  mitochondrial_biogenesis: 'Cell battery (mtDNA) builder',
+  chromatin_remodeling: 'Chromatin remodeling',
+  telomere_maintenance: 'Telomere maintenance',
+  mitochondrial_biogenesis: 'Mitochondrial biogenesis',
 };
 
 export interface GeneDnaPlanRow {
@@ -79,13 +79,12 @@ export interface GeneDnaPlanRow {
   cds_bp: number | null;
   aav_fit: string;
   aav_fit_label: string;
-  recommended_action: DnaActionKey;
-  action_label: string;
-  action_tone: DnaActionMeta['tone'];
-  delivery_tool: string;
-  plain_english_why: string;
-  safety_guards: string[];
-  safety_guard_count: number;
+  dna_profile: DnaProfileKey;
+  profile_label: string;
+  profile_tone: DnaProfileMeta['tone'];
+  evidence_summary: string;
+  safety_context: string[];
+  safety_flag_count: number;
   dna_crews: string[];
   is_dna_repair: boolean;
   is_chromatin: boolean;
@@ -118,7 +117,7 @@ export interface DnaPlanResult {
   summary: {
     total_genes: number;
     matched_genes: number;
-    action_counts: Record<DnaActionKey, number>;
+    profile_counts: Record<DnaProfileKey, number>;
     aav_counts: Record<string, number>;
     dna_repair_genes: number;
     chromatin_genes: number;
@@ -137,7 +136,7 @@ export interface DnaPlanResult {
 }
 
 export interface DnaPlanQuery {
-  action?: string;
+  profile?: string;
   aav_fit?: string;
   dna_crew?: string;
   progeroid_only?: boolean;
@@ -149,24 +148,6 @@ export interface DnaPlanQuery {
   q?: string;
   limit?: number;
   offset?: number;
-}
-
-function deliveryTool(action: DnaActionKey, aavFit: string): string {
-  if (action === 'do_not_knock_out') return 'Safety guard: do not cut or knock out directly';
-  if (action === 'base_or_prime_edit') return 'Base or prime editing (exact DNA letter rewrite)';
-  if (action === 'silence_crispri') return 'CRISPRi or epigenetic off-switch (no DNA cuts)';
-  if (action === 'boost_aav_or_crispra') {
-    if (aavFit === 'single_aav') return 'Single AAV gene delivery (fits easily, <=3.3 kb)';
-    if (aavFit === 'tight_single_aav') return 'Tight single AAV (needs compact promoter, 3.3-4.0 kb)';
-    if (aavFit === 'dual_aav_or_mrna') return 'Dual AAV or LNP-mRNA delivery (4.0-7.5 kb)';
-    if (aavFit === 'crispr_only') return 'CRISPRa gene booster (too large for AAV, >7.5 kb)';
-    if (aavFit === 'ncrna_compact') return 'Compact RNA or single AAV delivery';
-    return 'CRISPRa gene booster or LNP-mRNA delivery';
-  }
-  if (aavFit === 'single_aav') return 'Fits single AAV (confirm human direction first)';
-  if (aavFit === 'tight_single_aav') return 'Tight single AAV (confirm human direction first)';
-  if (aavFit === 'dual_aav_or_mrna') return 'Dual AAV or mRNA size (confirm human direction first)';
-  return 'CRISPRa/i size (confirm human direction first)';
 }
 
 export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
@@ -209,20 +190,20 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
   const progeroid = dna?.progeroid_syndromes ? [...dna.progeroid_syndromes] : [];
   const saspInducer = Boolean(ps && (ps.senmayo_up - ps.senmayo_down) >= 3);
 
-  const safetyGuards: string[] = [];
-  if (isEssential) safetyGuards.push('Essential cell survival gene (DepMap)');
-  if (isCancer) safetyGuards.push('Human cancer driver (do not knock out)');
-  if (loeuf != null && loeuf < 0.35) safetyGuards.push(`Intolerant to breaking in humans (gnomAD LOEUF ${loeuf.toFixed(2)})`);
-  if (chipCarriers > 0) safetyGuards.push(`Mutates in aging human blood (CHIP: ${chipCarriers.toLocaleString('en-US')} UKB carriers)`);
-  if (stomachDonors >= 2) safetyGuards.push(`Mutates in normal aging stomach (${stomachMuts} muts across ${stomachDonors} donors)`);
-  if (progeroid.length > 0) safetyGuards.push(`Premature-aging / DNA-instability syndrome (${progeroid[0]})`);
-  if (tg?.pleiotropy_flag === 'cancer_lengthening_risk') safetyGuards.push('Telomere cancer-risk trade-off (Codd 2021)');
-  else if (tg?.pleiotropy_flag === 'attrition_cad_fibrosis_risk') safetyGuards.push('Telomere shortening & heart/fibrosis trade-off (Codd 2021)');
-  if (saspInducer) safetyGuards.push('Knockdown triggers inflammatory SASP in human cells (Perturb-seq)');
-  if ((clin?.safety_liability_count ?? 0) > 0) safetyGuards.push(`Open Targets clinical safety flags (${clin!.safety_liability_count})`);
+  const safetyContext: string[] = [];
+  if (isEssential) safetyContext.push('DepMap essential gene');
+  if (isCancer) safetyContext.push('IntOGen cancer driver');
+  if (loeuf != null && loeuf < 0.35) safetyContext.push(`gnomAD LOEUF ${loeuf.toFixed(2)}`);
+  if (chipCarriers > 0) safetyContext.push(`Blood CHIP (${chipCarriers.toLocaleString('en-US')} UKB carriers)`);
+  if (stomachDonors >= 2) safetyContext.push(`Stomach somatic (${stomachMuts} muts, ${stomachDonors} donors)`);
+  if (progeroid.length > 0) safetyContext.push(`ClinVar: ${progeroid[0]}`);
+  if (tg?.pleiotropy_flag === 'cancer_lengthening_risk') safetyContext.push('Telomere cancer pleiotropy (Codd 2021)');
+  else if (tg?.pleiotropy_flag === 'attrition_cad_fibrosis_risk') safetyContext.push('Telomere shortening pleiotropy (Codd 2021)');
+  if (saspInducer) safetyContext.push('Perturb-seq SASP increase');
+  if ((clin?.safety_liability_count ?? 0) > 0) safetyContext.push(`Open Targets safety flags (${clin!.safety_liability_count})`);
 
-  const highRiskSomaticOrCancer = isCancer || chipCarriers >= 5 || stomachDonors >= 3;
-  const hasVariantAnchor = Boolean(
+  const highConstraintOrSomatic = isCancer || isEssential || chipCarriers >= 5 || stomachDonors >= 3;
+  const hasVariantLocus = Boolean(
     (lm?.significant ?? 0) >= 1
     || tg?.causal_prioritized
     || tg?.rare_lof_sig === 'bonferroni'
@@ -231,100 +212,82 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
     || (mtdna?.in_chong_exwas && mtdna.exwas_p != null && mtdna.exwas_p < 1e-4)
   );
 
-  const damagingSignals: string[] = [];
-  if (cg?.smr_direction === 'damaging_higher_expr') damagingSignals.push('higher human expression causally shortens lifespan (Timmers 2020)');
-  if (pb?.direction === 'increases') damagingSignals.push('rises in aging human blood plasma');
-  if (sasp?.core_sasp_3inducers) damagingSignals.push('core secreted SASP protein across 3 senescence triggers');
-  if (sp?.universal_human) damagingSignals.push('universal in-vivo human senescent-cell marker (SenePy)');
-  if (prof.cellage_effect === 'Induces' && prof.cellage_cancer === 'No') damagingSignals.push('induces senescence in normal human cells (CellAge)');
+  const ageElevatedFacts: string[] = [];
+  if (cg?.smr_direction === 'damaging_higher_expr') ageElevatedFacts.push('SMR damaging higher expression (Timmers 2020)');
+  if (pb?.direction === 'increases') ageElevatedFacts.push('Rises in aging plasma');
+  if (sasp?.core_sasp_3inducers) ageElevatedFacts.push('Core SASP secretome');
+  if (sp?.universal_human) ageElevatedFacts.push('Universal SenePy marker');
+  if (prof.cellage_effect === 'Induces' && prof.cellage_cancer === 'No') ageElevatedFacts.push('Induces non-cancer senescence');
 
-  const protectiveSignals: string[] = [];
-  if (cg?.smr_direction === 'protective_higher_expr') protectiveSignals.push('higher human expression causally extends lifespan (Timmers 2020)');
-  if (dna?.is_dna_repair) protectiveSignals.push('part of human DNA repair crew (Reactome 98)');
-  if (dna?.is_mito_biogenesis) protectiveSignals.push('builds cell batteries / mitochondrial DNA (Reactome 98)');
-  if (progeroid.length > 0) protectiveSignals.push(`loss causes human premature aging (${progeroid[0]})`);
-  if (cp?.centenarian_class === 'youth_preserved') protectiveSignals.push('preserved at youthful levels in 100+ year old humans (SWISS100)');
-  if (pb?.direction === 'decreases') protectiveSignals.push('declines with age in human blood plasma');
-  if (mevo?.dir_3l === 'constrained' || mevo?.dir_ell === 'constrained') protectiveSignals.push('tightly protected across 61 long-lived mammals (Kowalczyk 2020)');
-  if (prof.cellage_effect === 'Inhibits' && prof.cellage_cancer === 'No') protectiveSignals.push('protects normal human cells against senescence (CellAge)');
+  const repairProtectiveFacts: string[] = [];
+  if (progeroid.length > 0) repairProtectiveFacts.push(`${progeroid[0]} (ClinVar)`);
+  if (cg?.smr_direction === 'protective_higher_expr') repairProtectiveFacts.push('SMR protective higher expression (Timmers 2020)');
+  if (dna?.is_dna_repair) repairProtectiveFacts.push('DNA repair crew (Reactome 98)');
+  if (dna?.is_mito_biogenesis) repairProtectiveFacts.push('Mitochondrial biogenesis');
+  if (cp?.centenarian_class === 'youth_preserved') repairProtectiveFacts.push('Centenarian youth-preserved (SWISS100)');
+  if (pb?.direction === 'decreases') repairProtectiveFacts.push('Declines in aging plasma');
+  if (mevo?.dir_3l === 'constrained' || mevo?.dir_ell === 'constrained') repairProtectiveFacts.push('Constrained across 61 mammals');
+  if (prof.cellage_effect === 'Inhibits' && prof.cellage_cancer === 'No') repairProtectiveFacts.push('Inhibits non-cancer senescence');
 
-  const safeToSilence = (loeuf == null || loeuf >= 0.35) && !saspInducer;
-  const aavFitLbl = AAV_FIT_LABELS[aavFit] ?? aavFit;
-
-  let action: DnaActionKey;
-  let why: string;
-
-  if (highRiskSomaticOrCancer) {
-    action = 'do_not_knock_out';
-    const reasons: string[] = [];
-    if (isCancer) reasons.push('it is a known human cancer driver');
-    if (chipCarriers >= 5) reasons.push(`somatic mutations expand in aging blood (${chipCarriers.toLocaleString('en-US')} UKB carriers)`);
-    if (stomachDonors >= 3) reasons.push(`it repeatedly mutates in normal aging stomach lining (${stomachDonors} donors)`);
-    why = `Keep ${sym} guarded: ${reasons.join(' and ')}.`;
-  } else if (progeroid.length > 0 && !isEssential) {
-    if (hasVariantAnchor) {
-      action = 'base_or_prime_edit';
-      why = `Target exact DNA letter repair in ${sym}: broken copies cause ${progeroid[0]}, and human variant genetics are mapped.`;
-    } else {
-      action = 'boost_aav_or_crispra';
-      why = `Restore healthy ${sym} levels (${aavFitLbl.toLowerCase()}): loss causes ${progeroid[0]}.`;
-    }
-  } else if (isEssential) {
-    action = 'do_not_knock_out';
-    why = `Do not break ${sym}: human cells require it to survive (DepMap essential gene).`;
-  } else if (cg?.smr_direction === 'damaging_higher_expr' && safeToSilence) {
-    action = 'silence_crispri';
-    why = `Safely dial down ${sym} without cutting DNA: ${damagingSignals[0]} and human DNA loss tolerance is acceptable.`;
-  } else if (cg?.smr_direction === 'protective_higher_expr') {
-    action = 'boost_aav_or_crispra';
-    why = `Boost ${sym} (${aavFitLbl.toLowerCase()}): ${protectiveSignals[0]}.`;
-  } else if (hasVariantAnchor && !saspInducer) {
-    action = 'base_or_prime_edit';
-    const anchors: string[] = [];
-    if ((lm?.significant ?? 0) >= 1) anchors.push(`${lm!.significant} significant human longevity variant study(ies)`);
-    if (tg?.causal_prioritized || tg?.rare_lof_sig === 'bonferroni') anchors.push('causal human telomere genetics (Codd 2021)');
-    if (mtdna?.in_chong_gwas || mtdna?.in_gupta_heteroplasmy || (mtdna?.in_chong_exwas && (mtdna.exwas_p ?? 1) < 1e-4)) {
-      anchors.push('human mitochondrial DNA genetic control (UKB)');
-    }
-    why = `Prefer exact DNA letter editing in ${sym}: backed by ${anchors.join(' and ')}.`;
-  } else if (protectiveSignals.length > 0 && (protectiveSignals.length >= damagingSignals.length || (loeuf != null && loeuf < 0.35))) {
-    action = 'boost_aav_or_crispra';
-    why = `Restore or gently boost ${sym}: ${protectiveSignals[0]}.`;
-  } else if (damagingSignals.length > 0 && safeToSilence) {
-    action = 'silence_crispri';
-    why = `Dial down ${sym} with reversible CRISPRi/epigenetic silencing: ${damagingSignals[0]}.`;
+  let dnaProfile: DnaProfileKey;
+  if (highConstraintOrSomatic && progeroid.length === 0) {
+    dnaProfile = 'constrained_somatic';
+  } else if (hasVariantLocus) {
+    dnaProfile = 'variant_locus';
+  } else if (repairProtectiveFacts.length > 0 && repairProtectiveFacts.length >= ageElevatedFacts.length) {
+    dnaProfile = 'repair_protective';
+  } else if (ageElevatedFacts.length > 0) {
+    dnaProfile = 'age_elevated';
   } else if (loeuf != null && loeuf < 0.35) {
-    action = 'do_not_knock_out';
-    why = `Handle ${sym} cautiously: human populations rarely tolerate loss of this gene (gnomAD LOEUF ${loeuf.toFixed(2)}).`;
+    dnaProfile = 'constrained_somatic';
   } else {
-    action = 'research_needed';
-    why = `${sym} is mapped on GRCh38 (${aavFitLbl.toLowerCase()}), but needs clearer human causal direction before editing.`;
+    dnaProfile = 'grch38_mapped';
   }
 
   const consensusReset = Boolean(trep && hiv?.mptr_state);
   const dnaEvidenceTags: string[] = [];
-  if (dna?.is_dna_repair) dnaEvidenceTags.push('DNA repair crew');
-  if (dna?.is_chromatin) dnaEvidenceTags.push('DNA packaging');
-  if (dna?.is_telomere_crew || tg) dnaEvidenceTags.push('Telomere DNA');
-  if (dna?.is_mito_biogenesis || mtdna) dnaEvidenceTags.push('Cell battery (mtDNA)');
-  if (progeroid.length > 0) dnaEvidenceTags.push('Premature-aging gene');
+  if (dna?.is_dna_repair) dnaEvidenceTags.push('DNA repair');
+  if (dna?.is_chromatin) dnaEvidenceTags.push('Chromatin');
+  if (dna?.is_telomere_crew || tg) dnaEvidenceTags.push('Telomere');
+  if (dna?.is_mito_biogenesis || mtdna) dnaEvidenceTags.push('mtDNA');
+  if (progeroid.length > 0) dnaEvidenceTags.push('Progeroid syndrome');
   if (consensusReset) dnaEvidenceTags.push('Consensus cell reset');
-  else if (trep) dnaEvidenceTags.push('Human cell reset (Sarkar)');
-  else if (hiv?.mptr_state) dnaEvidenceTags.push('Human cell reset (Gill)');
+  else if (trep) dnaEvidenceTags.push('Sarkar 2020 reset');
+  else if (hiv?.mptr_state) dnaEvidenceTags.push('Gill 2022 reset');
   if (ep && (ep.mortality_cpgs > 0 || ep.horvath_cpgs.length > 0 || ep.cage_clock_count > 0)) {
-    dnaEvidenceTags.push('DNA methylation clock');
+    dnaEvidenceTags.push('DNAm clock / mortality');
   }
-  if (chipCarriers > 0 || stomachMuts > 0) dnaEvidenceTags.push('Aging somatic mutations');
+  if (chipCarriers > 0 || stomachMuts > 0) dnaEvidenceTags.push('Somatic mutations');
   if (mevo) {
     const lbl = mevo.evolution_class === 'constrained_long_lived'
-      ? 'Protected in long-lived mammals'
+      ? 'Mammal constrained'
       : mevo.evolution_class === 'accelerated_long_lived'
-        ? 'Rapidly evolved in long-lived mammals'
-        : 'Dual mammal longevity evolution';
+        ? 'Mammal accelerated'
+        : 'Mammal dual longevity';
     dnaEvidenceTags.push(lbl);
   }
-  if ((lm?.significant ?? 0) >= 1) dnaEvidenceTags.push('Human longevity DNA variant');
+  if ((lm?.significant ?? 0) >= 1) dnaEvidenceTags.push(`LongevityMap (${lm!.significant} sig)`);
 
+  const summaryBits: string[] = [];
+  if (progeroid.length > 0) summaryBits.push(progeroid[0]);
+  if ((lm?.significant ?? 0) >= 1) summaryBits.push(`${lm!.significant} LongevityMap study(ies)`);
+  if (tg?.causal_prioritized || tg?.rare_lof_sig === 'bonferroni') summaryBits.push('Causal telomere locus (Codd 2021)');
+  if (mtdna) summaryBits.push('UKB mtDNA control');
+  if (dna?.is_dna_repair) summaryBits.push('DNA repair crew');
+  else if (dna?.is_mito_biogenesis) summaryBits.push('mtDNA biogenesis');
+  if (consensusReset) summaryBits.push('Consensus cell reset (Sarkar + Gill)');
+  if (chipCarriers > 0) summaryBits.push(`Blood CHIP (${chipCarriers.toLocaleString('en-US')} carriers)`);
+  if (stomachDonors >= 2) summaryBits.push(`Stomach somatic (${stomachDonors} donors)`);
+  if (summaryBits.length === 0) {
+    if (repairProtectiveFacts.length > 0) summaryBits.push(repairProtectiveFacts[0]);
+    else if (ageElevatedFacts.length > 0) summaryBits.push(ageElevatedFacts[0]);
+    else if (isCancer) summaryBits.push('IntOGen cancer driver');
+    else if (isEssential) summaryBits.push('DepMap essential gene');
+    else if (loeuf != null && loeuf < 0.35) summaryBits.push(`gnomAD LOEUF ${loeuf.toFixed(2)}`);
+    else summaryBits.push('GRCh38 coordinates and coding size mapped');
+  }
+  const evidenceSummary = summaryBits.slice(0, 3).join('; ');
+  const aavFitLbl = AAV_FIT_LABELS[aavFit] ?? aavFit;
   const scOrgans = prof.sc_organs ? [...prof.sc_organs] : [];
 
   return {
@@ -339,13 +302,12 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
     cds_bp: cdsBp,
     aav_fit: aavFit,
     aav_fit_label: aavFitLbl,
-    recommended_action: action,
-    action_label: ACTION_META[action].label,
-    action_tone: ACTION_META[action].tone,
-    delivery_tool: deliveryTool(action, aavFit),
-    plain_english_why: why,
-    safety_guards: safetyGuards,
-    safety_guard_count: safetyGuards.length,
+    dna_profile: dnaProfile,
+    profile_label: PROFILE_META[dnaProfile].label,
+    profile_tone: PROFILE_META[dnaProfile].tone,
+    evidence_summary: evidenceSummary,
+    safety_context: safetyContext,
+    safety_flag_count: safetyContext.length,
     dna_crews: dna?.dna_crews ? [...dna.dna_crews] : [],
     is_dna_repair: Boolean(dna?.is_dna_repair),
     is_chromatin: Boolean(dna?.is_chromatin),
@@ -376,7 +338,7 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
 }
 
 export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}): DnaPlanResult {
-  const normAction = (query.action || '').trim().toLowerCase();
+  const normProfile = (query.profile || '').trim().toLowerCase();
   const normAav = (query.aav_fit || '').trim().toLowerCase();
   const normCrew = (query.dna_crew || '').trim().toLowerCase();
   const normEvo = (query.mammal_evo || '').trim().toLowerCase();
@@ -384,21 +346,21 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
 
   const allPlans = Object.entries(cross.gene_profiles).map(([ent, prof]) => planGeneDna(ent, prof));
 
-  const actionCounts: Record<DnaActionKey, number> = {
-    boost_aav_or_crispra: 0,
-    silence_crispri: 0,
-    base_or_prime_edit: 0,
-    do_not_knock_out: 0,
-    research_needed: 0,
+  const profileCounts: Record<DnaProfileKey, number> = {
+    variant_locus: 0,
+    repair_protective: 0,
+    age_elevated: 0,
+    constrained_somatic: 0,
+    grch38_mapped: 0,
   };
   const aavCounts: Record<string, number> = {};
   for (const row of allPlans) {
-    actionCounts[row.recommended_action] += 1;
+    profileCounts[row.dna_profile] += 1;
     aavCounts[row.aav_fit] = (aavCounts[row.aav_fit] ?? 0) + 1;
   }
 
   const filtered = allPlans.filter((row) => {
-    if (normAction && row.recommended_action !== normAction) return false;
+    if (normProfile && row.dna_profile !== normProfile) return false;
     if (normAav && row.aav_fit !== normAav) return false;
     if (normCrew === 'any_repair' && !row.is_dna_repair) return false;
     if (normCrew && normCrew !== 'any_repair' && !row.dna_crews.includes(normCrew)) return false;
@@ -414,8 +376,8 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
         row.symbol,
         row.entrez,
         row.locus,
-        row.delivery_tool,
-        row.plain_english_why,
+        row.aav_fit_label,
+        row.evidence_summary,
         ...row.progeroid_syndromes,
         ...row.dna_evidence_tags,
       ];
@@ -424,16 +386,16 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
     return true;
   });
 
-  const actionPriority: Record<DnaActionKey, number> = {
-    boost_aav_or_crispra: 0,
-    base_or_prime_edit: 1,
-    silence_crispri: 2,
-    do_not_knock_out: 3,
-    research_needed: 4,
+  const profileOrder: Record<DnaProfileKey, number> = {
+    variant_locus: 0,
+    repair_protective: 1,
+    age_elevated: 2,
+    constrained_somatic: 3,
+    grch38_mapped: 4,
   };
   filtered.sort((a, b) => (
     (b.dna_signal_count - a.dna_signal_count)
-    || (actionPriority[a.recommended_action] - actionPriority[b.recommended_action])
+    || (profileOrder[a.dna_profile] - profileOrder[b.dna_profile])
     || (b.sc_organ_count - a.sc_organ_count)
     || (b.layer_count - a.layer_count)
     || (a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0)
@@ -446,7 +408,7 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
     summary: {
       total_genes: allPlans.length,
       matched_genes: filtered.length,
-      action_counts: actionCounts,
+      profile_counts: profileCounts,
       aav_counts: aavCounts,
       dna_repair_genes: allPlans.filter((r) => r.is_dna_repair).length,
       chromatin_genes: allPlans.filter((r) => r.is_chromatin).length,
@@ -467,34 +429,33 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
 
 export function geneDnaBlueprintMarkdown(row: GeneDnaPlanRow): string {
   const lines = [
-    `# HALO DNA Editing & Delivery Blueprint: ${row.symbol}`,
+    `# HALO DNA & Genome Profile: ${row.symbol}`,
     '',
-    `- **GRCh38 address:** ${row.locus || 'Not mapped'}`,
+    `- **GRCh38 locus:** ${row.locus || 'Not mapped'}`,
     `- **Canonical transcript:** ${row.canonical_transcript || 'Not mapped'} (${row.biotype || 'protein_coding'})`,
     `- **Coding DNA size:** ${row.cds_bp != null ? `${row.cds_bp.toLocaleString('en-US')} bp (${row.protein_aa ?? '?'} aa)` : 'Non-coding RNA'}`,
-    `- **AAV delivery fit:** ${row.aav_fit_label}`,
-    `- **Recommended DNA approach:** ${row.action_label}`,
-    `- **Suggested genetic tool:** ${row.delivery_tool}`,
-    `- **Why (plain English):** ${row.plain_english_why}`,
+    `- **Vector capacity:** ${row.aav_fit_label}`,
+    `- **Evidence profile:** ${row.profile_label}`,
+    `- **Summary:** ${row.evidence_summary}`,
     '',
-    '## DNA Evidence Signals',
+    '## Evidence Signals',
     ...(row.dna_evidence_tags.length > 0
       ? row.dna_evidence_tags.map((t) => `- ${t}`)
-      : ['- GRCh38 gene size and safety baseline mapped']),
+      : ['- GRCh38 coordinates and coding size mapped']),
     '',
-    '## Safety Guardrails',
-    ...(row.safety_guards.length > 0
-      ? row.safety_guards.map((g) => `- ${g}`)
-      : ['- No high-risk essential, cancer-driver, CHIP, or progeroid guardrails flagged in HALO']),
+    '## Safety Context',
+    ...(row.safety_context.length > 0
+      ? row.safety_context.map((g) => `- ${g}`)
+      : ['- No essential-gene, cancer-driver, CHIP, or progeroid flags recorded']),
     '',
   ];
   if (row.sc_organs.length > 0) {
-    lines.push(`## Aging Human Organs Affected (${row.sc_organ_count}/6 single-cell atlases)`);
+    lines.push(`## Aging Human Organs (${row.sc_organ_count}/6 single-cell atlases)`);
     lines.push(`- ${row.sc_organs.join(', ')}`);
     lines.push('');
   }
   lines.push(
-    '> Research use only. Generated deterministically by HALO from pinned open-license human and comparative DNA datasets.',
+    '> Research use only. Compiled directly from HALO pinned open-license datasets.',
   );
   return lines.join('\n') + '\n';
 }

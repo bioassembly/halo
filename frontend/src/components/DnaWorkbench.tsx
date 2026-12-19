@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex } from '../lib/api';
 import {
   AAV_FIT_LABELS,
-  ACTION_META,
   DNA_CREW_LABELS,
+  PROFILE_META,
   computeDnaPlan,
   geneDnaBlueprintMarkdown,
-  type DnaActionKey,
+  type DnaProfileKey,
   type GeneDnaPlanRow,
 } from '../lib/dnaPlanner';
 import { sitePath } from '../lib/site';
@@ -17,10 +17,10 @@ type ResetView = 'consensus' | 'sarkar' | 'bookmarks';
 type NatureFilter = 'all' | 'constrained_long_lived' | 'accelerated_long_lived' | 'dual_longevity_signal' | 'human_overlap';
 
 const MAIN_TABS: { id: MainTab; label: string }[] = [
-  { id: 'planner', label: 'Gene Editing & Delivery' },
-  { id: 'damage', label: 'DNA Damage, Repair & Battery DNA' },
-  { id: 'reset', label: 'Cell Reset & DNA Bookmarks' },
-  { id: 'nature', label: "Nature's Longevity Code" },
+  { id: 'planner', label: 'Genes & AAV size' },
+  { id: 'damage', label: 'Damage, repair & mtDNA' },
+  { id: 'reset', label: 'Cell reset & clocks' },
+  { id: 'nature', label: 'Mammals & evolution' },
 ];
 
 const PAGE_SIZE = 25;
@@ -64,22 +64,18 @@ export default function DnaWorkbench() {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<MainTab>(readInitialTab);
 
-  // Tab 1: Planner filters
+  // Tab 1 filters
   const [q, setQ] = useState('');
-  const [actionFilter, setActionFilter] = useState('');
+  const [profileFilter, setProfileFilter] = useState('');
   const [aavFilter, setAavFilter] = useState('');
   const [crewFilter, setCrewFilter] = useState('');
   const [page, setPage] = useState(0);
   const [selectedSymbol, setSelectedSymbol] = useState<string>('LMNA');
 
-  // Tab 2: Damage sub-view
+  // Sub-views
   const [damageView, setDamageView] = useState<DamageView>('repair');
-
-  // Tab 3: Reset sub-view
   const [resetView, setResetView] = useState<ResetView>('consensus');
   const [sarkarFilter, setSarkarFilter] = useState<'all' | 'both' | 'fibroblast' | 'endothelial' | 'rejuv'>('all');
-
-  // Tab 4: Nature comparative filter
   const [natureFilter, setNatureFilter] = useState<NatureFilter>('all');
 
   useEffect(() => {
@@ -95,21 +91,18 @@ export default function DnaWorkbench() {
     }
   };
 
-  const fullPlan = useMemo(() => {
-    if (!cross) return null;
-    return computeDnaPlan(cross, { limit: 1060 });
-  }, [cross]);
+  const fullPlan = useMemo(() => (cross ? computeDnaPlan(cross, { limit: 1060 }) : null), [cross]);
 
   const filteredPlan = useMemo(() => {
     if (!cross) return null;
     return computeDnaPlan(cross, {
-      action: actionFilter,
+      profile: profileFilter,
       aav_fit: aavFilter,
       dna_crew: crewFilter,
       q,
       limit: 1060,
     });
-  }, [cross, actionFilter, aavFilter, crewFilter, q]);
+  }, [cross, profileFilter, aavFilter, crewFilter, q]);
 
   const pageRows = useMemo(() => {
     if (!filteredPlan) return [];
@@ -181,7 +174,7 @@ export default function DnaWorkbench() {
     const consensus = profiles
       .filter((p) => Boolean(p.transient_reprogramming) && Boolean(p.human_interventions?.mptr_state))
       .map((p) => ({ profile: p, plan: bySym.get(p.symbol)!, tr: p.transient_reprogramming!, mptr: p.human_interventions!.mptr_state! }))
-      .sort((a, b) => (a.plan.safety_guard_count - b.plan.safety_guard_count) || (b.plan.sc_organ_count - a.plan.sc_organ_count) || a.profile.symbol.localeCompare(b.profile.symbol));
+      .sort((a, b) => (a.plan.safety_flag_count - b.plan.safety_flag_count) || (b.plan.sc_organ_count - a.plan.sc_organ_count) || a.profile.symbol.localeCompare(b.profile.symbol));
 
     const sarkar = profiles
       .filter((p) => Boolean(p.transient_reprogramming))
@@ -218,14 +211,14 @@ export default function DnaWorkbench() {
     return { species, maxRate, evoRows };
   }, [cross, fullPlan]);
 
-  if (error) return <p role="alert">Could not load HALO DNA data: {error}</p>;
+  if (error) return <p role="alert">Could not load DNA data: {error}</p>;
   if (!cross || !fullPlan || !filteredPlan || !damageTables || !resetTables || !natureData) {
-    return <p>Loading HALO DNA &amp; Genome Workbench...</p>;
+    return <p>Loading DNA &amp; genome data...</p>;
   }
 
   const s = fullPlan.summary;
-  const ac = s.action_counts;
-  const hasActiveFilters = Boolean(q.trim() || actionFilter || aavFilter || crewFilter);
+  const pc = s.profile_counts;
+  const hasActiveFilters = Boolean(q.trim() || profileFilter || aavFilter || crewFilter);
 
   const visibleSarkar = resetTables.sarkar.filter((item) => {
     if (sarkarFilter === 'both') return item.tr.cell_types.length >= 2;
@@ -241,48 +234,25 @@ export default function DnaWorkbench() {
     return item.evo.evolution_class === natureFilter;
   });
 
-  const exportVisiblePlan = () => {
+  const exportVisible = () => {
     const lines = [
-      '# HALO Plain-English DNA Editing & Delivery Plan',
+      '# HALO DNA & Genome Report',
       '',
-      `Matched **${filteredPlan.total}** of **${s.total_genes}** HALO human aging genes.`,
+      `Matched **${filteredPlan.total}** of **${s.total_genes}** HALO genes.`,
       '',
-      '| Gene | GRCh38 Locus | Coding DNA | Recommended Approach | Suggested Genetic Tool | Safety Guards |',
-      '| --- | --- | --- | --- | --- | --- |',
+      '| Gene | GRCh38 Locus | Coding DNA | AAV Capacity | Evidence Profile | Key Evidence | Safety Context |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
       ...filteredPlan.rows.slice(0, 100).map((r) => (
-        `| **${r.symbol}** | ${r.locus || '-'} | ${r.cds_bp != null ? `${r.cds_bp.toLocaleString('en-US')} bp` : 'ncRNA'} | ${r.action_label} | ${r.delivery_tool} | ${r.safety_guards.slice(0, 2).join('; ') || 'None flagged'} |`
+        `| **${r.symbol}** | ${r.locus || '-'} | ${r.cds_bp != null ? `${r.cds_bp.toLocaleString('en-US')} bp` : 'ncRNA'} | ${r.aav_fit_label} | ${r.profile_label} | ${r.evidence_summary} | ${r.safety_context.slice(0, 2).join('; ') || '-'} |`
       )),
       '',
-      '> Research use only. Computed deterministically from HALO pinned open-license DNA datasets.',
+      '> Research use only. Compiled directly from HALO pinned open-license datasets.',
     ];
-    downloadMarkdown('halo-dna-plan.md', lines.join('\n') + '\n');
+    downloadMarkdown('halo-dna-report.md', lines.join('\n') + '\n');
   };
 
   return (
     <div>
-      <div className="dna-kpi-grid" aria-label="HALO DNA atlas highlights">
-        <div className="dna-kpi">
-          <strong>{(s.aav_counts.single_aav ?? 0).toLocaleString('en-US')} / {s.total_genes.toLocaleString('en-US')}</strong>
-          <span>Fit in one AAV delivery vector</span>
-          <small>Coding DNA &lt;= 3.3 kb on GRCh38 ({ac.boost_aav_or_crispra} boost, {ac.base_or_prime_edit} letter-edit)</small>
-        </div>
-        <div className="dna-kpi">
-          <strong>{s.dna_repair_genes} repair + {s.progeroid_genes} progeria</strong>
-          <span>DNA repair crews &amp; premature aging</span>
-          <small>Plus {s.mtdna_genes} cell battery (mtDNA) &amp; {s.somatic_tissue_genes} stomach somatic genes</small>
-        </div>
-        <div className="dna-kpi">
-          <strong>{s.consensus_reset_genes} consensus genes</strong>
-          <span>Human cell reset (reprogramming)</span>
-          <small>Confirmed in both Sarkar 2020 mRNA &amp; Gill 2022 OSKM human cells</small>
-        </div>
-        <div className="dna-kpi">
-          <strong>47 vs. 796 muts/yr</strong>
-          <span>Human vs. mouse DNA aging speed</span>
-          <small>{s.mammal_somatic_species} mammals (Cagan 2022) &amp; {s.mammal_evolution_genes} genes across 61 mammals</small>
-        </div>
-      </div>
-
       <div className="dna-tabs" role="tablist" aria-label="DNA workbench sections">
         {MAIN_TABS.map((item) => (
           <button
@@ -298,9 +268,9 @@ export default function DnaWorkbench() {
       </div>
 
       {tab === 'planner' && (
-        <section aria-label="Gene Editing and Delivery Planner">
-          <p className="dna-lead">
-            Pick any of HALO&apos;s 1,060 human aging genes to see its exact chromosome address, whether its coding DNA fits inside standard gene-therapy carriers (AAV, LNP-mRNA, or CRISPR), and whether human genetics say to boost it, turn it down, rewrite a single letter, or leave it guarded.
+        <section aria-label="Genes and AAV size">
+          <p className="dna-note">
+            {s.aav_counts.single_aav ?? 0} of {s.total_genes.toLocaleString('en-US')} genes fit in a single AAV (&lt;=3.3 kb coding DNA). Click any row to inspect coordinates, evidence, and safety context.
           </p>
 
           <div className="dna-filters">
@@ -308,18 +278,18 @@ export default function DnaWorkbench() {
               type="search"
               value={q}
               onChange={(e) => { setQ(e.target.value); setPage(0); }}
-              placeholder="Search gene, chromosome, or syndrome (e.g. LMNA, APOE, OGG1, progeria)..."
-              aria-label="Search DNA gene planner"
+              placeholder="Search gene, chromosome, or syndrome (e.g. LMNA, APOE, OGG1)..."
+              aria-label="Search DNA genes"
             />
             <select
-              aria-label="Filter by DNA editing approach"
-              value={actionFilter}
-              onChange={(e) => { setActionFilter(e.target.value); setPage(0); }}
+              aria-label="Filter by evidence profile"
+              value={profileFilter}
+              onChange={(e) => { setProfileFilter(e.target.value); setPage(0); }}
             >
-              <option value="">All approaches ({s.total_genes})</option>
-              {(Object.keys(ACTION_META) as DnaActionKey[]).map((key) => (
+              <option value="">All profiles ({s.total_genes})</option>
+              {(Object.keys(PROFILE_META) as DnaProfileKey[]).map((key) => (
                 <option key={key} value={key}>
-                  {ACTION_META[key].label} ({ac[key] ?? 0})
+                  {PROFILE_META[key].label} ({pc[key] ?? 0})
                 </option>
               ))}
             </select>
@@ -328,7 +298,7 @@ export default function DnaWorkbench() {
               value={aavFilter}
               onChange={(e) => { setAavFilter(e.target.value); setPage(0); }}
             >
-              <option value="">All delivery sizes</option>
+              <option value="">All coding sizes</option>
               {(['single_aav', 'tight_single_aav', 'dual_aav_or_mrna', 'crispr_only', 'ncrna_compact'] as const).map((k) => (
                 <option key={k} value={k}>
                   {AAV_FIT_LABELS[k]} ({s.aav_counts[k] ?? 0})
@@ -350,13 +320,13 @@ export default function DnaWorkbench() {
               <button
                 type="button"
                 className="dna-btn"
-                onClick={() => { setQ(''); setActionFilter(''); setAavFilter(''); setCrewFilter(''); setPage(0); }}
+                onClick={() => { setQ(''); setProfileFilter(''); setAavFilter(''); setCrewFilter(''); setPage(0); }}
               >
                 Reset
               </button>
             )}
-            <button type="button" className="dna-btn" onClick={exportVisiblePlan}>
-              Download plan (.md)
+            <button type="button" className="dna-btn" onClick={exportVisible}>
+              Export (.md)
             </button>
           </div>
 
@@ -367,16 +337,16 @@ export default function DnaWorkbench() {
                   <thead>
                     <tr>
                       <th>Gene</th>
-                      <th>Approach</th>
-                      <th>Delivery fit</th>
-                      <th>Plain-English rationale</th>
-                      <th>Guards</th>
+                      <th>Coding size</th>
+                      <th>Evidence profile</th>
+                      <th>Key evidence</th>
+                      <th>Safety context</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pageRows.length === 0 ? (
                       <tr>
-                        <td colSpan={5}>No genes match these filters. Try clearing one filter above.</td>
+                        <td colSpan={5}>No genes match these filters.</td>
                       </tr>
                     ) : pageRows.map((row) => (
                       <tr
@@ -386,32 +356,24 @@ export default function DnaWorkbench() {
                       >
                         <td>
                           <strong>{row.symbol}</strong>
-                          <div style={{ fontSize: '.76rem', color: 'var(--subtle)' }}>
-                            {row.chromosome ? `chr${row.chromosome}` : 'GRCh38'}
-                          </div>
-                        </td>
-                        <td>
-                          <span className={`dna-pill dna-tone-${row.action_tone}`}>{row.action_label}</span>
+                          <span className="dna-sub-meta">{row.chromosome ? `chr${row.chromosome}` : 'GRCh38'}</span>
                         </td>
                         <td>
                           <div>{row.cds_bp != null ? `${row.cds_bp.toLocaleString('en-US')} bp` : 'ncRNA'}</div>
-                          <div style={{ fontSize: '.76rem', color: 'var(--subtle)' }}>{row.aav_fit_label}</div>
+                          <span className="dna-sub-meta">{row.aav_fit_label}</span>
                         </td>
                         <td>
-                          <div>{row.plain_english_why}</div>
-                          {row.dna_evidence_tags.length > 0 && (
-                            <div style={{ marginTop: 4 }}>
-                              {row.dna_evidence_tags.slice(0, 3).map((t) => (
-                                <span key={t} className="dna-tag">{t}</span>
-                              ))}
-                            </div>
-                          )}
+                          <span className={`dna-tone dna-tone-${row.profile_tone}`}>{row.profile_label}</span>
                         </td>
+                        <td>{row.evidence_summary}</td>
                         <td>
-                          {row.safety_guard_count > 0 ? (
-                            <span className="dna-pill dna-tone-warn">{row.safety_guard_count} flag{row.safety_guard_count > 1 ? 's' : ''}</span>
+                          {row.safety_context.length > 0 ? (
+                            <span>
+                              {row.safety_context[0]}
+                              {row.safety_flag_count > 1 && <span className="dna-sub-meta">+{row.safety_flag_count - 1} more</span>}
+                            </span>
                           ) : (
-                            <span className="dna-pill dna-tone-good">Clean</span>
+                            <span className="dna-sub-meta">None flagged</span>
                           )}
                         </td>
                       </tr>
@@ -422,7 +384,7 @@ export default function DnaWorkbench() {
 
               <div className="dna-pager">
                 <span>
-                  Showing {filteredPlan.total === 0 ? 0 : page * PAGE_SIZE + 1} to {Math.min((page + 1) * PAGE_SIZE, filteredPlan.total)} of {filteredPlan.total.toLocaleString('en-US')} genes
+                  {filteredPlan.total === 0 ? 0 : page * PAGE_SIZE + 1}-{Math.min((page + 1) * PAGE_SIZE, filteredPlan.total)} of {filteredPlan.total.toLocaleString('en-US')}
                 </span>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button type="button" className="dna-btn" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
@@ -436,65 +398,61 @@ export default function DnaWorkbench() {
             </div>
 
             {selectedRow && (
-              <aside className="dna-detail-card" aria-label="Selected gene DNA blueprint">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <h2>{selectedRow.symbol}</h2>
-                  <span className={`dna-pill dna-tone-${selectedRow.action_tone}`}>{selectedRow.action_label}</span>
-                </div>
-                <p className="dna-detail-meta">
-                  {selectedRow.locus || 'GRCh38 locus'} | {selectedRow.canonical_transcript || selectedRow.biotype}
+              <aside className="dna-detail" aria-label="Selected gene DNA profile">
+                <h2>{selectedRow.symbol}</h2>
+                <p className="dna-locus">
+                  {selectedRow.locus || 'GRCh38'} | {selectedRow.canonical_transcript || selectedRow.biotype}
                 </p>
 
-                <div className="dna-callout">
-                  <strong>Suggested genetic tool</strong>
-                  <div>{selectedRow.delivery_tool}</div>
-                  <div style={{ marginTop: 6, color: 'var(--subtle)', fontSize: '.84rem' }}>
-                    {selectedRow.plain_english_why}
+                <dl className="dna-kv">
+                  <div>
+                    <dt>Evidence profile</dt>
+                    <dd className={`dna-tone dna-tone-${selectedRow.profile_tone}`}>{selectedRow.profile_label}</dd>
                   </div>
-                </div>
+                  <div>
+                    <dt>Coding DNA &amp; vector capacity</dt>
+                    <dd>
+                      {selectedRow.cds_bp != null
+                        ? `${selectedRow.cds_bp.toLocaleString('en-US')} bp (${selectedRow.protein_aa ?? '?'} aa) | ${selectedRow.aav_fit_label}`
+                        : selectedRow.aav_fit_label}
+                    </dd>
+                  </div>
+                  {selectedRow.sc_organs.length > 0 && (
+                    <div>
+                      <dt>Aging human organs ({selectedRow.sc_organ_count}/6 single-cell)</dt>
+                      <dd>{selectedRow.sc_organs.join(', ')}</dd>
+                    </div>
+                  )}
+                </dl>
 
-                <div style={{ fontSize: '.84rem', marginBottom: 10 }}>
-                  <strong>Coding DNA size:</strong>{' '}
-                  {selectedRow.cds_bp != null
-                    ? `${selectedRow.cds_bp.toLocaleString('en-US')} bp (${selectedRow.protein_aa ?? '?'} amino acids) | ${selectedRow.aav_fit_label}`
-                    : selectedRow.aav_fit_label}
-                </div>
-
-                <strong style={{ fontSize: '.86rem' }}>DNA evidence signals ({selectedRow.dna_evidence_tags.length})</strong>
+                <strong style={{ fontSize: '.82rem', color: 'var(--subtle)' }}>Evidence signals</strong>
                 <ul className="dna-list">
                   {selectedRow.dna_evidence_tags.length > 0 ? (
                     selectedRow.dna_evidence_tags.map((t) => <li key={t}>{t}</li>)
                   ) : (
-                    <li>GRCh38 chromosome location and coding size mapped.</li>
+                    <li>GRCh38 coordinates and coding size mapped.</li>
                   )}
                 </ul>
 
-                <strong style={{ fontSize: '.86rem' }}>Safety guardrails ({selectedRow.safety_guard_count})</strong>
+                <strong style={{ fontSize: '.82rem', color: 'var(--subtle)' }}>Safety context</strong>
                 <ul className="dna-list">
-                  {selectedRow.safety_guards.length > 0 ? (
-                    selectedRow.safety_guards.map((g) => <li key={g}>{g}</li>)
+                  {selectedRow.safety_context.length > 0 ? (
+                    selectedRow.safety_context.map((g) => <li key={g}>{g}</li>)
                   ) : (
-                    <li>No essential-gene, cancer-driver, CHIP, or progeroid guardrails flagged.</li>
+                    <li>No essential-gene, cancer-driver, CHIP, or progeroid flags recorded.</li>
                   )}
                 </ul>
-
-                {selectedRow.sc_organs.length > 0 && (
-                  <div style={{ fontSize: '.84rem', marginBottom: 10 }}>
-                    <strong>Aging human organs affected ({selectedRow.sc_organ_count}/6):</strong>{' '}
-                    {selectedRow.sc_organs.join(', ')}
-                  </div>
-                )}
 
                 <div className="dna-actions-row">
                   <a className="dna-btn dna-btn-primary" href={entityHref(selectedRow.id, '#risk-check')}>
-                    Open full gene risk check
+                    Open risk check
                   </a>
                   <button
                     type="button"
                     className="dna-btn"
                     onClick={() => downloadMarkdown(`halo-dna-${selectedRow.symbol.toLowerCase()}.md`, geneDnaBlueprintMarkdown(selectedRow))}
                   >
-                    Download blueprint (.md)
+                    Export (.md)
                   </button>
                 </div>
               </aside>
@@ -504,11 +462,7 @@ export default function DnaWorkbench() {
       )}
 
       {tab === 'damage' && (
-        <section aria-label="DNA Damage, Repair Crews, and Cell Battery DNA">
-          <p className="dna-lead">
-            Cells slowly accumulate DNA typos, broken strands, and worn-out cell battery DNA (mitochondrial DNA). Switch views below to inspect HALO&apos;s DNA repair crews, human premature-aging conditions, somatic mutations in normal aging tissues, and human nuclear genes that control mitochondrial DNA.
-          </p>
-
+        <section aria-label="DNA damage, repair crews, and mtDNA">
           <div className="dna-subtabs" role="group" aria-label="DNA damage sub-views">
             <button type="button" aria-pressed={damageView === 'repair'} onClick={() => setDamageView('repair')}>
               DNA repair crews ({damageTables.repair.length})
@@ -517,10 +471,10 @@ export default function DnaWorkbench() {
               Premature-aging syndromes ({damageTables.progeria.length})
             </button>
             <button type="button" aria-pressed={damageView === 'somatic'} onClick={() => setDamageView('somatic')}>
-              Normal-tissue aging mutations ({damageTables.somatic.length})
+              Normal-tissue mutations ({damageTables.somatic.length})
             </button>
             <button type="button" aria-pressed={damageView === 'mtdna'} onClick={() => setDamageView('mtdna')}>
-              Cell battery DNA / mtDNA ({damageTables.mtdna.length})
+              Mitochondrial DNA / mtDNA ({damageTables.mtdna.length})
             </button>
           </div>
 
@@ -530,24 +484,18 @@ export default function DnaWorkbench() {
                 <thead>
                   <tr>
                     <th>Gene</th>
-                    <th>Repair crew (Reactome 98)</th>
-                    <th>Aging human organs (6 single-cell atlases)</th>
-                    <th>Delivery fit</th>
-                    <th>Approach</th>
+                    <th>Repair pathway (Reactome 98)</th>
+                    <th>Aging organs (6 single-cell)</th>
+                    <th>Coding size</th>
                   </tr>
                 </thead>
                 <tbody>
                   {damageTables.repair.map((r) => (
                     <tr key={r.entrez}>
                       <td><a href={entityHref(r.id)}><strong>{r.symbol}</strong></a></td>
-                      <td>
-                        {r.dna_crews.map((c) => (
-                          <span key={c} className="dna-tag">{DNA_CREW_LABELS[c] ?? c}</span>
-                        ))}
-                      </td>
-                      <td>{r.sc_organ_count > 0 ? `${r.sc_organ_count}/6: ${r.sc_organs.join(', ')}` : 'Not shifted in 6 SC organs'}</td>
+                      <td>{r.dna_crews.map((c) => DNA_CREW_LABELS[c] ?? c).join(', ')}</td>
+                      <td>{r.sc_organ_count > 0 ? `${r.sc_organ_count}/6: ${r.sc_organs.join(', ')}` : '-'}</td>
                       <td>{r.aav_fit_label}</td>
-                      <td><span className={`dna-pill dna-tone-${r.action_tone}`}>{r.action_label}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -561,9 +509,9 @@ export default function DnaWorkbench() {
                 <thead>
                   <tr>
                     <th>Gene</th>
-                    <th>Human premature-aging / DNA-instability syndrome (ClinVar)</th>
-                    <th>Coding DNA &amp; AAV fit</th>
-                    <th>Recommended DNA approach</th>
+                    <th>Premature-aging / DNA-instability syndrome (ClinVar)</th>
+                    <th>Coding size</th>
+                    <th>Evidence profile</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -571,8 +519,8 @@ export default function DnaWorkbench() {
                     <tr key={r.entrez}>
                       <td><a href={entityHref(r.id)}><strong>{r.symbol}</strong></a></td>
                       <td>{r.progeroid_syndromes.join('; ')}</td>
-                      <td>{r.cds_bp != null ? `${r.cds_bp.toLocaleString('en-US')} bp` : 'ncRNA'} | {r.aav_fit_label}</td>
-                      <td><span className={`dna-pill dna-tone-${r.action_tone}`}>{r.action_label}</span></td>
+                      <td>{r.cds_bp != null ? `${r.cds_bp.toLocaleString('en-US')} bp (${r.aav_fit_label})` : r.aav_fit_label}</td>
+                      <td><span className={`dna-tone dna-tone-${r.profile_tone}`}>{r.profile_label}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -582,18 +530,17 @@ export default function DnaWorkbench() {
 
           {damageView === 'somatic' && (
             <>
-              <div className="dna-notice">
-                <strong>Why normal-tissue mutations matter:</strong> Even in healthy people without cancer, certain genes pick up somatic mutations that let mutant cell clones expand with age in blood (Kar 2022 UKB N=200k CHIP) and stomach lining (Coorens 2025 Nature). HALO flags these genes as safety guardrails before any gene editing.
-              </div>
+              <p className="dna-note">
+                Somatic mutations observed in normal aging human blood (Kar 2022 UKB N=200k CHIP) and normal aging stomach lining (Coorens 2025 Nature).
+              </p>
               <div className="dna-table-wrap">
                 <table className="dna-table">
                   <thead>
                     <tr>
                       <th>Gene</th>
                       <th>Normal stomach lining (Coorens 2025)</th>
-                      <th>Aging human blood CHIP (Kar 2022)</th>
-                      <th>Cancer driver?</th>
-                      <th>DNA planner status</th>
+                      <th>Aging blood CHIP (Kar 2022)</th>
+                      <th>Cancer driver</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -602,16 +549,15 @@ export default function DnaWorkbench() {
                         <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
                         <td>
                           {item.stomachMuts > 0
-                            ? `${item.stomachMuts} mutations across ${item.stomachDonors} donor${item.stomachDonors > 1 ? 's' : ''}`
+                            ? `${item.stomachMuts} muts across ${item.stomachDonors} donor${item.stomachDonors > 1 ? 's' : ''}`
                             : '-'}
                         </td>
                         <td>
                           {item.chipCarriers > 0
-                            ? `${item.chipCarriers.toLocaleString('en-US')} UKB carriers${item.chipVaf != null ? ` (median VAF ${item.chipVaf.toFixed(2)})` : ''}`
+                            ? `${item.chipCarriers.toLocaleString('en-US')} UKB carriers${item.chipVaf != null ? ` (VAF ${item.chipVaf.toFixed(2)})` : ''}`
                             : '-'}
                         </td>
                         <td>{item.profile.clinical?.is_cancer_driver ? 'Yes' : 'No'}</td>
-                        <td><span className={`dna-pill dna-tone-${item.plan.action_tone}`}>{item.plan.action_label}</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -621,83 +567,82 @@ export default function DnaWorkbench() {
           )}
 
           {damageView === 'mtdna' && (
-            <div className="dna-table-wrap">
-              <table className="dna-table">
-                <thead>
-                  <tr>
-                    <th>Gene</th>
-                    <th>Effect on cell battery DNA (mtDNA)</th>
-                    <th>UKB rare-variant burden (Chong 2022)</th>
-                    <th>GWAS / Heteroplasmy (Chong 2022 &amp; Gupta 2023)</th>
-                    <th>Approach</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {damageTables.mtdna.map((item) => (
-                    <tr key={item.profile.id}>
-                      <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
-                      <td>
-                        <span className={`dna-pill ${item.mt.mtdna_effect === 'lof_increases_mtdna_cn' ? 'dna-tone-good' : item.mt.mtdna_effect === 'lof_decreases_mtdna_cn' ? 'dna-tone-danger' : 'dna-tone-info'}`}>
-                          {item.mt.mtdna_effect === 'lof_increases_mtdna_cn'
-                            ? 'Losing gene raises mtDNA copy number'
-                            : item.mt.mtdna_effect === 'lof_decreases_mtdna_cn'
-                              ? 'Losing gene lowers mtDNA copy number'
-                              : 'Common GWAS / heteroplasmy regulator'}
-                        </span>
-                      </td>
-                      <td>
-                        {item.mt.in_chong_exwas
-                          ? `beta ${fmtSigned(item.mt.exwas_beta, 3)}, p=${fmtP(item.mt.exwas_p)} (${item.mt.exwas_carriers ?? '?'} carriers)`
-                          : '-'}
-                      </td>
-                      <td>
-                        {item.mt.in_chong_gwas ? `GWAS p=${fmtP(item.mt.gwas_p)}` : ''}
-                        {item.mt.in_chong_gwas && item.mt.in_gupta_heteroplasmy ? '; ' : ''}
-                        {item.mt.in_gupta_heteroplasmy ? `Gupta heteroplasmy (${item.mt.gupta_traits.join(', ')})` : ''}
-                        {!item.mt.in_chong_gwas && !item.mt.in_gupta_heteroplasmy ? '-' : ''}
-                      </td>
-                      <td><span className={`dna-pill dna-tone-${item.plan.action_tone}`}>{item.plan.action_label}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
-
-      {tab === 'reset' && (
-        <section aria-label="Cell Reset and DNA Bookmarks">
-          <p className="dna-lead">
-            Aging is not only DNA spelling errors; it is also drifted chemical bookmarks (epigenetics) that make old cells forget how to act young. Inspect the 27 consensus genes shifted across two independent human transient reprogramming studies, plus DNA methylation aging clocks and chromatin remodelers.
-          </p>
-
-          <div className="dna-subtabs" role="group" aria-label="Cell reset sub-views">
-            <button type="button" aria-pressed={resetView === 'consensus'} onClick={() => setResetView('consensus')}>
-              Consensus cell reset ({resetTables.consensus.length})
-            </button>
-            <button type="button" aria-pressed={resetView === 'sarkar'} onClick={() => setResetView('sarkar')}>
-              Sarkar 2020 mRNA reset ({resetTables.sarkar.length})
-            </button>
-            <button type="button" aria-pressed={resetView === 'bookmarks'} onClick={() => setResetView('bookmarks')}>
-              DNA methylation clocks &amp; chromatin ({resetTables.bookmarks.length})
-            </button>
-          </div>
-
-          {resetView === 'consensus' && (
             <>
-              <div className="dna-notice">
-                <strong>Two-study human cell reset consensus:</strong> These {resetTables.consensus.length} genes are reproducibly shifted in both Sarkar et al. (2020 Nature Communications, non-integrative OSKMLN mRNA in aged human fibroblasts/endothelial cells) and Gill et al. (2022 eLife, transient human OSKM reprogramming). Safety guards flag any cancer or somatic risk before turning a gene into a partial-reset target.
-              </div>
+              <p className="dna-note">
+                UK Biobank nuclear genes linked to human mitochondrial DNA copy number and heteroplasmy (Chong 2022 eLife N=395k; Gupta 2023 Nature N=295k).
+              </p>
               <div className="dna-table-wrap">
                 <table className="dna-table">
                   <thead>
                     <tr>
                       <th>Gene</th>
-                      <th>Sarkar 2020 (aged human cells)</th>
-                      <th>Gill 2022 (MPTR phase)</th>
-                      <th>Delivery fit</th>
-                      <th>Safety guards</th>
+                      <th>mtDNA effect</th>
+                      <th>Rare-variant ExWAS (Chong 2022)</th>
+                      <th>GWAS / heteroplasmy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {damageTables.mtdna.map((item) => (
+                      <tr key={item.profile.id}>
+                        <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
+                        <td>
+                          <span className={`dna-tone ${item.mt.mtdna_effect === 'lof_increases_mtdna_cn' ? 'dna-tone-good' : item.mt.mtdna_effect === 'lof_decreases_mtdna_cn' ? 'dna-tone-warn' : 'dna-tone-info'}`}>
+                            {item.mt.mtdna_effect === 'lof_increases_mtdna_cn'
+                              ? 'LoF raises mtDNA copy number'
+                              : item.mt.mtdna_effect === 'lof_decreases_mtdna_cn'
+                                ? 'LoF lowers mtDNA copy number'
+                                : 'GWAS / heteroplasmy locus'}
+                          </span>
+                        </td>
+                        <td>
+                          {item.mt.in_chong_exwas
+                            ? `beta ${fmtSigned(item.mt.exwas_beta, 3)}, p=${fmtP(item.mt.exwas_p)} (${item.mt.exwas_carriers ?? '?'} carriers)`
+                            : '-'}
+                        </td>
+                        <td>
+                          {[
+                            item.mt.in_chong_gwas ? `GWAS p=${fmtP(item.mt.gwas_p)}` : '',
+                            item.mt.in_gupta_heteroplasmy ? `Gupta (${item.mt.gupta_traits.join(', ')})` : '',
+                          ].filter(Boolean).join('; ') || '-'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {tab === 'reset' && (
+        <section aria-label="Cell reset and epigenetic clocks">
+          <div className="dna-subtabs" role="group" aria-label="Cell reset sub-views">
+            <button type="button" aria-pressed={resetView === 'consensus'} onClick={() => setResetView('consensus')}>
+              Two-study consensus ({resetTables.consensus.length})
+            </button>
+            <button type="button" aria-pressed={resetView === 'sarkar'} onClick={() => setResetView('sarkar')}>
+              Sarkar 2020 mRNA reset ({resetTables.sarkar.length})
+            </button>
+            <button type="button" aria-pressed={resetView === 'bookmarks'} onClick={() => setResetView('bookmarks')}>
+              DNA methylation &amp; chromatin ({resetTables.bookmarks.length})
+            </button>
+          </div>
+
+          {resetView === 'consensus' && (
+            <>
+              <p className="dna-note">
+                {resetTables.consensus.length} genes reproduced in both Sarkar 2020 (non-integrative OSKMLN mRNA in aged human fibroblasts/endothelial cells) and Gill 2022 (OSKM transient reprogramming).
+              </p>
+              <div className="dna-table-wrap">
+                <table className="dna-table">
+                  <thead>
+                    <tr>
+                      <th>Gene</th>
+                      <th>Sarkar 2020 (aged cells)</th>
+                      <th>Gill 2022 (MPTR)</th>
+                      <th>Coding size</th>
+                      <th>Safety context</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -705,13 +650,9 @@ export default function DnaWorkbench() {
                       <tr key={item.profile.id}>
                         <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
                         <td>{item.tr.cell_types.join(', ')} ({item.tr.reprog_direction})</td>
-                        <td><span className="dna-tag">{item.mptr.replaceAll('_', ' ')}</span></td>
+                        <td>{item.mptr.replaceAll('_', ' ')}</td>
                         <td>{item.plan.aav_fit_label}</td>
-                        <td>
-                          {item.plan.safety_guards.length > 0
-                            ? item.plan.safety_guards.slice(0, 2).join('; ')
-                            : <span className="dna-pill dna-tone-good">No major guardrails</span>}
-                        </td>
+                        <td>{item.plan.safety_context.slice(0, 2).join('; ') || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -729,23 +670,23 @@ export default function DnaWorkbench() {
                   onChange={(e) => setSarkarFilter(e.target.value as typeof sarkarFilter)}
                 >
                   <option value="all">All Sarkar 2020 genes ({resetTables.sarkar.length})</option>
-                  <option value="both">Shared in both fibroblasts &amp; endothelial cells (3)</option>
-                  <option value="fibroblast">Aged human fibroblasts (59)</option>
-                  <option value="endothelial">Aged human endothelial cells (72)</option>
-                  <option value="rejuv">Overlaps youthful aging-reversal signature (19)</option>
+                  <option value="both">Both fibroblasts &amp; endothelial cells (3)</option>
+                  <option value="fibroblast">Aged fibroblasts (59)</option>
+                  <option value="endothelial">Aged endothelial cells (72)</option>
+                  <option value="rejuv">Rejuvenation overlap (19)</option>
                 </select>
-                <span style={{ fontSize: '.84rem', color: 'var(--subtle)' }}>Showing {visibleSarkar.length} genes</span>
+                <span className="dna-sub-meta">{visibleSarkar.length} genes</span>
               </div>
               <div className="dna-table-wrap">
                 <table className="dna-table">
                   <thead>
                     <tr>
                       <th>Gene</th>
-                      <th>Aged human cell type(s)</th>
+                      <th>Cell type(s)</th>
                       <th>Direction</th>
                       <th>Fibroblast ratio (p)</th>
                       <th>Endothelial ratio (p)</th>
-                      <th>Gill 2022 overlap</th>
+                      <th>Gill 2022</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -753,7 +694,7 @@ export default function DnaWorkbench() {
                       <tr key={item.profile.id}>
                         <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
                         <td>{item.tr.cell_types.join(', ')}</td>
-                        <td><span className="dna-tag">{item.tr.reprog_direction}</span></td>
+                        <td>{item.tr.reprog_direction}</td>
                         <td>{item.tr.fibroblast_ratio != null ? `${fmtSigned(item.tr.fibroblast_ratio, 2)} (p=${fmtP(item.tr.fibroblast_p)})` : '-'}</td>
                         <td>{item.tr.endothelial_ratio != null ? `${fmtSigned(item.tr.endothelial_ratio, 2)} (p=${fmtP(item.tr.endothelial_p)})` : '-'}</td>
                         <td>{item.mptr ? item.mptr.replaceAll('_', ' ') : '-'}</td>
@@ -771,25 +712,23 @@ export default function DnaWorkbench() {
                 <thead>
                   <tr>
                     <th>Gene</th>
-                    <th>DNA packaging (chromatin)</th>
-                    <th>Mortality DNAm bookmarks (Bernabeu 2023)</th>
-                    <th>Epigenetic clocks (Horvath / CAGE)</th>
-                    <th>Approach</th>
+                    <th>Chromatin (Reactome 98)</th>
+                    <th>Mortality CpGs (Bernabeu 2023)</th>
+                    <th>Clocks (Horvath / CAGE)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {resetTables.bookmarks.slice(0, 120).map((item) => (
                     <tr key={item.profile.id}>
                       <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
-                      <td>{item.plan.is_chromatin ? 'Yes (Reactome 98)' : '-'}</td>
-                      <td>{item.ep?.mortality_cpgs ? `${item.ep.mortality_cpgs} mortality CpG(s)` : '-'}</td>
+                      <td>{item.plan.is_chromatin ? 'Yes' : '-'}</td>
+                      <td>{item.ep?.mortality_cpgs ? `${item.ep.mortality_cpgs} CpG(s)` : '-'}</td>
                       <td>
                         {[
                           item.ep?.horvath_cpgs.length ? `Horvath (${item.ep.horvath_cpgs.length})` : '',
                           item.ep?.cage_clock_count ? `CAGE (${item.ep.cage_clock_count})` : '',
                         ].filter(Boolean).join(', ') || '-'}
                       </td>
-                      <td><span className={`dna-pill dna-tone-${item.plan.action_tone}`}>{item.plan.action_label}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -800,16 +739,12 @@ export default function DnaWorkbench() {
       )}
 
       {tab === 'nature' && (
-        <section aria-label="Nature Longevity Code: Humans vs Long-Lived Mammals">
-          <div className="dna-notice">
-            <strong>Non-human comparative genomics (clearly separated from human clinical evidence):</strong> Comparing human DNA against 15 to 61 mammal species shows why some mammals age 10x to 20x slower than mice, and which DNA genes evolution guards most tightly in long-lived species.
-          </div>
-
-          <h2 className="dna-section-head">How fast does DNA accumulate mutations across 15 mammals? (Cagan 2022 Nature)</h2>
-          <p className="dna-lead">
-            Somatic DNA mutations per genome per year in normal intestinal crypt cells. Across species differing 30-fold in lifespan, mammals tend to reach old age near ~2,000 to ~4,000 total mutations per cell, meaning human DNA maintenance runs ~17x slower than mice.
+        <section aria-label="Comparative mammal longevity">
+          <p className="dna-note">
+            <strong>Non-human comparative genomics</strong> (separated from human clinical evidence): somatic DNA mutation rates across 15 mammals (Cagan 2022 Nature) and evolutionary rates across 61 mammals (Kowalczyk 2020 eLife).
           </p>
 
+          <h2 className="dna-section-head">Annual somatic DNA mutation rate across 15 mammals (Cagan 2022)</h2>
           <div className="dna-bars" role="list" aria-label="Mammal somatic DNA mutation rates per year">
             {natureData.species.map((row) => {
               const pct = Math.max(4, Math.round((row.sbs_per_genome_per_year / natureData.maxRate) * 100));
@@ -819,18 +754,16 @@ export default function DnaWorkbench() {
                   <div>
                     <strong>{row.species}</strong>
                     {row.max_longevity_yr != null && (
-                      <div style={{ fontSize: '.74rem', color: 'var(--subtle)' }}>Max {row.max_longevity_yr} yrs</div>
+                      <span className="dna-sub-meta">Max {row.max_longevity_yr} yrs</span>
                     )}
                   </div>
                   <div className="dna-bar-track" aria-hidden="true">
                     <div className={`dna-bar-fill ${cls}`} style={{ width: `${pct}%` }} />
                   </div>
-                  <div style={{ fontSize: '.8rem', textAlign: 'right' }}>
+                  <div style={{ textAlign: 'right' }}>
                     <strong>{row.sbs_per_genome_per_year.toFixed(1)}</strong> muts/yr
                     {row.end_of_lifespan_burden != null && (
-                      <div style={{ fontSize: '.73rem', color: 'var(--subtle)' }}>
-                        ~{row.end_of_lifespan_burden.toLocaleString('en-US')} total
-                      </div>
+                      <span className="dna-sub-meta">~{row.end_of_lifespan_burden.toLocaleString('en-US')} total</span>
                     )}
                   </div>
                 </div>
@@ -838,22 +771,22 @@ export default function DnaWorkbench() {
             })}
           </div>
 
-          <h2 className="dna-section-head">DNA genes protected or adapted across 61 long-lived mammals (Kowalczyk 2020 eLife)</h2>
+          <h2 className="dna-section-head">61-mammal longevity DNA evolution (Kowalczyk 2020)</h2>
           <div className="dna-subtabs" role="group" aria-label="Filter mammal longevity evolution genes">
             <button type="button" aria-pressed={natureFilter === 'all'} onClick={() => setNatureFilter('all')}>
               All ({natureData.evoRows.length})
             </button>
             <button type="button" aria-pressed={natureFilter === 'constrained_long_lived'} onClick={() => setNatureFilter('constrained_long_lived')}>
-              Tightly protected ({natureData.evoRows.filter((r) => r.evo.evolution_class === 'constrained_long_lived').length})
+              Constrained ({natureData.evoRows.filter((r) => r.evo.evolution_class === 'constrained_long_lived').length})
             </button>
             <button type="button" aria-pressed={natureFilter === 'accelerated_long_lived'} onClick={() => setNatureFilter('accelerated_long_lived')}>
-              Rapidly adapted ({natureData.evoRows.filter((r) => r.evo.evolution_class === 'accelerated_long_lived').length})
+              Accelerated ({natureData.evoRows.filter((r) => r.evo.evolution_class === 'accelerated_long_lived').length})
             </button>
             <button type="button" aria-pressed={natureFilter === 'dual_longevity_signal'} onClick={() => setNatureFilter('dual_longevity_signal')}>
               Both 3L &amp; ELL ({natureData.evoRows.filter((r) => r.evo.evolution_class === 'dual_longevity_signal').length})
             </button>
             <button type="button" aria-pressed={natureFilter === 'human_overlap'} onClick={() => setNatureFilter('human_overlap')}>
-              Also human longevity / DNA repair ({natureData.evoRows.filter((r) => r.hasHumanAnchor).length})
+              With human anchor ({natureData.evoRows.filter((r) => r.hasHumanAnchor).length})
             </button>
           </div>
 
@@ -862,10 +795,10 @@ export default function DnaWorkbench() {
               <thead>
                 <tr>
                   <th>Gene</th>
-                  <th>61-mammal evolution pattern (non-human)</th>
-                  <th>Long-lived large (3L)</th>
-                  <th>Long-lived for size (ELL)</th>
-                  <th>Human longevity / DNA check</th>
+                  <th>61-mammal class</th>
+                  <th>3L (long-lived large)</th>
+                  <th>ELL (long-lived for size)</th>
+                  <th>Human overlap</th>
                 </tr>
               </thead>
               <tbody>
@@ -873,22 +806,22 @@ export default function DnaWorkbench() {
                   <tr key={item.profile.id}>
                     <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
                     <td>
-                      <span className={`dna-pill ${item.evo.evolution_class === 'constrained_long_lived' ? 'dna-tone-good' : item.evo.evolution_class === 'accelerated_long_lived' ? 'dna-tone-accent' : 'dna-tone-info'}`}>
+                      <span className={`dna-tone ${item.evo.evolution_class === 'constrained_long_lived' ? 'dna-tone-good' : item.evo.evolution_class === 'accelerated_long_lived' ? 'dna-tone-accent' : 'dna-tone-info'}`}>
                         {item.evo.evolution_class === 'constrained_long_lived'
-                          ? 'Tightly protected DNA'
+                          ? 'Constrained'
                           : item.evo.evolution_class === 'accelerated_long_lived'
-                            ? 'Rapidly adapted DNA'
-                            : 'Dual longevity signal'}
+                            ? 'Accelerated'
+                            : 'Dual 3L + ELL'}
                       </span>
                     </td>
                     <td>{item.evo.rho_3l != null ? `rho ${fmtSigned(item.evo.rho_3l, 2)} (p=${fmtP(item.evo.p_3l)})` : '-'}</td>
                     <td>{item.evo.rho_ell != null ? `rho ${fmtSigned(item.evo.rho_ell, 2)} (p=${fmtP(item.evo.p_ell)})` : '-'}</td>
                     <td>
                       {[
-                        item.plan.is_dna_repair ? 'Human DNA repair crew' : '',
-                        item.plan.longevitymap_sig > 0 ? `LongevityMap (${item.plan.longevitymap_sig} sig)` : '',
-                        item.profile.centenarian_proteome?.centenarian_class === 'youth_preserved' ? 'SWISS100 100+y youth-preserved' : '',
-                      ].filter(Boolean).join('; ') || 'Comparative lead only'}
+                        item.plan.is_dna_repair ? 'DNA repair' : '',
+                        item.plan.longevitymap_sig > 0 ? `LongevityMap (${item.plan.longevitymap_sig})` : '',
+                        item.profile.centenarian_proteome?.centenarian_class === 'youth_preserved' ? 'SWISS100 youth-preserved' : '',
+                      ].filter(Boolean).join('; ') || '-'}
                     </td>
                   </tr>
                 ))}

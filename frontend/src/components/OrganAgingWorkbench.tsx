@@ -582,15 +582,8 @@ export default function OrganAgingWorkbench() {
                 aria-pressed={org.key === activeOrgan.key}
                 onClick={() => { setSelectedOrgan(org.key); syncUrl('organs', org.key); }}
               >
-                <div className="organ-card-top">
-                  <strong>{org.label}</strong>
-                  <span>{org.enriched.length} genes</span>
-                </div>
-                <div className="organ-card-meta">
-                  <span>{org.nonOncClinical.length} non-onc clinical</span>
-                  <span>{org.plasmaClock.length} plasma clock</span>
-                  <span>{org.gtexAging.length} GTEx age-var</span>
-                </div>
+                <strong>{org.label}</strong>
+                <span>{org.enriched.length}</span>
               </button>
             ))}
           </div>
@@ -623,28 +616,15 @@ export default function OrganAgingWorkbench() {
               </div>
             </div>
 
-            <div className="organ-metrics">
-              <div className="om-stat">
-                <span className="om-val">{activeOrgan.enriched.length}</span>
-                <span className="om-lbl">GTEx enriched HALO genes</span>
-              </div>
-              <div className="om-stat">
-                <span className="om-val">{activeOrgan.nonOncClinical.length}</span>
-                <span className="om-lbl">Non-oncology clinical targets</span>
-              </div>
-              <div className="om-stat">
-                <span className="om-val">{activeOrgan.plasmaClock.length}</span>
-                <span className="om-lbl">Oh 2023 organ plasma clock</span>
-              </div>
-              <div className="om-stat">
-                <span className="om-val">{activeOrgan.gtexAging.length}</span>
-                <span className="om-lbl">Yamamoto GTEx V8 age-var genes</span>
-              </div>
-              <div className="om-stat">
-                <span className="om-val">{activeOrgan.colocGenes.length}</span>
-                <span className="om-lbl">UKB cis-pQTL / GTEx coloc</span>
-              </div>
+            <div className="organ-inline-stats">
+              <span><strong>{activeOrgan.enriched.length}</strong> GTEx genes</span>
+              <span><strong>{activeOrgan.nonOncClinical.length}</strong> non-oncology clinical</span>
+              <span><strong>{activeOrgan.plasmaClock.length}</strong> Oh 2023 plasma clock</span>
+              <span><strong>{activeOrgan.gtexAging.length}</strong> GTEx age-var</span>
+              <span><strong>{activeOrgan.colocGenes.length}</strong> UKB cis-pQTL coloc</span>
             </div>
+
+            <div className="organ-strips-group">
 
             {activeOrgan.plasmaClock.length > 0 && (
               <div className="organ-strip">
@@ -770,9 +750,10 @@ export default function OrganAgingWorkbench() {
                 <a href={sitePath('targets/?muscle_sc=nmj')}>{cross.sources.muscle_single_cell_aging.nmj_genes} NMJ/MTJ/Schwann</a>.
               </div>
             )}
+            </div>
 
             {activeOrganDrugs.length > 0 && (
-              <details className="organ-drugs-box" open>
+              <details className="organ-drugs-box">
                 <summary>
                   Clinical drugs targeting {activeOrgan.label} genes ({activeOrganDrugs.length})
                   <span className="organ-drugs-hint">Ranked by non-oncology status and low off-target organ exposure</span>
@@ -1070,27 +1051,11 @@ export default function OrganAgingWorkbench() {
           {balanceView === 'audit' && (
             <>
 
-          <div className="organ-metrics">
-            <div className="om-stat">
-              <span className="om-val">{balanceResult.summary.total_compounds}</span>
-              <span className="om-lbl">HALO drugs in LINCS L1000</span>
-            </div>
-            <div className="om-stat">
-              <span className="om-val">{balanceResult.summary.cross_organ_tradeoffs}</span>
-              <span className="om-lbl">Show cross-organ trade-offs</span>
-            </div>
-            <div className="om-stat">
-              <span className="om-val">{balanceResult.summary.zero_aggravation_broad}</span>
-              <span className="om-lbl">Reverse 2+ organs, 0 aggravated</span>
-            </div>
-            <div className="om-stat">
-              <span className="om-val">{balanceResult.summary.zero_aggravation_clinical}</span>
-              <span className="om-lbl">Zero-aggravation clinical drugs</span>
-            </div>
-            <div className="om-stat">
-              <span className="om-val">{balanceResult.summary.exercise_mimetics} / {balanceResult.summary.disuse_mimetics}</span>
-              <span className="om-lbl">Exercise vs. disuse mimetics (MetaMEx)</span>
-            </div>
+          <div className="organ-inline-stats">
+            <span><strong>{balanceResult.summary.total_compounds}</strong> drugs in LINCS L1000</span>
+            <span><strong>{balanceResult.summary.cross_organ_tradeoffs}</strong> with organ trade-offs</span>
+            <span><strong>{balanceResult.summary.zero_aggravation_clinical}</strong> zero-aggravation clinical</span>
+            <span><strong>{balanceResult.summary.exercise_mimetics}</strong> exercise / <strong>{balanceResult.summary.disuse_mimetics}</strong> disuse mimetics</span>
           </div>
 
           <div className="sex-controls">
@@ -1115,40 +1080,6 @@ export default function OrganAgingWorkbench() {
               </select>
             </label>
             <label>
-              Reverses organ
-              <select value={balanceOrgan} onChange={e => setBalanceOrgan(e.target.value)}>
-                <option value="">Any organ</option>
-                {ORGANS.map(o => (
-                  <option key={o.key} value={o.key}>{o.label}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              MetaMEx muscle check
-              <select value={balanceExerciseFilter} onChange={e => setBalanceExerciseFilter(e.target.value as 'all' | 'exercise_mimetic' | 'no_disuse_mimic')}>
-                <option value="all">All exercise/disuse profiles</option>
-                <option value="exercise_mimetic">Exercise mimetics only ({balanceResult.summary.exercise_mimetics})</option>
-                <option value="no_disuse_mimic">Exclude disuse mimetics</option>
-              </select>
-            </label>
-            <label>
-              Blood-brain barrier (B3DB)
-              <select value={balanceBbbFilter} onChange={e => setBalanceBbbFilter(e.target.value as '' | 'BBB+' | 'BBB-')}>
-                <option value="">All BBB profiles</option>
-                <option value="BBB+">BBB+ CNS-penetrant ({balanceResult.summary.bbb_plus})</option>
-                <option value="BBB-">BBB- peripherally restricted ({balanceResult.summary.bbb_minus})</option>
-              </select>
-            </label>
-            <label>
-              Senolytic screen (Smer-Barreto 2023)
-              <select value={balanceSenolyticFilter} onChange={e => setBalanceSenolyticFilter(e.target.value as '' | 'peer_reviewed' | 'any_senolytic' | 'negative')}>
-                <option value="">All drugs</option>
-                <option value="peer_reviewed">Peer-reviewed senolytics ({balanceResult.summary.senolytics_peer_reviewed})</option>
-                <option value="any_senolytic">All senolytic hits incl. patent ({balanceResult.summary.senolytics_peer_reviewed + balanceResult.summary.senolytics_patent})</option>
-                <option value="negative">Screened negative in library</option>
-              </select>
-            </label>
-            <label>
               Search drug or target
               <input
                 type="search"
@@ -1161,14 +1092,6 @@ export default function OrganAgingWorkbench() {
               <input type="checkbox" checked={balanceClinicalOnly} onChange={e => setBalanceClinicalOnly(e.target.checked)} />
               Clinical drugs only
             </label>
-            <label className="sex-check">
-              <input type="checkbox" checked={balanceNonOncOnly} onChange={e => setBalanceNonOncOnly(e.target.checked)} />
-              Non-oncology only
-            </label>
-            <label className="sex-check">
-              <input type="checkbox" checked={balanceExcludeBoxed} onChange={e => setBalanceExcludeBoxed(e.target.checked)} />
-              Exclude boxed / withdrawn
-            </label>
             {!balanceAnchor && (
               <label className="sex-check">
                 <input type="checkbox" checked={balanceZeroAgg} onChange={e => setBalanceZeroAgg(e.target.checked)} />
@@ -1176,6 +1099,54 @@ export default function OrganAgingWorkbench() {
               </label>
             )}
           </div>
+
+          <details className="balance-more-filters">
+            <summary>More filters (organ, MetaMEx, BBB, senolytics, FDA boxed)</summary>
+            <div className="balance-more-grid">
+              <label>
+                Reverses organ
+                <select value={balanceOrgan} onChange={e => setBalanceOrgan(e.target.value)}>
+                  <option value="">Any organ</option>
+                  {ORGANS.map(o => (
+                    <option key={o.key} value={o.key}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                MetaMEx muscle check
+                <select value={balanceExerciseFilter} onChange={e => setBalanceExerciseFilter(e.target.value as 'all' | 'exercise_mimetic' | 'no_disuse_mimic')}>
+                  <option value="all">All exercise/disuse profiles</option>
+                  <option value="exercise_mimetic">Exercise mimetics only ({balanceResult.summary.exercise_mimetics})</option>
+                  <option value="no_disuse_mimic">Exclude disuse mimetics</option>
+                </select>
+              </label>
+              <label>
+                Blood-brain barrier (B3DB)
+                <select value={balanceBbbFilter} onChange={e => setBalanceBbbFilter(e.target.value as '' | 'BBB+' | 'BBB-')}>
+                  <option value="">All BBB profiles</option>
+                  <option value="BBB+">BBB+ CNS-penetrant ({balanceResult.summary.bbb_plus})</option>
+                  <option value="BBB-">BBB- peripherally restricted ({balanceResult.summary.bbb_minus})</option>
+                </select>
+              </label>
+              <label>
+                Senolytic screen (Smer-Barreto 2023)
+                <select value={balanceSenolyticFilter} onChange={e => setBalanceSenolyticFilter(e.target.value as '' | 'peer_reviewed' | 'any_senolytic' | 'negative')}>
+                  <option value="">All drugs</option>
+                  <option value="peer_reviewed">Peer-reviewed senolytics ({balanceResult.summary.senolytics_peer_reviewed})</option>
+                  <option value="any_senolytic">All senolytic hits incl. patent ({balanceResult.summary.senolytics_peer_reviewed + balanceResult.summary.senolytics_patent})</option>
+                  <option value="negative">Screened negative in library</option>
+                </select>
+              </label>
+              <label className="sex-check">
+                <input type="checkbox" checked={balanceNonOncOnly} onChange={e => setBalanceNonOncOnly(e.target.checked)} />
+                Non-oncology only
+              </label>
+              <label className="sex-check">
+                <input type="checkbox" checked={balanceExcludeBoxed} onChange={e => setBalanceExcludeBoxed(e.target.checked)} />
+                Exclude boxed / withdrawn
+              </label>
+            </div>
+          </details>
 
           {balanceResult.mode === 'partner_balance' && balanceResult.anchor && (
             <>

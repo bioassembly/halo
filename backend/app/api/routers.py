@@ -499,7 +499,7 @@ def get_discovery_frontier(
 
 @dna_rt.get("/planner")
 def get_dna_planner(
-    action: str = "",
+    profile: str = "",
     aav_fit: str = "",
     dna_crew: str = "",
     progeroid_only: bool = False,
@@ -517,7 +517,7 @@ def get_dna_planner(
     try:
         res = compute_dna_plan(
             payload,
-            action=action,
+            profile=profile,
             aav_fit=aav_fit,
             dna_crew=dna_crew,
             progeroid_only=progeroid_only,
@@ -536,7 +536,7 @@ def get_dna_planner(
         return Response(
             content=dna_plan_markdown(res),
             media_type="text/markdown; charset=utf-8",
-            headers={"Content-Disposition": 'attachment; filename="halo-dna-plan.md"'},
+            headers={"Content-Disposition": 'attachment; filename="halo-dna-report.md"'},
         )
     return res
 

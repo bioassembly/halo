@@ -241,6 +241,7 @@ export default function CascadeWorkbench() {
   const [armB, setArmB] = useState<ComboArmSpec>(comboPresets[0].b);
   const [comboFilter, setComboFilter] = useState<'' | ComboCategory | 'loop'>('');
   const [comboSearch, setComboSearch] = useState('');
+  const [showAllAffected, setShowAllAffected] = useState(false);
 
   // Compound screener & orthogonal partner recommender state
   const [screenAnchor, setScreenAnchor] = useState('');
@@ -811,152 +812,118 @@ export default function CascadeWorkbench() {
                 .filter(s => s.initial_sign < 0)
                 .map(s => ({ seed: s, ps: cross.gene_profiles[s.entrez]?.perturbseq ?? null }))
                 .filter((item): item is { seed: typeof result.seeds[number]; ps: NonNullable<typeof item.ps> } => Boolean(item.ps));
-              if (!inhibitedPs.length) return null;
-              return (
-                <div className="chembl-drug-note" role="note">
-                  <strong>Empirical human CRISPRi knockdown (Replogle 2022):</strong>{' '}
-                  {inhibitedPs.map(({ seed, ps }, idx) => (
-                    <span key={seed.entrez}>
-                      {idx > 0 && ' | '}
-                      {seed.symbol} ({ps.primary_cell_line}{ps.has_rpe1_non_cancer ? ', non-cancer' : ''}): {ps.de_gene_count} DE genes, {ps.aging_genes_shifted} aging genes shifted, SenMayo SASP {ps.senmayo_down} down / {ps.senmayo_up} up
-                      {ps.signor_tested > 0 ? `, SIGNOR 1-hop ${ps.signor_concordant}/${ps.signor_tested} concordant` : ''}
-                    </span>
-                  ))}
-                </div>
+              const hasExtra = Boolean(
+                inhibitedPs.length
+                || result.summary.lincs_empirical
+                || result.summary.pharmacovigilance
+                || result.summary.bbb_permeability
+                || (result.summary.organ_aging_profile && result.summary.organ_aging_profile.length > 0)
               );
-            })()}
-            {result.summary.lincs_empirical && (() => {
-              const le = result.summary.lincs_empirical;
-              const tested = le.concordant_genes.length + le.discordant_genes.length;
+              if (!hasExtra) return null;
               return (
-                <div className="chembl-drug-note lincs-note" role="note">
-                  <strong>Empirical human cell-line mRNA (NIH LINCS L1000: {le.lincs_name}):</strong>{' '}
-                  <span>{le.up_count} up / {le.down_count} down HALO genes</span>
-                  {'; '}
-                  <span>SenMayo SASP {le.senmayo_down} down / {le.senmayo_up} up (net {le.senmayo_net >= 0 ? `+${le.senmayo_net}` : le.senmayo_net})</span>
-                  {tested > 0 && (
-                    <span>
-                      ; SIGNOR concordance {le.concordant_genes.length}/{tested}
-                      {le.concordant_genes.length > 0 ? ` (confirmed: ${le.concordant_genes.slice(0, 6).join(', ')})` : ''}
-                      {le.discordant_genes.length > 0 ? `; opposite in L1000: ${le.discordant_genes.slice(0, 5).join(', ')}` : ''}
-                    </span>
-                  )}
-                  {(le.reverses_organs.length > 0 || le.aggravates_organs.length > 0) && (
-                    <div className="organ-impact-pills">
-                      <span className="organ-impact-lbl">GTEx v8 organ trade-offs (L1000):</span>
-                      {le.reverses_organs.map(o => (
-                        <span key={`rev-${o}`} className="org-chip org-chip-pos">
-                          Reverses {o} ({le.organ_scores[o] > 0 ? `+${le.organ_scores[o]}` : le.organ_scores[o]})
-                        </span>
-                      ))}
-                      {le.aggravates_organs.map(o => (
-                        <span key={`agg-${o}`} className="org-chip org-chip-neg">
-                          Aggravates {o} ({le.organ_scores[o]})
-                        </span>
-                      ))}
-                      {le.aggravates_organs.length > 0 && result.compound && (
-                        <a
-                          className="organ-balance-link"
-                          href={sitePath(`organs/?view=balance&anchor=${encodeURIComponent(result.compound.compound)}`)}
-                        >
-                          Find organ-balancing partners
-                        </a>
-                      )}
-                    </div>
-                  )}
-                  {le.exercise_concordance && (le.exercise_concordance.tr_concordant + le.exercise_concordance.tr_discordant > 0 || le.exercise_concordance.in_reverses + le.exercise_concordance.in_mimics > 0) && (() => {
-                    const ex = le.exercise_concordance;
-                    return (
-                      <div className="organ-impact-pills">
-                        <span className="organ-impact-lbl">MetaMEx human muscle check (66 trials):</span>
-                        {ex.flag === 'disuse_mimetic' && (
-                          <span className="org-chip org-chip-neg">
-                            Mimics human inactivity (IN {ex.in_net}: {ex.in_reverses} rev / {ex.in_mimics} mimic)
+                <details className="cascade-extra">
+                  <summary>Multi-omic, organ balance &amp; drug safety details</summary>
+                  <div className="cascade-extra-body">
+                    {inhibitedPs.length > 0 && (
+                      <div role="note">
+                        <strong>CRISPRi knockdown (Replogle 2022):</strong>{' '}
+                        {inhibitedPs.map(({ seed, ps }, idx) => (
+                          <span key={seed.entrez}>
+                            {idx > 0 && ' | '}
+                            {seed.symbol} ({ps.primary_cell_line}{ps.has_rpe1_non_cancer ? ', non-cancer' : ''}): {ps.de_gene_count} DE genes, {ps.aging_genes_shifted} aging shifted, SASP {ps.senmayo_down} down / {ps.senmayo_up} up
+                            {ps.signor_tested > 0 ? `, SIGNOR 1-hop ${ps.signor_concordant}/${ps.signor_tested}` : ''}
                           </span>
-                        )}
-                        {ex.flag === 'exercise_mimetic' && (
-                          <span className="org-chip org-chip-pos">
-                            Exercise mimetic (TR {ex.tr_net >= 0 ? `+${ex.tr_net}` : ex.tr_net}, IN {ex.in_net >= 0 ? `+${ex.in_net}` : ex.in_net})
-                          </span>
-                        )}
-                        {ex.flag === 'opposes_training' && (
-                          <span className="org-chip org-chip-neg">
-                            Opposes resistance training (TR {ex.tr_net})
-                          </span>
-                        )}
-                        {ex.flag === 'neutral' && (
-                          <span className="org-chip org-chip-neu">
-                            TR {ex.tr_net >= 0 ? `+${ex.tr_net}` : ex.tr_net} ({ex.tr_concordant}/{ex.tr_discordant}), IN {ex.in_net >= 0 ? `+${ex.in_net}` : ex.in_net} ({ex.in_reverses} rev / {ex.in_mimics} mimic)
-                          </span>
-                        )}
+                        ))}
                       </div>
-                    );
-                  })()}
-                </div>
+                    )}
+                    {result.summary.lincs_empirical && (() => {
+                      const le = result.summary.lincs_empirical;
+                      const tested = le.concordant_genes.length + le.discordant_genes.length;
+                      return (
+                        <div role="note">
+                          <strong>LINCS L1000 ({le.lincs_name}):</strong>{' '}
+                          {le.up_count} up / {le.down_count} down HALO genes; SASP net {le.senmayo_net >= 0 ? `+${le.senmayo_net}` : le.senmayo_net}
+                          {tested > 0 ? `; SIGNOR ${le.concordant_genes.length}/${tested}` : ''}
+                          {(le.reverses_organs.length > 0 || le.aggravates_organs.length > 0) && (
+                            <div className="organ-impact-pills">
+                              <span className="organ-impact-lbl">GTEx organs (L1000):</span>
+                              {le.reverses_organs.map(o => (
+                                <span key={`rev-${o}`} className="org-chip org-chip-pos">
+                                  {o} +{le.organ_scores[o]}
+                                </span>
+                              ))}
+                              {le.aggravates_organs.map(o => (
+                                <span key={`agg-${o}`} className="org-chip org-chip-neg">
+                                  {o} {le.organ_scores[o]}
+                                </span>
+                              ))}
+                              {le.aggravates_organs.length > 0 && result.compound && (
+                                <a href={sitePath(`organs/?view=balance&anchor=${encodeURIComponent(result.compound.compound)}`)}>
+                                  Balance partners
+                                </a>
+                              )}
+                            </div>
+                          )}
+                          {le.exercise_concordance && (le.exercise_concordance.tr_concordant + le.exercise_concordance.tr_discordant > 0 || le.exercise_concordance.in_reverses + le.exercise_concordance.in_mimics > 0) && (() => {
+                            const ex = le.exercise_concordance;
+                            return (
+                              <div className="organ-impact-pills">
+                                <span className="organ-impact-lbl">MetaMEx muscle:</span>
+                                <span className={`org-chip ${ex.flag === 'exercise_mimetic' ? 'org-chip-pos' : ex.flag === 'neutral' ? 'org-chip-neu' : 'org-chip-neg'}`}>
+                                  {ex.flag.replaceAll('_', ' ')} (TR {ex.tr_net >= 0 ? `+${ex.tr_net}` : ex.tr_net}, IN {ex.in_net >= 0 ? `+${ex.in_net}` : ex.in_net})
+                                </span>
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      );
+                    })()}
+                    {result.summary.pharmacovigilance && (() => {
+                      const pv = result.summary.pharmacovigilance;
+                      return (
+                        <div role="note">
+                          <strong>Pharmacovigilance ({pv.chembl_id}):</strong>{' '}
+                          {pv.withdrawn && <span className="org-chip org-chip-neg">Market withdrawn </span>}
+                          {pv.black_box_warning && <span className="org-chip org-chip-neg">FDA Black-Box Warning </span>}
+                          {!pv.withdrawn && !pv.black_box_warning && <span>No withdrawal or boxed warning</span>}
+                          {pv.faers_total_signals > 0 && `; FAERS (${pv.faers_total_signals}): ${pv.top_faers_events.slice(0, 4).map(e => e.name).join(', ')}`}
+                          {pv.pgx_variant_count > 0 && `; ClinPGx (${pv.pgx_variant_count})`}
+                        </div>
+                      );
+                    })()}
+                    {result.summary.bbb_permeability && (() => {
+                      const bbb = result.summary.bbb_permeability;
+                      return (
+                        <div role="note">
+                          <strong>BBB permeability (B3DB):</strong>{' '}
+                          <span className={`org-chip ${bbb.bbb_class === 'BBB+' ? 'org-chip-pos' : 'org-chip-neu'}`}>
+                            {bbb.bbb_class} ({bbb.bbb_class === 'BBB+' ? 'CNS-penetrant' : 'peripheral'})
+                          </span>
+                          {bbb.logbb != null && ` logBB ${bbb.logbb.toFixed(2)}`}
+                        </div>
+                      );
+                    })()}
+                    {result.summary.organ_aging_profile && result.summary.organ_aging_profile.length > 0 && (
+                      <div className="organ-impact-pills" aria-label="10-organ GTEx v8 aging impact">
+                        <span className="organ-impact-lbl">SIGNOR 10-organ balance:</span>
+                        {result.summary.organ_aging_profile.map(o => (
+                          <span
+                            key={o.organ}
+                            className={`org-chip ${o.net > 0 ? 'org-chip-pos' : o.net < 0 ? 'org-chip-neg' : 'org-chip-neu'}`}
+                            title={`Reversed: ${o.reversed_genes.join(', ') || 'none'} | Aggravated: ${o.aggravated_genes.join(', ') || 'none'}`}
+                          >
+                            {o.organ} {o.net > 0 ? `+${o.net}` : o.net}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </details>
               );
             })()}
-            {result.summary.pharmacovigilance && (() => {
-              const pv = result.summary.pharmacovigilance;
-              return (
-                <div className="chembl-drug-note pv-note" role="note">
-                  <strong>Human clinical pharmacovigilance (Open Targets 26.09 / {pv.chembl_id}):</strong>{' '}
-                  {pv.withdrawn && <span className="org-chip org-chip-neg">Market withdrawn</span>}
-                  {pv.black_box_warning && (
-                    <>
-                      {' '}<span className="org-chip org-chip-neg">FDA Black-Box Warning</span>
-                      {pv.toxicity_classes.length > 0 ? ` (${pv.toxicity_classes.slice(0, 4).join(', ')})` : ''}
-                    </>
-                  )}
-                  {!pv.withdrawn && !pv.black_box_warning && <span>No ChEMBL withdrawal or black-box warning</span>}
-                  {pv.faers_total_signals > 0 && (
-                    <span>
-                      ; FDA FAERS ({pv.faers_total_signals} signals): {pv.top_faers_events.slice(0, 5).map(e => e.name).join(', ')}
-                    </span>
-                  )}
-                  {pv.pgx_variant_count > 0 && (
-                    <span>
-                      ; ClinPGx ({pv.pgx_variant_count} variants{pv.pgx_genes.length > 0 ? `: ${pv.pgx_genes.slice(0, 4).join(', ')}` : ''})
-                    </span>
-                  )}
-                  .
-                </div>
-              );
-            })()}
-            {result.summary.bbb_permeability && (() => {
-              const bbb = result.summary.bbb_permeability;
-              const isPlus = bbb.bbb_class === 'BBB+';
-              return (
-                <div className="chembl-drug-note" role="note">
-                  <strong>Blood-brain barrier permeability (B3DB, CC0):</strong>{' '}
-                  <span className={`org-chip ${isPlus ? 'org-chip-pos' : 'org-chip-neu'}`}>
-                    {bbb.bbb_class} ({isPlus ? 'CNS-penetrant' : 'peripherally restricted'})
-                  </span>
-                  {bbb.logbb != null && <span> (experimental logBB {bbb.logbb.toFixed(2)})</span>}
-                  {bbb.group && <span> [B3DB tier {bbb.group}]</span>}
-                  .
-                </div>
-              );
-            })()}
-            {result.summary.organ_aging_profile && result.summary.organ_aging_profile.length > 0 && (
-              <div className="organ-impact-pills" aria-label="10-organ GTEx v8 aging impact">
-                <span className="organ-impact-lbl">SIGNOR 10-organ GTEx v8 aging balance:</span>
-                {result.summary.organ_aging_profile.map(o => (
-                  <span
-                    key={o.organ}
-                    className={`org-chip ${o.net > 0 ? 'org-chip-pos' : o.net < 0 ? 'org-chip-neg' : 'org-chip-neu'}`}
-                    title={`Reversed: ${o.reversed_genes.join(', ') || 'none'} | Aggravated: ${o.aggravated_genes.join(', ') || 'none'}`}
-                  >
-                    {o.organ} {o.net > 0 ? `+${o.net}` : o.net} ({o.reversed} rev / {o.aggravated} agg)
-                  </span>
-                ))}
-              </div>
+            {result.summary.total_reached === 0 && (
+              <p className="cascade-caveat">Direct target(s) have no outgoing SIGNOR 4.0 causal edges in this snapshot.</p>
             )}
-            <p className="cascade-caveat">
-              {result.summary.total_reached === 0
-                ? 'Direct target(s) have no outgoing SIGNOR 4.0 causal edges in this snapshot. '
-                : ''}
-              {result.disclaimer}
-            </p>
           </div>
           <div className="cascade-actions">
             {result.mode === 'compound' && result.compound && result.compound.source !== 'chembl_clinical' && (
@@ -1053,7 +1020,7 @@ export default function CascadeWorkbench() {
                 <th scope="col">CellAge &amp; genetics</th>
                 <th scope="col">Curated SIGNOR path</th>
               </tr></thead>
-              <tbody>{filteredAffected.slice(0, 60).map(row => <tr key={row.id}>
+              <tbody>{(showAllAffected ? filteredAffected : filteredAffected.slice(0, 25)).map(row => <tr key={row.id}>
                 <th scope="row">
                   <a href={sitePath(`?view=atlas&node=${encodeURIComponent(row.id)}`)}>{row.symbol}</a>
                   <small><a href={entityPath(row.id)}>Records</a></small>
@@ -1077,6 +1044,13 @@ export default function CascadeWorkbench() {
               </tr>)}</tbody>
             </table>
           </div>
+          {filteredAffected.length > 25 && (
+            <p style={{ marginTop: 10 }}>
+              <button type="button" onClick={() => setShowAllAffected(v => !v)}>
+                {showAllAffected ? 'Show top 25' : `Show all ${filteredAffected.length} downstream genes`}
+              </button>
+            </p>
+          )}
         </section>
       </>}
     </> : tab === 'combo' ? <>
@@ -1268,6 +1242,13 @@ export default function CascadeWorkbench() {
               </tr>)}</tbody>
             </table>
           </div>
+          {filteredAffected.length > 25 && (
+            <p style={{ marginTop: 10 }}>
+              <button type="button" onClick={() => setShowAllAffected(v => !v)}>
+                {showAllAffected ? 'Show top 25' : `Show all ${filteredAffected.length} downstream genes`}
+              </button>
+            </p>
+          )}
         </section>
       </>}
     </> : null}

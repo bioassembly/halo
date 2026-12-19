@@ -1436,9 +1436,9 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     dna_plan = client.get("/api/v1/dna/planner", params={"q": "LMNA", "limit": 5}).json()
     assert dna_plan["summary"]["total_genes"] == 1060
     lmna_row = next(r for r in dna_plan["rows"] if r["symbol"] == "LMNA")
-    assert lmna_row["recommended_action"] == "base_or_prime_edit"
+    assert lmna_row["dna_profile"] == "variant_locus"
     assert lmna_row["aav_fit"] == "single_aav"
     dna_md = client.get("/api/v1/dna/planner", params={"progeroid_only": True, "format": "markdown"})
-    assert dna_md.status_code == 200 and "# HALO DNA Editing & Gene Therapy Plan" in dna_md.text
+    assert dna_md.status_code == 200 and "# HALO DNA & Genome Report" in dna_md.text
     lmna_rc = client.get("/api/v1/targets/LMNA/risk-check", params={"action": "inhibit"}).json()
     assert "Hutchinson-Gilford" in (lmna_rc["blueprint"]["dna_genome_note"] or "")
