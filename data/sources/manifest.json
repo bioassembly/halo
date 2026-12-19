@@ -642,5 +642,39 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "29 of 1,060 HALO human aging genes linked to age-related clonal hematopoiesis (CHIP) in 200,453 UK Biobank participants: 16 somatic CHIP driver genes with observed UKB carrier counts (DNMT3A 5,844, PPM1D 321, TP53 305, ATM 178, SRSF2 155, JAK2 123, etc.) plus germline MAGMA/SMR/ST31 CHIP susceptibility loci (TERT, ATM, PARP1, CCND3, ZMAT3, SRF, RBPJ)."
+  },
+  "drug_senolytic_ground_truth": {
+    "title": "Experimental senolytic compound ground truth (peer-reviewed vs. patent-claimed vs. screened negatives)",
+    "publisher": "Nature Communications / Zenodo (Smer-Barreto et al. 2023; University of Edinburgh / CSIC)",
+    "build": "Nature Communications 2023 (Zenodo 7870357)",
+    "release_date": "2023-06-10",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s41467-023-39120-1",
+    "archive_url": "https://zenodo.org/records/7870357/files/list_of_compounds_for_training.csv?download=1",
+    "file": "drug_senolytic_ground_truth.tsv",
+    "sha256": "ae066217a6b4a7c520b65870f13819975db07fba58b14fc3427af0ef03ff5724",
+    "rows": 280,
+    "citation": "Smer-Barreto et al. (2023), Discovery of senolytics using machine learning (Nature Communications 14:3445; Zenodo 10.5281/zenodo.7870357)",
+    "doi": "10.1038/s41467-023-39120-1",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "280 HALO compounds matched with exact canonical and pharmaceutical-salt normalization against the 2,523-compound Smer-Barreto et al. (2023) senolytic screening corpus: 13 peer-reviewed experimental senolytics (Dasatinib, Quercetin, Navitoclax, Venetoclax, ABT-737, Fisetin, Curcumin, Luteolin, Panobinostat, Geldanamycin, Tanespimycin, Alvespimycin, Rotenone), 8 patent-claimed senolytics (US 2020/0121620), and 259 experimentally screened background negatives."
+  },
+  "multi_ancestry_organ_clocks": {
+    "title": "Multi-ancestry organ-specific plasma proteomic aging clocks across UKB, CKB, and NHS (N=48,393)",
+    "publisher": "Nature Aging (Wang et al. 2026; Oxford / Peking University / Harvard)",
+    "build": "Nature Aging 2026",
+    "release_date": "2026-01-16",
+    "retrieved": "2026-12-19",
+    "url": "https://doi.org/10.1038/s43587-025-01016-8",
+    "archive_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs43587-025-01016-8/MediaObjects/43587_2025_1016_MOESM3_ESM.xlsx",
+    "file": "multi_ancestry_organ_clocks.tsv",
+    "sha256": "a196648694f5cb492ba108e301b6c70a3fd95855d555b3e46c35a325b8f29fdf",
+    "rows": 284,
+    "citation": "Wang et al. (2026), Organ-specific proteomic aging clocks predict disease and longevity across diverse populations (Nature Aging; DOI 10.1038/s43587-025-01016-8)",
+    "doi": "10.1038/s43587-025-01016-8",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "284 of 1,060 HALO human aging plasma proteins mapped to Wang et al. (2026) Olink Explore 3072 organ enrichment (ST3), multi-ancestry organ-specific and organismal aging clocks (ST4: 29 HALO clock proteins including 15 organ-specific across Brain, Artery, Liver, Immune, and Intestine), and cross-ancestry PC1 organ-aging loadings across UK Biobank (n=43,616), China Kadoorie Biobank (n=3,977), and Nurses' Health Study (n=800) (19 proteins)."
   }
 }

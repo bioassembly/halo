@@ -54,7 +54,7 @@ interface FilterState {
   hasDrugAge: boolean;
   mouseKo: '' | 'any' | 'viable' | 'lethal' | 'extended_lifespan' | 'premature_aging' | 'mortality_aging';
   organ: string;
-  plasma: '' | 'any' | 'age_associated' | 'increases' | 'decreases' | 'organ_clock' | 'protage';
+  plasma: '' | 'any' | 'age_associated' | 'increases' | 'decreases' | 'organ_clock' | 'protage' | 'multi_ancestry_clock';
   trials: '' | 'any' | 'aging_specific' | 'active' | 'stopped' | 'safety_stopped' | 'efficacy_stopped';
   causalGenetics: '' | 'any' | 'causal_mr' | 'damaging_shift' | 'adaptive_shift' | 'epigenetic_clock' | 'proteomic_gwas' | 'exploratory_exwas';
   moa: '' | 'inhibitor' | 'agonist' | 'bidirectional' | 'plasma_aligned' | 'smr_aligned';
@@ -246,6 +246,7 @@ export default function TargetWorkbench() {
     if (
       plasmaParam === 'any' || plasmaParam === 'age_associated' || plasmaParam === 'increases'
       || plasmaParam === 'decreases' || plasmaParam === 'organ_clock' || plasmaParam === 'protage'
+      || plasmaParam === 'multi_ancestry_clock'
     ) {
       patch.plasma = plasmaParam;
     }
@@ -456,6 +457,8 @@ export default function TargetWorkbench() {
       if (filters.plasma === 'decreases' && pb?.direction !== 'decreases') return false;
       if (filters.plasma === 'organ_clock' && !pb?.organ_clock) return false;
       if (filters.plasma === 'protage' && !pb?.protage) return false;
+      const mac = row.multi_ancestry_clock;
+      if (filters.plasma === 'multi_ancestry_clock' && !(mac && (mac.in_organ_clock || mac.in_organismal_clock))) return false;
       const ct = row.clinical_trials;
       if (filters.trials === 'any' && !ct) return false;
       if (filters.trials === 'aging_specific' && !((ct?.aging_specific_trials ?? 0) > 0)) return false;
@@ -870,6 +873,7 @@ export default function TargetWorkbench() {
               <option value="decreases">Decreases with age in plasma ({allTargets.filter(r => r.plasma_biomarker?.direction === 'decreases').length})</option>
               <option value="organ_clock">Organ plasma aging clock ({allTargets.filter(r => r.plasma_biomarker?.organ_clock).length})</option>
               <option value="protage">UKB ProtAge mortality clock ({allTargets.filter(r => r.plasma_biomarker?.protage).length})</option>
+              <option value="multi_ancestry_clock">Multi-ancestry organ/organismal clock (Wang 2026, {allTargets.filter(r => Boolean(r.multi_ancestry_clock?.in_organ_clock || r.multi_ancestry_clock?.in_organismal_clock)).length})</option>
               <option value="any">Any plasma-measured protein ({allTargets.filter(r => r.plasma_biomarker).length})</option>
             </select>
           </label>
@@ -1275,10 +1279,22 @@ export default function TargetWorkbench() {
               </dl>
             </section>
 
-            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions || selectedTarget.chip) && (
+            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions || selectedTarget.chip || selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock) && (
               <section className="td-section">
                 <h3>Human aging timing, single-cell &amp; centenarians</h3>
                 <dl className="td-dl">
+                  {(selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock) && (
+                    <div>
+                      <dt>Wang 2026 clocks (N=48k)</dt>
+                      <dd>
+                        {[
+                          selectedTarget.multi_ancestry_clock.clock_organs.length ? `Organ: ${selectedTarget.multi_ancestry_clock.clock_organs.join(', ')}` : null,
+                          selectedTarget.multi_ancestry_clock.in_organismal_clock ? 'Organismal' : null,
+                          selectedTarget.multi_ancestry_clock.cohorts_measured.length === 3 ? 'UKB/CKB/NHS' : null,
+                        ].filter(Boolean).join(' | ')}
+                      </dd>
+                    </div>
+                  )}
                   {selectedTarget.chip && (
                     <div>
                       <dt>CHIP (Kar 2022)</dt>

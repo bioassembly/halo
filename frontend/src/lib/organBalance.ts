@@ -1,5 +1,5 @@
-import type { CompactDrugPv, CrossSourceIndex, DrugBbbProfile, ExerciseConcordance, GeneProfile } from './api';
-import { canonicalCompoundKey, compactDrugPv, lookupDrugBbb, lookupDrugPv, sharedFaersEvents, sharedPkGenes } from './enrichment';
+import type { CompactDrugPv, CrossSourceIndex, DrugBbbProfile, DrugSenolyticProfile, ExerciseConcordance, GeneProfile } from './api';
+import { canonicalCompoundKey, compactDrugPv, lookupDrugBbb, lookupDrugPv, lookupDrugSenolytic, sharedFaersEvents, sharedPkGenes } from './enrichment';
 
 export const BALANCE_ORGANS = [
   'brain',
@@ -47,6 +47,7 @@ export interface OrganBalanceDrugRow {
   safety_flags: string[];
   pv: CompactDrugPv | null;
   bbb?: DrugBbbProfile | null;
+  senolytic?: DrugSenolyticProfile | null;
   exercise_concordance?: ExerciseConcordance | null;
   senmayo_down: number;
   senmayo_up: number;
@@ -84,6 +85,8 @@ export interface OrganBalanceSummary {
   disuse_mimetics: number;
   bbb_plus: number;
   bbb_minus: number;
+  senolytics_peer_reviewed: number;
+  senolytics_patent: number;
 }
 
 export interface OrganBalanceResult {
@@ -236,6 +239,7 @@ export function solveOrganDrugBalance(
     excludeBoxedOrWithdrawn?: boolean;
     exerciseFilter?: 'all' | 'exercise_mimetic' | 'no_disuse_mimic';
     bbbFilter?: '' | 'BBB+' | 'BBB-';
+    senolyticFilter?: '' | 'peer_reviewed' | 'any_senolytic' | 'negative';
     search?: string;
     limit?: number;
   } = {},
@@ -272,6 +276,7 @@ export function solveOrganDrugBalance(
     const pvFull = lookupDrugPv(cross, rec.halo_compound) ?? lookupDrugPv(cross, rec.lincs_name);
     const pv = compactDrugPv(pvFull);
     const bbb = lookupDrugBbb(cross, rec.halo_compound) ?? lookupDrugBbb(cross, rec.lincs_name);
+    const senolytic = lookupDrugSenolytic(cross, rec.halo_compound) ?? lookupDrugSenolytic(cross, rec.lincs_name);
     let risk: 'low' | 'moderate' | 'high' = m?.safety_risk ?? 'low';
     let flags = [...(m?.safety_flags ?? [])];
     if (pv?.withdrawn) {
@@ -295,6 +300,7 @@ export function solveOrganDrugBalance(
       safety_flags: flags,
       pv,
       bbb,
+      senolytic,
       exercise_concordance: rec.exercise_concordance ?? null,
       senmayo_down: rec.senmayo_down,
       senmayo_up: rec.senmayo_up,
@@ -325,6 +331,8 @@ export function solveOrganDrugBalance(
     disuse_mimetics: allEntries.filter(e => e.row.exercise_concordance?.flag === 'disuse_mimetic').length,
     bbb_plus: allEntries.filter(e => e.row.bbb?.bbb_class === 'BBB+').length,
     bbb_minus: allEntries.filter(e => e.row.bbb?.bbb_class === 'BBB-').length,
+    senolytics_peer_reviewed: allEntries.filter(e => e.row.senolytic?.senolytic_class === 'peer_reviewed_senolytic').length,
+    senolytics_patent: allEntries.filter(e => e.row.senolytic?.senolytic_class === 'patent_claim_senolytic').length,
   };
 
   const organNorm = (options.organ ?? '').trim().toLowerCase() as BalanceOrganKey | '';
@@ -437,6 +445,9 @@ export function solveOrganDrugBalance(
       if (options.exerciseFilter === 'exercise_mimetic' && r.exercise_concordance?.flag !== 'exercise_mimetic') return false;
       if (options.exerciseFilter === 'no_disuse_mimic' && r.exercise_concordance?.flag === 'disuse_mimetic') return false;
       if (options.bbbFilter && r.bbb?.bbb_class !== options.bbbFilter) return false;
+      if (options.senolyticFilter === 'peer_reviewed' && r.senolytic?.senolytic_class !== 'peer_reviewed_senolytic') return false;
+      if (options.senolyticFilter === 'any_senolytic' && r.senolytic?.senolytic_class !== 'peer_reviewed_senolytic' && r.senolytic?.senolytic_class !== 'patent_claim_senolytic') return false;
+      if (options.senolyticFilter === 'negative' && r.senolytic?.senolytic_class !== 'screened_negative') return false;
       if (organNorm && r.organ_scores[organNorm] < 2) return false;
       if (needle && !r.compound.toLowerCase().includes(needle) && !r.lincs_name.toLowerCase().includes(needle) && !r.targets.some(t => t.toLowerCase().includes(needle))) return false;
       return true;

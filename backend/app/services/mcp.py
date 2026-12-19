@@ -25,7 +25,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
-from halo_aging.drug_scorecard import build_drug_scorecard
+from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
 from backend.app.services.normalizer import add_entity_aliases
@@ -320,13 +320,25 @@ TOOLS = [
     },
     {
         "name": "halo.drug_scorecard",
-        "description": "Return a unified human translational drug scorecard and Markdown dossier for any HALO clinical drug, SIGNOR modulator, NIH LINCS L1000 compound, or NIA ITP compound (targets, HPA single-cell safety, Open Targets / FDA FAERS / ClinPGx pharmacovigilance, B3DB blood-brain barrier permeability, 10-organ GTEx x LINCS L1000 balance, MetaMEx exercise/disuse check, and strictly separated non-human NIA ITP mouse lifespan ground truth).",
+        "description": "Return a unified human translational drug scorecard and Markdown dossier for any HALO clinical drug, SIGNOR modulator, NIH LINCS L1000 compound, senolytic screen compound, or NIA ITP compound (targets, HPA single-cell safety, CHIP guard, Open Targets / FDA FAERS / ClinPGx pharmacovigilance, B3DB blood-brain barrier permeability, 10-organ GTEx x LINCS L1000 balance, MetaMEx exercise/disuse check, Smer-Barreto 2023 experimental senolytic status, and strictly separated non-human NIA ITP mouse lifespan ground truth).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "compound": {"type": "string", "description": "Drug or compound name or ChEMBL ID (e.g. 'rapamycin', 'metformin', 'doxycycline', 'anakinra', 'calcitriol')."},
+                "compound": {"type": "string", "description": "Drug or compound name or ChEMBL ID (e.g. 'rapamycin', 'metformin', 'doxycycline', 'anakinra', 'dasatinib', 'fisetin')."},
             },
             "required": ["compound"],
+        },
+    },
+    {
+        "name": "halo.compare_drugs",
+        "description": "Compare any two HALO compounds head-to-head across direct aging targets, 3-pillar human interaction safety (HPA single-cell overlap, shared FDA FAERS signals, shared ClinPGx PK/ADME clearance genes), B3DB BBB permeability, combined 10-organ GTEx x LINCS aging balance, MetaMEx exercise/disuse check, Smer-Barreto 2023 senolytic ground truth, and separated NIA ITP mouse lifespan, with a Markdown comparison dossier.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "a": {"type": "string", "description": "First compound name or ChEMBL ID (e.g. 'rapamycin')."},
+                "b": {"type": "string", "description": "Second compound name or ChEMBL ID (e.g. 'metformin')."},
+            },
+            "required": ["a", "b"],
         },
     },
     {
@@ -630,6 +642,10 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
     if name == "halo.drug_scorecard":
         data, _ = cached_cross_source(DB)
         return build_drug_scorecard(data, str(args.get("compound", "")))
+
+    if name == "halo.compare_drugs":
+        data, _ = cached_cross_source(DB)
+        return compare_drugs(data, str(args.get("a", "")), str(args.get("b", "")))
 
     if name == "halo.export":
         fmt = str(args.get("format", "json"))

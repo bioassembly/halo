@@ -192,6 +192,16 @@ const formats = [
         <td><a href={isPages ? sitePath('data/chip-clonal-hematopoiesis.tsv') : sitePath('api/v1/export/cross-source/chip-clonal-hematopoiesis.tsv')} download="chip-clonal-hematopoiesis.tsv">chip-clonal-hematopoiesis.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">Experimental senolytic compound ground truth (Smer-Barreto 2023)</th>
+        <td>280 HALO drugs matched against the 2,523-compound Smer-Barreto et al. (Nature Communications 2023, Zenodo 10.5281/zenodo.7870357, CC BY 4.0) senolytic screening corpus: 13 peer-reviewed experimental senolytics (Dasatinib, Quercetin, Navitoclax, Venetoclax, Fisetin, Panobinostat, etc.), 8 patent-claimed senolytics (US 2020/0121620), and 259 screened negatives.</td>
+        <td><a href={isPages ? sitePath('data/drug-senolytic-ground-truth.tsv') : sitePath('api/v1/export/cross-source/drug-senolytic-ground-truth.tsv')} download="drug-senolytic-ground-truth.tsv">drug-senolytic-ground-truth.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Multi-ancestry organ proteomic aging clocks (Wang 2026 UKB/CKB/NHS)</th>
+        <td>284 HALO plasma proteins mapped across UK Biobank (43,616), China Kadoorie Biobank (3,977), and Nurses' Health Study (800) (Nature Aging 2026, CC BY 4.0): 29 multi-ancestry aging clock proteins (15 organ-specific across Brain, Artery, Liver, Immune, and Intestine, including 10 new organ markers beyond Oh 2023) and 19 three-continent PC1 organ-aging loadings.</td>
+        <td><a href={isPages ? sitePath('data/multi-ancestry-organ-clocks.tsv') : sitePath('api/v1/export/cross-source/multi-ancestry-organ-clocks.tsv')} download="multi-ancestry-organ-clocks.tsv">multi-ancestry-organ-clocks.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

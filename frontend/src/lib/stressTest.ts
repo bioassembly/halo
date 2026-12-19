@@ -65,6 +65,7 @@ export interface StressTestBlueprint {
   aging_wave_note?: string | null;
   centenarian_note?: string | null;
   chip_note?: string | null;
+  multi_ancestry_clock_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -897,6 +898,17 @@ export function computeTargetStressTest(
     }
     chipNote = `Kar 2022 Nature Genetics clonal hematopoiesis (UKB N=200,453): ${parts.join('; ')}; screen older trial participants for somatic CHIP clone expansion if modulating this pathway.`;
   }
+  const mac = prof.multi_ancestry_clock;
+  let multiAncestryClockNote: string | null = null;
+  if (mac && (mac.in_organ_clock || mac.in_organismal_clock)) {
+    const mcParts: string[] = [];
+    if (mac.clock_organs.length) mcParts.push(`organ-specific clock (${mac.clock_organs.join(', ')})`);
+    if (mac.in_organismal_clock) mcParts.push('organismal plasma clock');
+    const pc1Txt = (mac.pc1_ukb != null && mac.pc1_ckb != null && mac.pc1_nhs != null)
+      ? `; cross-ancestry ${mac.pc1_organ} PC1 |loading| UKB=${Math.abs(mac.pc1_ukb).toFixed(2)}, CKB=${Math.abs(mac.pc1_ckb).toFixed(2)}, NHS=${Math.abs(mac.pc1_nhs).toFixed(2)}`
+      : '';
+    multiAncestryClockNote = `Wang 2026 Nature Aging multi-ancestry plasma clocks (N=48,393 across UKB, CKB, NHS): ${mcParts.join(' and ')}${pc1Txt}.`;
+  }
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -944,6 +956,7 @@ export function computeTargetStressTest(
     aging_wave_note: agingWaveNote,
     centenarian_note: centenarianNote,
     chip_note: chipNote,
+    multi_ancestry_clock_note: multiAncestryClockNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

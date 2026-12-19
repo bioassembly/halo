@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
 import { downloadText } from '../lib/download';
 import { buildOrganPairDossierMarkdown, buildRegimenDossierMarkdown } from '../lib/dossier';
-import { buildDrugScorecard, buildDrugScorecardMarkdown } from '../lib/drugScorecard';
+import { buildDrugComparisonMarkdown, buildDrugScorecard, buildDrugScorecardMarkdown, compareDrugs } from '../lib/drugScorecard';
 import { buildLincsLookup, canonicalCompoundKey, formatClinicalStage, formatCompoundName } from '../lib/enrichment';
 import { BALANCE_ORGANS, solveOptimalRegimens, solveOrganDrugBalance, type BalanceOrganKey, type RegimenGoal } from '../lib/organBalance';
 import { entityPath, sitePath } from '../lib/site';
@@ -30,6 +30,21 @@ const ANCHOR_PRESETS = [
   { value: 'alpelisib', label: 'Alpelisib (rev 4, agg 1)' },
   { value: 'trametinib', label: 'Trametinib (rev 2, agg 1)' },
   { value: 'dasatinib', label: 'Dasatinib (rev 3, agg 4)' },
+];
+
+const COMPARE_DRUG_PRESETS = [
+  'Rapamycin',
+  'Metformin',
+  'Doxycycline',
+  'Dexamethasone',
+  'Anakinra',
+  'Calcitriol',
+  'Dasatinib',
+  'Navitoclax',
+  'Fisetin',
+  'Quercetin',
+  'Trametinib',
+  'Alpelisib',
 ];
 
 interface OrganMeta {
@@ -132,6 +147,11 @@ function formatStage(stage?: string | null): string {
   return stage.replace('PHASE_', 'Phase ').replace('_', '/');
 }
 
+function prettyDrugName(raw: string): string {
+  const formatted = formatCompoundName(raw);
+  return /^[a-z]/.test(formatted) ? formatted[0].toUpperCase() + formatted.slice(1) : formatted;
+}
+
 function matchesGtexTissue(tissue: string, prefixes: string[]): boolean {
   const norm = tissue.toLowerCase();
   return prefixes.some(p => norm.startsWith(p.toLowerCase()));
@@ -155,20 +175,24 @@ export default function OrganAgingWorkbench() {
   const [balanceExcludeBoxed, setBalanceExcludeBoxed] = useState(false);
   const [balanceExerciseFilter, setBalanceExerciseFilter] = useState<'all' | 'exercise_mimetic' | 'no_disuse_mimic'>('all');
   const [balanceBbbFilter, setBalanceBbbFilter] = useState<'' | 'BBB+' | 'BBB-'>('');
+  const [balanceSenolyticFilter, setBalanceSenolyticFilter] = useState<'' | 'peer_reviewed' | 'any_senolytic' | 'negative'>('');
   const [balanceView, setBalanceView] = useState<'audit' | 'regimens'>('audit');
   const [regimenGoal, setRegimenGoal] = useState<RegimenGoal>('whole_body');
   const [regimenApprovedOnly, setRegimenApprovedOnly] = useState(true);
   const [regimenNonOncOnly, setRegimenNonOncOnly] = useState(false);
   const [regimenExcludeBoxed, setRegimenExcludeBoxed] = useState(true);
   const [selectedDrug, setSelectedDrug] = useState<string | null>(null);
+  const [compareDrug, setCompareDrug] = useState<string>('');
 
   useEffect(() => {
     if (!selectedDrug) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedDrug(null);
+        setCompareDrug('');
         const url = new URL(location.href);
         url.searchParams.delete('drug');
+        url.searchParams.delete('compare');
         history.replaceState(null, '', url);
       }
     };
@@ -206,6 +230,10 @@ export default function OrganAgingWorkbench() {
       setSelectedDrug(drugParam);
       if (!v) setTab('balance');
     }
+    const cmpParam = params.get('compare')?.trim();
+    if (cmpParam) {
+      setCompareDrug(cmpParam);
+    }
     return () => { active = false; };
   }, []);
 
@@ -234,17 +262,30 @@ export default function OrganAgingWorkbench() {
     history.replaceState(null, '', url);
   };
 
-  const openDrugScorecard = (compound: string) => {
+  const openDrugScorecard = (compound: string, compareWith = '') => {
     setSelectedDrug(compound);
+    setCompareDrug(compareWith);
     const url = new URL(location.href);
     url.searchParams.set('drug', compound);
+    if (compareWith) url.searchParams.set('compare', compareWith);
+    else url.searchParams.delete('compare');
+    history.replaceState(null, '', url);
+  };
+
+  const setComparePartner = (partner: string) => {
+    setCompareDrug(partner);
+    const url = new URL(location.href);
+    if (partner) url.searchParams.set('compare', partner);
+    else url.searchParams.delete('compare');
     history.replaceState(null, '', url);
   };
 
   const closeDrugScorecard = () => {
     setSelectedDrug(null);
+    setCompareDrug('');
     const url = new URL(location.href);
     url.searchParams.delete('drug');
+    url.searchParams.delete('compare');
     history.replaceState(null, '', url);
   };
 
@@ -267,6 +308,11 @@ export default function OrganAgingWorkbench() {
         const oc = t.plasma_biomarker?.organ_clock;
         return oc ? org.plasmaClockNames.some(n => oc.toLowerCase() === n.toLowerCase()) : false;
       });
+      const wangOrganClock = targets.filter(t => {
+        const mc = t.multi_ancestry_clock;
+        if (!mc || !mc.in_organ_clock) return false;
+        return mc.clock_organs.some(c => org.plasmaClockNames.some(n => c.toLowerCase() === n.toLowerCase()));
+      });
       const gtexAging = targets.filter(t =>
         (t.aging_transcriptomics?.gtex_top_tissues ?? []).some(gt => matchesGtexTissue(gt.tissue, org.gtexPrefixes)),
       );
@@ -278,6 +324,7 @@ export default function OrganAgingWorkbench() {
         enriched,
         nonOncClinical,
         plasmaClock,
+        wangOrganClock,
         gtexAging,
         colocGenes,
       };
@@ -433,10 +480,11 @@ export default function OrganAgingWorkbench() {
       excludeBoxedOrWithdrawn: balanceExcludeBoxed,
       exerciseFilter: balanceExerciseFilter,
       bbbFilter: balanceBbbFilter,
+      senolyticFilter: balanceSenolyticFilter,
       search: balanceSearch,
       limit: 40,
     });
-  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceExerciseFilter, balanceBbbFilter, balanceSearch]);
+  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceExerciseFilter, balanceBbbFilter, balanceSenolyticFilter, balanceSearch]);
 
   const regimenResult = useMemo(() => {
     if (!cross || balanceView !== 'regimens') return null;
@@ -453,6 +501,11 @@ export default function OrganAgingWorkbench() {
     if (!cross || !selectedDrug) return null;
     return buildDrugScorecard(cross, selectedDrug);
   }, [cross, selectedDrug]);
+
+  const drugComparison = useMemo(() => {
+    if (!cross || !selectedDrug || !compareDrug) return null;
+    return compareDrugs(cross, selectedDrug, compareDrug);
+  }, [cross, selectedDrug, compareDrug]);
 
   const caseStats = useMemo(() => {
     const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
@@ -600,6 +653,19 @@ export default function OrganAgingWorkbench() {
                   <span key={g.id}>
                     {i > 0 && ', '}
                     <a href={entityPath(g.id)}>{g.symbol}</a> ({g.plasma_biomarker?.direction})
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {activeOrgan.wangOrganClock.length > 0 && (
+              <div className="organ-strip">
+                <strong>Wang 2026 multi-ancestry {activeOrgan.label} plasma clocks (UKB / CKB / NHS, N=48,393):</strong>{' '}
+                {activeOrgan.wangOrganClock.map((g, i) => (
+                  <span key={g.id}>
+                    {i > 0 && ', '}
+                    <a href={entityPath(g.id, 'risk-check')}>{g.symbol}</a>
+                    {g.multi_ancestry_clock?.pc1_ukb != null ? ` (|PC1| ${Math.abs(g.multi_ancestry_clock.pc1_ukb).toFixed(2)})` : ''}
                   </span>
                 ))}
               </div>
@@ -1004,6 +1070,15 @@ export default function OrganAgingWorkbench() {
               </select>
             </label>
             <label>
+              Senolytic screen (Smer-Barreto 2023)
+              <select value={balanceSenolyticFilter} onChange={e => setBalanceSenolyticFilter(e.target.value as '' | 'peer_reviewed' | 'any_senolytic' | 'negative')}>
+                <option value="">All drugs</option>
+                <option value="peer_reviewed">Peer-reviewed senolytics ({balanceResult.summary.senolytics_peer_reviewed})</option>
+                <option value="any_senolytic">All senolytic hits incl. patent ({balanceResult.summary.senolytics_peer_reviewed + balanceResult.summary.senolytics_patent})</option>
+                <option value="negative">Screened negative in library</option>
+              </select>
+            </label>
+            <label>
               Search drug or target
               <input
                 type="search"
@@ -1217,6 +1292,11 @@ export default function OrganAgingWorkbench() {
                             </span>
                             <small>
                               SASP net {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
+                              {row.senolytic?.senolytic_class === 'peer_reviewed_senolytic'
+                                ? '; Peer-reviewed senolytic'
+                                : row.senolytic?.senolytic_class === 'patent_claim_senolytic'
+                                  ? '; Patent-claim senolytic'
+                                  : ''}
                               {row.bbb
                                 ? `; ${row.bbb.bbb_class}${row.bbb.logbb != null ? ` (logBB ${row.bbb.logbb.toFixed(2)})` : ''}${row.bbb.bbb_class === 'BBB-' && row.reverses_organs.includes('brain') ? ' [brain access barrier]' : row.bbb.bbb_class === 'BBB-' && row.aggravates_organs.includes('brain') ? ' [CNS-sparing]' : ''}`
                                 : ''}
@@ -1522,9 +1602,15 @@ export default function OrganAgingWorkbench() {
           >
             <div className="gd-head">
               <div>
-                <h2>{drugScorecard ? formatCompoundName(drugScorecard.compound) : selectedDrug}</h2>
+                <h2>
+                  {drugComparison
+                    ? `${prettyDrugName(drugComparison.drug_a.compound)} vs. ${prettyDrugName(drugComparison.drug_b.compound)}`
+                    : (drugScorecard ? prettyDrugName(drugScorecard.compound) : prettyDrugName(selectedDrug))}
+                </h2>
                 <p>
-                  {drugScorecard ? (
+                  {drugComparison ? (
+                    'Head-to-head human translational drug comparison'
+                  ) : drugScorecard ? (
                     <>
                       {drugScorecard.max_stage ? formatClinicalStage(drugScorecard.max_stage) : 'Preclinical'}
                       {drugScorecard.is_clinical
@@ -1539,7 +1625,114 @@ export default function OrganAgingWorkbench() {
             </div>
             <div className="gd-body">
               {!drugScorecard ? (
-                <p className="muted">Compound &quot;{selectedDrug}&quot; was not found in HALO&apos;s clinical, SIGNOR, LINCS L1000, pharmacovigilance, B3DB, or NIA ITP registries.</p>
+                <p className="muted">Compound &quot;{selectedDrug}&quot; was not found in HALO&apos;s clinical, SIGNOR, LINCS L1000, pharmacovigilance, B3DB, senolytic, or NIA ITP registries.</p>
+              ) : drugComparison ? (
+                <>
+                  <div className="sl-actions">
+                    <button type="button" onClick={() => setComparePartner('')}>Back to single scorecard</button>
+                    <button
+                      type="button"
+                      className="sl-primary-link"
+                      onClick={() => {
+                        const sa = drugComparison.drug_a.compound_key.replace(/[^a-z0-9]+/g, '-');
+                        const sb = drugComparison.drug_b.compound_key.replace(/[^a-z0-9]+/g, '-');
+                        downloadText(
+                          buildDrugComparisonMarkdown(drugComparison),
+                          'text/markdown;charset=utf-8',
+                          `halo-drug-compare-${sa}-vs-${sb}.md`,
+                        );
+                      }}
+                    >
+                      Comparison dossier (.md)
+                    </button>
+                  </div>
+
+                  <div className="ds-summary-bar" aria-label="3-pillar drug interaction verdict">
+                    <span className={`org-risk org-risk-${drugComparison.interaction_audit.three_pillar_clean ? 'low' : drugComparison.interaction_audit.interaction_risk}`}>
+                      {drugComparison.interaction_audit.three_pillar_clean
+                        ? '3-pillar clean pair'
+                        : `Interaction: ${drugComparison.interaction_audit.interaction_risk} risk`}
+                    </span>
+                    <span className="muted">
+                      {drugComparison.interaction_audit.flags.length
+                        ? drugComparison.interaction_audit.flags.join('; ')
+                        : '0 shared targets, 0 HPA overlap, 0 shared FAERS, 0 shared PK/ADME'}
+                    </span>
+                  </div>
+
+                  <div className="table-scroll">
+                    <table className="data-table ds-cmp-table" aria-label="Side-by-side human drug comparison">
+                      <thead>
+                        <tr>
+                          <th scope="col">Dimension</th>
+                          <th scope="col">{prettyDrugName(drugComparison.drug_a.compound)}</th>
+                          <th scope="col">{prettyDrugName(drugComparison.drug_b.compound)}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th scope="row">Stage / Scope</th>
+                          <td>{drugComparison.drug_a.max_stage ? formatClinicalStage(drugComparison.drug_a.max_stage) : 'Preclinical'}{drugComparison.drug_a.non_oncology ? ' (non-onc)' : ''}</td>
+                          <td>{drugComparison.drug_b.max_stage ? formatClinicalStage(drugComparison.drug_b.max_stage) : 'Preclinical'}{drugComparison.drug_b.non_oncology ? ' (non-onc)' : ''}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Safety risk</th>
+                          <td><span className={`org-risk org-risk-${drugComparison.drug_a.safety_summary.risk}`}>{drugComparison.drug_a.safety_summary.risk}</span></td>
+                          <td><span className={`org-risk org-risk-${drugComparison.drug_b.safety_summary.risk}`}>{drugComparison.drug_b.safety_summary.risk}</span></td>
+                        </tr>
+                        <tr>
+                          <th scope="row">HALO targets</th>
+                          <td>{drugComparison.drug_a.targets.slice(0, 4).map(t => t.symbol).join(', ') || 'None'}</td>
+                          <td>{drugComparison.drug_b.targets.slice(0, 4).map(t => t.symbol).join(', ') || 'None'}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">BBB (B3DB)</th>
+                          <td>{drugComparison.drug_a.bbb_permeability ? `${drugComparison.drug_a.bbb_permeability.bbb_class}` : 'n/a'}</td>
+                          <td>{drugComparison.drug_b.bbb_permeability ? `${drugComparison.drug_b.bbb_permeability.bbb_class}` : 'n/a'}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">MetaMEx muscle</th>
+                          <td>{drugComparison.drug_a.exercise_concordance ? drugComparison.drug_a.exercise_concordance.flag.replaceAll('_', ' ') : 'n/a'}</td>
+                          <td>{drugComparison.drug_b.exercise_concordance ? drugComparison.drug_b.exercise_concordance.flag.replaceAll('_', ' ') : 'n/a'}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">Senolytic screen</th>
+                          <td>{drugComparison.drug_a.senolytic_status ? drugComparison.drug_a.senolytic_status.senolytic_class.replaceAll('_', ' ') : 'Not screened'}</td>
+                          <td>{drugComparison.drug_b.senolytic_status ? drugComparison.drug_b.senolytic_status.senolytic_class.replaceAll('_', ' ') : 'Not screened'}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">FDA FAERS / Boxed</th>
+                          <td>{drugComparison.drug_a.pharmacovigilance ? `${drugComparison.drug_a.pharmacovigilance.faers_total_signals}${drugComparison.drug_a.pharmacovigilance.black_box_warning ? ' (boxed)' : ''}` : 'n/a'}</td>
+                          <td>{drugComparison.drug_b.pharmacovigilance ? `${drugComparison.drug_b.pharmacovigilance.faers_total_signals}${drugComparison.drug_b.pharmacovigilance.black_box_warning ? ' (boxed)' : ''}` : 'n/a'}</td>
+                        </tr>
+                        <tr>
+                          <th scope="row">NIA ITP (mice)</th>
+                          <td>{drugComparison.drug_a.non_human_models.nia_itp ? drugComparison.drug_a.non_human_models.nia_itp.verdict.replaceAll('_', ' ') : 'Not tested'}</td>
+                          <td>{drugComparison.drug_b.non_human_models.nia_itp ? drugComparison.drug_b.non_human_models.nia_itp.verdict.replaceAll('_', ' ') : 'Not tested'}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {drugComparison.combined_lincs_organs && (
+                    <section className="td-section">
+                      <h3>Combined 10-organ LINCS balance</h3>
+                      <p className="muted" style={{ margin: '0 0 8px', fontSize: '.84rem' }}>
+                        Combined: reverses {drugComparison.combined_lincs_organs.combined_reverses.length} ({drugComparison.combined_lincs_organs.combined_reverses.join(', ') || 'none'}), aggravates {drugComparison.combined_lincs_organs.combined_aggravates.length} ({drugComparison.combined_lincs_organs.combined_aggravates.join(', ') || 'none'}), net {drugComparison.combined_lincs_organs.combined_net >= 0 ? `+${drugComparison.combined_lincs_organs.combined_net}` : drugComparison.combined_lincs_organs.combined_net}, SASP net {drugComparison.combined_lincs_organs.combined_senmayo_net >= 0 ? `+${drugComparison.combined_lincs_organs.combined_senmayo_net}` : drugComparison.combined_lincs_organs.combined_senmayo_net}.
+                      </p>
+                      <div className="org-heatmap">
+                        {BALANCE_ORGANS.map(o => {
+                          const v = drugComparison.combined_lincs_organs!.organ_scores[o];
+                          return (
+                            <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
+                              {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+                </>
               ) : (
                 <>
                   <div className="sl-actions">
@@ -1578,6 +1771,19 @@ export default function OrganAgingWorkbench() {
                     >
                       Drug dossier (.md)
                     </button>
+                    <select
+                      aria-label="Compare drug head-to-head"
+                      className="ds-compare-select"
+                      value={compareDrug}
+                      onChange={e => setComparePartner(e.target.value)}
+                    >
+                      <option value="">Compare with...</option>
+                      {COMPARE_DRUG_PRESETS
+                        .filter(name => canonicalCompoundKey(name) !== drugScorecard.compound_key)
+                        .map(name => (
+                          <option key={name} value={name}>{name}</option>
+                        ))}
+                    </select>
                   </div>
 
                   <div className="ds-summary-bar" aria-label="Human drug safety verdict">
@@ -1644,10 +1850,21 @@ export default function OrganAgingWorkbench() {
                     </section>
                   )}
 
-                  {(drugScorecard.bbb_permeability || drugScorecard.exercise_concordance) && (
+                  {(drugScorecard.bbb_permeability || drugScorecard.exercise_concordance || drugScorecard.senolytic_status) && (
                     <section className="td-section">
-                      <h3>BBB delivery &amp; human muscle exercise check</h3>
+                      <h3>BBB delivery, muscle exercise &amp; senolytic screen</h3>
                       <dl className="td-dl">
+                        {drugScorecard.senolytic_status && (
+                          <div>
+                            <dt>Senolytic (Smer-Barreto 2023)</dt>
+                            <dd>
+                              <strong>{drugScorecard.senolytic_status.senolytic_class.replaceAll('_', ' ')}</strong>
+                              {drugScorecard.senolytic_status.evidence_source && drugScorecard.senolytic_status.senolytic_class !== 'screened_negative'
+                                ? ` (${drugScorecard.senolytic_status.evidence_source})`
+                                : ''}
+                            </dd>
+                          </div>
+                        )}
                         {drugScorecard.bbb_permeability && (
                           <div>
                             <dt>Blood-brain barrier (B3DB)</dt>

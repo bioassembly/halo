@@ -885,6 +885,22 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         )
     else:
         chip_note = None
+    mac = prof.get("multi_ancestry_clock")
+    if mac and (mac.get("in_organ_clock") or mac.get("in_organismal_clock")):
+        mc_parts = []
+        if mac.get("clock_organs"):
+            mc_parts.append(f"organ-specific clock ({', '.join(mac['clock_organs'])})")
+        if mac.get("in_organismal_clock"):
+            mc_parts.append("organismal plasma clock")
+        pc1_txt = ""
+        if mac.get("pc1_ukb") is not None and mac.get("pc1_ckb") is not None and mac.get("pc1_nhs") is not None:
+            pc1_txt = f"; cross-ancestry {mac.get('pc1_organ')} PC1 |loading| UKB={abs(mac['pc1_ukb']):.2f}, CKB={abs(mac['pc1_ckb']):.2f}, NHS={abs(mac['pc1_nhs']):.2f}"
+        multi_ancestry_clock_note = (
+            f"Wang 2026 Nature Aging multi-ancestry plasma clocks (N=48,393 across UKB, CKB, NHS): "
+            f"{' and '.join(mc_parts)}{pc1_txt}."
+        )
+    else:
+        multi_ancestry_clock_note = None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -938,6 +954,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "aging_wave_note": aging_wave_note,
         "centenarian_note": centenarian_note,
         "chip_note": chip_note,
+        "multi_ancestry_clock_note": multi_ancestry_clock_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

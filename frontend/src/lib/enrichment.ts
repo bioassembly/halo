@@ -5,6 +5,7 @@ import type {
   CrossSourceIndex,
   DrugBbbProfile,
   DrugPharmacovigilanceProfile,
+  DrugSenolyticProfile,
   GapCandidate,
   GeneProfile,
   LincsDrugProfile,
@@ -286,6 +287,19 @@ export function lookupDrugBbb(
   if (bbbMap[key]) return bbbMap[key];
   const alt = PV_SYNONYMS[key];
   if (alt && bbbMap[alt]) return bbbMap[alt];
+  return null;
+}
+
+export function lookupDrugSenolytic(
+  cross: CrossSourceIndex,
+  compoundName: string,
+): DrugSenolyticProfile | null {
+  const senMap = cross.drug_senolytics;
+  if (!senMap) return null;
+  const key = canonicalCompoundKey(compoundName);
+  if (senMap[key]) return senMap[key];
+  const alt = PV_SYNONYMS[key];
+  if (alt && senMap[alt]) return senMap[alt];
   return null;
 }
 

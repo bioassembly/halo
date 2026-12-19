@@ -480,6 +480,26 @@ export interface ChipProfile {
   chip_role: 'somatic_and_germline' | 'somatic_driver' | 'germline_prioritized' | 'germline_suggestive' | string;
 }
 
+export interface DrugSenolyticProfile {
+  source_name: string;
+  senolytic_class: 'peer_reviewed_senolytic' | 'patent_claim_senolytic' | 'screened_negative' | string;
+  is_senolytic: boolean;
+  evidence_source: string;
+  library: string;
+}
+
+export interface MultiAncestryClockProfile {
+  organ_enrichment: string;
+  in_organ_clock: boolean;
+  in_organismal_clock: boolean;
+  clock_organs: string[];
+  pc1_organ: string | null;
+  pc1_ukb: number | null;
+  pc1_ckb: number | null;
+  pc1_nhs: number | null;
+  cohorts_measured: string[];
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -584,6 +604,7 @@ export interface GeneProfile {
   aging_wave?: AgingWaveProfile | null;
   centenarian_proteome?: CentenarianProteomeProfile | null;
   chip?: ChipProfile | null;
+  multi_ancestry_clock?: MultiAncestryClockProfile | null;
   layer_count?: number;
 }
 
@@ -747,6 +768,8 @@ export interface CrossSourceIndex {
     nonlinear_aging_waves?: { release: string; license: string; genes: number; crest_44: number; crest_60: number; both_crests: number; rapid_rise_60: number; rapid_drop_60: number };
     centenarian_proteome?: { release: string; license: string; genes: number; youth_preserved: number; shared_geriatric_aging: number; centenarian_extreme: number; replicated_3sites: number };
     chip_clonal_hematopoiesis?: { release: string; license: string; genes: number; somatic_drivers: number; germline_gw_sig: number };
+    drug_senolytic_ground_truth?: { release: string; license: string; compounds: number; peer_reviewed: number; patent_claimed: number; screened_negatives: number };
+    multi_ancestry_organ_clocks?: { release: string; license: string; genes: number; organ_clock_proteins: number; organismal_clock_proteins: number; any_clock_proteins: number; cross_ancestry_pc1: number };
   };
   processes: CrossSourceProcess[];
   age_diseases?: AgeDiseaseMeta[];
@@ -765,6 +788,7 @@ export interface CrossSourceIndex {
   lincs_l1000_drugs?: Record<string, LincsDrugProfile>;
   drug_pharmacovigilance?: Record<string, DrugPharmacovigilanceProfile>;
   drug_bbb?: Record<string, DrugBbbProfile>;
+  drug_senolytics?: Record<string, DrugSenolyticProfile>;
 }
 
 export interface SearchResponse {

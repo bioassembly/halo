@@ -59,6 +59,8 @@ CROSS_SOURCE_TABLES = (
     "nonlinear-aging-waves",
     "centenarian-proteome",
     "chip-clonal-hematopoiesis",
+    "drug-senolytic-ground-truth",
+    "multi-ancestry-organ-clocks",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1465,6 +1467,58 @@ def _chip_clonal_hematopoiesis_data() -> tuple[dict[str, dict], list[dict]]:
     return by_entrez, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _drug_senolytic_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Smer-Barreto et al. (Nature Communications 2023, CC BY 4.0) experimental senolytic ground truth."""
+    manifest = source_manifest()
+    meta = manifest.get("drug_senolytic_ground_truth")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_key: dict[str, dict] = {}
+    for row in raw_rows:
+        ck = (row.get("compound_key") or "").strip().lower()
+        if not ck:
+            continue
+        by_key[ck] = {
+            "source_name": row["source_name"],
+            "senolytic_class": row["senolytic_class"],
+            "is_senolytic": row.get("senolytic_label") == "1",
+            "evidence_source": row.get("evidence_source") or "",
+            "library": row.get("library") or "",
+        }
+    return by_key, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _multi_ancestry_organ_clocks_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Wang et al. (Nature Aging 2026, N=48,393 UKB/CKB/NHS, CC BY 4.0) multi-ancestry organ clocks."""
+    manifest = source_manifest()
+    meta = manifest.get("multi_ancestry_organ_clocks")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        entrez = (row.get("entrez") or "").strip()
+        if not entrez:
+            continue
+        c_orgs = [x for x in (row.get("clock_organs") or "").split("|") if x]
+        cohorts = [x for x in (row.get("cohorts_measured") or "").split("|") if x]
+        by_entrez[entrez] = {
+            "organ_enrichment": row.get("organ_enrichment") or "",
+            "in_organ_clock": row.get("in_organ_clock") == "YES",
+            "in_organismal_clock": row.get("in_organismal_clock") == "YES",
+            "clock_organs": c_orgs,
+            "pc1_organ": row.get("pc1_organ") or None,
+            "pc1_ukb": round(float(row["pc1_ukb"]), 4) if (row.get("pc1_ukb") or "").strip() else None,
+            "pc1_ckb": round(float(row["pc1_ckb"]), 4) if (row.get("pc1_ckb") or "").strip() else None,
+            "pc1_nhs": round(float(row["pc1_nhs"]), 4) if (row.get("pc1_nhs") or "").strip() else None,
+            "cohorts_measured": cohorts,
+        }
+    return by_entrez, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2185,6 +2239,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     aging_wave_map, aging_wave_raw = _nonlinear_aging_waves_data()
     centenarian_map, centenarian_raw = _centenarian_proteome_data()
     chip_map, chip_raw = _chip_clonal_hematopoiesis_data()
+    drug_senolytic_map, drug_senolytic_raw = _drug_senolytic_data()
+    multi_clock_map, multi_clock_raw = _multi_ancestry_organ_clocks_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2288,6 +2344,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["aging_wave"] = aging_wave_map.get(entrez)
         prof["centenarian_proteome"] = centenarian_map.get(entrez)
         prof["chip"] = chip_map.get(entrez)
+        prof["multi_ancestry_clock"] = multi_clock_map.get(entrez)
         prof["layer_count"] = layer_count
 
     return {
@@ -2561,6 +2618,23 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "somatic_drivers": sum(1 for v in chip_map.values() if v["somatic_carriers"] > 0),
                 "germline_gw_sig": sum(1 for v in chip_map.values() if v["magma_gw_sig"] or v["st31_prioritized"]),
             },
+            "drug_senolytic_ground_truth": {
+                "release": manifest["drug_senolytic_ground_truth"]["build"],
+                "license": manifest["drug_senolytic_ground_truth"]["license"],
+                "compounds": len(drug_senolytic_raw),
+                "peer_reviewed": sum(1 for v in drug_senolytic_map.values() if v["senolytic_class"] == "peer_reviewed_senolytic"),
+                "patent_claimed": sum(1 for v in drug_senolytic_map.values() if v["senolytic_class"] == "patent_claim_senolytic"),
+                "screened_negatives": sum(1 for v in drug_senolytic_map.values() if v["senolytic_class"] == "screened_negative"),
+            },
+            "multi_ancestry_organ_clocks": {
+                "release": manifest["multi_ancestry_organ_clocks"]["build"],
+                "license": manifest["multi_ancestry_organ_clocks"]["license"],
+                "genes": len(multi_clock_raw),
+                "organ_clock_proteins": sum(1 for v in multi_clock_map.values() if v["in_organ_clock"]),
+                "organismal_clock_proteins": sum(1 for v in multi_clock_map.values() if v["in_organismal_clock"]),
+                "any_clock_proteins": sum(1 for v in multi_clock_map.values() if v["in_organ_clock"] or v["in_organismal_clock"]),
+                "cross_ancestry_pc1": sum(1 for v in multi_clock_map.values() if len(v["cohorts_measured"]) == 3),
+            },
         },
         "processes": processes,
         "age_diseases": age_diseases,
@@ -2582,6 +2656,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         "lincs_l1000_drugs": lincs_map,
         "drug_pharmacovigilance": drug_pv_map,
         "drug_bbb": drug_bbb_map,
+        "drug_senolytics": drug_senolytic_map,
     }
 
 
@@ -4273,6 +4348,28 @@ def cross_source_tsv(payload: dict, table: str) -> str:
                 r["magma_trait"], r["magma_p"], r["magma_gw_sig"], r["smr_trait"], r["smr_beta"],
                 r["smr_p"], r["smr_heidi_p"], r["st31_prioritized"],
             ])
+    elif table == "drug-senolytic-ground-truth":
+        _, raw_rows = _drug_senolytic_data()
+        writer.writerow([
+            "compound_key", "source_name", "senolytic_class", "senolytic_label",
+            "evidence_source", "library", "smiles",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["compound_key"], r["source_name"], r["senolytic_class"], r["senolytic_label"],
+                r["evidence_source"], r["library"], r["smiles"],
+            ])
+    elif table == "multi-ancestry-organ-clocks":
+        _, raw_rows = _multi_ancestry_organ_clocks_data()
+        writer.writerow([
+            "entrez", "symbol", "organ_enrichment", "in_organ_clock", "in_organismal_clock",
+            "clock_organs", "pc1_organ", "pc1_ukb", "pc1_ckb", "pc1_nhs", "cohorts_measured",
+        ])
+        for r in raw_rows:
+            writer.writerow([
+                r["entrez"], r["symbol"], r["organ_enrichment"], r["in_organ_clock"], r["in_organismal_clock"],
+                r["clock_organs"], r["pc1_organ"], r["pc1_ukb"], r["pc1_ckb"], r["pc1_nhs"], r["cohorts_measured"],
+            ])
     return buf.getvalue()
 
 
@@ -4423,6 +4520,9 @@ def filter_targets(
         if plasma == "organ_clock" and not (pb and pb["organ_clock"]):
             continue
         if plasma == "protage" and not (pb and pb["protage"]):
+            continue
+        mac = prof.get("multi_ancestry_clock")
+        if plasma == "multi_ancestry_clock" and not (mac and (mac["in_organ_clock"] or mac["in_organismal_clock"])):
             continue
         ct = prof.get("clinical_trials")
         if trials == "any" and not ct:

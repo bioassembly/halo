@@ -92,6 +92,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_drug = sub.add_parser("drug", help="Print a unified human translational scorecard or Markdown dossier for any HALO drug.")
     p_drug.add_argument("compound", help="Compound name or ChEMBL ID (e.g. rapamycin, metformin, doxycycline, anakinra).")
     p_drug.add_argument("--markdown", action="store_true", help="Output the complete Markdown Drug Translational Dossier.")
+
+    p_dcmp = sub.add_parser("drug-compare", help="Compare any two HALO drugs head-to-head across safety, BBB, LINCS organs, MetaMEx, senolytics, and ITP.")
+    p_dcmp.add_argument("a", help="First compound name or ChEMBL ID.")
+    p_dcmp.add_argument("b", help="Second compound name or ChEMBL ID.")
+    p_dcmp.add_argument("--markdown", action="store_true", help="Output the complete Markdown Head-to-Head Comparison Dossier.")
     return parser
 
 
@@ -230,6 +235,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Centenarian proteome: {bp['centenarian_note']}")
             if bp.get("chip_note"):
                 print(f"    Clonal hematopoiesis (CHIP): {bp['chip_note']}")
+            if bp.get("multi_ancestry_clock_note"):
+                print(f"    Multi-ancestry organ clock: {bp['multi_ancestry_clock_note']}")
         return 0
 
     if args.command == "organ-balance":
@@ -314,6 +321,30 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{sc['compound']} [{sc['max_stage'] or 'Preclinical'}, {'non-oncology' if sc['non_oncology'] else sc['indication_scope']}] risk={sc['safety_summary']['risk']}")
             for h in sc["highlights"]:
                 print(f"  - {h}")
+        return 0
+
+    if args.command == "drug-compare":
+        try:
+            comp = client.compare_drugs(args.a, args.b)
+        except (LookupError, ValueError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        if args.as_json:
+            print(json.dumps(comp, indent=2))
+        elif args.markdown:
+            print(comp["markdown"])
+        else:
+            a, b = comp["drug_a"], comp["drug_b"]
+            ia = comp["interaction_audit"]
+            print(f"{a['compound']} vs. {b['compound']} | 3-pillar={'CLEAN' if ia['three_pillar_clean'] else ia['interaction_risk'].upper()}")
+            if ia["flags"]:
+                print(f"  Interaction flags: {'; '.join(ia['flags'])}")
+            cl = comp.get("combined_lincs_organs")
+            if cl:
+                print(
+                    f"  Combined 10-organ LINCS: {len(cl['combined_reverses'])} rev / {len(cl['combined_aggravates'])} agg "
+                    f"(net {cl['combined_net']:+d}, SASP {cl['combined_senmayo_net']:+d})"
+                )
         return 0
 
     return 0

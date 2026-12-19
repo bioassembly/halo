@@ -1391,6 +1391,9 @@ async function inspectLayouts(page, base) {
     const drugDialog = page.getByRole('dialog', {name:/Human drug translational scorecard/});
     await drugDialog.waitFor();
     await drugDialog.getByText(/BBB- brain access barrier/).waitFor();
+    await drugDialog.getByLabel('Compare drug head-to-head').selectOption('Rapamycin');
+    await drugDialog.getByRole('table', {name:'Side-by-side human drug comparison'}).waitFor();
+    await drugDialog.getByRole('button', {name:'Back to single scorecard', exact:true}).click();
     await drugDialog.getByRole('button', {name:'Close drug scorecard', exact:true}).click();
     await page.getByRole('tab', {name:/Human vs\. mouse sex dimorphism/}).click();
     await page.getByRole('heading', {name:/Human plasma Age\*Sex dimorphism/}).waitFor();
@@ -1403,6 +1406,9 @@ async function inspectLayouts(page, base) {
     await page.goto(new URL('targets/?chip=somatic_driver', base).href);
     await page.getByText(/16 human aging targets/).waitFor();
     await page.getByRole('link', {name:'DNMT3A', exact:true}).waitFor();
+    await page.goto(new URL('targets/?plasma=multi_ancestry_clock', base).href);
+    await page.getByText(/29 human aging targets/).waitFor();
+    await page.getByRole('link', {name:'MAPT', exact:true}).waitFor();
     await page.getByRole('button', {name:/Quick jump/}).click();
     const qjDialog = page.getByRole('dialog', {name:'Quick jump across HALO'});
     await qjDialog.waitFor();

@@ -201,17 +201,46 @@ export default function QuickJump() {
       geneHits.sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title));
       for (const hit of geneHits.slice(0, 6)) results.push(hit.item);
 
-      // 2. Curated SIGNOR compounds (including DrugAge names like Rapamycin -> sirolimus)
-      const compMap = new Map<string, { name: string; targets: number; drugageName?: string; drugageSpecies: number }>();
+      // 2. Curated SIGNOR, clinical, LINCS L1000, and senolytic compounds
+      const compMap = new Map<string, {
+        name: string;
+        hasSignor: boolean;
+        hasClinical: boolean;
+        hasLincs: boolean;
+        targets: number;
+        drugageName?: string;
+        drugageSpecies: number;
+        senolyticClass?: string;
+      }>();
       for (const row of cross.chemical_modulators ?? []) {
         const key = row.compound.toLowerCase();
-        const prev = compMap.get(key) ?? { name: row.compound, targets: 0, drugageSpecies: 0 };
+        const prev = compMap.get(key) ?? { name: row.compound, hasSignor: false, hasClinical: false, hasLincs: false, targets: 0, drugageSpecies: 0 };
+        prev.hasSignor = true;
         prev.targets += 1;
         if (row.drugage) {
           prev.drugageName = row.drugage.name;
           prev.drugageSpecies = row.drugage.species.length;
         }
         compMap.set(key, prev);
+      }
+      for (const cd of cross.clinical_drugs ?? []) {
+        const key = cd.compound.toLowerCase();
+        const prev = compMap.get(key) ?? { name: cd.compound, hasSignor: false, hasClinical: false, hasLincs: false, targets: 0, drugageSpecies: 0 };
+        prev.hasClinical = true;
+        if (!prev.hasSignor) prev.targets = Math.max(prev.targets, cd.targets?.length ?? 0);
+        compMap.set(key, prev);
+      }
+      for (const rec of Object.values(cross.lincs_l1000_drugs ?? {})) {
+        const key = rec.halo_compound.toLowerCase();
+        const prev = compMap.get(key) ?? { name: rec.halo_compound, hasSignor: false, hasClinical: false, hasLincs: false, targets: 0, drugageSpecies: 0 };
+        prev.hasLincs = true;
+        compMap.set(key, prev);
+      }
+      for (const [skey, srec] of Object.entries(cross.drug_senolytics ?? {})) {
+        const hit = compMap.get(skey);
+        if (hit && srec.senolytic_class !== 'screened_negative') {
+          hit.senolyticClass = srec.senolytic_class;
+        }
       }
       const compHits: { rank: number; item: JumpItem }[] = [];
       for (const [key, comp] of compMap) {
@@ -222,25 +251,34 @@ export default function QuickJump() {
         else if (key.includes(term) || da.includes(term)) rank = 2;
         if (rank < 0) continue;
 
-        const details = [`${comp.targets} SIGNOR target${comp.targets === 1 ? '' : 's'}`];
+        const details: string[] = [];
+        if (comp.hasSignor) details.push(`${comp.targets} SIGNOR target${comp.targets === 1 ? '' : 's'}`);
+        else if (comp.hasClinical) details.push(`Clinical drug (${comp.targets} target${comp.targets === 1 ? '' : 's'})`);
+        if (comp.hasLincs) details.push('LINCS L1000');
+        if (comp.senolyticClass === 'peer_reviewed_senolytic') details.push('Peer-reviewed senolytic');
         if (comp.drugageName) details.push(`DrugAge: ${comp.drugageName} (${comp.drugageSpecies} sp.)`);
+        const scorecardHref = sitePath(`organs/?view=balance&drug=${encodeURIComponent(comp.name)}`);
+        const canSignaling = comp.hasSignor || comp.hasClinical;
         compHits.push({
           rank,
           item: {
             id: `comp-${key}`,
             group: 'Compounds',
             title: comp.name,
-            subtitle: details.join(' | '),
-            href: sitePath(`cascade/?compound=${encodeURIComponent(comp.name)}`),
+            subtitle: details.join(' | ') || 'Drug scorecard',
+            href: canSignaling ? sitePath(`cascade/?compound=${encodeURIComponent(comp.name)}`) : scorecardHref,
             actions: [
-              { label: 'Partner screen', href: sitePath(`cascade/?tab=screen&anchor=${encodeURIComponent(comp.name)}`) },
+              { label: 'Scorecard', href: scorecardHref },
+              ...(comp.hasSignor
+                ? [{ label: 'Partner screen', href: sitePath(`cascade/?tab=screen&anchor=${encodeURIComponent(comp.name)}`) }]
+                : []),
             ],
             keywords: key,
           },
         });
       }
       compHits.sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title));
-      for (const hit of compHits.slice(0, 5)) results.push(hit.item);
+      for (const hit of compHits.slice(0, 6)) results.push(hit.item);
 
       // 3. Age-related disease proxies
       for (const dis of cross.age_diseases ?? []) {

@@ -46,7 +46,7 @@ from backend.app.services.cross_source import (  # noqa: E402
     enrich_gene_set,
     screen_compounds,
 )
-from halo_aging.drug_scorecard import build_drug_scorecard  # noqa: E402
+from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs  # noqa: E402
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance  # noqa: E402
 from halo_aging.stress_test import stress_test_target  # noqa: E402
 from backend.app.services.normalizer import add_entity_aliases  # noqa: E402
@@ -540,6 +540,42 @@ def run_benchmark() -> dict:
         "drug_scorecards": [
             build_drug_scorecard(payload, drug_name)
             for drug_name in ("rapamycin", "metformin", "doxycycline", "dexamethasone", "anakinra", "calcitriol")
+        ],
+        "senolytic_summary": payload["sources"]["drug_senolytic_ground_truth"],
+        "senolytic_audit": {
+            grp: {
+                "n_lincs": len(rows),
+                "mean_sasp": round(sum(r["senmayo_net"] for r in rows) / max(1, len(rows)), 2),
+                "mean_rev": round(sum(r["reversed_count"] for r in rows) / max(1, len(rows)), 2),
+                "mean_agg": round(sum(r["aggravated_count"] for r in rows) / max(1, len(rows)), 2),
+                "disuse_mimetics": sum(1 for r in rows if (r.get("exercise_concordance") or {}).get("flag") == "disuse_mimetic"),
+                "boxed_or_withdrawn": sum(1 for r in rows if (r.get("pv") or {}).get("black_box_warning") or (r.get("pv") or {}).get("withdrawn")),
+            }
+            for grp, rows in (
+                ("peer_reviewed_senolytic", [r for r in organ_drug_balance(payload, limit=600)["rows"] if (r.get("senolytic") or {}).get("senolytic_class") == "peer_reviewed_senolytic"]),
+                ("patent_claim_senolytic", [r for r in organ_drug_balance(payload, limit=600)["rows"] if (r.get("senolytic") or {}).get("senolytic_class") == "patent_claim_senolytic"]),
+                ("screened_negative", [r for r in organ_drug_balance(payload, limit=600)["rows"] if (r.get("senolytic") or {}).get("senolytic_class") == "screened_negative"]),
+            )
+        },
+        "multi_ancestry_clock_summary": payload["sources"]["multi_ancestry_organ_clocks"],
+        "multi_ancestry_organ_exemplars": sorted(
+            [
+                {
+                    "symbol": p["symbol"],
+                    "clock_organs": p["multi_ancestry_clock"]["clock_organs"],
+                    "pc1_ukb": p["multi_ancestry_clock"].get("pc1_ukb"),
+                    "pc1_ckb": p["multi_ancestry_clock"].get("pc1_ckb"),
+                    "pc1_nhs": p["multi_ancestry_clock"].get("pc1_nhs"),
+                    "in_oh_organ": bool((p.get("plasma_biomarker") or {}).get("organ_clock")),
+                }
+                for p in profiles
+                if (p.get("multi_ancestry_clock") or {}).get("in_organ_clock")
+            ],
+            key=lambda x: (-abs(x["pc1_ukb"] or 0.0), x["symbol"]),
+        )[:8],
+        "drug_comparisons": [
+            compare_drugs(payload, "rapamycin", "metformin"),
+            compare_drugs(payload, "dexamethasone", "doxycycline"),
         ],
         "centenarian_youth_exemplars": sorted(
             [
@@ -1068,6 +1104,42 @@ def render_markdown(res: dict) -> str:
         itp_s = f"{itp['verdict'].replace('_', ' ')} ({itp['sig_increases']}/{itp['cohorts']})" if itp else "Not tested"
         lines.append(
             f"| **{dsc['compound']}** | {dsc['max_stage'] or 'Preclinical'} (`{dsc['safety_summary']['risk']}`) | {org_s} | {ex_s} | {bb_s} | {pv_s} | {itp_s} |"
+        )
+    sens = col["senolytic_summary"]
+    sena = col["senolytic_audit"]
+    macs = col["multi_ancestry_clock_summary"]
+    lines.extend([
+        "",
+        "### 6J. Experimental Senolytic Ground Truth (Smer-Barreto 2023) & Multi-Ancestry Organ Proteomic Clocks (Wang 2026, N=48,393)",
+        "",
+        f"- **Experimental senolytic ground truth (Smer-Barreto et al., *Nature Communications* 2023, DOI `10.1038/s41467-023-39120-1`, Zenodo `10.5281/zenodo.7870357`, CC BY 4.0):** **{sens['compounds']}** HALO compounds matched against the 2,523-compound screening corpus: **{sens['peer_reviewed']}** peer-reviewed experimental senolytics (`Dasatinib`, `Quercetin`, `Navitoclax`, `Venetoclax`, `ABT-737`, `Fisetin`, `Curcumin`, `Luteolin`, `Panobinostat`, `Geldanamycin`, `Tanespimycin`, `Alvespimycin`, `Rotenone`), **{sens['patent_claimed']}** patent-claimed senolytics (`US 2020/0121620`), and **{sens['screened_negatives']}** screened background negatives.",
+        f"- **Peer-reviewed vs. patent-claim translational divergence (within NIH LINCS L1000):** Peer-reviewed senolytics (**n={sena['peer_reviewed_senolytic']['n_lincs']}**) average **{sena['peer_reviewed_senolytic']['mean_sasp']:+.2f}** SenMayo SASP net suppression, **{sena['peer_reviewed_senolytic']['mean_rev']:.2f}** reversed organs, and **{sena['peer_reviewed_senolytic']['disuse_mimetics']}/{sena['peer_reviewed_senolytic']['n_lincs']} (0%)** MetaMEx muscle disuse mimetics, whereas patent-claimed senolytics (**n={sena['patent_claim_senolytic']['n_lincs']}**) average **{sena['patent_claim_senolytic']['mean_sasp']:+.2f}** SASP, **{sena['patent_claim_senolytic']['mean_agg']:.2f}** aggravated organs, and **{sena['patent_claim_senolytic']['boxed_or_withdrawn']}/{sena['patent_claim_senolytic']['n_lincs']}** FDA boxed/withdrawn warnings.",
+        "",
+        "| Smer-Barreto 2023 senolytic tier (in LINCS L1000) | n | Mean SASP net | Mean organs rev / agg | MetaMEx disuse mimetics | FDA boxed / withdrawn |",
+        "|---|---:|---:|---|---:|---:|",
+    ])
+    for gkey, glbl in (
+        ("peer_reviewed_senolytic", "Peer-reviewed experimental senolytics"),
+        ("patent_claim_senolytic", "Patent-claimed senolytics (US 2020/0121620)"),
+        ("screened_negative", "Experimentally screened negatives"),
+    ):
+        row = sena[gkey]
+        lines.append(
+            f"| **{glbl}** | {row['n_lincs']} | {row['mean_sasp']:+.2f} | {row['mean_rev']:.2f} / {row['mean_agg']:.2f} | {row['disuse_mimetics']}/{row['n_lincs']} | {row['boxed_or_withdrawn']}/{row['n_lincs']} |"
+        )
+    lines.extend([
+        "",
+        f"- **Multi-ancestry organ proteomic clocks (Wang et al., *Nature Aging* 2026, DOI `10.1038/s43587-025-01016-8`, N=48,393 across UKB Europe, CKB East Asia, and NHS US, CC BY 4.0):** **{macs['genes']}** HALO plasma proteins mapped across 3 continents, identifying **{macs['any_clock_proteins']}** multi-ancestry aging clock proteins (**{macs['organ_clock_proteins']}** organ-specific across Brain, Artery, Liver, Immune, and Intestine, adding 10 new organ markers beyond Oh 2023 including `MAPT`, `GRIK2`, `SYT1`, `EFEMP1`, `ELN`, `MCAM`, `FGF21`, `IL24`, and `RBP2`, plus **{macs['cross_ancestry_pc1']}** proteins with UKB/CKB/NHS PC1 organ-aging axis weights).",
+        "",
+        "| Multi-ancestry organ clock protein | Clock organ(s) | UKB |PC1| | CKB |PC1| | NHS |PC1| | New beyond Oh 2023 organ clock |",
+        "|---|---|---:|---:|---:|---|",
+    ])
+    for mx in col["multi_ancestry_organ_exemplars"]:
+        u = f"{abs(mx['pc1_ukb']):.2f}" if mx["pc1_ukb"] is not None else "n/a"
+        c = f"{abs(mx['pc1_ckb']):.2f}" if mx["pc1_ckb"] is not None else "n/a"
+        n = f"{abs(mx['pc1_nhs']):.2f}" if mx["pc1_nhs"] is not None else "n/a"
+        lines.append(
+            f"| **{mx['symbol']}** | {', '.join(mx['clock_organs'])} | {u} | {c} | {n} | {'No (shared)' if mx['in_oh_organ'] else 'Yes (new)'} |"
         )
     lines.extend([
         "",

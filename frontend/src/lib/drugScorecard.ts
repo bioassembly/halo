@@ -1,5 +1,5 @@
-import type { CrossSourceIndex, DrugAgeSummary, ExerciseConcordance, GeneProfile, NiaItpOutcome } from './api';
-import { canonicalCompoundKey, lookupDrugBbb, lookupDrugPv, sharedPkGenes } from './enrichment';
+import type { CrossSourceIndex, DrugAgeSummary, DrugSenolyticProfile, ExerciseConcordance, GeneProfile, NiaItpOutcome } from './api';
+import { canonicalCompoundKey, lookupDrugBbb, lookupDrugPv, lookupDrugSenolytic, sharedPkGenes } from './enrichment';
 import { BALANCE_ORGANS, type BalanceOrganKey } from './organBalance';
 
 const CRITICAL_HPA_CELLS: readonly [string, string][] = [
@@ -70,6 +70,7 @@ export interface DrugScorecard {
     senmayo_net: number;
   } | null;
   exercise_concordance: ExerciseConcordance | null;
+  senolytic_status: DrugSenolyticProfile | null;
   non_human_models: {
     drugage: DrugAgeSummary | null;
     nia_itp: NiaItpOutcome | null;
@@ -134,7 +135,12 @@ export function buildDrugScorecard(cross: CrossSourceIndex, rawCompound: string)
     return ik === key || (alt && ik === alt);
   }) ?? null;
 
-  if (!clinMatches.length && !signorMatches.length && !lincsRec && !pvRec && !bbbRec && !itpRec) {
+  let senRec = lookupDrugSenolytic(cross, raw);
+  if (!senRec && lincsRec) {
+    senRec = lookupDrugSenolytic(cross, lincsRec.halo_compound) ?? lookupDrugSenolytic(cross, lincsRec.lincs_name);
+  }
+
+  if (!clinMatches.length && !signorMatches.length && !lincsRec && !pvRec && !bbbRec && !itpRec && !senRec) {
     return null;
   }
 
@@ -152,6 +158,7 @@ export function buildDrugScorecard(cross: CrossSourceIndex, rawCompound: string)
   if (pvRec) catalogSources.push('pharmacovigilance');
   if (bbbRec) catalogSources.push('b3db');
   if (itpRec) catalogSources.push('nia_itp_mouse');
+  if (senRec) catalogSources.push('senolytic_screen');
 
   const seenTargets = new Set<string>();
   const rawTargets: { gene_id: string; symbol: string; polarity: string; action_type: string }[] = [];
@@ -180,6 +187,9 @@ export function buildDrugScorecard(cross: CrossSourceIndex, rawCompound: string)
       seenTargets.add(tk);
       rawTargets.push({ gene_id: cm.gene_id, symbol: cm.gene, polarity: cm.polarity, action_type: 'SIGNOR' });
     }
+  }
+  if (pvRec && !pvRec.withdrawn && (pvRec.max_stage === 'APPROVAL' || pvRec.max_stage === 'PHASE_4') && maxStage !== 'APPROVAL' && maxStage !== 'PHASE_4') {
+    maxStage = pvRec.max_stage;
   }
   if (!maxStage) maxStage = lincsRec?.max_stage ?? pvRec?.max_stage ?? null;
 
@@ -320,6 +330,15 @@ export function buildDrugScorecard(cross: CrossSourceIndex, rawCompound: string)
     );
   }
   if (bbbSummary) highlights.push(`Blood-brain barrier (B3DB): ${bbbSummary.advisory}`);
+  if (senRec) {
+    const sLbl = senRec.senolytic_class === 'peer_reviewed_senolytic'
+      ? 'Peer-reviewed experimental senolytic'
+      : senRec.senolytic_class === 'patent_claim_senolytic'
+        ? 'Patent-claimed senolytic (verify peer-reviewed replication)'
+        : 'Screened negative in Smer-Barreto 2023 senolytic library';
+    const srcTxt = senRec.evidence_source && senRec.senolytic_class !== 'screened_negative' ? ` (${senRec.evidence_source})` : '';
+    highlights.push(`Senolytic ground truth (Smer-Barreto 2023): ${sLbl}${srcTxt}`);
+  }
   if (itpRec) {
     highlights.push(`Non-human NIA ITP mouse lifespan: ${itpRec.verdict.replaceAll('_', ' ')} (${itpRec.sig_increases}/${itpRec.cohorts} cohorts)`);
   }
@@ -343,6 +362,7 @@ export function buildDrugScorecard(cross: CrossSourceIndex, rawCompound: string)
     bbb_permeability: bbbSummary,
     lincs_organs: lincsOrgans,
     exercise_concordance: exConc,
+    senolytic_status: senRec,
     non_human_models: { drugage, nia_itp: itpRec },
     highlights,
   };
@@ -418,7 +438,17 @@ export function buildDrugScorecardMarkdown(sc: DrugScorecard): string {
     lines.push('Requires NIH LINCS L1000 profile for MetaMEx concordance scoring.');
   }
 
-  lines.push('', '## 6. Strictly Separated Non-Human Model Lifespan Ground Truth (DrugAge 5 / NIA ITP)', '');
+  lines.push('', '## 6. Experimental Senolytic Ground Truth (Smer-Barreto 2023, CC BY 4.0)', '');
+  if (sc.senolytic_status) {
+    const s = sc.senolytic_status;
+    lines.push(
+      `- **Classification:** \`${s.senolytic_class.replaceAll('_', ' ')}\`${s.evidence_source ? ` (${s.evidence_source})` : ''}${s.library ? ` | Library: ${s.library}` : ''}`,
+    );
+  } else {
+    lines.push('Not included in the 2,523-compound Smer-Barreto 2023 senolytic screening corpus.');
+  }
+
+  lines.push('', '## 7. Strictly Separated Non-Human Model Lifespan Ground Truth (DrugAge 5 / NIA ITP)', '');
   const itp = sc.non_human_models.nia_itp;
   const da = sc.non_human_models.drugage;
   if (itp) {
@@ -433,6 +463,152 @@ export function buildDrugScorecardMarkdown(sc: DrugScorecard): string {
     lines.push('No HAGR DrugAge 5 or NIA ITP mouse lifespan record matched.');
   }
 
+  lines.push(
+    '',
+    '---',
+    'Generated locally by HALO (https://bioassembly.github.io/halo/). Research catalogue only; not for clinical decision-making.',
+  );
+  return lines.join('\n') + '\n';
+}
+
+export interface DrugComparison {
+  drug_a: DrugScorecard;
+  drug_b: DrugScorecard;
+  shared_targets: string[];
+  interaction_audit: {
+    three_pillar_clean: boolean;
+    interaction_risk: 'low' | 'moderate' | 'high';
+    overlapping_hpa_cells: string[];
+    shared_faers_events: string[];
+    shared_pk_genes: string[];
+    flags: string[];
+  };
+  combined_lincs_organs: {
+    organ_scores: Record<BalanceOrganKey, number>;
+    combined_reverses: string[];
+    combined_aggravates: string[];
+    combined_net: number;
+    combined_senmayo_net: number;
+    rescued_from_a: string[];
+    rescued_from_b: string[];
+  } | null;
+}
+
+export function compareDrugs(cross: CrossSourceIndex, compoundA: string, compoundB: string): DrugComparison | null {
+  const scA = buildDrugScorecard(cross, compoundA);
+  const scB = buildDrugScorecard(cross, compoundB);
+  if (!scA || !scB || scA.compound_key === scB.compound_key) return null;
+
+  const setA = new Set(scA.targets.map(t => t.symbol));
+  const sharedTargets = scB.targets.map(t => t.symbol).filter(s => setA.has(s)).sort();
+
+  const overlappingHpa = CRITICAL_HPA_CELLS
+    .filter(([ck]) => (scA.safety_summary.critical_cell_peaks[ck] ?? 0) >= 15 && (scB.safety_summary.critical_cell_peaks[ck] ?? 0) >= 15)
+    .map(([, clbl]) => clbl);
+
+  const faersA = new Map((scA.pharmacovigilance?.top_faers_events ?? []).map(e => [e.name.toLowerCase(), e.name]));
+  const sharedFaers = (scB.pharmacovigilance?.top_faers_events ?? [])
+    .map(e => faersA.get(e.name.toLowerCase()))
+    .filter((v): v is string => Boolean(v))
+    .sort();
+
+  const pkA = new Set(scA.pharmacovigilance?.pk_adme_genes ?? []);
+  const sharedPk = (scB.pharmacovigilance?.pk_adme_genes ?? []).filter(g => pkA.has(g)).sort();
+
+  const withdrawnAny = Boolean(scA.pharmacovigilance?.withdrawn || scB.pharmacovigilance?.withdrawn);
+  const flags: string[] = [];
+  if (withdrawnAny) flags.push('Market-withdrawn drug in pair');
+  if (sharedTargets.length) flags.push(`Shared HALO target(s): ${sharedTargets.join(', ')}`);
+  if (overlappingHpa.length) flags.push(`Overlapping HPA vital cells (>=15 nCPM): ${overlappingHpa.join(', ')}`);
+  if (sharedFaers.length) flags.push(`Shared FDA FAERS signals: ${sharedFaers.slice(0, 4).join(', ')}`);
+  if (sharedPk.length) flags.push(`Shared ClinPGx PK/ADME genes: ${sharedPk.slice(0, 5).join(', ')}`);
+
+  const riskRank = { low: 0, moderate: 1, high: 2 };
+  const worstSingle = riskRank[scA.safety_summary.risk] >= riskRank[scB.safety_summary.risk]
+    ? scA.safety_summary.risk
+    : scB.safety_summary.risk;
+  const interactionRisk: 'low' | 'moderate' | 'high' = (withdrawnAny || overlappingHpa.length > 0 || sharedTargets.length > 0)
+    ? 'high'
+    : (sharedFaers.length > 0 || sharedPk.length > 0)
+      ? (worstSingle === 'high' ? 'high' : 'moderate')
+      : worstSingle;
+
+  const threePillarClean = !withdrawnAny && !sharedTargets.length && !overlappingHpa.length && !sharedFaers.length && !sharedPk.length;
+
+  let combinedLincs: DrugComparison['combined_lincs_organs'] = null;
+  if (scA.lincs_organs && scB.lincs_organs) {
+    const scores = {} as Record<BalanceOrganKey, number>;
+    let net = 0;
+    const combRev: string[] = [];
+    const combAgg: string[] = [];
+    for (const o of BALANCE_ORGANS) {
+      const v = (scA.lincs_organs.organ_scores[o] ?? 0) + (scB.lincs_organs.organ_scores[o] ?? 0);
+      scores[o] = v;
+      net += v;
+      if (v >= 2) combRev.push(o);
+      if (v <= -2) combAgg.push(o);
+    }
+    const rescuedA = scA.lincs_organs.aggravates_organs.filter(o => (scB.lincs_organs!.organ_scores[o as BalanceOrganKey] ?? 0) >= 2).sort();
+    const rescuedB = scB.lincs_organs.aggravates_organs.filter(o => (scA.lincs_organs!.organ_scores[o as BalanceOrganKey] ?? 0) >= 2).sort();
+    combinedLincs = {
+      organ_scores: scores,
+      combined_reverses: combRev,
+      combined_aggravates: combAgg,
+      combined_net: net,
+      combined_senmayo_net: scA.lincs_organs.senmayo_net + scB.lincs_organs.senmayo_net,
+      rescued_from_a: rescuedA,
+      rescued_from_b: rescuedB,
+    };
+  }
+
+  return {
+    drug_a: scA,
+    drug_b: scB,
+    shared_targets: sharedTargets,
+    interaction_audit: {
+      three_pillar_clean: threePillarClean,
+      interaction_risk: interactionRisk,
+      overlapping_hpa_cells: overlappingHpa,
+      shared_faers_events: sharedFaers,
+      shared_pk_genes: sharedPk,
+      flags,
+    },
+    combined_lincs_organs: combinedLincs,
+  };
+}
+
+export function buildDrugComparisonMarkdown(comp: DrugComparison): string {
+  const a = comp.drug_a;
+  const b = comp.drug_b;
+  const ia = comp.interaction_audit;
+  const lines: string[] = [
+    `# HALO Head-to-Head Human Drug Comparison: ${a.compound} vs. ${b.compound}`,
+    '',
+    `- **3-Pillar Interaction Verdict:** \`${ia.three_pillar_clean ? 'CLEAN' : ia.interaction_risk.toUpperCase()}\`${ia.flags.length ? ` (${ia.flags.join('; ')})` : ' (0 shared targets, 0 HPA overlap, 0 shared FAERS, 0 shared PK/ADME)'}`,
+    '',
+    `| Dimension | ${a.compound} | ${b.compound} |`,
+    '| --- | --- | --- |',
+    `| **Clinical stage & scope** | ${a.max_stage ?? 'Preclinical'} (${a.non_oncology ? 'non-oncology' : a.indication_scope.replaceAll('_', ' ')}) | ${b.max_stage ?? 'Preclinical'} (${b.non_oncology ? 'non-oncology' : b.indication_scope.replaceAll('_', ' ')}) |`,
+    `| **Human safety risk** | \`${a.safety_summary.risk}\` | \`${b.safety_summary.risk}\` |`,
+    `| **Direct HALO targets** | ${a.targets.slice(0, 5).map(t => t.symbol).join(', ') || 'None'} | ${b.targets.slice(0, 5).map(t => t.symbol).join(', ') || 'None'} |`,
+    `| **Blood-brain barrier (B3DB)** | ${a.bbb_permeability?.bbb_class ?? 'n/a'} | ${b.bbb_permeability?.bbb_class ?? 'n/a'} |`,
+    `| **MetaMEx human muscle** | ${a.exercise_concordance?.flag.replaceAll('_', ' ') ?? 'n/a'} | ${b.exercise_concordance?.flag.replaceAll('_', ' ') ?? 'n/a'} |`,
+    `| **Senolytic screen (Smer-Barreto 2023)** | ${a.senolytic_status?.senolytic_class.replaceAll('_', ' ') ?? 'Not screened'} | ${b.senolytic_status?.senolytic_class.replaceAll('_', ' ') ?? 'Not screened'} |`,
+    `| **FDA FAERS / Boxed** | ${a.pharmacovigilance ? `${a.pharmacovigilance.faers_total_signals}${a.pharmacovigilance.black_box_warning ? ' boxed' : ''}` : 'n/a'} | ${b.pharmacovigilance ? `${b.pharmacovigilance.faers_total_signals}${b.pharmacovigilance.black_box_warning ? ' boxed' : ''}` : 'n/a'} |`,
+    `| **Non-human NIA ITP mice** | ${a.non_human_models.nia_itp?.verdict.replaceAll('_', ' ') ?? 'Not tested'} | ${b.non_human_models.nia_itp?.verdict.replaceAll('_', ' ') ?? 'Not tested'} |`,
+  ];
+  if (comp.combined_lincs_organs) {
+    const cl = comp.combined_lincs_organs;
+    lines.push(
+      '',
+      '## Combined 10-Organ Aging Balance (GTEx v8 x NIH LINCS L1000)',
+      '',
+      `- **Combined organs reversed (${cl.combined_reverses.length}):** ${cl.combined_reverses.join(', ') || 'none'}`,
+      `- **Combined organs aggravated (${cl.combined_aggravates.length}):** ${cl.combined_aggravates.join(', ') || 'none'}`,
+      `- **Combined 10-organ net:** ${fmtSigned(cl.combined_net)} | **Combined SenMayo SASP net:** ${fmtSigned(cl.combined_senmayo_net)}`,
+      `- **Trade-offs rescued:** ${a.compound} rescued by ${b.compound}: ${cl.rescued_from_a.join(', ') || 'none'}; ${b.compound} rescued by ${a.compound}: ${cl.rescued_from_b.join(', ') || 'none'}`,
+    );
+  }
   lines.push(
     '',
     '---',

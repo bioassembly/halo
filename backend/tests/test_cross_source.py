@@ -136,6 +136,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "nonlinear-aging-waves": 668,
         "centenarian-proteome": 78,
         "chip-clonal-hematopoiesis": 29,
+        "drug-senolytic-ground-truth": 280,
+        "multi-ancestry-organ-clocks": 284,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -608,6 +610,15 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"compound": "rapamycin"},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.compare_drugs",
+                "arguments": {"a": "rapamycin", "b": "metformin"},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -619,10 +630,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert len(tool_names) == 17
+    assert len(tool_names) == 18
     assert {
         "halo.search",
         "halo.entity",
@@ -639,6 +650,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.organ_drug_balance",
         "halo.optimize_regimen",
         "halo.drug_scorecard",
+        "halo.compare_drugs",
         "halo.cross_source",
         "halo.export",
     } == set(tool_names)
@@ -736,6 +748,13 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert dsc_mcp["bbb_permeability"]["bbb_class"] == "BBB-"
     assert dsc_mcp["non_human_models"]["nia_itp"]["verdict"] == "positive"
     assert dsc_mcp["exercise_concordance"]["flag"] == "disuse_mimetic"
+
+    cmp_mcp = responses[22]["result"]["structuredContent"]
+    assert cmp_mcp["drug_a"]["compound_key"] == "rapamycin"
+    assert cmp_mcp["drug_b"]["compound_key"] == "metformin"
+    assert cmp_mcp["interaction_audit"]["interaction_risk"] == "high"
+    assert "Cardiomyocytes" in cmp_mcp["interaction_audit"]["overlapping_hpa_cells"]
+    assert cmp_mcp["combined_lincs_organs"]["organ_scores"]["muscle"] == -7
 
 
 def test_bidirectional_signature_api():
@@ -1278,3 +1297,26 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     dsc_ana = client.get("/api/v1/drugs/anakinra").json()
     assert dsc_ana["is_clinical"] is True and dsc_ana["non_oncology"] is True
     assert client.get("/api/v1/drugs/NO_SUCH_DRUG_XYZ").status_code == 404
+
+    # Smer-Barreto 2023 experimental senolytics + Wang 2026 multi-ancestry organ clocks + Drug Compare API
+    assert cs["sources"]["drug_senolytic_ground_truth"]["compounds"] == 280
+    assert cs["sources"]["drug_senolytic_ground_truth"]["peer_reviewed"] == 13
+    assert cs["sources"]["multi_ancestry_organ_clocks"]["genes"] == 284
+    assert cs["sources"]["multi_ancestry_organ_clocks"]["any_clock_proteins"] == 29
+
+    dsc_das = client.get("/api/v1/drugs/dasatinib").json()
+    assert dsc_das["senolytic_status"]["senolytic_class"] == "peer_reviewed_senolytic"
+    sen_bal = client.get("/api/v1/organs/drug-balance", params={"senolytic_filter": "peer_reviewed", "limit": 30}).json()
+    assert sen_bal["matched"] == 12
+
+    mac_t = client.get("/api/v1/targets", params={"plasma": "multi_ancestry_clock", "limit": 50}).json()
+    assert mac_t["total"] == 29 and {"MAPT", "EFEMP1", "FGF21", "MMP9"} <= {r["symbol"] for r in mac_t["rows"]}
+    mapt_rc = client.get("/api/v1/targets/MAPT/risk-check", params={"action": "inhibit"}).json()
+    assert "Wang 2026" in (mapt_rc["blueprint"]["multi_ancestry_clock_note"] or "")
+
+    cmp_res = client.get("/api/v1/drugs/compare", params={"a": "rapamycin", "b": "metformin"})
+    assert cmp_res.status_code == 200
+    assert cmp_res.json()["combined_lincs_organs"]["organ_scores"]["muscle"] == -7
+    cmp_md = client.get("/api/v1/drugs/compare", params={"a": "dexamethasone", "b": "doxycycline", "format": "markdown"})
+    assert cmp_md.status_code == 200 and "# HALO Head-to-Head Human Drug Comparison" in cmp_md.text
+    assert client.get("/api/v1/drugs/compare", params={"a": "rapamycin", "b": "sirolimus"}).status_code == 422

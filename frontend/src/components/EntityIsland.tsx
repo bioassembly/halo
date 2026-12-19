@@ -1296,6 +1296,11 @@ export default function EntityIsland() {
                   <strong>Clonal hematopoiesis (CHIP, Kar 2022 N=200,453):</strong> {stressResult.blueprint.chip_note}
                 </p>
               )}
+              {stressResult.blueprint.multi_ancestry_clock_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#f0f9ff', borderColor: '#bae6fd', color: '#0c4a6e' }}>
+                  <strong>Multi-ancestry organ plasma clock (Wang 2026 N=48,393):</strong> {stressResult.blueprint.multi_ancestry_clock_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

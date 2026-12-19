@@ -264,6 +264,30 @@ Quantifies how HALO's orthogonal human safety, non-oncology trial precedence, bl
 | **ANAKINRA** | PHASE_4 (`high`) | n/a (not in L1000) | n/a | n/a | 113 FAERS | Not tested |
 | **CALCITRIOL** | PHASE_4 (`moderate`) | 6 rev / 2 agg (SASP -2) | neutral (IN -2) | BBB- | 93 FAERS | Not tested |
 
+### 6J. Experimental Senolytic Ground Truth (Smer-Barreto 2023) & Multi-Ancestry Organ Proteomic Clocks (Wang 2026, N=48,393)
+
+- **Experimental senolytic ground truth (Smer-Barreto et al., *Nature Communications* 2023, DOI `10.1038/s41467-023-39120-1`, Zenodo `10.5281/zenodo.7870357`, CC BY 4.0):** **280** HALO compounds matched against the 2,523-compound screening corpus: **13** peer-reviewed experimental senolytics (`Dasatinib`, `Quercetin`, `Navitoclax`, `Venetoclax`, `ABT-737`, `Fisetin`, `Curcumin`, `Luteolin`, `Panobinostat`, `Geldanamycin`, `Tanespimycin`, `Alvespimycin`, `Rotenone`), **8** patent-claimed senolytics (`US 2020/0121620`), and **259** screened background negatives.
+- **Peer-reviewed vs. patent-claim translational divergence (within NIH LINCS L1000):** Peer-reviewed senolytics (**n=5**) average **+0.60** SenMayo SASP net suppression, **4.40** reversed organs, and **0/5 (0%)** MetaMEx muscle disuse mimetics, whereas patent-claimed senolytics (**n=2**) average **+3.00** SASP, **1.50** aggravated organs, and **0/2** FDA boxed/withdrawn warnings.
+
+| Smer-Barreto 2023 senolytic tier (in LINCS L1000) | n | Mean SASP net | Mean organs rev / agg | MetaMEx disuse mimetics | FDA boxed / withdrawn |
+|---|---:|---:|---|---:|---:|
+| **Peer-reviewed experimental senolytics** | 5 | +0.60 | 4.40 / 1.40 | 0/5 | 0/5 |
+| **Patent-claimed senolytics (US 2020/0121620)** | 2 | +3.00 | 4.50 / 1.50 | 0/2 | 0/2 |
+| **Experimentally screened negatives** | 82 | +0.02 | 3.56 / 0.89 | 9/82 | 26/82 |
+
+- **Multi-ancestry organ proteomic clocks (Wang et al., *Nature Aging* 2026, DOI `10.1038/s43587-025-01016-8`, N=48,393 across UKB Europe, CKB East Asia, and NHS US, CC BY 4.0):** **284** HALO plasma proteins mapped across 3 continents, identifying **29** multi-ancestry aging clock proteins (**15** organ-specific across Brain, Artery, Liver, Immune, and Intestine, adding 10 new organ markers beyond Oh 2023 including `MAPT`, `GRIK2`, `SYT1`, `EFEMP1`, `ELN`, `MCAM`, `FGF21`, `IL24`, and `RBP2`, plus **19** proteins with UKB/CKB/NHS PC1 organ-aging axis weights).
+
+| Multi-ancestry organ clock protein | Clock organ(s) | UKB |PC1| | CKB |PC1| | NHS |PC1| | New beyond Oh 2023 organ clock |
+|---|---|---:|---:|---:|---|
+| **EFEMP1** | Artery | 0.33 | 0.34 | 0.29 | Yes (new) |
+| **RBP2** | Intestine | 0.32 | 0.30 | 0.37 | Yes (new) |
+| **ELN** | Artery | 0.30 | 0.27 | 0.26 | Yes (new) |
+| **MCAM** | Artery | 0.30 | 0.31 | 0.23 | Yes (new) |
+| **MAPK9** | Brain | 0.17 | 0.07 | 0.05 | No (shared) |
+| **SYT1** | Brain | 0.11 | 0.18 | 0.16 | Yes (new) |
+| **FGF21** | Liver | 0.10 | 0.06 | 0.06 | Yes (new) |
+| **MMP9** | Immune | 0.10 | 0.10 | 0.14 | No (shared) |
+
 ## Reproducing This Report
 
 ```bash

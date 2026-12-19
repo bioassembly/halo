@@ -7,7 +7,7 @@ import json
 import urllib.request
 from pathlib import Path
 
-from halo_aging.drug_scorecard import build_drug_scorecard
+from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from halo_aging.stress_test import stress_test_target
 
@@ -79,6 +79,7 @@ class HaloClient:
         aging_wave: str = "",
         centenarian: str = "",
         chip: str = "",
+        plasma: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -230,6 +231,20 @@ class HaloClient:
                 continue
             if chip == "germline_prioritized" and not (ch.get("magma_gw_sig") or ch.get("st31_prioritized")):
                 continue
+            pb = prof.get("plasma_biomarker") or {}
+            mac = prof.get("multi_ancestry_clock") or {}
+            if plasma == "any" and not pb:
+                continue
+            if plasma == "increases" and pb.get("direction") != "increases":
+                continue
+            if plasma == "decreases" and pb.get("direction") != "decreases":
+                continue
+            if plasma == "organ_clock" and not pb.get("organ_clock"):
+                continue
+            if plasma == "protage" and not pb.get("protage"):
+                continue
+            if plasma == "multi_ancestry_clock" and not (mac.get("in_organ_clock") or mac.get("in_organismal_clock")):
+                continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
         return out
@@ -249,6 +264,7 @@ class HaloClient:
         exclude_high_risk: bool = False,
         exclude_boxed_or_withdrawn: bool = False,
         bbb_filter: str = "",
+        senolytic_filter: str = "",
         limit: int = 30,
     ) -> dict:
         """Audit LINCS L1000 cross-organ aging trade-offs or solve for organ-balancing partners."""
@@ -262,6 +278,7 @@ class HaloClient:
             exclude_high_risk=exclude_high_risk,
             exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
             bbb_filter=bbb_filter,
+            senolytic_filter=senolytic_filter,
             limit=limit,
         )
 
@@ -287,3 +304,7 @@ class HaloClient:
     def drug_scorecard(self, compound: str) -> dict:
         """Build a unified human translational scorecard and Markdown dossier for any HALO compound."""
         return build_drug_scorecard(self.cross_source(), compound)
+
+    def compare_drugs(self, compound_a: str, compound_b: str) -> dict:
+        """Compare any two HALO compounds head-to-head with 3-pillar safety and combined organ balance."""
+        return compare_drugs(self.cross_source(), compound_a, compound_b)

@@ -351,6 +351,9 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.chip_note) {
       lines.push(`- **Clonal hematopoiesis guard (Kar 2022 UKB N=200,453):** ${bp.chip_note}`);
     }
+    if (bp.multi_ancestry_clock_note) {
+      lines.push(`- **Multi-ancestry organ plasma clock (Wang 2026 N=48,393):** ${bp.multi_ancestry_clock_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,

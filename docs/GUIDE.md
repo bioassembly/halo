@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 37 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Li 2025 single-cell immune aging clocks (5 human lineages), Shen 2024 Age ~44 & ~60 nonlinear aging waves, SWISS100 human centenarian plasma proteomics, Kar 2022 UK Biobank clonal hematopoiesis (CHIP) drivers, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 39 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, Smer-Barreto 2023 experimental senolytic ground truth, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Li 2025 single-cell immune aging clocks (5 human lineages), Shen 2024 Age ~44 & ~60 nonlinear aging waves, SWISS100 human centenarian plasma proteomics, Wang 2026 multi-ancestry organ proteomic clocks (N=48,393), Kar 2022 UK Biobank clonal hematopoiesis (CHIP) drivers, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
 
 ---
 
@@ -145,7 +145,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 37 data sources in plain English
+## 4. All 39 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -194,6 +194,8 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | SenePy In-Vivo Human Single-Cell Senescence (Sanborn 2025) | 876 | 45 primary in-vivo human organ cell-type senescence signatures (72 Universal Human SenePy genes, 178 human hippocampus senescent, 592 multi-tissue). |
 | B3DB Blood-Brain Barrier Permeability (Meng 2021) | 285 | Experimental BBB+/BBB- classification and numerical logBB across HALO clinical, SIGNOR, LINCS L1000, and DrugAge drugs separating CNS-penetrant brain candidates from peripherally restricted CNS-sparing compounds. |
 | Clonal Hematopoiesis CHIP Guard (Kar 2022 UKB N=200,453) | 29 | Somatic CHIP driver carrier counts and median VAF (16 HALO genes including DNMT3A, PPM1D, TP53, ATM, SRSF2, JAK2) plus prioritized germline CHIP susceptibility loci (TERT, ATM, PARP1, CCND3) flagging clone-expansion risk in older trial participants. |
+| Experimental Senolytic Ground Truth (Smer-Barreto 2023) | 280 | Experimental senolytic screening corpus separating 13 peer-reviewed senolytics, 8 patent-claimed senolytics, and 259 tested background negatives across HALO drug registries. |
+| Multi-Ancestry Organ Proteomic Clocks (Wang 2026 N=48,393) | 284 | Multi-ancestry organ plasma aging clocks across UK Biobank, China Kadoorie Biobank, and Nurses' Health Study (29 clock proteins including 15 organ-specific and 19 three-continent PC1 loadings). |
 | Open Targets Age-Related Disease Proxies (26.09) | 1,155 | Strictly human genetic and clinical trial links across 559 genes and 12 major age-related diseases. |
 | Open Targets / GTEx Organ Expression (26.09) | 1,058 | Adult human baseline median TPM across 10 aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin). |
 | Human Protein Atlas Single-Cell (26.0) | 1,058 | Single-cell expression across 155 primary human cell types, Tau specificity, and toxicity-sensitive cell baselines. |
@@ -246,4 +248,4 @@ halo-aging table human-aging-transcriptomics --limit 10
 
 ### AI agents (`halo-mcp`)
 
-Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 17 read-only JSON-RPC tools (including `halo.stress_test`, `halo.organ_drug_balance`, `halo.optimize_regimen`, and `halo.drug_scorecard`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.
+Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 18 read-only JSON-RPC tools (including `halo.stress_test`, `halo.organ_drug_balance`, `halo.optimize_regimen`, `halo.drug_scorecard`, and `halo.compare_drugs`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.

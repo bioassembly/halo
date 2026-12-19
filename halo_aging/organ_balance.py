@@ -153,12 +153,14 @@ def organ_drug_balance(
     exclude_high_risk: bool = False,
     exclude_boxed_or_withdrawn: bool = False,
     bbb_filter: str = "",
+    senolytic_filter: str = "",
     limit: int = 30,
 ) -> dict:
     """Audit LINCS L1000 cross-organ aging trade-offs and solve for organ-balancing partners."""
     lincs_map = payload.get("lincs_l1000_drugs") or {}
     pv_map = payload.get("drug_pharmacovigilance") or {}
     bbb_map = payload.get("drug_bbb") or {}
+    sen_map = payload.get("drug_senolytics") or {}
     meta_map = _compound_meta_map(payload)
     pv_syns = {"sirolimus": "rapamycin", "rapamycin": "sirolimus", "acetylsalicylic acid": "aspirin", "aspirin": "acetylsalicylic acid"}
 
@@ -172,6 +174,12 @@ def organ_drug_balance(
         for cand in [key, *alts, canonical_key(lincs_nm), pv_syns.get(key, "")]:
             if cand and cand in bbb_map:
                 return bbb_map[cand]
+        return None
+
+    def _find_sen(key: str, alts: list[str], lincs_nm: str) -> dict | None:
+        for cand in [key, *alts, canonical_key(lincs_nm), pv_syns.get(key, "")]:
+            if cand and cand in sen_map:
+                return sen_map[cand]
         return None
 
     lookup: dict[str, str] = {}
@@ -198,6 +206,7 @@ def organ_drug_balance(
         is_clin = "clinical" in (rec.get("catalog_sources") or ())
         pv_rec = _find_pv(key, list(rec.get("alt_keys") or ()), rec["lincs_name"])
         bbb_rec = _find_bbb(key, list(rec.get("alt_keys") or ()), rec["lincs_name"])
+        sen_rec = _find_sen(key, list(rec.get("alt_keys") or ()), rec["lincs_name"])
         risk = m["safety_risk"] if m else "low"
         flags = list(m["safety_flags"]) if m else []
         if pv_rec and pv_rec.get("withdrawn"):
@@ -248,6 +257,15 @@ def organ_drug_balance(
                 if bbb_rec
                 else None
             ),
+            "senolytic": (
+                {
+                    "senolytic_class": sen_rec["senolytic_class"],
+                    "is_senolytic": bool(sen_rec["is_senolytic"]),
+                    "evidence_source": sen_rec.get("evidence_source") or "",
+                }
+                if sen_rec
+                else None
+            ),
             "exercise_concordance": rec.get("exercise_concordance"),
             "_faers_set": faers_set,
             "_pk_set": pk_set,
@@ -280,6 +298,8 @@ def organ_drug_balance(
         ),
         "bbb_plus": sum(1 for r in all_rows if (r.get("bbb") or {}).get("bbb_class") == "BBB+"),
         "bbb_minus": sum(1 for r in all_rows if (r.get("bbb") or {}).get("bbb_class") == "BBB-"),
+        "senolytics_peer_reviewed": sum(1 for r in all_rows if (r.get("senolytic") or {}).get("senolytic_class") == "peer_reviewed_senolytic"),
+        "senolytics_patent": sum(1 for r in all_rows if (r.get("senolytic") or {}).get("senolytic_class") == "patent_claim_senolytic"),
     }
 
     def _public_row(r: dict) -> dict:
@@ -389,6 +409,13 @@ def organ_drug_balance(
         if exclude_boxed_or_withdrawn and r["pv"] and (r["pv"]["withdrawn"] or r["pv"]["black_box_warning"]):
             continue
         if bbb_filter in ("BBB+", "BBB-") and (r.get("bbb") or {}).get("bbb_class") != bbb_filter:
+            continue
+        scls = (r.get("senolytic") or {}).get("senolytic_class")
+        if senolytic_filter == "peer_reviewed" and scls != "peer_reviewed_senolytic":
+            continue
+        if senolytic_filter == "any_senolytic" and scls not in ("peer_reviewed_senolytic", "patent_claim_senolytic"):
+            continue
+        if senolytic_filter == "negative" and scls != "screened_negative":
             continue
         if organ_norm and r["organ_scores"].get(organ_norm, 0) < 2:
             continue

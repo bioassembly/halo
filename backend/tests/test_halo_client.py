@@ -142,3 +142,15 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert cli_main(["--data-dir", str(out), "drug", "doxycycline", "--markdown"]) == 0
     drug_md = capsys.readouterr().out
     assert "# HALO Human Translational Drug Dossier:" in drug_md and "BBB- brain access barrier" in drug_md
+
+    assert "drug_senolytic_ground_truth" in client.sources()
+    assert "multi_ancestry_organ_clocks" in client.sources()
+    assert len(client.table("drug-senolytic-ground-truth")) == 280
+    assert len(client.table("multi-ancestry-organ-clocks")) == 284
+    assert len(client.query_targets(plasma="multi_ancestry_clock")) == 29
+    cmp = client.compare_drugs("rapamycin", "metformin")
+    assert cmp["interaction_audit"]["interaction_risk"] == "high"
+    assert cmp["combined_lincs_organs"]["organ_scores"]["muscle"] == -7
+    assert cli_main(["--data-dir", str(out), "drug-compare", "dexamethasone", "doxycycline", "--markdown"]) == 0
+    cmp_md = capsys.readouterr().out
+    assert "# HALO Head-to-Head Human Drug Comparison:" in cmp_md

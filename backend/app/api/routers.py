@@ -31,7 +31,7 @@ from backend.app.services.cross_source import (
     screen_compounds,
     stress_test_target,
 )
-from halo_aging.drug_scorecard import build_drug_scorecard
+from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
 from backend.app.services.normalizer import add_entity_aliases
@@ -386,6 +386,7 @@ def get_organ_drug_balance(
     exclude_high_risk: bool = False,
     exclude_boxed_or_withdrawn: bool = False,
     bbb_filter: str = "",
+    senolytic_filter: str = "",
     limit: int = Query(30, ge=1, le=200),
 ):
     payload, _ = cached_cross_source(DB)
@@ -400,6 +401,7 @@ def get_organ_drug_balance(
             exclude_high_risk=exclude_high_risk,
             exclude_boxed_or_withdrawn=exclude_boxed_or_withdrawn,
             bbb_filter=bbb_filter,
+            senolytic_filter=senolytic_filter,
             limit=limit,
         )
     except LookupError as exc:
@@ -428,6 +430,30 @@ def get_optimal_regimens(
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@drugs_rt.get("/compare")
+def get_drug_comparison(
+    a: str = Query(..., min_length=1),
+    b: str = Query(..., min_length=1),
+    format: Literal["json", "markdown"] = "json",
+):
+    payload, _ = cached_cross_source(DB)
+    try:
+        comp = compare_drugs(payload, a, b)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if format == "markdown":
+        slug_a = comp["drug_a"]["compound_key"].replace(" ", "-")
+        slug_b = comp["drug_b"]["compound_key"].replace(" ", "-")
+        return Response(
+            content=comp["markdown"],
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="halo-drug-compare-{slug_a}-vs-{slug_b}.md"'},
+        )
+    return comp
 
 
 @drugs_rt.get("/{compound}")
