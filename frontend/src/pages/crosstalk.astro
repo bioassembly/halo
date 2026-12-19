@@ -11,9 +11,10 @@ import { isPages, sitePath } from '../lib/site';
 </BaseLayout>
 
 <style>
-  .crosstalk-page :global(.ct-tabs) { display: flex; flex-wrap: wrap; gap: 4px 18px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
-  .crosstalk-page :global(.ct-tabs button) { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 2px; color: var(--subtle); }
-  .crosstalk-page :global(.ct-tabs button[aria-pressed="true"]) { color: var(--link); border-color: var(--link); font-weight: 700; }
+  .crosstalk-page :global(.ct-tabs) { display: flex; flex-wrap: wrap; gap: 4px 22px; border-bottom: 1px solid var(--line); margin: 12px 0 18px; }
+  .crosstalk-page :global(.ct-tabs button) { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 2px; font-size: .92rem; font-weight: 500; color: var(--subtle); }
+  .crosstalk-page :global(.ct-tabs button:hover) { color: var(--ink); background: transparent; }
+  .crosstalk-page :global(.ct-tabs button[aria-pressed="true"]) { color: var(--link); border-color: var(--link); font-weight: 600; }
   .crosstalk-page :global(.matrix-head) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; margin-bottom: 12px; }
   .crosstalk-page :global(.matrix-head h2) { margin: 0 0 4px; }
   .crosstalk-page :global(.matrix-head p) { margin: 0; color: var(--subtle); max-width: 72ch; }
@@ -43,22 +44,22 @@ import { isPages, sitePath } from '../lib/site';
   .crosstalk-page :global(.matrix-table tbody th) { background: var(--wash); text-align: left; padding: 5px 8px; white-space: nowrap; font-weight: 600; }
   .crosstalk-page :global(.matrix-corner) { text-align: left !important; min-width: 118px; }
   .crosstalk-page :global(.matrix-btn) {
-    width: 100%; min-width: 44px; min-height: 30px; padding: 2px 4px; border: 0; border-radius: 2px;
-    font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    width: 100%; min-width: 44px; min-height: 30px; padding: 2px 4px; border: 0; border-radius: 3px;
+    font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums;
   }
-  .crosstalk-page :global(.selected-cell) { outline: 2px solid #18334b; outline-offset: -2px; }
+  .crosstalk-page :global(.selected-cell) { outline: 2px solid var(--ink); outline-offset: -2px; }
   .crosstalk-page :global(.diag-cell) { display: block; width: 100%; height: 28px; background: #eef3f5; }
-  .crosstalk-page :global(.cell-inspector) { margin-top: 16px; padding: 14px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px; }
-  .crosstalk-page :global(.cell-inspector h3) { margin: 0 0 6px; }
-  .crosstalk-page :global(.ct-filters) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 12px; background: var(--wash); border: 1px solid var(--line); border-radius: 3px; font-size: .88rem; }
-  .crosstalk-page :global(.ct-filters label) { display: inline-flex; align-items: center; gap: 6px; }
-  .crosstalk-page :global(.ct-bar) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 12px 0; }
-  .crosstalk-page :global(.ct-bar p) { margin: 0; }
-  .crosstalk-page :global(.ct-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .9rem; }
-  .crosstalk-page :global(.pol-tag) { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: .74rem; font-weight: 700; text-transform: uppercase; }
-  .crosstalk-page :global(.pol-inhibits), .crosstalk-page :global(.loop-negative) { background: #fdecec; color: #991b1b; }
-  .crosstalk-page :global(.pol-activates), .crosstalk-page :global(.loop-positive) { background: #e8f7ee; color: #166534; }
-  .crosstalk-page :global(.pol-mixed), .crosstalk-page :global(.loop-ambiguous) { background: #f8e8fb; color: #86198f; }
+  .crosstalk-page :global(.cell-inspector) { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .crosstalk-page :global(.cell-inspector h3) { margin: 0 0 6px; font-size: 1.06rem; }
+  .crosstalk-page :global(.ct-filters) { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; padding: 0 0 14px; border-bottom: 1px solid var(--line); font-size: .84rem; }
+  .crosstalk-page :global(.ct-filters label) { display: inline-flex; align-items: center; gap: 6px; color: var(--subtle); font-weight: 500; }
+  .crosstalk-page :global(.ct-bar) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 14px 0 10px; }
+  .crosstalk-page :global(.ct-bar p) { margin: 0; font-size: .9rem; }
+  .crosstalk-page :global(.ct-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: .86rem; }
+  .crosstalk-page :global(.pol-tag) { display: inline-block; font-size: .8rem; font-weight: 600; text-transform: capitalize; }
+  .crosstalk-page :global(.pol-inhibits), .crosstalk-page :global(.loop-negative) { color: #991b1b; }
+  .crosstalk-page :global(.pol-activates), .crosstalk-page :global(.loop-positive) { color: #166534; }
+  .crosstalk-page :global(.pol-mixed), .crosstalk-page :global(.loop-ambiguous) { color: #86198f; }
   .crosstalk-page :global(.step-activates) { color: #166534; }
   .crosstalk-page :global(.step-inhibits) { color: #991b1b; }
   .crosstalk-page :global(.step-mixed) { color: #86198f; }

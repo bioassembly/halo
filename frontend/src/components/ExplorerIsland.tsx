@@ -72,7 +72,7 @@ export default function ExplorerIsland() {
   return <>
     <form className="lookup" onSubmit={e => { e.preventDefault(); browse({ query: input.trim(), page: 1 }); }}>
       <label htmlFor="lookup">Gene symbol, name or NCBI Gene ID</label>
-      <div><input id="lookup" type="search" disabled={!ready} value={input} onChange={e => setInput(e.target.value)} /><button disabled={!ready}>Find genes</button></div>
+      <div><input id="lookup" type="search" disabled={!ready} value={input} onChange={e => setInput(e.target.value)} /><button className="btn-primary" disabled={!ready}>Find genes</button></div>
     </form>
     {(listError || detailError) && <p role="alert">{listError || detailError}</p>}
     {!listError && !result && <p role="status">Loading genes…</p>}

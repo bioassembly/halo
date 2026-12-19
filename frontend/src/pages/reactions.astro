@@ -15,8 +15,9 @@ import { figures, release } from '../data/reactome-figures.json';
     <a href={isPages ? sitePath('data/switchpoint-reactions.tsv') : sitePath('api/v1/export/cross-source/switchpoint-reactions.tsv')} download="switchpoint-reactions.tsv">Opposing senescence reactions (TSV)</a></p>
 </BaseLayout>
 <style is:global>
-  .search-modes { display: flex; gap: 16px; border-bottom: 1px solid var(--line); }
-  .search-modes button { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 0; }
+  .search-modes { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .search-modes button { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 2px; font-size: .9rem; font-weight: 500; color: var(--subtle); }
+  .search-modes button:hover { color: var(--ink); background: transparent; }
   .search-modes button[aria-pressed="true"] { color: var(--link); border-color: var(--link); font-weight: 600; }
   .reaction-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 16px 0 10px; }
   .reaction-form label { display: grid; gap: 3px; font-weight: 600; }

@@ -69,7 +69,7 @@ export default function SearchIsland() {
       <label htmlFor="query">Gene or research question</label>
       <div><input id="query" type="search" value={query} placeholder="Gene symbol, gene pair or question" onChange={e => setQuery(e.target.value)}
         maxLength={1000} disabled={!ready} required />
-        <button disabled={!ready || loading || !query.trim()}>Search</button></div>
+        <button className="btn-primary" disabled={!ready || loading || !query.trim()}>Search</button></div>
     </form>
     <div className="search-examples" aria-label="Example searches">
       {examples.map(example => <button type="button" key={example} disabled={!ready || loading} onClick={() => {

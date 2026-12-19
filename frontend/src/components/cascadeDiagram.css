@@ -254,65 +254,46 @@
 }
 
 .safety-audit-card {
-  margin: 14px 0;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
+  margin: 16px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .safety-audit-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px 12px;
-  margin-bottom: 10px;
+  gap: 8px 14px;
+  margin-bottom: 12px;
 }
 
 .safety-audit-head h3 {
   margin: 0;
-  font-size: 1.04rem;
+  font-size: 1.06rem;
 }
 
 .audit-pill {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: .8rem;
+  font-size: .88rem;
   font-weight: 700;
-  letter-spacing: .01em;
 }
 
-.audit-clear {
-  background: #ecfdf3;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
-
-.audit-caution {
-  background: #fff7ed;
-  color: #9a3412;
-  border: 1px solid #fed7aa;
-}
-
-.audit-high_risk {
-  background: #fef2f2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
-}
+.audit-clear { color: #166534; }
+.audit-caution { color: #9a3412; }
+.audit-high_risk { color: #991b1b; }
 
 .audit-notes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px 16px;
-  margin-bottom: 14px;
+  gap: 14px 24px;
+  margin-bottom: 16px;
 }
 
 .audit-notes-col {
-  padding: 10px 12px;
-  border-radius: 4px;
-  border: 1px solid var(--line);
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--line);
 }
 
 .audit-notes-col h4 {
@@ -320,29 +301,17 @@
   font-size: .86rem;
 }
 
-.audit-warnings {
-  background: #fff8f8;
-  border-color: #f4d3d3;
-}
+.audit-warnings { border-left-color: #d9a1a1; }
+.audit-warnings h4 { color: #991b1b; }
 
-.audit-warnings h4 {
-  color: #991b1b;
-}
-
-.audit-strengths {
-  background: #f5fbf7;
-  border-color: #cde8d5;
-}
-
-.audit-strengths h4 {
-  color: #166534;
-}
+.audit-strengths { border-left-color: #a9d5b8; }
+.audit-strengths h4 { color: #166534; }
 
 .audit-body-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 14px 20px;
-  margin-bottom: 12px;
+  gap: 16px 24px;
+  margin-bottom: 14px;
 }
 
 .audit-body-grid h4,
@@ -358,37 +327,21 @@
 
 .audit-sev {
   display: inline-block;
-  padding: 1px 6px;
-  border-radius: 3px;
-  font-size: .74rem;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: .82rem;
+  font-weight: 600;
+  text-transform: capitalize;
 }
 
-.audit-sev-low {
-  background: #ecfdf3;
-  color: #166534;
-}
-
-.audit-sev-moderate {
-  background: #fff7ed;
-  color: #9a3412;
-}
-
-.audit-sev-high {
-  background: #fef2f2;
-  color: #991b1b;
-}
+.audit-sev-low { color: #166534; }
+.audit-sev-moderate { color: #9a3412; }
+.audit-sev-high { color: #991b1b; }
 
 .audit-overlap-badge {
   display: inline-block;
-  margin-left: 5px;
-  padding: 1px 6px;
-  border-radius: 3px;
-  font-size: .72rem;
-  font-weight: 700;
-  background: #991b1b;
-  color: #fff;
+  margin-left: 6px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: #991b1b;
 }
 
 .audit-dl {
@@ -397,7 +350,7 @@
 }
 
 .audit-dl dt {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   margin-top: 8px;
 }
@@ -412,15 +365,15 @@
 }
 
 .audit-pd-section {
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 
 .audit-pd-group {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
+  align-items: baseline;
+  gap: 4px 8px;
   margin-top: 6px;
   font-size: .84rem;
 }
@@ -435,33 +388,24 @@
 }
 
 .audit-chip-row {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 2px 8px;
 }
 
 .audit-chip {
   display: inline-block;
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-size: .78rem;
-  border: 1px solid var(--line);
+  font-size: .82rem;
+  color: var(--ink);
 }
+.audit-chip:not(:last-child)::after { content: ","; }
 
-.audit-chip-plasma {
-  background: #f0f9ff;
-  border-color: #bae6fd;
-  color: #0c4a6e;
-}
-
+.audit-chip-plasma,
 .audit-chip-dnam {
-  background: #f5f3ff;
-  border-color: #ddd6fe;
-  color: #4c1d95;
+  color: var(--ink);
 }
 
 .audit-chip-more {
-  font-size: .78rem;
+  font-size: .8rem;
   color: var(--subtle);
-  align-self: center;
 }

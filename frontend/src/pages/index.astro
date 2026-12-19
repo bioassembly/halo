@@ -82,11 +82,12 @@ for (const pathway of diagrams.pathways) {
 </BaseLayout>
 
 <style>
-  .map-notes { border-top: 1px solid var(--line); margin: 28px 0 0; padding-top: 20px; max-width: 1080px; }
+  .map-notes { border-top: 1px solid var(--line); margin: 32px 0 0; padding-top: 22px; max-width: 1120px; }
+  .map-notes > h2 { margin: 0 0 10px; }
   .map-notes > p { max-width: 76ch; }
   .source-list {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px;
-    margin: 8px 0 12px; padding-left: 18px; font-size: .9rem; color: var(--subtle);
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 32px;
+    margin: 10px 0 14px; padding-left: 18px; font-size: .88rem; color: var(--subtle); line-height: 1.5;
   }
   .source-list a { font-weight: 600; }
   .source-more { margin: 0 0 18px; font-size: .88rem; }
@@ -110,7 +111,7 @@ for (const pathway of diagrams.pathways) {
     .home-map :global(.pathway-directory th), .home-map :global(.pathway-directory td) { padding: 5px; overflow-wrap: anywhere; }
   }
   .home-map :global(.diagram-links) { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 10px 14px; font-size: .92rem; }
-  .home-map :global(.pathway-panel) { border: 1px solid var(--line); border-radius: 3px; overflow: hidden; background: white; }
+  .home-map :global(.pathway-panel) { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff; }
   .home-map :global(.pathway-toolbar) { display: flex; align-items: center; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .home-map :global(.pathway-toolbar h2) { margin: 0 0 5px; font-size: 1.2rem; }
   .home-map :global(.pathway-toolbar p) { margin: 0; color: var(--subtle); font-size: .9rem; }
@@ -153,21 +154,21 @@ for (const pathway of diagrams.pathways) {
     overflow: clip;
     color: var(--ink);
     border: 1px solid var(--line);
-    border-radius: 3px;
-    background: white;
+    border-radius: var(--radius);
+    background: #fff;
   }
   .home-map :global(.graph-toolbar) {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-    gap: 10px 22px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+    gap: 8px 20px; padding: 10px 16px; border-bottom: 1px solid var(--line);
   }
-  .home-map :global(.map-find) { flex: 1 1 370px; min-width: 0; max-width: 490px; position: relative; z-index: 2; }
+  .home-map :global(.map-find) { flex: 1 1 340px; min-width: 0; max-width: 460px; position: relative; z-index: 2; }
   .home-map :global(.map-find form) { display: flex; min-width: 0; gap: 8px; }
-  .home-map :global(.map-find input) { min-width: 0; flex: 1; padding: 8px 11px; }
+  .home-map :global(.map-find input) { min-width: 0; flex: 1; padding: 6px 11px; }
   .home-map :global(.map-find input::placeholder), .home-map :global(.connection-filter input::placeholder) { color: var(--subtle); font-size: .88rem; }
   .home-map :global(.map-find form button) {
-    color: var(--link); background: var(--selection); font-weight: 600; white-space: nowrap;
+    color: #fff; background: var(--link); border-color: var(--link); font-weight: 600; white-space: nowrap; padding-inline: 14px;
   }
-  .home-map :global(.map-find form button:hover:not(:disabled)) { border-color: var(--focus); }
+  .home-map :global(.map-find form button:hover:not(:disabled)) { background: var(--link-hover); border-color: var(--link-hover); }
   .home-map :global(.map-matches) {
     position: absolute; top: calc(100% + 6px); width: 100%; padding: 6px;
     background: white; border: 1px solid var(--line); border-radius: 3px;
@@ -207,11 +208,11 @@ for (const pathway of diagrams.pathways) {
   .home-map :global(.inspector-causal small) { display: block; color: var(--subtle); font-size: .78rem; }
   .home-map :global(.causal-subhead) { font-weight: 600; color: var(--ink); margin: 8px 0 4px; font-size: .82rem; }
   .home-map :global(.inline-gene-btn) { padding: 0 3px; border: 0; background: transparent; color: var(--link); font-weight: 600; text-decoration: underline; }
-  .home-map :global(.pol-tag) { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
-  .home-map :global(.pol-inhibits) { background: #fdecec; color: #991b1b; }
-  .home-map :global(.pol-activates) { background: #e8f7ee; color: #166534; }
-  .home-map :global(.pol-mixed) { background: #f8e8fb; color: #86198f; }
-  .home-map :global(.pol-unknown) { background: #eef2f5; color: #475569; }
+  .home-map :global(.pol-tag) { display: inline-block; font-size: .78rem; font-weight: 600; text-transform: capitalize; }
+  .home-map :global(.pol-inhibits) { color: #991b1b; }
+  .home-map :global(.pol-activates) { color: #166534; }
+  .home-map :global(.pol-mixed) { color: #86198f; }
+  .home-map :global(.pol-unknown) { color: var(--subtle); }
   .home-map :global(.inspector-hero) {
     background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 13px; margin-bottom: 10px;
   }

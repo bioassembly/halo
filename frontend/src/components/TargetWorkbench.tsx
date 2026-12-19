@@ -33,6 +33,22 @@ function formatStage(stage: string | null | undefined) {
   return stage.replaceAll('_', ' ').replace(/^PHASE/i, 'Phase');
 }
 
+function formatScopeLabel(scope: string | null | undefined) {
+  if (!scope) return '';
+  const map: Record<string, string> = {
+    non_oncology_approved: 'Non-oncology approved',
+    non_oncology_clinical: 'Non-oncology clinical',
+    oncology_only: 'Oncology-only',
+    unspecified_clinical: 'Clinical (unspecified)',
+    preclinical: 'Preclinical',
+  };
+  return map[scope] ?? scope.replaceAll('_', ' ');
+}
+
+function capFirst(s: string) {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
 interface FilterState {
   q: string;
   longevitymap: '' | 'any' | 'significant';
@@ -1004,7 +1020,7 @@ export default function TargetWorkbench() {
                     <tr key={r.id}>
                       <th scope="row">
                         <a href={entityPath(r.id, 'risk-check')}>{r.symbol}</a>
-                        <small>{r.indication_scope.replaceAll('_', ' ')}</small>
+                        <small>{formatScopeLabel(r.indication_scope)}</small>
                       </th>
                       <td>
                         <span className={`td-stress-pill td-stress-${r.verdict}`}>
@@ -1059,7 +1075,7 @@ export default function TargetWorkbench() {
                     <tr key={r.id}>
                       <th scope="row">
                         <a href={entityPath(r.id, 'risk-check')}>{r.symbol}</a>
-                        <small>{r.indication_scope.replaceAll('_', ' ')}</small>
+                        <small>{formatScopeLabel(r.indication_scope)}</small>
                       </th>
                       <td>
                         <span className={`td-stress-pill td-stress-${r.verdict}`}>
@@ -1621,7 +1637,7 @@ export default function TargetWorkbench() {
               </small>
             </td>
             <td>
-              <span>{row.tissue_expression?.top_organ ? `${row.tissue_expression.top_organ} (${row.tissue_expression.breadth.replaceAll('_', ' ')})` : 'n/a'}</span>
+              <span>{row.tissue_expression?.top_organ ? `${capFirst(row.tissue_expression.top_organ)} (${row.tissue_expression.breadth.replaceAll('_', ' ')})` : 'n/a'}</span>
               <small>{row.mouse_ko ? `Mouse KO: ${row.mouse_ko.developmental_lethal ? 'lethal' : 'viable'}` : 'No mouse KO'}</small>
             </td>
             <td>

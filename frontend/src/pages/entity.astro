@@ -8,23 +8,24 @@ import EntityIsland from '../components/EntityIsland.tsx';
 </BaseLayout>
 
 <style>
-  .entity-page :global(.entity-header) { padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+  .entity-page :global(.entity-header) { padding: 4px 0 16px; border-bottom: 1px solid var(--line); }
   .entity-page :global(.entity-title-row) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
-  .entity-page :global(.entity-title-row h1) { margin: 0; font-size: 1.8rem; }
-  .entity-page :global(.entity-subtitle) { margin: 4px 0 0; color: var(--subtle); font-size: .95rem; }
-  .entity-page :global(.entity-badges) { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
-  .entity-page :global(.e-badge) {
-    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
-    font-size: .78rem; font-weight: 600; background: var(--wash); border: 1px solid var(--line); color: var(--ink);
+  .entity-page :global(.entity-title-row h1) { margin: 0; font-size: 1.75rem; }
+  .entity-page :global(.entity-subtitle) { margin: 4px 0 0; color: var(--subtle); font-size: .94rem; }
+  .entity-page :global(.entity-badges) {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px;
+    margin: 12px 0 0; padding: 9px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: .85rem; color: var(--subtle);
   }
-  .entity-page :global(.e-badge.approved) { background: #eaf7ef; border-color: #bfe4cc; color: #166534; }
-  .entity-page :global(.e-badge.clinical) { background: #edf3fe; border-color: #c5d9fc; color: #1d4ed8; }
-  .entity-page :global(.e-badge.caution) { background: #fef3eb; border-color: #f4cfb4; color: #9a3412; }
-  .entity-page :global(.e-badge.model) { background: #f6f4fa; border-color: #dcd4ea; color: #4c3b6e; }
-  .entity-page :global(.entity-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 0; font-size: .88rem; }
-  .entity-page :global(.entity-actions button) { padding: 5px 11px; font-size: .85rem; }
-  .entity-page :global(.entity-secondary-links) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 10px 0 0; font-size: .86rem; color: var(--subtle); }
-  .entity-page :global(.entity-meta-row) { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 12px 0 0; font-size: .86rem; }
+  .entity-page :global(.e-badge) { display: inline-flex; align-items: center; color: var(--ink); font-weight: 500; }
+  .entity-page :global(.e-badge.approved) { color: #166534; font-weight: 600; }
+  .entity-page :global(.e-badge.clinical) { color: var(--link); font-weight: 600; }
+  .entity-page :global(.e-badge.caution) { color: #9a3412; font-weight: 600; }
+  .entity-page :global(.e-badge.model) { color: var(--subtle); }
+  .entity-page :global(.entity-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; font-size: .86rem; }
+  .entity-page :global(.entity-actions button) { padding: 5px 11px; font-size: .84rem; min-height: 32px; }
+  .entity-page :global(.entity-secondary-links) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 8px 0 0; font-size: .84rem; color: var(--subtle); }
+  .entity-page :global(.entity-meta-row) { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 0; font-size: .84rem; }
   .entity-page :global(.entity-meta-row details) { margin: 0; }
   .entity-page :global(.entity-meta-row summary) { cursor: pointer; color: var(--subtle); font-weight: 500; }
   .entity-page :global(.entity-meta-row summary:hover) { color: var(--ink); }
@@ -36,17 +37,18 @@ import EntityIsland from '../components/EntityIsland.tsx';
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0 24px;
   }
   .entity-page :global(.ov-card) {
-    border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff;
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 17px; background: #fff;
   }
-  .entity-page :global(.ov-card h2) {
-    margin: 0 0 10px; font-size: .8rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: .04em; color: var(--subtle);
+  .entity-page :global(.ov-card h2),
+  .entity-page :global(.ov-card h3) {
+    margin: 0 0 10px; font-size: .9rem; font-weight: 600; color: var(--ink);
+    padding-bottom: 7px; border-bottom: 1px solid var(--line);
   }
-  .entity-page :global(.ov-dl) { display: grid; gap: 6px; margin: 0; font-size: .88rem; }
-  .entity-page :global(.ov-dl > div) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .entity-page :global(.ov-dl) { display: grid; gap: 7px; margin: 0; font-size: .87rem; }
+  .entity-page :global(.ov-dl > div) { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
   .entity-page :global(.ov-dl dt) { color: var(--subtle); font-weight: 500; flex: 0 0 auto; }
   .entity-page :global(.ov-dl dd) { margin: 0; text-align: right; color: var(--ink); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
-  .entity-page :global(.section-block) { margin: 22px 0; }
+  .entity-page :global(.section-block) { margin: 24px 0; }
   .entity-page :global(.section-block > h2) { margin: 0 0 8px; font-size: 1.12rem; }
   .entity-page :global(.section-note) { margin: 0 0 12px; font-size: .88rem; color: var(--subtle); max-width: 72ch; }
   .entity-page :global(.causal-columns) { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 12px 0; }
@@ -55,20 +57,18 @@ import EntityIsland from '../components/EntityIsland.tsx';
   .entity-page :global(.causal-list) { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .87rem; }
   .entity-page :global(.causal-list li) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .entity-page :global(.causal-list li:last-child) { border-bottom: 0; padding-bottom: 0; }
-  .entity-page :global(.pol-tag) { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: .74rem; font-weight: 600; }
-  .entity-page :global(.pol-activates) { background: #eaf7ef; color: #166534; }
-  .entity-page :global(.pol-inhibits) { background: #fdeeee; color: #991b1b; }
-  .entity-page :global(.pol-mixed), .entity-page :global(.pol-unknown) { background: var(--wash); color: var(--subtle); }
+  .entity-page :global(.pol-tag) { display: inline-block; font-size: .78rem; font-weight: 600; text-transform: capitalize; }
+  .entity-page :global(.pol-activates) { color: #166534; }
+  .entity-page :global(.pol-inhibits) { color: #991b1b; }
+  .entity-page :global(.pol-mixed), .entity-page :global(.pol-unknown) { color: var(--subtle); }
   .entity-page :global(.table-scroll) { position: relative; overflow-x: auto; max-width: 100%; }
   .entity-page :global(.model-banner) {
-    padding: 10px 14px; border-left: 3px solid #7b568a; background: #faf8fc;
-    border-radius: 0 var(--radius) var(--radius) 0; font-size: .86rem; color: var(--subtle); margin: 0 0 14px;
+    padding: 8px 12px; border-left: 2px solid var(--control-border); background: var(--wash);
+    border-radius: 0 var(--radius) var(--radius) 0; font-size: .85rem; color: var(--subtle); margin: 0 0 14px;
   }
-  .entity-page :global(.chip-list) { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-  .entity-page :global(.soft-chip) {
-    padding: 2px 8px; border-radius: 999px; background: var(--wash); border: 1px solid var(--line);
-    font-size: .8rem; color: var(--ink);
-  }
+  .entity-page :global(.chip-list) { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0 0; font-size: .82rem; color: var(--subtle); }
+  .entity-page :global(.soft-chip) { display: inline-block; }
+  .entity-page :global(.soft-chip:not(:last-child))::after { content: ","; }
   .entity-page :global(.cell-bar-row) {
     display: grid; grid-template-columns: minmax(112px, 148px) minmax(44px, 1fr) 54px;
     align-items: center; gap: 8px;
@@ -83,46 +83,53 @@ import EntityIsland from '../components/EntityIsland.tsx';
   }
   .entity-page :global(.text-btn:hover) { background: none; color: var(--ink); }
   .entity-page :global(.stress-header) {
-    display: grid; gap: 10px; margin: 16px 0; padding: 14px 16px;
-    background: var(--wash); border: 1px solid var(--line); border-radius: var(--radius);
+    display: grid; gap: 8px; margin: 14px 0 20px; padding: 0 0 16px;
+    border-bottom: 1px solid var(--line);
   }
-  .entity-page :global(.stress-toggle) { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-  .entity-page :global(.stress-toggle button) { padding: 5px 12px; font-size: .86rem; }
+  .entity-page :global(.stress-toggle) {
+    display: inline-flex; flex-wrap: wrap; gap: 2px; width: fit-content;
+    padding: 3px; background: var(--wash); border: 1px solid var(--line); border-radius: 7px;
+  }
+  .entity-page :global(.stress-toggle button) {
+    padding: 5px 13px; font-size: .86rem; font-weight: 500;
+    border: 0; border-radius: 5px; background: transparent; color: var(--subtle);
+  }
   .entity-page :global(.stress-toggle button[aria-pressed="true"]) {
-    background: var(--selection); border-color: var(--focus); color: var(--link); font-weight: 700;
+    background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 35, 43, .08);
   }
-  .entity-page :global(.stress-verdict-row) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-  .entity-page :global(.st-verdict) {
-    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .82rem; font-weight: 700;
-  }
-  .entity-page :global(.st-verdict-ready) { background: #ecfdf3; color: #166534; border: 1px solid #bbf7d0; }
-  .entity-page :global(.st-verdict-caution) { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
-  .entity-page :global(.st-verdict-high_risk) { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-  .entity-page :global(.stress-counts) { font-size: .86rem; font-weight: 600; color: var(--subtle); }
-  .entity-page :global(.stress-summary-text) { margin: 0; font-size: .9rem; color: var(--ink); }
+  .entity-page :global(.stress-verdict-row) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-top: 2px; }
+  .entity-page :global(.st-verdict) { display: inline-block; font-size: .95rem; font-weight: 700; }
+  .entity-page :global(.st-verdict-ready) { color: #166534; }
+  .entity-page :global(.st-verdict-caution) { color: #9a3412; }
+  .entity-page :global(.st-verdict-high_risk) { color: #991b1b; }
+  .entity-page :global(.stress-counts) { font-size: .86rem; font-weight: 500; color: var(--subtle); }
+  .entity-page :global(.stress-summary-text) { margin: 0; font-size: .9rem; color: var(--ink); max-width: 78ch; }
   .entity-page :global(.stress-table) { font-size: .88rem; }
   .entity-page :global(.stress-table th[scope="row"]) { width: 230px; font-weight: 600; }
-  .entity-page :global(.stress-detail) { display: block; margin-top: 2px; color: var(--subtle); font-weight: 400; font-size: .82rem; }
+  .entity-page :global(.stress-detail) { display: block; margin-top: 2px; color: var(--subtle); font-weight: 400; font-size: .82rem; line-height: 1.45; }
   .entity-page :global(.st-pill) {
-    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .74rem; font-weight: 700; text-transform: uppercase;
+    display: inline-block; font-size: .83rem; font-weight: 600; text-transform: capitalize;
   }
-  .entity-page :global(.st-pill-pass) { background: #ecfdf3; color: #166534; }
-  .entity-page :global(.st-pill-caution) { background: #fff7ed; color: #9a3412; }
-  .entity-page :global(.st-pill-fail) { background: #fef2f2; color: #991b1b; }
-  .entity-page :global(.st-pill-unknown) { background: var(--wash); color: var(--subtle); }
+  .entity-page :global(.st-pill-pass) { color: #166534; }
+  .entity-page :global(.st-pill-caution) { color: #9a3412; }
+  .entity-page :global(.st-pill-fail) { color: #991b1b; }
+  .entity-page :global(.st-pill-unknown) { color: var(--subtle); font-weight: 500; }
   .entity-page :global(.blueprint-head) {
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px;
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px;
   }
   .entity-page :global(.blueprint-head h2) { margin: 0; font-size: 1.12rem; }
   .entity-page :global(.blueprint-sim-link) { font-size: .88rem; font-weight: 600; }
-  .entity-page :global(.stress-warning-banner) {
-    margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid #c2410c;
-    background: #fff7ed; border-radius: 0 var(--radius) var(--radius) 0; font-size: .87rem; color: #7c2d12;
+  .entity-page :global(.blueprint-notes) {
+    margin: 0 0 18px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   }
-  .entity-page :global(.ov-card h3) {
-    margin: 0 0 10px; font-size: .8rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: .04em; color: var(--subtle);
+  .entity-page :global(.blueprint-notes-heading) {
+    margin: 0 0 8px; font-size: .84rem; font-weight: 600; color: var(--subtle);
   }
+  .entity-page :global(.blueprint-notes-list) {
+    margin: 0; padding-left: 18px; display: grid; gap: 6px;
+    font-size: .87rem; color: var(--ink); line-height: 1.5; max-width: 88ch;
+  }
+  .entity-page :global(.blueprint-notes-list li.is-caution > strong) { color: #991b1b; }
   @media (max-width: 720px) {
     .entity-page :global(.overview-grid) { grid-template-columns: 1fr; }
     .entity-page :global(.stress-table th[scope="row"]) { width: auto; }

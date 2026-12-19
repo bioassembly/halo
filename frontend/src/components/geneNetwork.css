@@ -1,11 +1,11 @@
-.network-tools, .network-heading, .network-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 11px 16px; }
+.network-tools, .network-heading, .network-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 8px 16px; }
 .network-tools { background: var(--wash); border-bottom: 1px solid var(--line); }
 .network-tools > div { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; min-width: 0; max-width: 100%; }
-.network-tools label { font-weight: 600; font-size: .88rem; }
-.network-tools select { width: 332px; max-width: 100%; text-overflow: ellipsis; }
-.network-tools p, .network-heading p, .network-sources, .network-context, .network-directory { font-size: .87rem; }
+.network-tools label { font-weight: 600; font-size: .86rem; }
+.network-tools select { width: 320px; max-width: 100%; text-overflow: ellipsis; font-size: .86rem; }
+.network-tools p, .network-heading p, .network-sources, .network-context, .network-directory { font-size: .85rem; }
 .network-tools p, .network-heading p { margin: 0; color: var(--subtle); }
-.network-comparison { padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: .88rem; }
+.network-comparison { padding: 7px 16px; border-bottom: 1px solid var(--line); font-size: .86rem; }
 .network-comparison > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .network-comparison label { font-weight: 600; }
 .network-comparison input { width: 15ch; }
@@ -24,12 +24,12 @@
 .net-chip-more { font-size: .78rem; color: var(--subtle); }
 .network-comparison button.net-reset-btn { color: var(--ink); background: #fff; border-color: var(--control-border); }
 .network-comparison button.net-reset-btn:hover { background: var(--wash); border-color: var(--focus); color: var(--link); }
-.network-heading { align-items: flex-start; padding-block: 13px 5px; flex-wrap: wrap; }
-.network-heading h2 { margin: 0 0 3px; font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; }
-.network-display { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: 6px 16px; max-width: 100%; }
-.network-display label { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 600; }
-.network-display select { min-height: 32px; }
-.network-pan-hint { margin: 2px 16px 8px; color: var(--subtle); font-size: .87rem; }
+.network-heading { align-items: center; padding-block: 10px 4px; flex-wrap: wrap; }
+.network-heading h2 { margin: 0 0 2px; font-size: 1.12rem; line-height: 1.25; overflow-wrap: anywhere; }
+.network-display { display: flex; flex: none; align-items: center; flex-wrap: wrap; gap: 6px 14px; max-width: 100%; }
+.network-display label { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; font-weight: 600; }
+.network-display select { min-height: 34px; font-size: .86rem; }
+.network-pan-hint { margin: 0 16px 8px; color: var(--subtle); font-size: .83rem; }
 .network-map:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
 .network-controls { border-inline-start: 1px solid var(--line); background: var(--wash); }
 .network-zoom { position: sticky; top: 8px; display: grid; justify-items: center; gap: 4px; padding: 4px 2px; color: var(--subtle); font-size: .82rem; }

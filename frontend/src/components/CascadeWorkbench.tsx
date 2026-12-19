@@ -768,45 +768,47 @@ export default function CascadeWorkbench() {
                   ? `Custom multi-target stack (${result.seeds.map(s => `${s.initial_sign < 0 ? 'inhibit' : s.initial_sign > 0 ? 'activate' : 'mixed'} ${s.symbol}`).join(' + ')})`
                   : `${result.action === 'inhibit' ? 'Inhibit' : 'Activate'} ${result.seeds[0].symbol}`}
             </h2>
-            {result.compound?.source === 'chembl_clinical' && (
-              <p className="chembl-drug-note">
-                Open Targets / ChEMBL clinical drug ({formatClinicalStage(result.compound.max_stage ?? '')},{' '}
-                {result.compound.non_oncology ? 'non-oncology precedence' : 'oncology-only or unspecified scope'}).
-                {' '}Direct targets: {result.seeds.map(s => `${s.symbol} (${s.polarity})`).join(', ')}.
-              </p>
-            )}
-            {result.compound?.drugage && (
-              <p className="drugage-note">
-                HAGR DrugAge ({result.compound.drugage.name}): {result.compound.drugage.significant_increases} of {result.compound.drugage.assays} model-organism assays increased lifespan
-                {result.compound.drugage.max_avg_change_percent !== null ? ` (max +${result.compound.drugage.max_avg_change_percent}%)` : ''} in {result.compound.drugage.species.join(', ')}.
-                {result.compound.drugage.itp_verdict && (
-                  <>
-                    {' '}NIA ITP multi-site UM-HET3 mice:{' '}
-                    <strong>{result.compound.drugage.itp_verdict.replaceAll('_', ' ')}</strong>
-                    {` (${result.compound.drugage.itp_sig_increases ?? 0}/${result.compound.drugage.itp_cohorts ?? 0} significant cohorts`
-                      + (result.compound.drugage.itp_female_best_pct != null ? `, F best ${result.compound.drugage.itp_female_best_pct >= 0 ? '+' : ''}${result.compound.drugage.itp_female_best_pct}%` : '')
-                      + (result.compound.drugage.itp_male_best_pct != null ? `, M best ${result.compound.drugage.itp_male_best_pct >= 0 ? '+' : ''}${result.compound.drugage.itp_male_best_pct}%` : '')
-                      + ')'}.
-                  </>
-                )}
-              </p>
-            )}
-            <p className="cascade-stats" role="status">
-              Reaches <strong>{countLabel(result.summary.total_reached, 'downstream aging gene')}</strong> ({result.summary.hop1_count} at hop 1, {result.summary.hop2_count} at hop 2):{' '}
-              <strong className="st-up">{result.summary.increased} predicted increased</strong>,{' '}
-              <strong className="st-down">{result.summary.decreased} predicted decreased</strong>,{' '}
-              <strong className="st-conflict">{result.summary.conflicting} conflicting</strong>.{' '}
-              Detected <strong>{countLabel(result.summary.feedback_loops, 'signed feedback loop')}</strong>.
+            <ul className="cascade-stats-list" role="status">
+              <li>
+                Reaches <strong>{countLabel(result.summary.total_reached, 'downstream aging gene')}</strong> ({result.summary.hop1_count} at hop 1, {result.summary.hop2_count} at hop 2):{' '}
+                {result.summary.increased} predicted increased, {result.summary.decreased} predicted decreased, {result.summary.conflicting} conflicting
+              </li>
+              <li>
+                Detected <strong>{countLabel(result.summary.feedback_loops, 'signed feedback loop')}</strong>
+              </li>
               {result.summary.plasma_pd_readouts && result.summary.plasma_pd_readouts.age_associated > 0 && (
-                <>
-                  {' '}Reaches <strong>{result.summary.plasma_pd_readouts.age_associated}</strong> age-associated human plasma biomarkers
-                  ({result.summary.plasma_pd_readouts.counter_aging} counter-aging, {result.summary.plasma_pd_readouts.pro_aging} pro-aging
+                <li>
+                  Human plasma biomarkers: <strong>{result.summary.plasma_pd_readouts.age_associated}</strong> age-associated
+                  {' '}({result.summary.plasma_pd_readouts.counter_aging} counter-aging, {result.summary.plasma_pd_readouts.pro_aging} pro-aging
                   {result.summary.plasma_pd_readouts.top_readouts.length > 0
                     ? `: ${result.summary.plasma_pd_readouts.top_readouts.slice(0, 5).map(r => r.symbol).join(', ')}`
-                    : ''}).
-                </>
+                    : ''})
+                </li>
               )}
-            </p>
+              {result.compound?.source === 'chembl_clinical' && (
+                <li>
+                  Clinical drug ({formatClinicalStage(result.compound.max_stage ?? '')},{' '}
+                  {result.compound.non_oncology ? 'non-oncology' : 'oncology/other'}): direct targets{' '}
+                  {result.seeds.map(s => `${s.symbol} (${s.polarity})`).join(', ')}
+                </li>
+              )}
+              {result.compound?.drugage && (
+                <li>
+                  HAGR DrugAge ({result.compound.drugage.name}): {result.compound.drugage.significant_increases} of {result.compound.drugage.assays} assays extended lifespan
+                  {result.compound.drugage.max_avg_change_percent !== null ? ` (max +${result.compound.drugage.max_avg_change_percent}%)` : ''} in {result.compound.drugage.species.join(', ')}
+                  {result.compound.drugage.itp_verdict && (
+                    <>
+                      {'; '}NIA ITP mice:{' '}
+                      <strong>{result.compound.drugage.itp_verdict.replaceAll('_', ' ')}</strong>
+                      {` (${result.compound.drugage.itp_sig_increases ?? 0}/${result.compound.drugage.itp_cohorts ?? 0} cohorts`
+                        + (result.compound.drugage.itp_female_best_pct != null ? `, F ${result.compound.drugage.itp_female_best_pct >= 0 ? '+' : ''}${result.compound.drugage.itp_female_best_pct}%` : '')
+                        + (result.compound.drugage.itp_male_best_pct != null ? `, M ${result.compound.drugage.itp_male_best_pct >= 0 ? '+' : ''}${result.compound.drugage.itp_male_best_pct}%` : '')
+                        + ')'}
+                    </>
+                  )}
+                </li>
+              )}
+            </ul>
             {(() => {
               const inhibitedPs = result.seeds
                 .filter(s => s.initial_sign < 0)
@@ -1098,15 +1100,18 @@ export default function CascadeWorkbench() {
         <div className="cascade-summary">
           <div>
             <h2 className="cascade-title">{comboResult.arm_a.label} + {comboResult.arm_b.label}</h2>
-            <p className="cascade-stats" role="status">
-              Combined reach: <strong>{countLabel(comboResult.summary.union_genes, 'aging gene')}</strong> across{' '}
-              <strong>{comboResult.hallmark_expansion.total_union} of 14 Reactome processes</strong> ({comboResult.summary.only_a} unique to Arm A, {comboResult.summary.only_b} unique to Arm B).{' '}
-              Shared overlap: <strong className="st-up">{comboResult.summary.convergent} convergent</strong>,{' '}
-              <strong className="st-down">{comboResult.summary.opposing} opposing/buffering</strong>,{' '}
-              <strong className="st-conflict">{comboResult.summary.mixed_shared} conflicting</strong>.{' '}
-              Feedback-loop interception: <strong>{comboResult.summary.loops_a_intercepted_by_b}</strong> Arm A loops modulated by Arm B ({comboResult.summary.loops_b_intercepted_by_a} reverse).
-            </p>
-            <p className="cascade-caveat">{comboResult.disclaimer}</p>
+            <ul className="cascade-stats-list" role="status">
+              <li>
+                Combined reach: <strong>{countLabel(comboResult.summary.union_genes, 'aging gene')}</strong> across{' '}
+                {comboResult.hallmark_expansion.total_union} of 14 Reactome processes ({comboResult.summary.only_a} Arm A only, {comboResult.summary.only_b} Arm B only)
+              </li>
+              <li>
+                Shared overlap: {comboResult.summary.convergent} convergent, {comboResult.summary.opposing} opposing/buffering, {comboResult.summary.mixed_shared} conflicting
+              </li>
+              <li>
+                Feedback loops intercepted: {comboResult.summary.loops_a_intercepted_by_b} Arm A loops by Arm B ({comboResult.summary.loops_b_intercepted_by_a} reverse)
+              </li>
+            </ul>
           </div>
           <div className="cascade-actions">
             {comboHighlightIds.length > 0 && (

@@ -27,14 +27,18 @@ import { isPages, sitePath } from '../lib/site';
   .gene-pairs :global(.pair-form), .gene-pairs :global(.study-filters) {
     display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px;
   }
-  .gene-pairs :global(.pair-form label) { display: grid; gap: 3px; font-weight: 600; flex: 0 1 215px; }
-  .gene-pairs :global(.pair-form input) { width: 100%; font-weight: 400; }
-  .gene-pairs :global(.pair-form :is(input, button)) { min-height: 40px; }
-  .gene-pairs :global(.pair-hint), .gene-pairs :global(.reactome-id) { font-size: .87rem; color: var(--subtle); }
-  .gene-pairs :global(.pair-hint) { margin: 5px 0 22px; }
+  .gene-pairs :global(.pair-form label) { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--subtle); flex: 0 1 215px; }
+  .gene-pairs :global(.pair-form input) { width: 100%; font-weight: 400; font-size: .92rem; color: var(--ink); }
+  .gene-pairs :global(.pair-form :is(input, button)) { min-height: 36px; }
+  .gene-pairs :global(.pair-form button) {
+    background: var(--link); border-color: var(--link); color: #fff; font-weight: 600; padding-inline: 16px;
+  }
+  .gene-pairs :global(.pair-form button:hover:not(:disabled)) { background: var(--link-hover); border-color: var(--link-hover); color: #fff; }
+  .gene-pairs :global(.pair-hint), .gene-pairs :global(.reactome-id) { font-size: .85rem; color: var(--subtle); }
+  .gene-pairs :global(.pair-hint) { margin: 6px 0 22px; }
   .gene-pairs :global(.study-directory) { border-top: 0; }
   .gene-pairs :global(.pair-report) { border-top: 1px solid var(--line); }
-  .gene-pairs :global(.study-filters) { padding: 10px 12px; background: var(--wash); align-items: center; }
+  .gene-pairs :global(.study-filters) { padding: 0 0 12px; border-bottom: 1px solid var(--line); align-items: center; font-size: .86rem; }
   .gene-pairs :global(.study-filters label) { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; max-width: 100%; }
   .gene-pairs :global(.study-filters select) { max-width: 100%; }
   .gene-pairs :global(.study-filters input[type=search]) { width: 16ch; }
@@ -53,11 +57,11 @@ import { isPages, sitePath } from '../lib/site';
   .gene-pairs :global(.shared-paper) { padding: 8px 0; }
   .gene-pairs :global(.cell-paper) { margin-top: 3px; font-weight: 400; }
   .gene-pairs :global(.cell-observation + .cell-observation) { margin-top: 8px; }
-  .gene-pairs :global(.pol-tag) { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
-  .gene-pairs :global(.pol-inhibits) { background: #fdecec; color: #991b1b; }
-  .gene-pairs :global(.pol-activates) { background: #e8f7ee; color: #166534; }
-  .gene-pairs :global(.pol-mixed) { background: #f8e8fb; color: #86198f; }
-  .gene-pairs :global(.pol-unknown) { background: #eef2f5; color: #475569; }
+  .gene-pairs :global(.pol-tag) { display: inline-block; font-size: .82rem; font-weight: 600; text-transform: capitalize; }
+  .gene-pairs :global(.pol-inhibits) { color: #991b1b; }
+  .gene-pairs :global(.pol-activates) { color: #166534; }
+  .gene-pairs :global(.pol-mixed) { color: #86198f; }
+  .gene-pairs :global(.pol-unknown) { color: var(--subtle); }
   .gene-pairs :global(.causal-paths) { margin-top: 10px; }
   .gene-pairs :global(.step-inhibits) { color: #991b1b; font-style: normal; }
   .gene-pairs :global(.step-activates) { color: #166534; font-style: normal; }

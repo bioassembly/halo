@@ -9,6 +9,7 @@ import { isPages, sitePath } from '../lib/site';
 <BaseLayout title="HALO | Graph coverage">
   <h1>Graph coverage</h1>
   <p id="coverage" aria-live="polite">Loading graph counts…</p>
+  <div class="table-scroll">
   <table class="data-table" aria-label="Graph sources">
     <thead><tr><th scope="col">Source</th><th scope="col">Release</th><th scope="col">Imported records</th></tr></thead>
     <tbody>
@@ -57,9 +58,14 @@ import { isPages, sitePath } from '../lib/site';
       <tr><th scope="row">Reactome source diagrams</th><td>{pathways.source.release}</td><td>{Object.keys(figures).length} original diagrams with {Object.values(figures).reduce((sum, figure) => sum + figure.steps, 0).toLocaleString('en-US')} reaction entries. Subpathways can share a parent diagram.</td></tr>
     </tbody>
   </table>
+  </div>
   <p>HALO joins GenAge, CellAge, BioGRID, Reactome and SIGNOR by exact NCBI Gene ID, canonical symbol and PMID, and links SIGNOR human chemical modulators to HAGR DrugAge build 5 while keeping human protein modulation separate from model-organism lifespan outcomes. BioGRID pairs represent undirected physical associations between gene products. <a href="https://wiki.thebiogrid.org/doku.php/biogrid_mv">BioGRID selection criteria</a></p>
-  {isPages && <p><a href={sitePath('data/sources.json')}>Source manifest</a> <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a></p>}
-  <a href={sitePath("explorer/")}>Browse genes</a>
+  {isPages && <p class="coverage-links"><a href={sitePath('data/sources.json')}>Source manifest</a> <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a></p>}
+  <p><a href={sitePath("explorer/")}>Browse genes</a></p>
+  <style>
+    .table-scroll { overflow-x: auto; max-width: 100%; margin-bottom: 18px; }
+    .coverage-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  </style>
   <script>
     import { api } from '../lib/api';
     const status = document.getElementById('coverage')!;

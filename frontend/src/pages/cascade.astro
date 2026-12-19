@@ -44,18 +44,30 @@ import { isPages, sitePath } from '../lib/site';
   .cascade-page :global(.combo-only_a) { color: #18334b; }
   .cascade-page :global(.combo-only_b) { color: #3730a3; }
   .cascade-page :global(.loop-hit-note) { display: block; color: #991b1b; font-weight: 600; }
-  .cascade-page :global(.cascade-presets) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px; font-size: .84rem; }
-  .cascade-page :global(.cascade-presets span) { font-weight: 600; color: var(--subtle); }
-  .cascade-page :global(.cascade-presets button) { font-size: .8rem; padding: 3px 8px; background: transparent; border-color: var(--line); color: var(--subtle); }
+  .cascade-page :global(.cascade-presets) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; font-size: .83rem; }
+  .cascade-page :global(.cascade-presets span) { font-weight: 600; color: var(--subtle); margin-right: 2px; }
+  .cascade-page :global(.cascade-presets button) {
+    font-size: .8rem; padding: 4px 9px; background: #fff; border-color: var(--line); color: var(--subtle);
+  }
   .cascade-page :global(.cascade-presets button:hover) { color: var(--ink); border-color: var(--control-border); background: var(--wash); }
   .cascade-page :global(.cascade-controls) {
-    display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px;
-    padding: 10px 0 14px; border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px;
+    padding: 0 0 14px; border-bottom: 1px solid var(--line);
   }
-  .cascade-page :global(.cascade-controls > label) { display: grid; gap: 3px; font-size: .86rem; font-weight: 600; min-width: 0; max-width: 100%; }
-  .cascade-page :global(.cascade-controls :is(input[type=search], select)) { font-weight: 400; min-width: 170px; max-width: min(360px, 100%); }
-  .cascade-page :global(.mode-toggle) { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-  .cascade-page :global(.mode-toggle button[aria-pressed="true"]) { background: var(--selection); border-color: var(--focus); font-weight: 700; color: var(--link); }
+  .cascade-page :global(.cascade-controls > label) { display: grid; gap: 4px; font-size: .81rem; font-weight: 600; color: var(--subtle); min-width: 0; max-width: 100%; }
+  .cascade-page :global(.cascade-controls :is(input[type=search], select)) { font-weight: 400; font-size: .88rem; color: var(--ink); min-width: 170px; max-width: min(360px, 100%); }
+  .cascade-page :global(.mode-toggle) {
+    display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px;
+    background: var(--wash); border: 1px solid var(--line); border-radius: 7px; min-height: 36px; align-items: center;
+  }
+  .cascade-page :global(.mode-toggle button) {
+    padding: 5px 11px; border: 0; border-radius: 5px; background: transparent;
+    color: var(--subtle); font-size: .85rem; font-weight: 500; min-height: 30px;
+  }
+  .cascade-page :global(.mode-toggle button:hover:not([aria-pressed="true"])) { color: var(--ink); background: transparent; }
+  .cascade-page :global(.mode-toggle button[aria-pressed="true"]) {
+    background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 35, 43, .08);
+  }
   .cascade-page :global(.multi-target-builder) { flex: 1 1 100%; display: grid; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
   .cascade-page :global(.multi-preset-row) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .83rem; }
   .cascade-page :global(.multi-preset-row span) { font-weight: 600; color: var(--subtle); }
@@ -71,9 +83,13 @@ import { isPages, sitePath } from '../lib/site';
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px 20px;
     margin: 14px 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--line);
   }
-  .cascade-page :global(.cascade-title) { margin: 0 0 4px; font-size: 1.18rem; }
-  .cascade-page :global(.drugage-note) { margin: 0 0 6px; font-size: .85rem; color: #166534; font-weight: 500; }
-  .cascade-page :global(.cascade-stats) { margin: 0 0 4px; font-size: .9rem; }
+  .cascade-page :global(.cascade-title) { margin: 0 0 6px; font-size: 1.18rem; }
+  .cascade-page :global(.cascade-stats) { margin: 0 0 4px; font-size: .88rem; color: var(--subtle); }
+  .cascade-page :global(.cascade-stats-list) {
+    margin: 0 0 8px; padding-left: 18px; display: grid; gap: 3px;
+    font-size: .88rem; color: var(--ink); line-height: 1.45;
+  }
+  .cascade-page :global(.cascade-stats-list li strong) { font-weight: 600; color: var(--ink); }
   .cascade-page :global(.cascade-caveat) { margin: 4px 0 0; font-size: .82rem; color: var(--subtle); max-width: 78ch; }
   .cascade-page :global(.cascade-extra) { margin-top: 8px; font-size: .84rem; color: var(--subtle); }
   .cascade-page :global(.cascade-extra > summary) { cursor: pointer; font-weight: 600; color: var(--link); }

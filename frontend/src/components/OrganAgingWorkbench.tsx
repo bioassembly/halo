@@ -848,9 +848,13 @@ export default function OrganAgingWorkbench() {
                         </th>
                         <td>{tpm != null ? tpm.toFixed(1) : 'n/a'}</td>
                         <td>
-                          {t.clinical?.indication_scope
-                            ? `${formatStage(t.clinical.max_clinical_stage)} (${t.clinical.indication_scope.replaceAll('_', ' ')})`
-                            : formatStage(t.clinical?.max_clinical_stage)}
+                          {t.clinical?.indication_scope === 'non_oncology_approved'
+                            ? 'Approved (non-oncology)'
+                            : t.clinical?.indication_scope === 'non_oncology_clinical'
+                              ? `${formatStage(t.clinical.max_clinical_stage)} (non-oncology)`
+                              : t.clinical?.indication_scope === 'oncology_only'
+                                ? `${formatStage(t.clinical.max_clinical_stage)} (oncology-only)`
+                                : formatStage(t.clinical?.max_clinical_stage)}
                         </td>
                         <td>
                           {t.single_cell

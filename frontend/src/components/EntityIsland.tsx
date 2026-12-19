@@ -212,7 +212,7 @@ export default function EntityIsland() {
               {pb.organ_clock ? ` (${pb.organ_clock})` : ''}
             </span>
           )}
-          {tex?.top_organ && <span className="e-badge">{tex.breadth.replaceAll('_', ' ')} ({tex.expressed_organs}/10 organs)</span>}
+          {tex?.top_organ && <span className="e-badge">{tex.breadth.charAt(0).toUpperCase() + tex.breadth.slice(1).replaceAll('_', ' ')} ({tex.expressed_organs}/10 organs)</span>}
           {mko && <span className="e-badge model">Mouse KO: {mko.developmental_lethal ? 'lethal' : 'viable'}</span>}
         </div>
       )}
@@ -298,7 +298,7 @@ export default function EntityIsland() {
             <section className="ov-card">
               <h2>Aging &amp; senescence</h2>
               <dl className="ov-dl">
-                <div><dt>GenAge basis</dt><dd>{profile.genage_basis ?? 'Not listed'}</dd></div>
+                <div><dt>GenAge basis</dt><dd>{profile.genage_basis ? profile.genage_basis.split(',').map(s => s.trim()).join(', ') : 'Not listed'}</dd></div>
                 <div>
                   <dt>CellAge perturbation</dt>
                   <dd>
@@ -340,11 +340,11 @@ export default function EntityIsland() {
                 {cl?.indication_scope && (
                   <div>
                     <dt>Trial scope</dt>
-                    <dd>{cl.indication_scope.replaceAll('_', ' ')}</dd>
+                    <dd>{cl.indication_scope === 'non_oncology_approved' ? 'Non-oncology approved' : cl.indication_scope === 'non_oncology_clinical' ? 'Non-oncology clinical' : cl.indication_scope === 'oncology_only' ? 'Oncology-only' : cl.indication_scope.replaceAll('_', ' ')}</dd>
                   </div>
                 )}
                 <div><dt>Modalities</dt><dd>{modalities.length ? modalities.join(', ') : 'None flagged'}</dd></div>
-                <div><dt>Wet-lab HQ probes</dt><dd>{cl?.hq_probes?.length ? cl.hq_probes.slice(0, 3).join(', ') : 'None'}</dd></div>
+                <div><dt>Wet-lab HQ probes</dt><dd>{cl?.hq_probes?.length ? cl.hq_probes.slice(0, 3).map(p => p.replace(/\(/g, ' (')).join(', ') : 'None'}</dd></div>
                 <div><dt>SIGNOR chemicals</dt><dd>{chemicals.length}{profile.has_drugage ? ' (includes DrugAge)' : ''}</dd></div>
               </dl>
             </section>
@@ -368,7 +368,7 @@ export default function EntityIsland() {
               <dl className="ov-dl">
                 <div>
                   <dt>GTEx breadth</dt>
-                  <dd>{tex ? `${tex.breadth.replaceAll('_', ' ')} (${tex.expressed_organs}/10 organs)` : 'n/a'}</dd>
+                  <dd>{tex ? `${tex.breadth.charAt(0).toUpperCase() + tex.breadth.slice(1).replaceAll('_', ' ')} (${tex.expressed_organs}/10 organs)` : 'n/a'}</dd>
                 </div>
                 {sc && (
                   <div>
@@ -1258,91 +1258,52 @@ export default function EntityIsland() {
                   Simulate in Signaling
                 </a>
               </div>
-              {stressResult.blueprint.compartment_warning && (
-                <p className="stress-warning-banner" role="note">
-                  <strong>Compartment PD warning:</strong> {stressResult.blueprint.compartment_warning}
-                </p>
-              )}
-              {stressResult.blueprint.sex_dimorphic_note && (
-                <p className="stress-warning-banner" role="note">
-                  <strong>Human sex-dimorphism stratification:</strong> {stressResult.blueprint.sex_dimorphic_note}
-                </p>
-              )}
-              {stressResult.blueprint.cross_organ_discordance_note && (
-                <p className="stress-warning-banner" role="note">
-                  <strong>Cross-organ aging discordance (GTEx v8):</strong> {stressResult.blueprint.cross_organ_discordance_note}
-                </p>
-              )}
-              {stressResult.blueprint.human_intervention_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#f2f9f7', borderColor: '#b7dfd5', color: '#134e4a' }}>
-                  <strong>Human interventional benchmarks (MetaMEx 2020 &amp; Gill 2022):</strong> {stressResult.blueprint.human_intervention_note}
-                </p>
-              )}
-              {stressResult.blueprint.senepy_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#f7f4fc', borderColor: '#d8c8f2', color: '#4c1d95' }}>
-                  <strong>In-vivo human single-cell senescence (SenePy 2025):</strong> {stressResult.blueprint.senepy_note}
-                </p>
-              )}
-              {stressResult.blueprint.sc_immune_clock_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#eef5fb', borderColor: '#c3d9ee', color: '#1e3a5f' }}>
-                  <strong>Single-cell human immune aging clock (Li 2025 Nature Aging):</strong> {stressResult.blueprint.sc_immune_clock_note}
-                </p>
-              )}
-              {stressResult.blueprint.aging_wave_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#f0f4ff', borderColor: '#c7d2fe', color: '#312e81' }}>
-                  <strong>Nonlinear aging wave timing (Shen 2024 Nature Aging):</strong> {stressResult.blueprint.aging_wave_note}
-                </p>
-              )}
-              {stressResult.blueprint.centenarian_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#ecfdf5', borderColor: '#a7f3d0', color: '#065f46' }}>
-                  <strong>Human centenarian plasma proteome (SWISS100 / Delhaes 2026):</strong> {stressResult.blueprint.centenarian_note}
-                </p>
-              )}
-              {stressResult.blueprint.chip_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#fef2f2', borderColor: '#fecaca', color: '#991b1b' }}>
-                  <strong>Clonal hematopoiesis (CHIP, Kar 2022 N=200,453):</strong> {stressResult.blueprint.chip_note}
-                </p>
-              )}
-              {stressResult.blueprint.multi_ancestry_clock_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#f0f9ff', borderColor: '#bae6fd', color: '#0c4a6e' }}>
-                  <strong>Multi-ancestry organ plasma clock (Wang 2026 N=48,393):</strong> {stressResult.blueprint.multi_ancestry_clock_note}
-                </p>
-              )}
-              {stressResult.blueprint.telomere_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}>
-                  <strong>Telomere length genetics &amp; cancer/CAD pleiotropy (Codd 2021 N=472,174):</strong> {stressResult.blueprint.telomere_note}
-                </p>
-              )}
-              {stressResult.blueprint.muscle_sc_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#f0fdfa', borderColor: '#99f6e4', color: '#115e59' }}>
-                  <strong>Human skeletal muscle single-cell aging (Kedlian 2024):</strong> {stressResult.blueprint.muscle_sc_note}
-                </p>
-              )}
-              {stressResult.blueprint.sasp_secretome_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#fdf2f8', borderColor: '#fbcfe8', color: '#9d174d' }}>
-                  <strong>Secreted SASP proteome (Basisty 2020 CC0):</strong> {stressResult.blueprint.sasp_secretome_note}
-                </p>
-              )}
-              {stressResult.blueprint.brain_seaad_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#eef2ff', borderColor: '#c7d2fe', color: '#3730a3' }}>
-                  <strong>Aged-brain vulnerable neurons (SEA-AD 2024):</strong> {stressResult.blueprint.brain_seaad_note}
-                </p>
-              )}
-              {stressResult.blueprint.organ_sc_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#ecfdf5', borderColor: '#a7f3d0', color: '#065f46' }}>
-                  <strong>Single-cell organ aging (Read / Whytock / Sole-Boldo):</strong> {stressResult.blueprint.organ_sc_note}
-                </p>
-              )}
-              {stressResult.blueprint.dna_genome_note && (
-                <p className="stress-warning-banner" role="note" style={{ background: '#f5f3ff', borderColor: '#ddd6fe', color: '#5b21b6' }}>
-                  <strong>DNA &amp; gene therapy profile (<a href={sitePath('dna/')}>DNA Workbench</a>):</strong> {stressResult.blueprint.dna_genome_note}
-                </p>
-              )}
-              {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
-                <p className="stress-warning-banner" role="note">
-                  <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.
-                </p>
-              )}
+              {(() => {
+                const bp = stressResult.blueprint;
+                const notes: { key: string; label: string; linkToDna?: boolean; text: string; caution?: boolean }[] = [];
+                if (bp.compartment_warning) notes.push({ key: 'comp', label: 'Compartment PD warning', text: bp.compartment_warning, caution: true });
+                if (bp.empirical_crispri?.sasp_induction_caution) {
+                  notes.push({
+                    key: 'crispri',
+                    label: `Empirical CRISPRi SASP caution (${bp.empirical_crispri.primary_cell_line})`,
+                    text: `Knocking down ${stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated ${bp.empirical_crispri.senmayo_up} SenMayo SASP genes vs ${bp.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.`,
+                    caution: true,
+                  });
+                }
+                if (bp.chip_note) notes.push({ key: 'chip', label: 'Clonal hematopoiesis (CHIP, Kar 2022 N=200,453)', text: bp.chip_note, caution: true });
+                if (bp.sex_dimorphic_note) notes.push({ key: 'sex', label: 'Human sex-dimorphism stratification', text: bp.sex_dimorphic_note });
+                if (bp.cross_organ_discordance_note) notes.push({ key: 'org', label: 'Cross-organ aging discordance (GTEx v8)', text: bp.cross_organ_discordance_note });
+                if (bp.human_intervention_note) notes.push({ key: 'int', label: 'Human interventional benchmarks (MetaMEx 2020 & Gill 2022)', text: bp.human_intervention_note });
+                if (bp.senepy_note) notes.push({ key: 'senepy', label: 'In-vivo human single-cell senescence (SenePy 2025)', text: bp.senepy_note });
+                if (bp.sc_immune_clock_note) notes.push({ key: 'imm', label: 'Single-cell human immune aging clock (Li 2025 Nature Aging)', text: bp.sc_immune_clock_note });
+                if (bp.aging_wave_note) notes.push({ key: 'wave', label: 'Nonlinear aging wave timing (Shen 2024 Nature Aging)', text: bp.aging_wave_note });
+                if (bp.centenarian_note) notes.push({ key: 'cent', label: 'Human centenarian plasma proteome (SWISS100 / Delhaes 2026)', text: bp.centenarian_note });
+                if (bp.multi_ancestry_clock_note) notes.push({ key: 'wang', label: 'Multi-ancestry organ plasma clock (Wang 2026 N=48,393)', text: bp.multi_ancestry_clock_note });
+                if (bp.telomere_note) notes.push({ key: 'telo', label: 'Telomere length genetics & cancer/CAD pleiotropy (Codd 2021 N=472,174)', text: bp.telomere_note });
+                if (bp.muscle_sc_note) notes.push({ key: 'musc', label: 'Human skeletal muscle single-cell aging (Kedlian 2024)', text: bp.muscle_sc_note });
+                if (bp.sasp_secretome_note) notes.push({ key: 'sasp', label: 'Secreted SASP proteome (Basisty 2020 CC0)', text: bp.sasp_secretome_note });
+                if (bp.brain_seaad_note) notes.push({ key: 'seaad', label: 'Aged-brain vulnerable neurons (SEA-AD 2024)', text: bp.brain_seaad_note });
+                if (bp.organ_sc_note) notes.push({ key: 'orgsc', label: 'Single-cell organ aging (Read / Whytock / Sole-Boldo)', text: bp.organ_sc_note });
+                if (bp.dna_genome_note) notes.push({ key: 'dna', label: 'DNA & gene therapy profile', linkToDna: true, text: bp.dna_genome_note });
+                if (notes.length === 0) return null;
+                return (
+                  <div className="blueprint-notes" role="note" aria-label="Human aging and genome context">
+                    <p className="blueprint-notes-heading">Human &amp; genome context ({notes.length})</p>
+                    <ul className="blueprint-notes-list">
+                      {notes.map(n => (
+                        <li key={n.key} className={n.caution ? 'is-caution' : undefined}>
+                          <strong>
+                            {n.label}
+                            {n.linkToDna && <> (<a href={sitePath('dna/')}>DNA Workbench</a>)</>}
+                            :
+                          </strong>{' '}
+                          {n.text}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
               <div className="overview-grid">
                 <div className="ov-card">
                   <h3>Drugs, probes &amp; assay cell types</h3>

@@ -85,11 +85,11 @@ import { isPages, sitePath } from '../lib/site';
   }
   .organs-page :global(.organ-inline-stats strong) { color: var(--ink); font-weight: 600; }
   .organs-page :global(.organ-strips-group) {
-    margin-bottom: 12px;
+    margin: 0 0 14px; padding-left: 18px; display: grid; gap: 5px;
+    list-style: disc; font-size: .86rem; color: var(--ink); line-height: 1.5; max-width: 96ch;
   }
   .organs-page :global(.organ-strip) {
-    padding: 6px 0; border-bottom: 1px solid var(--line);
-    font-size: .85rem; color: var(--ink); line-height: 1.5;
+    display: list-item; padding: 0; border-bottom: 0;
   }
   .organs-page :global(.organ-drugs-box) {
     margin: 12px 0 14px; padding: 8px 0;
@@ -137,13 +137,13 @@ import { isPages, sitePath } from '../lib/site';
   }
   .organs-page :global(.case-card) {
     display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere;
-    padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+    padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
   }
   .organs-page :global(.case-kicker) {
-    font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--link);
+    font-size: .78rem; font-weight: 600; color: var(--link);
   }
   .organs-page :global(.case-card h3) { margin: 0; font-size: 1.02rem; color: var(--ink); }
-  .organs-page :global(.case-card p) { margin: 0; font-size: .88rem; color: var(--ink); line-height: 1.55; }
+  .organs-page :global(.case-card p) { margin: 0; font-size: .88rem; color: var(--subtle); line-height: 1.6; }
   .organs-page :global(.case-actions) {
     display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: auto; padding-top: 8px;
     border-top: 1px solid var(--line); font-size: .84rem; font-weight: 600;
