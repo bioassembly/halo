@@ -184,3 +184,22 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert len(client.table("adipose-single-cell-aging")) == 191
     assert len(client.table("skin-single-cell-aging")) == 137
     assert len(client.query_targets(organ_sc="pan_organ_4plus")) == 81
+
+    assert "gene_dna_architecture" in client.sources()
+    assert "mtdna_genetics" in client.sources()
+    assert "somatic_tissue_mutations" in client.sources()
+    assert "mammal_somatic_rates" in client.sources()
+    assert "transient_reprogramming" in client.sources()
+    assert "mammal_longevity_evolution" in client.sources()
+    assert len(client.table("gene-dna-architecture")) == 1060
+    assert len(client.table("mtdna-genetics")) == 65
+    assert len(client.table("somatic-tissue-mutations")) == 29
+    assert len(client.table("mammal-somatic-rates")) == 15
+    assert len(client.table("transient-reprogramming")) == 128
+    assert len(client.table("mammal-longevity-evolution")) == 146
+    assert len(client.query_targets(dna_layer="consensus_reprog")) == 27
+    dp = client.dna_planner(progeroid_only=True, limit=10)
+    assert dp["total"] == 35 and {"LMNA", "WRN"} <= {r["symbol"] for r in dp["rows"]}
+    assert cli_main(["--data-dir", str(out), "dna", "--progeroid-only", "--markdown"]) == 0
+    dna_out = capsys.readouterr().out
+    assert "# HALO DNA Editing & Gene Therapy Plan" in dna_out

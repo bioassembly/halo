@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 46 verified public datasets so you can inspect the exact papers, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings and ClinPGx PK overlap, B3DB blood-brain barrier permeability, Smer-Barreto 2023 experimental senolytic ground truth, GTEx v8 cross-tissue aging DEGs, SenePy 2025 in-vivo single-cell senescence (45 human cell types), Basisty 2020 mass-spectrometry SASP secretome proteomics, SEA-AD 2024 aged human brain vulnerable neurons, Kedlian 2024 human skeletal muscle single-cell aging, Read 2024 human heart snRNA+snATAC aging, Whytock 2024 human white adipose snRNA aging, Sole-Boldo 2020 human dermal fibroblast scRNA aging, Li 2025 single-cell immune aging clocks (5 human lineages), Shen 2024 Age ~44 & ~60 nonlinear aging waves, SWISS100 human centenarian plasma proteomics, Wang 2026 multi-ancestry organ proteomic clocks (N=48,393), Codd 2021 UK Biobank telomere length genetics (N=472,174), Kar 2022 UK Biobank clonal hematopoiesis (CHIP) drivers, MetaMEx human exercise/disuse trials, Gill 2022 OSKM reprogramming states, UK Biobank cis-pQTLs, and safety warnings yourself.
+**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 52 verified public datasets (covering both drugs and human DNA / gene therapy) so you can inspect the exact papers, gene-editing delivery sizes, DNA repair crews, premature-aging syndromes, mitochondrial DNA genetics, normal-tissue aging mutations, human cell-reset reprogramming, long-lived mammal longevity evolution, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings, single-cell organ aging atlases, and safety warnings yourself.
 
 ---
 
@@ -74,6 +74,15 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
    - Drug direction: *Counter-aging vs. plasma*
 3. You just narrowed 1,060 genes down to **5 Tier-1 candidates** (`MIF`, `IL1R1`, `TLR2`, `PLA2G2A`, `AKR1B1`).
 4. Click **`Details`** on any row to open the slide-out drawer, **`Pin`** to save genes into your persistent **`Shortlist`** in the top bar, or **`Dossier`** to download a clean Markdown target validation report.
+
+### C2. DNA & Gene Therapy Workbench (`/dna/`)
+**What it is:** A plain-English workspace for exploring human aging at the DNA source-code level instead of daily drugs.
+
+**Four tabs you can explore:**
+1. **Gene Editing & Delivery:** Pick any of HALO's 1,060 genes to see its GRCh38 chromosome location, coding DNA size, whether it fits inside one AAV gene-therapy carrier (`<=3.3 kb`, 917 genes) or needs dual AAV / LNP-mRNA / CRISPRa, and whether human genetics say to boost it, dial it down (CRISPRi), rewrite one DNA letter (base/prime editing), or leave it guarded. Click any row to download a plain-English Markdown DNA Blueprint.
+2. **DNA Damage, Repair & Battery DNA:** Inspect HALO's 99 Reactome 98 human DNA repair crew genes across 6 aging organs, 35 ClinVar premature-aging/progeroid syndrome genes (`LMNA`, `WRN`, `BLM`, `ERCC6`, `TERT`), somatic mutations accumulating in normal aging blood (CHIP) and stomach lining (Coorens 2025), and 65 UK Biobank nuclear genes controlling human cell battery DNA / mitochondrial DNA (Chong 2022 & Gupta 2023).
+3. **Cell Reset & DNA Bookmarks:** Explore the **27 consensus human cell-reset genes** confirmed across both Sarkar 2020 (non-integrative OSKMLN mRNA in aged human fibroblasts/endothelial cells) and Gill 2022 (OSKM maturation-phase transient reprogramming) alongside DNA methylation mortality bookmarks (Bernabeu 2023 / Horvath 2013) and 69 chromatin remodelers.
+4. **Nature's Longevity Code (non-human comparative):** Compare annual somatic DNA mutation speeds across 15 mammals (Cagan 2022: Human 47.1/yr vs. Mouse 796.4/yr, ~17x faster) and 146 HALO genes tightly protected or rapidly adapted across 61 long-lived mammals (Kowalczyk 2020), kept clearly labeled as non-human comparative genomics alongside human centenarian and DNA repair cross-checks.
 
 ### D. Signaling & Combinations (`Signaling` tab, `/cascade/`)
 **What it is:** A causal signaling simulator built on SIGNOR 4.0.
@@ -145,7 +154,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 46 data sources in plain English
+## 4. All 52 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -203,6 +212,10 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Human Heart snRNA + snATAC Aging Atlas (Read 2024) | 238 | Age-associated cardiac snRNA-seq DEGs and snATAC-seq TF motif enrichments (FDR <= 0.1; 98 primary, 99 6-study 74-donor meta-analysis, 76 ATAC motif TFs; 187 cardiomyocyte, 47 fibroblast, 31 vascular, 33 immune; 98.3% missed by GTEx bulk Heart). |
 | Human White Adipose snRNA Aging Atlas (Whytock 2024) | 191 | Older vs Younger snRNA-seq DEGs (p_val_adj < 0.05) across 6 human subcutaneous adipose clusters (114 pre-adipocytes, 75 mature adipocytes, 23 stem, 33 vascular, 7 macrophage; 46 WHR-correlated; 97.9% missed by GTEx bulk Adipose). |
 | Human Skin Fibroblast scRNA Aging Atlas (Sole-Boldo 2020) | 137 | Age-related differential expression across 4 human dermal fibroblast subpopulations (69 secretory-reticular, 57 pro-inflammatory, 56 secretory-papillary, 73 mesenchymal; 83 Bonferroni sig; 94.9% missed by GTEx bulk Skin). |
+| GRCh38 DNA Architecture & AAV Delivery Fit (Ensembl 115 + Reactome 98 + ClinVar) | 1,060 | Exact GRCh38 genomic coordinates, coding DNA size & AAV fit (917 single AAV <=3.3 kb), 99 DNA repair crew, 69 chromatin, 29 telomere, 18 mitochondrial biogenesis, and 35 ClinVar premature-aging/progeroid syndrome genes. |
+| Nuclear Control of Human mtDNA (Chong 2022 & Gupta 2023 UKB) | 65 | UK Biobank nuclear genes controlling human mitochondrial DNA copy number and heteroplasmy (13 GWAS, 50 rare-variant ExWAS led by `SAMHD1` p=2.63e-19, 5 heteroplasmy loci). |
+| Normal Aging Human Stomach Somatic Mutations (Coorens 2025 Nature) | 29 | Somatic driver mutations accumulating in normal aging human gastric epithelium beyond blood CHIP (127 mutations, 10 recurrent multi-donor drivers led by `ARID1A`, `CTNNB1`, `ARID1B`). |
+| Transient Human OSKMLN Cell Reset (Sarkar 2020 Nature Communications) | 128 | Non-integrative mRNA transient reprogramming in aged primary human fibroblasts (59) and endothelial cells (72; 27 consensus genes also confirmed in Gill 2022). |
 | Open Targets Age-Related Disease Proxies (26.09) | 1,155 | Strictly human genetic and clinical trial links across 559 genes and 12 major age-related diseases. |
 | Open Targets / GTEx Organ Expression (26.09) | 1,058 | Adult human baseline median TPM across 10 aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin). |
 | Human Protein Atlas Single-Cell (26.0) | 1,058 | Single-cell expression across 155 primary human cell types, Tau specificity, and toxicity-sensitive cell baselines. |
@@ -215,6 +228,8 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Open Targets / IMPC-MGI Mouse Knockouts (26.09) | 891 | Viable vs. developmentally lethal mouse knockouts, extended-lifespan models (9), and premature-aging phenotypes. |
 | HAGR DrugAge (build 5) & NIA ITP | 3,423 | Model-organism lifespan assays across 1,046 compounds, highlighting 54 compounds across 164 multi-site NIA ITP mouse cohorts. |
 | HAGR GenDR (build 4) | 36 | Evolutionary dietary-restriction genetic manipulation orthologs mapped from worm, fly, yeast, and mouse studies. |
+| Cross-Mammal Somatic DNA Mutation Rates (Cagan 2022 Nature) | 15 | Comparative annual somatic DNA mutation rates across 15 mammals vs. lifespan (Human 47.1/yr vs. Mouse 796.4/yr; strictly separated as non-human comparative genomics). |
+| 61-Mammal Longevity DNA Evolution (Kowalczyk 2020 eLife) | 146 | Comparative DNA evolutionary rate correlations across 61 mammalian genomes (69 tightly protected, 67 rapidly adapted, 10 dual 3L+ELL; strictly separated as non-human comparative genomics). |
 
 ---
 
@@ -255,4 +270,4 @@ halo-aging table human-aging-transcriptomics --limit 10
 
 ### AI agents (`halo-mcp`)
 
-Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 18 read-only JSON-RPC tools (including `halo.stress_test`, `halo.organ_drug_balance`, `halo.optimize_regimen`, `halo.drug_scorecard`, and `halo.compare_drugs`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.
+Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 20 read-only JSON-RPC tools (including `halo.dna_planner`, `halo.discovery_frontier`, `halo.stress_test`, `halo.organ_drug_balance`, `halo.optimize_regimen`, `halo.drug_scorecard`, and `halo.compare_drugs`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.

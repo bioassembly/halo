@@ -237,6 +237,36 @@ const formats = [
         <td><a href={isPages ? sitePath('data/skin-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/skin-single-cell-aging.tsv')} download="skin-single-cell-aging.tsv">skin-single-cell-aging.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">GRCh38 DNA architecture, AAV delivery fit &amp; DNA repair crews</th>
+        <td>1,060 of 1,060 HALO genes mapped to exact GRCh38 coordinates (Ensembl 115), canonical CDS size and AAV delivery fit (917 single AAV &lt;=3.3 kb, 54 tight single AAV, 64 dual AAV/mRNA, 22 CRISPR-only), Reactome 98 DNA crews (99 repair, 69 chromatin, 29 telomere, 18 mitochondrial biogenesis), and 35 ClinVar premature-aging/progeroid genes.</td>
+        <td><a href={isPages ? sitePath('data/gene-dna-architecture.tsv') : sitePath('api/v1/export/cross-source/gene-dna-architecture.tsv')} download="gene-dna-architecture.tsv">gene-dna-architecture.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Nuclear genetic control of human mitochondrial DNA (Chong 2022 &amp; Gupta 2023)</th>
+        <td>65 HALO genes controlling human mitochondrial DNA copy number and heteroplasmy in UK Biobank (Chong 2022 eLife N=395,781 + Gupta 2023 Nature N=295,150, CC BY 4.0): 13 GWAS, 50 rare-variant ExWAS (headed by SAMHD1 p=2.63e-19), and 5 heteroplasmy loci.</td>
+        <td><a href={isPages ? sitePath('data/mtdna-genetics.tsv') : sitePath('api/v1/export/cross-source/mtdna-genetics.tsv')} download="mtdna-genetics.tsv">mtdna-genetics.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Normal aging human stomach somatic mutations (Coorens 2025)</th>
+        <td>29 HALO genes mutated in normal aging human gastric epithelium (Nature 2025, CC BY 4.0): 127 somatic mutations across 107 panel-tested HALO genes (10 recurrent multi-donor drivers led by ARID1A 45 muts/15 donors, CTNNB1 19/7, ARID1B 18/11).</td>
+        <td><a href={isPages ? sitePath('data/somatic-tissue-mutations.tsv') : sitePath('api/v1/export/cross-source/somatic-tissue-mutations.tsv')} download="somatic-tissue-mutations.tsv">somatic-tissue-mutations.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Cross-mammal somatic DNA mutation rates (Cagan 2022, non-human comparative)</th>
+        <td>15 mammalian species comparing annual colonic-crypt DNA mutation rate against lifespan (Nature 2022, CC BY 4.0): Human 47.1 muts/yr (~3,943 end-of-life) vs. Naked mole-rat 92.6/yr vs. Mouse 796.4/yr (~17x faster).</td>
+        <td><a href={isPages ? sitePath('data/mammal-somatic-rates.tsv') : sitePath('api/v1/export/cross-source/mammal-somatic-rates.tsv')} download="mammal-somatic-rates.tsv">mammal-somatic-rates.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Transient human OSKMLN cell reset (Sarkar 2020)</th>
+        <td>128 HALO genes shifted by non-integrative mRNA OSKMLN transient reprogramming in aged primary human fibroblasts (59) and endothelial cells (72; 3 shared: FNTB, NFE2L1, TERF1; 27 consensus overlap with Gill 2022 MPTR), Nature Communications 2020, CC BY 4.0.</td>
+        <td><a href={isPages ? sitePath('data/transient-reprogramming.tsv') : sitePath('api/v1/export/cross-source/transient-reprogramming.tsv')} download="transient-reprogramming.tsv">transient-reprogramming.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">61-mammal longevity DNA evolution (Kowalczyk 2020, non-human comparative)</th>
+        <td>146 HALO genes with significant evolutionary rate correlation across 61 mammalian genomes (eLife 2020, CC BY 4.0): 69 tightly protected (constrained), 67 rapidly adapted (accelerated), and 10 dual 3L+ELL signals.</td>
+        <td><a href={isPages ? sitePath('data/mammal-longevity-evolution.tsv') : sitePath('api/v1/export/cross-source/mammal-longevity-evolution.tsv')} download="mammal-longevity-evolution.tsv">mammal-longevity-evolution.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
         <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
         <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>

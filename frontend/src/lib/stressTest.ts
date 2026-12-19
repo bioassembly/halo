@@ -71,6 +71,7 @@ export interface StressTestBlueprint {
   sasp_secretome_note?: string | null;
   brain_seaad_note?: string | null;
   organ_sc_note?: string | null;
+  dna_genome_note?: string | null;
   ukb_cis_pqtl_instrument: string | null;
   empirical_crispri: {
     primary_cell_line: string;
@@ -997,6 +998,44 @@ export function computeTargetStressTest(
     oscParts.push(`Skin (Sole-Boldo 2020): ${sCts} (${sksc.consensus_direction || 'mixed'})`);
   }
   const organScNote = oscParts.length ? `${oscParts.join('; ')}.` : null;
+  const da = prof.dna_arch;
+  const mt = prof.mtdna_genetics;
+  const stis = prof.somatic_tissue;
+  const trep = prof.transient_reprogramming;
+  const mevo = prof.mammal_evolution;
+  const dnaParts: string[] = [];
+  if (da) {
+    const fitMap: Record<string, string> = {
+      single_aav: 'fits single AAV (<=3.3 kb)',
+      tight_single_aav: 'tight single AAV (3.3-4.0 kb)',
+      dual_aav_or_mrna: 'dual AAV or LNP-mRNA (4.0-7.5 kb)',
+      crispr_only: 'too large for AAV (>7.5 kb, CRISPRa/i)',
+      ncrna_compact: 'compact non-coding RNA',
+    };
+    const fitLbl = fitMap[da.aav_fit] ?? (da.aav_fit || 'mapped');
+    const cdsTxt = da.cds_bp != null ? `${da.cds_bp.toLocaleString('en-US')} bp CDS` : 'ncRNA';
+    const chrTxt = da.chromosome ? `chr${da.chromosome}` : 'GRCh38';
+    dnaParts.push(`${chrTxt} (${cdsTxt}, ${fitLbl})`);
+    if (da.dna_crews.length) {
+      dnaParts.push(`crews: ${da.dna_crews.slice(0, 3).map(c => c.replaceAll('_', ' ')).join(', ')}`);
+    }
+    if (da.progeroid_syndromes.length) {
+      dnaParts.push(`ClinVar progeroid/DNA-instability: ${da.progeroid_syndromes[0]}`);
+    }
+  }
+  if (mt) {
+    dnaParts.push(`mtDNA nuclear control (UKB): ${(mt.mtdna_effect || '').replaceAll('_', ' ')}`);
+  }
+  if (stis) {
+    dnaParts.push(`normal aging stomach somatic mutations (Coorens 2025): ${stis.somatic_mut_count} muts in ${stis.donor_count} donor(s)`);
+  }
+  if (trep) {
+    dnaParts.push(`transient OSKMLN cell reset (Sarkar 2020): ${trep.cell_types.join(', ')} (${trep.reprog_direction})`);
+  }
+  if (mevo) {
+    dnaParts.push(`61-mammal longevity evolution [non-human comparative] (Kowalczyk 2020): ${(mevo.evolution_class || '').replaceAll('_', ' ')}`);
+  }
+  const dnaGenomeNote = dnaParts.length ? `${dnaParts.join('; ')}.` : null;
   const ukbCisInstrument = (ukb && ukb.has_cis_pqtl && ukb.cis_pqtl_log10p != null)
     ? (ukb.cis_pqtl_rsid || `cis-pQTL (-log10P=${ukb.cis_pqtl_log10p.toFixed(1)})`)
     : null;
@@ -1050,6 +1089,7 @@ export function computeTargetStressTest(
     sasp_secretome_note: saspSecretomeNote,
     brain_seaad_note: brainSeaAdNote,
     organ_sc_note: organScNote,
+    dna_genome_note: dnaGenomeNote,
     ukb_cis_pqtl_instrument: ukbCisInstrument,
     empirical_crispri: empiricalCrispri,
     preclinical_mouse_strategy: mouseStrategy,

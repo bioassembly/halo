@@ -77,6 +77,7 @@ interface FilterState {
   saspSecretome: '' | 'any' | 'core_sasp' | 'exosome_up' | 'secreted_up' | 'depleted';
   brainSeaAd: '' | 'any' | 'dual_enriched' | 'dual_depleted' | 'enriched' | 'depleted' | 'microglia_plaque' | 'interferon_brain' | 'ad_gwas';
   organSc: '' | 'heart_any' | 'heart_cardiomyocyte' | 'heart_fibroblast' | 'heart_vascular' | 'heart_atac' | 'adipose_any' | 'adipose_preadipocyte' | 'adipose_mature' | 'adipose_stem' | 'adipose_vascular' | 'skin_any' | 'skin_reticular' | 'skin_proinf' | 'skin_papillary' | 'skin_mesenchymal' | 'pan_organ_4plus' | 'pan_organ_5plus';
+  dnaLayer: '' | 'single_aav' | 'dna_repair' | 'chromatin' | 'progeroid' | 'mtdna' | 'somatic_stomach' | 'sarkar_reprog' | 'consensus_reprog' | 'mammal_constrained' | 'mammal_accelerated';
   sort: SortKey;
 }
 
@@ -124,6 +125,7 @@ const defaultFilters: FilterState = {
   saspSecretome: '',
   brainSeaAd: '',
   organSc: '',
+  dnaLayer: '',
   sort: 'layers',
 };
 
@@ -400,6 +402,15 @@ export default function TargetWorkbench() {
     ) {
       patch.organSc = oscParam;
     }
+    const dnaParam = params.get('dna_layer');
+    if (
+      dnaParam === 'single_aav' || dnaParam === 'dna_repair' || dnaParam === 'chromatin'
+      || dnaParam === 'progeroid' || dnaParam === 'mtdna' || dnaParam === 'somatic_stomach'
+      || dnaParam === 'sarkar_reprog' || dnaParam === 'consensus_reprog'
+      || dnaParam === 'mammal_constrained' || dnaParam === 'mammal_accelerated'
+    ) {
+      patch.dnaLayer = dnaParam;
+    }
     if (Object.keys(patch).length) setFilters(prev => ({ ...prev, ...patch }));
     return () => { active = false; };
   }, []);
@@ -436,6 +447,7 @@ export default function TargetWorkbench() {
         sasp_secretome: next.saspSecretome,
         brain_seaad: next.brainSeaAd,
         organ_sc: next.organSc,
+        dna_layer: next.dnaLayer,
       })) {
         if (v) url.searchParams.set(k, v);
         else url.searchParams.delete(k);
@@ -688,6 +700,27 @@ export default function TargetWorkbench() {
         );
         if (!matchOsc) return false;
       }
+      if (filters.dnaLayer) {
+        const da = row.dna_arch;
+        const mt = row.mtdna_genetics;
+        const stis = row.somatic_tissue;
+        const trep = row.transient_reprogramming;
+        const mevo = row.mammal_evolution;
+        const dl = filters.dnaLayer;
+        const matchDna = (
+          (dl === 'single_aav' && da?.aav_fit === 'single_aav')
+          || (dl === 'dna_repair' && Boolean(da?.is_dna_repair))
+          || (dl === 'chromatin' && Boolean(da?.is_chromatin))
+          || (dl === 'progeroid' && Boolean(da?.progeroid_syndromes?.length))
+          || (dl === 'mtdna' && Boolean(mt || da?.is_mito_biogenesis))
+          || (dl === 'somatic_stomach' && Boolean(stis))
+          || (dl === 'sarkar_reprog' && Boolean(trep))
+          || (dl === 'consensus_reprog' && Boolean(trep && row.human_interventions?.mptr_state))
+          || (dl === 'mammal_constrained' && ['constrained_long_lived', 'dual_longevity_signal'].includes(mevo?.evolution_class ?? ''))
+          || (dl === 'mammal_accelerated' && ['accelerated_long_lived', 'dual_longevity_signal'].includes(mevo?.evolution_class ?? ''))
+        );
+        if (!matchDna) return false;
+      }
       if (!term) return true;
       return [
         row.symbol,
@@ -839,6 +872,7 @@ export default function TargetWorkbench() {
     filters.saspSecretome,
     filters.brainSeaAd,
     filters.organSc,
+    filters.dnaLayer,
   ].filter(Boolean).length;
 
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
@@ -885,6 +919,7 @@ export default function TargetWorkbench() {
   if (filters.saspSecretome) activeChips.push({ key: 'sasp', label: `SASP secretome (Basisty 2020): ${filters.saspSecretome.replaceAll('_', ' ')}`, clear: () => update({ saspSecretome: '' }) });
   if (filters.brainSeaAd) activeChips.push({ key: 'sea', label: `Brain neurons (SEA-AD 2024): ${filters.brainSeaAd.replaceAll('_', ' ')}`, clear: () => update({ brainSeaAd: '' }) });
   if (filters.organSc) activeChips.push({ key: 'osc', label: `Organ single-cell: ${filters.organSc.replaceAll('_', ' ')}`, clear: () => update({ organSc: '' }) });
+  if (filters.dnaLayer) activeChips.push({ key: 'dna', label: `DNA layer: ${filters.dnaLayer.replaceAll('_', ' ')}`, clear: () => update({ dnaLayer: '' }) });
 
   return <div className="targets-shell">
     <div className="target-mode-tabs" role="tablist" aria-label="Target workbench mode">
@@ -1453,6 +1488,21 @@ export default function TargetWorkbench() {
               </optgroup>
             </select>
           </label>
+          <label>DNA &amp; genome layers
+            <select aria-label="DNA and genome layers" value={filters.dnaLayer} onChange={e => update({ dnaLayer: e.target.value as FilterState['dnaLayer'] })}>
+              <option value="">Any DNA / genome layer</option>
+              <option value="single_aav">Fits one AAV vector &lt;=3.3 kb ({allTargets.filter(r => r.dna_arch?.aav_fit === 'single_aav').length})</option>
+              <option value="dna_repair">DNA repair crew (Reactome 98, {allTargets.filter(r => Boolean(r.dna_arch?.is_dna_repair)).length})</option>
+              <option value="chromatin">DNA packaging / chromatin ({allTargets.filter(r => Boolean(r.dna_arch?.is_chromatin)).length})</option>
+              <option value="progeroid">Premature-aging / progeroid (ClinVar, {allTargets.filter(r => Boolean(r.dna_arch?.progeroid_syndromes?.length)).length})</option>
+              <option value="mtdna">Cell battery DNA / mtDNA (UKB, {allTargets.filter(r => Boolean(r.mtdna_genetics || r.dna_arch?.is_mito_biogenesis)).length})</option>
+              <option value="somatic_stomach">Normal stomach somatic mutations (Coorens 2025, {allTargets.filter(r => Boolean(r.somatic_tissue)).length})</option>
+              <option value="sarkar_reprog">Human transient mRNA reset (Sarkar 2020, {allTargets.filter(r => Boolean(r.transient_reprogramming)).length})</option>
+              <option value="consensus_reprog">Consensus human cell reset (Sarkar + Gill, {allTargets.filter(r => Boolean(r.transient_reprogramming && r.human_interventions?.mptr_state)).length})</option>
+              <option value="mammal_constrained">Protected in 61 long-lived mammals [non-human] ({allTargets.filter(r => ['constrained_long_lived', 'dual_longevity_signal'].includes(r.mammal_evolution?.evolution_class ?? '')).length})</option>
+              <option value="mammal_accelerated">Adapted in 61 long-lived mammals [non-human] ({allTargets.filter(r => ['accelerated_long_lived', 'dual_longevity_signal'].includes(r.mammal_evolution?.evolution_class ?? '')).length})</option>
+            </select>
+          </label>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>
@@ -1789,6 +1839,43 @@ export default function TargetWorkbench() {
                           : ''}
                         {selectedTarget.skin_sc.bonferroni_sig ? ' [Bonferroni sig]' : ''}
                       </dd>
+                    </div>
+                  )}
+                  {selectedTarget.dna_arch && (
+                    <div>
+                      <dt>DNA &amp; AAV fit (<a href={sitePath('dna/')}>DNA Workbench</a>)</dt>
+                      <dd>
+                        {selectedTarget.dna_arch.chromosome ? `chr${selectedTarget.dna_arch.chromosome}` : 'GRCh38'}
+                        {selectedTarget.dna_arch.cds_bp != null ? ` (${selectedTarget.dna_arch.cds_bp.toLocaleString('en-US')} bp, ${selectedTarget.dna_arch.aav_fit.replaceAll('_', ' ')})` : ` (${selectedTarget.dna_arch.aav_fit.replaceAll('_', ' ')})`}
+                        {selectedTarget.dna_arch.progeroid_syndromes.length > 0 ? ` | ${selectedTarget.dna_arch.progeroid_syndromes[0]}` : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.mtdna_genetics && (
+                    <div>
+                      <dt>mtDNA genetics (UKB)</dt>
+                      <dd>{selectedTarget.mtdna_genetics.mtdna_effect.replaceAll('_', ' ')}</dd>
+                    </div>
+                  )}
+                  {selectedTarget.somatic_tissue && (
+                    <div>
+                      <dt>Stomach somatic (Coorens 2025)</dt>
+                      <dd>{selectedTarget.somatic_tissue.somatic_mut_count} muts in {selectedTarget.somatic_tissue.donor_count} normal donor(s)</dd>
+                    </div>
+                  )}
+                  {selectedTarget.transient_reprogramming && (
+                    <div>
+                      <dt>Cell reset (Sarkar 2020)</dt>
+                      <dd>
+                        {selectedTarget.transient_reprogramming.cell_types.join(', ')} ({selectedTarget.transient_reprogramming.reprog_direction})
+                        {selectedTarget.human_interventions?.mptr_state ? ' [consensus with Gill 2022]' : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.mammal_evolution && (
+                    <div>
+                      <dt>61-mammal DNA (non-human)</dt>
+                      <dd>{selectedTarget.mammal_evolution.evolution_class.replaceAll('_', ' ')}</dd>
                     </div>
                   )}
                   {(selectedTarget.multi_ancestry_clock?.in_organ_clock || selectedTarget.multi_ancestry_clock?.in_organismal_clock) && (

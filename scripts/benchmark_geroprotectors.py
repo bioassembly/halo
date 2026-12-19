@@ -47,6 +47,7 @@ from backend.app.services.cross_source import (  # noqa: E402
     screen_compounds,
 )
 from halo_aging.discovery_frontier import compute_discovery_frontier  # noqa: E402
+from halo_aging.dna_planner import compute_dna_plan  # noqa: E402
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs  # noqa: E402
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance  # noqa: E402
 from halo_aging.stress_test import stress_test_target  # noqa: E402
@@ -706,6 +707,64 @@ def run_benchmark() -> dict:
                 )
             ],
         },
+        "dna_source_code_audit": {
+            "dna_plan_summary": compute_dna_plan(payload, limit=20)["summary"],
+            "dna_arch_source": payload["sources"]["gene_dna_architecture"],
+            "mtdna_source": payload["sources"]["mtdna_genetics"],
+            "somatic_stomach_source": payload["sources"]["somatic_tissue_mutations"],
+            "mammal_rates_source": payload["sources"]["mammal_somatic_rates"],
+            "reprog_source": payload["sources"]["transient_reprogramming"],
+            "mammal_evo_source": payload["sources"]["mammal_longevity_evolution"],
+            "consensus_reset_genes": sorted(
+                p["symbol"]
+                for p in profiles
+                if p.get("transient_reprogramming") and (p.get("human_interventions") or {}).get("mptr_state")
+            ),
+            "somatic_stomach_and_chip_overlap": sorted(
+                p["symbol"]
+                for p in profiles
+                if p.get("somatic_tissue") and ((p.get("chip") or {}).get("somatic_carriers") or 0) > 0
+            ),
+            "dna_repair_sc_shifted": sum(
+                1 for p in profiles if (p.get("dna_arch") or {}).get("is_dna_repair") and (p.get("sc_organ_count") or 0) >= 1
+            ),
+            "dna_repair_multi_organ_3plus": sorted(
+                p["symbol"]
+                for p in profiles
+                if (p.get("dna_arch") or {}).get("is_dna_repair") and (p.get("sc_organ_count") or 0) >= 3
+            ),
+            "top_somatic_stomach": sorted(
+                [
+                    {
+                        "symbol": p["symbol"],
+                        "muts": p["somatic_tissue"]["somatic_mut_count"],
+                        "donors": p["somatic_tissue"]["donor_count"],
+                        "chip_carriers": (p.get("chip") or {}).get("somatic_carriers") or 0,
+                    }
+                    for p in profiles
+                    if p.get("somatic_tissue")
+                ],
+                key=lambda x: (-x["donors"], -x["muts"], x["symbol"]),
+            )[:6],
+            "top_mtdna_exwas": sorted(
+                [
+                    {
+                        "symbol": p["symbol"],
+                        "effect": p["mtdna_genetics"]["mtdna_effect"],
+                        "p": min(p["mtdna_genetics"]["exwas_p"] or 1.0, p["mtdna_genetics"]["gwas_p"] or 1.0),
+                        "beta": p["mtdna_genetics"]["exwas_beta"],
+                    }
+                    for p in profiles
+                    if p.get("mtdna_genetics")
+                ],
+                key=lambda x: (x["p"], x["symbol"]),
+            )[:6],
+            "mammal_rates_exemplars": [
+                r
+                for r in (payload.get("mammal_somatic_rates") or [])
+                if r["species"] in {"Human", "Naked mole-rat", "Giraffe", "Dog", "Mouse"}
+            ],
+        },
         "centenarian_youth_exemplars": sorted(
             [
                 {
@@ -1358,6 +1417,21 @@ def render_markdown(res: dict) -> str:
         + ", ".join(f"`{s}`" for s in po["five_organ_hubs"]),
         "- **Discovery Frontier expansion (12 evidence lines adding `PanOrgan_SC`):** Track 1 grows from 6 to **"
         f"{fs['repurpose_total']}** targets (unlocking `LGALS3` as a 5-organ clinical target) and Track 2 grows from 17 to **{fs['novel_total']}** targets.",
+    ])
+    daud = col["dna_source_code_audit"]
+    dps = daud["dna_plan_summary"]
+    dac = dps["action_counts"]
+    daav = dps["aav_counts"]
+    lines.extend([
+        "",
+        "### 6N. DNA Source-Code Aging Audit (Gene Delivery, DNA Repair, mtDNA, Somatic Tissues, Human Cell Reset & Mammal Evolution)",
+        "",
+        f"- **GRCh38 Gene Delivery & Editing Planner (`gene_dna_architecture.tsv`, Ensembl 115 + Reactome 98 + ClinVar):** **1,060 / 1,060 (100%)** HALO genes mapped to GRCh38 coordinates and AAV coding-size tiers: **{daav.get('single_aav', 0)}** fit easily in one AAV (`<=3.3 kb`), **{daav.get('tight_single_aav', 0)}** tight single AAV (`3.3-4.0 kb`), **{daav.get('dual_aav_or_mrna', 0)}** dual AAV / LNP-mRNA (`4.0-7.5 kb`), and **{daav.get('crispr_only', 0)}** CRISPRa/i only (`>7.5 kb`). Deterministic DNA planner breakdown: **{dac['boost_aav_or_crispra']}** Boost / restore, **{dac['base_or_prime_edit']}** Exact DNA letter rewrite (`LMNA`, `WRN`, `APOE`, `FOXO3`, `SIRT6`, `SAMHD1`), **{dac['silence_crispri']}** Turn down (CRISPRi), **{dac['do_not_knock_out']}** High-risk guard (`TP53`, `ATM`, `ARID1A`, `RB1`), and **{dac['research_needed']}** needing clearer human direction.",
+        f"- **DNA repair crews & premature-aging syndromes:** **{dps['dna_repair_genes']}** Reactome 98 human DNA repair genes (**{daud['dna_repair_sc_shifted']}** shifted in >=1 of HALO's 6 aging single-cell organs; 3+ organ repair hubs: " + ", ".join(f"`{g}`" for g in daud["dna_repair_multi_organ_3plus"][:12]) + f") plus **{dps['progeroid_genes']}** ClinVar premature-aging / DNA-instability syndrome genes.",
+        f"- **Nuclear control of human cell battery DNA / mtDNA (Chong 2022 *eLife* N=395,781 + Gupta 2023 *Nature* N=295,150, CC BY 4.0):** **{daud['mtdna_source']['genes']}** HALO genes (**{daud['mtdna_source']['chong_gwas']}** GWAS, **{daud['mtdna_source']['chong_exwas']}** rare-variant ExWAS, **{daud['mtdna_source']['gupta_heteroplasmy']}** heteroplasmy loci) headed by " + ", ".join(f"`{x['symbol']}` (p={x['p']:.2e})" for x in daud["top_mtdna_exwas"][:5]) + ".",
+        f"- **Normal-tissue aging somatic mutations beyond blood (Coorens 2025 *Nature*, CC BY 4.0):** **{daud['somatic_stomach_source']['genes']}** HALO genes mutated in normal aging human gastric epithelium (**{daud['somatic_stomach_source']['total_mutations']}** mutations, **{daud['somatic_stomach_source']['recurrent_multi_donor']}** multi-donor drivers led by " + ", ".join(f"`{x['symbol']}` [{x['muts']} muts/{x['donors']} donors]" for x in daud["top_somatic_stomach"][:4]) + "); overlap with aging blood CHIP drivers (Kar 2022): " + (", ".join(f"`{g}`" for g in daud["somatic_stomach_and_chip_overlap"]) or "none") + ".",
+        f"- **Consensus human cell reset (Sarkar 2020 *Nature Communications* + Gill 2022 *eLife*, CC BY 4.0):** **{daud['reprog_source']['genes']}** HALO genes shifted by transient non-integrative OSKMLN mRNA in aged primary human fibroblasts ({daud['reprog_source']['fibroblast']}) and endothelial cells ({daud['reprog_source']['endothelial']}); **{len(daud['consensus_reset_genes'])}** consensus genes reproduced in both Sarkar 2020 and Gill 2022 (" + ", ".join(f"`{g}`" for g in daud["consensus_reset_genes"][:10]) + ").",
+        f"- **Nature's longevity code [strictly separated non-human comparative genomics] (Cagan 2022 *Nature* & Kowalczyk 2020 *eLife*, CC BY 4.0):** Across **{daud['mammal_rates_source']['species']}** mammals, annual somatic DNA mutation rate scales inversely with lifespan (Human **{daud['mammal_rates_source']['human_rate']}** muts/yr vs. Mouse **{daud['mammal_rates_source']['mouse_rate']}** muts/yr, ~17x faster), while **{daud['mammal_evo_source']['genes']}** HALO genes show significant evolutionary rate correlation across 61 mammals (**{daud['mammal_evo_source']['constrained']}** tightly protected, **{daud['mammal_evo_source']['accelerated']}** rapidly adapted, **{daud['mammal_evo_source']['dual_signal']}** dual 3L+ELL).",
     ])
     lines.extend([
         "",

@@ -369,6 +369,9 @@ export function buildTargetDossierMarkdown(cross: CrossSourceIndex, geneIdOrSymb
     if (bp.organ_sc_note) {
       lines.push(`- **Organ single-cell aging (Read 2024 / Whytock 2024 / Sole-Boldo 2020):** ${bp.organ_sc_note}`);
     }
+    if (bp.dna_genome_note) {
+      lines.push(`- **DNA & gene therapy profile:** ${bp.dna_genome_note}`);
+    }
     lines.push(
       `- **Preclinical mouse strategy (non-human IMPC/MGI):** ${bp.preclinical_mouse_strategy}`,
       `- **SIGNOR negative rebound loops:** ${bp.rebound_loop_count}`,

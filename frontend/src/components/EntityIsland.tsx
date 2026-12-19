@@ -1333,6 +1333,11 @@ export default function EntityIsland() {
                   <strong>Single-cell organ aging (Read / Whytock / Sole-Boldo):</strong> {stressResult.blueprint.organ_sc_note}
                 </p>
               )}
+              {stressResult.blueprint.dna_genome_note && (
+                <p className="stress-warning-banner" role="note" style={{ background: '#f5f3ff', borderColor: '#ddd6fe', color: '#5b21b6' }}>
+                  <strong>DNA &amp; gene therapy profile (<a href={sitePath('dna/')}>DNA Workbench</a>):</strong> {stressResult.blueprint.dna_genome_note}
+                </p>
+              )}
               {stressResult.blueprint.empirical_crispri?.sasp_induction_caution && (
                 <p className="stress-warning-banner" role="note">
                   <strong>Empirical CRISPRi SASP caution ({stressResult.blueprint.empirical_crispri.primary_cell_line}):</strong> Knocking down {stressResult.gene} in Replogle 2022 Perturb-seq empirically upregulated {stressResult.blueprint.empirical_crispri.senmayo_up} SenMayo SASP genes vs {stressResult.blueprint.empirical_crispri.senmayo_down} downregulated. Verify senomorphic vs stress-inducing dosing in vitro.

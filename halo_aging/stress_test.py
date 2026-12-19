@@ -991,6 +991,38 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         s_cts = "/".join(list((sksc.get("subpops_detail") or {}).keys())[:3]) or "dermal fibroblasts"
         osc_parts.append(f"Skin (Sole-Boldo 2020): {s_cts} ({sksc.get('consensus_direction', 'mixed')})")
     organ_sc_note = ("; ".join(osc_parts) + ".") if osc_parts else None
+    da = prof.get("dna_arch")
+    mt = prof.get("mtdna_genetics")
+    stis = prof.get("somatic_tissue")
+    trep = prof.get("transient_reprogramming")
+    mevo = prof.get("mammal_evolution")
+    dna_parts: list[str] = []
+    if da:
+        fit_lbl = {
+            "single_aav": "fits single AAV (<=3.3 kb)",
+            "tight_single_aav": "tight single AAV (3.3-4.0 kb)",
+            "dual_aav_or_mrna": "dual AAV or LNP-mRNA (4.0-7.5 kb)",
+            "crispr_only": "too large for AAV (>7.5 kb, CRISPRa/i)",
+            "ncrna_compact": "compact non-coding RNA",
+        }.get(da.get("aav_fit") or "", da.get("aav_fit") or "mapped")
+        cds_txt = f"{da['cds_bp']:,} bp CDS" if da.get("cds_bp") else "ncRNA"
+        chr_txt = f"chr{da['chromosome']}" if da.get("chromosome") else "GRCh38"
+        dna_parts.append(f"{chr_txt} ({cds_txt}, {fit_lbl})")
+        if da.get("dna_crews"):
+            dna_parts.append("crews: " + ", ".join(c.replace("_", " ") for c in da["dna_crews"][:3]))
+        if da.get("progeroid_syndromes"):
+            dna_parts.append(f"ClinVar progeroid/DNA-instability: {da['progeroid_syndromes'][0]}")
+    if mt:
+        mt_lbl = mt.get("mtdna_effect", "").replace("_", " ")
+        dna_parts.append(f"mtDNA nuclear control (UKB): {mt_lbl}")
+    if stis:
+        dna_parts.append(f"normal aging stomach somatic mutations (Coorens 2025): {stis['somatic_mut_count']} muts in {stis['donor_count']} donor(s)")
+    if trep:
+        dna_parts.append(f"transient OSKMLN cell reset (Sarkar 2020): {', '.join(trep['cell_types'])} ({trep['reprog_direction']})")
+    if mevo:
+        evo_lbl = mevo.get("evolution_class", "").replace("_", " ")
+        dna_parts.append(f"61-mammal longevity evolution [non-human comparative] (Kowalczyk 2020): {evo_lbl}")
+    dna_genome_note = ("; ".join(dna_parts) + ".") if dna_parts else None
     ukb_cis_instrument = (
         (ukb.get("cis_pqtl_rsid") or f"cis-pQTL (-log10P={ukb['cis_pqtl_log10p']:.1f})")
         if ukb and ukb.get("has_cis_pqtl") and ukb.get("cis_pqtl_log10p") is not None
@@ -1050,6 +1082,7 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         "sasp_secretome_note": sasp_secretome_note,
         "brain_seaad_note": brain_seaad_note,
         "organ_sc_note": organ_sc_note,
+        "dna_genome_note": dna_genome_note,
         "ukb_cis_pqtl_instrument": ukb_cis_instrument,
         "empirical_crispri": empirical_crispri,
         "preclinical_mouse_strategy": mouse_strategy,

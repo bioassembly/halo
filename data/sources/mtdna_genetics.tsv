@@ -1,0 +1,66 @@
+gene_symbol	in_chong_gwas	in_chong_exwas	in_gupta_heteroplasmy	exwas_carriers	exwas_beta	exwas_p	gwas_p	mtdna_effect	gupta_traits
+ACER2	0	1	0	308	+0.1366	6.154e-03		lof_increases_mtdna_cn	
+ALKBH3	0	1	0	544	-0.0761	4.164e-02		lof_decreases_mtdna_cn	
+APOE	1	0	0				5.560e-23	gwas_or_heteroplasmy_locus	
+ATR	0	1	0	1529	+0.0531	1.590e-02		lof_increases_mtdna_cn	
+CDC6	0	1	0	169	+0.1681	1.248e-02		lof_increases_mtdna_cn	
+CDK6	1	0	0				8.850e-09	gwas_or_heteroplasmy_locus	
+CETP	1	0	0				4.140e-08	gwas_or_heteroplasmy_locus	
+CIT	1	0	0				2.580e-10	gwas_or_heteroplasmy_locus	
+CKB	0	1	0	271	+0.0996	3.649e-02		lof_increases_mtdna_cn	
+CTNNB1	0	1	0	253	+0.1126	4.061e-02		lof_increases_mtdna_cn	
+CXCR2	0	0	1					gwas_or_heteroplasmy_locus	raw_mtcn
+DAO	0	1	0	1052	-0.0599	2.541e-02		lof_decreases_mtdna_cn	
+DIDO1	0	1	0	1182	+0.0539	3.403e-02		lof_increases_mtdna_cn	
+E2F1	0	1	0	192	-0.1535	1.497e-02		lof_decreases_mtdna_cn	
+ELOA	0	1	0	406	+0.0893	3.895e-02		lof_increases_mtdna_cn	
+ENG	0	1	0	762	+0.0684	3.106e-02		lof_increases_mtdna_cn	
+EPS8	0	1	0	264	-0.1100	2.212e-02		lof_decreases_mtdna_cn	
+FGF23	0	1	0	252	+0.1172	3.333e-02		lof_increases_mtdna_cn	
+FGFR3	0	1	0	2167	+0.0418	2.502e-02		lof_increases_mtdna_cn	
+FOXQ1	0	1	0	1410	+0.0497	3.278e-02		lof_increases_mtdna_cn	
+GATA4	0	1	0	738	+0.0631	4.987e-02		lof_increases_mtdna_cn	
+GDF11	0	1	0	1141	+0.0714	5.891e-03		lof_increases_mtdna_cn	
+GRIK2	0	1	0	547	+0.1030	5.785e-03		lof_increases_mtdna_cn	
+GSS	0	1	0	1032	-0.0572	3.619e-02		lof_decreases_mtdna_cn	
+HAS1	0	1	0	1870	+0.0404	4.247e-02		lof_increases_mtdna_cn	
+HOXC4	0	1	0	310	-0.1001	4.300e-02		lof_decreases_mtdna_cn	
+HSP90AB1	0	1	0	473	+0.0842	3.646e-02		lof_increases_mtdna_cn	
+KDM1A	0	1	0	385	+0.1235	4.909e-03		lof_increases_mtdna_cn	
+KIF11	0	1	0	439	+0.0826	4.802e-02		lof_increases_mtdna_cn	
+LPAR3	0	1	0	163	+0.1837	7.301e-03		lof_increases_mtdna_cn	
+MDC1	0	1	0	538	-0.0750	4.622e-02		lof_decreases_mtdna_cn	
+MT1G	0	1	0	66	+0.2719	1.154e-02		lof_increases_mtdna_cn	
+MUS81	0	1	0	474	-0.0890	2.590e-02		lof_decreases_mtdna_cn	
+NCAPH2	1	0	0				1.320e-10	gwas_or_heteroplasmy_locus	
+NFKB2	1	0	0				3.600e-10	gwas_or_heteroplasmy_locus	
+NOLC1	1	0	0				3.600e-10	gwas_or_heteroplasmy_locus	
+NRAS	0	1	0	53	-0.2533	3.007e-02		lof_decreases_mtdna_cn	
+ORAI1	1	0	0				1.450e-43	gwas_or_heteroplasmy_locus	
+PES1	0	1	0	955	+0.0784	5.328e-03		lof_increases_mtdna_cn	
+PLA2R1	0	1	0	1062	+0.0581	3.056e-02		lof_increases_mtdna_cn	
+PLK1	0	1	0	425	+0.0919	2.510e-02		lof_increases_mtdna_cn	
+PPM1B	0	1	0	112	+0.1706	3.886e-02		lof_increases_mtdna_cn	
+PTK2B	1	0	0				1.530e-10	gwas_or_heteroplasmy_locus	
+RANBP9	0	1	0	1516	+0.0558	1.277e-02		lof_increases_mtdna_cn	
+ROMO1	0	1	0	70	+0.2113	4.311e-02		lof_increases_mtdna_cn	
+RPS6KB1	0	1	0	304	-0.1377	6.082e-03		lof_decreases_mtdna_cn	
+RRM1	1	0	1				5.740e-16	gwas_or_heteroplasmy_locus	mtcn
+SAMHD1	0	1	1	1112	+0.2341	2.630e-19		lof_increases_mtdna_cn	mtcn
+SIAH1	0	1	0	75	-0.2028	4.449e-02		lof_decreases_mtdna_cn	
+SIRT3	0	1	0	575	-0.0778	3.317e-02		lof_decreases_mtdna_cn	
+SORBS2	0	1	0	995	+0.0630	2.293e-02		lof_increases_mtdna_cn	
+SOX1	0	1	0	2160	-0.0407	3.011e-02		lof_decreases_mtdna_cn	
+SPIN1	0	1	0	45	-0.3078	1.817e-02		lof_decreases_mtdna_cn	
+SRC	0	1	0	231	+0.1456	1.139e-02		lof_increases_mtdna_cn	
+SSTR3	0	1	0	557	+0.1145	1.975e-03		lof_increases_mtdna_cn	
+STAG2	0	1	0	154	-0.2910	3.660e-05		lof_decreases_mtdna_cn	
+STAT3	0	1	0	366	-0.1073	1.893e-02		lof_decreases_mtdna_cn	
+STIM1	1	0	0				5.740e-16	gwas_or_heteroplasmy_locus	
+TBX2	0	1	0	1668	+0.0428	3.786e-02		lof_increases_mtdna_cn	
+TERT	1	0	0				6.460e-15	gwas_or_heteroplasmy_locus	
+TNFSF15	0	1	0	137	+0.1585	3.389e-02		lof_increases_mtdna_cn	
+TOP3A	1	0	1				2.600e-14	gwas_or_heteroplasmy_locus	mtcn
+TTK	0	0	1					gwas_or_heteroplasmy_locus	7sdna_vs_dnaflap;raw_mtcn
+USP28	0	1	0	1049	-0.0551	4.062e-02		lof_decreases_mtdna_cn	
+ZEB1	0	1	0	437	-0.1188	4.185e-03		lof_decreases_mtdna_cn	

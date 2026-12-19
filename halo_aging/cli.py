@@ -55,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_query.add_argument("--centenarian", default="")
     p_query.add_argument("--chip", default="")
     p_query.add_argument("--organ-sc", default="")
+    p_query.add_argument("--dna-layer", default="")
     p_query.add_argument("--limit", type=int, default=25)
 
     p_table = sub.add_parser("table", help="Preview rows from any of HALO's RO-Crate TSV tables.")
@@ -105,6 +106,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_fr.add_argument("--min-lines", type=int, default=3)
     p_fr.add_argument("--limit", type=int, default=20)
     p_fr.add_argument("--markdown", action="store_true", help="Output the complete Markdown Discovery Frontier Brief.")
+
+    p_dna = sub.add_parser("dna", help="Run HALO's plain-English DNA Editing & Gene Therapy Planner.")
+    p_dna.add_argument("--action", default="", help="boost_aav_or_crispra, silence_crispri, base_or_prime_edit, do_not_knock_out, or research_needed")
+    p_dna.add_argument("--aav-fit", default="", help="single_aav, tight_single_aav, dual_aav_or_mrna, crispr_only, ncrna_compact")
+    p_dna.add_argument("--dna-crew", default="", help="any_repair, double_strand_break, nucleotide_excision, base_excision, chromatin_remodeling, telomere_maintenance, mitochondrial_biogenesis")
+    p_dna.add_argument("--progeroid-only", action="store_true")
+    p_dna.add_argument("--mtdna-only", action="store_true")
+    p_dna.add_argument("--somatic-only", action="store_true")
+    p_dna.add_argument("--reprogramming-only", action="store_true")
+    p_dna.add_argument("--consensus-reset-only", action="store_true")
+    p_dna.add_argument("--mammal-evo", default="")
+    p_dna.add_argument("--q", default="")
+    p_dna.add_argument("--limit", type=int, default=20)
+    p_dna.add_argument("--markdown", action="store_true", help="Output a plain-English Markdown DNA plan.")
     return parser
 
 
@@ -184,6 +199,7 @@ def main(argv: list[str] | None = None) -> int:
             centenarian=args.centenarian,
             chip=args.chip,
             organ_sc=args.organ_sc,
+            dna_layer=args.dna_layer,
         )
         shown = rows[: max(1, args.limit)]
         if args.as_json:
@@ -256,6 +272,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    Brain single-cell (SEA-AD): {bp['brain_seaad_note']}")
             if bp.get("organ_sc_note"):
                 print(f"    Organ single-cell aging: {bp['organ_sc_note']}")
+            if bp.get("dna_genome_note"):
+                print(f"    DNA & genome: {bp['dna_genome_note']}")
         return 0
 
     if args.command == "organ-balance":
@@ -392,6 +410,42 @@ def main(argv: list[str] | None = None) -> int:
                 print("  Track 2 (Un-drugged Novel-Drug Frontier):")
                 for r in res["novel_frontier"]:
                     print(f"    {r['symbol']:8s} {r['evidence_count']}/11 [{r['verdict']}] {r['recommended_modality']}")
+        return 0
+
+    if args.command == "dna":
+        try:
+            res = client.dna_planner(
+                action=args.action,
+                aav_fit=args.aav_fit,
+                dna_crew=args.dna_crew,
+                progeroid_only=args.progeroid_only,
+                mtdna_only=args.mtdna_only,
+                somatic_only=args.somatic_only,
+                reprogramming_only=args.reprogramming_only,
+                consensus_reset_only=args.consensus_reset_only,
+                mammal_evo=args.mammal_evo,
+                q=args.q,
+                limit=args.limit,
+            )
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+        if args.as_json:
+            print(json.dumps(res, indent=2))
+        elif args.markdown:
+            print(res["markdown"])
+        else:
+            s = res["summary"]
+            ac = s["action_counts"]
+            print(
+                f"HALO DNA Planner: matched {res['total']}/{s['total_genes']} genes | "
+                f"boost={ac['boost_aav_or_crispra']}, rewrite={ac['base_or_prime_edit']}, "
+                f"turn_down={ac['silence_crispri']}, guard={ac['do_not_knock_out']} | "
+                f"single_AAV={s['aav_counts'].get('single_aav', 0)}"
+            )
+            for r in res["rows"]:
+                cds = f"{r['cds_bp']:,}bp" if r["cds_bp"] else "ncRNA"
+                print(f"  {r['symbol']:10s} [{r['action_label']}] {cds:9s} | {r['delivery_tool']}")
         return 0
 
     return 0

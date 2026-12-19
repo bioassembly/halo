@@ -145,6 +145,12 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "heart-single-cell-aging": 238,
         "adipose-single-cell-aging": 191,
         "skin-single-cell-aging": 137,
+        "gene-dna-architecture": 1060,
+        "mtdna-genetics": 65,
+        "somatic-tissue-mutations": 29,
+        "mammal-somatic-rates": 15,
+        "transient-reprogramming": 128,
+        "mammal-longevity-evolution": 146,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
@@ -635,6 +641,15 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"track": "all", "min_lines": 3, "max_fails": 0, "limit": 10},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.dna_planner",
+                "arguments": {"progeroid_only": True, "limit": 10},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -646,10 +661,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert len(tool_names) == 19
+    assert len(tool_names) == 20
     assert {
         "halo.search",
         "halo.entity",
@@ -668,6 +683,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.drug_scorecard",
         "halo.compare_drugs",
         "halo.discovery_frontier",
+        "halo.dna_planner",
         "halo.cross_source",
         "halo.export",
     } == set(tool_names)
@@ -772,6 +788,10 @@ def test_stdio_mcp_server_protocol_and_tools():
     assert cmp_mcp["interaction_audit"]["interaction_risk"] == "high"
     assert "Cardiomyocytes" in cmp_mcp["interaction_audit"]["overlapping_hpa_cells"]
     assert cmp_mcp["combined_lincs_organs"]["organ_scores"]["muscle"] == -7
+
+    dna_mcp = responses[24]["result"]["structuredContent"]
+    assert dna_mcp["total"] == 35
+    assert {"LMNA", "WRN"} <= {r["symbol"] for r in dna_mcp["rows"]}
 
 
 def test_bidirectional_signature_api():
@@ -1290,7 +1310,7 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
         "/api/v1/enrich",
         json={"genes": ["IL6", "IL1A", "IL1B", "MMP9", "CDKN1A", "DPP4", "IL1RN", "MIF", "AKR1B1", "GDF15", "TNF"]},
     ).json()
-    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 20
+    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 24
     assert any(r["id"] == "centenarian_youth" and r["overlap"] == 3 and r["fdr"] < 0.05 for r in enr_sw["single_cell_and_wave_enrichment"])
 
     # Kar 2022 UKB N=200,453 CHIP clonal hematopoiesis guard & Unified Human Drug Translational Scorecard
@@ -1393,3 +1413,32 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
 
     lg_rc = client.get("/api/v1/targets/LGALS3/risk-check", params={"action": "inhibit"}).json()
     assert "5/6 organs" in (lg_rc["blueprint"]["organ_sc_note"] or "")
+
+    # 6 DNA source-code layers & DNA Editing / Gene Therapy Planner
+    assert cs["sources"]["gene_dna_architecture"]["genes"] == 1060
+    assert cs["sources"]["gene_dna_architecture"]["single_aav"] == 917
+    assert cs["sources"]["gene_dna_architecture"]["dna_repair"] == 99
+    assert cs["sources"]["gene_dna_architecture"]["progeroid"] == 35
+    assert cs["sources"]["mtdna_genetics"]["genes"] == 65
+    assert cs["sources"]["somatic_tissue_mutations"]["genes"] == 29
+    assert cs["sources"]["mammal_somatic_rates"]["species"] == 15
+    assert cs["sources"]["transient_reprogramming"]["genes"] == 128
+    assert cs["sources"]["transient_reprogramming"]["fibroblast"] == 59
+    assert cs["sources"]["transient_reprogramming"]["endothelial"] == 72
+    assert cs["sources"]["transient_reprogramming"]["both_celltypes"] == 3
+    assert cs["sources"]["transient_reprogramming"]["consensus_with_gill"] == 27
+    assert cs["sources"]["mammal_longevity_evolution"]["genes"] == 146
+
+    assert client.get("/api/v1/targets", params={"dna_layer": "dna_repair", "limit": 120}).json()["total"] == 99
+    assert client.get("/api/v1/targets", params={"dna_layer": "consensus_reprog", "limit": 50}).json()["total"] == 27
+    assert client.get("/api/v1/targets", params={"dna_layer": "somatic_stomach", "limit": 50}).json()["total"] == 29
+
+    dna_plan = client.get("/api/v1/dna/planner", params={"q": "LMNA", "limit": 5}).json()
+    assert dna_plan["summary"]["total_genes"] == 1060
+    lmna_row = next(r for r in dna_plan["rows"] if r["symbol"] == "LMNA")
+    assert lmna_row["recommended_action"] == "base_or_prime_edit"
+    assert lmna_row["aav_fit"] == "single_aav"
+    dna_md = client.get("/api/v1/dna/planner", params={"progeroid_only": True, "format": "markdown"})
+    assert dna_md.status_code == 200 and "# HALO DNA Editing & Gene Therapy Plan" in dna_md.text
+    lmna_rc = client.get("/api/v1/targets/LMNA/risk-check", params={"action": "inhibit"}).json()
+    assert "Hutchinson-Gilford" in (lmna_rc["blueprint"]["dna_genome_note"] or "")

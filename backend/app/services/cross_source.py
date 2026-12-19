@@ -68,6 +68,12 @@ CROSS_SOURCE_TABLES = (
     "heart-single-cell-aging",
     "adipose-single-cell-aging",
     "skin-single-cell-aging",
+    "gene-dna-architecture",
+    "mtdna-genetics",
+    "somatic-tissue-mutations",
+    "mammal-somatic-rates",
+    "transient-reprogramming",
+    "mammal-longevity-evolution",
 )
 _CACHE_LOCK = threading.Lock()
 _CACHE_KEY: tuple | None = None
@@ -1770,6 +1776,184 @@ def _skin_single_cell_aging_data() -> tuple[dict[str, dict], list[dict]]:
     return by_symbol, raw_rows
 
 
+@lru_cache(maxsize=1)
+def _gene_dna_architecture_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load GRCh38 locus, AAV coding-size fit, Reactome 98 DNA crews, and ClinVar progeroid syndromes."""
+    manifest = source_manifest()
+    meta = manifest.get("gene_dna_architecture")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        crews = [c.strip() for c in (row.get("dna_crews") or "").split(";") if c.strip()]
+        progeroid = [p.strip() for p in (row.get("progeroid_syndromes") or "").split(";") if p.strip()]
+        by_entrez[ent] = {
+            "ensembl_id": (row.get("ensembl_id") or "").strip() or None,
+            "chromosome": (row.get("chromosome") or "").strip() or None,
+            "start_bp": int(row["start_bp"]) if (row.get("start_bp") or "").strip().isdigit() else None,
+            "end_bp": int(row["end_bp"]) if (row.get("end_bp") or "").strip().isdigit() else None,
+            "strand": (row.get("strand") or "").strip() or None,
+            "genomic_kb": round(float(row["genomic_kb"]), 2) if (row.get("genomic_kb") or "").strip() else None,
+            "biotype": (row.get("biotype") or "").strip() or "protein_coding",
+            "canonical_transcript": (row.get("canonical_transcript") or "").strip() or None,
+            "protein_aa": int(row["protein_aa"]) if (row.get("protein_aa") or "").strip().isdigit() else None,
+            "cds_bp": int(row["cds_bp"]) if (row.get("cds_bp") or "").strip().isdigit() else None,
+            "aav_fit": (row.get("aav_fit") or "").strip() or "unknown",
+            "dna_crews": crews,
+            "is_dna_repair": row.get("is_dna_repair") == "1",
+            "is_chromatin": row.get("is_chromatin") == "1",
+            "is_telomere_crew": row.get("is_telomere_crew") == "1",
+            "is_mito_biogenesis": row.get("is_mito_biogenesis") == "1",
+            "progeroid_syndromes": progeroid,
+        }
+    return by_entrez, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _mtdna_genetics_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Chong 2022 eLife & Gupta 2023 Nature (CC BY 4.0) nuclear genetic control of human mtDNA."""
+    manifest = source_manifest()
+    meta = manifest.get("mtdna_genetics")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        traits = [t.strip() for t in (row.get("gupta_traits") or "").split(";") if t.strip()]
+        by_symbol[sym] = {
+            "in_chong_gwas": row.get("in_chong_gwas") == "1",
+            "in_chong_exwas": row.get("in_chong_exwas") == "1",
+            "in_gupta_heteroplasmy": row.get("in_gupta_heteroplasmy") == "1",
+            "exwas_carriers": int(row["exwas_carriers"]) if (row.get("exwas_carriers") or "").strip().isdigit() else None,
+            "exwas_beta": round(float(row["exwas_beta"]), 4) if (row.get("exwas_beta") or "").strip() else None,
+            "exwas_p": float(row["exwas_p"]) if (row.get("exwas_p") or "").strip() else None,
+            "gwas_p": float(row["gwas_p"]) if (row.get("gwas_p") or "").strip() else None,
+            "mtdna_effect": (row.get("mtdna_effect") or "").strip() or "gwas_or_heteroplasmy_locus",
+            "gupta_traits": traits,
+        }
+    return by_symbol, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _somatic_tissue_mutations_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Coorens et al. (Nature 2025, CC BY 4.0) normal human aging gastric epithelium somatic mutations."""
+    manifest = source_manifest()
+    meta = manifest.get("somatic_tissue_mutations")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        mtypes: dict[str, int] = {}
+        for part in (row.get("mutation_types") or "").split(";"):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                if v.strip().isdigit():
+                    mtypes[k.strip()] = int(v.strip())
+        by_symbol[sym] = {
+            "organ": (row.get("organ") or "").strip() or "normal_gastric_epithelium",
+            "in_targeted_panel": row.get("in_targeted_panel") == "1",
+            "somatic_mut_count": int(row.get("somatic_mut_count") or 0),
+            "donor_count": int(row.get("donor_count") or 0),
+            "mutation_types": mtypes,
+        }
+    return by_symbol, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _mammal_somatic_rates_data() -> tuple[list[dict], list[dict]]:
+    """Load Cagan et al. (Nature 2022, CC BY 4.0) cross-mammal somatic DNA mutation rates."""
+    manifest = source_manifest()
+    meta = manifest.get("mammal_somatic_rates")
+    if not meta:
+        return [], []
+    raw_rows = list(source_rows(meta, "\t"))
+    parsed: list[dict] = []
+    for row in raw_rows:
+        sp = (row.get("species") or "").strip()
+        if not sp:
+            continue
+        parsed.append({
+            "species": sp,
+            "sbs_per_genome_per_year": round(float(row["sbs_per_genome_per_year"]), 2) if (row.get("sbs_per_genome_per_year") or "").strip() else 0.0,
+            "adult_mass_g": round(float(row["adult_mass_g"]), 1) if (row.get("adult_mass_g") or "").strip() else None,
+            "max_longevity_yr": round(float(row["max_longevity_yr"]), 1) if (row.get("max_longevity_yr") or "").strip() else None,
+            "lifespan_80_yr": round(float(row["lifespan_80_yr"]), 2) if (row.get("lifespan_80_yr") or "").strip() else None,
+            "end_of_lifespan_burden": int(round(float(row["end_of_lifespan_burden"]))) if (row.get("end_of_lifespan_burden") or "").strip() else None,
+        })
+    parsed.sort(key=lambda r: r["sbs_per_genome_per_year"])
+    return parsed, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _transient_reprogramming_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Sarkar et al. (Nature Communications 2020, CC BY 4.0) transient human OSKMLN cell reset."""
+    manifest = source_manifest()
+    meta = manifest.get("transient_reprogramming")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        raw_ct = (row.get("cell_types") or "").strip().lower()
+        if raw_ct == "both":
+            cts = ["fibroblast", "endothelial"]
+        else:
+            cts = [c.strip() for c in raw_ct.split(";") if c.strip()]
+        by_symbol[sym] = {
+            "cell_types": cts,
+            "fibroblast_ratio": round(float(row["fibroblast_ratio"]), 3) if (row.get("fibroblast_ratio") or "").strip() else None,
+            "fibroblast_p": float(row["fibroblast_p"]) if (row.get("fibroblast_p") or "").strip() else None,
+            "fibroblast_rejuv_overlap": row.get("fibroblast_rejuv_overlap") == "1",
+            "endothelial_ratio": round(float(row["endothelial_ratio"]), 3) if (row.get("endothelial_ratio") or "").strip() else None,
+            "endothelial_p": float(row["endothelial_p"]) if (row.get("endothelial_p") or "").strip() else None,
+            "endothelial_rejuv_overlap": row.get("endothelial_rejuv_overlap") == "1",
+            "reprog_direction": (row.get("reprog_direction") or "").strip() or "mixed",
+        }
+    return by_symbol, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _mammal_longevity_evolution_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Kowalczyk et al. (eLife 2020, CC BY 4.0) 61-mammal longevity DNA evolutionary rates."""
+    manifest = source_manifest()
+    meta = manifest.get("mammal_longevity_evolution")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_symbol: dict[str, dict] = {}
+    for row in raw_rows:
+        sym = (row.get("gene_symbol") or "").strip().upper()
+        if not sym:
+            continue
+        by_symbol[sym] = {
+            "rho_3l": round(float(row["rho_3l"]), 4) if (row.get("rho_3l") or "").strip() else None,
+            "p_3l": float(row["p_3l"]) if (row.get("p_3l") or "").strip() else None,
+            "padj_3l": round(float(row["padj_3l"]), 4) if (row.get("padj_3l") or "").strip() else None,
+            "dir_3l": (row.get("dir_3l") or "").strip() or None,
+            "rho_ell": round(float(row["rho_ell"]), 4) if (row.get("rho_ell") or "").strip() else None,
+            "p_ell": float(row["p_ell"]) if (row.get("p_ell") or "").strip() else None,
+            "padj_ell": round(float(row["padj_ell"]), 4) if (row.get("padj_ell") or "").strip() else None,
+            "dir_ell": (row.get("dir_ell") or "").strip() or None,
+            "evolution_class": (row.get("evolution_class") or "").strip() or "constrained_long_lived",
+            "min_p": float(row["min_p"]) if (row.get("min_p") or "").strip() else None,
+        }
+    return by_symbol, raw_rows
+
+
 def _compute_exercise_concordance(lincs_rec: dict, mm_sets: dict[str, set[str]]) -> dict:
     up_set = set(lincs_rec["up_genes"])
     dn_set = set(lincs_rec["down_genes"])
@@ -2499,6 +2683,12 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     heart_sc_map, heart_sc_raw = _heart_single_cell_aging_data()
     adipose_sc_map, adipose_sc_raw = _adipose_single_cell_aging_data()
     skin_sc_map, skin_sc_raw = _skin_single_cell_aging_data()
+    dna_arch_map, dna_arch_raw = _gene_dna_architecture_data()
+    mtdna_map, mtdna_raw = _mtdna_genetics_data()
+    somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
+    mammal_rates_rows, mammal_rates_raw = _mammal_somatic_rates_data()
+    transient_reprog_map, transient_reprog_raw = _transient_reprogramming_data()
+    mammal_evo_map, mammal_evo_raw = _mammal_longevity_evolution_data()
     lincs_map = {
         k: {**v, "exercise_concordance": _compute_exercise_concordance(v, metamex_sets)}
         for k, v in raw_lincs_map.items()
@@ -2623,6 +2813,11 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         ]
         prof["sc_organs"] = sc_organs
         prof["sc_organ_count"] = len(sc_organs)
+        prof["dna_arch"] = dna_arch_map.get(entrez)
+        prof["mtdna_genetics"] = mtdna_map.get(sym_up)
+        prof["somatic_tissue"] = somatic_tissue_map.get(sym_up)
+        prof["transient_reprogramming"] = transient_reprog_map.get(sym_up)
+        prof["mammal_evolution"] = mammal_evo_map.get(sym_up)
         prof["layer_count"] = layer_count
 
     return {
@@ -2984,6 +3179,64 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "mesenchymal_genes": sum(1 for v in skin_sc_map.values() if v["mesenchymal_dir"]),
                 "bonferroni_sig": sum(1 for v in skin_sc_map.values() if v["bonferroni_sig"]),
             },
+            "gene_dna_architecture": {
+                "release": manifest["gene_dna_architecture"]["build"],
+                "license": manifest["gene_dna_architecture"]["license"],
+                "genes": len(dna_arch_raw),
+                "single_aav": sum(1 for v in dna_arch_map.values() if v["aav_fit"] == "single_aav"),
+                "tight_single_aav": sum(1 for v in dna_arch_map.values() if v["aav_fit"] == "tight_single_aav"),
+                "dual_aav_or_mrna": sum(1 for v in dna_arch_map.values() if v["aav_fit"] == "dual_aav_or_mrna"),
+                "crispr_only": sum(1 for v in dna_arch_map.values() if v["aav_fit"] == "crispr_only"),
+                "dna_repair": sum(1 for v in dna_arch_map.values() if v["is_dna_repair"]),
+                "chromatin": sum(1 for v in dna_arch_map.values() if v["is_chromatin"]),
+                "telomere_crew": sum(1 for v in dna_arch_map.values() if v["is_telomere_crew"]),
+                "mito_biogenesis": sum(1 for v in dna_arch_map.values() if v["is_mito_biogenesis"]),
+                "progeroid": sum(1 for v in dna_arch_map.values() if v["progeroid_syndromes"]),
+            },
+            "mtdna_genetics": {
+                "release": manifest["mtdna_genetics"]["build"],
+                "license": manifest["mtdna_genetics"]["license"],
+                "genes": len(mtdna_raw),
+                "chong_gwas": sum(1 for v in mtdna_map.values() if v["in_chong_gwas"]),
+                "chong_exwas": sum(1 for v in mtdna_map.values() if v["in_chong_exwas"]),
+                "gupta_heteroplasmy": sum(1 for v in mtdna_map.values() if v["in_gupta_heteroplasmy"]),
+                "lof_increases": sum(1 for v in mtdna_map.values() if v["mtdna_effect"] == "lof_increases_mtdna_cn"),
+                "lof_decreases": sum(1 for v in mtdna_map.values() if v["mtdna_effect"] == "lof_decreases_mtdna_cn"),
+            },
+            "somatic_tissue_mutations": {
+                "release": manifest["somatic_tissue_mutations"]["build"],
+                "license": manifest["somatic_tissue_mutations"]["license"],
+                "genes": len(somatic_tissue_raw),
+                "total_mutations": sum(v["somatic_mut_count"] for v in somatic_tissue_map.values()),
+                "recurrent_multi_donor": sum(1 for v in somatic_tissue_map.values() if v["donor_count"] >= 2),
+            },
+            "mammal_somatic_rates": {
+                "release": manifest["mammal_somatic_rates"]["build"],
+                "license": manifest["mammal_somatic_rates"]["license"],
+                "species": len(mammal_rates_raw),
+                "human_rate": next((r["sbs_per_genome_per_year"] for r in mammal_rates_rows if r["species"] == "Human"), None),
+                "mouse_rate": next((r["sbs_per_genome_per_year"] for r in mammal_rates_rows if r["species"] == "Mouse"), None),
+            },
+            "transient_reprogramming": {
+                "release": manifest["transient_reprogramming"]["build"],
+                "license": manifest["transient_reprogramming"]["license"],
+                "genes": len(transient_reprog_raw),
+                "fibroblast": sum(1 for v in transient_reprog_map.values() if "fibroblast" in v["cell_types"]),
+                "endothelial": sum(1 for v in transient_reprog_map.values() if "endothelial" in v["cell_types"]),
+                "both_celltypes": sum(1 for v in transient_reprog_map.values() if len(v["cell_types"]) >= 2),
+                "consensus_with_gill": sum(
+                    1 for p in gene_profiles.values()
+                    if p.get("transient_reprogramming") and (p.get("human_interventions") or {}).get("mptr_state")
+                ),
+            },
+            "mammal_longevity_evolution": {
+                "release": manifest["mammal_longevity_evolution"]["build"],
+                "license": manifest["mammal_longevity_evolution"]["license"],
+                "genes": len(mammal_evo_raw),
+                "constrained": sum(1 for v in mammal_evo_map.values() if v["evolution_class"] == "constrained_long_lived"),
+                "accelerated": sum(1 for v in mammal_evo_map.values() if v["evolution_class"] == "accelerated_long_lived"),
+                "dual_signal": sum(1 for v in mammal_evo_map.values() if v["evolution_class"] == "dual_longevity_signal"),
+            },
         },
         "summary": {
             "pan_organ_single_cell": {
@@ -2992,6 +3245,19 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "multi_organ_4plus": sum(1 for p in gene_profiles.values() if p["sc_organ_count"] >= 4),
                 "multi_organ_5plus": sum(1 for p in gene_profiles.values() if p["sc_organ_count"] >= 5),
                 "all_6_organs": sum(1 for p in gene_profiles.values() if p["sc_organ_count"] == 6),
+            },
+            "dna_summary": {
+                "single_aav_genes": sum(1 for p in gene_profiles.values() if (p.get("dna_arch") or {}).get("aav_fit") == "single_aav"),
+                "dna_repair_genes": sum(1 for p in gene_profiles.values() if (p.get("dna_arch") or {}).get("is_dna_repair")),
+                "progeroid_genes": sum(1 for p in gene_profiles.values() if (p.get("dna_arch") or {}).get("progeroid_syndromes")),
+                "mtdna_genes": len(mtdna_raw),
+                "somatic_stomach_genes": len(somatic_tissue_raw),
+                "consensus_reset_genes": sum(
+                    1 for p in gene_profiles.values()
+                    if p.get("transient_reprogramming") and (p.get("human_interventions") or {}).get("mptr_state")
+                ),
+                "mammal_evolution_genes": len(mammal_evo_raw),
+                "mammal_somatic_species": len(mammal_rates_rows),
             },
         },
         "processes": processes,
@@ -3015,6 +3281,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         "drug_pharmacovigilance": drug_pv_map,
         "drug_bbb": drug_bbb_map,
         "drug_senolytics": drug_senolytic_map,
+        "mammal_somatic_rates": mammal_rates_rows,
     }
 
 
@@ -3735,6 +4002,10 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         ("adipose_sc_aging", "Adipose snRNA aging (Whytock 2024)", lambda p: bool(p.get("adipose_sc"))),
         ("skin_sc_aging", "Skin fibroblast scRNA aging (Sole-Boldo 2020)", lambda p: bool(p.get("skin_sc"))),
         ("pan_organ_sc_4plus", "Pan-organ single-cell aging (4+ of 6 organs)", lambda p: (p.get("sc_organ_count") or 0) >= 4),
+        ("dna_repair_crew", "Human DNA repair crew (Reactome 98)", lambda p: bool((p.get("dna_arch") or {}).get("is_dna_repair"))),
+        ("mtdna_nuclear_control", "Nuclear control of mitochondrial DNA (Chong 2022 / Gupta 2023)", lambda p: bool(p.get("mtdna_genetics"))),
+        ("consensus_cell_reset", "Consensus human cell reset (Sarkar 2020 + Gill 2022)", lambda p: bool(p.get("transient_reprogramming") and (p.get("human_interventions") or {}).get("mptr_state"))),
+        ("mammal_longevity_dna", "Long-lived mammal DNA constraint (Kowalczyk 2020, 61 mammals)", lambda p: bool((p.get("mammal_evolution") or {}).get("evolution_class") in ("constrained_long_lived", "dual_longevity_signal"))),
     ):
         bg_set = {e for e, p in profiles.items() if sw_cond(p)}
         ov_ids = matched_entrez & bg_set
@@ -4827,6 +5098,63 @@ def cross_source_tsv(payload: dict, table: str) -> str:
         writer.writerow(cols)
         for r in raw_rows:
             writer.writerow([r[c] for c in cols])
+    elif table == "gene-dna-architecture":
+        _, raw_rows = _gene_dna_architecture_data()
+        cols = [
+            "entrez", "gene_symbol", "ensembl_id", "chromosome", "start_bp", "end_bp",
+            "strand", "genomic_kb", "biotype", "canonical_transcript", "protein_aa",
+            "cds_bp", "aav_fit", "dna_crews", "is_dna_repair", "is_chromatin",
+            "is_telomere_crew", "is_mito_biogenesis", "progeroid_syndromes",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "mtdna-genetics":
+        _, raw_rows = _mtdna_genetics_data()
+        cols = [
+            "gene_symbol", "in_chong_gwas", "in_chong_exwas", "in_gupta_heteroplasmy",
+            "exwas_carriers", "exwas_beta", "exwas_p", "gwas_p", "mtdna_effect", "gupta_traits",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "somatic-tissue-mutations":
+        _, raw_rows = _somatic_tissue_mutations_data()
+        cols = [
+            "gene_symbol", "organ", "in_targeted_panel", "somatic_mut_count",
+            "donor_count", "mutation_types",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "mammal-somatic-rates":
+        _, raw_rows = _mammal_somatic_rates_data()
+        cols = [
+            "species", "sbs_per_genome_per_year", "adult_mass_g",
+            "max_longevity_yr", "lifespan_80_yr", "end_of_lifespan_burden",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "transient-reprogramming":
+        _, raw_rows = _transient_reprogramming_data()
+        cols = [
+            "gene_symbol", "cell_types", "fibroblast_ratio", "fibroblast_p",
+            "fibroblast_rejuv_overlap", "endothelial_ratio", "endothelial_p",
+            "endothelial_rejuv_overlap", "reprog_direction",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "mammal-longevity-evolution":
+        _, raw_rows = _mammal_longevity_evolution_data()
+        cols = [
+            "gene_symbol", "rho_3l", "p_3l", "padj_3l", "dir_3l",
+            "rho_ell", "p_ell", "padj_ell", "dir_ell", "evolution_class", "min_p",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
     return buf.getvalue()
 
 
@@ -4876,6 +5204,7 @@ def filter_targets(
     sasp_secretome: str = "",
     brain_seaad: str = "",
     organ_sc: str = "",
+    dna_layer: str = "",
     sort: str = "layers",
     limit: int = 50,
     offset: int = 0,
@@ -5244,6 +5573,27 @@ def filter_targets(
                 or (organ_sc == "pan_organ_5plus" and sc_n >= 5)
             )
             if not match_osc:
+                continue
+        if dna_layer:
+            da = prof.get("dna_arch") or {}
+            mt = prof.get("mtdna_genetics")
+            stis = prof.get("somatic_tissue")
+            trep = prof.get("transient_reprogramming")
+            mevo = prof.get("mammal_evolution")
+            hiv_m = (prof.get("human_interventions") or {}).get("mptr_state")
+            match_dna = (
+                (dna_layer == "single_aav" and da.get("aav_fit") == "single_aav")
+                or (dna_layer == "dna_repair" and bool(da.get("is_dna_repair")))
+                or (dna_layer == "chromatin" and bool(da.get("is_chromatin")))
+                or (dna_layer == "progeroid" and bool(da.get("progeroid_syndromes")))
+                or (dna_layer == "mtdna" and bool(mt or da.get("is_mito_biogenesis")))
+                or (dna_layer == "somatic_stomach" and bool(stis))
+                or (dna_layer == "sarkar_reprog" and bool(trep))
+                or (dna_layer == "consensus_reprog" and bool(trep and hiv_m))
+                or (dna_layer == "mammal_constrained" and bool(mevo and mevo.get("evolution_class") in ("constrained_long_lived", "dual_longevity_signal")))
+                or (dna_layer == "mammal_accelerated" and bool(mevo and mevo.get("evolution_class") in ("accelerated_long_lived", "dual_longevity_signal")))
+            )
+            if not match_dna:
                 continue
         if needle and not any(
             needle in str(val).casefold()

@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 
 from halo_aging.discovery_frontier import compute_discovery_frontier
+from halo_aging.dna_planner import compute_dna_plan, dna_plan_markdown
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from halo_aging.stress_test import stress_test_target
@@ -86,6 +87,7 @@ class HaloClient:
         sasp_secretome: str = "",
         brain_seaad: str = "",
         organ_sc: str = "",
+        dna_layer: str = "",
     ) -> list[dict]:
         """Filter HALO's 1,060 human aging targets using transparent translational criteria."""
         out: list[dict] = []
@@ -327,6 +329,27 @@ class HaloClient:
                 )
                 if not match_osc:
                     continue
+            if dna_layer:
+                da = prof.get("dna_arch") or {}
+                mt = prof.get("mtdna_genetics")
+                stis = prof.get("somatic_tissue")
+                trep = prof.get("transient_reprogramming")
+                mevo = prof.get("mammal_evolution")
+                hiv_m = (prof.get("human_interventions") or {}).get("mptr_state")
+                match_dna = (
+                    (dna_layer == "single_aav" and da.get("aav_fit") == "single_aav")
+                    or (dna_layer == "dna_repair" and bool(da.get("is_dna_repair")))
+                    or (dna_layer == "chromatin" and bool(da.get("is_chromatin")))
+                    or (dna_layer == "progeroid" and bool(da.get("progeroid_syndromes")))
+                    or (dna_layer == "mtdna" and bool(mt or da.get("is_mito_biogenesis")))
+                    or (dna_layer == "somatic_stomach" and bool(stis))
+                    or (dna_layer == "sarkar_reprog" and bool(trep))
+                    or (dna_layer == "consensus_reprog" and bool(trep and hiv_m))
+                    or (dna_layer == "mammal_constrained" and bool(mevo and mevo.get("evolution_class") in ("constrained_long_lived", "dual_longevity_signal")))
+                    or (dna_layer == "mammal_accelerated" and bool(mevo and mevo.get("evolution_class") in ("accelerated_long_lived", "dual_longevity_signal")))
+                )
+                if not match_dna:
+                    continue
             out.append({"entrez": entrez, **prof})
         out.sort(key=lambda r: (-r.get("layer_count", 0), r["symbol"]))
         return out
@@ -407,3 +430,36 @@ class HaloClient:
             min_lines=min_lines,
             limit=limit,
         )
+
+    def dna_planner(
+        self,
+        *,
+        action: str = "",
+        aav_fit: str = "",
+        dna_crew: str = "",
+        progeroid_only: bool = False,
+        mtdna_only: bool = False,
+        somatic_only: bool = False,
+        reprogramming_only: bool = False,
+        consensus_reset_only: bool = False,
+        mammal_evo: str = "",
+        q: str = "",
+        limit: int = 50,
+    ) -> dict:
+        """Compute HALO's plain-English DNA Editing & Gene Therapy plan offline."""
+        res = compute_dna_plan(
+            self.cross_source(),
+            action=action,
+            aav_fit=aav_fit,
+            dna_crew=dna_crew,
+            progeroid_only=progeroid_only,
+            mtdna_only=mtdna_only,
+            somatic_only=somatic_only,
+            reprogramming_only=reprogramming_only,
+            consensus_reset_only=consensus_reset_only,
+            mammal_evo=mammal_evo,
+            q=q,
+            limit=limit,
+        )
+        res["markdown"] = dna_plan_markdown(res)
+        return res

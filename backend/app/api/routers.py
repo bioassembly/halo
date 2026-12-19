@@ -32,6 +32,7 @@ from backend.app.services.cross_source import (
     stress_test_target,
 )
 from halo_aging.discovery_frontier import compute_discovery_frontier
+from halo_aging.dna_planner import compute_dna_plan, dna_plan_markdown
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import export_graph, map_snapshot, study_pairs
@@ -51,6 +52,7 @@ crosstalk_rt = APIRouter(prefix="/api/v1/crosstalk", tags=["crosstalk"])
 organs_rt = APIRouter(prefix="/api/v1/organs", tags=["organs"])
 drugs_rt = APIRouter(prefix="/api/v1/drugs", tags=["drugs"])
 discovery_rt = APIRouter(prefix="/api/v1/discovery", tags=["discovery"])
+dna_rt = APIRouter(prefix="/api/v1/dna", tags=["dna"])
 export_rt = APIRouter(prefix="/api/v1/export", tags=["export"])
 admin_rt = APIRouter(prefix="/api/v1/admin", tags=["admin"])
 auth_rt = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -304,6 +306,7 @@ def list_targets(
     sasp_secretome: str = "",
     brain_seaad: str = "",
     organ_sc: str = "",
+    dna_layer: str = "",
     sort: str = "layers",
     limit: int = Query(50, ge=1, le=1060),
     offset: int = Query(0, ge=0),
@@ -354,6 +357,7 @@ def list_targets(
         sasp_secretome=sasp_secretome,
         brain_seaad=brain_seaad,
         organ_sc=organ_sc,
+        dna_layer=dna_layer,
         sort=sort,
         limit=limit,
         offset=offset,
@@ -489,6 +493,50 @@ def get_discovery_frontier(
             content=res["markdown"],
             media_type="text/markdown; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="halo-discovery-frontier.md"'},
+        )
+    return res
+
+
+@dna_rt.get("/planner")
+def get_dna_planner(
+    action: str = "",
+    aav_fit: str = "",
+    dna_crew: str = "",
+    progeroid_only: bool = False,
+    mtdna_only: bool = False,
+    somatic_only: bool = False,
+    reprogramming_only: bool = False,
+    consensus_reset_only: bool = False,
+    mammal_evo: str = "",
+    q: str = "",
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    format: Literal["json", "markdown"] = "json",
+):
+    payload, _ = cached_cross_source(DB)
+    try:
+        res = compute_dna_plan(
+            payload,
+            action=action,
+            aav_fit=aav_fit,
+            dna_crew=dna_crew,
+            progeroid_only=progeroid_only,
+            mtdna_only=mtdna_only,
+            somatic_only=somatic_only,
+            reprogramming_only=reprogramming_only,
+            consensus_reset_only=consensus_reset_only,
+            mammal_evo=mammal_evo,
+            q=q,
+            limit=limit,
+            offset=offset,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if format == "markdown":
+        return Response(
+            content=dna_plan_markdown(res),
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="halo-dna-plan.md"'},
         )
     return res
 

@@ -26,6 +26,7 @@ from backend.app.services.cross_source import (
     stress_test_target,
 )
 from halo_aging.discovery_frontier import compute_discovery_frontier
+from halo_aging.dna_planner import compute_dna_plan
 from halo_aging.drug_scorecard import build_drug_scorecard, compare_drugs
 from halo_aging.organ_balance import optimize_aging_regimens, organ_drug_balance
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph
@@ -176,6 +177,7 @@ TOOLS = [
                 "sasp_secretome": {"type": "string", "enum": ["any", "core_sasp", "exosome_up", "secreted_up", "depleted"], "description": "Optional Basisty 2020 (PLOS Biology, CC0 1.0) SASP Atlas proteomic secretome & exosome cargo filter."},
                 "brain_seaad": {"type": "string", "enum": ["any", "dual_enriched", "dual_depleted", "enriched", "depleted", "microglia_plaque", "interferon_brain", "ad_gwas"], "description": "Optional Gabitto 2024 (Nature Neuroscience, CC BY 4.0) SEA-AD aged-brain vulnerable interneuron & pathology module filter."},
                 "organ_sc": {"type": "string", "enum": ["heart_any", "heart_cardiomyocyte", "heart_fibroblast", "heart_vascular", "heart_atac", "adipose_any", "adipose_preadipocyte", "adipose_mature", "adipose_stem", "adipose_vascular", "skin_any", "skin_reticular", "skin_proinf", "skin_papillary", "skin_mesenchymal", "pan_organ_4plus", "pan_organ_5plus"], "description": "Optional single-cell human organ aging filter across Heart (Read 2024), Adipose (Whytock 2024), Skin (Sole-Boldo 2020), and 6-organ convergence."},
+                "dna_layer": {"type": "string", "enum": ["single_aav", "dna_repair", "chromatin", "progeroid", "mtdna", "somatic_stomach", "sarkar_reprog", "consensus_reprog", "mammal_constrained", "mammal_accelerated"], "description": "Optional DNA source-code layer filter (GRCh38 single-AAV fit, Reactome 98 DNA repair/chromatin, ClinVar progeroid, Chong/Gupta mtDNA genetics, Coorens 2025 somatic stomach mutations, Sarkar 2020 transient reprogramming, Kowalczyk 2020 61-mammal longevity evolution)."},
                 "sort": {"type": "string", "enum": ["layers", "clinical", "causal", "longevitymap", "switchpoints", "biogrid", "symbol"], "default": "layers"},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 25},
             },
@@ -361,6 +363,26 @@ TOOLS = [
         },
     },
     {
+        "name": "halo.dna_planner",
+        "description": "Compute plain-English gene-editing, AAV/LNP-mRNA/CRISPR delivery fit, DNA repair crew, premature-aging syndrome, nuclear mtDNA genetics, normal-tissue somatic mutation, transient human cell reset, and 61-mammal longevity evolution plans across all 1,060 HALO human aging genes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["boost_aav_or_crispra", "silence_crispri", "base_or_prime_edit", "do_not_knock_out", "research_needed"]},
+                "aav_fit": {"type": "string", "enum": ["single_aav", "tight_single_aav", "dual_aav_or_mrna", "crispr_only", "ncrna_compact"]},
+                "dna_crew": {"type": "string", "enum": ["any_repair", "double_strand_break", "nucleotide_excision", "base_excision", "damage_bypass_checkpoint", "mismatch_and_crosslink", "chromatin_remodeling", "telomere_maintenance", "mitochondrial_biogenesis"]},
+                "progeroid_only": {"type": "boolean", "default": False},
+                "mtdna_only": {"type": "boolean", "default": False},
+                "somatic_only": {"type": "boolean", "default": False},
+                "reprogramming_only": {"type": "boolean", "default": False},
+                "consensus_reset_only": {"type": "boolean", "default": False},
+                "mammal_evo": {"type": "string", "enum": ["any", "constrained_long_lived", "accelerated_long_lived", "dual_longevity_signal"]},
+                "q": {"type": "string", "description": "Optional gene symbol, locus, or syndrome search query."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 30},
+            },
+        },
+    },
+    {
         "name": "halo.export",
         "description": "Export the public HALO graph in JSON, CSV, JSON-LD, GraphML, Cypher or Turtle.",
         "inputSchema": {
@@ -533,6 +555,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             sasp_secretome=str(args.get("sasp_secretome", "")),
             brain_seaad=str(args.get("brain_seaad", "")),
             organ_sc=str(args.get("organ_sc", "")),
+            dna_layer=str(args.get("dna_layer", "")),
             sort=str(args.get("sort", "layers")),
             limit=max(1, min(200, int(args.get("limit", 25)))),
             offset=0,
@@ -679,6 +702,23 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             max_fails=int(args.get("max_fails", 0)),
             min_lines=int(args.get("min_lines", 3)),
             limit=int(args.get("limit", 30)),
+        )
+
+    if name == "halo.dna_planner":
+        data, _ = cached_cross_source(DB)
+        return compute_dna_plan(
+            data,
+            action=str(args.get("action", "")),
+            aav_fit=str(args.get("aav_fit", "")),
+            dna_crew=str(args.get("dna_crew", "")),
+            progeroid_only=bool(args.get("progeroid_only", False)),
+            mtdna_only=bool(args.get("mtdna_only", False)),
+            somatic_only=bool(args.get("somatic_only", False)),
+            reprogramming_only=bool(args.get("reprogramming_only", False)),
+            consensus_reset_only=bool(args.get("consensus_reset_only", False)),
+            mammal_evo=str(args.get("mammal_evo", "")),
+            q=str(args.get("q", "")),
+            limit=max(1, min(200, int(args.get("limit", 30)))),
         )
 
     if name == "halo.export":

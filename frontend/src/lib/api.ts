@@ -613,6 +613,79 @@ export interface SkinSingleCellAging {
   bonferroni_sig: boolean;
 }
 
+export interface GeneDnaArchitecture {
+  ensembl_id: string | null;
+  chromosome: string | null;
+  start_bp: number | null;
+  end_bp: number | null;
+  strand: string | null;
+  genomic_kb: number | null;
+  biotype: string;
+  canonical_transcript: string | null;
+  protein_aa: number | null;
+  cds_bp: number | null;
+  aav_fit: 'single_aav' | 'tight_single_aav' | 'dual_aav_or_mrna' | 'crispr_only' | 'ncrna_compact' | 'unknown' | string;
+  dna_crews: string[];
+  is_dna_repair: boolean;
+  is_chromatin: boolean;
+  is_telomere_crew: boolean;
+  is_mito_biogenesis: boolean;
+  progeroid_syndromes: string[];
+}
+
+export interface MtDnaGeneticsProfile {
+  in_chong_gwas: boolean;
+  in_chong_exwas: boolean;
+  in_gupta_heteroplasmy: boolean;
+  exwas_carriers: number | null;
+  exwas_beta: number | null;
+  exwas_p: number | null;
+  gwas_p: number | null;
+  mtdna_effect: 'lof_increases_mtdna_cn' | 'lof_decreases_mtdna_cn' | 'gwas_or_heteroplasmy_locus' | string;
+  gupta_traits: string[];
+}
+
+export interface SomaticTissueMutationProfile {
+  organ: string;
+  in_targeted_panel: boolean;
+  somatic_mut_count: number;
+  donor_count: number;
+  mutation_types: Record<string, number>;
+}
+
+export interface MammalSomaticRateRow {
+  species: string;
+  sbs_per_genome_per_year: number;
+  adult_mass_g: number | null;
+  max_longevity_yr: number | null;
+  lifespan_80_yr: number | null;
+  end_of_lifespan_burden: number | null;
+}
+
+export interface TransientReprogrammingProfile {
+  cell_types: string[];
+  fibroblast_ratio: number | null;
+  fibroblast_p: number | null;
+  fibroblast_rejuv_overlap: boolean;
+  endothelial_ratio: number | null;
+  endothelial_p: number | null;
+  endothelial_rejuv_overlap: boolean;
+  reprog_direction: 'up' | 'down' | 'mixed' | string;
+}
+
+export interface MammalLongevityEvolutionProfile {
+  rho_3l: number | null;
+  p_3l: number | null;
+  padj_3l: number | null;
+  dir_3l: 'constrained' | 'accelerated' | null;
+  rho_ell: number | null;
+  p_ell: number | null;
+  padj_ell: number | null;
+  dir_ell: 'constrained' | 'accelerated' | null;
+  evolution_class: 'constrained_long_lived' | 'accelerated_long_lived' | 'dual_longevity_signal' | string;
+  min_p: number | null;
+}
+
 export interface DrugBbbProfile {
   compound_key?: string;
   b3db_name?: string;
@@ -727,6 +800,11 @@ export interface GeneProfile {
   skin_sc?: SkinSingleCellAging | null;
   sc_organs?: string[];
   sc_organ_count?: number;
+  dna_arch?: GeneDnaArchitecture | null;
+  mtdna_genetics?: MtDnaGeneticsProfile | null;
+  somatic_tissue?: SomaticTissueMutationProfile | null;
+  transient_reprogramming?: TransientReprogrammingProfile | null;
+  mammal_evolution?: MammalLongevityEvolutionProfile | null;
   layer_count?: number;
 }
 
@@ -899,6 +977,12 @@ export interface CrossSourceIndex {
     heart_single_cell_aging?: { release: string; license: string; genes: number; primary_snrna: number; meta_snrna: number; snatac_motif: number; cardiomyocyte_genes: number; fibroblast_genes: number; vascular_genes: number; immune_genes: number };
     adipose_single_cell_aging?: { release: string; license: string; genes: number; preadipocyte_genes: number; adipocyte_genes: number; stem_genes: number; vascular_genes: number; macrophage_genes: number; whr_correlated: number };
     skin_single_cell_aging?: { release: string; license: string; genes: number; reticular_genes: number; proinf_genes: number; papillary_genes: number; mesenchymal_genes: number; bonferroni_sig: number };
+    gene_dna_architecture?: { release: string; license: string; genes: number; single_aav: number; tight_single_aav: number; dual_aav_or_mrna: number; crispr_only: number; dna_repair: number; chromatin: number; telomere_crew: number; mito_biogenesis: number; progeroid: number };
+    mtdna_genetics?: { release: string; license: string; genes: number; chong_gwas: number; chong_exwas: number; gupta_heteroplasmy: number; lof_increases: number; lof_decreases: number };
+    somatic_tissue_mutations?: { release: string; license: string; genes: number; total_mutations: number; recurrent_multi_donor: number };
+    mammal_somatic_rates?: { release: string; license: string; species: number; human_rate: number | null; mouse_rate: number | null };
+    transient_reprogramming?: { release: string; license: string; genes: number; fibroblast: number; endothelial: number; both_celltypes: number; consensus_with_gill: number };
+    mammal_longevity_evolution?: { release: string; license: string; genes: number; constrained: number; accelerated: number; dual_signal: number };
   };
   summary?: {
     pan_organ_single_cell?: {
@@ -907,6 +991,16 @@ export interface CrossSourceIndex {
       multi_organ_4plus: number;
       multi_organ_5plus: number;
       all_6_organs: number;
+    };
+    dna_summary?: {
+      single_aav_genes: number;
+      dna_repair_genes: number;
+      progeroid_genes: number;
+      mtdna_genes: number;
+      somatic_stomach_genes: number;
+      consensus_reset_genes: number;
+      mammal_evolution_genes: number;
+      mammal_somatic_species: number;
     };
   };
   processes: CrossSourceProcess[];
@@ -927,6 +1021,7 @@ export interface CrossSourceIndex {
   drug_pharmacovigilance?: Record<string, DrugPharmacovigilanceProfile>;
   drug_bbb?: Record<string, DrugBbbProfile>;
   drug_senolytics?: Record<string, DrugSenolyticProfile>;
+  mammal_somatic_rates?: MammalSomaticRateRow[];
 }
 
 export interface SearchResponse {
