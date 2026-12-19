@@ -474,7 +474,7 @@ export default function OrganAgingWorkbench() {
           aria-selected={tab === 'cases'}
           onClick={() => { setTab('cases'); syncUrl('cases', selectedOrgan); }}
         >
-          6 translational case studies
+          8 translational case studies
         </button>
       </div>
 
@@ -1399,6 +1399,55 @@ export default function OrganAgingWorkbench() {
                 Filter {balanceResult?.summary.exercise_mimetics ?? 107} exercise mimetics
               </button>
               <a href={sitePath('cascade/?compound=rapamycin')}>Inspect Rapamycin muscle check</a>
+            </div>
+          </article>
+
+          <article className="case-card">
+            <span className="case-kicker">Case study 7: Blood-brain barrier access trap (B3DB)</span>
+            <h3>Why half of apparent brain-reversing drugs cannot enter the human brain</h3>
+            <p>
+              Crossing HALO&apos;s 587 NIH LINCS L1000 drug profiles against experimental blood-brain barrier permeability from B3DB (Meng et al., Scientific Data 2021, CC0 1.0) shows that 50.0% (13 of 26) of compounds predicted to reverse GTEx v8 brain aging mRNA are <code>BBB-</code> (peripherally restricted, including rosuvastatin, pioglitazone, saxagliptin, and bezafibrate). Conversely, 46.7% (7 of 15) of brain-aggravating drugs are CNS-sparing <code>BBB-</code> (including rapamycin/sirolimus, trametinib, dasatinib, and quercetin), while <code>BBB+</code> dexamethasone (<code>logBB -0.15</code>) combines brain access with brain aging aggravation.
+            </p>
+            <div className="case-actions">
+              <button
+                type="button"
+                className="organ-link-quiet"
+                onClick={() => {
+                  setBalanceView('regimens');
+                  setRegimenGoal('brain_cns');
+                  setTab('balance');
+                  syncUrl('balance', selectedOrgan, '', 'regimens', 'brain_cns');
+                }}
+              >
+                Solve BBB+ brain regimens
+              </button>
+              <button
+                type="button"
+                className="organ-link-quiet"
+                onClick={() => {
+                  setBalanceView('audit');
+                  setBalanceAnchor('');
+                  setBalanceOrgan('brain');
+                  setBalanceBbbFilter('BBB+');
+                  setTab('balance');
+                  syncUrl('balance', selectedOrgan, '', 'audit');
+                }}
+              >
+                Filter BBB+ brain drugs
+              </button>
+            </div>
+          </article>
+
+          <article className="case-card">
+            <span className="case-kicker">Case study 8: Age 44/60 waves, immune clocks &amp; centenarians</span>
+            <h3>Intervention timing and extreme-longevity resilience in real humans</h3>
+            <p>
+              Integrating three primary human cohorts clarifies <em>when</em> and <em>which</em> targets matter: Shen et al. (2024 Nature Aging) maps 668 HALO genes across nonlinear Age ~44 (Crest 1, e.g. <code>TLR2</code>) and Age ~60 (Crest 2, e.g. <code>MTOR</code>, <code>BCL2L1</code>) waves; Li et al. (2025 Nature Aging) shows 21 of 55 multi-lineage immune clock genes flip direction across immune cell types (including Tier-1 candidate <code>MIF</code>: B +1.96 vs. MONO -1.03); and SWISS100 (Delhaes et al., Aging Cell 2026) identifies 22 plasma proteins youth-preserved in 100+y centenarians (including <code>IL1A</code>, <code>IL1RN</code>, and <code>DPP4</code>) vs. 39 universal chronological aging markers (<code>GDF15</code>, <code>IL6</code>, <code>PLA2G2A</code>).
+            </p>
+            <div className="case-actions">
+              <a href={sitePath('targets/?centenarian=youth_preserved')}>View 22 centenarian youth-preserved targets</a>
+              <a href={sitePath('targets/?sc_immune=divergent')}>View 21 lineage-divergent immune genes</a>
+              <a href={sitePath('entity/?id=gene%3Ail1a#risk-check')}>Open IL1A risk check</a>
             </div>
           </article>
         </section>

@@ -155,6 +155,26 @@ const presets: { label: string; apply: () => Partial<FilterState> }[] = [
     label: 'Human causal aging genetics (SMR or clock GWAS)',
     apply: () => ({ causalGenetics: 'causal_mr', sort: 'layers' }),
   },
+  {
+    label: 'Universal in-vivo human senescence (SenePy 2025) + clinical drugs',
+    apply: () => ({ senepy: 'universal', clinicalStage: 'clinical', sort: 'clinical' }),
+  },
+  {
+    label: 'Youth-preserved in 100+y human centenarians (SWISS100)',
+    apply: () => ({ centenarian: 'youth_preserved', sort: 'layers' }),
+  },
+  {
+    label: 'Age ~60 late-life rapid-rise targets (Shen 2024) + non-oncology drugs',
+    apply: () => ({ agingWave: 'rapid_rise_60', clinicalStage: 'non_oncology_clinical', sort: 'clinical' }),
+  },
+  {
+    label: 'Lineage-divergent single-cell immune aging clocks (Li 2025)',
+    apply: () => ({ scImmune: 'divergent', sort: 'layers' }),
+  },
+  {
+    label: 'UKB cis-pQTL MR instruments + non-oncology approved drugs',
+    apply: () => ({ pqtl: 'cis_pqtl', clinicalStage: 'non_oncology_approved', nonEssentialOnly: true, sort: 'layers' }),
+  },
 ];
 
 export default function TargetWorkbench() {
@@ -1233,6 +1253,61 @@ export default function TargetWorkbench() {
                 <div><dt>SIGNOR / DrugAge</dt><dd>{selectedTarget.causal_in ?? 0} in, {selectedTarget.causal_out ?? 0} out; {selectedTarget.chemical_count ?? 0} chemicals{selectedTarget.has_drugage ? ' (DrugAge)' : ''}</dd></div>
               </dl>
             </section>
+
+            {(selectedTarget.senepy || selectedTarget.sc_immune_clock || selectedTarget.aging_wave || selectedTarget.centenarian_proteome || selectedTarget.human_interventions) && (
+              <section className="td-section">
+                <h3>Human aging timing, single-cell &amp; centenarians</h3>
+                <dl className="td-dl">
+                  {selectedTarget.senepy && (
+                    <div>
+                      <dt>SenePy 2025</dt>
+                      <dd>
+                        {selectedTarget.senepy.cell_type_count} cell {selectedTarget.senepy.cell_type_count === 1 ? 'type' : 'types'} across {selectedTarget.senepy.tissue_count} {selectedTarget.senepy.tissue_count === 1 ? 'tissue' : 'tissues'}
+                        {selectedTarget.senepy.universal_human ? ' [Universal human]' : ''}
+                        {selectedTarget.senepy.hippocampus_senescent ? ' [Hippocampus]' : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.sc_immune_clock && (
+                    <div>
+                      <dt>Immune clock (Li 2025)</dt>
+                      <dd>
+                        {selectedTarget.sc_immune_clock.direction.replaceAll('_', ' ')} ({Object.entries(selectedTarget.sc_immune_clock.weights).map(([k, v]) => `${k} ${v >= 0 ? '+' : ''}${v.toFixed(2)}`).join(', ')})
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.aging_wave && (
+                    <div>
+                      <dt>Aging wave (Shen 2024)</dt>
+                      <dd>
+                        {selectedTarget.aging_wave.wave_class.replaceAll('_', ' ')}
+                        {selectedTarget.aging_wave.primary_cluster != null ? ` (Cluster ${selectedTarget.aging_wave.primary_cluster}${selectedTarget.aging_wave.trajectory_pattern !== 'nonlinear_other' ? `, ${selectedTarget.aging_wave.trajectory_pattern.replaceAll('_', ' ')}` : ''})` : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.centenarian_proteome && (
+                    <div>
+                      <dt>Centenarians (SWISS100)</dt>
+                      <dd>
+                        {selectedTarget.centenarian_proteome.centenarian_class.replaceAll('_', ' ')} (G-H {selectedTarget.centenarian_proteome.gh_log2fc >= 0 ? '+' : ''}{selectedTarget.centenarian_proteome.gh_log2fc.toFixed(2)}, C-G {selectedTarget.centenarian_proteome.cg_log2fc >= 0 ? '+' : ''}{selectedTarget.centenarian_proteome.cg_log2fc.toFixed(2)} log2FC{selectedTarget.centenarian_proteome.replicated_3sites ? ', 3-site rep' : ''})
+                      </dd>
+                    </div>
+                  )}
+                  {selectedTarget.human_interventions?.metamex?.aging_relation && (
+                    <div>
+                      <dt>MetaMEx muscle</dt>
+                      <dd>{selectedTarget.human_interventions.metamex.aging_relation.replaceAll('_', ' ')}</dd>
+                    </div>
+                  )}
+                  {selectedTarget.human_interventions?.mptr_state && (
+                    <div>
+                      <dt>OSKM (Gill 2022)</dt>
+                      <dd>{selectedTarget.human_interventions.mptr_state.replaceAll('_', ' ')}</dd>
+                    </div>
+                  )}
+                </dl>
+              </section>
+            )}
 
             {selectedTarget.tissue_expression && (
               <section className="td-section">

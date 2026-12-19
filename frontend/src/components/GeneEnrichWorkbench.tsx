@@ -1341,8 +1341,8 @@ export default function GeneEnrichWorkbench() {
         )}
 
         {sigMultiOmicRows.length > 0 && (
-          <details className="fold-box">
-            <summary>Combined human biomarker &amp; drug overlap ({sigMultiOmicRows.filter(r => r.overlap > 0).length} categories)</summary>
+          <details className="fold-box" open={sigMultiOmicRows.some(r => r.fdr < 0.05)}>
+            <summary>Single-cell senescence, aging waves, centenarians &amp; human biomarkers ({sigMultiOmicRows.filter(r => r.overlap > 0).length} categories)</summary>
             <EnrichmentBars
               rows={sigMultiOmicRows.filter(r => r.overlap > 0)}
               emptyText="No multi-omic overlaps."
