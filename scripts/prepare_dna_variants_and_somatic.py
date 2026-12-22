@@ -263,16 +263,34 @@ def _load_halo_arch() -> dict[str, dict]:
     return by_entrez
 
 
-def _pick_best_refseq_exon_record(exons_list: list[dict], target_chrom: str, target_cds_bp: int | None) -> dict | None:
+def _pick_best_refseq_exon_record(
+    exons_list: list[dict],
+    target_chrom: str,
+    target_cds_bp: int | None,
+    arch_start: int,
+    arch_end: int,
+) -> dict | None:
     if not exons_list:
         return None
-    # Filter to primary chromosome matching target_chrom when available
     on_chr = [e for e in exons_list if str(e.get("chr") or "") == target_chrom and e.get("position")]
     pool = on_chr or [e for e in exons_list if e.get("position") and len(str(e.get("chr") or "")) <= 2] or exons_list
 
     def _score(rec: dict) -> tuple:
         tx = str(rec.get("transcript") or "")
         is_nm = 0 if tx.startswith("NM_") else (1 if tx.startswith("NR_") else 2)
+        ts = int(rec.get("txstart") or 0) + 1
+        te = int(rec.get("txend") or 0)
+        # Strictly prefer transcripts overlapping the authoritative Ensembl gene span (avoids paralogs like CBS/GTF2H2)
+        overlaps_arch = 0
+        readthrough_pen = 0
+        if arch_start and arch_end and ts and te:
+            if te < arch_start or ts > arch_end:
+                overlaps_arch = 1
+            else:
+                over_l = max(0, arch_start - ts)
+                over_r = max(0, te - arch_end)
+                if over_l + over_r > 10_000:
+                    readthrough_pen = 1
         cs = int(rec.get("cdsstart") or 0)
         ce = int(rec.get("cdsend") or 0)
         cds_len = 0
@@ -282,13 +300,13 @@ def _pick_best_refseq_exon_record(exons_list: list[dict], target_chrom: str, tar
                 if ov > 0:
                     cds_len += ov
         diff = abs(cds_len - target_cds_bp) if (target_cds_bp and cds_len) else 999999
-        return (is_nm, diff, -len(rec.get("position") or []), tx)
+        return (overlaps_arch, readthrough_pen, is_nm, diff, -len(rec.get("position") or []), tx)
 
     return min(pool, key=_score)
 
 
 def _fetch_refseq_exons(arch_by_entrez: dict[str, dict], cache_dir: Path) -> dict[str, dict]:
-    cache_file = cache_dir / "refseq_exons_grch38.json"
+    cache_file = cache_dir / "refseq_exons_grch38_v2.json"
     if cache_file.is_file() and cache_file.stat().st_size > 10000:
         return json.loads(cache_file.read_text(encoding="utf-8"))
 
@@ -317,7 +335,7 @@ def _fetch_refseq_exons(arch_by_entrez: dict[str, dict], cache_dir: Path) -> dic
         ex_list = mg.get("exons") or []
         if isinstance(ex_list, dict):
             ex_list = [ex_list]
-        best = _pick_best_refseq_exon_record(ex_list, chrom, target_cds)
+        best = _pick_best_refseq_exon_record(ex_list, chrom, target_cds, g_start, g_end)
         if best and best.get("position"):
             # RefSeq exon positions in MyGene are 0-based start, 1-based end -> convert to 1-based inclusive
             exons = sorted((int(a) + 1, int(b)) for a, b in best["position"])
@@ -376,11 +394,12 @@ def _classify_clinvar_edit(ref: str, alt: str, var_type: str, span_bp: int) -> s
     return "prime_edit_short"
 
 
-def _classify_region(pos: int, locus: dict | None) -> str:
+def _classify_region(pos: int, locus: dict | None, is_cpg: bool = False) -> str:
     if not locus or not pos:
         return "distal"
     tss = locus.get("tss_bp") or 0
-    if tss and abs(pos - tss) <= 2000:
+    # For epigenetic CpGs, +-2 kb around TSS (TSS1500/TSS200/5'UTR/1stExon) is the functional promoter island
+    if is_cpg and tss and abs(pos - tss) <= 2000:
         return "promoter_2kb"
     cds_s = locus.get("cds_start")
     cds_e = locus.get("cds_end")
@@ -388,7 +407,9 @@ def _classify_region(pos: int, locus: dict | None) -> str:
         if es <= pos <= ee:
             if cds_s and cds_e and cds_s <= pos <= cds_e:
                 return "cds_exon"
-            return "exon_or_utr"
+            return "promoter_2kb" if (tss and abs(pos - tss) <= 2000) else "exon_or_utr"
+    if tss and abs(pos - tss) <= 2000:
+        return "promoter_2kb"
     ts = locus.get("tx_start") or 0
     te = locus.get("tx_end") or 0
     if ts and te and ts <= pos <= te:
@@ -1155,6 +1176,33 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _within_gene_locus(
+    pos_bp: int,
+    end_bp: int,
+    arch_row: dict | None,
+    locus: dict | None,
+    pad_bp: int,
+    max_span_bp: int | None = None,
+) -> bool:
+    """Return True only when a variant/CpG genuinely sits within the gene's GRCh38 locus (+-pad_bp)."""
+    if not locus or not pos_bp:
+        return False
+    ts = int(locus.get("tx_start") or 0)
+    te = int(locus.get("tx_end") or 0)
+    if arch_row:
+        a_s = int(arch_row["start_bp"]) if (arch_row.get("start_bp") or "").isdigit() else ts
+        a_e = int(arch_row["end_bp"]) if (arch_row.get("end_bp") or "").isdigit() else te
+        gs = min(ts, a_s) if (ts and a_s) else (ts or a_s)
+        ge = max(te, a_e) if (te and a_e) else (te or a_e)
+    else:
+        gs, ge = ts, te
+    if not gs or not ge:
+        return False
+    if max_span_bp is not None and abs(end_bp - pos_bp) > max_span_bp:
+        return False
+    return (gs - pad_bp) <= pos_bp <= (ge + pad_bp)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-dir", type=Path, default=ROOT / ".cache" / "dna_audit")
@@ -1167,18 +1215,42 @@ def main() -> None:
     avg_ex = sum(len(v["exons"]) for v in loci.values()) / len(loci)
     print(f"Mapped GRCh38 exons for {len(loci)} genes (avg {avg_ex:.1f} exons/gene)", flush=True)
 
-    clinvar_counts, clinvar_sites = _stream_clinvar_halo(arch, loci, args.cache_dir)
+    clinvar_counts, raw_clinvar_sites = _stream_clinvar_halo(arch, loci, args.cache_dir)
+    clinvar_sites = []
+    for s in raw_clinvar_sites:
+        ent = s["entrez"]
+        if not _within_gene_locus(int(s["pos_bp"]), int(s["end_bp"]), arch.get(ent), loci.get(ent), pad_bp=10_000, max_span_bp=250_000):
+            continue
+        s = dict(s)
+        s["region_class"] = _classify_region(int(s["pos_bp"]), loci.get(ent))
+        clinvar_sites.append(s)
     print(
         f"ClinVar GRCh38 >=1-star pathogenic totals: {sum(c['total'] for c in clinvar_counts.values()):,} variants "
-        f"across {sum(1 for c in clinvar_counts.values() if c['total'] > 0)} genes; selected {len(clinvar_sites):,} locus markers",
+        f"across {sum(1 for c in clinvar_counts.values() if c['total'] > 0)} genes; selected {len(clinvar_sites):,} locus-verified markers",
         flush=True,
     )
 
-    lm_sites = _build_longevitymap_sites(arch, loci, args.cache_dir)
-    print(f"LongevityMap GRCh38 significant markers: {len(lm_sites):,} across {len({r['entrez'] for r in lm_sites})} genes", flush=True)
+    raw_lm_sites = _build_longevitymap_sites(arch, loci, args.cache_dir)
+    lm_sites = []
+    for s in raw_lm_sites:
+        ent = s["entrez"]
+        if not _within_gene_locus(int(s["pos_bp"]), int(s["end_bp"]), arch.get(ent), loci.get(ent), pad_bp=50_000):
+            continue
+        s = dict(s)
+        s["region_class"] = _classify_region(int(s["pos_bp"]), loci.get(ent))
+        lm_sites.append(s)
+    print(f"LongevityMap GRCh38 locus-verified markers: {len(lm_sites):,} across {len({r['entrez'] for r in lm_sites})} genes", flush=True)
 
-    cpg_sites = _build_cpg_sites(arch, loci, args.cache_dir)
-    print(f"Aging & mortality GRCh38 CpG markers: {len(cpg_sites):,} across {len({r['entrez'] for r in cpg_sites})} genes", flush=True)
+    raw_cpg_sites = _build_cpg_sites(arch, loci, args.cache_dir)
+    cpg_sites = []
+    for s in raw_cpg_sites:
+        ent = s["entrez"]
+        if not _within_gene_locus(int(s["pos_bp"]), int(s["end_bp"]), arch.get(ent), loci.get(ent), pad_bp=50_000):
+            continue
+        s = dict(s)
+        s["region_class"] = _classify_region(int(s["pos_bp"]), loci.get(ent), is_cpg=True)
+        cpg_sites.append(s)
+    print(f"Aging & mortality GRCh38 locus-verified CpG markers: {len(cpg_sites):,} across {len({r['entrez'] for r in cpg_sites})} genes", flush=True)
 
     somatic_rows = _build_pan_tissue_somatic(arch, args.cache_dir)
     print(

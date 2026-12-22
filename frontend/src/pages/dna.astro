@@ -88,14 +88,16 @@ import { isPages, sitePath } from '../lib/site';
     margin-bottom: 14px;
   }
   .dna-page :global(.dna-filters input[type="search"]) {
-    flex: 1 1 220px;
-    min-width: 190px;
-    font-size: .86rem;
+    flex: 1 1 200px;
+    min-width: 170px;
+    font-size: .84rem;
+    padding: 7px 10px;
   }
   .dna-page :global(.dna-filters select) {
-    flex: 0 1 auto;
+    flex: 0 1 185px;
     max-width: 100%;
-    font-size: .85rem;
+    font-size: .83rem;
+    padding: 7px 8px;
     color: var(--ink);
   }
   .dna-page :global(.dna-btn) {
@@ -221,20 +223,37 @@ import { isPages, sitePath } from '../lib/site';
   .dna-page :global(.dna-locus-counts strong) {
     color: var(--ink);
   }
+  .dna-page :global(.dna-locus-toolbar) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 8px;
+  }
   .dna-page :global(.dna-locus-filters) {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 8px;
-    margin-bottom: 8px;
+    gap: 4px 6px;
+  }
+  .dna-page :global(.dna-locus-zoom) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
   }
   .dna-page :global(.dna-locus-filters button) {
-    padding: 2px 8px;
+    padding: 3px 8px;
     border-radius: var(--radius);
     border: 1px solid var(--line);
     background: #fff;
     color: var(--subtle);
-    font-size: .76rem;
+    font-size: .75rem;
     cursor: pointer;
+  }
+  .dna-page :global(.dna-locus-filters button:hover) {
+    border-color: var(--focus);
+    color: var(--ink);
   }
   .dna-page :global(.dna-locus-filters button[aria-pressed="true"]) {
     background: var(--selection);
@@ -247,7 +266,52 @@ import { isPages, sitePath } from '../lib/site';
     width: 100%;
     height: auto;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 6px;
+    user-select: none;
+  }
+  .dna-page :global(.dna-locus-svg.is-pannable) {
+    cursor: grab;
+  }
+  .dna-page :global(.dna-locus-svg.is-dragging) {
+    cursor: grabbing;
+  }
+  .dna-page :global(.dna-modal-backdrop) {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .dna-page :global(.dna-modal-panel) {
+    width: min(1360px, 96vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    padding: 18px 22px 22px;
+  }
+  .dna-page :global(.dna-modal-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .dna-page :global(.dna-modal-head h2) {
+    margin: 0 0 3px;
+    font-size: 1.2rem;
+  }
+  .dna-page :global(.dna-modal-table-wrap) {
+    margin-top: 14px;
+    max-height: 310px;
+    overflow: auto;
+    border-top: 1px solid var(--line);
   }
   .dna-page :global(.dna-site-detail) {
     margin-top: 9px;

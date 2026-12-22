@@ -918,7 +918,7 @@
     "retrieved": "2026-12-22",
     "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz",
     "file": "gene_exon_loci.tsv",
-    "sha256": "291ef5431a87e9a1d34d5ca339d59d763b549ee4064fe7c157ca8df63d174e51",
+    "sha256": "a40bff127bbf630792668d29552783fe8b4b5d812d171cdce0cec2964c0bd608",
     "rows": 1060,
     "citation": "O'Leary et al. (2016), Reference sequence (RefSeq) database at NCBI (Nucleic Acids Research 44:D733-D745); Landrum et al. (2020), ClinVar (Nucleic Acids Research 48:D835-D844)",
     "doi": "10.1093/nar/gkz972",
@@ -935,14 +935,14 @@
     "retrieved": "2026-12-22",
     "url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz",
     "file": "dna_variants_and_cpgs.tsv",
-    "sha256": "b99cb427ce5d7a0a5878e791899970237b743f88150f6818b64c5988a05dfb53",
-    "rows": 5156,
+    "sha256": "461c0bd852ae08b99572f2b81222477bdb06c7872ef9c0b53f14b86b8e0d77b1",
+    "rows": 4938,
     "citation": "Landrum et al. (2020), ClinVar; Budovsky et al. (2013), LongevityMap; Bernabeu et al. (2023), Genome Medicine 15:12; Horvath (2013), Genome Biology 14:R115",
     "doi": "10.1186/s13073-023-01161-y",
     "pmid": "36869380",
     "license": "Public Domain / CC BY 3.0 / CC BY 4.0 / CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "selection": "5,156 exact GRCh38 markers across HALO genes: 4,301 top-review ClinVar pathogenic/likely pathogenic variants (480 genes), 320 significant HAGR LongevityMap alleles (47 genes), and 535 aging/mortality/clock CpGs lifted cleanly to GRCh38 via UCSC chains (298 genes; 163 within +-2 kb gene promoters)."
+    "selection": "4,938 exact locus-verified GRCh38 markers across HALO genes: 4,293 top-review ClinVar pathogenic/likely pathogenic variants (480 genes), 110 locus-verified significant HAGR LongevityMap alleles (47 genes), and 535 aging/mortality/clock CpGs lifted cleanly to GRCh38 via UCSC chains (298 genes; 163 within +-2 kb gene promoters)."
   },
   "pan_tissue_somatic_clones": {
     "title": "Pan-tissue normal aging human somatic driver mutations and clonal selection across 6 tissues",

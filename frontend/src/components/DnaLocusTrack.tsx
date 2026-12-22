@@ -3,6 +3,7 @@ import type { DnaLocusSite, GeneDnaLocus } from '../lib/api';
 
 interface Props {
   symbol: string;
+  ensemblTranscript?: string;
   locus: GeneDnaLocus | null;
   cdsBp: number | null;
   aavFitLabel: string;
@@ -61,13 +62,34 @@ const REGION_LABELS: Record<DnaLocusSite['region'], string> = {
   cds_exon: 'Coding exon (CDS)',
   exon_or_utr: 'Exon / UTR',
   intron: 'Intron',
-  distal: 'Flanking / distal',
+  distal: 'Flanking locus',
 };
 
 function fmtSpan(bp: number): string {
   if (bp >= 1_000_000) return `${(bp / 1_000_000).toFixed(2)} Mb`;
   if (bp >= 1_000) return `${(bp / 1_000).toFixed(1)} kb`;
-  return `${bp} bp`;
+  return `${Math.round(bp)} bp`;
+}
+
+function fmtCoordTick(bp: number, span: number): string {
+  if (span >= 40_000) return `${(bp / 1_000_000).toFixed(3)} Mb`;
+  if (span >= 5_000) return `${(bp / 1_000).toFixed(1)} kb`;
+  return Math.round(bp).toLocaleString('en-US');
+}
+
+function niceTicks(start: number, end: number, approxCount: number): number[] {
+  const span = Math.max(1, end - start);
+  const rawStep = span / Math.max(2, approxCount);
+  const pow = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / pow;
+  const step = (norm <= 1.5 ? 1 : norm <= 3.5 ? 2 : norm <= 7.5 ? 5 : 10) * pow;
+  const first = Math.ceil(start / step) * step;
+  const out: number[] = [];
+  for (let v = first; v <= end; v += step) {
+    out.push(v);
+    if (out.length > 12) break;
+  }
+  return out;
 }
 
 function refHref(site: DnaLocusSite): string | null {
@@ -98,18 +120,51 @@ function downloadSvg(svgEl: SVGSVGElement | null, filename: string) {
 
 interface PlacedSite {
   site: DnaLocusSite;
-  rawX: number;
-  plotX: number;
+  x: number;
   y: number;
   row: 'top' | 'bottom';
 }
 
-export default function DnaLocusTrack({ symbol, locus, cdsBp, aavFitLabel }: Props) {
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const [filterKind, setFilterKind] = useState<'all' | 'clinvar' | 'longevity' | 'cpg'>('all');
-  const [selectedKey, setSelectedKey] = useState<string>('');
+interface SelectedExon {
+  exonNumber: number;
+  start: number;
+  end: number;
+  lengthBp: number;
+  kind: string;
+}
 
-  const visibleSites = useMemo(() => {
+export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp, aavFitLabel }: Props) {
+  const inlineSvgRef = useRef<SVGSVGElement | null>(null);
+  const modalSvgRef = useRef<SVGSVGElement | null>(null);
+
+  const [filterKind, setFilterKind] = useState<'all' | 'clinvar' | 'longevity' | 'cpg'>('all');
+  const [includeFlanking, setIncludeFlanking] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [selectedKey, setSelectedKey] = useState<string>('');
+  const [selectedExon, setSelectedExon] = useState<SelectedExon | null>(null);
+
+  // Compute canonical default bounds (transcript + small promoter/flank padding, never distorted by distant SNPs)
+  const baseBounds = useMemo(() => {
+    if (!locus || !locus.tx_start || !locus.tx_end) return null;
+    const txSpan = Math.max(500, locus.tx_end - locus.tx_start);
+    const pad = Math.max(1800, Math.round(txSpan * 0.06));
+    const coreMin = Math.max(1, locus.tx_start - pad);
+    const coreMax = locus.tx_end + pad;
+
+    let extMin = coreMin;
+    let extMax = coreMax;
+    for (const s of locus.sites) {
+      if (s.pos < extMin) extMin = Math.max(1, s.pos - Math.round(txSpan * 0.05) - 1000);
+      if (s.pos > extMax) extMax = s.pos + Math.round(txSpan * 0.05) + 1000;
+    }
+    return { coreMin, coreMax, extMin, extMax, txSpan };
+  }, [locus]);
+
+  const [viewRange, setViewRange] = useState<[number, number] | null>(null);
+  const dragRef = useRef<{ startX: number; origRange: [number, number]; pxWidth: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const filteredSites = useMemo(() => {
     if (!locus) return [];
     if (filterKind === 'all') return locus.sites;
     if (filterKind === 'clinvar') return locus.sites.filter((s) => s.type === 'clinvar_pathogenic');
@@ -117,79 +172,50 @@ export default function DnaLocusTrack({ symbol, locus, cdsBp, aavFitLabel }: Pro
     return locus.sites.filter((s) => s.type === 'aging_cpg');
   }, [locus, filterKind]);
 
+  const flankingCount = useMemo(() => {
+    if (!baseBounds) return 0;
+    return filteredSites.filter((s) => s.pos < baseBounds.coreMin || s.pos > baseBounds.coreMax).length;
+  }, [filteredSites, baseBounds]);
+
+  // Reset camera & selection whenever gene or flanking toggle changes
   useEffect(() => {
-    const first = visibleSites[0];
+    if (!baseBounds) {
+      setViewRange(null);
+      return;
+    }
+    setViewRange(includeFlanking ? [baseBounds.extMin, baseBounds.extMax] : [baseBounds.coreMin, baseBounds.coreMax]);
+  }, [symbol, includeFlanking, baseBounds]);
+
+  useEffect(() => {
+    setIncludeFlanking(false);
+    setSelectedExon(null);
+  }, [symbol]);
+
+  useEffect(() => {
+    if (!baseBounds) return;
+    const candidates = includeFlanking
+      ? filteredSites
+      : filteredSites.filter((s) => s.pos >= baseBounds.coreMin && s.pos <= baseBounds.coreMax);
+    const first = candidates[0] ?? filteredSites[0];
     setSelectedKey(first ? `${first.id}:${first.pos}` : '');
-  }, [symbol, filterKind, visibleSites]);
+  }, [symbol, filterKind, includeFlanking, filteredSites, baseBounds]);
 
-  const layout = useMemo(() => {
-    if (!locus || !locus.tx_start || !locus.tx_end) return null;
-    const W = 640;
-    const padL = 22;
-    const padR = 22;
-    const trackW = W - padL - padR;
-
-    // Span covers transcript plus any sites within 25 kb of transcript boundaries
-    let minBp = locus.tx_start;
-    let maxBp = locus.tx_end;
-    const marginGuard = Math.max(25_000, Math.round((locus.tx_end - locus.tx_start) * 0.25));
-    for (const s of visibleSites) {
-      if (s.pos >= locus.tx_start - marginGuard && s.pos <= locus.tx_end + marginGuard) {
-        if (s.pos < minBp) minBp = s.pos;
-        if (s.pos > maxBp) maxBp = s.pos;
-      }
-    }
-    const padBp = Math.max(500, Math.round((maxBp - minBp) * 0.04));
-    const viewMin = Math.max(1, minBp - padBp);
-    const viewMax = maxBp + padBp;
-    const span = Math.max(1, viewMax - viewMin);
-
-    const toX = (bp: number) => {
-      const clamped = Math.max(viewMin, Math.min(viewMax, bp));
-      return padL + ((clamped - viewMin) / span) * trackW;
+  // Escape closes fullscreen modal and locks body scroll while open
+  useEffect(() => {
+    if (!expanded) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExpanded(false);
     };
-
-    const topItems: PlacedSite[] = [];
-    const botItems: PlacedSite[] = [];
-    for (const s of visibleSites) {
-      const rx = toX(s.pos);
-      if (s.type === 'aging_cpg') {
-        botItems.push({ site: s, rawX: rx, plotX: rx, y: 146, row: 'bottom' });
-      } else {
-        const y = s.type === 'longevity_variant' ? 34 : 52;
-        topItems.push({ site: s, rawX: rx, plotX: rx, y, row: 'top' });
-      }
-    }
-
-    // Light horizontal nudging and vertical staggering so markers never stack unreadably
-    const spread = (items: PlacedSite[], baseY: number, stepY: number) => {
-      items.sort((a, b) => a.rawX - b.rawX);
-      for (let i = 0; i < items.length; i++) {
-        let tier = 0;
-        for (let j = Math.max(0, i - 4); j < i; j++) {
-          if (Math.abs(items[i].rawX - items[j].rawX) < 11) {
-            tier = (tier + 1) % 3;
-          }
-        }
-        items[i].y = baseY + tier * stepY;
-      }
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
     };
-    spread(topItems, 58, -14);
-    spread(botItems, 134, 14);
+  }, [expanded]);
 
-    return {
-      W,
-      padL,
-      padR,
-      viewMin,
-      viewMax,
-      span: locus.tx_end - locus.tx_start,
-      toX,
-      placed: [...topItems, ...botItems],
-    };
-  }, [locus, visibleSites]);
-
-  if (!locus || !layout) {
+  if (!locus || !baseBounds) {
     return (
       <div className="dna-locus-card">
         <p className="dna-sub-meta">Exon coordinates not mapped for {symbol}.</p>
@@ -197,279 +223,744 @@ export default function DnaLocusTrack({ symbol, locus, cdsBp, aavFitLabel }: Pro
     );
   }
 
+  const fullMin = includeFlanking ? baseBounds.extMin : baseBounds.coreMin;
+  const fullMax = includeFlanking ? baseBounds.extMax : baseBounds.coreMax;
+  const fullSpan = Math.max(1, fullMax - fullMin);
+  const [viewMin, viewMax] = viewRange ?? [fullMin, fullMax];
+  const viewSpan = Math.max(200, viewMax - viewMin);
+  const zoomFactor = fullSpan / viewSpan;
+
+  const clampRange = (a: number, b: number): [number, number] => {
+    const minSpan = Math.min(fullSpan, 300);
+    const w = Math.max(minSpan, Math.min(fullSpan, b - a));
+    let s = a;
+    let e = a + w;
+    if (s < fullMin) {
+      s = fullMin;
+      e = fullMin + w;
+    }
+    if (e > fullMax) {
+      e = fullMax;
+      s = fullMax - w;
+    }
+    return [Math.round(s), Math.round(e)];
+  };
+
+  const zoomAt = (factor: number, centerFrac = 0.5) => {
+    const center = viewMin + viewSpan * centerFrac;
+    const nextSpan = Math.max(Math.min(fullSpan, 300), Math.min(fullSpan, viewSpan / factor));
+    const nextMin = center - nextSpan * centerFrac;
+    setViewRange(clampRange(nextMin, nextMin + nextSpan));
+  };
+
+  const resetZoom = () => setViewRange([fullMin, fullMax]);
+
+  const zoomToSite = (site: DnaLocusSite) => {
+    setSelectedExon(null);
+    setSelectedKey(`${site.id}:${site.pos}`);
+    if ((site.pos < baseBounds.coreMin || site.pos > baseBounds.coreMax) && !includeFlanking) {
+      setIncludeFlanking(true);
+    }
+    const half = Math.max(800, Math.round(baseBounds.txSpan * 0.06));
+    const minBound = Math.min(fullMin, baseBounds.extMin);
+    const maxBound = Math.max(fullMax, baseBounds.extMax);
+    const s = Math.max(minBound, site.pos - half);
+    const e = Math.min(maxBound, site.pos + half);
+    setViewRange([s, Math.max(s + 400, e)]);
+  };
+
   const clinCount = locus.sites.filter((s) => s.type === 'clinvar_pathogenic').length;
   const lmCount = locus.sites.filter((s) => s.type === 'longevity_variant').length;
   const cpgCount = locus.sites.filter((s) => s.type === 'aging_cpg').length;
   const promoterCpgs = locus.sites.filter((s) => s.type === 'aging_cpg' && s.region === 'promoter_2kb').length;
-  const activeSite = layout.placed.find((p) => `${p.site.id}:${p.site.pos}` === selectedKey)?.site ?? layout.placed[0]?.site ?? null;
+
+  const activeSite = filteredSites.find((s) => `${s.id}:${s.pos}` === selectedKey) ?? null;
   const activeHref = activeSite ? refHref(activeSite) : null;
   const aavPct = cdsBp != null ? Math.min(100, Math.round((cdsBp / 3300) * 100)) : null;
 
-  return (
-    <div className="dna-locus-card" aria-label={`GRCh38 locus track for ${symbol}`}>
-      <div className="dna-locus-head">
-        <div>
-          <strong>GRCh38 Gene-Locus Map</strong>
-          <span className="dna-sub-meta">
-            chr{locus.chromosome}:{locus.tx_start.toLocaleString('en-US')}-{locus.tx_end.toLocaleString('en-US')} ({locus.strand}) | {locus.transcript_id} | {locus.exon_count} exon{locus.exon_count === 1 ? '' : 's'} ({fmtSpan(layout.span)})
-          </span>
-        </div>
-        <button
-          type="button"
-          className="dna-btn dna-btn-sm"
-          onClick={() => downloadSvg(svgRef.current, `halo-locus-${symbol.toLowerCase()}.svg`)}
-        >
-          SVG
-        </button>
-      </div>
+  // Render helper for both inline compact view and fullscreen high-res view
+  const renderTrackSvg = (isModal: boolean) => {
+    const W = isModal ? 1120 : 640;
+    const H = isModal ? 284 : 246;
+    const padL = 24;
+    const padR = 24;
+    const trackW = W - padL - padR;
+    const rulerY = 40;
+    const backboneY = isModal ? 148 : 128;
+    const topBaseY = backboneY - 34;
+    const topStepY = isModal ? -18 : -15;
+    const botBaseY = backboneY + 38;
+    const botStepY = isModal ? 18 : 15;
+    const legendY = H - 12;
 
-      <div className="dna-locus-counts">
-        <span>
-          <strong>ClinVar pathogenic:</strong>{' '}
-          {locus.clinvar_path_total > 0
-            ? `${locus.clinvar_path_total.toLocaleString('en-US')} total (${locus.clinvar_abe} ABE, ${locus.clinvar_cbe} CBE, ${locus.clinvar_prime} prime/indel${locus.clinvar_structural > 0 ? `, ${locus.clinvar_structural} structural` : ''})`
-            : '0 GRCh38 >=1-star'}
-        </span>
-        <span>
-          <strong>LongevityMap:</strong> {lmCount} | <strong>Aging CpGs:</strong> {cpgCount}
-          {promoterCpgs > 0 ? ` (${promoterCpgs} promoter)` : ''}
-        </span>
-      </div>
+    const toX = (bp: number) => padL + ((bp - viewMin) / viewSpan) * trackW;
 
-      {locus.sites.length > 0 && (
-        <div className="dna-locus-filters" role="group" aria-label="Filter plotted genomic markers">
-          <button type="button" aria-pressed={filterKind === 'all'} onClick={() => setFilterKind('all')}>
-            All ({locus.sites.length})
-          </button>
-          <button type="button" aria-pressed={filterKind === 'clinvar'} onClick={() => setFilterKind('clinvar')}>
-            ClinVar ({clinCount})
-          </button>
-          <button type="button" aria-pressed={filterKind === 'longevity'} onClick={() => setFilterKind('longevity')}>
-            Longevity ({lmCount})
-          </button>
-          <button type="button" aria-pressed={filterKind === 'cpg'} onClick={() => setFilterKind('cpg')}>
-            Aging CpGs ({cpgCount})
-          </button>
-        </div>
-      )}
+    // ZERO clamping: only render markers genuinely inside [viewMin, viewMax]
+    const topItems: PlacedSite[] = [];
+    const botItems: PlacedSite[] = [];
+    for (const s of filteredSites) {
+      if (s.pos < viewMin || s.pos > viewMax) continue;
+      const x = toX(s.pos);
+      if (s.type === 'aging_cpg') {
+        botItems.push({ site: s, x, y: botBaseY, row: 'bottom' });
+      } else {
+        topItems.push({ site: s, x, y: topBaseY, row: 'top' });
+      }
+    }
 
+    const spread = (items: PlacedSite[], baseY: number, stepY: number, maxTiers: number) => {
+      items.sort((a, b) => a.x - b.x);
+      const minGap = isModal ? 13 : 11;
+      for (let i = 0; i < items.length; i++) {
+        const used = new Set<number>();
+        for (let j = i - 1; j >= 0 && items[i].x - items[j].x < minGap; j--) {
+          const prevTier = Math.round((items[j].y - baseY) / stepY);
+          used.add(prevTier);
+        }
+        let tier = 0;
+        while (used.has(tier) && tier < maxTiers - 1) tier += 1;
+        items[i].y = baseY + tier * stepY;
+      }
+    };
+    spread(topItems, topBaseY, topStepY, 4);
+    spread(botItems, botBaseY, botStepY, 3);
+    const placed = [...topItems, ...botItems];
+
+    const ticks = niceTicks(viewMin, viewMax, isModal ? 7 : 4);
+    const txX1 = Math.max(padL, toX(locus.tx_start));
+    const txX2 = Math.min(W - padR, toX(locus.tx_end));
+    const hasTxInView = locus.tx_end >= viewMin && locus.tx_start <= viewMax;
+
+    // Promoter +-2 kb shaded band around TSS
+    const promX1 = Math.max(padL, toX(locus.tss_bp - 2000));
+    const promX2 = Math.min(W - padR, toX(locus.tss_bp + 2000));
+    const tssInView = locus.tss_bp >= viewMin && locus.tss_bp <= viewMax;
+    const tssX = toX(locus.tss_bp);
+
+    // Intron chevrons along backbone showing true 5' -> 3' strand orientation
+    const chevrons: number[] = [];
+    if (hasTxInView && txX2 - txX1 >= 36) {
+      const step = isModal ? 42 : 34;
+      for (let cx = txX1 + step * 0.6; cx < txX2 - 14; cx += step) {
+        // Avoid drawing chevron directly inside an exon
+        const insideExon = locus.exons.some(([es, ee]) => {
+          const ex1 = toX(es);
+          const ex2 = toX(ee);
+          return cx >= ex1 - 4 && cx <= ex2 + 4;
+        });
+        if (!insideExon) chevrons.push(cx);
+      }
+    }
+
+    const onWheel = (e: React.WheelEvent<SVGSVGElement>) => {
+      if (!isModal && zoomFactor <= 1.01 && e.deltaY > 0) return;
+      e.preventDefault();
+      const rect = e.currentTarget.getBoundingClientRect();
+      const frac = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      zoomAt(e.deltaY < 0 ? 1.5 : 1 / 1.5, frac);
+    };
+
+    const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+      if (e.button !== 0 || zoomFactor <= 1.001) return;
+      // Don't start drag when clicking a marker or exon
+      if ((e.target as Element).closest('[data-interactive="true"]')) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const rect = e.currentTarget.getBoundingClientRect();
+      dragRef.current = { startX: e.clientX, origRange: [viewMin, viewMax], pxWidth: Math.max(1, rect.width) };
+      setDragging(true);
+    };
+
+    const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+      if (!dragRef.current) return;
+      const dx = e.clientX - dragRef.current.startX;
+      const [oa, ob] = dragRef.current.origRange;
+      const bpPerPx = (ob - oa) / dragRef.current.pxWidth;
+      const shift = -dx * bpPerPx;
+      setViewRange(clampRange(oa + shift, ob + shift));
+    };
+
+    const endDrag = () => {
+      dragRef.current = null;
+      setDragging(false);
+    };
+
+    return (
       <svg
-        ref={svgRef}
-        viewBox="0 0 640 202"
+        ref={isModal ? modalSvgRef : inlineSvgRef}
+        viewBox={`0 0 ${W} ${H}`}
         width="100%"
         role="img"
         aria-label={`${symbol} GRCh38 exons, ClinVar variants, LongevityMap alleles, and aging CpGs`}
-        className="dna-locus-svg"
+        className={`dna-locus-svg${zoomFactor > 1.01 ? ' is-pannable' : ''}${dragging ? ' is-dragging' : ''}`}
+        onWheel={onWheel}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
       >
-        <rect x="0" y="0" width="640" height="202" fill="#ffffff" />
+        <defs>
+          <clipPath id={isModal ? 'dna-clip-modal' : 'dna-clip-inline'}>
+            <rect x={padL} y={rulerY} width={trackW} height={H - rulerY - 26} />
+          </clipPath>
+        </defs>
 
-        {/* Track section labels */}
-        <text x="22" y="16" fontSize="10" fill="#64748b" fontFamily="system-ui, sans-serif">
-          ClinVar pathogenic &amp; LongevityMap variants ({locus.strand === '+' ? "5' -> 3'" : "3' <- 5'"})
+        <rect x="0" y="0" width={W} height={H} fill="#ffffff" />
+
+        {/* Coordinate ruler along top */}
+        <line x1={padL} y1={rulerY} x2={W - padR} y2={rulerY} stroke="#cbd5e1" strokeWidth="1" />
+        <text x={padL} y="13" fontSize="10" fontWeight="600" fill="#334155" fontFamily="ui-monospace, monospace">
+          chr{locus.chromosome} ({locus.strand === '+' ? "5' -> 3'" : "3' <- 5'"})
         </text>
-        <text x="618" y="16" textAnchor="end" fontSize="10" fill="#64748b" fontFamily="ui-monospace, monospace">
-          chr{locus.chromosome}
+        <text x={W - padR} y="13" textAnchor="end" fontSize="10" fill="#64748b" fontFamily="system-ui, sans-serif">
+          Window: {fmtSpan(viewSpan)}{zoomFactor > 1.05 ? ` (${zoomFactor.toFixed(1)}x)` : ''}
         </text>
 
-        {/* TSS guide line */}
-        {(() => {
-          const tssX = layout.toX(locus.tss_bp);
-          const lblAnchor = tssX > 560 ? 'end' : tssX < 80 ? 'start' : 'middle';
+        {ticks.map((bp) => {
+          const tx = toX(bp);
+          if (tx < padL + 28 || tx > W - padR - 28) return null;
           return (
-            <g>
-              <line x1={tssX} y1="24" x2={tssX} y2="168" stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1" />
-              <text x={tssX} y="82" textAnchor={lblAnchor} fontSize="9.5" fontWeight="600" fill="#475569" fontFamily="system-ui, sans-serif">
-                TSS
+            <g key={bp}>
+              <line x1={tx} y1={rulerY} x2={tx} y2={H - 28} stroke="#f1f5f9" strokeWidth="1" />
+              <line x1={tx} y1={rulerY - 3} x2={tx} y2={rulerY + 3} stroke="#94a3b8" strokeWidth="1" />
+              <text
+                x={tx}
+                y={rulerY - 6}
+                textAnchor="middle"
+                fontSize="9"
+                fill="#64748b"
+                fontFamily="ui-monospace, monospace"
+              >
+                {fmtCoordTick(bp, viewSpan)}
               </text>
             </g>
           );
-        })()}
+        })}
 
-        {/* Gene backbone line (introns) */}
-        <line
-          x1={layout.toX(locus.tx_start)}
-          y1="96"
-          x2={layout.toX(locus.tx_end)}
-          y2="96"
-          stroke="#94a3b8"
-          strokeWidth="2"
-        />
-
-        {/* Exon rectangles (darker teal for coding exons, lighter for UTR) */}
-        {locus.exons.map(([es, ee], idx) => {
-          const x1 = layout.toX(es);
-          const x2 = layout.toX(ee);
-          const w = Math.max(2.5, x2 - x1);
-          const isCds = locus.cds_start != null && locus.cds_end != null && ee >= locus.cds_start && es <= locus.cds_end;
-          return (
+        <g clipPath={`url(#${isModal ? 'dna-clip-modal' : 'dna-clip-inline'})`}>
+          {/* Proximal promoter +-2 kb highlight band */}
+          {promX2 > promX1 && (
             <rect
-              key={`${es}-${ee}-${idx}`}
-              x={x1}
-              y={isCds ? 88 : 91}
-              width={w}
-              height={isCds ? 16 : 10}
-              rx="1.5"
-              fill={isCds ? '#1c5b71' : '#94b4be'}
-            >
-              <title>{`Exon ${idx + 1}: chr${locus.chromosome}:${es.toLocaleString('en-US')}-${ee.toLocaleString('en-US')}`}</title>
-            </rect>
-          );
-        })}
+              x={promX1}
+              y={rulerY + 2}
+              width={Math.max(3, promX2 - promX1)}
+              height={H - rulerY - 32}
+              fill="#4338ca"
+              fillOpacity="0.055"
+            />
+          )}
 
-        {/* Lower track label */}
-        <text x="22" y="121" fontSize="10" fill="#64748b" fontFamily="system-ui, sans-serif">
-          Aging &amp; mortality CpG methylation sites (Horvath 2013 &amp; Bernabeu 2023)
-        </text>
-
-        {/* Plotted markers */}
-        {layout.placed.map((item, idx) => {
-          const meta = EDIT_META[item.site.edit_class];
-          const itemKey = `${item.site.id}:${item.site.pos}`;
-          const isSel = activeSite != null && itemKey === `${activeSite.id}:${activeSite.pos}`;
-          const stemY1 = item.row === 'top' ? 88 : 104;
-          return (
-            <g
-              key={`${itemKey}-${idx}`}
-              style={{ cursor: 'pointer' }}
-              onClick={() => setSelectedKey(itemKey)}
-              role="button"
-              tabIndex={0}
-              aria-label={`${item.site.id} ${item.site.label}`}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setSelectedKey(itemKey);
-                }
-              }}
-            >
-              <line
-                x1={item.rawX}
-                y1={stemY1}
-                x2={item.plotX}
-                y2={item.y}
-                stroke={isSel ? '#0f172a' : meta.color}
-                strokeOpacity={isSel ? 0.95 : 0.45}
-                strokeWidth={isSel ? 1.6 : 1}
-              />
-              {isSel && (
-                <circle cx={item.plotX} cy={item.y} r="8.5" fill="none" stroke="#0f172a" strokeWidth="1.5" />
-              )}
-              {meta.shape === 'diamond' ? (
-                <polygon
-                  points={`${item.plotX},${item.y - 5.5} ${item.plotX + 5.5},${item.y} ${item.plotX},${item.y + 5.5} ${item.plotX - 5.5},${item.y}`}
-                  fill={meta.color}
-                  stroke="#ffffff"
-                  strokeWidth="1"
-                />
-              ) : meta.shape === 'square' ? (
-                <rect
-                  x={item.plotX - 4.5}
-                  y={item.y - 4.5}
-                  width="9"
-                  height="9"
-                  fill={meta.color}
-                  stroke="#ffffff"
-                  strokeWidth="1"
-                />
-              ) : meta.shape === 'pin' ? (
-                <circle
-                  cx={item.plotX}
-                  cy={item.y}
-                  r="4.5"
-                  fill={item.site.region === 'promoter_2kb' ? meta.color : '#ffffff'}
-                  stroke={meta.color}
-                  strokeWidth="2"
-                />
-              ) : (
-                <circle
-                  cx={item.plotX}
-                  cy={item.y}
-                  r="4.5"
-                  fill={meta.color}
-                  stroke="#ffffff"
-                  strokeWidth="1"
-                />
-              )}
-              <title>{`${item.site.id} | ${item.site.label} | ${meta.short} | chr${locus.chromosome}:${item.site.pos.toLocaleString('en-US')}`}</title>
-            </g>
-          );
-        })}
-
-        {layout.placed.length === 0 && (
-          <text x="320" y="64" textAnchor="middle" fontSize="11" fill="#64748b" fontFamily="system-ui, sans-serif">
-            No plotted markers in this filter (canonical GRCh38 exons shown).
+          {/* Subtle lane captions */}
+          <text x={padL + 2} y={rulerY + 14} fontSize="9.5" fill="#64748b" fontFamily="system-ui, sans-serif">
+            ClinVar pathogenic &amp; LongevityMap variants
           </text>
-        )}
+          <text x={padL + 2} y={backboneY + 25} fontSize="9.5" fill="#64748b" fontFamily="system-ui, sans-serif">
+            Aging &amp; mortality CpG sites
+          </text>
 
-        {/* Compact legend */}
-        <g transform="translate(22, 187)" fontSize="9.2" fill="#475569" fontFamily="system-ui, sans-serif">
+          {/* TSS promoter arrow */}
+          {tssInView && (
+            <g>
+              <line x1={tssX} y1={rulerY + 18} x2={tssX} y2={H - 32} stroke="#6366f1" strokeOpacity="0.45" strokeDasharray="3 3" strokeWidth="1" />
+              <path
+                d={
+                  locus.strand === '+'
+                    ? `M ${tssX} ${backboneY - 12} L ${tssX} ${backboneY - 22} L ${tssX + 10} ${backboneY - 22}`
+                    : `M ${tssX} ${backboneY - 12} L ${tssX} ${backboneY - 22} L ${tssX - 10} ${backboneY - 22}`
+                }
+                fill="none"
+                stroke="#4338ca"
+                strokeWidth="1.5"
+              />
+              <polygon
+                points={
+                  locus.strand === '+'
+                    ? `${tssX + 13},${backboneY - 22} ${tssX + 8},${backboneY - 25} ${tssX + 8},${backboneY - 19}`
+                    : `${tssX - 13},${backboneY - 22} ${tssX - 8},${backboneY - 25} ${tssX - 8},${backboneY - 19}`
+                }
+                fill="#4338ca"
+              />
+              <text
+                x={locus.strand === '+' ? tssX + 16 : tssX - 16}
+                y={backboneY - 19}
+                textAnchor={locus.strand === '+' ? 'start' : 'end'}
+                fontSize="9"
+                fontWeight="600"
+                fill="#4338ca"
+                fontFamily="system-ui, sans-serif"
+              >
+                TSS
+              </text>
+            </g>
+          )}
+
+          {/* Intron backbone & directional strand chevrons */}
+          {hasTxInView && (
+            <g>
+              <line x1={txX1} y1={backboneY} x2={txX2} y2={backboneY} stroke="#64748b" strokeWidth="1.8" />
+              {chevrons.map((cx, i) => (
+                <path
+                  key={i}
+                  d={
+                    locus.strand === '+'
+                      ? `M ${cx - 3} ${backboneY - 3.5} L ${cx + 2} ${backboneY} L ${cx - 3} ${backboneY + 3.5}`
+                      : `M ${cx + 3} ${backboneY - 3.5} L ${cx - 2} ${backboneY} L ${cx + 3} ${backboneY + 3.5}`
+                  }
+                  fill="none"
+                  stroke="#94a3b8"
+                  strokeWidth="1.2"
+                />
+              ))}
+            </g>
+          )}
+
+          {/* Split UTR / CDS Exons (accurate UCSC/Ensembl geometry) */}
+          {locus.exons.map(([es, ee], idx) => {
+            if (ee < viewMin || es > viewMax) return null;
+            const exonNumber = locus.strand === '-' ? locus.exons.length - idx : idx + 1;
+            const cs = locus.cds_start;
+            const ce = locus.cds_end;
+            const parts: { a: number; b: number; isCds: boolean }[] = [];
+            if (cs != null && ce != null) {
+              if (es < cs) parts.push({ a: es, b: Math.min(ee, cs - 1), isCds: false });
+              const cA = Math.max(es, cs);
+              const cB = Math.min(ee, ce);
+              if (cB >= cA) parts.push({ a: cA, b: cB, isCds: true });
+              if (ee > ce) parts.push({ a: Math.max(es, ce + 1), b: ee, isCds: false });
+            } else {
+              parts.push({ a: es, b: ee, isCds: false });
+            }
+
+            const exX1 = toX(es);
+            const exX2 = toX(ee);
+            const totalW = Math.max(3, exX2 - exX1);
+            const isSelExon = selectedExon?.exonNumber === exonNumber;
+            const kindLabel = parts.every((p) => p.isCds)
+              ? 'Coding exon (CDS)'
+              : parts.some((p) => p.isCds)
+                ? 'Partial UTR + CDS exon'
+                : 'UTR / non-coding exon';
+
+            return (
+              <g
+                key={`${es}-${ee}-${idx}`}
+                data-interactive="true"
+                style={{ cursor: 'pointer' }}
+                onClick={() =>
+                  setSelectedExon({
+                    exonNumber,
+                    start: es,
+                    end: ee,
+                    lengthBp: ee - es + 1,
+                    kind: kindLabel,
+                  })
+                }
+              >
+                {parts.map((p, pi) => {
+                  const px1 = toX(p.a);
+                  const px2 = toX(p.b);
+                  const pw = Math.max(2.5, px2 - px1);
+                  const ph = p.isCds ? 18 : 10;
+                  return (
+                    <rect
+                      key={pi}
+                      x={px1}
+                      y={backboneY - ph / 2}
+                      width={pw}
+                      height={ph}
+                      rx="1.5"
+                      fill={p.isCds ? '#1c5b71' : '#85a6b3'}
+                      stroke={isSelExon ? '#0f172a' : 'none'}
+                      strokeWidth={isSelExon ? 1.5 : 0}
+                    />
+                  );
+                })}
+                {totalW >= (isModal ? 16 : 20) && (
+                  <text
+                    x={(exX1 + exX2) / 2}
+                    y={backboneY + 3.5}
+                    textAnchor="middle"
+                    fontSize="8.5"
+                    fontWeight="600"
+                    fill="#ffffff"
+                    pointerEvents="none"
+                    fontFamily="system-ui, sans-serif"
+                  >
+                    {exonNumber}
+                  </text>
+                )}
+                <title>{`Exon ${exonNumber}/${locus.exons.length} (${kindLabel}): chr${locus.chromosome}:${es.toLocaleString('en-US')}-${ee.toLocaleString('en-US')} (${(ee - es + 1).toLocaleString('en-US')} bp)`}</title>
+              </g>
+            );
+          })}
+
+          {/* Plotted markers at 100% exact GRCh38 positions */}
+          {placed.map((item, idx) => {
+            const meta = EDIT_META[item.site.edit_class];
+            const itemKey = `${item.site.id}:${item.site.pos}`;
+            const isSel = !selectedExon && activeSite != null && itemKey === `${activeSite.id}:${activeSite.pos}`;
+            const stemY1 = item.row === 'top' ? backboneY - 9 : backboneY + 9;
+            const r = isModal ? 5.2 : 4.5;
+            return (
+              <g
+                key={`${itemKey}-${idx}`}
+                data-interactive="true"
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  setSelectedExon(null);
+                  setSelectedKey(itemKey);
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label={`${item.site.id} ${item.site.label}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedExon(null);
+                    setSelectedKey(itemKey);
+                  }
+                }}
+              >
+                <line
+                  x1={item.x}
+                  y1={stemY1}
+                  x2={item.x}
+                  y2={item.y}
+                  stroke={isSel ? '#0f172a' : meta.color}
+                  strokeOpacity={isSel ? 0.95 : 0.45}
+                  strokeWidth={isSel ? 1.7 : 1}
+                />
+                {isSel && (
+                  <circle cx={item.x} cy={item.y} r={r + 4} fill="none" stroke="#0f172a" strokeWidth="1.6" />
+                )}
+                {meta.shape === 'diamond' ? (
+                  <polygon
+                    points={`${item.x},${item.y - (r + 1)} ${item.x + (r + 1)},${item.y} ${item.x},${item.y + (r + 1)} ${item.x - (r + 1)},${item.y}`}
+                    fill={meta.color}
+                    stroke="#ffffff"
+                    strokeWidth="1"
+                  />
+                ) : meta.shape === 'square' ? (
+                  <rect
+                    x={item.x - r}
+                    y={item.y - r}
+                    width={r * 2}
+                    height={r * 2}
+                    fill={meta.color}
+                    stroke="#ffffff"
+                    strokeWidth="1"
+                  />
+                ) : meta.shape === 'pin' ? (
+                  <circle
+                    cx={item.x}
+                    cy={item.y}
+                    r={r}
+                    fill={item.site.region === 'promoter_2kb' ? meta.color : '#ffffff'}
+                    stroke={meta.color}
+                    strokeWidth="2"
+                  />
+                ) : (
+                  <circle cx={item.x} cy={item.y} r={r} fill={meta.color} stroke="#ffffff" strokeWidth="1" />
+                )}
+                <title>{`${item.site.id} | ${item.site.label} | ${meta.short} | chr${locus.chromosome}:${item.site.pos.toLocaleString('en-US')}`}</title>
+              </g>
+            );
+          })}
+
+          {placed.length === 0 && (
+            <text
+              x={W / 2}
+              y={backboneY - 34}
+              textAnchor="middle"
+              fontSize="11"
+              fill="#64748b"
+              fontFamily="system-ui, sans-serif"
+            >
+              {flankingCount > 0 && !includeFlanking
+                ? `No markers inside canonical transcript (${flankingCount} in flanking +-50 kb).`
+                : 'No plotted markers in this view (canonical GRCh38 exons shown).'}
+            </text>
+          )}
+        </g>
+
+        {/* Bottom legend, neatly proportioned for both compact and fullscreen viewBox */}
+        <line x1={padL} y1={legendY - 14} x2={W - padR} y2={legendY - 14} stroke="#f1f5f9" strokeWidth="1" />
+        <g transform={`translate(${padL}, ${legendY})`} fontSize={isModal ? '10.5' : '9'} fill="#475569" fontFamily="system-ui, sans-serif">
           <circle cx="4" cy="-3" r="3.5" fill="#15803d" />
           <text x="11" y="0">ABE</text>
-          <circle cx="44" cy="-3" r="3.5" fill="#0f766e" />
-          <text x="51" y="0">CBE</text>
-          <circle cx="86" cy="-3" r="3.5" fill="#475569" />
-          <text x="93" y="0">Prime/indel</text>
-          <polygon points="160,-7 164,-3 160,1 156,-3" fill="#b45309" />
-          <text x="169" y="0">LongevityMap</text>
-          <circle cx="246" cy="-3" r="3.5" fill="#4338ca" />
-          <text x="253" y="0">Hyper CpG</text>
-          <circle cx="316" cy="-3" r="3.5" fill="#7e22ce" />
-          <text x="323" y="0">Hypo CpG</text>
-          <rect x="382" y="-7" width="11" height="7" rx="1" fill="#1c5b71" />
-          <text x="398" y="0">CDS exon</text>
-          <text x="458" y="0" fill="#64748b">(filled CpG = promoter)</text>
+          <circle cx={isModal ? 64 : 44} cy="-3" r="3.5" fill="#0f766e" />
+          <text x={isModal ? 72 : 51} y="0">CBE</text>
+          <circle cx={isModal ? 124 : 84} cy="-3" r="3.5" fill="#475569" />
+          <text x={isModal ? 132 : 91} y="0">Prime/indel</text>
+          <polygon
+            points={isModal ? '220,-7 224,-3 220,1 216,-3' : '156,-7 160,-3 156,1 152,-3'}
+            fill="#b45309"
+          />
+          <text x={isModal ? 229 : 164} y="0">LongevityMap</text>
+          <circle cx={isModal ? 336 : 239} cy="-3" r="3.5" fill="#4338ca" />
+          <text x={isModal ? 344 : 246} y="0">Hyper CpG</text>
+          <circle cx={isModal ? 430 : 307} cy="-3" r="3.5" fill="#7e22ce" />
+          <text x={isModal ? 438 : 314} y="0">Hypo CpG</text>
+          <rect x={isModal ? 520 : 372} y="-7.5" width="11" height="8" rx="1" fill="#1c5b71" />
+          <text x={isModal ? 536 : 387} y="0">CDS</text>
+          <rect x={isModal ? 580 : 418} y="-5.5" width="11" height="4.5" rx="1" fill="#85a6b3" />
+          <text x={isModal ? 596 : 433} y="0">UTR</text>
+          <text x={isModal ? 646 : 464} y="0" fill="#64748b">
+            (filled CpG = promoter +-2 kb)
+          </text>
         </g>
       </svg>
+    );
+  };
 
-      {activeSite && (
+  const renderDetailBox = () => {
+    if (selectedExon) {
+      return (
         <div className="dna-site-detail">
           <div className="dna-site-detail-head">
-            <strong>{activeSite.id}</strong>
-            {activeSite.rsid && activeSite.rsid !== activeSite.id && (
-              <span className="dna-site-mono">{activeSite.rsid}</span>
-            )}
+            <strong>Exon {selectedExon.exonNumber} of {locus.exon_count}</strong>
             <span className="dna-site-mono">
-              chr{locus.chromosome}:{activeSite.pos.toLocaleString('en-US')}
-              {activeSite.ref && activeSite.alt ? ` ${activeSite.ref}>${activeSite.alt}` : ''}
+              chr{locus.chromosome}:{selectedExon.start.toLocaleString('en-US')}-{selectedExon.end.toLocaleString('en-US')}
             </span>
+            <span className="dna-site-mono">{selectedExon.lengthBp.toLocaleString('en-US')} bp</span>
           </div>
           <ul className="dna-site-facts">
-            <li>
-              <strong>Annotation:</strong> {activeSite.label} ({REGION_LABELS[activeSite.region]})
-            </li>
-            <li>
-              <strong>Molecular class:</strong> {EDIT_META[activeSite.edit_class].full}
-            </li>
-            <li>
-              <strong>Evidence:</strong> {activeSite.detail} ({activeSite.source}
-              {activeSite.tier ? `, ${activeSite.tier.replaceAll('_', ' ')}` : ''})
-              {activeHref && (
-                <>
-                  {' '}
-                  <a href={activeHref} target="_blank" rel="noreferrer">
-                    Source record
-                  </a>
-                </>
-              )}
-            </li>
+            <li><strong>Feature:</strong> {selectedExon.kind} ({locus.transcript_id})</li>
+            <li><strong>Strand:</strong> {locus.strand === '+' ? "Forward (+) 5' -> 3'" : "Reverse (-) 3' <- 5'"}</li>
           </ul>
         </div>
-      )}
+      );
+    }
+    if (!activeSite) return null;
+    return (
+      <div className="dna-site-detail">
+        <div className="dna-site-detail-head">
+          <strong>{activeSite.id}</strong>
+          {activeSite.rsid && activeSite.rsid !== activeSite.id && (
+            <span className="dna-site-mono">{activeSite.rsid}</span>
+          )}
+          <span className="dna-site-mono">
+            chr{locus.chromosome}:{activeSite.pos.toLocaleString('en-US')}
+            {activeSite.ref && activeSite.alt ? ` ${activeSite.ref}>${activeSite.alt}` : ''}
+          </span>
+        </div>
+        <ul className="dna-site-facts">
+          <li>
+            <strong>Annotation:</strong> {activeSite.label} ({REGION_LABELS[activeSite.region]})
+          </li>
+          <li>
+            <strong>Molecular class:</strong> {EDIT_META[activeSite.edit_class].full}
+          </li>
+          <li>
+            <strong>Evidence:</strong> {activeSite.detail} ({activeSite.source}
+            {activeSite.tier ? `, ${activeSite.tier.replaceAll('_', ' ')}` : ''})
+            {activeHref && (
+              <>
+                {' '}
+                <a href={activeHref} target="_blank" rel="noreferrer">
+                  Source record
+                </a>
+              </>
+            )}
+          </li>
+        </ul>
+      </div>
+    );
+  };
 
-      {aavPct != null && (
-        <div className="dna-aav-meter" aria-label="Single AAV coding capacity">
-          <div className="dna-aav-meter-head">
-            <span>AAV 3.3 kb coding capacity</span>
-            <span>{cdsBp!.toLocaleString('en-US')} / 3,300 bp ({aavFitLabel})</span>
+  const renderControls = (isModal: boolean) => (
+    <div className="dna-locus-toolbar">
+      <div className="dna-locus-filters" role="group" aria-label="Filter plotted genomic markers">
+        <button type="button" aria-pressed={filterKind === 'all'} onClick={() => setFilterKind('all')}>
+          All ({locus.sites.length})
+        </button>
+        <button type="button" aria-pressed={filterKind === 'clinvar'} onClick={() => setFilterKind('clinvar')}>
+          ClinVar ({clinCount})
+        </button>
+        <button type="button" aria-pressed={filterKind === 'longevity'} onClick={() => setFilterKind('longevity')}>
+          Longevity ({lmCount})
+        </button>
+        <button type="button" aria-pressed={filterKind === 'cpg'} onClick={() => setFilterKind('cpg')}>
+          Aging CpGs ({cpgCount})
+        </button>
+        {flankingCount > 0 && (
+          <button
+            type="button"
+            aria-pressed={includeFlanking}
+            onClick={() => setIncludeFlanking((v) => !v)}
+            title="Zoom out coordinate axis to show flanking variants within +-50 kb at their exact GRCh38 positions"
+          >
+            {includeFlanking ? 'Canonical only' : `+${flankingCount} flanking`}
+          </button>
+        )}
+      </div>
+
+      <div className="dna-locus-zoom" role="group" aria-label="Gene map zoom and view controls">
+        <button type="button" className="dna-btn dna-btn-sm" onClick={() => zoomAt(2)} title="Zoom in 2x" aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" className="dna-btn dna-btn-sm" onClick={() => zoomAt(0.5)} disabled={zoomFactor <= 1.01} title="Zoom out 2x" aria-label="Zoom out">
+          -
+        </button>
+        {zoomFactor > 1.05 && (
+          <button type="button" className="dna-btn dna-btn-sm" onClick={resetZoom}>
+            Reset
+          </button>
+        )}
+        <button
+          type="button"
+          className="dna-btn dna-btn-sm"
+          onClick={() => downloadSvg(isModal ? modalSvgRef.current : inlineSvgRef.current, `halo-locus-${symbol.toLowerCase()}.svg`)}
+        >
+          SVG
+        </button>
+        {!isModal ? (
+          <button type="button" className="dna-btn dna-btn-sm" onClick={() => setExpanded(true)}>
+            Expand
+          </button>
+        ) : (
+          <button type="button" className="dna-btn dna-btn-sm dna-btn-primary" onClick={() => setExpanded(false)}>
+            Close
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="dna-locus-card" aria-label={`GRCh38 locus track for ${symbol}`}>
+        <div className="dna-locus-head">
+          <div>
+            <strong>GRCh38 Gene-Locus Map</strong>
+            <span className="dna-sub-meta">
+              {locus.transcript_id}
+              {ensemblTranscript ? ` / ${ensemblTranscript}` : ''} | {locus.exon_count} exon{locus.exon_count === 1 ? '' : 's'} ({fmtSpan(baseBounds.txSpan)})
+            </span>
           </div>
-          <div className="dna-aav-track" aria-hidden="true">
-            <div
-              className={`dna-aav-fill${cdsBp! <= 3300 ? ' is-fit' : cdsBp! <= 4000 ? ' is-tight' : ' is-over'}`}
-              style={{ width: `${aavPct}%` }}
-            />
+        </div>
+
+        <div className="dna-locus-counts">
+          <span>
+            <strong>ClinVar pathogenic:</strong>{' '}
+            {locus.clinvar_path_total > 0
+              ? `${locus.clinvar_path_total.toLocaleString('en-US')} total (${locus.clinvar_abe} ABE, ${locus.clinvar_cbe} CBE, ${locus.clinvar_prime} prime/indel${locus.clinvar_structural > 0 ? `, ${locus.clinvar_structural} structural` : ''})`
+              : '0 GRCh38 >=1-star'}
+          </span>
+          <span>
+            <strong>LongevityMap:</strong> {lmCount} | <strong>Aging CpGs:</strong> {cpgCount}
+            {promoterCpgs > 0 ? ` (${promoterCpgs} promoter)` : ''}
+          </span>
+        </div>
+
+        {renderControls(false)}
+        {renderTrackSvg(false)}
+        {renderDetailBox()}
+
+        {aavPct != null && (
+          <div className="dna-aav-meter" aria-label="Single AAV coding capacity">
+            <div className="dna-aav-meter-head">
+              <span>AAV 3.3 kb coding capacity</span>
+              <span>{cdsBp!.toLocaleString('en-US')} / 3,300 bp ({aavFitLabel})</span>
+            </div>
+            <div className="dna-aav-track" aria-hidden="true">
+              <div
+                className={`dna-aav-fill${cdsBp! <= 3300 ? ' is-fit' : cdsBp! <= 4000 ? ' is-tight' : ' is-over'}`}
+                style={{ width: `${aavPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {expanded && (
+        <div
+          className="dna-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${symbol} fullscreen GRCh38 gene-locus map`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setExpanded(false);
+          }}
+        >
+          <div className="dna-modal-panel">
+            <div className="dna-modal-head">
+              <div>
+                <h2>{symbol} GRCh38 Gene-Locus Explorer</h2>
+                <p className="dna-locus" style={{ margin: 0 }}>
+                  chr{locus.chromosome}:{locus.tx_start.toLocaleString('en-US')}-{locus.tx_end.toLocaleString('en-US')} ({locus.strand}) | {locus.transcript_id}
+                  {ensemblTranscript ? ` / ${ensemblTranscript}` : ''} | {locus.exon_count} exons ({fmtSpan(baseBounds.txSpan)}) | Scroll to zoom, drag to pan, click any exon or marker
+                </p>
+              </div>
+            </div>
+
+            {renderControls(true)}
+            {renderTrackSvg(true)}
+            {renderDetailBox()}
+
+            {filteredSites.length > 0 && (
+              <div className="dna-modal-table-wrap">
+                <table className="dna-table" aria-label={`${symbol} plotted genomic markers`}>
+                  <thead>
+                    <tr>
+                      <th>Marker</th>
+                      <th>GRCh38 position</th>
+                      <th>Allele / label</th>
+                      <th>Region</th>
+                      <th>Molecular class</th>
+                      <th>Detail</th>
+                      <th>View</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredSites.map((s, idx) => {
+                      const k = `${s.id}:${s.pos}`;
+                      const isSel = !selectedExon && activeSite != null && k === `${activeSite.id}:${activeSite.pos}`;
+                      const meta = EDIT_META[s.edit_class];
+                      return (
+                        <tr
+                          key={`${k}-${idx}`}
+                          className={`is-row-clickable${isSel ? ' is-selected' : ''}`}
+                          onClick={() => {
+                            setSelectedExon(null);
+                            setSelectedKey(k);
+                          }}
+                        >
+                          <td>
+                            <strong>{s.id}</strong>
+                            {s.rsid && s.rsid !== s.id && <span className="dna-sub-meta">{s.rsid}</span>}
+                          </td>
+                          <td className="dna-site-mono">chr{locus.chromosome}:{s.pos.toLocaleString('en-US')}</td>
+                          <td>
+                            {s.label}
+                            {s.ref && s.alt && <span className="dna-sub-meta">{s.ref}&gt;{s.alt}</span>}
+                          </td>
+                          <td>{REGION_LABELS[s.region]}</td>
+                          <td>
+                            <span style={{ color: meta.color, fontWeight: 600 }}>{meta.short}</span>
+                          </td>
+                          <td>{s.detail}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="dna-btn dna-btn-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                zoomToSite(s);
+                              }}
+                            >
+                              Zoom
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

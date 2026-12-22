@@ -453,16 +453,22 @@ export default function DnaWorkbench() {
               </div>
             </div>
 
-            {selectedRow && (
+            {selectedRow && (() => {
+              const selLocus = dnaLoci?.[selectedRow.symbol] ?? null;
+              const canonicalLocusText = selLocus && selLocus.tx_start && selLocus.tx_end
+                ? `chr${selLocus.chromosome}:${selLocus.tx_start.toLocaleString('en-US')}-${selLocus.tx_end.toLocaleString('en-US')} (${selLocus.strand})`
+                : (selectedRow.locus || 'GRCh38');
+              return (
               <aside className="dna-detail" aria-label="Selected gene DNA profile">
                 <h2>{selectedRow.symbol}</h2>
                 <p className="dna-locus">
-                  {selectedRow.locus || 'GRCh38'} | {selectedRow.canonical_transcript || selectedRow.biotype}
+                  {canonicalLocusText} | {selLocus?.transcript_id || selectedRow.canonical_transcript || selectedRow.biotype}
                 </p>
 
                 <DnaLocusTrack
                   symbol={selectedRow.symbol}
-                  locus={dnaLoci?.[selectedRow.symbol] ?? null}
+                  ensemblTranscript={selectedRow.canonical_transcript}
+                  locus={selLocus}
                   cdsBp={selectedRow.cds_bp}
                   aavFitLabel={selectedRow.aav_fit_label}
                 />
@@ -519,7 +525,8 @@ export default function DnaWorkbench() {
                   </button>
                 </div>
               </aside>
-            )}
+              );
+            })()}
           </div>
         </section>
       )}

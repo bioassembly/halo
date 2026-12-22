@@ -147,7 +147,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "skin-single-cell-aging": 137,
         "gene-dna-architecture": 1060,
         "gene-exon-loci": 1060,
-        "dna-variants-and-cpgs": 5156,
+        "dna-variants-and-cpgs": 4938,
         "mtdna-genetics": 65,
         "somatic-tissue-mutations": 29,
         "pan-tissue-somatic-clones": 122,
@@ -1468,7 +1468,7 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert cs["sources"]["gene_exon_loci"]["genes"] == 1060
     assert cs["sources"]["gene_exon_loci"]["clinvar_total"] == 58265
     assert cs["sources"]["gene_exon_loci"]["clinvar_abe"] == 9042
-    assert cs["sources"]["dna_variants_and_cpgs"]["markers"] == 5156
+    assert cs["sources"]["dna_variants_and_cpgs"]["markers"] == 4938
     assert cs["sources"]["dna_variants_and_cpgs"]["promoter_cpgs"] == 163
     assert cs["sources"]["pan_tissue_somatic_clones"]["tissues"] == 6
     assert cs["sources"]["pan_tissue_somatic_clones"]["genes"] == 72

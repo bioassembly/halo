@@ -196,7 +196,7 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert "mammal_longevity_evolution" in client.sources()
     assert len(client.table("gene-dna-architecture")) == 1060
     assert len(client.table("gene-exon-loci")) == 1060
-    assert len(client.table("dna-variants-and-cpgs")) == 5156
+    assert len(client.table("dna-variants-and-cpgs")) == 4938
     assert len(client.table("pan-tissue-somatic-clones")) == 122
     assert len(client.table("mtdna-genetics")) == 65
     assert len(client.table("somatic-tissue-mutations")) == 29

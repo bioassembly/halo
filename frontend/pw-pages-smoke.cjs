@@ -1448,6 +1448,9 @@ async function inspectLayouts(page, base) {
     await page.getByText(/GRCh38 Gene-Locus Map/).waitFor();
     await page.getByText('ClinVar:14500', { exact: true }).waitFor();
     await page.getByText(/ABE-compatible transition/).waitFor();
+    await page.getByRole('button', { name: 'Expand', exact: true }).click();
+    await page.getByRole('dialog', { name: /LMNA fullscreen GRCh38 gene-locus map/ }).waitFor();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('searchbox', {name:'Search DNA genes'}).fill('LMNA');
     await page.getByRole('cell', {name:/Hutchinson-Gilford/}).first().waitFor();
     await page.getByRole('tab', {name:'Damage, repair & mtDNA', exact:true}).click();
