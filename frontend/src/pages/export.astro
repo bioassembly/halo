@@ -4,387 +4,245 @@ import ExportIsland from '../components/ExportIsland.tsx';
 import { isPages, sitePath } from '../lib/site';
 
 const formats = [
-  ['JSON', 'json', 'Gene identifiers, aging studies, BioGRID associations and source metadata.'],
-  ['CSV', 'csv', 'One row per source record for spreadsheets and analysis.'],
-  ['GraphML', 'graphml', 'Nodes and relationships for Cytoscape and other graph tools.'],
-  ['JSON-LD', 'jsonld', 'Linked data with a vocabulary context.'],
-  ['Turtle', 'ttl', 'RDF statements and relationship metadata.'],
-  ['Cypher', 'cypher', 'Import statements for Neo4j.'],
+  ['JSON', 'json', 'Gene records, aging studies, physical associations, and metadata.'],
+  ['CSV', 'csv', 'Flat table with one row per source record for spreadsheets.'],
+  ['GraphML', 'graphml', 'Nodes and edges for Cytoscape and graph tools.'],
+  ['JSON-LD', 'jsonld', 'Linked data with vocabulary context.'],
+  ['Turtle', 'ttl', 'RDF triples and relationship metadata.'],
+  ['Cypher', 'cypher', 'Import script for Neo4j.'],
 ];
+
+type TableRow = {
+  cat: 'targets' | 'organs' | 'dna' | 'signaling';
+  name: string;
+  size: string;
+  summary: string;
+  file: string;
+  apiPath: string;
+};
+
+const researchTables: TableRow[] = [
+  // Targets, Clinical Drugs & Safety
+  { cat: 'targets', name: 'Complete cross-source index', size: '1,060 genes', summary: 'Combined JSON index of gene profiles, signaling, modulators, and bridges.', file: 'cross-source.json', apiPath: 'api/v1/export/cross-source' },
+  { cat: 'targets', name: 'Aging target profiles', size: '1,060 genes', summary: 'All HALO genes scored across 10 aging, genetics, and clinical layers.', file: 'target-profiles.tsv', apiPath: 'api/v1/export/cross-source/target-profiles.tsv' },
+  { cat: 'targets', name: 'Clinical tractability & ClinVar', size: '1,060 genes', summary: 'Approved/trial drugs, modalities, DepMap essentiality, safety, and ClinVar.', file: 'clinical-tractability.tsv', apiPath: 'api/v1/export/cross-source/clinical-tractability.tsv' },
+  { cat: 'targets', name: 'Clinical trial scope', size: '255 targets', summary: 'Non-oncology approved, non-oncology trial, and oncology-only classification.', file: 'clinical-indications.tsv', apiPath: 'api/v1/export/cross-source/clinical-indications.tsv' },
+  { cat: 'targets', name: 'Clinical drug directionality', size: '255 targets', summary: 'Inhibitor vs. agonist counts and alignment with aging direction.', file: 'drug-moa.tsv', apiPath: 'api/v1/export/cross-source/drug-moa.tsv' },
+  { cat: 'targets', name: 'Directional clinical drug registry', size: '653 drugs', summary: 'ChEMBL clinical inhibitors and agonists mapped to HALO genes.', file: 'clinical-drugs.tsv', apiPath: 'api/v1/export/cross-source/clinical-drugs.tsv' },
+  { cat: 'targets', name: 'Drug warnings & FDA FAERS', size: '1,117 drugs', summary: 'Withdrawals, black-box warnings, FAERS adverse signals, and ClinPGx.', file: 'drug-pharmacovigilance.tsv', apiPath: 'api/v1/export/cross-source/drug-pharmacovigilance.tsv' },
+  { cat: 'targets', name: 'Aging clinical trials & stop reasons', size: '124 targets', summary: 'Interventional aging trials, NCT IDs, and documented stop reasons.', file: 'clinical-trials.tsv', apiPath: 'api/v1/export/cross-source/clinical-trials.tsv' },
+  { cat: 'targets', name: 'Age-related disease links', size: '1,155 links', summary: 'Human genetic and trial links across 12 canonical age-related diseases.', file: 'age-disease-proxies.tsv', apiPath: 'api/v1/export/cross-source/age-disease-proxies.tsv' },
+  { cat: 'targets', name: '3D structural druggability', size: '1,057 proteins', summary: 'UniProt accessions, AlphaFold pLDDT, disorder fraction, and PDB counts.', file: 'structural-druggability.tsv', apiPath: 'api/v1/export/cross-source/structural-druggability.tsv' },
+  { cat: 'targets', name: 'LINCS L1000 drug signatures', size: '587 drugs', summary: 'Human cell-line drug profiles scored for SASP and 10-organ aging.', file: 'lincs-l1000-drugs.tsv', apiPath: 'api/v1/export/cross-source/lincs-l1000-drugs.tsv' },
+  { cat: 'targets', name: 'Blood-brain barrier permeability', size: '285 drugs', summary: 'Experimental BBB penetration (132 BBB+, 153 BBB-) and logBB.', file: 'drug-bbb-permeability.tsv', apiPath: 'api/v1/export/cross-source/drug-bbb-permeability.tsv' },
+  { cat: 'targets', name: 'Experimental senolytics', size: '280 drugs', summary: 'Verified senolytic hits, patent claims, and screened negatives (Smer-Barreto 2023).', file: 'drug-senolytic-ground-truth.tsv', apiPath: 'api/v1/export/cross-source/drug-senolytic-ground-truth.tsv' },
+  { cat: 'targets', name: 'Human CRISPRi Perturb-seq', size: '793 genes', summary: 'Knockdown transcriptomes in RPE1 and K562 cells (Replogle 2022).', file: 'perturbseq-crispri.tsv', apiPath: 'api/v1/export/cross-source/perturbseq-crispri.tsv' },
+  { cat: 'targets', name: 'Mouse knockout phenotypes', size: '891 genes', summary: 'Non-human IMPC/MGI lethality, lifespan, and organ knockout records.', file: 'mouse-knockouts.tsv', apiPath: 'api/v1/export/cross-source/mouse-knockouts.tsv' },
+  { cat: 'targets', name: 'NIA ITP mouse lifespan outcomes', size: '54 drugs', summary: 'Non-human multi-site mouse lifespan verdicts and sex-specific effects.', file: 'nia-itp-outcomes.tsv', apiPath: 'api/v1/export/cross-source/nia-itp-outcomes.tsv' },
+  { cat: 'targets', name: 'Dietary restriction orthologs', size: '36 orthologs', summary: 'Non-human GenDR genetic dietary-restriction orthologs.', file: 'gendr-dietary-restriction.tsv', apiPath: 'api/v1/export/cross-source/gendr-dietary-restriction.tsv' },
+
+  // Organs, Plasma & Single-Cell
+  { cat: 'organs', name: 'Baseline organ expression (GTEx)', size: '1,058 genes', summary: 'Adult human median TPM across 10 aging organs and specificity class.', file: 'tissue-expression.tsv', apiPath: 'api/v1/export/cross-source/tissue-expression.tsv' },
+  { cat: 'organs', name: 'Single-cell expression (HPA)', size: '1,058 genes', summary: 'Expression across 155 primary human cell types and Tau specificity.', file: 'single-cell-expression.tsv', apiPath: 'api/v1/export/cross-source/single-cell-expression.tsv' },
+  { cat: 'organs', name: 'Cross-tissue aging DEGs (GTEx)', size: '559 records', summary: 'Chronological aging expression changes across 10 human organs.', file: 'tissue-aging-degs.tsv', apiPath: 'api/v1/export/cross-source/tissue-aging-degs.tsv' },
+  { cat: 'organs', name: 'Plasma aging biomarkers', size: '438 proteins', summary: 'Human plasma age trajectories and organ clocks (Oh 2023, UKB ProtAge).', file: 'plasma-biomarkers.tsv', apiPath: 'api/v1/export/cross-source/plasma-biomarkers.tsv' },
+  { cat: 'organs', name: 'UKB cis-pQTLs & Age*Sex', size: '266 proteins', summary: 'Genetic MR instruments and sex-dimorphic plasma aging (Sun 2023).', file: 'ukb-pqtl-proteomics.tsv', apiPath: 'api/v1/export/cross-source/ukb-pqtl-proteomics.tsv' },
+  { cat: 'organs', name: 'Multi-ancestry organ clocks', size: '284 proteins', summary: 'Organ-specific plasma clocks across UKB, CKB, and NHS (Wang 2026).', file: 'multi-ancestry-organ-clocks.tsv', apiPath: 'api/v1/export/cross-source/multi-ancestry-organ-clocks.tsv' },
+  { cat: 'organs', name: 'Centenarian plasma proteome', size: '78 proteins', summary: 'Youth-preserved and geriatric plasma shifts in SWISS100 (Delhaes 2026).', file: 'centenarian-proteome.tsv', apiPath: 'api/v1/export/cross-source/centenarian-proteome.tsv' },
+  { cat: 'organs', name: 'Nonlinear aging waves', size: '668 genes', summary: 'Trajectory clusters and age ~44 / ~60 multi-omic shifts (Shen 2024).', file: 'nonlinear-aging-waves.tsv', apiPath: 'api/v1/export/cross-source/nonlinear-aging-waves.tsv' },
+  { cat: 'organs', name: 'Human aging transcriptomics', size: '635 genes', summary: 'Whole-blood and GTEx chronological mRNA aging (Peters 2015, Yamamoto 2022).', file: 'human-aging-transcriptomics.tsv', apiPath: 'api/v1/export/cross-source/human-aging-transcriptomics.tsv' },
+  { cat: 'organs', name: 'Exercise & inactivity trials', size: '1,052 genes', summary: 'MetaMEx skeletal-muscle exercise and bed-rest meta-analysis (Pillon 2020).', file: 'metamex-exercise.tsv', apiPath: 'api/v1/export/cross-source/metamex-exercise.tsv' },
+  { cat: 'organs', name: 'SenMayo SASP benchmark', size: '125 genes', summary: 'In-vivo human senescence and SASP signature panel (Saul 2022).', file: 'senmayo-sasp.tsv', apiPath: 'api/v1/export/cross-source/senmayo-sasp.tsv' },
+  { cat: 'organs', name: 'SenePy single-cell senescence', size: '876 genes', summary: 'In-vivo senescence signatures across 45 human cell types (Sanborn 2025).', file: 'senepy-single-cell.tsv', apiPath: 'api/v1/export/cross-source/senepy-single-cell.tsv' },
+  { cat: 'organs', name: 'SASP Atlas secretome', size: '241 proteins', summary: 'Mass-spec soluble and exosome SASP secretomes (Basisty 2020).', file: 'sasp-secretome-proteomics.tsv', apiPath: 'api/v1/export/cross-source/sasp-secretome-proteomics.tsv' },
+  { cat: 'organs', name: 'Single-cell immune clocks', size: '206 genes', summary: 'Aging clock weights across 5 human immune lineages (Li 2025).', file: 'sc-immune-clocks.tsv', apiPath: 'api/v1/export/cross-source/sc-immune-clocks.tsv' },
+  { cat: 'organs', name: 'SEA-AD brain vulnerable neurons', size: '384 genes', summary: 'Cortical Sst/Pvalb neuron vulnerability and pathology modules (Gabitto 2024).', file: 'brain-vulnerable-neurons.tsv', apiPath: 'api/v1/export/cross-source/brain-vulnerable-neurons.tsv' },
+  { cat: 'organs', name: 'Muscle single-cell aging', size: '605 genes', summary: 'Human skeletal muscle scRNA and snRNA aging DEGs (Kedlian 2024).', file: 'muscle-single-cell-aging.tsv', apiPath: 'api/v1/export/cross-source/muscle-single-cell-aging.tsv' },
+  { cat: 'organs', name: 'Heart snRNA + snATAC aging', size: '238 genes', summary: 'Human cardiac single-nucleus aging and TF motifs (Read 2024).', file: 'heart-single-cell-aging.tsv', apiPath: 'api/v1/export/cross-source/heart-single-cell-aging.tsv' },
+  { cat: 'organs', name: 'Adipose snRNA aging', size: '191 genes', summary: 'Subcutaneous white adipose aging across 6 cell clusters (Whytock 2024).', file: 'adipose-single-cell-aging.tsv', apiPath: 'api/v1/export/cross-source/adipose-single-cell-aging.tsv' },
+  { cat: 'organs', name: 'Skin fibroblast scRNA aging', size: '137 genes', summary: 'Dermal fibroblast aging across 4 subpopulations (Sole-Boldo 2020).', file: 'skin-single-cell-aging.tsv', apiPath: 'api/v1/export/cross-source/skin-single-cell-aging.tsv' },
+
+  // DNA, Epigenetics & Evolution
+  { cat: 'dna', name: 'GRCh38 DNA & AAV architecture', size: '1,060 genes', summary: 'Coordinates, CDS length, AAV delivery fit, repair roles, and progeria links.', file: 'gene-dna-architecture.tsv', apiPath: 'api/v1/export/cross-source/gene-dna-architecture.tsv' },
+  { cat: 'dna', name: 'GRCh38 exon loci & editability', size: '1,060 genes', summary: 'Canonical RefSeq exons, TSS/CDS bounds, and ClinVar base/prime totals.', file: 'gene-exon-loci.tsv', apiPath: 'api/v1/export/cross-source/gene-exon-loci.tsv' },
+  { cat: 'dna', name: 'GRCh38 variants & aging CpGs', size: '4,938 markers', summary: 'Locus-verified ClinVar variants, LongevityMap alleles, and lifted aging CpGs.', file: 'dna-variants-and-cpgs.tsv', apiPath: 'api/v1/export/cross-source/dna-variants-and-cpgs.tsv' },
+  { cat: 'dna', name: 'DNA methylation aging & mortality', size: '453 genes', summary: 'Human age/mortality EWAS CpGs and Horvath clock weights (Bernabeu 2023).', file: 'epigenetic-methylation.tsv', apiPath: 'api/v1/export/cross-source/epigenetic-methylation.tsv' },
+  { cat: 'dna', name: 'Human causal aging genetics', size: '120 genes', summary: 'SMR Mendelian randomization, clock GWAS, and rare-variant aging loci.', file: 'causal-aging-genetics.tsv', apiPath: 'api/v1/export/cross-source/causal-aging-genetics.tsv' },
+  { cat: 'dna', name: 'Telomere length genetics', size: '31 genes', summary: 'Fine-mapped causal LTL and rare-LoF genes in UK Biobank (Codd 2021).', file: 'telomere-genetics.tsv', apiPath: 'api/v1/export/cross-source/telomere-genetics.tsv' },
+  { cat: 'dna', name: 'Pan-tissue somatic clones', size: '122 records', summary: 'Normal somatic clonal expansion across 6 human tissues and 72 genes.', file: 'pan-tissue-somatic-clones.tsv', apiPath: 'api/v1/export/cross-source/pan-tissue-somatic-clones.tsv' },
+  { cat: 'dna', name: 'Clonal hematopoiesis (CHIP)', size: '29 genes', summary: 'Somatic CHIP drivers and germline risk loci in UK Biobank (Kar 2022).', file: 'chip-clonal-hematopoiesis.tsv', apiPath: 'api/v1/export/cross-source/chip-clonal-hematopoiesis.tsv' },
+  { cat: 'dna', name: 'Normal stomach somatic mutations', size: '29 genes', summary: 'Somatic mutations in normal aging human gastric epithelium (Coorens 2025).', file: 'somatic-tissue-mutations.tsv', apiPath: 'api/v1/export/cross-source/somatic-tissue-mutations.tsv' },
+  { cat: 'dna', name: 'Nuclear control of mtDNA', size: '65 genes', summary: 'UK Biobank mtDNA copy-number and heteroplasmy loci (Chong 2022, Gupta 2023).', file: 'mtdna-genetics.tsv', apiPath: 'api/v1/export/cross-source/mtdna-genetics.tsv' },
+  { cat: 'dna', name: 'Human OSKM reprogramming (MPTR)', size: '254 genes', summary: 'Transient OSKM reprogramming states in human fibroblasts (Gill 2022).', file: 'mptr-reprogramming.tsv', apiPath: 'api/v1/export/cross-source/mptr-reprogramming.tsv' },
+  { cat: 'dna', name: 'Transient OSKMLN mRNA reset', size: '128 genes', summary: 'Non-integrative mRNA reset in aged fibroblasts and endothelial cells (Sarkar 2020).', file: 'transient-reprogramming.tsv', apiPath: 'api/v1/export/cross-source/transient-reprogramming.tsv' },
+  { cat: 'dna', name: 'Cross-mammal mutation rates', size: '15 species', summary: 'Comparative colonic-crypt mutation rate vs. lifespan (Cagan 2022).', file: 'mammal-somatic-rates.tsv', apiPath: 'api/v1/export/cross-source/mammal-somatic-rates.tsv' },
+  { cat: 'dna', name: '61-mammal longevity evolution', size: '146 genes', summary: 'Comparative evolutionary constraint and adaptation across mammals (Kowalczyk 2020).', file: 'mammal-longevity-evolution.tsv', apiPath: 'api/v1/export/cross-source/mammal-longevity-evolution.tsv' },
+
+  // Signaling, Pairs & Bridges
+  { cat: 'signaling', name: 'Directed causal signaling (SIGNOR)', size: '2,545 pairs', summary: 'Human protein-to-protein causal edges with polarity, site, and PMIDs.', file: 'causal-interactions.tsv', apiPath: 'api/v1/export/cross-source/causal-interactions.tsv' },
+  { cat: 'signaling', name: 'Chemical modulators', size: '325 edges', summary: 'SIGNOR chemical-to-gene edges cross-linked to HAGR DrugAge assays.', file: 'chemical-modulators.tsv', apiPath: 'api/v1/export/cross-source/chemical-modulators.tsv' },
+  { cat: 'signaling', name: 'Compound-to-hallmark screen', size: '226 drugs', summary: 'Curated modulators ranked by 2-hop hallmark reach and SASP suppression.', file: 'compound-hallmark-screen.tsv', apiPath: 'api/v1/export/cross-source/compound-hallmark-screen.tsv' },
+  { cat: 'signaling', name: 'Signed causal feedback loops', size: '225 loops', summary: '2-node and 3-node closed cycles in SIGNOR across aging genes.', file: 'feedback-loops.tsv', apiPath: 'api/v1/export/cross-source/feedback-loops.tsv' },
+  { cat: 'signaling', name: 'Causal-vs-senescence paradoxes', size: '784 pairs', summary: 'SIGNOR causal pairs whose molecular sign contrasts with CellAge effects.', file: 'causal-paradoxes.tsv', apiPath: 'api/v1/export/cross-source/causal-paradoxes.tsv' },
+  { cat: 'signaling', name: 'Opposing reaction pairs', size: '116 pairs', summary: 'BioGRID physical pairs in the same reaction with opposite senescence effects.', file: 'opposing-reaction-pairs.tsv', apiPath: 'api/v1/export/cross-source/opposing-reaction-pairs.tsv' },
+  { cat: 'signaling', name: 'GenAge candidates not in CellAge', size: '44 genes', summary: 'GenAge genes absent from CellAge that bind CellAge partners in reactions.', file: 'senescence-gap-candidates.tsv', apiPath: 'api/v1/export/cross-source/senescence-gap-candidates.tsv' },
+  { cat: 'signaling', name: 'Opposing senescence reactions', size: '296 reactions', summary: 'Reactome reactions containing both senescence-inducing and inhibiting genes.', file: 'switchpoint-reactions.tsv', apiPath: 'api/v1/export/cross-source/switchpoint-reactions.tsv' },
+  { cat: 'signaling', name: 'Cross-process physical bridges', size: '1,111 pairs', summary: 'BioGRID physical pairs linking genes in separate aging processes.', file: 'process-bridges.tsv', apiPath: 'api/v1/export/cross-source/process-bridges.tsv' },
+];
+
+const tableCats = [
+  ['all', `All tables (${researchTables.length})`],
+  ['targets', `Targets & drugs (${researchTables.filter(r => r.cat === 'targets').length})`],
+  ['organs', `Organs & omics (${researchTables.filter(r => r.cat === 'organs').length})`],
+  ['dna', `DNA & evolution (${researchTables.filter(r => r.cat === 'dna').length})`],
+  ['signaling', `Signaling & pairs (${researchTables.filter(r => r.cat === 'signaling').length})`],
+] as const;
 ---
 <BaseLayout title="HALO | Download data">
-  <h1>Download the graph</h1>
-  <p>Export the full HALO knowledge graph, Reactome pathway assignments, and pinned cross-source research tables for offline analysis.</p>
-  <h2>Gene records and associations</h2>
-  {isPages ? <>
+  <h1>Download data</h1>
+  <p class="lead">Export the full HALO graph, pathway files, and curated research tables for offline analysis.</p>
+
+  <section class="exp-section">
+    <h2>Core graph</h2>
+    {isPages ? <>
+      <div class="table-scroll">
+        <table class="data-table" aria-label="Graph downloads">
+          <thead><tr><th scope="col">Format</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
+          <tbody>{formats.map(([label, extension, description]) => <tr>
+            <th scope="row">{label}</th><td>{description}</td>
+            <td><a href={sitePath('data/halo.' + extension)} download={'halo.' + extension}
+              aria-label={'Download halo.' + extension}>halo.{extension}</a></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p class="export-meta">
+        <a href={sitePath('data/sources.json')} download="sources.json">Source manifest</a>
+        <a href={sitePath('data/ro-crate-metadata.json')} download="ro-crate-metadata.json">RO-Crate 1.1 metadata</a>
+        <a href={sitePath('data/context.jsonld')}>JSON-LD context</a>
+        <a href={sitePath('data/vocabulary.jsonld')}>RDF vocabulary</a>
+        <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a>
+        <a href={sitePath('#citation')}>Cite HALO</a>
+      </p>
+    </> : <ExportIsland client:load />}
+  </section>
+
+  <section class="exp-section">
+    <h2>Pathways &amp; reactions</h2>
     <div class="table-scroll">
-    <table class="data-table" aria-label="Graph downloads">
-      <thead><tr><th scope="col">Format</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
-      <tbody>{formats.map(([label, extension, description]) => <tr>
-        <th scope="row">{label}</th><td>{description}</td>
-        <td><a href={sitePath('data/halo.' + extension)} download={'halo.' + extension}
-          aria-label={'Download halo.' + extension}>halo.{extension}</a></td>
-      </tr>)}</tbody>
-    </table>
+      <table class="data-table" aria-label="Pathway and reaction downloads">
+        <thead><tr><th scope="col">Dataset</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Gene-to-pathway assignments</th>
+            <td>Reactome memberships joined by NCBI Gene ID.</td>
+            <td><a href={sitePath('data/pathway-memberships.tsv')} download="pathway-memberships.tsv" aria-label="Download gene-to-pathway assignments (TSV)">pathway-memberships.tsv</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Curated pathway relationships</th>
+            <td>Simplified HALO aging diagrams and directed edges.</td>
+            <td><a href={sitePath('data/pathways.json')} download="halo-pathways.json" aria-label="Download curated pathway relationships (JSON)">halo-pathways.json</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Reactome pathway assignments (JSON)</th>
+            <td>Structured gene-to-pathway map across 14 aging processes.</td>
+            <td><a href={sitePath('data/reactome-pathways.json')} download="reactome-pathways.json" aria-label="Download Reactome gene-to-pathway assignments (JSON)">reactome-pathways.json</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Reactome diagram index</th>
+            <td>Diagram metadata, step counts, and checksums.</td>
+            <td><a href={sitePath('data/reactome-figures.json')} aria-label="Reactome diagram index and file checksums (JSON)">reactome-figures.json</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Reaction index</th>
+            <td>Diagram reaction entries and molecular roles.</td>
+            <td><a href={sitePath('data/reaction-index.json')} download="reaction-index.json" aria-label="Download the reaction index with diagram entries and participant roles (JSON)">reaction-index.json</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Reaction assignments</th>
+            <td>NCBI Gene ID to Reactome reaction links.</td>
+            <td>
+              <a href={sitePath('data/reaction-assignments.tsv')} download="reaction-assignments.tsv" aria-label="Download reaction assignments (TSV)">reaction-assignments.tsv</a>
+              {' / '}
+              <a href={sitePath('data/reactome-gene-events.json')} download="reactome-gene-events.json">JSON</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <p class="export-meta"><a href={sitePath('data/sources.json')} download="sources.json">Source manifest</a>
-      <a href={sitePath('data/ro-crate-metadata.json')} download="ro-crate-metadata.json">RO-Crate 1.1 metadata</a>
-      <a href={sitePath('data/context.jsonld')}>JSON-LD context</a>
-      <a href={sitePath('data/vocabulary.jsonld')}>RDF vocabulary</a>
-      <a href={sitePath('data/biogrid-license.txt')}>BioGRID license</a>
-      <a href={sitePath('#citation')}>Cite HALO</a></p>
-  </> : <ExportIsland client:load />}
-  <h2>Pathways and reactions</h2>
-  <p>Join pathway and reaction assignments to gene records using the NCBI Gene ID. Each row retains the Reactome release, identifier, and assignment code.</p>
-  <div class="table-scroll">
-    <table class="data-table" aria-label="Pathway and reaction downloads">
-      <thead><tr><th scope="col">Dataset</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
-      <tbody>
-        <tr>
-          <th scope="row">Gene-to-pathway assignments</th>
-          <td>Reactome pathway memberships joined by NCBI Gene ID with evidence codes.</td>
-          <td><a href={sitePath('data/pathway-memberships.tsv')} download="pathway-memberships.tsv" aria-label="Download gene-to-pathway assignments (TSV)">pathway-memberships.tsv</a></td>
-        </tr>
-        <tr>
-          <th scope="row">Curated pathway relationships</th>
-          <td>Simplified HALO aging pathway diagrams and directed edges.</td>
-          <td><a href={sitePath('data/pathways.json')} download="halo-pathways.json" aria-label="Download curated pathway relationships (JSON)">halo-pathways.json</a></td>
-        </tr>
-        <tr>
-          <th scope="row">Reactome pathway assignments (JSON)</th>
-          <td>Structured Reactome gene-to-pathway map across 14 aging processes.</td>
-          <td><a href={sitePath('data/reactome-pathways.json')} download="reactome-pathways.json" aria-label="Download Reactome gene-to-pathway assignments (JSON)">reactome-pathways.json</a></td>
-        </tr>
-        <tr>
-          <th scope="row">Reactome diagram index</th>
-          <td>Source diagram metadata, steps, and file checksums.</td>
-          <td><a href={sitePath('data/reactome-figures.json')} aria-label="Reactome diagram index and file checksums (JSON)">reactome-figures.json</a></td>
-        </tr>
-        <tr>
-          <th scope="row">Reaction index</th>
-          <td>Reaction diagram entries and molecular participant roles.</td>
-          <td><a href={sitePath('data/reaction-index.json')} download="reaction-index.json" aria-label="Download the reaction index with diagram entries and participant roles (JSON)">reaction-index.json</a></td>
-        </tr>
-        <tr>
-          <th scope="row">Reaction assignments</th>
-          <td>NCBI Gene ID to Reactome reaction event links with source assignment codes.</td>
-          <td>
-            <a href={sitePath('data/reaction-assignments.tsv')} download="reaction-assignments.tsv" aria-label="Download reaction assignments (TSV)">reaction-assignments.tsv</a>
-            {' / '}
-            <a href={sitePath('data/reactome-gene-events.json')} download="reactome-gene-events.json">JSON</a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <h2>Cross-source research tables</h2>
-  <p>Derived directly from the pinned GenAge, CellAge, BioGRID, Reactome, SIGNOR and DrugAge releases by exact identifier and PMID joins.</p>
-  <div class="table-scroll">
-  <table class="data-table" aria-label="Cross-source research downloads">
-    <thead><tr><th scope="col">Table</th><th scope="col">Contents</th><th scope="col">File</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Complete cross-source index</th>
-        <td>All 1,060 gene profiles, 2,545 SIGNOR directed causal pairs, 325 chemical modulators (with DrugAge links), 460 physically bound co-reaction pairs, 44 GenAge-only candidates, 296 opposing-senescence reactions and 1,111 cross-process bridges.</td>
-        <td><a href={isPages ? sitePath('data/cross-source.json') : sitePath('api/v1/export/cross-source')} download="cross-source.json">cross-source.json</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Multi-layer aging target profiles</th>
-        <td>All 1,060 human aging genes scored transparently across 10 source layers (GenAge, CellAge, CellAge expression signatures, SenMayo in-vivo SASP, LongevityMap human genetics, SIGNOR causal degree, Reactome switchpoints, SIGNOR/DrugAge modulators, Open Targets clinical drugs and ClinVar human conditions).</td>
-        <td><a href={isPages ? sitePath('data/target-profiles.tsv') : sitePath('api/v1/export/cross-source/target-profiles.tsv')} download="target-profiles.tsv">target-profiles.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">SenMayo in-vivo SASP benchmark (Saul et al., 2022)</th>
-        <td>All 125 human SenMayo senescence and SASP genes (CC BY 4.0) with cellular state (Secreted, Transmembrane, Intracellular), classification and exact joins to 33 HALO atlas genes, CellAge effects, SIGNOR degree and Open Targets clinical stage.</td>
-        <td><a href={isPages ? sitePath('data/senmayo-sasp.tsv') : sitePath('api/v1/export/cross-source/senmayo-sasp.tsv')} download="senmayo-sasp.tsv">senmayo-sasp.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Clinical tractability, safety and ClinVar</th>
-        <td>All 1,060 human aging genes mapped to Open Targets 26.09 (CC0) approved and clinical-stage drugs, small-molecule/antibody/PROTAC tractability, DepMap essentiality, safety liabilities and NCBI ClinVar (Public Domain) human clinical conditions.</td>
-        <td><a href={isPages ? sitePath('data/clinical-tractability.tsv') : sitePath('api/v1/export/cross-source/clinical-tractability.tsv')} download="clinical-tractability.tsv">clinical-tractability.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Age-related disease proxy links (Open Targets)</th>
-        <td>1,155 strictly human genetic and clinical trial target-disease associations (excluding text-mining-only scores) linking 559 HALO genes to 12 canonical age-related diseases, including 138 pleiotropic multi-disease hubs spanning 3+ indications.</td>
-        <td><a href={isPages ? sitePath('data/age-disease-proxies.tsv') : sitePath('api/v1/export/cross-source/age-disease-proxies.tsv')} download="age-disease-proxies.tsv">age-disease-proxies.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Mammalian mouse knockout phenotypes (IMPC/MGI via Open Targets)</th>
-        <td>Strictly non-human mouse knockout bridge covering 891 of 1,060 HALO genes: developmental lethality (390 lethal vs 501 viable), extended lifespan (9), premature aging/shortened life (213), organ systems and exemplar knockout phenotypes.</td>
-        <td><a href={isPages ? sitePath('data/mouse-knockouts.tsv') : sitePath('api/v1/export/cross-source/mouse-knockouts.tsv')} download="mouse-knockouts.tsv">mouse-knockouts.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human baseline organ expression (GTEx via Open Targets)</th>
-        <td>Adult human baseline median TPM across 10 canonical aging organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin) for 1,058 of 1,060 HALO genes, classifying organ-specific (87), selective (69) and ubiquitous (880) target windows.</td>
-        <td><a href={isPages ? sitePath('data/tissue-expression.tsv') : sitePath('api/v1/export/cross-source/tissue-expression.tsv')} download="tissue-expression.tsv">tissue-expression.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human single-cell cell-type expression (Human Protein Atlas 26.0)</th>
-        <td>1,058 of 1,060 HALO genes mapped across 155 primary human single-cell types (nCPM, CC BY 4.0): log2 Yanai Tau specificity (126 cell-type specific, 207 lineage-enriched, 722 broad), dominant aging cell lineage, top cell type and 10 canonical geroscience cell types (fibroblasts, macrophages, T-cells, vascular endothelial, microglia, neurons, cardiomyocytes, hepatocytes, adipocytes, alveolar T2).</td>
-        <td><a href={isPages ? sitePath('data/single-cell-expression.tsv') : sitePath('api/v1/export/cross-source/single-cell-expression.tsv')} download="single-cell-expression.tsv">single-cell-expression.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">3D structural druggability (UniProtKB + AlphaFold DB v6)</th>
-        <td>1,057 of 1,060 HALO human proteins mapped to reviewed Swiss-Prot accessions and AlphaFold DB v6 (CC BY 4.0): global mean pLDDT, intrinsically disordered residue fraction, protein family classification, and experimental PDB crystal/cryo-EM structure counts (877 targets with PDBs).</td>
-        <td><a href={isPages ? sitePath('data/structural-druggability.tsv') : sitePath('api/v1/export/cross-source/structural-druggability.tsv')} download="structural-druggability.tsv">structural-druggability.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Dietary restriction orthologs (HAGR GenDR Build 4, non-human)</th>
-        <td>36 HALO human aging genes mapped by exact NCBI Gene ID to HAGR GenDR Build 4 evolutionary dietary-restriction genetic manipulation orthologs across C. elegans, D. melanogaster, M. musculus and S. cerevisiae (CC BY 3.0, strictly separated from human clinical genetics).</td>
-        <td><a href={isPages ? sitePath('data/gendr-dietary-restriction.tsv') : sitePath('api/v1/export/cross-source/gendr-dietary-restriction.tsv')} download="gendr-dietary-restriction.tsv">gendr-dietary-restriction.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human chronological aging transcriptomics (Peters 2015 + Yamamoto 2022)</th>
-        <td>635 HALO genes with human mRNA chronological aging evidence (CC BY 4.0): 122 Bonferroni-replicated whole-blood transcripts (N=14,983; 54 up, 68 down), 55 brain-replicated genes, 581 GTEx V8 27-tissue age-variance genes, 22 age-heteroscedastic genes, and blood-mRNA vs plasma-protein directional concordance (23 discordant).</td>
-        <td><a href={isPages ? sitePath('data/human-aging-transcriptomics.tsv') : sitePath('api/v1/export/cross-source/human-aging-transcriptomics.tsv')} download="human-aging-transcriptomics.tsv">human-aging-transcriptomics.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human DNA methylation aging &amp; mortality CpGs (Bernabeu 2023 + Horvath 2013)</th>
-        <td>453 HALO genes mapped to epigenome-wide significant (p &lt; 3.6e-8) human DNA methylation aging and all-cause mortality CpGs (Generation Scotland N=18,413, CC BY 4.0) plus Horvath 2013 pan-tissue 353-CpG clock weights (CC BY 2.0): 55 all-cause mortality genes, 23 Horvath clock genes, 74 cAge clock genes, 265 linear and 289 non-linear CpG^2 age-EWAS genes.</td>
-        <td><a href={isPages ? sitePath('data/epigenetic-methylation.tsv') : sitePath('api/v1/export/cross-source/epigenetic-methylation.tsv')} download="epigenetic-methylation.tsv">epigenetic-methylation.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Clinical trial therapeutic-area precedence (Open Targets / ChEMBL)</th>
-        <td>All 255 clinical-stage HALO targets classified into non-oncology approved/Phase 4 (116), non-oncology Phase 1-3 (73), oncology-only caution (56) and unspecified (10) trial precedence.</td>
-        <td><a href={isPages ? sitePath('data/clinical-indications.tsv') : sitePath('api/v1/export/cross-source/clinical-indications.tsv')} download="clinical-indications.tsv">clinical-indications.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Clinical drug mechanism-of-action directionality (Open Targets / ChEMBL)</th>
-        <td>All 255 clinical-stage HALO targets annotated with ChEMBL inhibitor/antagonist vs agonist/activator counts (205 inhibitor-only, 14 agonist-only, 28 bidirectional, 8 modulators) and automated direction alignment against human plasma aging and Timmers 2020 SMR.</td>
-        <td><a href={isPages ? sitePath('data/drug-moa.tsv') : sitePath('api/v1/export/cross-source/drug-moa.tsv')} download="drug-moa.tsv">drug-moa.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Directional clinical drug registry (Open Targets / ChEMBL)</th>
-        <td>653 unique directional clinical drugs (inhibitors, antagonists, agonists) mapped to HALO aging genes with ChEMBL IDs, highest clinical phase, therapeutic-area scope (188 non-oncology approved, 126 non-oncology Phase 1-3, 230 oncology-only, 109 unspecified) and 13 HAGR DrugAge cross-links.</td>
-        <td><a href={isPages ? sitePath('data/clinical-drugs.tsv') : sitePath('api/v1/export/cross-source/clinical-drugs.tsv')} download="clinical-drugs.tsv">clinical-drugs.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human plasma aging biomarkers (Oh 2023 + UKB ProtAge)</th>
-        <td>438 HALO genes quantified in circulating human blood plasma (CC BY 4.0): 306 age-associated trajectories across 3,774 healthy humans (111 increasing, 195 decreasing, q &lt; 0.05), 23 organ-enriched plasma clock proteins and 14 UK Biobank ProtAge mortality clock biomarkers.</td>
-        <td><a href={isPages ? sitePath('data/plasma-biomarkers.tsv') : sitePath('api/v1/export/cross-source/plasma-biomarkers.tsv')} download="plasma-biomarkers.tsv">plasma-biomarkers.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">UK Biobank Pharma Proteomics Project cis-pQTLs &amp; Age*Sex (Sun 2023, N=54,219)</th>
-        <td>266 HALO human aging proteins quantified in 54,219 UK Biobank participants (Olink Explore 3072, CC BY 4.0): 178 genome-wide primary cis-pQTL MR instruments, 94 GTEx tissue eQTL colocalizations (PP.H4 &gt;= 0.8), 196 human Age*Sex sex-dimorphic aging proteins and 182 N=54,219 chronological plasma age slopes.</td>
-        <td><a href={isPages ? sitePath('data/ukb-pqtl-proteomics.tsv') : sitePath('api/v1/export/cross-source/ukb-pqtl-proteomics.tsv')} download="ukb-pqtl-proteomics.tsv">ukb-pqtl-proteomics.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Empirical human CRISPRi Perturb-seq knockdown ground truth (Replogle 2022)</th>
-        <td>793 HALO human aging genes with empirical CRISPRi knockdown transcriptomes (CC BY 4.0): 235 in diploid non-cancer RPE1 cells and 558 additional in genome-wide K562 cells, recording on-target fold knockdown, DE gene counts, shifted HALO aging genes, empirical SenMayo SASP and CellAge senescence shifts, and 1-hop SIGNOR causal concordance (100/182).</td>
-        <td><a href={isPages ? sitePath('data/perturbseq-crispri.tsv') : sitePath('api/v1/export/cross-source/perturbseq-crispri.tsv')} download="perturbseq-crispri.tsv">perturbseq-crispri.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Cross-tissue human chronological aging DEGs (NIH GTEx v8, 10 organs)</th>
-        <td>559 (organ, gene) chronological aging directional records covering 255 HALO human aging genes across all 10 organ systems (brain, heart, vascular, lung, liver, kidney, muscle, adipose, immune, skin) from GTEx v8 age-decade contrasts (20-29 vs 30-79), flagging 72 cross-organ discordant genes.</td>
-        <td><a href={isPages ? sitePath('data/tissue-aging-degs.tsv') : sitePath('api/v1/export/cross-source/tissue-aging-degs.tsv')} download="tissue-aging-degs.tsv">tissue-aging-degs.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Empirical human small-molecule perturbation signatures (NIH LINCS L1000)</th>
-        <td>587 HALO compounds (246 clinical drugs, 107 SIGNOR modulators, and 299 DrugAge geroprotectors) matched to NIH LINCS L1000 consensus human cell-line mRNA perturbation profiles (GSE92742 / GSE70138), with precomputed SenMayo SASP net suppression and 10-organ GTEx v8 reversal vs aggravation scores.</td>
-        <td><a href={isPages ? sitePath('data/lincs-l1000-drugs.tsv') : sitePath('api/v1/export/cross-source/lincs-l1000-drugs.tsv')} download="lincs-l1000-drugs.tsv">lincs-l1000-drugs.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human clinical drug pharmacovigilance &amp; FDA FAERS (Open Targets 26.09)</th>
-        <td>1,117 HALO clinical drugs, SIGNOR modulators, and LINCS compounds mapped by exact ChEMBL ID (CC0 1.0): 31 market withdrawals, 133 FDA Black-Box Warnings with toxicity classes, 484 drugs with statistically significant FDA FAERS post-marketing adverse-event signals, and 136 drugs with clinical pharmacogenomics (ClinPGx).</td>
-        <td><a href={isPages ? sitePath('data/drug-pharmacovigilance.tsv') : sitePath('api/v1/export/cross-source/drug-pharmacovigilance.tsv')} download="drug-pharmacovigilance.tsv">drug-pharmacovigilance.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human exercise &amp; physical inactivity meta-analysis (MetaMEx / Pillon 2020)</th>
-        <td>1,052 HALO aging genes with random-effects logFC and BH-FDR across 66 human skeletal-muscle clinical trials (CC BY 4.0): chronic resistance training (260 genes FDR &lt; 0.05), chronic aerobic training (31), acute aerobic (155), acute resistance (231), and physical inactivity / bed-rest disuse (159), joined against GTEx v8 muscle aging DEGs.</td>
-        <td><a href={isPages ? sitePath('data/metamex-exercise.tsv') : sitePath('api/v1/export/cross-source/metamex-exercise.tsv')} download="metamex-exercise.tsv">metamex-exercise.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human OSKM partial reprogramming gene states (Gill 2022 eLife)</th>
-        <td>254 HALO aging genes modulated during Maturation Phase Transient Reprogramming in human dermal fibroblasts (CC BY 4.0): 176 temporarily downregulated, 60 temporarily upregulated, and 18 persistently expressed somatic-identity genes.</td>
-        <td><a href={isPages ? sitePath('data/mptr-reprogramming.tsv') : sitePath('api/v1/export/cross-source/mptr-reprogramming.tsv')} download="mptr-reprogramming.tsv">mptr-reprogramming.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">In-vivo human single-cell cellular senescence (SenePy / Sanborn 2025)</th>
-        <td>876 of 1,060 HALO aging genes mapped across 45 primary in-vivo human organ cell-type senescence signatures (Nature Communications 2025, CC BY 4.0): 72 Universal Human SenePy genes (including MMP9 and Tier-1 candidate AKR1B1), 178 human hippocampus senescent genes, and 592 multi-tissue senescent genes.</td>
-        <td><a href={isPages ? sitePath('data/senepy-single-cell.tsv') : sitePath('api/v1/export/cross-source/senepy-single-cell.tsv')} download="senepy-single-cell.tsv">senepy-single-cell.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Experimental blood-brain barrier permeability (B3DB / Meng 2021)</th>
-        <td>285 HALO clinical, SIGNOR, LINCS L1000, and DrugAge compounds matched to experimental blood-brain barrier permeability (Scientific Data 2021, CC0 1.0): 132 BBB+ CNS-penetrant and 153 BBB- peripherally restricted compounds (71 with measured logBB).</td>
-        <td><a href={isPages ? sitePath('data/drug-bbb-permeability.tsv') : sitePath('api/v1/export/cross-source/drug-bbb-permeability.tsv')} download="drug-bbb-permeability.tsv">drug-bbb-permeability.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Single-cell human immune aging clocks (Li 2025 Nature Aging)</th>
-        <td>206 HALO aging genes with elastic-net weights across 5 circulating human immune lineages (B, NK, MONO, CD8T, CD4T; Nature Aging 2025, CC BY 4.0): 55 multi-lineage genes, 85 age-accelerating, 100 youthful, and 21 lineage-divergent genes (including CCND3 across all 5 lineages and MIF across 4 lineages).</td>
-        <td><a href={isPages ? sitePath('data/sc-immune-clocks.tsv') : sitePath('api/v1/export/cross-source/sc-immune-clocks.tsv')} download="sc-immune-clocks.tsv">sc-immune-clocks.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Nonlinear human aging waves (Shen 2024 Nature Aging)</th>
-        <td>668 HALO aging genes mapped to longitudinal multi-omic trajectory clusters (Clusters 1-11 including rapid-rise-60 Clusters 2 &amp; 5 and rapid-drop-60 Cluster 4) and published Age ~44 Crest 1 (469 genes) and Age ~60 Crest 2 (280 genes; 212 in both crests) nonlinear aging waves (CC BY 4.0).</td>
-        <td><a href={isPages ? sitePath('data/nonlinear-aging-waves.tsv') : sitePath('api/v1/export/cross-source/nonlinear-aging-waves.tsv')} download="nonlinear-aging-waves.tsv">nonlinear-aging-waves.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human centenarian plasma proteome (SWISS100 / Delhaes 2026)</th>
-        <td>78 HALO aging plasma proteins quantified across Swiss Centenarians (100+ y), hospitalized Geriatric (80-90 y), and Healthy adults (30-60 y) (Aging Cell 2026, Zenodo 10.5281/zenodo.18403090, CC BY 4.0): 22 youth-preserved centenarian proteins (IL1A, IL1RN, DPP4, EIF4EBP1, IKBKG), 39 shared geriatric aging markers (GDF15, IL6, PLA2G2A), and 5 centenarian-extreme shifts.</td>
-        <td><a href={isPages ? sitePath('data/centenarian-proteome.tsv') : sitePath('api/v1/export/cross-source/centenarian-proteome.tsv')} download="centenarian-proteome.tsv">centenarian-proteome.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human clonal hematopoiesis somatic &amp; germline guard (Kar 2022 UKB)</th>
-        <td>29 HALO aging genes mapped to Kar et al. (Nature Genetics 2022, UK Biobank N=200,453, CC BY 4.0): 16 somatic CHIP driver genes with carrier counts and median VAF (DNMT3A 5,844 carriers, PPM1D 321, TP53 305, ATM 178, SRSF2 155, JAK2 123) and 4 genome-wide / prioritized germline CHIP loci (TERT, ATM, PARP1, CCND3).</td>
-        <td><a href={isPages ? sitePath('data/chip-clonal-hematopoiesis.tsv') : sitePath('api/v1/export/cross-source/chip-clonal-hematopoiesis.tsv')} download="chip-clonal-hematopoiesis.tsv">chip-clonal-hematopoiesis.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Experimental senolytic compound ground truth (Smer-Barreto 2023)</th>
-        <td>280 HALO drugs matched against the 2,523-compound Smer-Barreto et al. (Nature Communications 2023, Zenodo 10.5281/zenodo.7870357, CC BY 4.0) senolytic screening corpus: 13 peer-reviewed experimental senolytics (Dasatinib, Quercetin, Navitoclax, Venetoclax, Fisetin, Panobinostat, etc.), 8 patent-claimed senolytics (US 2020/0121620), and 259 screened negatives.</td>
-        <td><a href={isPages ? sitePath('data/drug-senolytic-ground-truth.tsv') : sitePath('api/v1/export/cross-source/drug-senolytic-ground-truth.tsv')} download="drug-senolytic-ground-truth.tsv">drug-senolytic-ground-truth.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Multi-ancestry organ proteomic aging clocks (Wang 2026 UKB/CKB/NHS)</th>
-        <td>284 HALO plasma proteins mapped across UK Biobank (43,616), China Kadoorie Biobank (3,977), and Nurses' Health Study (800) (Nature Aging 2026, CC BY 4.0): 29 multi-ancestry aging clock proteins (15 organ-specific across Brain, Artery, Liver, Immune, and Intestine, including 10 new organ markers beyond Oh 2023) and 19 three-continent PC1 organ-aging loadings.</td>
-        <td><a href={isPages ? sitePath('data/multi-ancestry-organ-clocks.tsv') : sitePath('api/v1/export/cross-source/multi-ancestry-organ-clocks.tsv')} download="multi-ancestry-organ-clocks.tsv">multi-ancestry-organ-clocks.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human leukocyte telomere length genetics (Codd 2021 UKB N=472,174)</th>
-        <td>31 HALO aging genes mapped to Codd et al. (Nature Genetics 2021, UK Biobank N=472,174, CC BY 4.0): 26 fine-mapped causal LTL genes, 23 GWAS sentinels, and 8 UKB N=200k rare-LoF exome burden genes separating cancer-lengthening risk (TERF1, SAMHD1, POT1, PML) from attrition-CAD/fibrosis risk (TERT, ATM, TP53, TYMS).</td>
-        <td><a href={isPages ? sitePath('data/telomere-genetics.tsv') : sitePath('api/v1/export/cross-source/telomere-genetics.tsv')} download="telomere-genetics.tsv">telomere-genetics.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human skeletal muscle single-cell aging atlas (Kedlian 2024)</th>
-        <td>605 of 1,060 HALO aging genes with significant single-cell (524) or single-nucleus (341; 260 in both) aging differential expression across 17 human donors aged 15-75 (Nature Aging 2024, CC BY 4.0): Myofibers (217), Stroma (243), Immune (290), Vascular (216), MuSC stem cells (119), and NMJ/MTJ/Schwann (56).</td>
-        <td><a href={isPages ? sitePath('data/muscle-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/muscle-single-cell-aging.tsv')} download="muscle-single-cell-aging.tsv">muscle-single-cell-aging.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">SASP Atlas proteomic secretome &amp; exosome cargo (Basisty 2020)</th>
-        <td>241 HALO core aging genes measured by mass spectrometry in senescent primary human fibroblast and renal epithelial secretomes (PLOS Biology 2020, CC0 1.0): 205 upregulated, 44 core soluble SASP shared across IR/RAS/ATV inducers (AKR1B1, GDF15, HMGB1, APP), 31 exosome SASP cargo upregulated, and 36 senescence-depleted.</td>
-        <td><a href={isPages ? sitePath('data/sasp-secretome-proteomics.tsv') : sitePath('api/v1/export/cross-source/sasp-secretome-proteomics.tsv')} download="sasp-secretome-proteomics.tsv">sasp-secretome-proteomics.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">SEA-AD aged human brain vulnerable neurons &amp; pathology modules (Gabitto 2024)</th>
-        <td>384 HALO core aging genes mapped to SEA-AD human cortical pathology (Nature Neuroscience 2024, CC BY 4.0): vulnerable Sst/Pvalb interneurons (68 dual-enriched, 43 dual-depleted including GRIK2 -38.1, SYT1 +17.9, ATG7 +14.9), 4 microglia plaque-induced, 15 interferon-stimulated, and 12 AD GWAS genes.</td>
-        <td><a href={isPages ? sitePath('data/brain-vulnerable-neurons.tsv') : sitePath('api/v1/export/cross-source/brain-vulnerable-neurons.tsv')} download="brain-vulnerable-neurons.tsv">brain-vulnerable-neurons.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human heart single-nucleus RNA + ATAC aging atlas (Read 2024)</th>
-        <td>238 HALO core aging genes with age-associated cardiac snRNA-seq DEGs or snATAC-seq TF motifs at FDR &lt;= 0.1 (Communications Biology 2024, CC BY 4.0): 98 primary snRNA, 99 6-study 74-donor meta-analysis, 76 snATAC motif TFs (187 cardiomyocyte, 47 fibroblast, 31 vascular, 33 immune).</td>
-        <td><a href={isPages ? sitePath('data/heart-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/heart-single-cell-aging.tsv')} download="heart-single-cell-aging.tsv">heart-single-cell-aging.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human white adipose single-nucleus RNA aging atlas (Whytock 2024)</th>
-        <td>191 HALO core aging genes with Older vs Younger snRNA-seq DEGs (p_val_adj &lt; 0.05) across 6 human subcutaneous adipose clusters (Aging Cell 2024, CC BY 4.0): 114 pre-adipocytes, 75 mature adipocytes, 23 stem, 33 vascular, 7 macrophage, and 46 WHR-correlated genes.</td>
-        <td><a href={isPages ? sitePath('data/adipose-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/adipose-single-cell-aging.tsv')} download="adipose-single-cell-aging.tsv">adipose-single-cell-aging.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human dermal fibroblast single-cell RNA aging atlas (Sole-Boldo 2020)</th>
-        <td>137 HALO core aging genes with age-related DEGs across 4 human skin dermal fibroblast subpopulations (Communications Biology 2020, CC BY 4.0): 69 secretory-reticular, 57 pro-inflammatory, 56 secretory-papillary, 73 mesenchymal (83 Bonferroni p_val_adj &lt; 0.05).</td>
-        <td><a href={isPages ? sitePath('data/skin-single-cell-aging.tsv') : sitePath('api/v1/export/cross-source/skin-single-cell-aging.tsv')} download="skin-single-cell-aging.tsv">skin-single-cell-aging.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">GRCh38 DNA architecture, AAV delivery fit &amp; DNA repair crews</th>
-        <td>1,060 of 1,060 HALO genes mapped to exact GRCh38 coordinates (Ensembl 115), canonical CDS size and AAV delivery fit (917 single AAV &lt;=3.3 kb, 54 tight single AAV, 64 dual AAV/mRNA, 22 CRISPR-only), Reactome 98 DNA crews (99 repair, 69 chromatin, 29 telomere, 18 mitochondrial biogenesis), and 35 ClinVar premature-aging/progeroid genes.</td>
-        <td><a href={isPages ? sitePath('data/gene-dna-architecture.tsv') : sitePath('api/v1/export/cross-source/gene-dna-architecture.tsv')} download="gene-dna-architecture.tsv">gene-dna-architecture.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">GRCh38 canonical exon coordinates &amp; ClinVar editability totals</th>
-        <td>All 1,060 HALO genes mapped to RefSeq GRCh38 canonical exons (avg 12.7 exons/gene), TSS, CDS bounds, and complete NCBI ClinVar GRCh38 (&gt;=1-star Pathogenic/Likely pathogenic) chemical editability totals (58,265 variants across 480 genes: 9,042 ABE-compatible, 3,266 CBE-compatible, 44,327 prime/short-indel, 1,630 structural; Public Domain / CC0).</td>
-        <td><a href={isPages ? sitePath('data/gene-exon-loci.tsv') : sitePath('api/v1/export/cross-source/gene-exon-loci.tsv')} download="gene-exon-loci.tsv">gene-exon-loci.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">GRCh38 nucleotide-level ClinVar variants, LongevityMap alleles &amp; aging CpGs</th>
-        <td>4,938 exact locus-verified GRCh38 markers across HALO genes: 4,293 top-review ClinVar pathogenic variants (480 genes), 110 locus-verified HAGR LongevityMap human longevity alleles (47 genes), and 535 Horvath 2013 &amp; Bernabeu 2023 aging/mortality CpGs lifted to GRCh38 via UCSC chains (298 genes; 163 within +-2 kb gene promoters).</td>
-        <td><a href={isPages ? sitePath('data/dna-variants-and-cpgs.tsv') : sitePath('api/v1/export/cross-source/dna-variants-and-cpgs.tsv')} download="dna-variants-and-cpgs.tsv">dna-variants-and-cpgs.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Pan-tissue normal human somatic clonal selection (6 tissues, CC BY 4.0)</th>
-        <td>122 somatic clonal expansion records across 72 HALO aging genes and 6 normal human tissues strictly verified CC BY 4.0: Blood CHIP/HSCs (Kar 2022 + Lawson 2025), Oral epithelium (Lawson 2025), Esophagus (Abby 2023), Stomach lining (Coorens 2025), Bladder urothelium (Calvet 2025), and Male germline/sperm (Neville 2025); 30 multi-tissue drivers led by ARID1A, PPM1D, and TP53 (5 tissues each).</td>
-        <td><a href={isPages ? sitePath('data/pan-tissue-somatic-clones.tsv') : sitePath('api/v1/export/cross-source/pan-tissue-somatic-clones.tsv')} download="pan-tissue-somatic-clones.tsv">pan-tissue-somatic-clones.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Nuclear genetic control of human mitochondrial DNA (Chong 2022 &amp; Gupta 2023)</th>
-        <td>65 HALO genes controlling human mitochondrial DNA copy number and heteroplasmy in UK Biobank (Chong 2022 eLife N=395,781 + Gupta 2023 Nature N=295,150, CC BY 4.0): 13 GWAS, 50 rare-variant ExWAS (headed by SAMHD1 p=2.63e-19), and 5 heteroplasmy loci.</td>
-        <td><a href={isPages ? sitePath('data/mtdna-genetics.tsv') : sitePath('api/v1/export/cross-source/mtdna-genetics.tsv')} download="mtdna-genetics.tsv">mtdna-genetics.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Normal aging human stomach somatic mutations (Coorens 2025)</th>
-        <td>29 HALO genes mutated in normal aging human gastric epithelium (Nature 2025, CC BY 4.0): 127 somatic mutations across 107 panel-tested HALO genes (10 recurrent multi-donor drivers led by ARID1A 45 muts/15 donors, CTNNB1 19/7, ARID1B 18/11).</td>
-        <td><a href={isPages ? sitePath('data/somatic-tissue-mutations.tsv') : sitePath('api/v1/export/cross-source/somatic-tissue-mutations.tsv')} download="somatic-tissue-mutations.tsv">somatic-tissue-mutations.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Cross-mammal somatic DNA mutation rates (Cagan 2022, non-human comparative)</th>
-        <td>15 mammalian species comparing annual colonic-crypt DNA mutation rate against lifespan (Nature 2022, CC BY 4.0): Human 47.1 muts/yr (~3,943 end-of-life) vs. Naked mole-rat 92.6/yr vs. Mouse 796.4/yr (~17x faster).</td>
-        <td><a href={isPages ? sitePath('data/mammal-somatic-rates.tsv') : sitePath('api/v1/export/cross-source/mammal-somatic-rates.tsv')} download="mammal-somatic-rates.tsv">mammal-somatic-rates.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Transient human OSKMLN cell reset (Sarkar 2020)</th>
-        <td>128 HALO genes shifted by non-integrative mRNA OSKMLN transient reprogramming in aged primary human fibroblasts (59) and endothelial cells (72; 3 shared: FNTB, NFE2L1, TERF1; 27 consensus overlap with Gill 2022 MPTR), Nature Communications 2020, CC BY 4.0.</td>
-        <td><a href={isPages ? sitePath('data/transient-reprogramming.tsv') : sitePath('api/v1/export/cross-source/transient-reprogramming.tsv')} download="transient-reprogramming.tsv">transient-reprogramming.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">61-mammal longevity DNA evolution (Kowalczyk 2020, non-human comparative)</th>
-        <td>146 HALO genes with significant evolutionary rate correlation across 61 mammalian genomes (eLife 2020, CC BY 4.0): 69 tightly protected (constrained), 67 rapidly adapted (accelerated), and 10 dual 3L+ELL signals.</td>
-        <td><a href={isPages ? sitePath('data/mammal-longevity-evolution.tsv') : sitePath('api/v1/export/cross-source/mammal-longevity-evolution.tsv')} download="mammal-longevity-evolution.tsv">mammal-longevity-evolution.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Aging clinical trials and stop reasons (ClinicalTrials.gov v2)</th>
-        <td>124 HALO targets linked to verified interventional trials across aging, frailty, senescence and major age-related diseases (Public Domain): 85 with direct aging/older-adult trials, 86 with stopped trials (14 safety/toxicity, 29 lack of efficacy), structured whyStopped notes and NCT IDs.</td>
-        <td><a href={isPages ? sitePath('data/clinical-trials.tsv') : sitePath('api/v1/export/cross-source/clinical-trials.tsv')} download="clinical-trials.tsv">clinical-trials.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Human causal aging genetics (Timmers 2020 + McCartney 2021 + Morseburg 2025)</th>
-        <td>120 HALO genes with CC BY 4.0 human genetic aging evidence: 11 FDR-significant SMR-HEIDI Mendelian randomization genes (damaging vs adaptive age shifts), 46 epigenetic-clock GWAS/mQTL or UKB proteomic-aging G2G loci, and 63 exploratory nominal UKB rare-variant ExWAS genes.</td>
-        <td><a href={isPages ? sitePath('data/causal-aging-genetics.tsv') : sitePath('api/v1/export/cross-source/causal-aging-genetics.tsv')} download="causal-aging-genetics.tsv">causal-aging-genetics.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Directed causal signaling (SIGNOR 4.0)</th>
-        <td>2,545 curated human protein-to-protein causal interactions across 708 aging genes with activates/inhibits polarity, mechanism, phosphorylation site, directness, PMIDs and BioGRID overlap.</td>
-        <td><a href={isPages ? sitePath('data/causal-interactions.tsv') : sitePath('api/v1/export/cross-source/causal-interactions.tsv')} download="causal-interactions.tsv">causal-interactions.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Chemical modulators (SIGNOR and DrugAge)</th>
-        <td>325 curated human chemical-to-aging-gene interactions across 226 compounds and 146 genes, cross-referenced with HAGR DrugAge build 5 model-organism lifespan assays where matched.</td>
-        <td><a href={isPages ? sitePath('data/chemical-modulators.tsv') : sitePath('api/v1/export/cross-source/chemical-modulators.tsv')} download="chemical-modulators.tsv">chemical-modulators.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">NIA ITP multi-site mouse lifespan outcomes (non-human)</th>
-        <td>All 54 compounds across 164 multi-site UM-HET3 mouse cohorts flagged in HAGR DrugAge build 5 (positive, sex-dimorphic, non-significant and decreased verdicts, male/female best % change, PMIDs and matched HALO gene targets).</td>
-        <td><a href={isPages ? sitePath('data/nia-itp-outcomes.tsv') : sitePath('api/v1/export/cross-source/nia-itp-outcomes.tsv')} download="nia-itp-outcomes.tsv">nia-itp-outcomes.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Compound-to-hallmark repurposing screen</th>
-        <td>All 226 curated SIGNOR human chemical modulators ranked by 2-hop Reactome hallmark reach, CellAge senescence balance, SenMayo SASP suppression, signed feedback-loop count and HAGR DrugAge lifespan status.</td>
-        <td><a href={isPages ? sitePath('data/compound-hallmark-screen.tsv') : sitePath('api/v1/export/cross-source/compound-hallmark-screen.tsv')} download="compound-hallmark-screen.tsv">compound-hallmark-screen.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Opposing reaction pairs</th>
-        <td>116 BioGRID physical pairs assigned to the same Reactome reaction with opposite CellAge senescence effects and cancer/non-cancer cell context flags.</td>
-        <td><a href={isPages ? sitePath('data/opposing-reaction-pairs.tsv') : sitePath('api/v1/export/cross-source/opposing-reaction-pairs.tsv')} download="opposing-reaction-pairs.tsv">opposing-reaction-pairs.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">GenAge candidates not in CellAge</th>
-        <td>44 GenAge Human genes absent from CellAge that physically bind and share Reactome reactions with CellAge senescence genes.</td>
-        <td><a href={isPages ? sitePath('data/senescence-gap-candidates.tsv') : sitePath('api/v1/export/cross-source/senescence-gap-candidates.tsv')} download="senescence-gap-candidates.tsv">senescence-gap-candidates.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Opposing senescence reactions</th>
-        <td>296 Reactome reactions assigned both senescence-inducing and senescence-inhibiting CellAge genes, with BioGRID physical pair counts.</td>
-        <td><a href={isPages ? sitePath('data/switchpoint-reactions.tsv') : sitePath('api/v1/export/cross-source/switchpoint-reactions.tsv')} download="switchpoint-reactions.tsv">switchpoint-reactions.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Cross-process physical bridges</th>
-        <td>1,111 BioGRID physical pairs connecting genes in disjoint Reactome aging processes.</td>
-        <td><a href={isPages ? sitePath('data/process-bridges.tsv') : sitePath('api/v1/export/cross-source/process-bridges.tsv')} download="process-bridges.tsv">process-bridges.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Signed causal feedback loops</th>
-        <td>225 curated 2-node and 3-node closed cycles in SIGNOR 4.0 across human aging genes (negative homeostatic vs positive bistable switches, with hallmark span and PMIDs).</td>
-        <td><a href={isPages ? sitePath('data/feedback-loops.tsv') : sitePath('api/v1/export/cross-source/feedback-loops.tsv')} download="feedback-loops.tsv">feedback-loops.tsv</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Causal-vs-senescence paradoxes</th>
-        <td>784 SIGNOR directed causal pairs whose molecular sign contrasts with reported CellAge senescence phenotypes, split by matched vs mixed cancer/non-cancer cell context.</td>
-        <td><a href={isPages ? sitePath('data/causal-paradoxes.tsv') : sitePath('api/v1/export/cross-source/causal-paradoxes.tsv')} download="causal-paradoxes.tsv">causal-paradoxes.tsv</a></td>
-      </tr>
-    </tbody>
-  </table>
-  </div>
+  </section>
+
+  <section class="exp-section">
+    <h2>Research tables</h2>
+    <div class="exp-toolbar" role="region" aria-label="Filter research tables">
+      <div class="exp-pills" role="group" aria-label="Dataset category">
+        {tableCats.map(([key, label], i) => (
+          <button type="button" class={i === 0 ? 'exp-pill active' : 'exp-pill'} data-cat={key}>{label}</button>
+        ))}
+      </div>
+      <input type="search" id="exp-search" class="exp-search" placeholder="Filter tables..." aria-label="Filter research tables" />
+    </div>
+    <div class="table-scroll">
+      <table class="data-table exp-table" aria-label="Cross-source research downloads">
+        <thead>
+          <tr>
+            <th scope="col">Table</th>
+            <th scope="col">Size</th>
+            <th scope="col">Summary</th>
+            <th scope="col">File</th>
+          </tr>
+        </thead>
+        <tbody id="exp-body">
+          {researchTables.map(r => (
+            <tr data-cat={r.cat} data-search={`${r.name} ${r.size} ${r.summary} ${r.file}`.toLowerCase()}>
+              <th scope="row">{r.name}</th>
+              <td class="exp-size">{r.size}</td>
+              <td>{r.summary}</td>
+              <td><a href={isPages ? sitePath('data/' + r.file) : sitePath(r.apiPath)} download={r.file}>{r.file}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
+  .lead { margin: 4px 0 18px; color: var(--subtle); max-width: 68ch; }
+  .exp-section { margin: 0 0 28px; }
+  .exp-section h2 { margin: 0 0 10px; font-size: 1.15rem; }
   .table-scroll { overflow-x: auto; max-width: 100%; }
-  .export-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: .88rem; }
+  .export-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: .86rem; }
+  .exp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 12px; }
+  .exp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .exp-pill { padding: 5px 11px; border: 1px solid var(--control-border); border-radius: 999px; background: #fff; color: var(--subtle); font-size: .82rem; font-weight: 500; cursor: pointer; min-height: 30px; }
+  .exp-pill:hover { border-color: var(--control-hover); color: var(--ink); }
+  .exp-pill.active { background: var(--selection); border-color: var(--link); color: var(--link); font-weight: 600; }
+  .exp-search { min-width: 200px; max-width: 260px; flex: 0 1 230px; padding: 5px 10px; font-size: .86rem; min-height: 32px; }
+  .exp-table th[scope="row"] { white-space: nowrap; font-weight: 600; }
+  .exp-size { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 500; color: var(--subtle); font-size: .86rem; }
   .data-table td:last-child { white-space: nowrap; }
 </style>
+
+<script>
+  const pills = Array.from(document.querySelectorAll<HTMLButtonElement>('.exp-pill'));
+  const search = document.getElementById('exp-search') as HTMLInputElement | null;
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('#exp-body tr'));
+  let activeCat = 'all';
+
+  function applyFilter() {
+    const q = (search?.value || '').trim().toLowerCase();
+    for (const row of rows) {
+      const catOk = activeCat === 'all' || row.dataset.cat === activeCat;
+      const qOk = !q || (row.dataset.search || '').includes(q);
+      row.hidden = !(catOk && qOk);
+    }
+  }
+  for (const pill of pills) {
+    pill.addEventListener('click', () => {
+      activeCat = pill.dataset.cat || 'all';
+      for (const p of pills) p.classList.toggle('active', p === pill);
+      applyFilter();
+    });
+  }
+  search?.addEventListener('input', applyFilter);
+</script>

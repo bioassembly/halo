@@ -22,16 +22,11 @@ import { isPages, sitePath } from '../lib/site';
     max-width: 960px;
   }
 
-  .enrich-page :global(.enrich-guide) {
-    margin-top: 22px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-    max-width: 82ch;
-  }
-  .enrich-page :global(.enrich-guide h2) { margin: 0 0 8px; font-size: 1rem; }
-  .enrich-page :global(.enrich-guide ul) {
-    margin: 0; padding-left: 18px; display: grid; gap: 6px;
-    font-size: .88rem; color: var(--subtle); line-height: 1.55;
+  .enrich-page :global(.enrich-guide-note) {
+    margin: 14px 0 0;
+    font-size: .86rem;
+    color: var(--subtle);
+    max-width: 78ch;
   }
   .enrich-page :global(.enrich-guide strong) { color: var(--ink); font-weight: 600; }
 

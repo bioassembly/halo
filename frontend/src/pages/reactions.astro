@@ -6,7 +6,7 @@ import { figures, release } from '../data/reactome-figures.json';
 ---
 <BaseLayout title="Pathway reactions | HALO" description="Search human pathway reactions by molecular participant, reaction identifier, senescence effect or atlas gene.">
   <h1>Pathway reactions</h1>
-  <p>Search {Object.keys(figures).length} human pathway diagrams from Reactome release {release}. Filter by molecular role, atlas gene or CellAge senescence opposition. Each result opens the reaction in its diagram record.</p>
+  <p class="reactions-lead">Search reactions across {Object.keys(figures).length} Reactome {release} human aging pathway diagrams.</p>
   <ReactionSearch client:load />
   <noscript><p>The interactive search requires JavaScript. Browse the source diagrams or download the reaction index below.</p></noscript>
   <p class="reaction-files"><a href={sitePath('?view=pathways')}>Pathway directory</a>
@@ -15,6 +15,7 @@ import { figures, release } from '../data/reactome-figures.json';
     <a href={isPages ? sitePath('data/switchpoint-reactions.tsv') : sitePath('api/v1/export/cross-source/switchpoint-reactions.tsv')} download="switchpoint-reactions.tsv">Opposing senescence reactions (TSV)</a></p>
 </BaseLayout>
 <style is:global>
+  .reactions-lead { margin-top: 0; color: var(--subtle); max-width: 72ch; }
   .search-modes { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
   .search-modes button { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 2px; font-size: .9rem; font-weight: 500; color: var(--subtle); }
   .search-modes button:hover { color: var(--ink); background: transparent; }

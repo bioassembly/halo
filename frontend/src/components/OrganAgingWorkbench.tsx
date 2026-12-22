@@ -627,128 +627,160 @@ export default function OrganAgingWorkbench() {
             <div className="organ-strips-group">
 
             {activeOrgan.plasmaClock.length > 0 && (
-              <div className="organ-strip">
-                <strong>Oh 2023 {activeOrgan.label} plasma aging clock biomarkers:</strong>{' '}
-                {activeOrgan.plasmaClock.map((g, i) => (
-                  <span key={g.id}>
-                    {i > 0 && ', '}
-                    <a href={entityPath(g.id)}>{g.symbol}</a> ({g.plasma_biomarker?.direction})
-                  </span>
-                ))}
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>Oh 2023 {activeOrgan.label} plasma aging clock</strong>
+                  <span>{activeOrgan.plasmaClock.length} biomarkers</span>
+                </summary>
+                <div className="organ-study-body">
+                  {activeOrgan.plasmaClock.map((g, i) => (
+                    <span key={g.id}>
+                      {i > 0 && ', '}
+                      <a href={entityPath(g.id)}>{g.symbol}</a> ({g.plasma_biomarker?.direction})
+                    </span>
+                  ))}
+                </div>
+              </details>
             )}
 
             {activeOrgan.wangOrganClock.length > 0 && (
-              <div className="organ-strip">
-                <strong>Wang 2026 multi-ancestry {activeOrgan.label} plasma clocks (UKB / CKB / NHS, N=48,393):</strong>{' '}
-                {activeOrgan.wangOrganClock.map((g, i) => (
-                  <span key={g.id}>
-                    {i > 0 && ', '}
-                    <a href={entityPath(g.id, 'risk-check')}>{g.symbol}</a>
-                    {g.multi_ancestry_clock?.pc1_ukb != null ? ` (|PC1| ${Math.abs(g.multi_ancestry_clock.pc1_ukb).toFixed(2)})` : ''}
-                  </span>
-                ))}
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>Wang 2026 multi-ancestry {activeOrgan.label} plasma clock</strong>
+                  <span>{activeOrgan.wangOrganClock.length} proteins (UKB / CKB / NHS)</span>
+                </summary>
+                <div className="organ-study-body">
+                  {activeOrgan.wangOrganClock.map((g, i) => (
+                    <span key={g.id}>
+                      {i > 0 && ', '}
+                      <a href={entityPath(g.id, 'risk-check')}>{g.symbol}</a>
+                      {g.multi_ancestry_clock?.pc1_ukb != null ? ` (|PC1| ${Math.abs(g.multi_ancestry_clock.pc1_ukb).toFixed(2)})` : ''}
+                    </span>
+                  ))}
+                </div>
+              </details>
             )}
 
             {activeOrgan.key === 'brain' && cross?.sources?.brain_vulnerable_neurons && (
-              <div className="organ-strip">
-                <strong>SEA-AD 2024 human cortical single-cell vulnerability (Gabitto et al., CC BY 4.0):</strong>{' '}
-                {cross.sources.brain_vulnerable_neurons.genes} HALO genes:{' '}
-                <a href={sitePath('targets/?brain_seaad=dual_enriched')}>{cross.sources.brain_vulnerable_neurons.dual_enriched} dual Sst+Pvalb enriched</a>,{' '}
-                <a href={sitePath('targets/?brain_seaad=dual_depleted')}>{cross.sources.brain_vulnerable_neurons.dual_depleted} dual Sst+Pvalb depleted</a>,{' '}
-                <a href={sitePath('targets/?brain_seaad=microglia_plaque')}>{cross.sources.brain_vulnerable_neurons.microglia_plaque} microglia plaque-induced</a>,{' '}
-                <a href={sitePath('targets/?brain_seaad=interferon_brain')}>{cross.sources.brain_vulnerable_neurons.interferon_brain} interferon-stimulated</a>.
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>SEA-AD 2024 human cortical single-cell vulnerability</strong>
+                  <span>{cross.sources.brain_vulnerable_neurons.genes} genes (Gabitto et al.)</span>
+                </summary>
+                <div className="organ-study-body">
+                  <a href={sitePath('targets/?brain_seaad=dual_enriched')}>{cross.sources.brain_vulnerable_neurons.dual_enriched} dual Sst+Pvalb enriched</a>,{' '}
+                  <a href={sitePath('targets/?brain_seaad=dual_depleted')}>{cross.sources.brain_vulnerable_neurons.dual_depleted} dual Sst+Pvalb depleted</a>,{' '}
+                  <a href={sitePath('targets/?brain_seaad=microglia_plaque')}>{cross.sources.brain_vulnerable_neurons.microglia_plaque} microglia plaque-induced</a>,{' '}
+                  <a href={sitePath('targets/?brain_seaad=interferon_brain')}>{cross.sources.brain_vulnerable_neurons.interferon_brain} interferon-stimulated</a>.
+                </div>
+              </details>
             )}
 
             {activeOrgan.key === 'heart' && cross?.sources?.heart_single_cell_aging && (
-              <div className="organ-strip">
-                <strong>Read 2024 human heart single-nucleus RNA + ATAC aging atlas (CC BY 4.0):</strong>{' '}
-                {cross.sources.heart_single_cell_aging.genes} HALO genes ({cross.sources.heart_single_cell_aging.primary_snrna} primary snRNA, {cross.sources.heart_single_cell_aging.meta_snrna} 6-study meta-analysis, {cross.sources.heart_single_cell_aging.snatac_motif} snATAC motif TFs; 98.3% missed by GTEx bulk Heart):{' '}
-                <a href={sitePath('targets/?organ_sc=heart_cardiomyocyte')}>{cross.sources.heart_single_cell_aging.cardiomyocyte_genes} cardiomyocytes</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=heart_fibroblast')}>{cross.sources.heart_single_cell_aging.fibroblast_genes} fibroblasts</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} vascular</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=heart_atac')}>{cross.sources.heart_single_cell_aging.snatac_motif} snATAC motifs</a>.
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>Read 2024 human heart single-nucleus RNA + ATAC aging atlas</strong>
+                  <span>{cross.sources.heart_single_cell_aging.genes} genes</span>
+                </summary>
+                <div className="organ-study-body">
+                  <a href={sitePath('targets/?organ_sc=heart_cardiomyocyte')}>{cross.sources.heart_single_cell_aging.cardiomyocyte_genes} cardiomyocytes</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=heart_fibroblast')}>{cross.sources.heart_single_cell_aging.fibroblast_genes} fibroblasts</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} vascular</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=heart_atac')}>{cross.sources.heart_single_cell_aging.snatac_motif} snATAC motifs</a>.
+                </div>
+              </details>
             )}
 
             {activeOrgan.key === 'adipose' && cross?.sources?.adipose_single_cell_aging && (
-              <div className="organ-strip">
-                <strong>Whytock 2024 human white adipose single-nucleus aging atlas (CC BY 4.0):</strong>{' '}
-                {cross.sources.adipose_single_cell_aging.genes} HALO genes ({cross.sources.adipose_single_cell_aging.whr_correlated} WHR-correlated; 97.9% missed by GTEx bulk Adipose):{' '}
-                <a href={sitePath('targets/?organ_sc=adipose_preadipocyte')}>{cross.sources.adipose_single_cell_aging.preadipocyte_genes} pre-adipocytes</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=adipose_mature')}>{cross.sources.adipose_single_cell_aging.adipocyte_genes} mature adipocytes</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=adipose_stem')}>{cross.sources.adipose_single_cell_aging.stem_genes} stem</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} vascular</a>.
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>Whytock 2024 human white adipose single-nucleus aging atlas</strong>
+                  <span>{cross.sources.adipose_single_cell_aging.genes} genes</span>
+                </summary>
+                <div className="organ-study-body">
+                  <a href={sitePath('targets/?organ_sc=adipose_preadipocyte')}>{cross.sources.adipose_single_cell_aging.preadipocyte_genes} pre-adipocytes</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=adipose_mature')}>{cross.sources.adipose_single_cell_aging.adipocyte_genes} mature adipocytes</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=adipose_stem')}>{cross.sources.adipose_single_cell_aging.stem_genes} stem</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} vascular</a>.
+                </div>
+              </details>
             )}
 
             {activeOrgan.key === 'skin' && cross?.sources?.skin_single_cell_aging && (
-              <div className="organ-strip">
-                <strong>Sole-Boldo 2020 human dermal fibroblast single-cell aging atlas (CC BY 4.0):</strong>{' '}
-                {cross.sources.skin_single_cell_aging.genes} HALO genes ({cross.sources.skin_single_cell_aging.bonferroni_sig} Bonferroni p_val_adj &lt; 0.05; 94.9% missed by GTEx bulk Skin):{' '}
-                <a href={sitePath('targets/?organ_sc=skin_reticular')}>{cross.sources.skin_single_cell_aging.reticular_genes} secretory-reticular</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=skin_proinf')}>{cross.sources.skin_single_cell_aging.proinf_genes} pro-inflammatory</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=skin_papillary')}>{cross.sources.skin_single_cell_aging.papillary_genes} secretory-papillary</a>,{' '}
-                <a href={sitePath('targets/?organ_sc=skin_mesenchymal')}>{cross.sources.skin_single_cell_aging.mesenchymal_genes} mesenchymal</a>.
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>Sole-Boldo 2020 human dermal fibroblast single-cell aging atlas</strong>
+                  <span>{cross.sources.skin_single_cell_aging.genes} genes</span>
+                </summary>
+                <div className="organ-study-body">
+                  <a href={sitePath('targets/?organ_sc=skin_reticular')}>{cross.sources.skin_single_cell_aging.reticular_genes} secretory-reticular</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=skin_proinf')}>{cross.sources.skin_single_cell_aging.proinf_genes} pro-inflammatory</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=skin_papillary')}>{cross.sources.skin_single_cell_aging.papillary_genes} secretory-papillary</a>,{' '}
+                  <a href={sitePath('targets/?organ_sc=skin_mesenchymal')}>{cross.sources.skin_single_cell_aging.mesenchymal_genes} mesenchymal</a>.
+                </div>
+              </details>
             )}
 
             {activeOrgan.key === 'vascular' && (cross?.sources?.heart_single_cell_aging || cross?.sources?.adipose_single_cell_aging || cross?.sources?.muscle_single_cell_aging) && (
-              <div className="organ-strip">
-                <strong>Cross-atlas human single-cell vascular aging compartments (CC BY 4.0):</strong>{' '}
-                {cross?.sources?.heart_single_cell_aging && (
-                  <><a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} cardiac endothelium/mural (Read 2024)</a>,{' '}</>
-                )}
-                {cross?.sources?.adipose_single_cell_aging && (
-                  <><a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} adipose vascular (Whytock 2024)</a>,{' '}</>
-                )}
-                {cross?.sources?.muscle_single_cell_aging && (
-                  <a href={sitePath('targets/?muscle_sc=vascular')}>skeletal muscle vascular (Kedlian 2024)</a>
-                )}
-                .
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>Single-cell vascular aging cohorts</strong>
+                  <span>Heart, adipose, and skeletal muscle</span>
+                </summary>
+                <div className="organ-study-body">
+                  {cross?.sources?.heart_single_cell_aging && (
+                    <><a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} cardiac endothelium (Read 2024)</a>,{' '}</>
+                  )}
+                  {cross?.sources?.adipose_single_cell_aging && (
+                    <><a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} adipose vascular (Whytock 2024)</a>,{' '}</>
+                  )}
+                  {cross?.sources?.muscle_single_cell_aging && (
+                    <a href={sitePath('targets/?muscle_sc=vascular')}>skeletal muscle vascular (Kedlian 2024)</a>
+                  )}
+                  .
+                </div>
+              </details>
             )}
 
             {activeOrganSig && (activeOrganSig.up.length > 0 || activeOrganSig.down.length > 0) && (
-              <div className="organ-strip">
-                <strong>GTEx v8 {activeOrgan.label} chronological aging signature (20-29 vs 30-79):</strong>{' '}
-                <span>{activeOrganSig.up.length} up with age</span>
-                {activeOrganSig.up.length > 0 && (
-                  <span>
-                    {' ('}
-                    {(activeOrganSig.late_up.length ? activeOrganSig.late_up : activeOrganSig.up).slice(0, 6).map((sym, i) => {
+              <details className="organ-study">
+                <summary>
+                  <strong>GTEx v8 {activeOrgan.label} chronological aging</strong>
+                  <span>{activeOrganSig.up.length} up, {activeOrganSig.down.length} down with age</span>
+                </summary>
+                <div className="organ-study-body">
+                  <div>
+                    <strong>Up with age ({activeOrganSig.up.length}):</strong>{' '}
+                    {(activeOrganSig.late_up.length ? activeOrganSig.late_up : activeOrganSig.up).slice(0, 8).map((sym, i) => {
                       const gid = symbolToId.get(sym);
                       return <span key={sym}>{i > 0 && ', '}{gid ? <a href={entityPath(gid)}>{sym}</a> : sym}</span>;
                     })}
-                    {activeOrganSig.up.length > 6 ? `, +${activeOrganSig.up.length - 6} more` : ''})
-                  </span>
-                )}
-                {'; '}
-                <span>{activeOrganSig.down.length} down with age</span>
-                {activeOrganSig.down.length > 0 && (
-                  <span>
-                    {' ('}
-                    {(activeOrganSig.late_down.length ? activeOrganSig.late_down : activeOrganSig.down).slice(0, 6).map((sym, i) => {
+                    {activeOrganSig.up.length > 8 ? `, +${activeOrganSig.up.length - 8} more` : ''}
+                  </div>
+                  <div>
+                    <strong>Down with age ({activeOrganSig.down.length}):</strong>{' '}
+                    {(activeOrganSig.late_down.length ? activeOrganSig.late_down : activeOrganSig.down).slice(0, 8).map((sym, i) => {
                       const gid = symbolToId.get(sym);
                       return <span key={sym}>{i > 0 && ', '}{gid ? <a href={entityPath(gid)}>{sym}</a> : sym}</span>;
                     })}
-                    {activeOrganSig.down.length > 6 ? `, +${activeOrganSig.down.length - 6} more` : ''})
-                  </span>
-                )}
-                .
-              </div>
+                    {activeOrganSig.down.length > 8 ? `, +${activeOrganSig.down.length - 8} more` : ''}
+                  </div>
+                </div>
+              </details>
             )}
 
             {activeOrgan.key === 'muscle' && cross?.sources?.muscle_single_cell_aging && (
-              <div className="organ-strip">
-                <strong>Kedlian 2024 human skeletal muscle single-cell aging atlas:</strong>{' '}
-                {cross.sources.muscle_single_cell_aging.genes} HALO genes ({cross.sources.muscle_single_cell_aging.sc_genes} scRNA, {cross.sources.muscle_single_cell_aging.sn_genes} snRNA):{' '}
-                <a href={sitePath('targets/?muscle_sc=musc')}>{cross.sources.muscle_single_cell_aging.musc_genes} MuSC stem cells</a>,{' '}
-                <a href={sitePath('targets/?muscle_sc=myofibers')}>{cross.sources.muscle_single_cell_aging.myofiber_genes} myofibers</a>,{' '}
-                <a href={sitePath('targets/?muscle_sc=nmj')}>{cross.sources.muscle_single_cell_aging.nmj_genes} NMJ/MTJ/Schwann</a>.
-              </div>
+              <details className="organ-study">
+                <summary>
+                  <strong>Kedlian 2024 human skeletal muscle single-cell atlas</strong>
+                  <span>{cross.sources.muscle_single_cell_aging.genes} genes</span>
+                </summary>
+                <div className="organ-study-body">
+                  <a href={sitePath('targets/?muscle_sc=musc')}>{cross.sources.muscle_single_cell_aging.musc_genes} MuSC stem cells</a>,{' '}
+                  <a href={sitePath('targets/?muscle_sc=myofibers')}>{cross.sources.muscle_single_cell_aging.myofiber_genes} myofibers</a>,{' '}
+                  <a href={sitePath('targets/?muscle_sc=nmj')}>{cross.sources.muscle_single_cell_aging.nmj_genes} NMJ/MTJ/Schwann</a>.
+                </div>
+              </details>
             )}
             </div>
 
@@ -1320,12 +1352,17 @@ export default function OrganAgingWorkbench() {
                             <small>Net {row.total_organ_net >= 0 ? `+${row.total_organ_net}` : row.total_organ_net}</small>
                           </td>
                           <td>
-                            <div className="org-heatmap">
+                            <div className="org-heatmap" aria-label="10-organ aging shift heatmap">
                               {BALANCE_ORGANS.map(o => {
                                 const v = row.organ_scores[o];
                                 return (
-                                  <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
-                                    {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
+                                  <span
+                                    key={o}
+                                    className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`}
+                                    title={`${o}: ${v > 0 ? `+${v} (reverses aging)` : v < 0 ? `${v} (aggravates aging)` : '0 (neutral)'}`}
+                                  >
+                                    <i>{ORGAN_SHORT[o]}</i>
+                                    {v > 0 ? `+${v}` : v}
                                   </span>
                                 );
                               })}
@@ -1336,25 +1373,20 @@ export default function OrganAgingWorkbench() {
                               {row.safety_risk === 'low' ? 'Low risk' : row.safety_risk === 'moderate' ? 'Caution' : 'High risk'}
                             </span>
                             <small>
-                              SASP net {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
-                              {row.senolytic?.senolytic_class === 'peer_reviewed_senolytic'
-                                ? '; Peer-reviewed senolytic'
-                                : row.senolytic?.senolytic_class === 'patent_claim_senolytic'
-                                  ? '; Patent-claim senolytic'
-                                  : ''}
-                              {row.bbb
-                                ? `; ${row.bbb.bbb_class}${row.bbb.logbb != null ? ` (logBB ${row.bbb.logbb.toFixed(2)})` : ''}${row.bbb.bbb_class === 'BBB-' && row.reverses_organs.includes('brain') ? ' [brain access barrier]' : row.bbb.bbb_class === 'BBB-' && row.aggravates_organs.includes('brain') ? ' [CNS-sparing]' : ''}`
-                                : ''}
+                              SASP {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
+                              {row.bbb ? ` | ${row.bbb.bbb_class}` : ''}
+                              {row.senolytic?.senolytic_class === 'peer_reviewed_senolytic' ? ' | Senolytic' : ''}
                               {row.exercise_concordance?.flag === 'exercise_mimetic'
-                                ? `; Exercise mimetic (TR ${row.exercise_concordance.tr_net >= 0 ? `+${row.exercise_concordance.tr_net}` : row.exercise_concordance.tr_net})`
+                                ? ' | Exercise mimetic'
                                 : row.exercise_concordance?.flag === 'disuse_mimetic'
-                                  ? `; Mimics inactivity (IN ${row.exercise_concordance.in_net})`
+                                  ? ' | Disuse mimetic'
                                   : ''}
-                              {row.pv && row.pv.faers_total_signals > 0
-                                ? `; FAERS (${row.pv.faers_total_signals}): ${row.pv.top_faers_events.slice(0, 2).map(e => e.name).join(', ')}`
-                                : ''}
                             </small>
-                            {row.safety_flags.length > 0 && <small>{row.safety_flags[0]}</small>}
+                            {row.safety_flags.length > 0 ? (
+                              <small>{row.safety_flags[0]}</small>
+                            ) : row.pv && row.pv.faers_total_signals > 0 ? (
+                              <small>FAERS ({row.pv.faers_total_signals} signals)</small>
+                            ) : null}
                           </td>
                           <td>
                             <button
@@ -1493,83 +1525,89 @@ export default function OrganAgingWorkbench() {
       {tab === 'cases' && (
         <section aria-label="Translational case studies" className="cases-grid">
           <article className="case-card">
-            <span className="case-kicker">Case study 1: Single-cell toxicity trap</span>
+            <span className="case-kicker">Case 1: Single-cell toxicity</span>
             <h3>Why Navitoclax (BCL2L1) triggers human thrombocytopenia</h3>
-            <p>
-              BCL-xL (<code>BCL2L1</code>) is one of the most cited senolytic targets, yet clinical trials with navitoclax hit dose-limiting platelet toxicity. HALO flags this immediately from Human Protein Atlas 26.0 single-cell expression (<code>BCL2L1</code> at {caseStats.bclPlatelet.toFixed(1)} nCPM in human platelets) and catches the stacked platelet overlap when paired with dasatinib (<code>SRC</code> 107.7 nCPM).
-            </p>
+            <ul className="case-points">
+              <li><strong>Trap:</strong> Navitoclax targets <code>BCL2L1</code>, which peaks at {caseStats.bclPlatelet.toFixed(1)} nCPM in human platelets (HPA 26.0).</li>
+              <li><strong>Stack risk:</strong> Pairing with dasatinib adds <code>SRC</code> platelet overlap (107.7 nCPM).</li>
+            </ul>
             <div className="case-actions">
               <a href={sitePath('entity/?id=gene%3Abcl2l1#risk-check')}>Open BCL2L1 risk check</a>
-              <a href={sitePath('cascade/?tab=combo&a=stack%3Ainhibit%3ABCL2%2Cinhibit%3ABCL2L1&b=stack%3Ainhibit%3ASRC%2Cinhibit%3AABL1')}>Audit Navitoclax + Dasatinib stack</a>
+              <a href={sitePath('cascade/?tab=combo&a=stack%3Ainhibit%3ABCL2%2Cinhibit%3ABCL2L1&b=stack%3Ainhibit%3ASRC%2Cinhibit%3AABL1')}>Audit Navitoclax + Dasatinib</a>
             </div>
           </article>
 
           <article className="case-card">
-            <span className="case-kicker">Case study 2: Compartment PD paradox</span>
+            <span className="case-kicker">Case 2: Blood vs. plasma divergence</span>
             <h3>Blood mRNA vs. circulating plasma protein divergence ({caseStats.discordantCount} genes)</h3>
-            <p>
-              Across HALO, {caseStats.discordantCount} human aging genes (including <code>MIF</code> and <code>AKR1B1</code>) age in opposite directions between whole-blood mRNA (Peters 2015, N=14,983) and circulating plasma protein (Oh 2023, N=3,774). Using whole-blood RNA as a clinical pharmacodynamic proxy for these targets flips the aging direction.
-            </p>
+            <ul className="case-points">
+              <li><strong>Trap:</strong> {caseStats.discordantCount} aging genes (including <code>MIF</code> and <code>AKR1B1</code>) move in opposite directions in whole-blood mRNA vs. circulating plasma protein.</li>
+              <li><strong>Takeaway:</strong> Whole-blood RNA can flip the apparent biomarker direction in trials.</li>
+            </ul>
             <div className="case-actions">
               <a href={sitePath('entity/?id=gene%3Amif#risk-check')}>Open MIF risk check</a>
-              <a href={sitePath('targets/?transcriptomics=plasma_discordant')}>View all {caseStats.discordantCount} discordant genes</a>
+              <a href={sitePath('targets/?transcriptomics=plasma_discordant')}>View {caseStats.discordantCount} discordant genes</a>
             </div>
           </article>
 
           <article className="case-card">
-            <span className="case-kicker">Case study 3: Feedback rebound &amp; rescue</span>
+            <span className="case-kicker">Case 3: Feedback rebound</span>
             <h3>mTOR negative feedback loops and orthogonal combination rescue</h3>
-            <p>
-              Inhibiting <code>MTOR</code> reaches broad aging hallmarks but trips 2 negative feedback loops in SIGNOR 4.0 and triggers massive transcriptional remodeling in diploid non-cancer RPE1 CRISPRi ({caseStats.mtorDe.toLocaleString('en-US')} DE genes, only {caseStats.mtorSigConc}/{caseStats.mtorSigTest} 1-hop SIGNOR edges concordant at the mRNA level). Pairing sirolimus with trametinib (MAP2K1/2) or anakinra (IL1R1) tests orthogonal rescue vs. combination safety.
-            </p>
+            <ul className="case-points">
+              <li><strong>Rebound:</strong> Inhibiting <code>MTOR</code> triggers 2 negative feedback loops and {caseStats.mtorDe.toLocaleString('en-US')} DE genes in diploid RPE1 CRISPRi ({caseStats.mtorSigConc}/{caseStats.mtorSigTest} 1-hop edges concordant).</li>
+              <li><strong>Combination test:</strong> Compare sirolimus paired with trametinib (MAP2K1/2) or anakinra (IL1R1).</li>
+            </ul>
             <div className="case-actions">
-              <a href={sitePath('cascade/?tab=combo&a=compound%3Asirolimus&b=compound%3Atrametinib')}>Simulate Sirolimus + Trametinib</a>
-              <a href={sitePath('cascade/?tab=combo&a=compound%3AANAKINRA&b=compound%3Asirolimus')}>Audit Anakinra + Rapamycin</a>
+              <a href={sitePath('cascade/?tab=combo&a=compound%3Asirolimus&b=compound%3Atrametinib')}>Sirolimus + Trametinib</a>
+              <a href={sitePath('cascade/?tab=combo&a=compound%3AANAKINRA&b=compound%3Asirolimus')}>Anakinra + Rapamycin</a>
             </div>
           </article>
 
           <article className="case-card">
-            <span className="case-kicker">Case study 4: Separating hype from human causality</span>
+            <span className="case-kicker">Case 4: Human causality</span>
             <h3>Mouse ITP attrition, UKB cis-pQTLs and CRISPRi SASP screening</h3>
-            <p>
-              Of 54 compounds tested in multi-site NIA ITP mice, {caseStats.itpNonSig} showed no significant lifespan extension. On the human perturbation side, Replogle 2022 CRISPRi shows {caseStats.saspUpCount} aging-gene knockdowns trigger net SenMayo SASP induction, while only {caseStats.saspDownCount} achieve net empirical SASP suppression. Combining UKB-PPP cis-pQTL MR instruments with non-oncology clinical drugs yields {caseStats.cisNonOncCount} high-leverage human targets.
-            </p>
+            <ul className="case-points">
+              <li><strong>Attrition:</strong> {caseStats.itpNonSig} of 54 NIA ITP mouse compounds failed to extend lifespan; only {caseStats.saspDownCount} CRISPRi knockdowns suppress SenMayo SASP (vs. {caseStats.saspUpCount} that raise it).</li>
+              <li><strong>Filter:</strong> Combining UKB cis-pQTL instruments with non-oncology drugs yields {caseStats.cisNonOncCount} high-confidence human targets.</li>
+            </ul>
             <div className="case-actions">
-              <a href={sitePath('targets/?perturbseq=sasp_suppressor')}>View {caseStats.saspDownCount} CRISPRi SASP suppressors</a>
-              <a href={sitePath('targets/?pqtl=cis_pqtl&clinical=non_oncology_approved')}>Non-oncology approved with cis-pQTL</a>
+              <a href={sitePath('targets/?perturbseq=sasp_suppressor')}>View {caseStats.saspDownCount} SASP suppressors</a>
+              <a href={sitePath('targets/?pqtl=cis_pqtl&clinical=non_oncology_approved')}>Non-oncology + cis-pQTL</a>
             </div>
           </article>
 
           <article className="case-card">
-            <span className="case-kicker">Case study 5: Cross-organ trade-offs &amp; pharmacovigilance</span>
+            <span className="case-kicker">Case 5: Cross-organ trade-offs</span>
             <h3>Why 84.7% of aging drugs help one organ while aggravating another</h3>
-            <p>
-              Joining GTEx v8 10-organ chronological aging DEGs with 587 NIH LINCS L1000 human drug signatures reveals that 497 compounds reverse aging in at least one organ while aggravating another (for example, metformin improves adipose, brain, and immune aging while aggravating skeletal muscle and heart; dexamethasone suppresses 11 SenMayo SASP genes while aggravating brain, kidney, and adipose). Pairing cross-organ balancing with Open Targets / FDA FAERS warnings filters out market-withdrawn drugs and shared post-marketing toxicities.
-            </p>
+            <ul className="case-points">
+              <li><strong>Split effects:</strong> 497 of 587 LINCS L1000 drugs reverse aging in at least one GTEx organ while aggravating another.</li>
+              <li><strong>Examples:</strong> Metformin aids adipose, brain, and immune while aggravating muscle/heart; dexamethasone lowers SASP but aggravates brain and kidney.</li>
+            </ul>
             <div className="case-actions">
               <button
                 type="button"
                 className="organ-link-quiet"
                 onClick={() => { setBalanceView('audit'); setBalanceAnchor('dexamethasone'); setTab('balance'); syncUrl('balance', selectedOrgan, 'dexamethasone', 'audit'); }}
               >
-                Balance Dexamethasone trade-offs
+                Balance Dexamethasone
               </button>
               <button
                 type="button"
                 className="organ-link-quiet"
                 onClick={() => { setBalanceView('audit'); setBalanceAnchor('metformin'); setTab('balance'); syncUrl('balance', selectedOrgan, 'metformin', 'audit'); }}
               >
-                Inspect Metformin muscle trade-offs
+                Inspect Metformin
               </button>
             </div>
           </article>
 
           <article className="case-card">
-            <span className="case-kicker">Case study 6: Human exercise vs. longevity drug disuse risk</span>
+            <span className="case-kicker">Case 6: Exercise vs. disuse</span>
             <h3>Why mTOR, PI3K and IGF1R inhibitors mimic human skeletal-muscle inactivity</h3>
-            <p>
-              Cross-referencing 587 NIH LINCS L1000 drugs against the MetaMEx meta-analysis of 66 human skeletal-muscle clinical trials (Pillon et al., Nature Communications 2020) shows that flagship nutrient-sensing inhibitors including rapamycin (IN -5), everolimus (IN -6), temsirolimus (IN -8), LY-294002 (IN -8), and BMS-754807 (IN -10) shift aging genes in the same direction as human bed-rest inactivity. Conversely, resistance-training mimetics and anti-inactivity compounds such as resveratrol (TR +17, IN +5), fisetin (TR +15, IN +4), SB 203580 (TR +16, IN +8), and gemfibrozil (TR +10, IN +8) oppose disuse transcription and highlight why sarcopenia monitoring and exercise co-interventions matter in human longevity trials.
-            </p>
+            <ul className="case-points">
+              <li><strong>Disuse shift:</strong> Rapamycin, everolimus, and PI3K/IGF1R inhibitors shift muscle genes in the same direction as human bed rest (MetaMEx, 66 trials).</li>
+              <li><strong>Counter-signal:</strong> Resistance-training mimetics like resveratrol, fisetin, and gemfibrozil oppose disuse profiles.</li>
+            </ul>
             <div className="case-actions">
               <button
                 type="button"
@@ -1578,16 +1616,17 @@ export default function OrganAgingWorkbench() {
               >
                 Filter {balanceResult?.summary.exercise_mimetics ?? 107} exercise mimetics
               </button>
-              <a href={sitePath('cascade/?compound=rapamycin')}>Inspect Rapamycin muscle check</a>
+              <a href={sitePath('cascade/?compound=rapamycin')}>Inspect Rapamycin</a>
             </div>
           </article>
 
           <article className="case-card">
-            <span className="case-kicker">Case study 7: Blood-brain barrier access trap (B3DB)</span>
+            <span className="case-kicker">Case 7: Blood-brain barrier</span>
             <h3>Why half of apparent brain-reversing drugs cannot enter the human brain</h3>
-            <p>
-              Crossing HALO&apos;s 587 NIH LINCS L1000 drug profiles against experimental blood-brain barrier permeability from B3DB (Meng et al., Scientific Data 2021, CC0 1.0) shows that 50.0% (13 of 26) of compounds predicted to reverse GTEx v8 brain aging mRNA are <code>BBB-</code> (peripherally restricted, including rosuvastatin, pioglitazone, saxagliptin, and bezafibrate). Conversely, 46.7% (7 of 15) of brain-aggravating drugs are CNS-sparing <code>BBB-</code> (including rapamycin/sirolimus, trametinib, dasatinib, and quercetin), while <code>BBB+</code> dexamethasone (<code>logBB -0.15</code>) combines brain access with brain aging aggravation.
-            </p>
+            <ul className="case-points">
+              <li><strong>Access barrier:</strong> 13 of 26 brain-reversing drugs are <code>BBB-</code> in B3DB (rosuvastatin, pioglitazone, saxagliptin).</li>
+              <li><strong>CNS-sparing:</strong> 7 of 15 brain-aggravating drugs are also <code>BBB-</code> (rapamycin, trametinib, dasatinib), sparing the brain.</li>
+            </ul>
             <div className="case-actions">
               <button
                 type="button"
@@ -1619,14 +1658,15 @@ export default function OrganAgingWorkbench() {
           </article>
 
           <article className="case-card">
-            <span className="case-kicker">Case study 8: Age 44/60 waves, immune clocks &amp; centenarians</span>
+            <span className="case-kicker">Case 8: Timing &amp; centenarians</span>
             <h3>Intervention timing and extreme-longevity resilience in real humans</h3>
-            <p>
-              Integrating three primary human cohorts clarifies <em>when</em> and <em>which</em> targets matter: Shen et al. (2024 Nature Aging) maps 668 HALO genes across nonlinear Age ~44 (Crest 1, e.g. <code>TLR2</code>) and Age ~60 (Crest 2, e.g. <code>MTOR</code>, <code>BCL2L1</code>) waves; Li et al. (2025 Nature Aging) shows 21 of 55 multi-lineage immune clock genes flip direction across immune cell types (including Tier-1 candidate <code>MIF</code>: B +1.96 vs. MONO -1.03); and SWISS100 (Delhaes et al., Aging Cell 2026) identifies 22 plasma proteins youth-preserved in 100+y centenarians (including <code>IL1A</code>, <code>IL1RN</code>, and <code>DPP4</code>) vs. 39 universal chronological aging markers (<code>GDF15</code>, <code>IL6</code>, <code>PLA2G2A</code>).
-            </p>
+            <ul className="case-points">
+              <li><strong>Aging waves:</strong> 668 HALO genes shift at nonlinear age ~44 (<code>TLR2</code>) and ~60 (<code>MTOR</code>, <code>BCL2L1</code>) crests (Shen 2024).</li>
+              <li><strong>Centenarians:</strong> 22 plasma proteins stay youth-preserved at 100+ years (<code>IL1A</code>, <code>IL1RN</code>, <code>DPP4</code>; SWISS100), while 21 immune clock genes flip by lineage.</li>
+            </ul>
             <div className="case-actions">
-              <a href={sitePath('targets/?centenarian=youth_preserved')}>View 22 centenarian youth-preserved targets</a>
-              <a href={sitePath('targets/?sc_immune=divergent')}>View 21 lineage-divergent immune genes</a>
+              <a href={sitePath('targets/?centenarian=youth_preserved')}>22 centenarian targets</a>
+              <a href={sitePath('targets/?sc_immune=divergent')}>21 immune clock genes</a>
               <a href={sitePath('entity/?id=gene%3Ail1a#risk-check')}>Open IL1A risk check</a>
             </div>
           </article>

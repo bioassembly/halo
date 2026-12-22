@@ -8,31 +8,34 @@ import EntityIsland from '../components/EntityIsland.tsx';
 </BaseLayout>
 
 <style>
-  .entity-page :global(.entity-header) { padding: 4px 0 16px; border-bottom: 1px solid var(--line); }
-  .entity-page :global(.entity-title-row) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
-  .entity-page :global(.entity-title-row h1) { margin: 0; font-size: 1.75rem; }
-  .entity-page :global(.entity-subtitle) { margin: 4px 0 0; color: var(--subtle); font-size: .94rem; }
+  .entity-page :global(.entity-header) { padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+  .entity-page :global(.entity-title-row) { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 18px; }
+  .entity-page :global(.entity-title-row h1) { margin: 0; font-size: 1.75rem; line-height: 1.15; }
+  .entity-page :global(.entity-subtitle) { margin: 3px 0 0; color: var(--subtle); font-size: .92rem; }
+  .entity-page :global(.entity-head-btns) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .entity-page :global(.entity-head-btns button) { padding: 5px 11px; font-size: .83rem; min-height: 32px; }
   .entity-page :global(.entity-badges) {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px;
-    margin: 12px 0 0; padding: 9px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    font-size: .85rem; color: var(--subtle);
+    margin: 12px 0 0; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: .84rem; color: var(--subtle);
   }
   .entity-page :global(.e-badge) { display: inline-flex; align-items: center; color: var(--ink); font-weight: 500; }
   .entity-page :global(.e-badge.approved) { color: #166534; font-weight: 600; }
   .entity-page :global(.e-badge.clinical) { color: var(--link); font-weight: 600; }
   .entity-page :global(.e-badge.caution) { color: #9a3412; font-weight: 600; }
   .entity-page :global(.e-badge.model) { color: var(--subtle); }
-  .entity-page :global(.entity-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; font-size: .86rem; }
-  .entity-page :global(.entity-actions button) { padding: 5px 11px; font-size: .84rem; min-height: 32px; }
-  .entity-page :global(.entity-secondary-links) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 8px 0 0; font-size: .84rem; color: var(--subtle); }
-  .entity-page :global(.entity-meta-row) { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 0; font-size: .84rem; }
-  .entity-page :global(.entity-meta-row details) { margin: 0; }
-  .entity-page :global(.entity-meta-row summary) { cursor: pointer; color: var(--subtle); font-weight: 500; }
-  .entity-page :global(.entity-meta-row summary:hover) { color: var(--ink); }
-  .entity-page :global(.entity-id-dl) { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 4px; font-size: .84rem; }
+  .entity-page :global(.entity-nav-strip) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+    margin: 10px 0 0; font-size: .81rem; color: var(--subtle);
+  }
+  .entity-page :global(.entity-nav-strip a) { font-weight: 500; }
+  .entity-page :global(.entity-nav-strip details) { margin: 0; }
+  .entity-page :global(.entity-nav-strip summary) { cursor: pointer; color: var(--subtle); font-weight: 500; }
+  .entity-page :global(.entity-nav-strip summary:hover) { color: var(--ink); }
+  .entity-page :global(.entity-id-dl) { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 4px; font-size: .83rem; }
   .entity-page :global(.entity-id-dl > div) { display: flex; gap: 6px; }
   .entity-page :global(.entity-id-dl dt) { color: var(--subtle); font-weight: 600; }
-  .entity-page :global(.entity-id-dl dd) { margin: 0; }
+  .entity-page :global(.entity-id-dl dd) { margin: 0; color: var(--ink); }
   .entity-page :global(.overview-grid) {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0 24px;
   }

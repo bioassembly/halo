@@ -953,7 +953,7 @@ export default function TargetWorkbench() {
         aria-selected={viewMode === 'frontier'}
         onClick={() => switchView('frontier')}
       >
-        Discovery frontier: solve aging
+        Discovery frontier
       </button>
     </div>
 
@@ -1026,7 +1026,7 @@ export default function TargetWorkbench() {
                         <span className={`td-stress-pill td-stress-${r.verdict}`}>
                           {r.verdict === 'ready' ? 'Ready' : r.verdict === 'caution' ? 'Caution' : 'High risk'}
                         </span>
-                        <small>{r.risk_counts.fail}F / {r.risk_counts.caution}C / {r.risk_counts.pass}P</small>
+                        <small>{r.risk_counts.fail} {r.risk_counts.fail === 1 ? 'fail' : 'fails'}, {r.risk_counts.caution} {r.risk_counts.caution === 1 ? 'caution' : 'cautions'}</small>
                       </td>
                       <td>
                         <strong>{r.evidence_count}/12</strong>
@@ -1081,7 +1081,7 @@ export default function TargetWorkbench() {
                         <span className={`td-stress-pill td-stress-${r.verdict}`}>
                           {r.verdict === 'ready' ? 'Ready' : r.verdict === 'caution' ? 'Caution' : 'High risk'}
                         </span>
-                        <small>{r.risk_counts.fail}F / {r.risk_counts.caution}C / {r.risk_counts.pass}P</small>
+                        <small>{r.risk_counts.fail} {r.risk_counts.fail === 1 ? 'fail' : 'fails'}, {r.risk_counts.caution} {r.risk_counts.caution === 1 ? 'caution' : 'cautions'}</small>
                       </td>
                       <td>
                         <strong>{r.evidence_count}/12</strong>
@@ -1672,8 +1672,8 @@ export default function TargetWorkbench() {
           </div>
           <div className="gd-body">
             <div className="sl-actions">
-              <a className="sl-primary-link" href={sitePath(`?view=atlas&node=${encodeURIComponent(selectedTarget.id)}`)}>Open on Atlas</a>
-              <a className="sl-link" href={sitePath(`cascade/?gene=${encodeURIComponent(selectedTarget.symbol)}&action=inhibit`)}>Trace signaling</a>
+              <a className="sl-primary-link" href={sitePath(`?view=atlas&node=${encodeURIComponent(selectedTarget.id)}`)}>Atlas</a>
+              <a className="sl-link" href={sitePath(`cascade/?gene=${encodeURIComponent(selectedTarget.symbol)}&action=inhibit`)}>Signaling</a>
               <a className="sl-link" href={entityPath(selectedTarget.id)}>Full records</a>
               <button
                 type="button"
@@ -1685,7 +1685,7 @@ export default function TargetWorkbench() {
               <button type="button" onClick={() => {
                 const doc = buildTargetDossierMarkdown(data, selectedTarget.id);
                 if (doc) downloadText(doc.markdown, 'text/markdown;charset=utf-8', `halo-dossier-${doc.symbol.toLowerCase()}.md`);
-              }}>Dossier (MD)</button>
+              }}>Dossier (.md)</button>
             </div>
 
             {selectedStress && (
@@ -1732,7 +1732,7 @@ export default function TargetWorkbench() {
                     </div>
                   )}
                   <div><dt>DepMap / LOEUF</dt><dd>{selectedTarget.clinical.is_essential === true ? 'Essential' : selectedTarget.clinical.is_essential === false ? 'Non-essential' : 'n/a'}{selectedTarget.clinical.gnomad_loeuf != null ? `, LOEUF ${selectedTarget.clinical.gnomad_loeuf.toFixed(3)}` : ''}</dd></div>
-                  <div><dt>Safety flags</dt><dd>{selectedTarget.clinical.safety_liability_count > 0 ? selectedTarget.clinical.safety_events.join(', ') : 'None recorded'}</dd></div>
+                  <div><dt>Safety flags</dt><dd>{selectedTarget.clinical.safety_liability_count > 0 ? `${selectedTarget.clinical.safety_events.slice(0, 2).join(', ')}${selectedTarget.clinical.safety_events.length > 2 ? ` (+${selectedTarget.clinical.safety_events.length - 2} more)` : ''}` : 'None recorded'}</dd></div>
                   {(selectedTarget.clinical.hq_probes?.length ?? 0) > 0 && (
                     <div><dt>HQ probes</dt><dd>{selectedTarget.clinical.hq_probes!.join(', ')}</dd></div>
                   )}
@@ -1744,8 +1744,8 @@ export default function TargetWorkbench() {
               <h3>Human genetics &amp; diseases</h3>
               <dl className="td-dl">
                 <div><dt>LongevityMap</dt><dd>{selectedTarget.longevitymap ? `${selectedTarget.longevitymap.significant} significant / ${selectedTarget.longevitymap.studies} studies` : 'None'}</dd></div>
-                <div><dt>ClinVar</dt><dd>{selectedTarget.clinical?.clinvar_count ? selectedTarget.clinical.clinvar_diseases.join('; ') : 'None'}</dd></div>
-                <div><dt>Age diseases</dt><dd>{selectedTarget.age_diseases?.length ? selectedTarget.age_diseases.map(d => d.name).join(', ') : 'None'}</dd></div>
+                <div><dt>ClinVar</dt><dd>{selectedTarget.clinical?.clinvar_count ? `${selectedTarget.clinical.clinvar_diseases.slice(0, 2).join('; ')}${selectedTarget.clinical.clinvar_diseases.length > 2 ? ` (+${selectedTarget.clinical.clinvar_diseases.length - 2} more)` : ''}` : 'None'}</dd></div>
+                <div><dt>Age diseases</dt><dd>{selectedTarget.age_diseases?.length ? `${selectedTarget.age_diseases.slice(0, 3).map(d => d.name).join(', ')}${selectedTarget.age_diseases.length > 3 ? ` (+${selectedTarget.age_diseases.length - 3} more)` : ''}` : 'None'}</dd></div>
               </dl>
             </section>
 

@@ -129,8 +129,8 @@ function HallmarkMatrixView({ analysis }: { analysis: CrosstalkAnalysis }) {
   return <section aria-labelledby="matrix-heading">
     <div className="matrix-head">
       <div>
-        <h2 id="matrix-heading">Directed inter-hallmark signaling matrix (rows regulate columns)</h2>
-        <p>Select any cell to inspect the exact SIGNOR 4.0 directed causal edges and BioGRID physical bridges connecting two Reactome aging processes.</p>
+        <h2 id="matrix-heading">Inter-hallmark signaling matrix</h2>
+        <p>Rows regulate columns. Click any cell to inspect directed SIGNOR edges and physical bridges.</p>
       </div>
       <label className="metric-select">Cell metric
         <select value={metric} onChange={e => setMetric(e.target.value as MatrixMetric)}>

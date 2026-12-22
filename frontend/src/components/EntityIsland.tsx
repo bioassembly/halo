@@ -178,14 +178,24 @@ export default function EntityIsland() {
   return <>
     <header className="entity-header">
       <div className="entity-title-row">
-        <h1>{entity.label}</h1>
+        <div>
+          <h1>{entity.label}</h1>
+          {entity.name && <p className="entity-subtitle">{entity.name}</p>}
+        </div>
+        {isGene && (
+          <div className="entity-head-btns">
+            <button
+              type="button"
+              className={pinnedIds.has(entity.id) ? 'pin-btn pinned' : 'pin-btn'}
+              aria-pressed={pinnedIds.has(entity.id)}
+              onClick={() => toggleShortlistGene({ id: entity.id, symbol: entity.label })}
+            >
+              {pinnedIds.has(entity.id) ? 'Pinned' : 'Pin to shortlist'}
+            </button>
+            <button type="button" onClick={downloadDossier}>Download target dossier (MD)</button>
+          </div>
+        )}
       </div>
-      {(entity.name || !!entity.aliases?.length) && (
-        <p className="entity-subtitle">
-          {entity.name}
-          {!!entity.aliases?.length && ` (aliases: ${entity.aliases.join(', ')})`}
-        </p>
-      )}
       {isGene && profile && (
         <div className="entity-badges" aria-label="Gene translational summary">
           <span className="e-badge">{profile.layer_count ?? 0}/10 human layers</span>
@@ -217,50 +227,22 @@ export default function EntityIsland() {
         </div>
       )}
 
-      <div className="entity-actions">
-        {isGene && (
-          <button
-            type="button"
-            className={pinnedIds.has(entity.id) ? 'pin-btn pinned' : 'pin-btn'}
-            aria-pressed={pinnedIds.has(entity.id)}
-            onClick={() => toggleShortlistGene({ id: entity.id, symbol: entity.label })}
-          >
-            {pinnedIds.has(entity.id) ? 'Pinned in shortlist' : 'Pin to shortlist'}
-          </button>
-        )}
-        {isGene && (
-          <button type="button" onClick={downloadDossier}>Download target dossier (MD)</button>
-        )}
-        <a href={sitePath('?node=' + encodeURIComponent(entity.id))}>View {entity.label} in the atlas</a>
-        {isGene && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Trace {entity.label} signaling</a>}
-        {isGene && <a href={genePairPath(entity.label)}>Compare {entity.label} with another gene</a>}
-        {isGene && <a href={sitePath(`targets/?q=${encodeURIComponent(entity.label)}`)}>View in target workbench</a>}
-      </div>
-
-      <div className="entity-secondary-links">
+      <div className="entity-nav-strip">
+        <a href={sitePath('?node=' + encodeURIComponent(entity.id))}>Atlas</a>
+        {isGene && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Signaling</a>}
+        {isGene && <a href={genePairPath(entity.label)}>Compare</a>}
+        {isGene && <a href={sitePath(`targets/?q=${encodeURIComponent(entity.label)}`)}>Targets</a>}
         <GeneReactionLink entrez={entity.ids?.entrez} />
-        {isGene && !!interactions.length && (
-          <button
-            type="button"
-            className="text-btn"
-            onClick={() => {
-              setTab('network');
-              requestAnimationFrame(() => document.getElementById('physical-interactions')?.scrollIntoView({ behavior: 'smooth' }));
-            }}
-          >
-            Physical interactions ({interactions.length} partners)
-          </button>
-        )}
         {pathwayLinks.map(link => <a key={link.url} href={link.url}>View in {link.label}</a>)}
-      </div>
-
-      <div className="entity-meta-row">
         <details>
-          <summary>Identifiers</summary>
+          <summary>Identifiers &amp; aliases</summary>
           <dl className="entity-id-dl">
             {Object.entries({ HALO: entity.id, ...entity.ids }).map(([k, v]) => (
               <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
             ))}
+            {!!entity.aliases?.length && (
+              <div><dt>Aliases</dt><dd>{entity.aliases.join(', ')}</dd></div>
+            )}
           </dl>
         </details>
         {isGene && <PathwayMemberships entrez={entity.ids?.entrez} />}

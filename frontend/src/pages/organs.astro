@@ -9,7 +9,7 @@ import { isPages, sitePath } from '../lib/site';
   description="Compare human aging across 10 organs, audit cross-organ drug trade-offs, separate human Age*Sex plasma dimorphism from mouse ITP cohorts, and explore eight case studies."
 >
   <h1>Organs &amp; sex dimorphism</h1>
-  <p class="organs-lead">Compare aging across 10 human organs, audit cross-organ drug trade-offs, inspect human vs. mouse sex differences, and explore 8 case studies.</p>
+  <p class="organs-lead">Compare aging across 10 human organs, audit drug organ trade-offs, and check sex differences.</p>
   <div class="organs-page"><OrganAgingWorkbench client:load /></div>
   <noscript>
     <p>Enable JavaScript for interactive organ exploration or download <a href={isPages ? sitePath('data/tissue-expression.tsv') : sitePath('api/v1/export/cross-source/tissue-expression.tsv')}>tissue-expression.tsv</a> and <a href={isPages ? sitePath('data/ukb-pqtl-proteomics.tsv') : sitePath('api/v1/export/cross-source/ukb-pqtl-proteomics.tsv')}>ukb-pqtl-proteomics.tsv</a>.</p>
@@ -85,11 +85,20 @@ import { isPages, sitePath } from '../lib/site';
   }
   .organs-page :global(.organ-inline-stats strong) { color: var(--ink); font-weight: 600; }
   .organs-page :global(.organ-strips-group) {
-    margin: 0 0 14px; padding-left: 18px; display: grid; gap: 5px;
-    list-style: disc; font-size: .86rem; color: var(--ink); line-height: 1.5; max-width: 96ch;
+    margin: 0 0 12px; display: grid; gap: 4px;
+    font-size: .84rem; color: var(--ink); max-width: 96ch;
   }
-  .organs-page :global(.organ-strip) {
-    display: list-item; padding: 0; border-bottom: 0;
+  .organs-page :global(.organ-study) {
+    border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 6px 11px;
+  }
+  .organs-page :global(.organ-study > summary) {
+    cursor: pointer; font-weight: 500; color: var(--ink); list-style-position: outside; margin-left: 14px;
+  }
+  .organs-page :global(.organ-study > summary strong) { font-weight: 600; color: var(--ink); }
+  .organs-page :global(.organ-study > summary span) { color: var(--subtle); font-weight: 400; margin-left: 6px; }
+  .organs-page :global(.organ-study-body) {
+    margin: 6px 0 2px 14px; padding-top: 6px; border-top: 1px solid var(--line);
+    color: var(--subtle); line-height: 1.55;
   }
   .organs-page :global(.organ-drugs-box) {
     margin: 12px 0 14px; padding: 8px 0;
@@ -143,21 +152,29 @@ import { isPages, sitePath } from '../lib/site';
     font-size: .78rem; font-weight: 600; color: var(--link);
   }
   .organs-page :global(.case-card h3) { margin: 0; font-size: 1.02rem; color: var(--ink); }
-  .organs-page :global(.case-card p) { margin: 0; font-size: .88rem; color: var(--subtle); line-height: 1.6; }
+  .organs-page :global(.case-card p) { margin: 0; font-size: .88rem; color: var(--subtle); line-height: 1.55; }
+  .organs-page :global(.case-points) {
+    margin: 2px 0 4px; padding-left: 17px; display: grid; gap: 5px;
+    font-size: .86rem; color: var(--subtle); line-height: 1.5;
+  }
+  .organs-page :global(.case-points strong) { color: var(--ink); font-weight: 600; }
   .organs-page :global(.case-actions) {
     display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: auto; padding-top: 8px;
     border-top: 1px solid var(--line); font-size: .84rem; font-weight: 600;
   }
   .organs-page :global(.org-heatmap) {
-    display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 2px;
-    font-variant-numeric: tabular-nums;
+    display: grid; grid-template-columns: repeat(10, minmax(34px, 1fr)); gap: 3px;
+    font-variant-numeric: tabular-nums; max-width: 390px;
   }
   .organs-page :global(.ohm-cell) {
-    display: inline-block; font-size: .77rem; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 3px 2px; border-radius: 4px; border: 1px solid var(--line);
+    font-size: .71rem; line-height: 1.15; font-weight: 600; text-align: center;
   }
-  .organs-page :global(.ohm-pos) { color: #166534; }
-  .organs-page :global(.ohm-neg) { color: #991b1b; }
-  .organs-page :global(.ohm-neu) { color: #94a3b8; font-weight: 400; }
+  .organs-page :global(.ohm-cell i) { font-style: normal; font-size: .64rem; font-weight: 500; opacity: .82; }
+  .organs-page :global(.ohm-pos) { background: #ecfdf5; border-color: #a7f3d0; color: #166534; }
+  .organs-page :global(.ohm-neg) { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .organs-page :global(.ohm-neu) { background: var(--wash); border-color: var(--line); color: #64748b; font-weight: 500; }
   .organs-page :global(.drug-link-btn) {
     padding: 0; border: 0; background: transparent; color: var(--link);
     font: inherit; font-weight: 600; text-align: left; text-decoration: underline;

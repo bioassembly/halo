@@ -3,16 +3,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import GenePairs from '../components/GenePairs';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Compare aging genes | HALO" description="Compare two human aging genes across physical interaction assays, pathway reactions and cellular senescence studies.">
+<BaseLayout title="Compare aging genes | HALO" wide description="Compare two human aging genes across physical interaction assays, pathway reactions and cellular senescence studies.">
   <h1>Compare aging genes</h1>
-  <p>Compare two human genes across BioGRID physical assays, SIGNOR directed causal signaling and multi-hop paths, Reactome reactions, chemical modulators, CellAge cell contexts and GenAge records, or browse cross-source directories below.</p>
+  <p class="compare-lead">Compare any two aging genes across physical interactions, causal signaling, reactions, and drugs.</p>
   <div class="gene-pairs"><GenePairs client:load /></div>
   <noscript><p>Enable JavaScript for the comparison or <a href={isPages ? sitePath('data/study-pairs.json') : sitePath('api/v1/export/study-pairs')}>open the study pair data</a>.</p></noscript>
 </BaseLayout>
 <style>
-  .gene-pairs { max-width: 960px; }
-  .gene-pairs :global(.directory-tabs) { display: flex; flex-wrap: wrap; gap: 4px 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-  .gene-pairs :global(.directory-tabs button) { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 2px; color: var(--subtle); }
+  .compare-lead { margin-top: 0; color: var(--subtle); max-width: 72ch; }
+  .gene-pairs { max-width: 100%; }
+  .gene-pairs :global(.directory-tabs) { display: flex; flex-wrap: wrap; gap: 4px 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .gene-pairs :global(.directory-tabs button) { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 7px 2px; font-size: .83rem; color: var(--subtle); white-space: nowrap; }
   .gene-pairs :global(.directory-tabs button[aria-pressed="true"]) { color: var(--link); border-color: var(--link); font-weight: 600; }
   .gene-pairs :global(.directory-bar) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 10px 0; }
   .gene-pairs :global(.directory-bar p) { margin: 0; }

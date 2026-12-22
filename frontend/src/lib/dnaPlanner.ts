@@ -323,7 +323,7 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
 
   const summaryBits: string[] = [];
   if (progeroid.length > 0) summaryBits.push(progeroid[0]);
-  if ((lm?.significant ?? 0) >= 1) summaryBits.push(`${lm!.significant} LongevityMap study(ies)`);
+  if ((lm?.significant ?? 0) >= 1) summaryBits.push(`${lm!.significant} LongevityMap ${lm!.significant === 1 ? 'study' : 'studies'}`);
   if (tg?.causal_prioritized || tg?.rare_lof_sig === 'bonferroni') summaryBits.push('Causal telomere locus (Codd 2021)');
   if (mtdna) summaryBits.push('UKB mtDNA control');
   if (dna?.is_dna_repair) summaryBits.push('DNA repair crew');
@@ -339,7 +339,7 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
     else if (loeuf != null && loeuf < 0.35) summaryBits.push(`gnomAD LOEUF ${loeuf.toFixed(2)}`);
     else summaryBits.push('GRCh38 coordinates and coding size mapped');
   }
-  const evidenceSummary = summaryBits.slice(0, 3).join('; ');
+  const evidenceSummary = summaryBits.slice(0, 2).join('; ') + (summaryBits.length > 2 ? ` (+${summaryBits.length - 2} more)` : '');
   const aavFitLbl = AAV_FIT_LABELS[aavFit] ?? aavFit;
   const scOrgans = prof.sc_organs ? [...prof.sc_organs] : [];
 

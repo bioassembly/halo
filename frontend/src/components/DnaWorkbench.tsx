@@ -788,9 +788,9 @@ export default function DnaWorkbench() {
                       <tr key={item.profile.id}>
                         <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
                         <td>{item.tr.cell_types.join(', ')} ({item.tr.reprog_direction})</td>
-                        <td>{item.mptr.replaceAll('_', ' ')}</td>
+                        <td>{item.mptr === 'temp_down' ? 'Transient down' : item.mptr === 'temp_up' ? 'Transient up' : 'Persistent'}</td>
                         <td>{item.plan.aav_fit_label}</td>
-                        <td>{item.plan.safety_context.slice(0, 2).join('; ') || '-'}</td>
+                        <td>{item.plan.safety_context.slice(0, 2).join('; ') || 'None'}</td>
                       </tr>
                     ))}
                   </tbody>

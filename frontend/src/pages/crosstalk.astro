@@ -5,12 +5,13 @@ import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout title="Hallmark crosstalk | HALO" wide description="Explore inter-hallmark signaling, signed feedback loops, senescence paradoxes and age-related disease proxies.">
   <h1>Hallmark crosstalk</h1>
-  <p>Inspect directed inter-hallmark signaling, signed feedback loops, senescence paradoxes and 12 age-related diseases.</p>
+  <p class="ct-lead">Explore how aging hallmarks regulate each other, form feedback loops, and link to disease.</p>
   <div class="crosstalk-page"><CrosstalkWorkbench client:load /></div>
   <noscript><p>Enable JavaScript for interactive crosstalk exploration or download <a href={isPages ? sitePath('data/feedback-loops.tsv') : sitePath('api/v1/export/cross-source/feedback-loops.tsv')}>feedback-loops.tsv</a>.</p></noscript>
 </BaseLayout>
 
 <style>
+  .ct-lead { margin-top: 0; color: var(--subtle); max-width: 72ch; }
   .crosstalk-page :global(.ct-tabs) { display: flex; flex-wrap: wrap; gap: 4px 22px; border-bottom: 1px solid var(--line); margin: 12px 0 18px; }
   .crosstalk-page :global(.ct-tabs button) { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 2px; font-size: .92rem; font-weight: 500; color: var(--subtle); }
   .crosstalk-page :global(.ct-tabs button:hover) { color: var(--ink); background: transparent; }

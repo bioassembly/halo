@@ -986,7 +986,9 @@ export default function CascadeWorkbench() {
                 <span className={`loop-tag loop-${loop.loop_type}`}>{loop.loop_type} feedback</span>{' '}
                 {loop.steps.map((s, si) => <span key={`${s.from}-${s.to}`}>
                   {si === 0 && <strong>{s.from}</strong>}
-                  {' '}<em>--[{s.polarity}]--&gt;</em>{' '}
+                  <span className={`pol-inline pol-${s.polarity}`}>
+                    {s.polarity === 'inhibits' ? '⊣ inhibits' : s.polarity === 'activates' ? '→ activates' : `→ ${s.polarity}`}
+                  </span>
                   <strong>{s.to}</strong>
                 </span>)}
                 <small>{loop.steps.flatMap(s => s.pmids).slice(0, 3).map((pmid, pi) => <span key={pmid}>
@@ -1036,7 +1038,10 @@ export default function CascadeWorkbench() {
                 <td>{row.paths.slice(0, 2).map((path, pi) => <div className="path-line" key={pi}>
                   {path.map((s, si) => <span key={`${s.from}-${s.to}`}>
                     {si === 0 && <a href={genePairPath(s.from, s.to)}>{s.from}</a>}
-                    {' '}<span className={`pol-inline pol-${s.polarity}`}>--[{s.polarity}{s.mechanisms[0] ? ', ' + s.mechanisms[0] : ''}{s.residues[0] ? ' ' + s.residues[0] : ''}]--&gt;</span>{' '}
+                    <span className={`pol-inline pol-${s.polarity}`} title={[s.polarity, s.mechanisms[0], s.residues[0]].filter(Boolean).join(', ')}>
+                      {s.polarity === 'inhibits' ? '⊣ inhibits' : s.polarity === 'activates' ? '→ activates' : `→ ${s.polarity}`}
+                      {s.residues[0] ? ` (${s.residues[0]})` : s.mechanisms[0] ? ` (${s.mechanisms[0]})` : ''}
+                    </span>
                     <strong>{s.to}</strong>
                   </span>)}
                   <small>{[...new Set(path.flatMap(s => s.pmids))].slice(0, 3).map((pmid, k) => <span key={pmid}>

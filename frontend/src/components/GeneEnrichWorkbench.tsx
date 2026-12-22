@@ -614,20 +614,9 @@ export default function GeneEnrichWorkbench() {
     </div>
 
     {((tab === 'single' && !result) || (tab === 'signature' && !sigResult)) && (
-      <section className="enrich-guide" aria-label="How gene enrichment works">
-        <h2>How to use Gene enrichment</h2>
-        <ul>
-          <li>
-            <strong>Gene list mode:</strong> Paste an unordered list of human genes (for example from a screen, cluster, or panel) to test which aging hallmarks, human organs, senescence markers, and signaling edges are over-represented against HALO&apos;s 1,060-gene human aging atlas (Fisher exact test with Benjamini-Hochberg FDR).
-          </li>
-          <li>
-            <strong>Up / Down DEG mode:</strong> Upload a differential expression table (DESeq2, edgeR, limma, or Scanpy) or paste Up and Down gene lists to rank clinical drugs predicted to reverse the signature (lowering Up genes and raising Down genes) and compare it against human exercise and OSKM reprogramming cohorts.
-          </li>
-          <li>
-            <strong>Privacy &amp; interpretation:</strong> Everything runs locally in your browser. Results with <code>FDR &lt; 0.05</code> indicate statistically significant enrichment above the aging-atlas background.
-          </li>
-        </ul>
-      </section>
+      <p className="enrich-guide-note">
+        Runs locally in your browser. Paste a gene list for Fisher exact enrichment (FDR &lt; 0.05), or switch to <strong>Up / Down DEG</strong> to rank clinical drugs against a differential expression table.
+      </p>
     )}
 
     {!cross && <p role="status">Loading HALO index...</p>}

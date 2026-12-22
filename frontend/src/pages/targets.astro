@@ -5,7 +5,7 @@ import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout title="Aging targets | HALO" wide description="Filter and compare all 1,060 human aging genes across aging biology, human genetics, clinical drugs, organ expression and mouse knockout models.">
   <h1>Aging targets</h1>
-  <p class="targets-lead">Compare 1,060 human aging genes across senescence biology, human genetics, clinical drugs, organ expression, and safety data.</p>
+  <p class="targets-lead">Filter and compare 1,060 aging genes by clinical drugs, genetics, organs, and safety.</p>
   <div class="targets-page"><TargetWorkbench client:load /></div>
   <noscript><p>Enable JavaScript for interactive filtering or download <a href={isPages ? sitePath('data/target-profiles.tsv') : sitePath('api/v1/export/cross-source/target-profiles.tsv')}>target-profiles.tsv</a>.</p></noscript>
 </BaseLayout>
@@ -70,10 +70,13 @@ import { isPages, sitePath } from '../lib/site';
   .targets-page :global(.td-section) { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .targets-page :global(.td-section:last-child) { border-bottom: 0; }
   .targets-page :global(.td-section h3) { margin: 0 0 8px; font-size: .86rem; font-weight: 600; color: var(--ink); }
-  .targets-page :global(.td-dl) { display: grid; gap: 6px; margin: 0; font-size: .87rem; }
-  .targets-page :global(.td-dl > div) { display: flex; justify-content: space-between; gap: 12px; }
-  .targets-page :global(.td-dl dt) { font-weight: 500; color: var(--subtle); }
-  .targets-page :global(.td-dl dd) { margin: 0; text-align: right; color: var(--ink); font-weight: 500; max-width: 62%; }
+  .targets-page :global(.td-dl) { display: grid; gap: 7px; margin: 0; font-size: .86rem; }
+  .targets-page :global(.td-dl > div) { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+  .targets-page :global(.td-dl dt) { font-weight: 500; color: var(--subtle); flex: 0 0 auto; }
+  .targets-page :global(.td-dl dd) { margin: 0; text-align: right; color: var(--ink); font-weight: 500; max-width: 66%; }
+  .targets-page :global(.sl-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .targets-page :global(.sl-actions a),
+  .targets-page :global(.sl-actions button) { padding: 5px 10px; font-size: .81rem; min-height: 31px; }
   .targets-page :global(.td-stress-bar) {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
     margin: 10px 0 4px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
