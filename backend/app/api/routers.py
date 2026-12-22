@@ -24,6 +24,7 @@ from backend.app.services.cross_source import (
     combination_cascade,
     compare_pair,
     cross_source_tsv,
+    dna_loci_index,
     enrich_bidirectional_signature,
     enrich_gene_set,
     filter_targets,
@@ -505,6 +506,9 @@ def get_dna_planner(
     progeroid_only: bool = False,
     mtdna_only: bool = False,
     somatic_only: bool = False,
+    somatic_tissue: str = "",
+    base_editable_only: bool = False,
+    promoter_cpg_only: bool = False,
     reprogramming_only: bool = False,
     consensus_reset_only: bool = False,
     mammal_evo: str = "",
@@ -523,6 +527,9 @@ def get_dna_planner(
             progeroid_only=progeroid_only,
             mtdna_only=mtdna_only,
             somatic_only=somatic_only,
+            somatic_tissue=somatic_tissue,
+            base_editable_only=base_editable_only,
+            promoter_cpg_only=promoter_cpg_only,
             reprogramming_only=reprogramming_only,
             consensus_reset_only=consensus_reset_only,
             mammal_evo=mammal_evo,
@@ -539,6 +546,29 @@ def get_dna_planner(
             headers={"Content-Disposition": 'attachment; filename="halo-dna-report.md"'},
         )
     return res
+
+
+@dna_rt.get("/loci")
+def get_dna_loci():
+    """Return GRCh38 canonical exon coordinates, ClinVar editability counts, and variant/CpG markers."""
+    return dna_loci_index()
+
+
+@dna_rt.get("/loci/{symbol}")
+def get_dna_locus_for_gene(symbol: str):
+    """Return GRCh38 exon structure, ClinVar/LongevityMap/CpG markers, and pan-tissue somatic clones for one gene."""
+    loci = dna_loci_index()
+    needle = symbol.strip().upper()
+    hit_sym = next((k for k in loci if k.upper() == needle), None)
+    if not hit_sym:
+        raise HTTPException(404, f"No DNA locus found for gene: {symbol}")
+    payload, _ = cached_cross_source(DB)
+    prof = next((p for p in (payload.get("gene_profiles") or {}).values() if p["symbol"].upper() == needle), None)
+    return {
+        "symbol": hit_sym,
+        **loci[hit_sym],
+        "pan_tissue_somatic": (prof or {}).get("pan_tissue_somatic") or [],
+    }
 
 
 @drugs_rt.get("/{compound}")

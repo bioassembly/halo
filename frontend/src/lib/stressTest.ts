@@ -999,8 +999,10 @@ export function computeTargetStressTest(
   }
   const organScNote = oscParts.length ? `${oscParts.join('; ')}.` : null;
   const da = prof.dna_arch;
+  const locSum = prof.dna_locus_summary;
   const mt = prof.mtdna_genetics;
   const stis = prof.somatic_tissue;
+  const panSom = prof.pan_tissue_somatic ?? [];
   const trep = prof.transient_reprogramming;
   const mevo = prof.mammal_evolution;
   const dnaParts: string[] = [];
@@ -1023,11 +1025,26 @@ export function computeTargetStressTest(
       dnaParts.push(`ClinVar progeroid/DNA-instability: ${da.progeroid_syndromes[0]}`);
     }
   }
+  if (locSum && locSum.clinvar_path_total > 0) {
+    dnaParts.push(
+      `ClinVar GRCh38 pathogenic: ${locSum.clinvar_path_total.toLocaleString('en-US')} `
+      + `(${locSum.clinvar_abe} ABE, ${locSum.clinvar_cbe} CBE, ${locSum.clinvar_prime} prime/indel)`,
+    );
+  }
+  if (locSum && locSum.promoter_cpgs > 0) {
+    dnaParts.push(`promoter aging CpGs (+-2 kb TSS): ${locSum.promoter_cpgs}`);
+  }
   if (mt) {
     dnaParts.push(`mtDNA nuclear control (UKB): ${(mt.mtdna_effect || '').replaceAll('_', ' ')}`);
   }
-  if (stis) {
+  if (panSom.length >= 2) {
+    const tLbls = panSom.map(x => (x.tissue_label || x.tissue).split(' (')[0].toLowerCase()).join(', ');
+    dnaParts.push(`pan-tissue normal somatic clones (${panSom.length} tissues: ${tLbls})`);
+  } else if (stis) {
     dnaParts.push(`normal aging stomach somatic mutations (Coorens 2025): ${stis.somatic_mut_count} muts in ${stis.donor_count} donor(s)`);
+  } else if (panSom.length === 1) {
+    const x = panSom[0];
+    dnaParts.push(`normal ${(x.tissue_label || x.tissue).toLowerCase()} somatic selection (${x.study})`);
   }
   if (trep) {
     dnaParts.push(`transient OSKMLN cell reset (Sarkar 2020): ${trep.cell_types.join(', ')} (${trep.reprog_direction})`);

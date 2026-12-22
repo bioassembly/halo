@@ -79,8 +79,8 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 **What it is:** A factual explorer for GRCh38 gene sizes, DNA repair crews, mtDNA genetics, human cell reset, and comparative mammal longevity.
 
 **Four tabs:**
-1. **Genes & AAV size:** Inspect GRCh38 chromosome coordinates, coding DNA size, AAV vector capacity (`<=3.3 kb`, 917 genes), evidence profiles (human variant locus, repair/protective, age-elevated/SASP, constrained/somatic), and safety context across all 1,060 genes, with 1-click Markdown export.
-2. **Damage, repair & mtDNA:** Inspect HALO's 99 Reactome 98 human DNA repair crew genes across 6 aging organs, 35 ClinVar premature-aging/progeroid syndrome genes (`LMNA`, `WRN`, `BLM`, `ERCC6`, `TERT`), somatic mutations in normal aging blood (CHIP) and stomach lining (Coorens 2025), and 65 UK Biobank nuclear genes linked to human mitochondrial DNA (Chong 2022 & Gupta 2023).
+1. **Genes & AAV size:** Inspect GRCh38 chromosome coordinates, interactive SVG Gene-Locus Tracks (canonical RefSeq exons, TSS, ClinVar pathogenic variants colored by ABE/CBE/prime edit chemistry, significant LongevityMap alleles, and GRCh38 Horvath/Bernabeu aging and mortality CpGs), coding DNA size, AAV vector capacity (`<=3.3 kb`, 917 genes), evidence profiles, and safety context across all 1,060 genes, with 1-click SVG and Markdown export.
+2. **Damage, repair & mtDNA:** Inspect HALO's 99 Reactome 98 human DNA repair crew genes across 6 aging organs, 35 ClinVar premature-aging/progeroid syndrome genes (`LMNA`, `WRN`, `BLM`, `ERCC6`, `TERT`), a 6-tissue pan-tissue normal human somatic clonal selection matrix (Blood CHIP/HSCs, Oral epithelium, Esophagus, Stomach lining, Bladder urothelium, and Male germline/sperm across 72 genes and 30 multi-tissue drivers), and 65 UK Biobank nuclear genes linked to human mitochondrial DNA (Chong 2022 & Gupta 2023).
 3. **Cell reset & clocks:** Explore the **27 two-study consensus human cell-reset genes** reproduced across both Sarkar 2020 (non-integrative OSKMLN mRNA in aged human fibroblasts/endothelial cells) and Gill 2022 (OSKM maturation-phase transient reprogramming) alongside DNA methylation mortality CpGs (Bernabeu 2023 / Horvath 2013) and 69 chromatin remodelers.
 4. **Mammals & evolution (non-human comparative):** Compare annual somatic DNA mutation rates across 15 mammals (Cagan 2022: Human 47.1/yr vs. Mouse 796.4/yr) and 146 HALO genes correlated with longevity across 61 mammals (Kowalczyk 2020), separated from human clinical data.
 
@@ -154,7 +154,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 52 data sources in plain English
+## 4. All 55 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -213,6 +213,9 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | Human White Adipose snRNA Aging Atlas (Whytock 2024) | 191 | Older vs Younger snRNA-seq DEGs (p_val_adj < 0.05) across 6 human subcutaneous adipose clusters (114 pre-adipocytes, 75 mature adipocytes, 23 stem, 33 vascular, 7 macrophage; 46 WHR-correlated; 97.9% missed by GTEx bulk Adipose). |
 | Human Skin Fibroblast scRNA Aging Atlas (Sole-Boldo 2020) | 137 | Age-related differential expression across 4 human dermal fibroblast subpopulations (69 secretory-reticular, 57 pro-inflammatory, 56 secretory-papillary, 73 mesenchymal; 83 Bonferroni sig; 94.9% missed by GTEx bulk Skin). |
 | GRCh38 DNA Architecture & AAV Delivery Fit (Ensembl 115 + Reactome 98 + ClinVar) | 1,060 | Exact GRCh38 genomic coordinates, coding DNA size & AAV fit (917 single AAV <=3.3 kb), 99 DNA repair crew, 69 chromatin, 29 telomere, 18 mitochondrial biogenesis, and 35 ClinVar premature-aging/progeroid syndrome genes. |
+| GRCh38 Canonical Exon Loci & ClinVar Edit Chemistry (RefSeq + ClinVar 2026-12) | 1,060 | Canonical GRCh38 exon intervals (avg 12.7 exons/gene), TSS, CDS bounds, and complete per-gene ClinVar >=1-star pathogenic variant editability counts (58,265 variants across 480 genes: 9,042 ABE, 3,266 CBE, 44,327 prime/short-indel, 1,630 structural). |
+| GRCh38 Nucleotide-Level Variants & Aging CpGs (ClinVar + LongevityMap + Bernabeu + Horvath) | 5,156 | Exact GRCh38 locus markers plotted on the interactive Gene-Locus Track: 4,301 ClinVar pathogenic variants, 320 significant LongevityMap alleles, and 535 Horvath/Bernabeu aging and mortality CpGs (163 within +-2 kb gene promoters). |
+| Pan-Tissue Normal Human Somatic Clonal Selection (6 CC BY 4.0 Tissues) | 122 | Somatic clonal expansion across 72 HALO genes and 6 normal aging human tissues: Blood CHIP/HSCs (Kar 2022 + Lawson 2025), Oral epithelium (Lawson 2025), Esophagus (Abby 2023), Stomach (Coorens 2025), Bladder (Calvet 2025), and Male germline/sperm (Neville 2025); 30 multi-tissue drivers led by `ARID1A`, `PPM1D`, `TP53`. |
 | Nuclear Control of Human mtDNA (Chong 2022 & Gupta 2023 UKB) | 65 | UK Biobank nuclear genes controlling human mitochondrial DNA copy number and heteroplasmy (13 GWAS, 50 rare-variant ExWAS led by `SAMHD1` p=2.63e-19, 5 heteroplasmy loci). |
 | Normal Aging Human Stomach Somatic Mutations (Coorens 2025 Nature) | 29 | Somatic driver mutations accumulating in normal aging human gastric epithelium beyond blood CHIP (127 mutations, 10 recurrent multi-donor drivers led by `ARID1A`, `CTNNB1`, `ARID1B`). |
 | Transient Human OSKMLN Cell Reset (Sarkar 2020 Nature Communications) | 128 | Non-integrative mRNA transient reprogramming in aged primary human fibroblasts (59) and endothelial cells (72; 27 consensus genes also confirmed in Gill 2022). |
@@ -270,4 +273,4 @@ halo-aging table human-aging-transcriptomics --limit 10
 
 ### AI agents (`halo-mcp`)
 
-Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 20 read-only JSON-RPC tools (including `halo.dna_planner`, `halo.discovery_frontier`, `halo.stress_test`, `halo.organ_drug_balance`, `halo.optimize_regimen`, `halo.drug_scorecard`, and `halo.compare_drugs`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.
+Point any MCP-compatible agent client at `halo-mcp` (or `.venv/bin/python -m backend.app.services.mcp`). The server exposes 21 read-only JSON-RPC tools (including `halo.dna_planner`, `halo.dna_locus`, `halo.discovery_frontier`, `halo.stress_test`, `halo.organ_drug_balance`, `halo.optimize_regimen`, `halo.drug_scorecard`, and `halo.compare_drugs`) backed by the exact same checksummed files as the website. See [examples/README.md](../examples/README.md) for a working Python MCP client example.

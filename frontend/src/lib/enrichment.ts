@@ -968,6 +968,9 @@ export function computeGeneSetEnrichment(
       ['skin_sc_aging', 'Skin fibroblast scRNA aging (Sole-Boldo 2020)', (p: GeneProfile) => Boolean(p.skin_sc)],
       ['pan_organ_sc_4plus', 'Pan-organ single-cell aging (4+ of 6 organs)', (p: GeneProfile) => (p.sc_organ_count ?? 0) >= 4],
       ['dna_repair_crew', 'Human DNA repair crew (Reactome 98)', (p: GeneProfile) => Boolean(p.dna_arch?.is_dna_repair)],
+      ['clinvar_base_editable', 'ClinVar base-editable aging loci (ABE / CBE GRCh38)', (p: GeneProfile) => ((p.dna_locus_summary?.clinvar_abe ?? 0) + (p.dna_locus_summary?.clinvar_cbe ?? 0)) > 0],
+      ['promoter_aging_cpg', 'Promoter aging / mortality CpG sites (+-2 kb TSS)', (p: GeneProfile) => (p.dna_locus_summary?.promoter_cpgs ?? 0) > 0],
+      ['pan_tissue_somatic_driver', 'Pan-tissue normal human somatic clone drivers (2+ tissues)', (p: GeneProfile) => (p.pan_tissue_somatic?.length ?? 0) >= 2],
       ['mtdna_nuclear_control', 'Nuclear control of mitochondrial DNA (Chong 2022 / Gupta 2023)', (p: GeneProfile) => Boolean(p.mtdna_genetics)],
       ['consensus_cell_reset', 'Consensus human cell reset (Sarkar 2020 + Gill 2022)', (p: GeneProfile) => Boolean(p.transient_reprogramming && p.human_interventions?.mptr_state)],
       ['mammal_longevity_dna', 'Long-lived mammal DNA constraint (Kowalczyk 2020, 61 mammals)', (p: GeneProfile) => ['constrained_long_lived', 'dual_longevity_signal'].includes(p.mammal_evolution?.evolution_class ?? '')],
@@ -1800,6 +1803,21 @@ export function computeMultiOmicEnrichment(
       id: 'dna_repair_crew',
       name: 'Human DNA repair crew (Reactome 98)',
       test: p => Boolean(p.dna_arch?.is_dna_repair),
+    },
+    {
+      id: 'clinvar_base_editable',
+      name: 'ClinVar base-editable aging loci (ABE / CBE GRCh38)',
+      test: p => ((p.dna_locus_summary?.clinvar_abe ?? 0) + (p.dna_locus_summary?.clinvar_cbe ?? 0)) > 0,
+    },
+    {
+      id: 'promoter_aging_cpg',
+      name: 'Promoter aging / mortality CpG sites (+-2 kb TSS)',
+      test: p => (p.dna_locus_summary?.promoter_cpgs ?? 0) > 0,
+    },
+    {
+      id: 'pan_tissue_somatic_driver',
+      name: 'Pan-tissue normal human somatic clone drivers (2+ tissues)',
+      test: p => (p.pan_tissue_somatic?.length ?? 0) >= 2,
     },
     {
       id: 'mtdna_nuclear_control',

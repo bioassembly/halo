@@ -67,6 +67,15 @@ export const DNA_CREW_LABELS: Record<string, string> = {
   mitochondrial_biogenesis: 'Mitochondrial biogenesis',
 };
 
+export const SOMATIC_TISSUE_LABELS: Record<string, string> = {
+  blood: 'Blood (CHIP / HSCs)',
+  oral_epithelium: 'Oral epithelium',
+  esophagus: 'Esophagus',
+  stomach: 'Stomach lining',
+  bladder: 'Bladder urothelium',
+  male_germline: 'Male germline (sperm)',
+};
+
 export interface GeneDnaPlanRow {
   entrez: string;
   id: string;
@@ -97,6 +106,18 @@ export interface GeneDnaPlanRow {
   somatic_stomach_muts: number;
   somatic_stomach_donors: number;
   chip_somatic_carriers: number;
+  somatic_tissues: string[];
+  somatic_pos_tissues: string[];
+  somatic_tissue_count: number;
+  exon_count: number;
+  clinvar_path_total: number;
+  clinvar_abe: number;
+  clinvar_cbe: number;
+  clinvar_prime: number;
+  clinvar_structural: number;
+  longevity_variant_count: number;
+  aging_cpg_count: number;
+  promoter_cpg_count: number;
   sarkar_cell_types: string[];
   sarkar_direction: string | null;
   gill_mptr_state: string | null;
@@ -124,6 +145,11 @@ export interface DnaPlanResult {
     progeroid_genes: number;
     mtdna_genes: number;
     somatic_tissue_genes: number;
+    pan_tissue_somatic_genes: number;
+    multi_tissue_somatic_genes: number;
+    somatic_tissues_profiled: number;
+    base_editable_clinvar_genes: number;
+    promoter_cpg_genes: number;
     consensus_reset_genes: number;
     mammal_evolution_genes: number;
     mammal_somatic_species: number;
@@ -142,6 +168,9 @@ export interface DnaPlanQuery {
   progeroid_only?: boolean;
   mtdna_only?: boolean;
   somatic_only?: boolean;
+  somatic_tissue?: string;
+  base_editable_only?: boolean;
+  promoter_cpg_only?: boolean;
   reprogramming_only?: boolean;
   consensus_reset_only?: boolean;
   mammal_evo?: string;
@@ -154,12 +183,14 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
   const sym = prof.symbol;
   const gid = prof.id;
   const dna = prof.dna_arch ?? null;
+  const locSum = prof.dna_locus_summary ?? null;
   const clin = prof.clinical ?? null;
   const cg = prof.causal_genetics ?? null;
   const lm = prof.longevitymap ?? null;
   const tg = prof.telomere_genetics ?? null;
   const chip = prof.chip ?? null;
   const stis = prof.somatic_tissue ?? null;
+  const panSom = prof.pan_tissue_somatic ?? [];
   const mtdna = prof.mtdna_genetics ?? null;
   const trep = prof.transient_reprogramming ?? null;
   const hiv = prof.human_interventions ?? null;
@@ -187,6 +218,18 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
   const chipCarriers = chip?.somatic_carriers ?? 0;
   const stomachDonors = stis?.donor_count ?? 0;
   const stomachMuts = stis?.somatic_mut_count ?? 0;
+  const somaticTissues = panSom.map((x) => x.tissue).filter(Boolean);
+  const somaticPosTissues = panSom.filter((x) => x.positively_selected).map((x) => x.tissue);
+  const extraPosTissues = somaticPosTissues.filter((t) => t !== 'blood' && t !== 'stomach');
+  const clinvarPathTotal = locSum?.clinvar_path_total ?? 0;
+  const clinvarAbe = locSum?.clinvar_abe ?? 0;
+  const clinvarCbe = locSum?.clinvar_cbe ?? 0;
+  const clinvarPrime = locSum?.clinvar_prime ?? 0;
+  const clinvarStructural = locSum?.clinvar_structural ?? 0;
+  const longevityVariantCount = locSum?.longevity_variants ?? 0;
+  const agingCpgCount = locSum?.aging_cpgs ?? 0;
+  const promoterCpgCount = locSum?.promoter_cpgs ?? 0;
+  const exonCount = locSum?.exon_count ?? 0;
   const progeroid = dna?.progeroid_syndromes ? [...dna.progeroid_syndromes] : [];
   const saspInducer = Boolean(ps && (ps.senmayo_up - ps.senmayo_down) >= 3);
 
@@ -196,13 +239,20 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
   if (loeuf != null && loeuf < 0.35) safetyContext.push(`gnomAD LOEUF ${loeuf.toFixed(2)}`);
   if (chipCarriers > 0) safetyContext.push(`Blood CHIP (${chipCarriers.toLocaleString('en-US')} UKB carriers)`);
   if (stomachDonors >= 2) safetyContext.push(`Stomach somatic (${stomachMuts} muts, ${stomachDonors} donors)`);
+  if (somaticTissues.length >= 2) {
+    const tNames = somaticTissues.map((t) => (SOMATIC_TISSUE_LABELS[t] ?? t).split(' (')[0].toLowerCase()).join(', ');
+    safetyContext.push(`Pan-tissue somatic clones (${somaticTissues.length} tissues: ${tNames})`);
+  } else if (extraPosTissues.length > 0) {
+    const tNames = extraPosTissues.map((t) => (SOMATIC_TISSUE_LABELS[t] ?? t).split(' (')[0].toLowerCase()).join(', ');
+    safetyContext.push(`Normal-tissue positive selection (${tNames})`);
+  }
   if (progeroid.length > 0) safetyContext.push(`ClinVar: ${progeroid[0]}`);
   if (tg?.pleiotropy_flag === 'cancer_lengthening_risk') safetyContext.push('Telomere cancer pleiotropy (Codd 2021)');
   else if (tg?.pleiotropy_flag === 'attrition_cad_fibrosis_risk') safetyContext.push('Telomere shortening pleiotropy (Codd 2021)');
   if (saspInducer) safetyContext.push('Perturb-seq SASP increase');
   if ((clin?.safety_liability_count ?? 0) > 0) safetyContext.push(`Open Targets safety flags (${clin!.safety_liability_count})`);
 
-  const highConstraintOrSomatic = isCancer || isEssential || chipCarriers >= 5 || stomachDonors >= 3;
+  const highConstraintOrSomatic = isCancer || isEssential || chipCarriers >= 5 || stomachDonors >= 3 || somaticPosTissues.length >= 2;
   const hasVariantLocus = Boolean(
     (lm?.significant ?? 0) >= 1
     || tg?.causal_prioritized
@@ -257,7 +307,10 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
   if (ep && (ep.mortality_cpgs > 0 || ep.horvath_cpgs.length > 0 || ep.cage_clock_count > 0)) {
     dnaEvidenceTags.push('DNAm clock / mortality');
   }
-  if (chipCarriers > 0 || stomachMuts > 0) dnaEvidenceTags.push('Somatic mutations');
+  if (promoterCpgCount > 0) dnaEvidenceTags.push(`Promoter aging CpGs (${promoterCpgCount})`);
+  if (clinvarAbe + clinvarCbe > 0) dnaEvidenceTags.push(`ClinVar base-editable (${(clinvarAbe + clinvarCbe).toLocaleString('en-US')})`);
+  if (somaticTissues.length >= 2) dnaEvidenceTags.push(`Pan-tissue somatic (${somaticTissues.length} tissues)`);
+  else if (chipCarriers > 0 || stomachMuts > 0 || somaticTissues.length === 1) dnaEvidenceTags.push('Somatic mutations');
   if (mevo) {
     const lbl = mevo.evolution_class === 'constrained_long_lived'
       ? 'Mammal constrained'
@@ -320,6 +373,18 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
     somatic_stomach_muts: stomachMuts,
     somatic_stomach_donors: stomachDonors,
     chip_somatic_carriers: chipCarriers,
+    somatic_tissues: somaticTissues,
+    somatic_pos_tissues: somaticPosTissues,
+    somatic_tissue_count: somaticTissues.length,
+    exon_count: exonCount,
+    clinvar_path_total: clinvarPathTotal,
+    clinvar_abe: clinvarAbe,
+    clinvar_cbe: clinvarCbe,
+    clinvar_prime: clinvarPrime,
+    clinvar_structural: clinvarStructural,
+    longevity_variant_count: longevityVariantCount,
+    aging_cpg_count: agingCpgCount,
+    promoter_cpg_count: promoterCpgCount,
     sarkar_cell_types: trep?.cell_types ? [...trep.cell_types] : [],
     sarkar_direction: trep?.reprog_direction ?? null,
     gill_mptr_state: hiv?.mptr_state ?? null,
@@ -341,6 +406,7 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
   const normProfile = (query.profile || '').trim().toLowerCase();
   const normAav = (query.aav_fit || '').trim().toLowerCase();
   const normCrew = (query.dna_crew || '').trim().toLowerCase();
+  const normSom = (query.somatic_tissue || '').trim().toLowerCase();
   const normEvo = (query.mammal_evo || '').trim().toLowerCase();
   const needle = (query.q || '').trim().toLowerCase();
 
@@ -366,7 +432,12 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
     if (normCrew && normCrew !== 'any_repair' && !row.dna_crews.includes(normCrew)) return false;
     if (query.progeroid_only && row.progeroid_syndromes.length === 0) return false;
     if (query.mtdna_only && !row.mtdna_effect && !row.is_mito_biogenesis) return false;
-    if (query.somatic_only && row.somatic_stomach_muts === 0 && row.chip_somatic_carriers === 0) return false;
+    if (query.somatic_only && row.somatic_tissue_count === 0 && row.somatic_stomach_muts === 0 && row.chip_somatic_carriers === 0) return false;
+    if (normSom === 'any' && row.somatic_tissue_count === 0) return false;
+    if (normSom === 'multi_tissue' && row.somatic_tissue_count < 2) return false;
+    if (normSom && normSom !== 'any' && normSom !== 'multi_tissue' && !row.somatic_tissues.includes(normSom)) return false;
+    if (query.base_editable_only && (row.clinvar_abe + row.clinvar_cbe) === 0) return false;
+    if (query.promoter_cpg_only && row.promoter_cpg_count === 0) return false;
     if (query.reprogramming_only && row.sarkar_cell_types.length === 0 && !row.gill_mptr_state) return false;
     if (query.consensus_reset_only && !row.consensus_cell_reset) return false;
     if (normEvo === 'any' && !row.mammal_evolution_class) return false;
@@ -415,6 +486,11 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
       progeroid_genes: allPlans.filter((r) => r.progeroid_syndromes.length > 0).length,
       mtdna_genes: allPlans.filter((r) => Boolean(r.mtdna_effect) || r.is_mito_biogenesis).length,
       somatic_tissue_genes: allPlans.filter((r) => r.somatic_stomach_muts > 0).length,
+      pan_tissue_somatic_genes: allPlans.filter((r) => r.somatic_tissue_count > 0).length,
+      multi_tissue_somatic_genes: allPlans.filter((r) => r.somatic_tissue_count >= 2).length,
+      somatic_tissues_profiled: Object.keys(SOMATIC_TISSUE_LABELS).length,
+      base_editable_clinvar_genes: allPlans.filter((r) => (r.clinvar_abe + r.clinvar_cbe) > 0).length,
+      promoter_cpg_genes: allPlans.filter((r) => r.promoter_cpg_count > 0).length,
       consensus_reset_genes: allPlans.filter((r) => r.consensus_cell_reset).length,
       mammal_evolution_genes: allPlans.filter((r) => Boolean(r.mammal_evolution_class)).length,
       mammal_somatic_species: (cross.mammal_somatic_rates ?? []).length,

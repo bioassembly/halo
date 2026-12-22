@@ -653,6 +653,76 @@ export interface SomaticTissueMutationProfile {
   mutation_types: Record<string, number>;
 }
 
+export interface PanTissueSomaticEntry {
+  tissue: 'blood' | 'oral_epithelium' | 'esophagus' | 'stomach' | 'bladder' | 'male_germline' | string;
+  tissue_label: string;
+  study: string;
+  doi: string;
+  mut_count: number;
+  donor_or_carrier_count: number | null;
+  dnds_omega: number | null;
+  q_value: number | null;
+  positively_selected: boolean;
+  notes: string;
+}
+
+export interface DnaLocusSummary {
+  transcript_id: string;
+  tss_bp: number;
+  exon_count: number;
+  clinvar_path_total: number;
+  clinvar_abe: number;
+  clinvar_cbe: number;
+  clinvar_prime: number;
+  clinvar_structural: number;
+  longevity_variants: number;
+  aging_cpgs: number;
+  promoter_cpgs: number;
+}
+
+export interface DnaLocusSite {
+  type: 'clinvar_pathogenic' | 'longevity_variant' | 'aging_cpg';
+  id: string;
+  rsid: string;
+  pos: number;
+  end: number;
+  ref: string;
+  alt: string;
+  label: string;
+  edit_class:
+    | 'abe_compatible'
+    | 'cbe_compatible'
+    | 'prime_edit_short'
+    | 'structural_large'
+    | 'human_longevity_allele'
+    | 'epigenetic_cpg_hyper'
+    | 'epigenetic_cpg_hypo';
+  region: 'promoter_2kb' | 'cds_exon' | 'exon_or_utr' | 'intron' | 'distal';
+  tier: string;
+  detail: string;
+  source: string;
+  ref_link: string;
+}
+
+export interface GeneDnaLocus {
+  transcript_id: string;
+  chromosome: string;
+  strand: string;
+  tx_start: number;
+  tx_end: number;
+  tss_bp: number;
+  cds_start: number | null;
+  cds_end: number | null;
+  exon_count: number;
+  exons: [number, number][];
+  clinvar_path_total: number;
+  clinvar_abe: number;
+  clinvar_cbe: number;
+  clinvar_prime: number;
+  clinvar_structural: number;
+  sites: DnaLocusSite[];
+}
+
 export interface MammalSomaticRateRow {
   species: string;
   sbs_per_genome_per_year: number;
@@ -801,8 +871,10 @@ export interface GeneProfile {
   sc_organs?: string[];
   sc_organ_count?: number;
   dna_arch?: GeneDnaArchitecture | null;
+  dna_locus_summary?: DnaLocusSummary | null;
   mtdna_genetics?: MtDnaGeneticsProfile | null;
   somatic_tissue?: SomaticTissueMutationProfile | null;
+  pan_tissue_somatic?: PanTissueSomaticEntry[] | null;
   transient_reprogramming?: TransientReprogrammingProfile | null;
   mammal_evolution?: MammalLongevityEvolutionProfile | null;
   layer_count?: number;
@@ -978,6 +1050,9 @@ export interface CrossSourceIndex {
     adipose_single_cell_aging?: { release: string; license: string; genes: number; preadipocyte_genes: number; adipocyte_genes: number; stem_genes: number; vascular_genes: number; macrophage_genes: number; whr_correlated: number };
     skin_single_cell_aging?: { release: string; license: string; genes: number; reticular_genes: number; proinf_genes: number; papillary_genes: number; mesenchymal_genes: number; bonferroni_sig: number };
     gene_dna_architecture?: { release: string; license: string; genes: number; single_aav: number; tight_single_aav: number; dual_aav_or_mrna: number; crispr_only: number; dna_repair: number; chromatin: number; telomere_crew: number; mito_biogenesis: number; progeroid: number };
+    gene_exon_loci?: { release: string; license: string; genes: number; clinvar_genes: number; clinvar_total: number; clinvar_abe: number; clinvar_cbe: number; clinvar_prime: number };
+    dna_variants_and_cpgs?: { release: string; license: string; markers: number; clinvar_markers: number; longevity_markers: number; cpg_markers: number; promoter_cpgs: number };
+    pan_tissue_somatic_clones?: { release: string; license: string; rows: number; genes: number; tissues: number; multi_tissue_genes: number; positively_selected_genes: number };
     mtdna_genetics?: { release: string; license: string; genes: number; chong_gwas: number; chong_exwas: number; gupta_heteroplasmy: number; lof_increases: number; lof_decreases: number };
     somatic_tissue_mutations?: { release: string; license: string; genes: number; total_mutations: number; recurrent_multi_donor: number };
     mammal_somatic_rates?: { release: string; license: string; species: number; human_rate: number | null; mouse_rate: number | null };
@@ -1060,6 +1135,7 @@ async function post<T>(path: string, body: unknown, token?: string): Promise<T> 
 }
 
 let crossSourcePending: Promise<CrossSourceIndex> | undefined;
+let dnaLociPending: Promise<Record<string, GeneDnaLocus>> | undefined;
 
 export const api = {
   health: () => get<{ status: string }>('/healthz'),
@@ -1071,6 +1147,13 @@ export const api = {
       : get<CrossSourceIndex>('/api/v1/export/cross-source')
   ).catch(error => {
     crossSourcePending = undefined;
+    throw error;
+  }),
+  dnaLoci: (): Promise<Record<string, GeneDnaLocus>> => dnaLociPending ??= (
+    isPages ? snapshot.browseData<Record<string, GeneDnaLocus>>('dna-loci.json')
+      : get<Record<string, GeneDnaLocus>>('/api/v1/dna/loci')
+  ).catch(error => {
+    dnaLociPending = undefined;
     throw error;
   }),
   entities: (q = '', type = '', page = 1, size = 100) =>

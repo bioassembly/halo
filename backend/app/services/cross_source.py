@@ -69,8 +69,11 @@ CROSS_SOURCE_TABLES = (
     "adipose-single-cell-aging",
     "skin-single-cell-aging",
     "gene-dna-architecture",
+    "gene-exon-loci",
+    "dna-variants-and-cpgs",
     "mtdna-genetics",
     "somatic-tissue-mutations",
+    "pan-tissue-somatic-clones",
     "mammal-somatic-rates",
     "transient-reprogramming",
     "mammal-longevity-evolution",
@@ -1814,6 +1817,151 @@ def _gene_dna_architecture_data() -> tuple[dict[str, dict], list[dict]]:
 
 
 @lru_cache(maxsize=1)
+def _gene_exon_loci_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load GRCh38 canonical RefSeq exon intervals and ClinVar editability totals."""
+    manifest = source_manifest()
+    meta = manifest.get("gene_exon_loci")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        exons: list[list[int]] = []
+        for pair in (row.get("exons") or "").split(";"):
+            if "-" in pair:
+                a, b = pair.split("-", 1)
+                if a.isdigit() and b.isdigit():
+                    exons.append([int(a), int(b)])
+        by_entrez[ent] = {
+            "symbol": (row.get("gene_symbol") or "").strip(),
+            "transcript_id": (row.get("transcript_id") or "").strip(),
+            "chromosome": (row.get("chromosome") or "").strip(),
+            "strand": (row.get("strand") or "+").strip(),
+            "tx_start": int(row["tx_start"]) if (row.get("tx_start") or "").isdigit() else 0,
+            "tx_end": int(row["tx_end"]) if (row.get("tx_end") or "").isdigit() else 0,
+            "tss_bp": int(row["tss_bp"]) if (row.get("tss_bp") or "").isdigit() else 0,
+            "cds_start": int(row["cds_start"]) if (row.get("cds_start") or "").isdigit() else None,
+            "cds_end": int(row["cds_end"]) if (row.get("cds_end") or "").isdigit() else None,
+            "exon_count": int(row.get("exon_count") or len(exons)),
+            "clinvar_path_total": int(row.get("clinvar_path_total") or 0),
+            "clinvar_abe": int(row.get("clinvar_abe") or 0),
+            "clinvar_cbe": int(row.get("clinvar_cbe") or 0),
+            "clinvar_prime": int(row.get("clinvar_prime") or 0),
+            "clinvar_structural": int(row.get("clinvar_structural") or 0),
+            "exons": exons,
+        }
+    return by_entrez, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _dna_variants_and_cpgs_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load exact GRCh38 ClinVar pathogenic variants, LongevityMap alleles, and aging CpGs."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_variants_and_cpgs")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        by_entrez[ent].append({
+            "type": (row.get("record_type") or "").strip(),
+            "id": (row.get("variant_id") or "").strip(),
+            "rsid": (row.get("rsid") or "").strip(),
+            "pos": int(row["pos_bp"]) if (row.get("pos_bp") or "").isdigit() else 0,
+            "end": int(row["end_bp"]) if (row.get("end_bp") or "").isdigit() else 0,
+            "ref": (row.get("ref_allele") or "").strip(),
+            "alt": (row.get("alt_allele") or "").strip(),
+            "label": (row.get("hgvs_or_label") or "").strip(),
+            "edit_class": (row.get("edit_class") or "").strip(),
+            "region": (row.get("region_class") or "distal").strip(),
+            "tier": (row.get("evidence_tier") or "").strip(),
+            "detail": (row.get("detail") or "").strip(),
+            "source": (row.get("source") or "").strip(),
+            "ref_link": (row.get("pmid_or_doi") or "").strip(),
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
+def _pan_tissue_somatic_clones_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load 6-tissue verified CC BY 4.0 normal aging human somatic clonal selection records."""
+    manifest = source_manifest()
+    meta = manifest.get("pan_tissue_somatic_clones")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        dc_raw = (row.get("donor_or_carrier_count") or "").strip()
+        om_raw = (row.get("dnds_omega") or "").strip()
+        qv_raw = (row.get("q_value") or "").strip()
+        by_entrez[ent].append({
+            "tissue": (row.get("tissue") or "").strip(),
+            "tissue_label": (row.get("tissue_label") or "").strip(),
+            "study": (row.get("study") or "").strip(),
+            "doi": (row.get("doi") or "").strip(),
+            "mut_count": int(row["mut_count"]) if (row.get("mut_count") or "").isdigit() else 0,
+            "donor_or_carrier_count": int(dc_raw) if dc_raw.isdigit() else None,
+            "dnds_omega": round(float(om_raw), 2) if om_raw else None,
+            "q_value": float(qv_raw) if qv_raw else None,
+            "positively_selected": row.get("positively_selected") == "1",
+            "notes": (row.get("notes") or "").strip(),
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
+def dna_loci_index() -> dict[str, dict]:
+    """Build compact symbol-keyed GRCh38 exon + variant/CpG map for the interactive DNA locus track."""
+    loci_map, _ = _gene_exon_loci_data()
+    sites_map, _ = _dna_variants_and_cpgs_data()
+    out: dict[str, dict] = {}
+    type_order = {"clinvar_pathogenic": 0, "longevity_variant": 1, "aging_cpg": 2}
+    for ent, loc in loci_map.items():
+        sym = loc["symbol"]
+        if not sym:
+            continue
+        sites = list(sites_map.get(ent) or [])
+        sites.sort(
+            key=lambda s: (
+                0 if (sym == "LMNA" and "c.1824C>T" in s["label"]) else 1,
+                type_order.get(s["type"], 9),
+                0 if s["region"] == "promoter_2kb" else 1,
+                s["pos"],
+                s["id"],
+            )
+        )
+        out[sym] = {
+            "transcript_id": loc["transcript_id"],
+            "chromosome": loc["chromosome"],
+            "strand": loc["strand"],
+            "tx_start": loc["tx_start"],
+            "tx_end": loc["tx_end"],
+            "tss_bp": loc["tss_bp"],
+            "cds_start": loc["cds_start"],
+            "cds_end": loc["cds_end"],
+            "exon_count": loc["exon_count"],
+            "exons": loc["exons"],
+            "clinvar_path_total": loc["clinvar_path_total"],
+            "clinvar_abe": loc["clinvar_abe"],
+            "clinvar_cbe": loc["clinvar_cbe"],
+            "clinvar_prime": loc["clinvar_prime"],
+            "clinvar_structural": loc["clinvar_structural"],
+            "sites": sites,
+        }
+    return out
+
+
+@lru_cache(maxsize=1)
 def _mtdna_genetics_data() -> tuple[dict[str, dict], list[dict]]:
     """Load Chong 2022 eLife & Gupta 2023 Nature (CC BY 4.0) nuclear genetic control of human mtDNA."""
     manifest = source_manifest()
@@ -2684,6 +2832,9 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     adipose_sc_map, adipose_sc_raw = _adipose_single_cell_aging_data()
     skin_sc_map, skin_sc_raw = _skin_single_cell_aging_data()
     dna_arch_map, dna_arch_raw = _gene_dna_architecture_data()
+    exon_loci_map, exon_loci_raw = _gene_exon_loci_data()
+    dna_sites_map, dna_sites_raw = _dna_variants_and_cpgs_data()
+    pan_somatic_map, pan_somatic_raw = _pan_tissue_somatic_clones_data()
     mtdna_map, mtdna_raw = _mtdna_genetics_data()
     somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
     mammal_rates_rows, mammal_rates_raw = _mammal_somatic_rates_data()
@@ -2814,8 +2965,27 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["sc_organs"] = sc_organs
         prof["sc_organ_count"] = len(sc_organs)
         prof["dna_arch"] = dna_arch_map.get(entrez)
+        ex_loc = exon_loci_map.get(entrez)
+        g_sites = dna_sites_map.get(entrez) or []
+        prof["dna_locus_summary"] = (
+            {
+                "transcript_id": ex_loc["transcript_id"],
+                "tss_bp": ex_loc["tss_bp"],
+                "exon_count": ex_loc["exon_count"],
+                "clinvar_path_total": ex_loc["clinvar_path_total"],
+                "clinvar_abe": ex_loc["clinvar_abe"],
+                "clinvar_cbe": ex_loc["clinvar_cbe"],
+                "clinvar_prime": ex_loc["clinvar_prime"],
+                "clinvar_structural": ex_loc["clinvar_structural"],
+                "longevity_variants": sum(1 for s in g_sites if s["type"] == "longevity_variant"),
+                "aging_cpgs": sum(1 for s in g_sites if s["type"] == "aging_cpg"),
+                "promoter_cpgs": sum(1 for s in g_sites if s["type"] == "aging_cpg" and s["region"] == "promoter_2kb"),
+            }
+            if ex_loc else None
+        )
         prof["mtdna_genetics"] = mtdna_map.get(sym_up)
         prof["somatic_tissue"] = somatic_tissue_map.get(sym_up)
+        prof["pan_tissue_somatic"] = pan_somatic_map.get(entrez)
         prof["transient_reprogramming"] = transient_reprog_map.get(sym_up)
         prof["mammal_evolution"] = mammal_evo_map.get(sym_up)
         prof["layer_count"] = layer_count
@@ -3193,6 +3363,34 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "mito_biogenesis": sum(1 for v in dna_arch_map.values() if v["is_mito_biogenesis"]),
                 "progeroid": sum(1 for v in dna_arch_map.values() if v["progeroid_syndromes"]),
             },
+            "gene_exon_loci": {
+                "release": manifest["gene_exon_loci"]["build"],
+                "license": manifest["gene_exon_loci"]["license"],
+                "genes": len(exon_loci_raw),
+                "clinvar_genes": sum(1 for v in exon_loci_map.values() if v["clinvar_path_total"] > 0),
+                "clinvar_total": sum(v["clinvar_path_total"] for v in exon_loci_map.values()),
+                "clinvar_abe": sum(v["clinvar_abe"] for v in exon_loci_map.values()),
+                "clinvar_cbe": sum(v["clinvar_cbe"] for v in exon_loci_map.values()),
+                "clinvar_prime": sum(v["clinvar_prime"] for v in exon_loci_map.values()),
+            },
+            "dna_variants_and_cpgs": {
+                "release": manifest["dna_variants_and_cpgs"]["build"],
+                "license": manifest["dna_variants_and_cpgs"]["license"],
+                "markers": len(dna_sites_raw),
+                "clinvar_markers": sum(1 for r in dna_sites_raw if r["record_type"] == "clinvar_pathogenic"),
+                "longevity_markers": sum(1 for r in dna_sites_raw if r["record_type"] == "longevity_variant"),
+                "cpg_markers": sum(1 for r in dna_sites_raw if r["record_type"] == "aging_cpg"),
+                "promoter_cpgs": sum(1 for r in dna_sites_raw if r["record_type"] == "aging_cpg" and r["region_class"] == "promoter_2kb"),
+            },
+            "pan_tissue_somatic_clones": {
+                "release": manifest["pan_tissue_somatic_clones"]["build"],
+                "license": manifest["pan_tissue_somatic_clones"]["license"],
+                "rows": len(pan_somatic_raw),
+                "genes": len(pan_somatic_map),
+                "tissues": len({r["tissue"] for r in pan_somatic_raw}),
+                "multi_tissue_genes": sum(1 for lst in pan_somatic_map.values() if len(lst) >= 2),
+                "positively_selected_genes": sum(1 for lst in pan_somatic_map.values() if any(x["positively_selected"] for x in lst)),
+            },
             "mtdna_genetics": {
                 "release": manifest["mtdna_genetics"]["build"],
                 "license": manifest["mtdna_genetics"]["license"],
@@ -3252,6 +3450,14 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "progeroid_genes": sum(1 for p in gene_profiles.values() if (p.get("dna_arch") or {}).get("progeroid_syndromes")),
                 "mtdna_genes": len(mtdna_raw),
                 "somatic_stomach_genes": len(somatic_tissue_raw),
+                "pan_tissue_somatic_genes": len(pan_somatic_map),
+                "multi_tissue_somatic_genes": sum(1 for lst in pan_somatic_map.values() if len(lst) >= 2),
+                "base_editable_clinvar_genes": sum(
+                    1 for v in exon_loci_map.values() if (v["clinvar_abe"] + v["clinvar_cbe"]) > 0
+                ),
+                "promoter_cpg_genes": sum(
+                    1 for p in gene_profiles.values() if ((p.get("dna_locus_summary") or {}).get("promoter_cpgs") or 0) > 0
+                ),
                 "consensus_reset_genes": sum(
                     1 for p in gene_profiles.values()
                     if p.get("transient_reprogramming") and (p.get("human_interventions") or {}).get("mptr_state")
@@ -4003,6 +4209,9 @@ def enrich_gene_set(entities: dict, relations: list[dict], terms: list[str]) -> 
         ("skin_sc_aging", "Skin fibroblast scRNA aging (Sole-Boldo 2020)", lambda p: bool(p.get("skin_sc"))),
         ("pan_organ_sc_4plus", "Pan-organ single-cell aging (4+ of 6 organs)", lambda p: (p.get("sc_organ_count") or 0) >= 4),
         ("dna_repair_crew", "Human DNA repair crew (Reactome 98)", lambda p: bool((p.get("dna_arch") or {}).get("is_dna_repair"))),
+        ("clinvar_base_editable", "ClinVar base-editable aging loci (ABE / CBE GRCh38)", lambda p: ((p.get("dna_locus_summary") or {}).get("clinvar_abe") or 0) + ((p.get("dna_locus_summary") or {}).get("clinvar_cbe") or 0) > 0),
+        ("promoter_aging_cpg", "Promoter aging / mortality CpG sites (+-2 kb TSS)", lambda p: ((p.get("dna_locus_summary") or {}).get("promoter_cpgs") or 0) > 0),
+        ("pan_tissue_somatic_driver", "Pan-tissue normal human somatic clone drivers (2+ tissues)", lambda p: len(p.get("pan_tissue_somatic") or []) >= 2),
         ("mtdna_nuclear_control", "Nuclear control of mitochondrial DNA (Chong 2022 / Gupta 2023)", lambda p: bool(p.get("mtdna_genetics"))),
         ("consensus_cell_reset", "Consensus human cell reset (Sarkar 2020 + Gill 2022)", lambda p: bool(p.get("transient_reprogramming") and (p.get("human_interventions") or {}).get("mptr_state"))),
         ("mammal_longevity_dna", "Long-lived mammal DNA constraint (Kowalczyk 2020, 61 mammals)", lambda p: bool((p.get("mammal_evolution") or {}).get("evolution_class") in ("constrained_long_lived", "dual_longevity_signal"))),
@@ -5105,6 +5314,37 @@ def cross_source_tsv(payload: dict, table: str) -> str:
             "strand", "genomic_kb", "biotype", "canonical_transcript", "protein_aa",
             "cds_bp", "aav_fit", "dna_crews", "is_dna_repair", "is_chromatin",
             "is_telomere_crew", "is_mito_biogenesis", "progeroid_syndromes",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "gene-exon-loci":
+        _, raw_rows = _gene_exon_loci_data()
+        cols = [
+            "entrez", "gene_symbol", "transcript_id", "chromosome", "strand",
+            "tx_start", "tx_end", "tss_bp", "cds_start", "cds_end", "exon_count",
+            "clinvar_path_total", "clinvar_abe", "clinvar_cbe", "clinvar_prime",
+            "clinvar_structural", "exons",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-variants-and-cpgs":
+        _, raw_rows = _dna_variants_and_cpgs_data()
+        cols = [
+            "entrez", "gene_symbol", "record_type", "variant_id", "rsid", "chromosome",
+            "pos_bp", "end_bp", "ref_allele", "alt_allele", "hgvs_or_label", "edit_class",
+            "region_class", "evidence_tier", "detail", "source", "pmid_or_doi",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "pan-tissue-somatic-clones":
+        _, raw_rows = _pan_tissue_somatic_clones_data()
+        cols = [
+            "entrez", "gene_symbol", "tissue", "tissue_label", "study", "doi", "license",
+            "mut_count", "donor_or_carrier_count", "dnds_omega", "q_value",
+            "positively_selected", "notes",
         ]
         writer.writerow(cols)
         for r in raw_rows:

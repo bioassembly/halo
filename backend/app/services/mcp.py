@@ -17,6 +17,7 @@ from backend.app.services.cross_source import (
     causal_cascade,
     combination_cascade,
     compare_pair,
+    dna_loci_index,
     enrich_bidirectional_signature,
     enrich_gene_set,
     filter_targets,
@@ -364,7 +365,7 @@ TOOLS = [
     },
     {
         "name": "halo.dna_planner",
-        "description": "Query GRCh38 coordinates, AAV coding-size capacity, DNA repair crews, premature-aging syndromes, nuclear mtDNA genetics, normal-tissue somatic mutations, transient human cell reset, and 61-mammal longevity evolution across all 1,060 HALO human aging genes.",
+        "description": "Query GRCh38 coordinates, AAV coding-size capacity, ClinVar base-editable variants, promoter aging CpGs, DNA repair crews, premature-aging syndromes, nuclear mtDNA genetics, 6-tissue normal human somatic clonal selection, transient human cell reset, and 61-mammal longevity evolution across all 1,060 HALO human aging genes.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -374,11 +375,25 @@ TOOLS = [
                 "progeroid_only": {"type": "boolean", "default": False},
                 "mtdna_only": {"type": "boolean", "default": False},
                 "somatic_only": {"type": "boolean", "default": False},
+                "somatic_tissue": {"type": "string", "enum": ["any", "multi_tissue", "blood", "oral_epithelium", "esophagus", "stomach", "bladder", "male_germline"]},
+                "base_editable_only": {"type": "boolean", "default": False},
+                "promoter_cpg_only": {"type": "boolean", "default": False},
                 "reprogramming_only": {"type": "boolean", "default": False},
                 "consensus_reset_only": {"type": "boolean", "default": False},
                 "mammal_evo": {"type": "string", "enum": ["any", "constrained_long_lived", "accelerated_long_lived", "dual_longevity_signal"]},
                 "q": {"type": "string", "description": "Optional gene symbol, locus, or syndrome search query."},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 30},
+            },
+        },
+    },
+    {
+        "name": "halo.dna_locus",
+        "description": "Retrieve exact GRCh38 canonical exons, TSS, ClinVar pathogenic editability counts (ABE, CBE, prime/indel), nucleotide-level ClinVar/LongevityMap/CpG markers, and 6-tissue normal human somatic clonal selection for one HALO aging gene.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["symbol"],
+            "properties": {
+                "symbol": {"type": "string", "description": "HGNC gene symbol (e.g. LMNA, TP53, FOXO3, ARID1A)."},
             },
         },
     },
@@ -714,12 +729,31 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
             progeroid_only=bool(args.get("progeroid_only", False)),
             mtdna_only=bool(args.get("mtdna_only", False)),
             somatic_only=bool(args.get("somatic_only", False)),
+            somatic_tissue=str(args.get("somatic_tissue", "")),
+            base_editable_only=bool(args.get("base_editable_only", False)),
+            promoter_cpg_only=bool(args.get("promoter_cpg_only", False)),
             reprogramming_only=bool(args.get("reprogramming_only", False)),
             consensus_reset_only=bool(args.get("consensus_reset_only", False)),
             mammal_evo=str(args.get("mammal_evo", "")),
             q=str(args.get("q", "")),
             limit=max(1, min(200, int(args.get("limit", 30)))),
         )
+
+    if name == "halo.dna_locus":
+        sym = str(args.get("symbol", "")).strip()
+        if not sym:
+            raise ValueError("symbol is required")
+        loci = dna_loci_index()
+        hit = next((k for k in loci if k.upper() == sym.upper()), None)
+        if not hit:
+            raise LookupError(f"Unknown HALO gene symbol: {sym}")
+        data, _ = cached_cross_source(DB)
+        prof = next((p for p in (data.get("gene_profiles") or {}).values() if p["symbol"].upper() == hit.upper()), None)
+        return {
+            "symbol": hit,
+            **loci[hit],
+            "pan_tissue_somatic": (prof or {}).get("pan_tissue_somatic") or [],
+        }
 
     if name == "halo.export":
         fmt = str(args.get("format", "json"))

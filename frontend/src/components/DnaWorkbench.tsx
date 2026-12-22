@@ -1,20 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
-import { api, type CrossSourceIndex } from '../lib/api';
+import { api, type CrossSourceIndex, type GeneDnaLocus, type PanTissueSomaticEntry } from '../lib/api';
 import {
   AAV_FIT_LABELS,
   DNA_CREW_LABELS,
   PROFILE_META,
+  SOMATIC_TISSUE_LABELS,
   computeDnaPlan,
   geneDnaBlueprintMarkdown,
   type DnaProfileKey,
   type GeneDnaPlanRow,
 } from '../lib/dnaPlanner';
 import { sitePath } from '../lib/site';
+import DnaLocusTrack from './DnaLocusTrack';
 
 type MainTab = 'planner' | 'damage' | 'reset' | 'nature';
 type DamageView = 'repair' | 'progeria' | 'somatic' | 'mtdna';
 type ResetView = 'consensus' | 'sarkar' | 'bookmarks';
 type NatureFilter = 'all' | 'constrained_long_lived' | 'accelerated_long_lived' | 'dual_longevity_signal' | 'human_overlap';
+type SomaticFilter = 'all' | 'multi' | 'repair' | 'reset';
+
+const SOMATIC_TISSUES: { key: string; short: string; label: string }[] = [
+  { key: 'blood', short: 'Blood', label: 'Blood (CHIP / HSCs)' },
+  { key: 'oral_epithelium', short: 'Oral', label: 'Oral epithelium' },
+  { key: 'esophagus', short: 'Esoph.', label: 'Esophagus' },
+  { key: 'stomach', short: 'Stomach', label: 'Stomach lining' },
+  { key: 'bladder', short: 'Bladder', label: 'Bladder urothelium' },
+  { key: 'male_germline', short: 'Sperm', label: 'Male germline (sperm)' },
+];
 
 const MAIN_TABS: { id: MainTab; label: string }[] = [
   { id: 'planner', label: 'Genes & AAV size' },
@@ -61,6 +73,7 @@ function entityHref(geneId: string, hash = ''): string {
 
 export default function DnaWorkbench() {
   const [cross, setCross] = useState<CrossSourceIndex | null>(null);
+  const [dnaLoci, setDnaLoci] = useState<Record<string, GeneDnaLocus> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<MainTab>(readInitialTab);
 
@@ -69,17 +82,25 @@ export default function DnaWorkbench() {
   const [profileFilter, setProfileFilter] = useState('');
   const [aavFilter, setAavFilter] = useState('');
   const [crewFilter, setCrewFilter] = useState('');
+  const [locusFeatureFilter, setLocusFeatureFilter] = useState('');
   const [page, setPage] = useState(0);
   const [selectedSymbol, setSelectedSymbol] = useState<string>('LMNA');
 
   // Sub-views
   const [damageView, setDamageView] = useState<DamageView>('repair');
+  const [somaticFilter, setSomaticFilter] = useState<SomaticFilter>('all');
+  const [somaticTissueFilter, setSomaticTissueFilter] = useState<string>('');
   const [resetView, setResetView] = useState<ResetView>('consensus');
   const [sarkarFilter, setSarkarFilter] = useState<'all' | 'both' | 'fibroblast' | 'endothelial' | 'rejuv'>('all');
   const [natureFilter, setNatureFilter] = useState<NatureFilter>('all');
 
   useEffect(() => {
-    api.crossSource().then(setCross).catch((e) => setError(String(e)));
+    Promise.all([api.crossSource(), api.dnaLoci().catch(() => null)])
+      .then(([cs, loci]) => {
+        setCross(cs);
+        setDnaLoci(loci);
+      })
+      .catch((e) => setError(String(e)));
   }, []);
 
   const switchTab = (next: MainTab) => {
@@ -99,10 +120,17 @@ export default function DnaWorkbench() {
       profile: profileFilter,
       aav_fit: aavFilter,
       dna_crew: crewFilter,
+      base_editable_only: locusFeatureFilter === 'base_editable',
+      promoter_cpg_only: locusFeatureFilter === 'promoter_cpg',
+      somatic_tissue: locusFeatureFilter === 'somatic_multi'
+        ? 'multi_tissue'
+        : locusFeatureFilter === 'somatic_any'
+          ? 'any'
+          : '',
       q,
       limit: 1060,
     });
-  }, [cross, profileFilter, aavFilter, crewFilter, q]);
+  }, [cross, profileFilter, aavFilter, crewFilter, locusFeatureFilter, q]);
 
   const pageRows = useMemo(() => {
     if (!filteredPlan) return [];
@@ -134,19 +162,28 @@ export default function DnaWorkbench() {
       .sort((a, b) => (b.dna_signal_count - a.dna_signal_count) || a.symbol.localeCompare(b.symbol));
 
     const somatic = profiles
-      .filter((p) => Boolean(p.somatic_tissue) || (p.chip?.somatic_carriers ?? 0) > 0)
-      .map((p) => ({
-        profile: p,
-        plan: bySym.get(p.symbol)!,
-        stomachMuts: p.somatic_tissue?.somatic_mut_count ?? 0,
-        stomachDonors: p.somatic_tissue?.donor_count ?? 0,
-        chipCarriers: p.chip?.somatic_carriers ?? 0,
-        chipVaf: p.chip?.median_vaf ?? null,
-      }))
+      .filter((p) => (p.pan_tissue_somatic?.length ?? 0) > 0 || Boolean(p.somatic_tissue) || (p.chip?.somatic_carriers ?? 0) > 0)
+      .map((p) => {
+        const entries = p.pan_tissue_somatic ?? [];
+        const byTissue: Record<string, PanTissueSomaticEntry> = {};
+        for (const e of entries) byTissue[e.tissue] = e;
+        const posCount = entries.filter((e) => e.positively_selected).length;
+        const plan = bySym.get(p.symbol)!;
+        return {
+          profile: p,
+          plan,
+          entries,
+          byTissue,
+          tissueCount: entries.length,
+          posCount,
+          isRepairOrChromatin: Boolean(plan.is_dna_repair || plan.is_chromatin || plan.is_telomere_crew),
+          hasReset: Boolean(p.transient_reprogramming || p.human_interventions?.mptr_state),
+        };
+      })
       .sort((a, b) => (
-        (Number(b.stomachMuts > 0 && b.chipCarriers > 0) - Number(a.stomachMuts > 0 && a.chipCarriers > 0))
-        || (b.stomachDonors - a.stomachDonors)
-        || (b.chipCarriers - a.chipCarriers)
+        (b.tissueCount - a.tissueCount)
+        || (b.posCount - a.posCount)
+        || ((b.entries.reduce((s, x) => s + x.mut_count, 0)) - (a.entries.reduce((s, x) => s + x.mut_count, 0)))
         || a.profile.symbol.localeCompare(b.profile.symbol)
       ));
 
@@ -218,7 +255,15 @@ export default function DnaWorkbench() {
 
   const s = fullPlan.summary;
   const pc = s.profile_counts;
-  const hasActiveFilters = Boolean(q.trim() || profileFilter || aavFilter || crewFilter);
+  const hasActiveFilters = Boolean(q.trim() || profileFilter || aavFilter || crewFilter || locusFeatureFilter);
+
+  const visibleSomatic = damageTables.somatic.filter((item) => {
+    if (somaticFilter === 'multi' && item.tissueCount < 2) return false;
+    if (somaticFilter === 'repair' && !item.isRepairOrChromatin) return false;
+    if (somaticFilter === 'reset' && !item.hasReset) return false;
+    if (somaticTissueFilter && !item.byTissue[somaticTissueFilter]) return false;
+    return true;
+  });
 
   const visibleSarkar = resetTables.sarkar.filter((item) => {
     if (sarkarFilter === 'both') return item.tr.cell_types.length >= 2;
@@ -316,11 +361,22 @@ export default function DnaWorkbench() {
                 <option key={k} value={k}>{lbl}</option>
               ))}
             </select>
+            <select
+              aria-label="Filter by DNA locus feature"
+              value={locusFeatureFilter}
+              onChange={(e) => { setLocusFeatureFilter(e.target.value); setPage(0); }}
+            >
+              <option value="">All locus features</option>
+              <option value="base_editable">Base-editable ClinVar variants ({s.base_editable_clinvar_genes})</option>
+              <option value="promoter_cpg">Promoter aging CpGs ({s.promoter_cpg_genes})</option>
+              <option value="somatic_any">Pan-tissue somatic clones ({s.pan_tissue_somatic_genes})</option>
+              <option value="somatic_multi">Multi-tissue somatic 2+ ({s.multi_tissue_somatic_genes})</option>
+            </select>
             {hasActiveFilters && (
               <button
                 type="button"
                 className="dna-btn"
-                onClick={() => { setQ(''); setProfileFilter(''); setAavFilter(''); setCrewFilter(''); setPage(0); }}
+                onClick={() => { setQ(''); setProfileFilter(''); setAavFilter(''); setCrewFilter(''); setLocusFeatureFilter(''); setPage(0); }}
               >
                 Reset
               </button>
@@ -403,6 +459,13 @@ export default function DnaWorkbench() {
                 <p className="dna-locus">
                   {selectedRow.locus || 'GRCh38'} | {selectedRow.canonical_transcript || selectedRow.biotype}
                 </p>
+
+                <DnaLocusTrack
+                  symbol={selectedRow.symbol}
+                  locus={dnaLoci?.[selectedRow.symbol] ?? null}
+                  cdsBp={selectedRow.cds_bp}
+                  aavFitLabel={selectedRow.aav_fit_label}
+                />
 
                 <dl className="dna-kv">
                   <div>
@@ -531,35 +594,103 @@ export default function DnaWorkbench() {
           {damageView === 'somatic' && (
             <>
               <p className="dna-note">
-                Somatic mutations observed in normal aging human blood (Kar 2022 UKB N=200k CHIP) and normal aging stomach lining (Coorens 2025 Nature).
+                Pan-tissue normal aging human somatic clonal expansion across 6 CC BY 4.0 cohorts: Blood CHIP/HSCs (Kar 2022 + Lawson 2025), Oral epithelium (Lawson 2025), Esophagus (Abby 2023), Stomach lining (Coorens 2025), Bladder urothelium (Calvet 2025), and Male germline/sperm (Neville 2025). Solid dot = positive selection (dN/dS q &lt; 0.05) or recurrent clonal driver; hollow dot = observed somatic mutations.
               </p>
+
+              <div className="dna-filters">
+                <div className="dna-subtabs" style={{ margin: 0 }} role="group" aria-label="Filter pan-tissue somatic clone genes">
+                  <button type="button" aria-pressed={somaticFilter === 'all'} onClick={() => setSomaticFilter('all')}>
+                    All ({damageTables.somatic.length})
+                  </button>
+                  <button type="button" aria-pressed={somaticFilter === 'multi'} onClick={() => setSomaticFilter('multi')}>
+                    Multi-tissue 2+ ({damageTables.somatic.filter((x) => x.tissueCount >= 2).length})
+                  </button>
+                  <button type="button" aria-pressed={somaticFilter === 'repair'} onClick={() => setSomaticFilter('repair')}>
+                    DNA repair / chromatin ({damageTables.somatic.filter((x) => x.isRepairOrChromatin).length})
+                  </button>
+                  <button type="button" aria-pressed={somaticFilter === 'reset'} onClick={() => setSomaticFilter('reset')}>
+                    Cell reset overlap ({damageTables.somatic.filter((x) => x.hasReset).length})
+                  </button>
+                </div>
+                <select
+                  aria-label="Filter by normal human tissue"
+                  value={somaticTissueFilter}
+                  onChange={(e) => setSomaticTissueFilter(e.target.value)}
+                >
+                  <option value="">All 6 normal tissues</option>
+                  {SOMATIC_TISSUES.map((t) => (
+                    <option key={t.key} value={t.key}>
+                      {SOMATIC_TISSUE_LABELS[t.key] ?? t.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="dna-sub-meta">{visibleSomatic.length} genes</span>
+              </div>
+
               <div className="dna-table-wrap">
-                <table className="dna-table">
+                <table className="dna-table dna-som-table" aria-label="Pan-tissue normal human somatic clonal selection matrix">
                   <thead>
                     <tr>
                       <th>Gene</th>
-                      <th>Normal stomach lining (Coorens 2025)</th>
-                      <th>Aging blood CHIP (Kar 2022)</th>
-                      <th>Cancer driver</th>
+                      <th>Tissues</th>
+                      {SOMATIC_TISSUES.map((t) => (
+                        <th key={t.key} title={t.label}>{t.short}</th>
+                      ))}
+                      <th>Aging / safety context</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {damageTables.somatic.map((item) => (
-                      <tr key={item.profile.id}>
-                        <td><a href={entityHref(item.profile.id)}><strong>{item.profile.symbol}</strong></a></td>
-                        <td>
-                          {item.stomachMuts > 0
-                            ? `${item.stomachMuts} muts across ${item.stomachDonors} donor${item.stomachDonors > 1 ? 's' : ''}`
-                            : '-'}
-                        </td>
-                        <td>
-                          {item.chipCarriers > 0
-                            ? `${item.chipCarriers.toLocaleString('en-US')} UKB carriers${item.chipVaf != null ? ` (VAF ${item.chipVaf.toFixed(2)})` : ''}`
-                            : '-'}
-                        </td>
-                        <td>{item.profile.clinical?.is_cancer_driver ? 'Yes' : 'No'}</td>
-                      </tr>
-                    ))}
+                    {visibleSomatic.map((item) => {
+                      const ctxBits = [
+                        item.profile.clinical?.is_cancer_driver ? 'Cancer driver' : '',
+                        item.plan.is_dna_repair ? 'DNA repair' : '',
+                        item.plan.is_chromatin ? 'Chromatin' : '',
+                        item.plan.consensus_cell_reset ? 'Consensus cell reset' : (item.hasReset ? 'Cell reset' : ''),
+                        item.plan.progeroid_syndromes.length > 0 ? 'Progeroid' : '',
+                      ].filter(Boolean);
+                      return (
+                        <tr key={item.profile.id}>
+                          <td>
+                            <a href={entityHref(item.profile.id, '#risk-check')}><strong>{item.profile.symbol}</strong></a>
+                            <button
+                              type="button"
+                              className="dna-inline-link"
+                              onClick={() => { setSelectedSymbol(item.profile.symbol); switchTab('planner'); }}
+                            >
+                              Locus map
+                            </button>
+                          </td>
+                          <td>
+                            <strong>{item.tissueCount}/6</strong>
+                            {item.posCount > 0 && <span className="dna-sub-meta">{item.posCount} pos. sel.</span>}
+                          </td>
+                          {SOMATIC_TISSUES.map((t) => {
+                            const hit = item.byTissue[t.key];
+                            if (!hit) {
+                              return <td key={t.key} className="dna-som-empty">-</td>;
+                            }
+                            const val = hit.donor_or_carrier_count && t.key === 'blood'
+                              ? hit.donor_or_carrier_count.toLocaleString('en-US')
+                              : hit.mut_count.toLocaleString('en-US');
+                            const tip = `${hit.tissue_label} (${hit.study}): ${hit.notes}`
+                              + (hit.dnds_omega != null ? ` | max dN/dS ${hit.dnds_omega}` : '')
+                              + (hit.q_value != null ? ` | q=${fmtP(hit.q_value)}` : '');
+                            return (
+                              <td key={t.key}>
+                                <span
+                                  className={`dna-som-cell ${hit.positively_selected ? 'is-pos' : 'is-obs'}`}
+                                  title={tip}
+                                >
+                                  <span className="dna-som-dot" aria-hidden="true" />
+                                  {val}
+                                </span>
+                              </td>
+                            );
+                          })}
+                          <td>{ctxBits.join('; ') || '-'}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

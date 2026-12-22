@@ -55,18 +55,29 @@ DNA_CREW_LABELS = {
     "mitochondrial_biogenesis": "Mitochondrial biogenesis",
 }
 
+SOMATIC_TISSUE_LABELS = {
+    "blood": "Blood (CHIP / HSCs)",
+    "oral_epithelium": "Oral epithelium",
+    "esophagus": "Esophagus",
+    "stomach": "Stomach lining",
+    "bladder": "Bladder urothelium",
+    "male_germline": "Male germline (sperm)",
+}
+
 
 def plan_gene_dna(entrez: str, prof: dict) -> dict:
     """Build a deterministic, factual DNA and genome evidence profile for one HALO gene."""
     sym = prof["symbol"]
     gid = prof["id"]
     dna = prof.get("dna_arch") or {}
+    loc_sum = prof.get("dna_locus_summary") or {}
     clin = prof.get("clinical") or {}
     cg = prof.get("causal_genetics") or {}
     lm = prof.get("longevitymap") or {}
     tg = prof.get("telomere_genetics") or {}
     chip = prof.get("chip") or {}
     stis = prof.get("somatic_tissue") or {}
+    pan_som = list(prof.get("pan_tissue_somatic") or [])
     mtdna = prof.get("mtdna_genetics") or {}
     trep = prof.get("transient_reprogramming") or {}
     hiv = prof.get("human_interventions") or {}
@@ -92,6 +103,18 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
     chip_carriers = int(chip.get("somatic_carriers") or 0)
     stomach_donors = int(stis.get("donor_count") or 0)
     stomach_muts = int(stis.get("somatic_mut_count") or 0)
+    somatic_tissues = [str(x["tissue"]) for x in pan_som if x.get("tissue")]
+    somatic_pos_tissues = [str(x["tissue"]) for x in pan_som if x.get("positively_selected")]
+    extra_pos_tissues = [t for t in somatic_pos_tissues if t not in ("blood", "stomach")]
+    clinvar_path_total = int(loc_sum.get("clinvar_path_total") or 0)
+    clinvar_abe = int(loc_sum.get("clinvar_abe") or 0)
+    clinvar_cbe = int(loc_sum.get("clinvar_cbe") or 0)
+    clinvar_prime = int(loc_sum.get("clinvar_prime") or 0)
+    clinvar_structural = int(loc_sum.get("clinvar_structural") or 0)
+    longevity_variant_count = int(loc_sum.get("longevity_variants") or 0)
+    aging_cpg_count = int(loc_sum.get("aging_cpgs") or 0)
+    promoter_cpg_count = int(loc_sum.get("promoter_cpgs") or 0)
+    exon_count = int(loc_sum.get("exon_count") or 0)
     progeroid = list(dna.get("progeroid_syndromes") or [])
     sasp_inducer = bool(ps and (int(ps.get("senmayo_up") or 0) - int(ps.get("senmayo_down") or 0)) >= 3)
 
@@ -106,6 +129,12 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         safety_context.append(f"Blood CHIP ({chip_carriers:,} UKB carriers)")
     if stomach_donors >= 2:
         safety_context.append(f"Stomach somatic ({stomach_muts} muts, {stomach_donors} donors)")
+    if len(somatic_tissues) >= 2:
+        t_names = ", ".join(SOMATIC_TISSUE_LABELS.get(t, t).split(" (")[0].lower() for t in somatic_tissues)
+        safety_context.append(f"Pan-tissue somatic clones ({len(somatic_tissues)} tissues: {t_names})")
+    elif extra_pos_tissues:
+        t_names = ", ".join(SOMATIC_TISSUE_LABELS.get(t, t).split(" (")[0].lower() for t in extra_pos_tissues)
+        safety_context.append(f"Normal-tissue positive selection ({t_names})")
     if progeroid:
         safety_context.append(f"ClinVar: {progeroid[0]}")
     if tg.get("pleiotropy_flag") == "cancer_lengthening_risk":
@@ -117,7 +146,9 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
     if (clin.get("safety_liability_count") or 0) > 0:
         safety_context.append(f"Open Targets safety flags ({clin['safety_liability_count']})")
 
-    high_constraint_or_somatic = bool(is_cancer or is_essential or chip_carriers >= 5 or stomach_donors >= 3)
+    high_constraint_or_somatic = bool(
+        is_cancer or is_essential or chip_carriers >= 5 or stomach_donors >= 3 or len(somatic_pos_tissues) >= 2
+    )
     has_variant_locus = bool(
         (lm.get("significant") or 0) >= 1
         or tg.get("causal_prioritized")
@@ -190,7 +221,13 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         dna_evidence_tags.append("Gill 2022 reset")
     if ep and ((ep.get("mortality_cpgs") or 0) > 0 or ep.get("horvath_cpgs") or (ep.get("cage_clock_count") or 0) > 0):
         dna_evidence_tags.append("DNAm clock / mortality")
-    if chip_carriers > 0 or stomach_muts > 0:
+    if promoter_cpg_count > 0:
+        dna_evidence_tags.append(f"Promoter aging CpGs ({promoter_cpg_count})")
+    if clinvar_abe + clinvar_cbe > 0:
+        dna_evidence_tags.append(f"ClinVar base-editable ({clinvar_abe + clinvar_cbe:,})")
+    if len(somatic_tissues) >= 2:
+        dna_evidence_tags.append(f"Pan-tissue somatic ({len(somatic_tissues)} tissues)")
+    elif chip_carriers > 0 or stomach_muts > 0 or len(somatic_tissues) == 1:
         dna_evidence_tags.append("Somatic mutations")
     if mevo:
         lbl = "Mammal constrained" if mevo.get("evolution_class") == "constrained_long_lived" else (
@@ -267,6 +304,18 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         "somatic_stomach_muts": stomach_muts,
         "somatic_stomach_donors": stomach_donors,
         "chip_somatic_carriers": chip_carriers,
+        "somatic_tissues": somatic_tissues,
+        "somatic_pos_tissues": somatic_pos_tissues,
+        "somatic_tissue_count": len(somatic_tissues),
+        "exon_count": exon_count,
+        "clinvar_path_total": clinvar_path_total,
+        "clinvar_abe": clinvar_abe,
+        "clinvar_cbe": clinvar_cbe,
+        "clinvar_prime": clinvar_prime,
+        "clinvar_structural": clinvar_structural,
+        "longevity_variant_count": longevity_variant_count,
+        "aging_cpg_count": aging_cpg_count,
+        "promoter_cpg_count": promoter_cpg_count,
         "sarkar_cell_types": list(trep.get("cell_types") or []) if trep else [],
         "sarkar_direction": trep.get("reprog_direction") if trep else None,
         "gill_mptr_state": hiv.get("mptr_state"),
@@ -293,6 +342,9 @@ def compute_dna_plan(
     progeroid_only: bool = False,
     mtdna_only: bool = False,
     somatic_only: bool = False,
+    somatic_tissue: str = "",
+    base_editable_only: bool = False,
+    promoter_cpg_only: bool = False,
     reprogramming_only: bool = False,
     consensus_reset_only: bool = False,
     mammal_evo: str = "",
@@ -310,6 +362,10 @@ def compute_dna_plan(
     norm_crew = (dna_crew or "").strip().lower()
     if norm_crew and norm_crew not in DNA_CREW_LABELS and norm_crew != "any_repair":
         raise ValueError(f"dna_crew must be one of: any_repair, {', '.join(DNA_CREW_LABELS)}")
+    norm_som = (somatic_tissue or "").strip().lower()
+    valid_som = ("any", "multi_tissue", *SOMATIC_TISSUE_LABELS)
+    if norm_som and norm_som not in valid_som:
+        raise ValueError(f"somatic_tissue must be one of: {', '.join(valid_som)}")
     norm_evo = (mammal_evo or "").strip().lower()
     if norm_evo and norm_evo not in ("any", "constrained_long_lived", "accelerated_long_lived", "dual_longevity_signal"):
         raise ValueError("mammal_evo must be one of: any, constrained_long_lived, accelerated_long_lived, dual_longevity_signal")
@@ -338,7 +394,17 @@ def compute_dna_plan(
             continue
         if mtdna_only and not (row["mtdna_effect"] or row["is_mito_biogenesis"]):
             continue
-        if somatic_only and not (row["somatic_stomach_muts"] > 0 or row["chip_somatic_carriers"] > 0):
+        if somatic_only and not (row["somatic_tissue_count"] > 0 or row["somatic_stomach_muts"] > 0 or row["chip_somatic_carriers"] > 0):
+            continue
+        if norm_som == "any" and row["somatic_tissue_count"] == 0:
+            continue
+        if norm_som == "multi_tissue" and row["somatic_tissue_count"] < 2:
+            continue
+        if norm_som and norm_som not in ("any", "multi_tissue") and norm_som not in row["somatic_tissues"]:
+            continue
+        if base_editable_only and (row["clinvar_abe"] + row["clinvar_cbe"]) == 0:
+            continue
+        if promoter_cpg_only and row["promoter_cpg_count"] == 0:
             continue
         if reprogramming_only and not (row["sarkar_cell_types"] or row["gill_mptr_state"]):
             continue
@@ -394,6 +460,11 @@ def compute_dna_plan(
             "progeroid_genes": sum(1 for r in all_plans if r["progeroid_syndromes"]),
             "mtdna_genes": sum(1 for r in all_plans if r["mtdna_effect"] or r["is_mito_biogenesis"]),
             "somatic_tissue_genes": sum(1 for r in all_plans if r["somatic_stomach_muts"] > 0),
+            "pan_tissue_somatic_genes": sum(1 for r in all_plans if r["somatic_tissue_count"] > 0),
+            "multi_tissue_somatic_genes": sum(1 for r in all_plans if r["somatic_tissue_count"] >= 2),
+            "somatic_tissues_profiled": len(SOMATIC_TISSUE_LABELS),
+            "base_editable_clinvar_genes": sum(1 for r in all_plans if (r["clinvar_abe"] + r["clinvar_cbe"]) > 0),
+            "promoter_cpg_genes": sum(1 for r in all_plans if r["promoter_cpg_count"] > 0),
             "consensus_reset_genes": sum(1 for r in all_plans if r["consensus_cell_reset"]),
             "mammal_evolution_genes": sum(1 for r in all_plans if r["mammal_evolution_class"]),
             "mammal_somatic_species": len(payload.get("mammal_somatic_rates") or []),

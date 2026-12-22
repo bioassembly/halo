@@ -11,7 +11,7 @@ import sqlite3
 
 from backend.app.core.persistence import SCHEMA
 from backend.app.core.store import read_graph
-from backend.app.services.cross_source import CROSS_SOURCE_TABLES, cross_source_index, cross_source_tsv
+from backend.app.services.cross_source import CROSS_SOURCE_TABLES, cross_source_index, cross_source_tsv, dna_loci_index
 from backend.app.services.exporter import EXPORT_FORMATS, export_graph, map_snapshot, rdf_context, study_pairs, to_json, vocabulary
 from backend.app.services.normalizer import add_entity_aliases
 from backend.app.services.seed_loader import ROOT, SOURCES, populate, source_manifest
@@ -39,6 +39,7 @@ def write_browse_files(output, entities, relations):
     write_json(output / "study-pairs.json", study_pairs(entities, relations))
     cross_source = cross_source_index(entities, relations)
     write_json(output / "cross-source.json", cross_source)
+    write_json(output / "dna-loci.json", dna_loci_index())
     for table in CROSS_SOURCE_TABLES:
         (output / f"{table}.tsv").write_text(cross_source_tsv(cross_source, table), encoding="utf-8")
     # Search results preview a citation. The full record lives on the entity page.
@@ -76,6 +77,7 @@ def build_ro_crate_metadata(output: Path, manifest: dict) -> dict:
         "halo.cypher",
         "halo.ttl",
         "cross-source.json",
+        "dna-loci.json",
         "sources.json",
         "context.jsonld",
         "vocabulary.jsonld",

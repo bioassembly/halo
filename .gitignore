@@ -17,3 +17,4 @@ data/inbox/*
 !data/inbox/README.md
 frontend/pages-dist/
 docs/05-manuscript-draft.md
+.cache/

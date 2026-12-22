@@ -146,8 +146,11 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "adipose-single-cell-aging": 191,
         "skin-single-cell-aging": 137,
         "gene-dna-architecture": 1060,
+        "gene-exon-loci": 1060,
+        "dna-variants-and-cpgs": 5156,
         "mtdna-genetics": 65,
         "somatic-tissue-mutations": 29,
+        "pan-tissue-somatic-clones": 122,
         "mammal-somatic-rates": 15,
         "transient-reprogramming": 128,
         "mammal-longevity-evolution": 146,
@@ -167,7 +170,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
     crate = json.loads(crate_path.read_text(encoding="utf-8"))
     assert crate["@context"] == "https://w3id.org/ro/crate/1.1/context"
     file_ids = {node["@id"] for node in crate["@graph"] if node.get("@type") == "File"}
-    assert {"halo.json", "cross-source.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv", "plasma-biomarkers.tsv", "clinical-trials.tsv", "causal-aging-genetics.tsv", "clinical-drugs.tsv"} <= file_ids
+    assert {"halo.json", "cross-source.json", "dna-loci.json", "age-disease-proxies.tsv", "senmayo-sasp.tsv", "mouse-knockouts.tsv", "tissue-expression.tsv", "plasma-biomarkers.tsv", "clinical-trials.tsv", "causal-aging-genetics.tsv", "clinical-drugs.tsv"} <= file_ids
     for table in CROSS_SOURCE_TABLES:
         assert (output / f"{table}.tsv").is_file()
         rows = list(csv.DictReader((output / f"{table}.tsv").open(encoding="utf-8"), delimiter="\t"))
@@ -650,6 +653,15 @@ def test_stdio_mcp_server_protocol_and_tools():
                 "arguments": {"progeroid_only": True, "limit": 10},
             },
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 25,
+            "method": "tools/call",
+            "params": {
+                "name": "halo.dna_locus",
+                "arguments": {"symbol": "LMNA"},
+            },
+        },
     ]
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
@@ -661,10 +673,10 @@ def test_stdio_mcp_server_protocol_and_tools():
         check=True,
     )
     responses = {msg["id"]: msg for msg in (json.loads(line) for line in proc.stdout.splitlines() if line.strip())}
-    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}
+    assert set(responses) == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25}
     assert responses[1]["result"]["serverInfo"]["name"] == "halo"
     tool_names = [t["name"] for t in responses[2]["result"]["tools"]]
-    assert len(tool_names) == 20
+    assert len(tool_names) == 21
     assert {
         "halo.search",
         "halo.entity",
@@ -684,6 +696,7 @@ def test_stdio_mcp_server_protocol_and_tools():
         "halo.compare_drugs",
         "halo.discovery_frontier",
         "halo.dna_planner",
+        "halo.dna_locus",
         "halo.cross_source",
         "halo.export",
     } == set(tool_names)
@@ -792,6 +805,14 @@ def test_stdio_mcp_server_protocol_and_tools():
     dna_mcp = responses[24]["result"]["structuredContent"]
     assert dna_mcp["total"] == 35
     assert {"LMNA", "WRN"} <= {r["symbol"] for r in dna_mcp["rows"]}
+
+    locus_mcp = responses[25]["result"]["structuredContent"]
+    assert locus_mcp["symbol"] == "LMNA"
+    assert locus_mcp["exon_count"] == 12
+    assert locus_mcp["clinvar_path_total"] == 544
+    assert locus_mcp["clinvar_abe"] == 103
+    assert locus_mcp["sites"][0]["id"] == "ClinVar:14500"
+    assert locus_mcp["sites"][0]["edit_class"] == "abe_compatible"
 
 
 def test_bidirectional_signature_api():
@@ -1310,7 +1331,7 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
         "/api/v1/enrich",
         json={"genes": ["IL6", "IL1A", "IL1B", "MMP9", "CDKN1A", "DPP4", "IL1RN", "MIF", "AKR1B1", "GDF15", "TNF"]},
     ).json()
-    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 24
+    assert len(enr_sw["single_cell_and_wave_enrichment"]) == 27
     assert any(r["id"] == "centenarian_youth" and r["overlap"] == 3 and r["fdr"] < 0.05 for r in enr_sw["single_cell_and_wave_enrichment"])
 
     # Kar 2022 UKB N=200,453 CHIP clonal hematopoiesis guard & Unified Human Drug Translational Scorecard
@@ -1442,3 +1463,30 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert dna_md.status_code == 200 and "# HALO DNA & Genome Report" in dna_md.text
     lmna_rc = client.get("/api/v1/targets/LMNA/risk-check", params={"action": "inhibit"}).json()
     assert "Hutchinson-Gilford" in (lmna_rc["blueprint"]["dna_genome_note"] or "")
+
+    # GRCh38 exon loci, ClinVar edit chemistry, aging CpGs, and 6-tissue normal somatic selection
+    assert cs["sources"]["gene_exon_loci"]["genes"] == 1060
+    assert cs["sources"]["gene_exon_loci"]["clinvar_total"] == 58265
+    assert cs["sources"]["gene_exon_loci"]["clinvar_abe"] == 9042
+    assert cs["sources"]["dna_variants_and_cpgs"]["markers"] == 5156
+    assert cs["sources"]["dna_variants_and_cpgs"]["promoter_cpgs"] == 163
+    assert cs["sources"]["pan_tissue_somatic_clones"]["tissues"] == 6
+    assert cs["sources"]["pan_tissue_somatic_clones"]["genes"] == 72
+    assert cs["sources"]["pan_tissue_somatic_clones"]["multi_tissue_genes"] == 30
+
+    lmna_loc = client.get("/api/v1/dna/loci/LMNA").json()
+    assert lmna_loc["exon_count"] == 12 and len(lmna_loc["exons"]) == 12
+    assert lmna_loc["sites"][0]["id"] == "ClinVar:14500"
+    assert "c.1824C>T" in lmna_loc["sites"][0]["label"]
+    assert lmna_loc["sites"][0]["edit_class"] == "abe_compatible"
+
+    som_multi = client.get("/api/v1/dna/planner", params={"somatic_tissue": "multi_tissue", "limit": 50}).json()
+    assert som_multi["total"] == 30
+    assert {"ARID1A", "PPM1D", "TP53"} <= {r["symbol"] for r in som_multi["rows"]}
+
+    base_ed = client.get("/api/v1/dna/planner", params={"base_editable_only": True, "limit": 5}).json()
+    assert base_ed["total"] == 435
+
+    for tbl in ("gene-exon-loci", "dna-variants-and-cpgs", "pan-tissue-somatic-clones"):
+        resp = client.get(f"/api/v1/export/cross-source/{tbl}.tsv")
+        assert resp.status_code == 200 and len(resp.text.splitlines()) > 100

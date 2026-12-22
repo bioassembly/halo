@@ -6,10 +6,10 @@ import { isPages, sitePath } from '../lib/site';
 <BaseLayout
   title="DNA & Genome | HALO"
   wide
-  description="GRCh38 coding sizes and AAV capacity, DNA repair crews, premature-aging syndromes, nuclear mtDNA genetics, human cell reset, and comparative mammal longevity."
+  description="GRCh38 interactive gene-locus tracks (exons, ClinVar base/prime-editable variants, LongevityMap alleles, aging CpGs), AAV capacity, DNA repair crews, 6-tissue normal human somatic clonal selection, nuclear mtDNA genetics, human cell reset, and comparative mammal longevity."
 >
   <h1>DNA &amp; Genome</h1>
-  <p class="dna-sub">GRCh38 coding sizes, DNA repair crews, mtDNA genetics, human cell reset, and comparative mammal longevity across 1,060 aging genes.</p>
+  <p className="dna-sub">Interactive GRCh38 gene-locus tracks (exons, ClinVar edit chemistry, LongevityMap variants, and aging CpGs), AAV coding sizes, DNA repair crews, 6-tissue normal somatic clone selection, mtDNA genetics, human cell reset, and comparative mammal longevity across 1,060 aging genes.</p>
   <div class="dna-page"><DnaWorkbench client:load /></div>
   <noscript>
     <p>
@@ -131,11 +131,11 @@ import { isPages, sitePath } from '../lib/site';
   }
   .dna-page :global(.dna-split) {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
-    gap: 20px;
+    grid-template-columns: minmax(0, 1.32fr) minmax(380px, 1.15fr);
+    gap: 22px;
     align-items: start;
   }
-  @media (max-width: 1020px) {
+  @media (max-width: 1080px) {
     .dna-page :global(.dna-split) {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -183,13 +183,175 @@ import { isPages, sitePath } from '../lib/site';
     position: sticky;
     top: 16px;
   }
-  @media (max-width: 1020px) {
+  @media (max-width: 1080px) {
     .dna-page :global(.dna-detail) {
       border-left: 0;
       border-top: 1px solid var(--line);
       padding: 16px 0 0;
       position: static;
     }
+  }
+  .dna-page :global(.dna-btn-sm) {
+    min-height: 28px;
+    padding: 3px 9px;
+    font-size: .78rem;
+  }
+  .dna-page :global(.dna-locus-card) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    padding: 12px;
+    margin: 0 0 14px;
+  }
+  .dna-page :global(.dna-locus-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: .86rem;
+  }
+  .dna-page :global(.dna-locus-counts) {
+    display: grid;
+    gap: 3px;
+    font-size: .79rem;
+    color: var(--subtle);
+    margin-bottom: 8px;
+  }
+  .dna-page :global(.dna-locus-counts strong) {
+    color: var(--ink);
+  }
+  .dna-page :global(.dna-locus-filters) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-bottom: 8px;
+  }
+  .dna-page :global(.dna-locus-filters button) {
+    padding: 2px 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--subtle);
+    font-size: .76rem;
+    cursor: pointer;
+  }
+  .dna-page :global(.dna-locus-filters button[aria-pressed="true"]) {
+    background: var(--selection);
+    border-color: var(--focus);
+    color: var(--link);
+    font-weight: 600;
+  }
+  .dna-page :global(.dna-locus-svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .dna-page :global(.dna-site-detail) {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: .8rem;
+  }
+  .dna-page :global(.dna-site-detail-head) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .dna-page :global(.dna-site-mono) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .76rem;
+    color: var(--subtle);
+  }
+  .dna-page :global(.dna-site-facts) {
+    margin: 0;
+    padding-left: 16px;
+    display: grid;
+    gap: 2px;
+    color: var(--ink);
+  }
+  .dna-page :global(.dna-aav-meter) {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: .77rem;
+    color: var(--subtle);
+  }
+  .dna-page :global(.dna-aav-meter-head) {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .dna-page :global(.dna-aav-track) {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--wash);
+    overflow: hidden;
+  }
+  .dna-page :global(.dna-aav-fill) {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .dna-page :global(.dna-aav-fill.is-fit) { background: #15803d; }
+  .dna-page :global(.dna-aav-fill.is-tight) { background: #b45309; }
+  .dna-page :global(.dna-aav-fill.is-over) { background: #64748b; }
+  .dna-page :global(.dna-inline-link) {
+    display: block;
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font-size: .75rem;
+    cursor: pointer;
+    text-align: left;
+  }
+  .dna-page :global(.dna-inline-link:hover) { text-decoration: underline; }
+  .dna-page :global(.dna-som-table td),
+  .dna-page :global(.dna-som-table th) {
+    white-space: nowrap;
+  }
+  .dna-page :global(.dna-som-table td:last-child) {
+    white-space: normal;
+    min-width: 150px;
+  }
+  .dna-page :global(.dna-som-empty) {
+    color: var(--subtle);
+    text-align: left;
+    padding-left: 14px;
+  }
+  .dna-page :global(.dna-som-cell) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .81rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .dna-page :global(.dna-som-cell.is-pos) {
+    font-weight: 600;
+    color: #9a3412;
+  }
+  .dna-page :global(.dna-som-cell.is-obs) {
+    color: var(--subtle);
+  }
+  .dna-page :global(.dna-som-dot) {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+  .dna-page :global(.dna-som-cell.is-pos .dna-som-dot) {
+    background: #b45309;
+  }
+  .dna-page :global(.dna-som-cell.is-obs .dna-som-dot) {
+    background: #fff;
+    border: 1.5px solid #94a3b8;
   }
   .dna-page :global(.dna-detail h2) { margin: 0 0 2px; font-size: 1.18rem; }
   .dna-page :global(.dna-locus) {

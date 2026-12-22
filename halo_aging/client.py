@@ -25,6 +25,7 @@ class HaloClient:
         self._url: str = raw.rstrip("/")
         self._timeout: int = timeout
         self._cross_source: dict | None = None
+        self._dna_loci: dict | None = None
 
     def _read_text(self, rel_path: str) -> str:
         if self._local is not None:
@@ -440,6 +441,9 @@ class HaloClient:
         progeroid_only: bool = False,
         mtdna_only: bool = False,
         somatic_only: bool = False,
+        somatic_tissue: str = "",
+        base_editable_only: bool = False,
+        promoter_cpg_only: bool = False,
         reprogramming_only: bool = False,
         consensus_reset_only: bool = False,
         mammal_evo: str = "",
@@ -455,6 +459,9 @@ class HaloClient:
             progeroid_only=progeroid_only,
             mtdna_only=mtdna_only,
             somatic_only=somatic_only,
+            somatic_tissue=somatic_tissue,
+            base_editable_only=base_editable_only,
+            promoter_cpg_only=promoter_cpg_only,
             reprogramming_only=reprogramming_only,
             consensus_reset_only=consensus_reset_only,
             mammal_evo=mammal_evo,
@@ -463,3 +470,19 @@ class HaloClient:
         )
         res["markdown"] = dna_plan_markdown(res)
         return res
+
+    def dna_locus(self, symbol: str) -> dict:
+        """Fetch GRCh38 canonical exons, ClinVar/LongevityMap/CpG markers, and pan-tissue somatic clones for one gene."""
+        if self._dna_loci is None:
+            self._dna_loci = json.loads(self._read_text("dna-loci.json"))
+        loci = self._dna_loci
+        needle = symbol.strip().upper()
+        hit = next((k for k in loci if k.upper() == needle), None)
+        if not hit:
+            raise LookupError(f"No DNA locus found for gene: {symbol}")
+        prof = next((p for p in (self.cross_source().get("gene_profiles") or {}).values() if p["symbol"].upper() == needle), None)
+        return {
+            "symbol": hit,
+            **loci[hit],
+            "pan_tissue_somatic": (prof or {}).get("pan_tissue_somatic") or [],
+        }

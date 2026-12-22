@@ -114,6 +114,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_dna.add_argument("--progeroid-only", action="store_true")
     p_dna.add_argument("--mtdna-only", action="store_true")
     p_dna.add_argument("--somatic-only", action="store_true")
+    p_dna.add_argument("--somatic-tissue", default="", help="any, multi_tissue, blood, oral_epithelium, esophagus, stomach, bladder, male_germline")
+    p_dna.add_argument("--base-editable-only", action="store_true")
+    p_dna.add_argument("--promoter-cpg-only", action="store_true")
     p_dna.add_argument("--reprogramming-only", action="store_true")
     p_dna.add_argument("--consensus-reset-only", action="store_true")
     p_dna.add_argument("--mammal-evo", default="")
@@ -421,6 +424,9 @@ def main(argv: list[str] | None = None) -> int:
                 progeroid_only=args.progeroid_only,
                 mtdna_only=args.mtdna_only,
                 somatic_only=args.somatic_only,
+                somatic_tissue=args.somatic_tissue,
+                base_editable_only=args.base_editable_only,
+                promoter_cpg_only=args.promoter_cpg_only,
                 reprogramming_only=args.reprogramming_only,
                 consensus_reset_only=args.consensus_reset_only,
                 mammal_evo=args.mammal_evo,

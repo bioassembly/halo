@@ -992,8 +992,10 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
         osc_parts.append(f"Skin (Sole-Boldo 2020): {s_cts} ({sksc.get('consensus_direction', 'mixed')})")
     organ_sc_note = ("; ".join(osc_parts) + ".") if osc_parts else None
     da = prof.get("dna_arch")
+    loc_sum = prof.get("dna_locus_summary") or {}
     mt = prof.get("mtdna_genetics")
     stis = prof.get("somatic_tissue")
+    pan_som = prof.get("pan_tissue_somatic") or []
     trep = prof.get("transient_reprogramming")
     mevo = prof.get("mammal_evolution")
     dna_parts: list[str] = []
@@ -1012,11 +1014,24 @@ def stress_test_target(payload: dict, gene: str, action: str = "inhibit") -> dic
             dna_parts.append("crews: " + ", ".join(c.replace("_", " ") for c in da["dna_crews"][:3]))
         if da.get("progeroid_syndromes"):
             dna_parts.append(f"ClinVar progeroid/DNA-instability: {da['progeroid_syndromes'][0]}")
+    if loc_sum.get("clinvar_path_total"):
+        dna_parts.append(
+            f"ClinVar GRCh38 pathogenic: {loc_sum['clinvar_path_total']:,} "
+            f"({loc_sum.get('clinvar_abe', 0)} ABE, {loc_sum.get('clinvar_cbe', 0)} CBE, {loc_sum.get('clinvar_prime', 0)} prime/indel)"
+        )
+    if loc_sum.get("promoter_cpgs"):
+        dna_parts.append(f"promoter aging CpGs (+-2 kb TSS): {loc_sum['promoter_cpgs']}")
     if mt:
         mt_lbl = mt.get("mtdna_effect", "").replace("_", " ")
         dna_parts.append(f"mtDNA nuclear control (UKB): {mt_lbl}")
-    if stis:
+    if len(pan_som) >= 2:
+        t_lbls = ", ".join(x.get("tissue_label", x.get("tissue", "")).split(" (")[0].lower() for x in pan_som)
+        dna_parts.append(f"pan-tissue normal somatic clones ({len(pan_som)} tissues: {t_lbls})")
+    elif stis:
         dna_parts.append(f"normal aging stomach somatic mutations (Coorens 2025): {stis['somatic_mut_count']} muts in {stis['donor_count']} donor(s)")
+    elif pan_som:
+        x = pan_som[0]
+        dna_parts.append(f"normal {x.get('tissue_label', x.get('tissue', '')).lower()} somatic selection ({x.get('study', '')})")
     if trep:
         dna_parts.append(f"transient OSKMLN cell reset (Sarkar 2020): {', '.join(trep['cell_types'])} ({trep['reprog_direction']})")
     if mevo:

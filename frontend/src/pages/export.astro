@@ -279,6 +279,21 @@ const formats = [
         <td><a href={isPages ? sitePath('data/gene-dna-architecture.tsv') : sitePath('api/v1/export/cross-source/gene-dna-architecture.tsv')} download="gene-dna-architecture.tsv">gene-dna-architecture.tsv</a></td>
       </tr>
       <tr>
+        <th scope="row">GRCh38 canonical exon coordinates &amp; ClinVar editability totals</th>
+        <td>All 1,060 HALO genes mapped to RefSeq GRCh38 canonical exons (avg 12.7 exons/gene), TSS, CDS bounds, and complete NCBI ClinVar GRCh38 (&gt;=1-star Pathogenic/Likely pathogenic) chemical editability totals (58,265 variants across 480 genes: 9,042 ABE-compatible, 3,266 CBE-compatible, 44,327 prime/short-indel, 1,630 structural; Public Domain / CC0).</td>
+        <td><a href={isPages ? sitePath('data/gene-exon-loci.tsv') : sitePath('api/v1/export/cross-source/gene-exon-loci.tsv')} download="gene-exon-loci.tsv">gene-exon-loci.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">GRCh38 nucleotide-level ClinVar variants, LongevityMap alleles &amp; aging CpGs</th>
+        <td>5,156 exact GRCh38 locus markers across HALO genes: 4,301 top-review ClinVar pathogenic variants (480 genes), 320 significant HAGR LongevityMap human longevity alleles (47 genes), and 535 Horvath 2013 &amp; Bernabeu 2023 aging/mortality CpGs lifted to GRCh38 via UCSC chains (298 genes; 163 within +-2 kb gene promoters).</td>
+        <td><a href={isPages ? sitePath('data/dna-variants-and-cpgs.tsv') : sitePath('api/v1/export/cross-source/dna-variants-and-cpgs.tsv')} download="dna-variants-and-cpgs.tsv">dna-variants-and-cpgs.tsv</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Pan-tissue normal human somatic clonal selection (6 tissues, CC BY 4.0)</th>
+        <td>122 somatic clonal expansion records across 72 HALO aging genes and 6 normal human tissues strictly verified CC BY 4.0: Blood CHIP/HSCs (Kar 2022 + Lawson 2025), Oral epithelium (Lawson 2025), Esophagus (Abby 2023), Stomach lining (Coorens 2025), Bladder urothelium (Calvet 2025), and Male germline/sperm (Neville 2025); 30 multi-tissue drivers led by ARID1A, PPM1D, and TP53 (5 tissues each).</td>
+        <td><a href={isPages ? sitePath('data/pan-tissue-somatic-clones.tsv') : sitePath('api/v1/export/cross-source/pan-tissue-somatic-clones.tsv')} download="pan-tissue-somatic-clones.tsv">pan-tissue-somatic-clones.tsv</a></td>
+      </tr>
+      <tr>
         <th scope="row">Nuclear genetic control of human mitochondrial DNA (Chong 2022 &amp; Gupta 2023)</th>
         <td>65 HALO genes controlling human mitochondrial DNA copy number and heteroplasmy in UK Biobank (Chong 2022 eLife N=395,781 + Gupta 2023 Nature N=295,150, CC BY 4.0): 13 GWAS, 50 rare-variant ExWAS (headed by SAMHD1 p=2.63e-19), and 5 heteroplasmy loci.</td>
         <td><a href={isPages ? sitePath('data/mtdna-genetics.tsv') : sitePath('api/v1/export/cross-source/mtdna-genetics.tsv')} download="mtdna-genetics.tsv">mtdna-genetics.tsv</a></td>

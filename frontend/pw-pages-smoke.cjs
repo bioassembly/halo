@@ -1445,9 +1445,16 @@ async function inspectLayouts(page, base) {
     await page.getByText(/Multi-organ single-cell aging/).waitFor();
     await page.goto(new URL('dna/', base).href);
     await page.getByRole('heading', {name:/DNA & Genome/}).waitFor();
+    await page.getByText(/GRCh38 Gene-Locus Map/).waitFor();
+    await page.getByText('ClinVar:14500', { exact: true }).waitFor();
+    await page.getByText(/ABE-compatible transition/).waitFor();
     await page.getByRole('searchbox', {name:'Search DNA genes'}).fill('LMNA');
     await page.getByRole('cell', {name:/Hutchinson-Gilford/}).first().waitFor();
     await page.getByRole('tab', {name:'Damage, repair & mtDNA', exact:true}).click();
+    await page.getByRole('button', {name:/Normal-tissue mutations \(72\)/}).click();
+    await page.getByRole('link', {name:'ARID1A', exact:true}).waitFor();
+    await page.getByRole('link', {name:'PPM1D', exact:true}).waitFor();
+    await page.getByText('5/6').first().waitFor();
     await page.getByRole('button', {name:/Mitochondrial DNA \/ mtDNA \(65\)/}).click();
     await page.getByRole('link', {name:'SAMHD1', exact:true}).waitFor();
     await page.getByRole('tab', {name:'Cell reset & clocks', exact:true}).click();
