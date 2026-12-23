@@ -15,23 +15,22 @@ const primaryNav: [string, string][] = [
   ['/targets/', 'Targets'],
   ['/dna/', 'DNA'],
   ['/cascade/', 'Signaling'],
-  ['/crosstalk/', 'Crosstalk'],
   ['/organs/', 'Organs'],
   ['/enrich/', 'Enrich'],
 ];
 
-const utilityNav: [string, string][] = [
-  ['/explorer/', 'Genes'],
+const moreNav: [string, string][] = [
+  ['/crosstalk/', 'Crosstalk'],
   ['/compare/', 'Gene pairs'],
   ['/reactions/', 'Reactions'],
-  ['/search/', 'Search'],
   ['/dashboard/', 'Coverage'],
-  ['/export/', 'Export'],
   ...(!isPages ? [['/admin/', 'Curation'] as [string, string]] : []),
 ];
 
 const normalizePath = (p: string) => (p.endsWith('/') ? p : p + '/');
 const currentPath = normalizePath(Astro.url.pathname);
+const isMoreActive = moreNav.some(([p]) => currentPath === normalizePath(sitePath(p)));
+const isDataActive = currentPath === normalizePath(sitePath('/export/')) || currentPath === normalizePath(sitePath('/dashboard/'));
 ---
 <!doctype html>
 <html lang="en">
@@ -90,11 +89,30 @@ const currentPath = normalizePath(Astro.url.pathname);
       .primary-nav a:hover { background: var(--wash); color: var(--link); }
       .primary-nav a[aria-current="page"] { background: var(--selection); color: var(--link); font-weight: 600; }
       .nav-sep { width: 1px; height: 18px; background: var(--line); }
-      .utility-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: .85rem; }
-      .utility-nav a { color: var(--subtle); padding: 2px 0; }
-      .utility-nav a:hover, .utility-nav a[aria-current="page"] {
-        color: var(--ink); text-decoration: underline; text-underline-offset: 4px; font-weight: 600;
+      .utility-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: .88rem; }
+      .utility-nav > a {
+        color: var(--subtle); padding: 5px 8px; border-radius: var(--radius); font-weight: 500;
       }
+      .utility-nav > a:hover { background: var(--wash); color: var(--link); }
+      .utility-nav > a[aria-current="page"] { background: var(--selection); color: var(--link); font-weight: 600; }
+      .nav-more { position: relative; }
+      .nav-more > summary {
+        list-style: none; cursor: pointer; padding: 5px 8px; border-radius: var(--radius);
+        color: var(--subtle); font-weight: 500; display: inline-flex; align-items: center; gap: 4px;
+      }
+      .nav-more > summary::-webkit-details-marker { display: none; }
+      .nav-more > summary:hover, .nav-more[open] > summary { background: var(--wash); color: var(--link); }
+      .nav-more[data-active="true"] > summary { background: var(--selection); color: var(--link); font-weight: 600; }
+      .nav-more-menu {
+        position: absolute; top: calc(100% + 6px); left: 0; min-width: 164px; z-index: 60;
+        background: #fff; border: 1px solid var(--line); border-radius: 8px;
+        box-shadow: 0 10px 28px rgba(15, 29, 36, .12); padding: 6px; display: grid; gap: 2px;
+      }
+      .nav-more-menu a {
+        display: block; padding: 6px 10px; border-radius: 5px; font-size: .86rem; font-weight: 500; color: var(--ink);
+      }
+      .nav-more-menu a:hover { background: var(--wash); color: var(--link); }
+      .nav-more-menu a[aria-current="page"] { background: var(--selection); color: var(--link); font-weight: 600; }
       .site-bar-right { display: flex; align-items: center; gap: 8px; }
       .shortlist-trigger {
         padding: 5px 10px; background: var(--selection); border: 1px solid #bfd7e0; border-radius: var(--radius);
@@ -471,11 +489,17 @@ const currentPath = normalizePath(Astro.url.pathname);
             })}
           </nav>
           <span class="nav-sep" aria-hidden="true"></span>
-          <nav class="utility-nav" aria-label="Reference and data">
-            {utilityNav.map(([path, label]) => {
-              const href = sitePath(path);
-              return <a href={href} aria-current={currentPath === normalizePath(href) ? 'page' : undefined}>{label}</a>;
-            })}
+          <nav class="utility-nav" aria-label="More tools and data">
+            <details class="nav-more" data-active={isMoreActive ? 'true' : undefined}>
+              <summary>Explore <span aria-hidden="true">▾</span></summary>
+              <div class="nav-more-menu">
+                {moreNav.map(([path, label]) => {
+                  const href = sitePath(path);
+                  return <a href={href} aria-current={currentPath === normalizePath(href) ? 'page' : undefined}>{label}</a>;
+                })}
+              </div>
+            </details>
+            <a href={sitePath('/export/')} aria-current={isDataActive ? 'page' : undefined}>Data</a>
           </nav>
         </div>
         <div class="site-bar-right">
@@ -519,6 +543,12 @@ const currentPath = normalizePath(Astro.url.pathname);
         </div>
       </div>
     </footer>
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        var menu = document.querySelector('.nav-more[open]');
+        if (menu && !menu.contains(e.target)) menu.removeAttribute('open');
+      });
+    </script>
     {isPages && cfAnalyticsToken && (
       <script is:inline define:vars={{ cfAnalyticsToken }}>
         (function () {

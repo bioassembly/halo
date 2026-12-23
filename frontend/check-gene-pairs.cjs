@@ -3,7 +3,7 @@ const fs = require('node:fs');
 
 module.exports = async function checkGenePairs(page, base) {
   const browse = path => page.goto(new URL(path, base).href);
-  await page.getByRole('link', {name:'Gene pairs', exact:true}).click();
+  await browse('compare/');
   await page.getByText('49 gene pairs in 25 papers.').waitFor();
   const directory = page.getByRole('table', {name:'Gene pairs studied in the same paper'});
   const filter = page.getByLabel('Gene, paper title or PMID');

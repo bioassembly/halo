@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { DnaLocusSite, GeneDnaLocus } from '../lib/api';
+import type { DnaLocusSite, DnaRegulatoryCcre, GeneDnaLocus } from '../lib/api';
 
 interface Props {
   symbol: string;
@@ -8,6 +8,14 @@ interface Props {
   cdsBp: number | null;
   aavFitLabel: string;
 }
+
+const CCRE_META: Record<string, { short: string; full: string; color: string }> = {
+  PLS: { short: 'PLS', full: 'Promoter-like element (PLS)', color: '#dc2626' },
+  pELS: { short: 'pELS', full: 'Proximal enhancer-like (pELS)', color: '#ea580c' },
+  dELS: { short: 'dELS', full: 'Distal enhancer-like (dELS)', color: '#d97706' },
+  'CTCF-only': { short: 'CTCF', full: 'CTCF-only insulator', color: '#0284c7' },
+  'DNase-H3K4me3': { short: 'DNase-K4me3', full: 'DNase-H3K4me3 element', color: '#64748b' },
+};
 
 const EDIT_META: Record<
   DnaLocusSite['edit_class'],
@@ -139,9 +147,12 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
 
   const [filterKind, setFilterKind] = useState<'all' | 'clinvar' | 'longevity' | 'cpg'>('all');
   const [includeFlanking, setIncludeFlanking] = useState(false);
+  const [showCcres, setShowCcres] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [selectedKey, setSelectedKey] = useState<string>('');
   const [selectedExon, setSelectedExon] = useState<SelectedExon | null>(null);
+  const [selectedCcre, setSelectedCcre] = useState<DnaRegulatoryCcre | null>(null);
+  const [copiedGuide, setCopiedGuide] = useState(false);
 
   // Compute canonical default bounds (transcript + small promoter/flank padding, never distorted by distant SNPs)
   const baseBounds = useMemo(() => {
@@ -189,7 +200,12 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   useEffect(() => {
     setIncludeFlanking(false);
     setSelectedExon(null);
+    setSelectedCcre(null);
   }, [symbol]);
+
+  useEffect(() => {
+    setCopiedGuide(false);
+  }, [selectedKey, symbol]);
 
   useEffect(() => {
     if (!baseBounds) return;
@@ -257,6 +273,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
 
   const zoomToSite = (site: DnaLocusSite) => {
     setSelectedExon(null);
+    setSelectedCcre(null);
     setSelectedKey(`${site.id}:${site.pos}`);
     if ((site.pos < baseBounds.coreMin || site.pos > baseBounds.coreMax) && !includeFlanking) {
       setIncludeFlanking(true);
@@ -273,15 +290,28 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   const lmCount = locus.sites.filter((s) => s.type === 'longevity_variant').length;
   const cpgCount = locus.sites.filter((s) => s.type === 'aging_cpg').length;
   const promoterCpgs = locus.sites.filter((s) => s.type === 'aging_cpg' && s.region === 'promoter_2kb').length;
+  const allCcres = locus.ccres ?? [];
 
   const activeSite = filteredSites.find((s) => `${s.id}:${s.pos}` === selectedKey) ?? null;
   const activeHref = activeSite ? refHref(activeSite) : null;
+  const activeOverlappingCcre = activeSite
+    ? allCcres.find((c) => activeSite.pos >= c.start && activeSite.pos <= c.end) ?? null
+    : null;
   const aavPct = cdsBp != null ? Math.min(100, Math.round((cdsBp / 3300) * 100)) : null;
+
+  const copyGuideSeq = (text: string) => {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedGuide(true);
+      setTimeout(() => setCopiedGuide(false), 1800);
+    }).catch(() => {});
+  };
 
   // Render helper for both inline compact view and fullscreen high-res view
   const renderTrackSvg = (isModal: boolean) => {
     const W = isModal ? 1120 : 640;
-    const H = isModal ? 284 : 246;
+    const hasCcreBand = showCcres && allCcres.length > 0;
+    const H = isModal ? (hasCcreBand ? 316 : 284) : (hasCcreBand ? 274 : 246);
     const padL = 24;
     const padR = 24;
     const trackW = W - padL - padR;
@@ -291,6 +321,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
     const topStepY = isModal ? -18 : -15;
     const botBaseY = backboneY + 38;
     const botStepY = isModal ? 18 : 15;
+    const ccreY = H - (isModal ? 42 : 38);
     const legendY = H - 12;
 
     const toX = (bp: number) => padL + ((bp - viewMin) / viewSpan) * trackW;
@@ -545,15 +576,16 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 key={`${es}-${ee}-${idx}`}
                 data-interactive="true"
                 style={{ cursor: 'pointer' }}
-                onClick={() =>
+                onClick={() => {
+                  setSelectedCcre(null);
                   setSelectedExon({
                     exonNumber,
                     start: es,
                     end: ee,
                     lengthBp: ee - es + 1,
                     kind: kindLabel,
-                  })
-                }
+                  });
+                }}
               >
                 {parts.map((p, pi) => {
                   const px1 = toX(p.a);
@@ -597,7 +629,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
           {placed.map((item, idx) => {
             const meta = EDIT_META[item.site.edit_class];
             const itemKey = `${item.site.id}:${item.site.pos}`;
-            const isSel = !selectedExon && activeSite != null && itemKey === `${activeSite.id}:${activeSite.pos}`;
+            const isSel = !selectedExon && !selectedCcre && activeSite != null && itemKey === `${activeSite.id}:${activeSite.pos}`;
             const stemY1 = item.row === 'top' ? backboneY - 9 : backboneY + 9;
             const r = isModal ? 5.2 : 4.5;
             return (
@@ -607,6 +639,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 style={{ cursor: 'pointer' }}
                 onClick={() => {
                   setSelectedExon(null);
+                  setSelectedCcre(null);
                   setSelectedKey(itemKey);
                 }}
                 role="button"
@@ -616,6 +649,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     setSelectedExon(null);
+                    setSelectedCcre(null);
                     setSelectedKey(itemKey);
                   }
                 }}
@@ -666,6 +700,54 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             );
           })}
 
+          {hasCcreBand && (
+            <g aria-label="ENCODE GRCh38 regulatory elements">
+              <line x1={padL} y1={ccreY - 12} x2={W - padR} y2={ccreY - 12} stroke="#f1f5f9" strokeWidth="1" />
+              <text
+                x={padL + 2}
+                y={ccreY - 3}
+                fontSize={isModal ? '9.5' : '8.5'}
+                fill="#64748b"
+                fontFamily="system-ui, sans-serif"
+              >
+                ENCODE regulatory DNA (cCREs)
+              </text>
+              {allCcres
+                .filter((c) => c.end >= viewMin && c.start <= viewMax)
+                .map((c) => {
+                  const cx1 = Math.max(padL, toX(c.start));
+                  const cx2 = Math.min(W - padR, toX(c.end));
+                  const cw = Math.max(3, cx2 - cx1);
+                  const cm = CCRE_META[c.cls] ?? { short: c.cls, full: c.cls, color: '#64748b' };
+                  const isSelCcre = selectedCcre?.acc === c.acc;
+                  return (
+                    <g
+                      key={c.acc}
+                      data-interactive="true"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => {
+                        setSelectedExon(null);
+                        setSelectedCcre(c);
+                      }}
+                    >
+                      <rect
+                        x={cx1}
+                        y={ccreY + 1}
+                        width={cw}
+                        height={7}
+                        rx="1.5"
+                        fill={cm.color}
+                        fillOpacity={isSelCcre ? 1 : 0.85}
+                        stroke={isSelCcre ? '#0f172a' : 'none'}
+                        strokeWidth={isSelCcre ? 1.5 : 0}
+                      />
+                      <title>{`${c.acc} (${cm.full}${c.ctcf ? ', CTCF-bound' : ''}): chr${locus.chromosome}:${c.start.toLocaleString('en-US')}-${c.end.toLocaleString('en-US')}`}</title>
+                    </g>
+                  );
+                })}
+            </g>
+          )}
+
           {placed.length === 0 && (
             <text
               x={W / 2}
@@ -684,35 +766,74 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
 
         {/* Bottom legend, neatly proportioned for both compact and fullscreen viewBox */}
         <line x1={padL} y1={legendY - 14} x2={W - padR} y2={legendY - 14} stroke="#f1f5f9" strokeWidth="1" />
-        <g transform={`translate(${padL}, ${legendY})`} fontSize={isModal ? '10.5' : '9'} fill="#475569" fontFamily="system-ui, sans-serif">
-          <circle cx="4" cy="-3" r="3.5" fill="#15803d" />
-          <text x="11" y="0">ABE</text>
-          <circle cx={isModal ? 64 : 44} cy="-3" r="3.5" fill="#0f766e" />
-          <text x={isModal ? 72 : 51} y="0">CBE</text>
-          <circle cx={isModal ? 124 : 84} cy="-3" r="3.5" fill="#475569" />
-          <text x={isModal ? 132 : 91} y="0">Prime/indel</text>
+        <g transform={`translate(${padL}, ${legendY})`} fontSize={isModal ? '10' : '8.5'} fill="#475569" fontFamily="system-ui, sans-serif">
+          <circle cx="4" cy="-3" r="3.2" fill="#15803d" />
+          <text x="10" y="0">ABE</text>
+          <circle cx={isModal ? 56 : 38} cy="-3" r="3.2" fill="#0f766e" />
+          <text x={isModal ? 62 : 44} y="0">CBE</text>
+          <circle cx={isModal ? 108 : 74} cy="-3" r="3.2" fill="#475569" />
+          <text x={isModal ? 114 : 80} y="0">Prime</text>
           <polygon
-            points={isModal ? '220,-7 224,-3 220,1 216,-3' : '156,-7 160,-3 156,1 152,-3'}
+            points={isModal ? '170,-6.5 174,-3 170,0.5 166,-3' : '122,-6.5 126,-3 122,0.5 118,-3'}
             fill="#b45309"
           />
-          <text x={isModal ? 229 : 164} y="0">LongevityMap</text>
-          <circle cx={isModal ? 336 : 239} cy="-3" r="3.5" fill="#4338ca" />
-          <text x={isModal ? 344 : 246} y="0">Hyper CpG</text>
-          <circle cx={isModal ? 430 : 307} cy="-3" r="3.5" fill="#7e22ce" />
-          <text x={isModal ? 438 : 314} y="0">Hypo CpG</text>
-          <rect x={isModal ? 520 : 372} y="-7.5" width="11" height="8" rx="1" fill="#1c5b71" />
-          <text x={isModal ? 536 : 387} y="0">CDS</text>
-          <rect x={isModal ? 580 : 418} y="-5.5" width="11" height="4.5" rx="1" fill="#85a6b3" />
-          <text x={isModal ? 596 : 433} y="0">UTR</text>
-          <text x={isModal ? 646 : 464} y="0" fill="#64748b">
-            (filled CpG = promoter +-2 kb)
-          </text>
+          <text x={isModal ? 178 : 130} y="0">Longevity</text>
+          <circle cx={isModal ? 256 : 186} cy="-3" r="3.2" fill="#4338ca" />
+          <text x={isModal ? 262 : 192} y="0">CpG</text>
+          <rect x={isModal ? 308 : 226} y="-7" width="10" height="7" rx="1" fill="#1c5b71" />
+          <text x={isModal ? 322 : 240} y="0">CDS</text>
+          <rect x={isModal ? 364 : 270} y="-5.5" width="10" height="4" rx="1" fill="#85a6b3" />
+          <text x={isModal ? 378 : 284} y="0">UTR</text>
+          <rect x={isModal ? 424 : 316} y="-6.5" width="10" height="6" rx="1.5" fill="#dc2626" />
+          <text x={isModal ? 438 : 330} y="0">PLS</text>
+          <rect x={isModal ? 482 : 358} y="-6.5" width="10" height="6" rx="1.5" fill="#ea580c" />
+          <text x={isModal ? 496 : 372} y="0">pELS</text>
+          <rect x={isModal ? 548 : 406} y="-6.5" width="10" height="6" rx="1.5" fill="#d97706" />
+          <text x={isModal ? 562 : 420} y="0">dELS</text>
+          <rect x={isModal ? 614 : 454} y="-6.5" width="10" height="6" rx="1.5" fill="#0284c7" />
+          <text x={isModal ? 628 : 468} y="0">CTCF</text>
         </g>
       </svg>
     );
   };
 
   const renderDetailBox = () => {
+    if (selectedCcre) {
+      const cm = CCRE_META[selectedCcre.cls] ?? { short: selectedCcre.cls, full: selectedCcre.cls, color: '#64748b' };
+      const distKb = Math.abs(selectedCcre.rel_tss) >= 1000
+        ? `${(selectedCcre.rel_tss / 1000).toFixed(1)} kb`
+        : `${selectedCcre.rel_tss} bp`;
+      return (
+        <div className="dna-site-detail">
+          <div className="dna-site-detail-head">
+            <strong style={{ color: cm.color }}>{selectedCcre.acc}</strong>
+            <span className="dna-site-mono">
+              chr{locus.chromosome}:{selectedCcre.start.toLocaleString('en-US')}-{selectedCcre.end.toLocaleString('en-US')}
+            </span>
+            <span className="dna-site-mono">{(selectedCcre.end - selectedCcre.start + 1).toLocaleString('en-US')} bp</span>
+          </div>
+          <ul className="dna-site-facts">
+            <li>
+              <strong>Regulatory class:</strong> {cm.full}
+              {selectedCcre.ctcf ? ' (CTCF-bound)' : ''} | {selectedCcre.rel_tss >= 0 ? `+${distKb}` : distKb} from TSS
+            </li>
+            <li>
+              <strong>Source:</strong> ENCODE SCREEN V3 (Moore et al., Nature 2020, CC BY 4.0){' '}
+              <a
+                href={`https://screen.encodeproject.org/search/?q=${encodeURIComponent(selectedCcre.acc)}&assembly=GRCh38`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                ENCODE record
+              </a>
+            </li>
+            {selectedCcre.ov.length > 0 && (
+              <li><strong>Overlapping HALO markers:</strong> {selectedCcre.ov.join(', ')}</li>
+            )}
+          </ul>
+        </div>
+      );
+    }
     if (selectedExon) {
       return (
         <div className="dna-site-detail">
@@ -731,6 +852,9 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
       );
     }
     if (!activeSite) return null;
+    const g = activeSite.guide;
+    const isBe = g && (g.mode.startsWith('ABE_') || g.mode.startsWith('CBE_'));
+    const isPe = g && g.mode === 'PE_NGG';
     return (
       <div className="dna-site-detail">
         <div className="dna-site-detail-head">
@@ -762,7 +886,90 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
               </>
             )}
           </li>
+          {activeOverlappingCcre && (
+            <li>
+              <strong>Regulatory overlap:</strong>{' '}
+              <button
+                type="button"
+                className="dna-inline-btn"
+                onClick={() => setSelectedCcre(activeOverlappingCcre)}
+              >
+                {activeOverlappingCcre.acc} ({(CCRE_META[activeOverlappingCcre.cls]?.full ?? activeOverlappingCcre.cls)})
+              </button>
+            </li>
+          )}
         </ul>
+
+        {g && (
+          <div className="dna-guide-box" aria-label="GRCh38 base or prime editor guide design">
+            <div className="dna-guide-head">
+              <span className={`dna-guide-mode ${isBe ? 'is-be' : isPe ? 'is-pe' : 'is-none'}`}>
+                {g.mode === 'no_canonical_pam' ? 'No canonical PAM' : `${g.mode.split('_')[0]} | ${g.cas}`}
+              </span>
+              {g.strand && <span className="dna-guide-meta">Strand {g.strand}</span>}
+              <span className="dna-guide-meta">
+                {g.goal === 'revert_pathogenic' ? 'Revert pathogenic allele' : 'Install longevity allele'}
+              </span>
+              {g.spacer && (
+                <button
+                  type="button"
+                  className="dna-btn dna-btn-sm dna-guide-copy"
+                  onClick={() => copyGuideSeq(`${g.spacer} [${g.pam}]`)}
+                >
+                  {copiedGuide ? 'Copied' : 'Copy guide'}
+                </button>
+              )}
+            </div>
+
+            {g.spacer ? (
+              <>
+                <div className="dna-guide-seq-row">
+                  <span className="dna-guide-seq-lbl">5&apos;-</span>
+                  <code className="dna-guide-spacer" aria-label={`20-nt protospacer ${g.spacer}`}>
+                    {g.spacer.split('').map((ch, idx) => {
+                      const pos1 = idx + 1;
+                      const isTarget = isBe && g.win_pos === pos1;
+                      const isBystander = isBe && g.bystander_pos.includes(pos1);
+                      return (
+                        <span
+                          key={pos1}
+                          className={isTarget ? 'nt-target' : isBystander ? 'nt-byst' : undefined}
+                          title={isTarget ? `Target edit at nt ${pos1}` : isBystander ? `Bystander editable base at nt ${pos1}` : `nt ${pos1}`}
+                        >
+                          {ch}
+                        </span>
+                      );
+                    })}
+                  </code>
+                  <span className="dna-guide-seq-lbl">-3&apos;</span>
+                  <code className="dna-guide-pam" title="Protospacer adjacent motif (PAM)">{g.pam}</code>
+                </div>
+                <div className="dna-guide-metrics">
+                  {isBe && g.win_pos != null && (
+                    <span>Target: <strong>nt {g.win_pos}</strong> (window 4-8)</span>
+                  )}
+                  {isBe && g.bystanders != null && (
+                    <span className={g.bystanders === 0 ? 'dna-byst-clean' : 'dna-byst-warn'}>
+                      {g.bystanders === 0
+                        ? '0 bystanders (clean window)'
+                        : `${g.bystanders} ${g.bystanders === 1 ? 'bystander' : 'bystanders'} (nt ${g.bystander_pos.join(', ')})`}
+                    </span>
+                  )}
+                  {isPe && g.pe_nick != null && (
+                    <span>Nick-to-edit: <strong>{g.pe_nick} bp</strong></span>
+                  )}
+                  {g.gc != null && <span>GC {g.gc.toFixed(0)}%</span>}
+                  {g.n_guides > 1 && <span>{g.n_guides} candidate guides</span>}
+                  {g.poly_t && <span className="dna-byst-warn">Contains TTTT (Pol III stop)</span>}
+                </div>
+              </>
+            ) : (
+              <p className="dna-guide-empty">
+                No SpCas9 NGG or SpCas9-NG PAM places this variant in the core editing window; consider near-PAMless SpRY or HDR.
+              </p>
+            )}
+          </div>
+        )}
       </div>
     );
   };
@@ -782,6 +989,16 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
         <button type="button" aria-pressed={filterKind === 'cpg'} onClick={() => setFilterKind('cpg')}>
           Aging CpGs ({cpgCount})
         </button>
+        {allCcres.length > 0 && (
+          <button
+            type="button"
+            aria-pressed={showCcres}
+            onClick={() => setShowCcres((v) => !v)}
+            title="Toggle ENCODE SCREEN V3 GRCh38 promoters, enhancers, and CTCF insulators"
+          >
+            cCREs ({allCcres.length})
+          </button>
+        )}
         {flankingCount > 0 && (
           <button
             type="button"
@@ -849,6 +1066,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
           <span>
             <strong>LongevityMap:</strong> {lmCount} | <strong>Aging CpGs:</strong> {cpgCount}
             {promoterCpgs > 0 ? ` (${promoterCpgs} promoter)` : ''}
+            {allCcres.length > 0 ? <> | <strong>ENCODE cCREs:</strong> {allCcres.length}</> : null}
           </span>
         </div>
 
@@ -907,6 +1125,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                       <th>Allele / label</th>
                       <th>Region</th>
                       <th>Molecular class</th>
+                      <th>GRCh38 Guide / PAM</th>
                       <th>Detail</th>
                       <th>View</th>
                     </tr>
@@ -914,14 +1133,21 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                   <tbody>
                     {filteredSites.map((s, idx) => {
                       const k = `${s.id}:${s.pos}`;
-                      const isSel = !selectedExon && activeSite != null && k === `${activeSite.id}:${activeSite.pos}`;
+                      const isSel = !selectedExon && !selectedCcre && activeSite != null && k === `${activeSite.id}:${activeSite.pos}`;
                       const meta = EDIT_META[s.edit_class];
+                      const sg = s.guide;
+                      const guideCell = sg && sg.spacer
+                        ? (sg.mode.startsWith('ABE_') || sg.mode.startsWith('CBE_')
+                            ? `${sg.mode.split('_')[0]} (${sg.pam}, ${sg.bystanders ?? 0} byst.)`
+                            : `PE (${sg.pam}, ${sg.pe_nick} bp)`)
+                        : '-';
                       return (
                         <tr
                           key={`${k}-${idx}`}
                           className={`is-row-clickable${isSel ? ' is-selected' : ''}`}
                           onClick={() => {
                             setSelectedExon(null);
+                            setSelectedCcre(null);
                             setSelectedKey(k);
                           }}
                         >
@@ -938,6 +1164,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                           <td>
                             <span style={{ color: meta.color, fontWeight: 600 }}>{meta.short}</span>
                           </td>
+                          <td className="dna-site-mono">{guideCell}</td>
                           <td>{s.detail}</td>
                           <td>
                             <button

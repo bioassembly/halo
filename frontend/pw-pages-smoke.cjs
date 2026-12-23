@@ -1091,8 +1091,7 @@ async function inspectLayouts(page, base) {
     await page.goBack();
     await page.getByText(/Showing 1–20 of/).waitFor();
 
-    const searchUrl = await page.getByRole('link', {name:'Search', exact:true}).getAttribute('href');
-    const allowSearchScript = await openBeforeIslandLoads(page, new URL(searchUrl, base).href, 'SearchIsland');
+    const allowSearchScript = await openBeforeIslandLoads(page, new URL('search/', base).href, 'SearchIsland');
     const query = page.getByLabel('Gene or research question');
     assert.ok(await query.isDisabled(), 'Search accepted input before its script loaded');
     assert.ok(await page.getByRole('button', {name:'Search', exact:true}).isDisabled());
@@ -1113,9 +1112,10 @@ async function inspectLayouts(page, base) {
     await record.locator('a[href*="pubmed.ncbi.nlm.nih.gov"]').waitFor();
     await record.and(page.locator(':focus')).waitFor();
 
-    await page.getByRole('link', {name:'Coverage'}).click();
+    await page.getByRole('link', {name:'Data', exact:true}).click();
+    await page.getByRole('link', {name:'Source coverage', exact:true}).click();
     await page.getByText('1060 genes and 8188 public relations in this graph.').waitFor();
-    await page.getByRole('link', {name:'Export', exact:true}).click();
+    await page.getByRole('link', {name:'Downloads', exact:true}).click();
     const tsvHref = await page.getByRole('link', {name:'Download gene-to-pathway assignments (TSV)'}).getAttribute('href');
     const exported = await (await page.request.get(new URL(tsvHref, base).href)).text();
     const [tsvHeader, ...memberships] = exported.trimEnd().split('\n');
@@ -1448,6 +1448,9 @@ async function inspectLayouts(page, base) {
     await page.getByText(/GRCh38 Gene-Locus Map/).waitFor();
     await page.getByText('ClinVar:14500', { exact: true }).waitFor();
     await page.getByText(/ABE-compatible transition/).waitFor();
+    await page.getByText('GGTCCACCCACCTGGGCTCC').waitFor();
+    await page.getByText(/0 bystanders \(clean window\)/).waitFor();
+    await page.getByText(/ENCODE cCREs:/).waitFor();
     await page.getByRole('button', { name: 'Expand', exact: true }).click();
     await page.getByRole('dialog', { name: /LMNA fullscreen GRCh38 gene-locus map/ }).waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).click();

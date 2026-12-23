@@ -961,5 +961,39 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "122 somatic clonal expansion records across 72 HALO aging genes and 6 normal aging human tissues strictly verified CC BY 4.0: Blood CHIP/HSCs (21), Oral epithelium (27), Esophagus (18), Stomach lining (29), Bladder urothelium (11), and Male germline/sperm (16); 30 multi-tissue drivers led by ARID1A, PPM1D, and TP53 (5 tissues each)."
+  },
+  "dna_regulatory_ccres": {
+    "title": "ENCODE SCREEN Registry V3 GRCh38 human regulatory elements (cCREs) across HALO aging loci",
+    "publisher": "ENCODE Project Consortium / Weng Lab (SCREEN V3)",
+    "build": "ENCODE SCREEN Registry V3 (GRCh38)",
+    "release_date": "2020-07-29",
+    "retrieved": "2026-12-23",
+    "url": "https://downloads.wenglab.org/V3/GRCh38-cCREs.bed",
+    "file": "dna_regulatory_ccres.tsv",
+    "sha256": "adfc7495e94ff82b26d1da6b2327f19ba2d326792176766ad13dd8f49beb05a1",
+    "rows": 23906,
+    "citation": "ENCODE Project Consortium, Moore et al. (2020), Expanded encyclopaedias of DNA elements in the human and mouse genomes, Nature 583:699-710",
+    "doi": "10.1038/s41586-020-2493-4",
+    "pmid": "32728249",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "23,906 ENCODE SCREEN V3 GRCh38 candidate cis-regulatory elements within +-10 kb of 1,056 HALO aging genes (3,482 PLS promoters, 12,072 pELS proximal enhancers, 8,147 dELS distal enhancers, 109 CTCF-only insulators, 96 DNase-H3K4me3; 935 directly overlapping mapped HALO variants or aging CpGs)."
+  },
+  "dna_guide_designs": {
+    "title": "GRCh38 base-editor and prime-editor guide RNA designs for HALO ClinVar and LongevityMap variants",
+    "publisher": "GRCh38 Human Reference Genome (Ensembl REST) / NCBI ClinVar / HAGR LongevityMap",
+    "build": "GRCh38 + ClinVar 2026-12 + LongevityMap 3",
+    "release_date": "2026-12-23",
+    "retrieved": "2026-12-23",
+    "url": "https://rest.ensembl.org/sequence/region/human",
+    "file": "dna_guide_designs.tsv",
+    "sha256": "d18b28ea209da0e6200247027b8a7a0a529e70fc477ddc95d32753e31d4bf339",
+    "rows": 4403,
+    "citation": "Schneider et al. (2017) Genome Research (GRCh38); Landrum et al. (2020) ClinVar; Budovsky et al. (2013) LongevityMap",
+    "doi": "10.1101/gr.213611.116",
+    "pmid": "28396521",
+    "license": "Public Domain / CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "selection": "4,403 GRCh38 sequence-verified guide designs (3,622/3,622 SNVs matching GRCh38 ref with 0 mismatches): 1,076 canonical SpCas9 NGG base-editor guides, 1,424 SpCas9-NG base-editor guides (1,066 with zero window bystanders), and 1,515 canonical NGG prime-editing nick guides."
   }
 }

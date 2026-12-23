@@ -680,6 +680,33 @@ export interface DnaLocusSummary {
   promoter_cpgs: number;
 }
 
+export interface DnaGuideDesign {
+  goal: 'revert_pathogenic' | 'install_allele' | string;
+  mode: 'ABE_NGG' | 'ABE_NG' | 'CBE_NGG' | 'CBE_NG' | 'PE_NGG' | 'no_canonical_pam' | string;
+  cas: string;
+  strand: '+' | '-' | '';
+  spacer: string;
+  pam: string;
+  win_pos: number | null;
+  bystanders: number | null;
+  bystander_pos: number[];
+  pe_nick: number | null;
+  gc: number | null;
+  poly_t: boolean;
+  n_guides: number;
+  ctx: string;
+}
+
+export interface DnaRegulatoryCcre {
+  acc: string;
+  cls: 'PLS' | 'pELS' | 'dELS' | 'CTCF-only' | 'DNase-H3K4me3' | string;
+  ctcf: boolean;
+  start: number;
+  end: number;
+  rel_tss: number;
+  ov: string[];
+}
+
 export interface DnaLocusSite {
   type: 'clinvar_pathogenic' | 'longevity_variant' | 'aging_cpg';
   id: string;
@@ -702,6 +729,7 @@ export interface DnaLocusSite {
   detail: string;
   source: string;
   ref_link: string;
+  guide?: DnaGuideDesign;
 }
 
 export interface GeneDnaLocus {
@@ -721,6 +749,7 @@ export interface GeneDnaLocus {
   clinvar_prime: number;
   clinvar_structural: number;
   sites: DnaLocusSite[];
+  ccres?: DnaRegulatoryCcre[];
 }
 
 export interface MammalSomaticRateRow {
@@ -1052,6 +1081,8 @@ export interface CrossSourceIndex {
     gene_dna_architecture?: { release: string; license: string; genes: number; single_aav: number; tight_single_aav: number; dual_aav_or_mrna: number; crispr_only: number; dna_repair: number; chromatin: number; telomere_crew: number; mito_biogenesis: number; progeroid: number };
     gene_exon_loci?: { release: string; license: string; genes: number; clinvar_genes: number; clinvar_total: number; clinvar_abe: number; clinvar_cbe: number; clinvar_prime: number };
     dna_variants_and_cpgs?: { release: string; license: string; markers: number; clinvar_markers: number; longevity_markers: number; cpg_markers: number; promoter_cpgs: number };
+    dna_regulatory_ccres?: { release: string; license: string; elements: number; genes: number; pls_promoters: number; enhancers: number; marker_overlaps: number };
+    dna_guide_designs?: { release: string; license: string; variants: number; be_ngg: number; be_ng: number; be_zero_bystander: number; pe_ngg: number };
     pan_tissue_somatic_clones?: { release: string; license: string; rows: number; genes: number; tissues: number; multi_tissue_genes: number; positively_selected_genes: number };
     mtdna_genetics?: { release: string; license: string; genes: number; chong_gwas: number; chong_exwas: number; gupta_heteroplasmy: number; lof_increases: number; lof_decreases: number };
     somatic_tissue_mutations?: { release: string; license: string; genes: number; total_mutations: number; recurrent_multi_donor: number };

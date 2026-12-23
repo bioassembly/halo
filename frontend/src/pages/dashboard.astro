@@ -67,6 +67,8 @@ const sources: SourceRow[] = [
   // DNA, Epigenetics & Evolution
   { cat: 'dna', name: 'GRCh38 DNA & AAV architecture', records: '1,060 genes', summary: 'GRCh38 coordinates, CDS length, AAV fit (917 <=3.3 kb), and repair roles.', release: 'Ensembl 115', license: 'CC BY 4.0' },
   { cat: 'dna', name: 'GRCh38 exons, variants & CpGs', records: '4,938 markers', summary: 'Canonical exons, ClinVar edit chemistry, LongevityMap alleles, and aging CpGs.', release: 'GRCh38', license: 'Public Domain / CC BY' },
+  { cat: 'dna', name: 'ENCODE SCREEN V3 regulatory cCREs', records: '23,906 elements', summary: 'Human promoters, enhancers, and CTCF insulators across 1,056 genes (Moore 2020).', release: 'SCREEN V3', license: 'CC BY 4.0' },
+  { cat: 'dna', name: 'GRCh38 base & prime-editor guides', records: '4,403 variants', summary: 'Sequence-verified 20-nt spacers, PAMs, editing windows, and bystander counts.', release: 'GRCh38', license: 'Public Domain / CC BY' },
   { cat: 'dna', name: 'DNA methylation aging & mortality', records: '453 genes', summary: 'Human age and mortality CpGs plus Horvath clock weights (Bernabeu 2023).', release: '2013-2023', license: 'CC BY 4.0' },
   { cat: 'dna', name: 'Causal aging genetics', records: '120 genes', summary: 'Human SMR Mendelian randomization, clock GWAS, and rare-variant loci.', release: '2020-2025', license: 'CC BY 4.0' },
   { cat: 'dna', name: 'Telomere length genetics', records: '31 genes', summary: 'Fine-mapped causal LTL and rare-LoF genes in 472k people (Codd 2021).', release: '2021', license: 'CC BY 4.0' },
@@ -96,8 +98,12 @@ const cats = [
 ] as const;
 ---
 <BaseLayout title="HALO | Graph coverage">
-  <h1>Graph coverage</h1>
+  <h1>Data &amp; source coverage</h1>
   <p class="lead">Open-licensed human aging datasets integrated into HALO by exact NCBI Gene ID, symbol, and PMID.</p>
+  <nav class="data-subtabs" aria-label="Data views">
+    <a href={sitePath('export/')}>Downloads</a>
+    <a href={sitePath('dashboard/')} aria-current="page">Source coverage</a>
+  </nav>
   <p id="coverage" class="cov-status" aria-live="polite">Loading graph counts...</p>
 
   <div class="cov-toolbar" role="region" aria-label="Filter sources">
@@ -148,7 +154,11 @@ const cats = [
   </p>
 
   <style>
-    .lead { margin: 4px 0 6px; color: var(--subtle); max-width: 68ch; }
+    .lead { margin: 4px 0 12px; color: var(--subtle); max-width: 68ch; }
+    .data-subtabs { display: flex; gap: 20px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+    .data-subtabs a { padding: 8px 2px; border-bottom: 2px solid transparent; color: var(--subtle); font-size: .9rem; font-weight: 500; text-decoration: none; }
+    .data-subtabs a:hover { color: var(--ink); }
+    .data-subtabs a[aria-current="page"] { border-bottom-color: var(--link); color: var(--link); font-weight: 600; }
     .cov-status { margin: 0 0 16px; font-size: .88rem; font-weight: 600; color: var(--ink); }
     .cov-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 14px; }
     .cov-pills { display: flex; flex-wrap: wrap; gap: 6px; }

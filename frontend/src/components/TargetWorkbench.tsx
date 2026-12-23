@@ -1189,7 +1189,10 @@ export default function TargetWorkbench() {
           More filters
           {advancedCount > 0 && <span className="adv-badge">{advancedCount} active</span>}
         </summary>
-        <div className="more-filters-grid">
+        <div className="more-filters-groups">
+          <div className="mf-group">
+            <h3 className="mf-group-title">Genetics, senescence &amp; DNA</h3>
+            <div className="more-filters-grid">
           <label>Human genetics (LongevityMap)
             <select value={filters.longevitymap} onChange={e => update({ longevitymap: e.target.value as FilterState['longevitymap'] })}>
               <option value="">Any</option>
@@ -1234,6 +1237,11 @@ export default function TargetWorkbench() {
               <option value="any">Any IMPC/MGI mouse KO ({allTargets.filter(r => r.mouse_ko).length})</option>
             </select>
           </label>
+            </div>
+          </div>
+          <div className="mf-group">
+            <h3 className="mf-group-title">Organs, plasma &amp; single-cell</h3>
+            <div className="more-filters-grid">
           <label>Human organ expression (GTEx)
             <select value={filters.organ} onChange={e => update({ organ: e.target.value })}>
               <option value="">Any organ</option>
@@ -1263,6 +1271,11 @@ export default function TargetWorkbench() {
               <option value="any">Any plasma-measured protein ({allTargets.filter(r => r.plasma_biomarker).length})</option>
             </select>
           </label>
+            </div>
+          </div>
+          <div className="mf-group">
+            <h3 className="mf-group-title">Clinical, trials &amp; structure</h3>
+            <div className="more-filters-grid">
           <label>Aging clinical trials (ClinicalTrials.gov)
             <select value={filters.trials} onChange={e => update({ trials: e.target.value as FilterState['trials'] })}>
               <option value="">Any</option>
@@ -1325,6 +1338,11 @@ export default function TargetWorkbench() {
               <option value="secreted_ligand">Secreted ligand ({allTargets.filter(r => r.structure?.protein_class === 'secreted_ligand').length})</option>
             </select>
           </label>
+            </div>
+          </div>
+          <div className="mf-group">
+            <h3 className="mf-group-title">Clocks, cohorts &amp; DNA</h3>
+            <div className="more-filters-grid">
           <label>Human aging mRNA (Peters 2015 + GTEx V8)
             <select value={filters.transcriptomics} onChange={e => update({ transcriptomics: e.target.value as FilterState['transcriptomics'] })}>
               <option value="">Any aging mRNA</option>
@@ -1519,6 +1537,8 @@ export default function TargetWorkbench() {
               <option value="mammal_accelerated">Adapted in 61 long-lived mammals [non-human] ({allTargets.filter(r => ['accelerated_long_lived', 'dual_longevity_signal'].includes(r.mammal_evolution?.evolution_class ?? '')).length})</option>
             </select>
           </label>
+            </div>
+          </div>
         </div>
         <div className="target-checks">
           <label><input type="checkbox" checked={filters.nonEssentialOnly} onChange={e => update({ nonEssentialOnly: e.target.checked })} /> Non-essential (DepMap)</label>

@@ -71,6 +71,8 @@ CROSS_SOURCE_TABLES = (
     "gene-dna-architecture",
     "gene-exon-loci",
     "dna-variants-and-cpgs",
+    "dna-regulatory-ccres",
+    "dna-guide-designs",
     "mtdna-genetics",
     "somatic-tissue-mutations",
     "pan-tissue-somatic-clones",
@@ -1920,17 +1922,88 @@ def _pan_tissue_somatic_clones_data() -> tuple[dict[str, list[dict]], list[dict]
 
 
 @lru_cache(maxsize=1)
+def _dna_regulatory_ccres_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load ENCODE SCREEN V3 GRCh38 cis-regulatory elements (PLS, pELS, dELS, CTCF) per HALO gene."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_regulatory_ccres")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        ov_raw = (row.get("overlapping_markers") or "").strip()
+        by_entrez[ent].append({
+            "acc": (row.get("accession") or "").strip(),
+            "cls": (row.get("ccre_class") or "").strip(),
+            "ctcf": row.get("ctcf_bound") == "1",
+            "start": int(row["start_bp"]) if (row.get("start_bp") or "").isdigit() else 0,
+            "end": int(row["end_bp"]) if (row.get("end_bp") or "").isdigit() else 0,
+            "rel_tss": int(row["rel_to_tss_bp"]) if (row.get("rel_to_tss_bp") or "").lstrip("-").isdigit() else 0,
+            "ov": [x for x in ov_raw.split("|") if x] if ov_raw else [],
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
+def _dna_guide_designs_data() -> tuple[dict[tuple[str, str], dict], list[dict]]:
+    """Load GRCh38 sequence-verified ABE/CBE/PE guide designs keyed by (entrez, variant_id)."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_guide_designs")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_key: dict[tuple[str, str], dict] = {}
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        vid = (row.get("variant_id") or "").strip()
+        if not ent or not vid:
+            continue
+        mode = (row.get("design_mode") or "").strip()
+        wp = (row.get("edit_window_pos") or "").strip()
+        bc = (row.get("bystander_count") or "").strip()
+        nd = (row.get("pe_nick_distance_bp") or "").strip()
+        gc_raw = (row.get("gc_pct") or "").strip()
+        nc_raw = (row.get("candidate_guides") or "").strip()
+        by_key[(ent, vid)] = {
+            "goal": (row.get("edit_goal") or "").strip(),
+            "mode": mode,
+            "cas": (row.get("cas_enzyme") or "").strip(),
+            "strand": (row.get("guide_strand") or "").strip(),
+            "spacer": (row.get("spacer_20nt") or "").strip(),
+            "pam": (row.get("pam") or "").strip(),
+            "win_pos": int(wp) if wp.isdigit() else None,
+            "bystanders": int(bc) if bc.isdigit() else None,
+            "bystander_pos": [int(x) for x in (row.get("bystander_positions") or "").split(",") if x.isdigit()],
+            "pe_nick": int(nd) if nd.isdigit() else None,
+            "gc": float(gc_raw) if gc_raw else None,
+            "poly_t": row.get("has_poly_t") == "1",
+            "n_guides": int(nc_raw) if nc_raw.isdigit() else 0,
+            "ctx": (row.get("context_31bp") or "").strip(),
+        }
+    return by_key, raw_rows
+
+
+@lru_cache(maxsize=1)
 def dna_loci_index() -> dict[str, dict]:
-    """Build compact symbol-keyed GRCh38 exon + variant/CpG map for the interactive DNA locus track."""
+    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide map."""
     loci_map, _ = _gene_exon_loci_data()
     sites_map, _ = _dna_variants_and_cpgs_data()
+    ccres_map, _ = _dna_regulatory_ccres_data()
+    guides_map, _ = _dna_guide_designs_data()
     out: dict[str, dict] = {}
     type_order = {"clinvar_pathogenic": 0, "longevity_variant": 1, "aging_cpg": 2}
     for ent, loc in loci_map.items():
         sym = loc["symbol"]
         if not sym:
             continue
-        sites = list(sites_map.get(ent) or [])
+        raw_sites = list(sites_map.get(ent) or [])
+        sites: list[dict] = []
+        for s in raw_sites:
+            g = guides_map.get((ent, s["id"]))
+            sites.append({**s, "guide": g} if g else dict(s))
         sites.sort(
             key=lambda s: (
                 0 if (sym == "LMNA" and "c.1824C>T" in s["label"]) else 1,
@@ -1957,6 +2030,7 @@ def dna_loci_index() -> dict[str, dict]:
             "clinvar_prime": loc["clinvar_prime"],
             "clinvar_structural": loc["clinvar_structural"],
             "sites": sites,
+            "ccres": ccres_map.get(ent, []),
         }
     return out
 
@@ -2834,6 +2908,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     dna_arch_map, dna_arch_raw = _gene_dna_architecture_data()
     exon_loci_map, exon_loci_raw = _gene_exon_loci_data()
     dna_sites_map, dna_sites_raw = _dna_variants_and_cpgs_data()
+    dna_ccres_map, dna_ccres_raw = _dna_regulatory_ccres_data()
+    dna_guides_map, dna_guides_raw = _dna_guide_designs_data()
     pan_somatic_map, pan_somatic_raw = _pan_tissue_somatic_clones_data()
     mtdna_map, mtdna_raw = _mtdna_genetics_data()
     somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
@@ -3381,6 +3457,28 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "longevity_markers": sum(1 for r in dna_sites_raw if r["record_type"] == "longevity_variant"),
                 "cpg_markers": sum(1 for r in dna_sites_raw if r["record_type"] == "aging_cpg"),
                 "promoter_cpgs": sum(1 for r in dna_sites_raw if r["record_type"] == "aging_cpg" and r["region_class"] == "promoter_2kb"),
+            },
+            "dna_regulatory_ccres": {
+                "release": manifest["dna_regulatory_ccres"]["build"],
+                "license": manifest["dna_regulatory_ccres"]["license"],
+                "elements": len(dna_ccres_raw),
+                "genes": len(dna_ccres_map),
+                "pls_promoters": sum(1 for r in dna_ccres_raw if r["ccre_class"] == "PLS"),
+                "enhancers": sum(1 for r in dna_ccres_raw if r["ccre_class"] in ("pELS", "dELS")),
+                "marker_overlaps": sum(1 for r in dna_ccres_raw if int(r.get("overlaps_marker_count") or "0") > 0),
+            },
+            "dna_guide_designs": {
+                "release": manifest["dna_guide_designs"]["build"],
+                "license": manifest["dna_guide_designs"]["license"],
+                "variants": len(dna_guides_raw),
+                "be_ngg": sum(1 for r in dna_guides_raw if r["design_mode"] in ("ABE_NGG", "CBE_NGG")),
+                "be_ng": sum(1 for r in dna_guides_raw if r["design_mode"] in ("ABE_NG", "CBE_NG")),
+                "be_zero_bystander": sum(
+                    1
+                    for r in dna_guides_raw
+                    if r["design_mode"].startswith(("ABE_", "CBE_")) and r.get("bystander_count") == "0"
+                ),
+                "pe_ngg": sum(1 for r in dna_guides_raw if r["design_mode"] == "PE_NGG"),
             },
             "pan_tissue_somatic_clones": {
                 "release": manifest["pan_tissue_somatic_clones"]["build"],
@@ -5335,6 +5433,26 @@ def cross_source_tsv(payload: dict, table: str) -> str:
             "entrez", "gene_symbol", "record_type", "variant_id", "rsid", "chromosome",
             "pos_bp", "end_bp", "ref_allele", "alt_allele", "hgvs_or_label", "edit_class",
             "region_class", "evidence_tier", "detail", "source", "pmid_or_doi",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-regulatory-ccres":
+        _, raw_rows = _dna_regulatory_ccres_data()
+        cols = [
+            "entrez", "gene_symbol", "accession", "ccre_class", "ctcf_bound", "chromosome",
+            "start_bp", "end_bp", "rel_to_tss_bp", "overlaps_marker_count", "overlapping_markers",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-guide-designs":
+        _, raw_rows = _dna_guide_designs_data()
+        cols = [
+            "entrez", "gene_symbol", "variant_id", "record_type", "chromosome", "pos_bp",
+            "ref_allele", "alt_allele", "edit_goal", "design_mode", "cas_enzyme", "guide_strand",
+            "spacer_20nt", "pam", "edit_window_pos", "bystander_count", "bystander_positions",
+            "pe_nick_distance_bp", "gc_pct", "has_poly_t", "candidate_guides", "context_31bp",
         ]
         writer.writerow(cols)
         for r in raw_rows:

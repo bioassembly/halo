@@ -66,6 +66,8 @@ const researchTables: TableRow[] = [
   { cat: 'dna', name: 'GRCh38 DNA & AAV architecture', size: '1,060 genes', summary: 'Coordinates, CDS length, AAV delivery fit, repair roles, and progeria links.', file: 'gene-dna-architecture.tsv', apiPath: 'api/v1/export/cross-source/gene-dna-architecture.tsv' },
   { cat: 'dna', name: 'GRCh38 exon loci & editability', size: '1,060 genes', summary: 'Canonical RefSeq exons, TSS/CDS bounds, and ClinVar base/prime totals.', file: 'gene-exon-loci.tsv', apiPath: 'api/v1/export/cross-source/gene-exon-loci.tsv' },
   { cat: 'dna', name: 'GRCh38 variants & aging CpGs', size: '4,938 markers', summary: 'Locus-verified ClinVar variants, LongevityMap alleles, and lifted aging CpGs.', file: 'dna-variants-and-cpgs.tsv', apiPath: 'api/v1/export/cross-source/dna-variants-and-cpgs.tsv' },
+  { cat: 'dna', name: 'ENCODE GRCh38 regulatory elements (cCREs)', size: '23,906 elements', summary: 'Human promoters, enhancers, and CTCF insulators across 1,056 aging loci.', file: 'dna-regulatory-ccres.tsv', apiPath: 'api/v1/export/cross-source/dna-regulatory-ccres.tsv' },
+  { cat: 'dna', name: 'GRCh38 base & prime-editor guide designs', size: '4,403 variants', summary: 'Sequence-verified 20-nt spacers, PAMs, editing windows, and bystander counts.', file: 'dna-guide-designs.tsv', apiPath: 'api/v1/export/cross-source/dna-guide-designs.tsv' },
   { cat: 'dna', name: 'DNA methylation aging & mortality', size: '453 genes', summary: 'Human age/mortality EWAS CpGs and Horvath clock weights (Bernabeu 2023).', file: 'epigenetic-methylation.tsv', apiPath: 'api/v1/export/cross-source/epigenetic-methylation.tsv' },
   { cat: 'dna', name: 'Human causal aging genetics', size: '120 genes', summary: 'SMR Mendelian randomization, clock GWAS, and rare-variant aging loci.', file: 'causal-aging-genetics.tsv', apiPath: 'api/v1/export/cross-source/causal-aging-genetics.tsv' },
   { cat: 'dna', name: 'Telomere length genetics', size: '31 genes', summary: 'Fine-mapped causal LTL and rare-LoF genes in UK Biobank (Codd 2021).', file: 'telomere-genetics.tsv', apiPath: 'api/v1/export/cross-source/telomere-genetics.tsv' },
@@ -99,8 +101,12 @@ const tableCats = [
 ] as const;
 ---
 <BaseLayout title="HALO | Download data">
-  <h1>Download data</h1>
+  <h1>Data &amp; downloads</h1>
   <p class="lead">Export the full HALO graph, pathway files, and curated research tables for offline analysis.</p>
+  <nav class="data-subtabs" aria-label="Data views">
+    <a href={sitePath('export/')} aria-current="page">Downloads</a>
+    <a href={sitePath('dashboard/')}>Source coverage</a>
+  </nav>
 
   <section class="exp-section">
     <h2>Core graph</h2>
@@ -207,7 +213,11 @@ const tableCats = [
 </BaseLayout>
 
 <style>
-  .lead { margin: 4px 0 18px; color: var(--subtle); max-width: 68ch; }
+  .lead { margin: 4px 0 12px; color: var(--subtle); max-width: 68ch; }
+  .data-subtabs { display: flex; gap: 20px; margin: 0 0 20px; border-bottom: 1px solid var(--line); }
+  .data-subtabs a { padding: 8px 2px; border-bottom: 2px solid transparent; color: var(--subtle); font-size: .9rem; font-weight: 500; text-decoration: none; }
+  .data-subtabs a:hover { color: var(--ink); }
+  .data-subtabs a[aria-current="page"] { border-bottom-color: var(--link); color: var(--link); font-weight: 600; }
   .exp-section { margin: 0 0 28px; }
   .exp-section h2 { margin: 0 0 10px; font-size: 1.15rem; }
   .table-scroll { overflow-x: auto; max-width: 100%; }

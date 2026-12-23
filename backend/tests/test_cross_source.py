@@ -148,6 +148,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "gene-dna-architecture": 1060,
         "gene-exon-loci": 1060,
         "dna-variants-and-cpgs": 4938,
+        "dna-regulatory-ccres": 23906,
+        "dna-guide-designs": 4403,
         "mtdna-genetics": 65,
         "somatic-tissue-mutations": 29,
         "pan-tissue-somatic-clones": 122,
@@ -1470,6 +1472,10 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert cs["sources"]["gene_exon_loci"]["clinvar_abe"] == 9042
     assert cs["sources"]["dna_variants_and_cpgs"]["markers"] == 4938
     assert cs["sources"]["dna_variants_and_cpgs"]["promoter_cpgs"] == 163
+    assert cs["sources"]["dna_regulatory_ccres"]["elements"] == 23906
+    assert cs["sources"]["dna_regulatory_ccres"]["genes"] == 1056
+    assert cs["sources"]["dna_guide_designs"]["variants"] == 4403
+    assert cs["sources"]["dna_guide_designs"]["be_zero_bystander"] == 1066
     assert cs["sources"]["pan_tissue_somatic_clones"]["tissues"] == 6
     assert cs["sources"]["pan_tissue_somatic_clones"]["genes"] == 72
     assert cs["sources"]["pan_tissue_somatic_clones"]["multi_tissue_genes"] == 30
@@ -1479,6 +1485,12 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     assert lmna_loc["sites"][0]["id"] == "ClinVar:14500"
     assert "c.1824C>T" in lmna_loc["sites"][0]["label"]
     assert lmna_loc["sites"][0]["edit_class"] == "abe_compatible"
+    assert lmna_loc["sites"][0]["guide"]["spacer"] == "GGTCCACCCACCTGGGCTCC"
+    assert lmna_loc["sites"][0]["guide"]["pam"] == "TGA"
+    assert lmna_loc["sites"][0]["guide"]["win_pos"] == 6
+    assert lmna_loc["sites"][0]["guide"]["bystanders"] == 0
+    assert len(lmna_loc["ccres"]) >= 10
+    assert any(c["cls"] == "PLS" for c in lmna_loc["ccres"])
 
     som_multi = client.get("/api/v1/dna/planner", params={"somatic_tissue": "multi_tissue", "limit": 50}).json()
     assert som_multi["total"] == 30
@@ -1487,6 +1499,6 @@ def test_gtex_cross_tissue_aging_and_lincs_l1000_concordance():
     base_ed = client.get("/api/v1/dna/planner", params={"base_editable_only": True, "limit": 5}).json()
     assert base_ed["total"] == 435
 
-    for tbl in ("gene-exon-loci", "dna-variants-and-cpgs", "pan-tissue-somatic-clones"):
+    for tbl in ("gene-exon-loci", "dna-variants-and-cpgs", "dna-regulatory-ccres", "dna-guide-designs", "pan-tissue-somatic-clones"):
         resp = client.get(f"/api/v1/export/cross-source/{tbl}.tsv")
         assert resp.status_code == 200 and len(resp.text.splitlines()) > 100
