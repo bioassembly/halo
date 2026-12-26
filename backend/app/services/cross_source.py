@@ -76,6 +76,7 @@ CROSS_SOURCE_TABLES = (
     "genomic-regimes",
     "dna-epigenetic-guides",
     "dna-tf-motifs",
+    "dna-3d-enhancer-links",
     "mtdna-genetics",
     "somatic-tissue-mutations",
     "pan-tissue-somatic-clones",
@@ -2092,14 +2093,51 @@ def _dna_tf_motifs_data() -> tuple[dict[str, list[dict]], list[dict]]:
 
 
 @lru_cache(maxsize=1)
+def _dna_3d_enhancer_links_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load ENCODE4 ENCODE-rE2G 3D organ-specific enhancer-to-gene links keyed by entrez."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_3d_enhancer_links")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        organs = [x.strip() for x in (row.get("active_organs") or "").split(";") if x.strip()]
+        byst = [x.strip() for x in (row.get("bystander_genes") or "").split(";") if x.strip()]
+        byst_ess = [x.strip() for x in (row.get("bystander_essential") or "").split(";") if x.strip()]
+        ccres = [x.strip() for x in (row.get("overlapping_ccre") or "").split(";") if x.strip()]
+        by_entrez[ent].append({
+            "id": (row.get("enhancer_id") or "").strip(),
+            "start": int(row.get("start_bp") or 0),
+            "end": int(row.get("end_bp") or 0),
+            "cls": (row.get("enhancer_class") or "").strip(),
+            "dist_tss": int(row.get("dist_to_tss_bp") or 0),
+            "organs": organs,
+            "score": round(float(row.get("max_re2g_score") or 0.0), 4),
+            "abc": round(float(row.get("max_abc_score") or 0.0), 4),
+            "contact": round(float(row.get("max_3d_contact") or 0.0), 5),
+            "byst_n": int(row.get("bystander_count") or 0),
+            "byst": byst[:6],
+            "byst_ess": byst_ess,
+            "ccre": ccres,
+            "spec": (row.get("specificity_class") or "").strip(),
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
 def dna_loci_index() -> dict[str, dict]:
-    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic + TF motif map."""
+    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic + TF motif + 3D enhancer map."""
     loci_map, _ = _gene_exon_loci_data()
     sites_map, _ = _dna_variants_and_cpgs_data()
     ccres_map, _ = _dna_regulatory_ccres_data()
     guides_map, _ = _dna_guide_designs_data()
     epi_map, _ = _dna_epigenetic_guides_data()
     tf_map, _ = _dna_tf_motifs_data()
+    enh3d_map, _ = _dna_3d_enhancer_links_data()
     out: dict[str, dict] = {}
     type_order = {"clinvar_pathogenic": 0, "longevity_variant": 1, "aging_cpg": 2}
     for ent, loc in loci_map.items():
@@ -2140,6 +2178,7 @@ def dna_loci_index() -> dict[str, dict]:
             "ccres": ccres_map.get(ent, []),
             "epigenetic_guides": epi_map.get(ent, []),
             "tf_motifs": tf_map.get(ent, []),
+            "enhancer_links_3d": enh3d_map.get(ent, []),
         }
     return out
 
@@ -3022,6 +3061,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     genomic_regimes_map, genomic_regimes_raw = _genomic_regimes_data()
     dna_epi_guides_map, dna_epi_guides_raw = _dna_epigenetic_guides_data()
     dna_tf_motifs_map, dna_tf_motifs_raw = _dna_tf_motifs_data()
+    dna_3d_enh_map, dna_3d_enh_raw = _dna_3d_enhancer_links_data()
     pan_somatic_map, pan_somatic_raw = _pan_tissue_somatic_clones_data()
     mtdna_map, mtdna_raw = _mtdna_genetics_data()
     somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
@@ -3190,6 +3230,14 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 if len(top_tfs) >= 5:
                     break
         prof["top_tf_motifs"] = top_tfs
+        g_enh3d = dna_3d_enh_map.get(entrez) or []
+        prof["enhancer_3d_count"] = len(g_enh3d)
+        prof["clean_organ_enhancers"] = sorted({
+            o
+            for e in g_enh3d
+            if e["spec"] == "organ_specific_clean"
+            for o in e["organs"]
+        })
         prof["layer_count"] = layer_count
 
     return {
@@ -3633,6 +3681,17 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "matrices": len({r["matrix_id"] for r in dna_tf_motifs_raw}),
                 "cpg_spanning": sum(1 for r in dna_tf_motifs_raw if r["overlaps_cpg"] == "1"),
                 "guide_overlapping": sum(1 for r in dna_tf_motifs_raw if r["overlaps_guide"] == "1"),
+            },
+            "dna_3d_enhancer_links": {
+                "release": manifest["dna_3d_enhancer_links"]["build"],
+                "license": manifest["dna_3d_enhancer_links"]["license"],
+                "links": len(dna_3d_enh_raw),
+                "genes": len(dna_3d_enh_map),
+                "organs": 7,
+                "organ_specific_clean": sum(1 for r in dna_3d_enh_raw if r["specificity_class"] == "organ_specific_clean"),
+                "genes_with_clean_organ": len({r["entrez"] for r in dna_3d_enh_raw if r["specificity_class"] == "organ_specific_clean"}),
+                "zero_bystander": sum(1 for r in dna_3d_enh_raw if r["bystander_count"] == "0"),
+                "essential_bystander_flagged": sum(1 for r in dna_3d_enh_raw if r["bystander_essential"]),
             },
             "pan_tissue_somatic_clones": {
                 "release": manifest["pan_tissue_somatic_clones"]["build"],
@@ -5641,6 +5700,18 @@ def cross_source_tsv(payload: dict, table: str) -> str:
             "matrix_id", "tf_name", "tf_halo_symbol", "tf_role", "strand",
             "motif_start_bp", "motif_end_bp", "rel_center_bp", "rel_score", "ic_bits",
             "matched_seq", "overlaps_cpg", "overlaps_guide",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-3d-enhancer-links":
+        _, raw_rows = _dna_3d_enhancer_links_data()
+        cols = [
+            "entrez", "gene_symbol", "enhancer_id", "chromosome", "start_bp", "end_bp",
+            "enhancer_class", "dist_to_tss_bp", "active_organs", "organ_count",
+            "max_re2g_score", "max_abc_score", "max_3d_contact", "organ_scores",
+            "bystander_count", "bystander_genes", "bystander_essential",
+            "overlapping_ccre", "specificity_class",
         ]
         writer.writerow(cols)
         for r in raw_rows:

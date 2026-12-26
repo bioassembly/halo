@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  Dna3dEnhancerLink,
   DnaLocusSite,
   DnaRegulatoryCcre,
   DnaTfMotifHit,
@@ -155,10 +156,12 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   const [filterKind, setFilterKind] = useState<'all' | 'clinvar' | 'longevity' | 'cpg'>('all');
   const [includeFlanking, setIncludeFlanking] = useState(false);
   const [showCcres, setShowCcres] = useState(true);
+  const [showLoops, setShowLoops] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [selectedKey, setSelectedKey] = useState<string>('');
   const [selectedExon, setSelectedExon] = useState<SelectedExon | null>(null);
   const [selectedCcre, setSelectedCcre] = useState<DnaRegulatoryCcre | null>(null);
+  const [selectedEnh3d, setSelectedEnh3d] = useState<Dna3dEnhancerLink | null>(null);
   const [copiedGuide, setCopiedGuide] = useState(false);
 
   // Compute canonical default bounds (transcript + small promoter/flank padding, never distorted by distant SNPs)
@@ -208,6 +211,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
     setIncludeFlanking(false);
     setSelectedExon(null);
     setSelectedCcre(null);
+    setSelectedEnh3d(null);
   }, [symbol]);
 
   useEffect(() => {
@@ -300,6 +304,11 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   const allCcres = locus.ccres ?? [];
   const allEpiGuides = locus.epigenetic_guides ?? [];
   const allTfMotifs = locus.tf_motifs ?? [];
+  const allEnhancers3d = locus.enhancer_links_3d ?? [];
+  const cleanOrganEnhCount = useMemo(
+    () => allEnhancers3d.filter((e) => e.spec === 'organ_specific_clean').length,
+    [allEnhancers3d],
+  );
   const epiByTarget = useMemo(() => {
     const map = new Map<string, EpigeneticGuideDesign>();
     for (const eg of allEpiGuides) map.set(eg.target_id, eg);
@@ -547,6 +556,59 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             </g>
           )}
 
+          {/* 3D ENCODE-rE2G chromatin loop arcs connecting distal enhancers to TSS */}
+          {showLoops && allEnhancers3d.length > 0 && tssInView && (
+            <g aria-label="ENCODE4 rE2G 3D enhancer-to-TSS chromatin loops">
+              {allEnhancers3d.map((enh) => {
+                const mid = Math.round((enh.start + enh.end) / 2);
+                if (mid < viewMin || mid > viewMax) return null;
+                const ex = toX(mid);
+                const dx = Math.abs(ex - tssX);
+                if (dx < 6) return null;
+                const isSelLoop = selectedEnh3d?.id === enh.id;
+                const peakY = Math.max(rulerY + 18, backboneY - 26 - Math.min(58, dx * 0.24));
+                const ctrlX = (ex + tssX) / 2;
+                const loopColor =
+                  enh.spec === 'organ_specific_clean'
+                    ? '#15803d'
+                    : enh.byst_ess.length > 0
+                      ? '#b45309'
+                      : '#64748b';
+                const pathD = `M ${ex} ${backboneY - 4} Q ${ctrlX} ${peakY} ${tssX} ${backboneY - 4}`;
+                return (
+                  <g
+                    key={enh.id}
+                    data-interactive="true"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      setSelectedExon(null);
+                      setSelectedCcre(null);
+                      setSelectedEnh3d(enh);
+                    }}
+                  >
+                    <path d={pathD} fill="none" stroke="transparent" strokeWidth="9" />
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={loopColor}
+                      strokeWidth={isSelLoop ? 2.4 : enh.spec === 'organ_specific_clean' ? 1.55 : 1.1}
+                      strokeOpacity={isSelLoop ? 0.96 : enh.spec === 'organ_specific_clean' ? 0.62 : 0.34}
+                      strokeDasharray={enh.byst_ess.length > 0 ? '4 2.5' : undefined}
+                    />
+                    <circle
+                      cx={ex}
+                      cy={backboneY - 4}
+                      r={isSelLoop ? 3.5 : 2.3}
+                      fill={loopColor}
+                      fillOpacity={isSelLoop ? 1 : 0.78}
+                    />
+                    <title>{`3D Enhancer ${enh.id} (${enh.organs.join(', ')}) -> ${symbol} TSS | rE2G=${enh.score.toFixed(2)} | ${enh.byst_n === 0 ? '0 bystanders' : `${enh.byst_n} bystander genes`}`}</title>
+                  </g>
+                );
+              })}
+            </g>
+          )}
+
           {/* Intron backbone & directional strand chevrons */}
           {hasTxInView && (
             <g>
@@ -601,6 +663,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 style={{ cursor: 'pointer' }}
                 onClick={() => {
                   setSelectedCcre(null);
+                  setSelectedEnh3d(null);
                   setSelectedExon({
                     exonNumber,
                     start: es,
@@ -663,6 +726,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 onClick={() => {
                   setSelectedExon(null);
                   setSelectedCcre(null);
+                  setSelectedEnh3d(null);
                   setSelectedKey(itemKey);
                 }}
                 role="button"
@@ -673,6 +737,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                     e.preventDefault();
                     setSelectedExon(null);
                     setSelectedCcre(null);
+                    setSelectedEnh3d(null);
                     setSelectedKey(itemKey);
                   }
                 }}
@@ -750,6 +815,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                       style={{ cursor: 'pointer' }}
                       onClick={() => {
                         setSelectedExon(null);
+                        setSelectedEnh3d(null);
                         setSelectedCcre(c);
                       }}
                     >
@@ -889,12 +955,95 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   );
 
   const renderDetailBox = () => {
+    if (selectedEnh3d) {
+      const distKb = Math.abs(selectedEnh3d.dist_tss) >= 1000
+        ? `${(selectedEnh3d.dist_tss / 1000).toFixed(1)} kb`
+        : `${selectedEnh3d.dist_tss} bp`;
+      const isClean1Org = selectedEnh3d.spec === 'organ_specific_clean';
+      const matchedCcre = selectedEnh3d.ccre
+        .map((acc) => allCcres.find((c) => c.acc === acc))
+        .find((x): x is DnaRegulatoryCcre => Boolean(x)) ?? null;
+      const matchedEpi = selectedEnh3d.ccre
+        .map((acc) => epiByTarget.get(acc))
+        .find((x): x is EpigeneticGuideDesign => Boolean(x)) ?? null;
+      return (
+        <div className="dna-site-detail">
+          <div className="dna-site-detail-head">
+            <strong style={{ color: isClean1Org ? '#15803d' : selectedEnh3d.byst_ess.length > 0 ? '#b45309' : '#334155' }}>
+              3D Enhancer {selectedEnh3d.id}
+            </strong>
+            <span className="dna-site-mono">
+              {selectedEnh3d.dist_tss >= 0 ? `+${distKb}` : distKb} from TSS
+            </span>
+            {allEnhancers3d.length > 1 && (
+              <select
+                aria-label="Select mapped 3D enhancer"
+                value={selectedEnh3d.id}
+                onChange={(e) => {
+                  const next = allEnhancers3d.find((x) => x.id === e.target.value);
+                  if (next) setSelectedEnh3d(next);
+                }}
+                style={{ marginLeft: 'auto', fontSize: '.78rem', padding: '2px 6px' }}
+              >
+                {allEnhancers3d.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.organs.join('/')} ({e.dist_tss >= 0 ? '+' : ''}{(e.dist_tss / 1000).toFixed(1)} kb{e.spec === 'organ_specific_clean' ? ', clean' : ''})
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          <ul className="dna-site-facts">
+            <li>
+              <strong>Active human organs ({selectedEnh3d.organs.length}/7):</strong>{' '}
+              {selectedEnh3d.organs.join(', ')}
+              {isClean1Org ? ' (clean single-organ tissue-selective enhancer)' : ''}
+            </li>
+            <li>
+              <strong>ENCODE4 rE2G 3D loop:</strong> Score {selectedEnh3d.score.toFixed(2)} | ABC {selectedEnh3d.abc.toFixed(3)} | 3D Hi-C contact {selectedEnh3d.contact.toFixed(4)} ({selectedEnh3d.cls})
+            </li>
+            <li>
+              <strong>3D bystander gene audit:</strong>{' '}
+              {selectedEnh3d.byst_n === 0 ? (
+                <span style={{ color: '#15803d', fontWeight: 600 }}>Clear (0 other human genes looped by this enhancer)</span>
+              ) : (
+                <span>
+                  Also loops to {selectedEnh3d.byst_n} gene{selectedEnh3d.byst_n === 1 ? '' : 's'}: {selectedEnh3d.byst.join(', ')}
+                  {selectedEnh3d.byst_ess.length > 0 && (
+                    <strong style={{ color: '#b45309' }}> (essential/cancer bystander: {selectedEnh3d.byst_ess.join(', ')})</strong>
+                  )}
+                </span>
+              )}
+            </li>
+            {matchedCcre && (
+              <li>
+                <strong>Overlapping ENCODE cCRE:</strong>{' '}
+                <button
+                  type="button"
+                  className="dna-inline-btn"
+                  onClick={() => {
+                    setSelectedEnh3d(null);
+                    setSelectedCcre(matchedCcre);
+                  }}
+                >
+                  {matchedCcre.acc} ({CCRE_META[matchedCcre.cls]?.full ?? matchedCcre.cls})
+                </button>
+              </li>
+            )}
+          </ul>
+          {matchedEpi && renderEpiGuideCard(matchedEpi)}
+        </div>
+      );
+    }
     if (selectedCcre) {
       const cm = CCRE_META[selectedCcre.cls] ?? { short: selectedCcre.cls, full: selectedCcre.cls, color: '#64748b' };
       const distKb = Math.abs(selectedCcre.rel_tss) >= 1000
         ? `${(selectedCcre.rel_tss / 1000).toFixed(1)} kb`
         : `${selectedCcre.rel_tss} bp`;
       const ccreGuide = epiByTarget.get(selectedCcre.acc) ?? null;
+      const ccre3d = allEnhancers3d.find(
+        (e) => e.ccre.includes(selectedCcre.acc) || (selectedCcre.start <= e.end && selectedCcre.end >= e.start),
+      ) ?? null;
       return (
         <div className="dna-site-detail">
           <div className="dna-site-detail-head">
@@ -921,6 +1070,21 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             </li>
             {selectedCcre.ov.length > 0 && (
               <li><strong>Overlapping HALO markers:</strong> {selectedCcre.ov.join(', ')}</li>
+            )}
+            {ccre3d && (
+              <li>
+                <strong>3D organ wiring (ENCODE-rE2G):</strong>{' '}
+                <button
+                  type="button"
+                  className="dna-inline-btn"
+                  onClick={() => {
+                    setSelectedCcre(null);
+                    setSelectedEnh3d(ccre3d);
+                  }}
+                >
+                  {ccre3d.organs.join(', ')} ({ccre3d.byst_n === 0 ? '0 bystanders' : `${ccre3d.byst_n} bystanders`}, rE2G {ccre3d.score.toFixed(2)})
+                </button>
+              </li>
             )}
             {renderMotifItem(tfByTarget.get(selectedCcre.acc))}
           </ul>
@@ -1102,6 +1266,21 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             cCREs ({allCcres.length})
           </button>
         )}
+        {allEnhancers3d.length > 0 && (
+          <button
+            type="button"
+            aria-pressed={showLoops}
+            onClick={() => {
+              if (!showLoops) setShowLoops(true);
+              setSelectedExon(null);
+              setSelectedCcre(null);
+              setSelectedEnh3d((prev) => (prev ? null : allEnhancers3d[0]));
+            }}
+            title="Inspect ENCODE4 rE2G 3D organ-specific enhancer-to-TSS loops and bystander gene collisions"
+          >
+            3D loops ({allEnhancers3d.length})
+          </button>
+        )}
         {flankingCount > 0 && (
           <button
             type="button"
@@ -1172,6 +1351,13 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             {allCcres.length > 0 ? <> | <strong>ENCODE cCREs:</strong> {allCcres.length}</> : null}
             {allEpiGuides.length > 0 ? <> | <strong>Epigenetic guides:</strong> {allEpiGuides.length}</> : null}
             {allTfMotifs.length > 0 ? <> | <strong>JASPAR TF motifs:</strong> {allTfMotifs.length}</> : null}
+            {allEnhancers3d.length > 0 ? (
+              <>
+                {' | '}
+                <strong>3D enhancers:</strong> {allEnhancers3d.length}
+                {cleanOrganEnhCount > 0 ? ` (${cleanOrganEnhCount} single-organ clean)` : ''}
+              </>
+            ) : null}
           </span>
         </div>
 

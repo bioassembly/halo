@@ -21,6 +21,8 @@ export interface PanelAuditResult {
   closedLoopGenes: string[];
   plateletRiskGenes: { symbol: string; ncpm: number }[];
   sharedRegulatorTfs: { tf: string; haloSym: string; genes: string[]; role: string }[];
+  organSpecificEnhancers: { symbol: string; organs: string[]; count: number }[];
+  essentialBystanderGenes: string[];
   safetyGrade: 'clean' | 'caution' | 'high_risk';
   epiGuides: { symbol: string; guide: EpigeneticGuideDesign }[];
 }
@@ -59,6 +61,8 @@ export function auditGenomicPanel(
   const plateletRiskGenes: { symbol: string; ncpm: number }[] = [];
   const epiGuides: { symbol: string; guide: EpigeneticGuideDesign }[] = [];
   const tfGeneMap = new Map<string, { tf: string; haloSym: string; role: string; genes: Set<string> }>();
+  const organSpecificEnhancers: { symbol: string; organs: string[]; count: number }[] = [];
+  const essentialBystanderSet = new Set<string>();
 
   for (const g of genes) {
     for (const o of g.sc_organs ?? []) organSet.add(o);
@@ -91,6 +95,22 @@ export function auditGenomicPanel(
       }
       rec.genes.add(g.symbol);
     }
+    const cleanOrgans = new Set<string>();
+    let cleanCount = 0;
+    for (const enh of loc?.enhancer_links_3d ?? []) {
+      if (enh.spec === 'organ_specific_clean') {
+        cleanCount += 1;
+        for (const o of enh.organs) cleanOrgans.add(o);
+      }
+      for (const eb of enh.byst_ess) essentialBystanderSet.add(eb);
+    }
+    if (cleanCount > 0) {
+      organSpecificEnhancers.push({
+        symbol: g.symbol,
+        organs: [...cleanOrgans].sort(),
+        count: cleanCount,
+      });
+    }
   }
 
   const sharedRegulatorTfs = [...tfGeneMap.values()]
@@ -117,6 +137,8 @@ export function auditGenomicPanel(
     closedLoopGenes,
     plateletRiskGenes,
     sharedRegulatorTfs,
+    organSpecificEnhancers,
+    essentialBystanderGenes: [...essentialBystanderSet].sort(),
     safetyGrade,
     epiGuides,
   };
@@ -183,6 +205,7 @@ export function panelBlueprintMarkdown(audit: PanelAuditResult): string {
     `- **Closed causal feedback loops:** ${audit.closedLoopGenes.join(', ') || 'None (0)'}`,
     `- **High platelet baseline (>=100 nCPM):** ${audit.plateletRiskGenes.map((x) => `${x.symbol} (${x.ncpm} nCPM)`).join(', ') || 'None'}`,
     `- **Shared aging TF regulators (JASPAR 2024):** ${audit.sharedRegulatorTfs.map((x) => `${x.tf} (${x.genes.length}/${audit.genes.length})`).join(', ') || 'None mapped'}`,
+    `- **3D organ-specific enhancers (ENCODE4 rE2G):** ${audit.organSpecificEnhancers.map((x) => `${x.symbol} (${x.organs.join(', ')})`).join('; ') || 'None mapped'}`,
     ``,
     `## Sequence-Verified GRCh38 Epigenetic & Cis-Regulatory Guides (${audit.epiGuides.length})`,
     ``,

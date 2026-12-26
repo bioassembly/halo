@@ -253,6 +253,11 @@ export default function LiveGuidePanel() {
                     <td>
                       <strong>{g.score.toFixed(0)}</strong>
                       <small>{g.gcPct.toFixed(0)}% GC</small>
+                      {g.specificityNote && (
+                        <small style={{ color: g.specificityClean ? '#15803d' : '#b45309' }}>
+                          {g.specificityNote}
+                        </small>
+                      )}
                     </td>
                     <td>
                       <div className="an-oligo-cell">

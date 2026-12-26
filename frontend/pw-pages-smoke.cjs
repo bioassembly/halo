@@ -1170,6 +1170,7 @@ async function inspectLayouts(page, base) {
       ['genomic-regimes.tsv', 1060],
       ['dna-epigenetic-guides.tsv', 1787],
       ['dna-tf-motifs.tsv', 10721],
+      ['dna-3d-enhancer-links.tsv', 6372],
     ]) {
       const href = await page.getByRole('link', {name:label, exact:true}).getAttribute('href');
       const text = await (await page.request.get(new URL(href, base).href)).text();
@@ -1234,6 +1235,7 @@ async function inspectLayouts(page, base) {
     await page.getByText(/PE3 nick/).first().waitFor();
     await page.getByRole('button', {name:/Copy epegRNA/}).first().waitFor();
     await page.getByText(/JASPAR 2024:/).first().waitFor();
+    await page.getByText(/Clean 12-nt seed/).first().waitFor();
     await page.getByRole('tab', {name:'RNA-seq & Gene List', exact:true}).click();
     await page.getByLabel('Gene symbols, aliases, or NCBI Gene IDs').fill('TP53, CDKN1A, ATM, CHEK2, MDM2, RB1, CDK2, BRCA1, H2AFX, RPA1');
     await page.getByRole('button', {name:'Analyze', exact:true}).click();
@@ -1458,6 +1460,10 @@ async function inspectLayouts(page, base) {
     await page.getByText(/ENCODE cCREs:/).waitFor();
     await page.getByText(/Epigenetic guides:/).waitFor();
     await page.getByText(/JASPAR TF motifs:/).waitFor();
+    await page.getByText(/3D enhancers:/).waitFor();
+    await page.getByRole('button', { name: /^3D loops \(\d+\)$/ }).click();
+    await page.getByText(/ENCODE4 rE2G 3D loop:/).waitFor();
+    await page.getByText(/3D bystander gene audit:/).waitFor();
     await page.getByRole('button', { name: 'Expand', exact: true }).click();
     await page.getByRole('dialog', { name: /LMNA fullscreen GRCh38 gene-locus map/ }).waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
@@ -1467,6 +1473,7 @@ async function inspectLayouts(page, base) {
     await page.getByRole('heading', {name:/Constraint-Plasticity Map \(1,060 Aging Genes\)/}).waitFor();
     await page.getByText('Panel Safety Audit', {exact:true}).waitFor();
     await page.getByText(/Shared aging TF regulators \(JASPAR 2024\):/).waitFor();
+    await page.getByText(/3D organ-specific enhancers \(ENCODE4 rE2G\):/).waitFor();
     await page.getByRole('button', {name:'Download IDT Oligos (.tsv)', exact:true}).waitFor();
     await page.getByRole('button', {name:/tRNA-sgRNA Array \(\d+ bp \.fasta\)/}).waitFor();
     await page.getByRole('tab', {name:'Somatic & Evolution', exact:true}).click();

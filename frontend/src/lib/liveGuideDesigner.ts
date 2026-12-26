@@ -2,6 +2,7 @@
  * Browser-local CRISPR Base, Prime (epegRNA + PE3), and Epigenetic Guide + IDT Cloning Oligo Designer.
  * Includes live JASPAR 2024 human aging TF motif overlap and disruption scoring (zero server upload).
  */
+import { HALO_SHARED_SEEDS } from '../data/haloSeedIndex';
 import { analyzeEditMotifDelta, scanGuideMotifOverlap, type MotifHitSummary } from './motifScanner';
 
 export type LiveDesignMode = 'epigenetic' | 'base_abe' | 'base_cbe' | 'prime';
@@ -42,6 +43,9 @@ export interface LiveGuideCandidate {
   oligoBsmbiFwd: string;
   oligoBsmbiRev: string;
   motifImpacts: MotifHitSummary[];
+  seedCollisions?: string[];
+  specificityNote?: string;
+  specificityClean?: boolean;
 }
 
 export const LIVE_DESIGNER_DEMOS: {
@@ -498,6 +502,38 @@ export function designGuidesLive(
     }
   }
 
+  // Enrich every candidate with 12-nt PAM-proximal seed collision, homopolymer, and hairpin audit
+  for (const c of cands) {
+    const isCas12a = c.cas === 'Cas12a (TTTV)';
+    const seed12 = isCas12a ? c.spacer.slice(0, 12) : c.spacer.slice(-12);
+    const hits = isCas12a ? [] : (HALO_SHARED_SEEDS[seed12] ?? []);
+    const hasHomo = /(AAAA|CCCC|GGGG|TTTT)/.test(c.spacer);
+    let hasHairpin = false;
+    for (let k = 0; k <= c.spacer.length - 15; k++) {
+      const sub6 = c.spacer.slice(k, k + 6);
+      if (c.spacer.indexOf(revcomp(sub6), k + 9) !== -1) {
+        hasHairpin = true;
+        break;
+      }
+    }
+    const pen = (hits.length > 0 ? 5 : 0) + (hasHairpin ? 4 : 0) + (hasHomo ? 3 : 0);
+    c.score = Math.max(10, Math.round((c.score - pen) * 10) / 10);
+    c.seedCollisions = hits;
+    if (hits.length > 0) {
+      c.specificityNote = `Shared 12-nt seed (${hits.slice(0, 3).join(', ')})`;
+      c.specificityClean = false;
+    } else if (hasHairpin) {
+      c.specificityNote = 'Internal 6-bp hairpin';
+      c.specificityClean = false;
+    } else if (hasHomo) {
+      c.specificityNote = 'Homopolymer run';
+      c.specificityClean = false;
+    } else {
+      c.specificityNote = 'Clean 12-nt seed';
+      c.specificityClean = true;
+    }
+  }
+
   cands.sort((a, b) => b.score - a.score || (a.bystanders ?? 0) - (b.bystanders ?? 0) || Number(a.hasPolyT) - Number(b.hasPolyT));
   const top = cands.slice(0, 20).map((c, idx) => ({ ...c, rank: idx + 1 }));
   return {
@@ -511,12 +547,12 @@ export function designGuidesLive(
 export function guidesToOrderTsv(guides: LiveGuideCandidate[], label = 'custom_target'): string {
   const header = [
     'rank', 'target', 'mode', 'cas', 'strand', 'spacer_20nt', 'pam', 'gc_pct', 'score',
-    'oligo_bsmbi_fwd', 'oligo_bsmbi_rev', 'pe_pbs13', 'pe_rtt', 'pe3_nick_spacer', 'jaspar_tf_impact',
+    'oligo_bsmbi_fwd', 'oligo_bsmbi_rev', 'pe_pbs13', 'pe_rtt', 'pe3_nick_spacer', 'jaspar_tf_impact', 'seed_specificity',
   ];
   const rows = guides.map((g) => [
     g.rank, label, g.mode, g.cas, g.strand, g.spacer, g.pam, g.gcPct, g.score,
     g.oligoBsmbiFwd, g.oligoBsmbiRev, g.pePbs13 ?? '', g.peRtt ?? '', g.pe3Nick?.spacer ?? '',
-    g.motifImpacts.map((m) => `${m.effect}:${m.tf}`).join(';'),
+    g.motifImpacts.map((m) => `${m.effect}:${m.tf}`).join(';'), g.specificityNote ?? '',
   ]);
   return [header, ...rows].map((r) => r.join('\t')).join('\n') + '\n';
 }

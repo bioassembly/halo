@@ -460,6 +460,23 @@ export default function RejuvenationBlueprintPanel({
                       ))}
                     </li>
                   )}
+                  <li>
+                    <strong>3D organ-specific enhancers (ENCODE4 rE2G):</strong>{' '}
+                    {audit.organSpecificEnhancers.length > 0 ? (
+                      <span className="dna-tone-good">
+                        {audit.organSpecificEnhancers
+                          .map((x) => `${x.symbol} (${x.organs.join(', ')})`)
+                          .join('; ')}
+                      </span>
+                    ) : (
+                      <span>No single-organ bystander-free 3D enhancers mapped for selected loci</span>
+                    )}
+                    {audit.essentialBystanderGenes.length > 0 && (
+                      <span className="dna-tone-warn">
+                        {` | Shared-enhancer essential bystanders nearby: ${audit.essentialBystanderGenes.slice(0, 4).join(', ')}`}
+                      </span>
+                    )}
+                  </li>
                 </ul>
               </div>
 

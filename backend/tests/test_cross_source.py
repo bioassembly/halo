@@ -159,6 +159,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "genomic-regimes": 1060,
         "dna-epigenetic-guides": 1787,
         "dna-tf-motifs": 10721,
+        "dna-3d-enhancer-links": 6372,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")
