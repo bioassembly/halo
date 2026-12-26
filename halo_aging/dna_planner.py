@@ -88,6 +88,8 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
     cp = prof.get("centenarian_proteome") or {}
     sasp = prof.get("sasp_secretome") or {}
     sp = prof.get("senepy") or {}
+    gr = prof.get("genomic_regime") or {}
+    epi_guide_count = int(prof.get("epigenetic_guide_count") or 0)
 
     aav_fit = dna.get("aav_fit") or "unknown"
     cds_bp = dna.get("cds_bp")
@@ -330,6 +332,12 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         "dna_evidence_tags": dna_evidence_tags,
         "dna_signal_count": len(dna_evidence_tags),
         "layer_count": int(prof.get("layer_count") or 0),
+        "genomic_regime": gr.get("regime") or "peripheral",
+        "genomic_regime_label": gr.get("regime_label") or gr.get("regime") or "peripheral",
+        "uncapped_ccre_count": int(gr.get("ccre_uncapped") or 0),
+        "ccre_per_10kb": gr.get("ccre_density_10kb"),
+        "rejuvenation_priority": int(gr.get("score") or 0),
+        "epigenetic_guide_count": epi_guide_count,
     }
 
 
@@ -337,6 +345,7 @@ def compute_dna_plan(
     payload: dict,
     *,
     profile: str = "",
+    regime: str = "",
     aav_fit: str = "",
     dna_crew: str = "",
     progeroid_only: bool = False,
@@ -356,6 +365,10 @@ def compute_dna_plan(
     norm_profile = (profile or "").strip().lower()
     if norm_profile and norm_profile not in PROFILE_META:
         raise ValueError(f"profile must be one of: {', '.join(PROFILE_META)}")
+    norm_regime = (regime or "").strip().lower()
+    valid_regimes = ("locked_clonal", "essential_hub", "safe_editable", "peripheral")
+    if norm_regime and norm_regime not in valid_regimes:
+        raise ValueError(f"regime must be one of: {', '.join(valid_regimes)}")
     norm_aav = (aav_fit or "").strip().lower()
     if norm_aav and norm_aav not in AAV_FIT_LABELS:
         raise ValueError(f"aav_fit must be one of: {', '.join(AAV_FIT_LABELS)}")
@@ -374,15 +387,19 @@ def compute_dna_plan(
     all_plans = [plan_gene_dna(ent, prof) for ent, prof in profiles.items()]
 
     profile_counts = {k: 0 for k in PROFILE_META}
+    regime_counts = {k: 0 for k in valid_regimes}
     aav_counts = {k: 0 for k in AAV_FIT_LABELS}
     for row in all_plans:
         profile_counts[row["dna_profile"]] += 1
+        regime_counts[row["genomic_regime"]] = regime_counts.get(row["genomic_regime"], 0) + 1
         aav_counts[row["aav_fit"]] = aav_counts.get(row["aav_fit"], 0) + 1
 
     needle = (q or "").strip().casefold()
     filtered: list[dict] = []
     for row in all_plans:
         if norm_profile and row["dna_profile"] != norm_profile:
+            continue
+        if norm_regime and row["genomic_regime"] != norm_regime:
             continue
         if norm_aav and row["aav_fit"] != norm_aav:
             continue
@@ -454,6 +471,7 @@ def compute_dna_plan(
             "total_genes": len(all_plans),
             "matched_genes": len(filtered),
             "profile_counts": profile_counts,
+            "regime_counts": regime_counts,
             "aav_counts": aav_counts,
             "dna_repair_genes": sum(1 for r in all_plans if r["is_dna_repair"]),
             "chromatin_genes": sum(1 for r in all_plans if r["is_chromatin"]),

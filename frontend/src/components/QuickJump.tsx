@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type CrossSourceIndex } from '../lib/api';
-import { entityPath, genePairPath, sitePath } from '../lib/site';
+import { entityPath, sitePath } from '../lib/site';
 
 interface JumpAction {
   label: string;
@@ -21,76 +21,76 @@ let cachedCross: CrossSourceIndex | undefined;
 
 const coreWorkflows: JumpItem[] = [
   {
-    id: 'wf-targets',
+    id: 'wf-genome',
     group: 'Workflows',
-    title: 'Human aging target workbench',
-    subtitle: 'Rank 1,060 genes across clinical drugs, genetics, SenMayo SASP, LOEUF and safety',
-    href: sitePath('targets/'),
-    keywords: 'targets triage druggable clinical open targets senmayo sasp longevitymap clinvar probes loeuf safety',
+    title: 'Genome & Editing studio (GRCh38 loci & guides)',
+    subtitle: 'Inspect 381 Safe Editable genes, ENCODE V3 cCREs, and 1,787 epigenetic CRISPR guides with BsmBI oligos',
+    href: sitePath('dna/'),
+    keywords: 'dna genome editing locus crispr guide abe cbe prime epigenetic cpg ccre safe editable bsmbi oligos',
+  },
+  {
+    id: 'wf-blueprint',
+    group: 'Workflows',
+    title: 'Rejuvenation Blueprint & Multiplex Panel Builder',
+    subtitle: 'Constraint-Plasticity Map, 6-tissue somatic clone audit, and tRNA-sgRNA array FASTA export',
+    href: sitePath('dna/?tab=blueprint'),
+    keywords: 'blueprint multiplex panel trna sgrna fasta aav somatic clone loeuf rejuvenation',
+  },
+  {
+    id: 'wf-vcf',
+    group: 'Workflows',
+    title: 'Analyze Variants, VCFs & Methylation CpGs',
+    subtitle: 'Browser-local GRCh38 VCF, rsID, and Illumina CpG annotator with instant guide lookup',
+    href: sitePath('enrich/'),
+    keywords: 'vcf variants cpg methylation ewas clinvar longevitymap analyze local private',
+  },
+  {
+    id: 'wf-live-guide',
+    group: 'Workflows',
+    title: 'Live CRISPR Base, Prime & Epigenetic Guide Designer',
+    subtitle: 'Paste any human DNA sequence for instant SpCas9/Cas12a guides and IDT BsmBI cloning oligos',
+    href: sitePath('enrich/?tool=guide'),
+    keywords: 'live guide designer spacer pam abe cbe prime pbs cas12a bsmbi idt oligo',
+  },
+  {
+    id: 'wf-organs',
+    group: 'Workflows',
+    title: '6-Organ Single-Cell Aging Atlas & Waves',
+    subtitle: '81 pan-organ single-cell drivers, bulk GTEx blindness, Age 44/60 waves, and mRNA-vs-plasma inversions',
+    href: sitePath('organs/'),
+    keywords: 'organs single cell brain muscle heart adipose skin immune gtex blindness waves sex dimorphism',
   },
   {
     id: 'wf-cascade',
     group: 'Workflows',
-    title: 'Trace downstream signaling (Rapamycin / MTOR)',
-    subtitle: 'Follow 1-to-2-hop signed SIGNOR signaling effects, senescence balance and feedback loops',
-    href: sitePath('cascade/?compound=sirolimus'),
-    keywords: 'signaling effects simulate inhibit activate mtor rapamycin sirolimus downstream cascade',
+    title: 'Causal Networks & Feedback Loops (SIGNOR 4.0)',
+    subtitle: 'Follow 1-to-2-hop directed causal signaling, 225 closed feedback loops, and CRISPRi cascades',
+    href: sitePath('cascade/?gene=MTOR&action=inhibit'),
+    keywords: 'networks signaling causal simulate inhibit activate mtor feedback loop cascade',
   },
   {
-    id: 'wf-combo',
+    id: 'wf-rna',
     group: 'Workflows',
-    title: 'Drug combination overlap',
-    subtitle: 'Compare two drugs or genes together for convergent targets, opposing effects and loop interception',
-    href: sitePath('cascade/?tab=combo'),
-    keywords: 'combination combo synergy dual two arm drug rapamycin trametinib metformin feedback loop',
-  },
-  {
-    id: 'wf-screen',
-    group: 'Workflows',
-    title: '226-compound screen and partner finder',
-    subtitle: 'Rank all 226 curated SIGNOR compounds by hallmark breadth or orthogonal loop cancellation',
-    href: sitePath('cascade/?tab=screen&anchor=sirolimus'),
-    keywords: 'compound screen screener repurposing orthogonal partner drugage lifespan 226',
-  },
-  {
-    id: 'wf-crosstalk',
-    group: 'Workflows',
-    title: 'Hallmark crosstalk, feedback loops and paradoxes',
-    subtitle: '14x14 hallmark signaling matrix, 225 feedback loops, 784 paradoxes and 12 age diseases',
-    href: sitePath('crosstalk/'),
-    keywords: 'crosstalk matrix hallmark feedback loops paradoxes age disease pleiotropic heatmap',
-  },
-  {
-    id: 'wf-enrich',
-    group: 'Workflows',
-    title: 'Gene-set enrichment and 2-hop drug repurposing',
-    subtitle: 'Paste a DEG or CRISPR gene list for Fisher + BH-FDR enrichment and reversing compounds',
-    href: sitePath('enrich/'),
-    keywords: 'enrich enrichment gene list deg rnaseq crispr fisher fdr repurposing master regulator senmayo',
-  },
-  {
-    id: 'wf-compare',
-    group: 'Workflows',
-    title: 'Compare two genes (causal path and assays)',
-    subtitle: 'Find shortest signed SIGNOR paths, shared Reactome reactions and BioGRID assays',
-    href: genePairPath('TP53', 'CDKN1A'),
-    keywords: 'compare gene pairs shortest path reaction assays biogrid switchpoints',
+    title: 'RNA-seq & Gene-List Aging Enrichment',
+    subtitle: 'Drop a DESeq2/edgeR/Scanpy CSV or gene list for exact Fisher + BH-FDR enrichment',
+    href: sitePath('enrich/?tool=rna'),
+    keywords: 'enrich enrichment gene list deg rnaseq deseq2 crispr fisher fdr senmayo',
   },
   {
     id: 'wf-atlas',
     group: 'Workflows',
-    title: 'Gene atlas and pathway diagrams',
-    subtitle: 'Browse the interactive 1,060-gene network, radial mechanism hubs and Reactome diagrams',
+    title: 'Gene Atlas & Reactome Pathway Diagrams',
+    subtitle: 'Browse the interactive 1,060-gene network with Constraint-Plasticity and single-cell overlays',
     href: sitePath('?view=atlas'),
     keywords: 'atlas map network graph radial connections pathways diagrams reactome',
   },
   {
     id: 'wf-export',
     group: 'Workflows',
-    title: 'Export data, FAIR RO-Crate 1.1 and cookbooks',
-    subtitle: 'Download JSON, RDF/Turtle, GraphML, Cypher, RO-Crate 1.1 and 13 cross-source TSV tables',
+    title: 'Data Downloads, RO-Crate 1.1 & Research Tables',
+    subtitle: 'Download all 62 TSV tables, JSON, GraphML, Cypher, Turtle, and FAIR RO-Crate 1.1 metadata',
     href: sitePath('export/'),
-    keywords: 'export download tsv json graphml cypher rdf turtle ro-crate fair mcp cookbook',
+    keywords: 'export download data tsv json graphml cypher rdf turtle ro-crate fair mcp',
   },
 ];
 
@@ -190,8 +190,8 @@ export default function QuickJump() {
             subtitle: parts.join(' | ') || `NCBI ${entrez}`,
             href: sitePath(`?view=atlas&node=${encodeURIComponent(prof.id)}`),
             actions: [
-              { label: 'Signaling', href: sitePath(`cascade/?gene=${encodeURIComponent(prof.symbol)}&action=inhibit`) },
-              { label: 'Targets', href: sitePath(`targets/?q=${encodeURIComponent(prof.symbol)}`) },
+              { label: 'Locus', href: sitePath(`dna/?gene=${encodeURIComponent(prof.symbol)}`) },
+              { label: 'Networks', href: sitePath(`cascade/?gene=${encodeURIComponent(prof.symbol)}&action=inhibit`) },
               { label: 'Records', href: entityPath(prof.id) },
             ],
             keywords: sym,
@@ -257,22 +257,18 @@ export default function QuickJump() {
         if (comp.hasLincs) details.push('LINCS L1000');
         if (comp.senolyticClass === 'peer_reviewed_senolytic') details.push('Peer-reviewed senolytic');
         if (comp.drugageName) details.push(`DrugAge: ${comp.drugageName} (${comp.drugageSpecies} sp.)`);
-        const scorecardHref = sitePath(`organs/?view=balance&drug=${encodeURIComponent(comp.name)}`);
-        const canSignaling = comp.hasSignor || comp.hasClinical;
+        const cascadeHref = sitePath(`cascade/?compound=${encodeURIComponent(comp.name)}`);
         compHits.push({
           rank,
           item: {
             id: `comp-${key}`,
             group: 'Compounds',
             title: comp.name,
-            subtitle: details.join(' | ') || 'Drug scorecard',
-            href: canSignaling ? sitePath(`cascade/?compound=${encodeURIComponent(comp.name)}`) : scorecardHref,
-            actions: [
-              { label: 'Scorecard', href: scorecardHref },
-              ...(comp.hasSignor
-                ? [{ label: 'Partner screen', href: sitePath(`cascade/?tab=screen&anchor=${encodeURIComponent(comp.name)}`) }]
-                : []),
-            ],
+            subtitle: details.join(' | ') || 'Aging compound',
+            href: cascadeHref,
+            actions: comp.hasSignor
+              ? [{ label: 'Partner screen', href: sitePath(`cascade/?tab=screen&anchor=${encodeURIComponent(comp.name)}`) }]
+              : [],
             keywords: key,
           },
         });

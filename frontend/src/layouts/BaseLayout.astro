@@ -12,25 +12,21 @@ const cfAnalyticsToken = (import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN ?? '').trim(
 
 const primaryNav: [string, string][] = [
   ['', 'Atlas'],
-  ['/targets/', 'Targets'],
-  ['/dna/', 'DNA'],
-  ['/cascade/', 'Signaling'],
+  ['/dna/', 'Genome'],
+  ['/enrich/', 'Analyze'],
   ['/organs/', 'Organs'],
-  ['/enrich/', 'Enrich'],
-];
-
-const moreNav: [string, string][] = [
-  ['/crosstalk/', 'Crosstalk'],
-  ['/compare/', 'Gene pairs'],
-  ['/reactions/', 'Reactions'],
-  ['/dashboard/', 'Coverage'],
-  ...(!isPages ? [['/admin/', 'Curation'] as [string, string]] : []),
+  ['/cascade/', 'Networks'],
+  ['/export/', 'Data'],
 ];
 
 const normalizePath = (p: string) => (p.endsWith('/') ? p : p + '/');
 const currentPath = normalizePath(Astro.url.pathname);
-const isMoreActive = moreNav.some(([p]) => currentPath === normalizePath(sitePath(p)));
-const isDataActive = currentPath === normalizePath(sitePath('/export/')) || currentPath === normalizePath(sitePath('/dashboard/'));
+const isNavActive = (path: string) => {
+  if (path === '/export/') {
+    return currentPath === normalizePath(sitePath('/export/')) || currentPath === normalizePath(sitePath('/dashboard/'));
+  }
+  return currentPath === normalizePath(sitePath(path));
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -482,24 +478,11 @@ const isDataActive = currentPath === normalizePath(sitePath('/export/')) || curr
       <div class="site-bar">
         <div class="site-bar-left">
           <a class="brand" href={sitePath()} aria-label="HALO home"><img src={mark.src} alt="" width="26" height="26" />HALO</a>
-          <nav class="primary-nav" aria-label="Core workbenches">
+          <nav class="primary-nav" aria-label="Primary navigation">
             {primaryNav.map(([path, label]) => {
               const href = sitePath(path);
-              return <a href={href} aria-current={currentPath === normalizePath(href) ? 'page' : undefined}>{label}</a>;
+              return <a href={href} aria-current={isNavActive(path) ? 'page' : undefined}>{label}</a>;
             })}
-          </nav>
-          <span class="nav-sep" aria-hidden="true"></span>
-          <nav class="utility-nav" aria-label="More tools and data">
-            <details class="nav-more" data-active={isMoreActive ? 'true' : undefined}>
-              <summary>Explore <span aria-hidden="true">▾</span></summary>
-              <div class="nav-more-menu">
-                {moreNav.map(([path, label]) => {
-                  const href = sitePath(path);
-                  return <a href={href} aria-current={currentPath === normalizePath(href) ? 'page' : undefined}>{label}</a>;
-                })}
-              </div>
-            </details>
-            <a href={sitePath('/export/')} aria-current={isDataActive ? 'page' : undefined}>Data</a>
           </nav>
         </div>
         <div class="site-bar-right">
@@ -543,12 +526,6 @@ const isDataActive = currentPath === normalizePath(sitePath('/export/')) || curr
         </div>
       </div>
     </footer>
-    <script is:inline>
-      document.addEventListener('click', function (e) {
-        var menu = document.querySelector('.nav-more[open]');
-        if (menu && !menu.contains(e.target)) menu.removeAttribute('open');
-      });
-    </script>
     {isPages && cfAnalyticsToken && (
       <script is:inline define:vars={{ cfAnalyticsToken }}>
         (function () {

@@ -73,6 +73,8 @@ CROSS_SOURCE_TABLES = (
     "dna-variants-and-cpgs",
     "dna-regulatory-ccres",
     "dna-guide-designs",
+    "genomic-regimes",
+    "dna-epigenetic-guides",
     "mtdna-genetics",
     "somatic-tissue-mutations",
     "pan-tissue-somatic-clones",
@@ -1987,12 +1989,86 @@ def _dna_guide_designs_data() -> tuple[dict[tuple[str, str], dict], list[dict]]:
 
 
 @lru_cache(maxsize=1)
+def _genomic_regimes_data() -> tuple[dict[str, dict], list[dict]]:
+    """Load Constraint-Plasticity genomic regimes and uncapped ENCODE V3 cCRE counts keyed by entrez."""
+    manifest = source_manifest()
+    meta = manifest.get("genomic_regimes")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, dict] = {}
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        loeuf_raw = (row.get("gnomad_loeuf") or "").strip()
+        by_entrez[ent] = {
+            "regime": (row.get("regime") or "").strip(),
+            "loeuf": float(loeuf_raw) if loeuf_raw else None,
+            "ccre_uncapped": int(row.get("ccre_total_uncapped") or 0),
+            "ccre_pls": int(row.get("ccre_pls") or 0),
+            "ccre_pels": int(row.get("ccre_pels") or 0),
+            "ccre_dels": int(row.get("ccre_dels") or 0),
+            "ccre_ctcf": int(row.get("ccre_ctcf") or 0),
+            "ccre_density_10kb": float(row.get("ccre_density_10kb") or 0.0),
+            "in_closed_loop": row.get("in_closed_loop") == "1",
+            "somatic_tissues": int(row.get("somatic_tissue_count") or 0),
+            "is_cancer_driver": row.get("is_cancer_driver") == "1",
+            "is_essential": row.get("is_essential") == "1",
+            "reprog_any": row.get("reprog_any") == "1",
+            "reprog_consensus": row.get("reprog_consensus") == "1",
+            "crispri_sasp": (row.get("crispri_sasp_class") or "untested").strip(),
+            "single_aav": row.get("single_aav_fit") == "1",
+            "score": int(row.get("rejuvenation_score") or 0),
+        }
+    return by_entrez, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _dna_epigenetic_guides_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load GRCh38 sequence-verified epigenetic & cis-regulatory sgRNAs keyed by entrez."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_epigenetic_guides")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        by_entrez[ent].append({
+            "target_id": (row.get("target_id") or "").strip(),
+            "target_kind": (row.get("target_kind") or "").strip(),
+            "element_class": (row.get("element_class") or "").strip(),
+            "center_bp": int(row.get("target_center_bp") or 0),
+            "modality": (row.get("modality") or "").strip(),
+            "goal": (row.get("edit_goal") or "").strip(),
+            "pam_class": (row.get("pam_class") or "").strip(),
+            "strand": (row.get("guide_strand") or "").strip(),
+            "spacer": (row.get("spacer_20nt") or "").strip(),
+            "pam": (row.get("pam") or "").strip(),
+            "cut_pos_bp": int(row.get("cut_pos_bp") or 0),
+            "dist_bp": int(row.get("dist_to_target_bp") or 0),
+            "gc": float(row.get("gc_pct") or 0.0),
+            "poly_t": row.get("has_poly_t") == "1",
+            "score": float(row.get("guide_score") or 0.0),
+            "n_guides": int(row.get("candidate_guides") or 0),
+            "oligo_fwd": (row.get("oligo_bsmbi_fwd") or "").strip(),
+            "oligo_rev": (row.get("oligo_bsmbi_rev") or "").strip(),
+            "annotation": (row.get("annotation") or "").strip(),
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
 def dna_loci_index() -> dict[str, dict]:
-    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide map."""
+    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic guide map."""
     loci_map, _ = _gene_exon_loci_data()
     sites_map, _ = _dna_variants_and_cpgs_data()
     ccres_map, _ = _dna_regulatory_ccres_data()
     guides_map, _ = _dna_guide_designs_data()
+    epi_map, _ = _dna_epigenetic_guides_data()
     out: dict[str, dict] = {}
     type_order = {"clinvar_pathogenic": 0, "longevity_variant": 1, "aging_cpg": 2}
     for ent, loc in loci_map.items():
@@ -2031,6 +2107,7 @@ def dna_loci_index() -> dict[str, dict]:
             "clinvar_structural": loc["clinvar_structural"],
             "sites": sites,
             "ccres": ccres_map.get(ent, []),
+            "epigenetic_guides": epi_map.get(ent, []),
         }
     return out
 
@@ -2910,6 +2987,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     dna_sites_map, dna_sites_raw = _dna_variants_and_cpgs_data()
     dna_ccres_map, dna_ccres_raw = _dna_regulatory_ccres_data()
     dna_guides_map, dna_guides_raw = _dna_guide_designs_data()
+    genomic_regimes_map, genomic_regimes_raw = _genomic_regimes_data()
+    dna_epi_guides_map, dna_epi_guides_raw = _dna_epigenetic_guides_data()
     pan_somatic_map, pan_somatic_raw = _pan_tissue_somatic_clones_data()
     mtdna_map, mtdna_raw = _mtdna_genetics_data()
     somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
@@ -3064,6 +3143,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["pan_tissue_somatic"] = pan_somatic_map.get(entrez)
         prof["transient_reprogramming"] = transient_reprog_map.get(sym_up)
         prof["mammal_evolution"] = mammal_evo_map.get(sym_up)
+        prof["genomic_regime"] = genomic_regimes_map.get(entrez)
+        prof["epigenetic_guide_count"] = len(dna_epi_guides_map.get(entrez) or [])
         prof["layer_count"] = layer_count
 
     return {
@@ -3479,6 +3560,25 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                     if r["design_mode"].startswith(("ABE_", "CBE_")) and r.get("bystander_count") == "0"
                 ),
                 "pe_ngg": sum(1 for r in dna_guides_raw if r["design_mode"] == "PE_NGG"),
+            },
+            "genomic_regimes": {
+                "release": manifest["genomic_regimes"]["build"],
+                "license": manifest["genomic_regimes"]["license"],
+                "genes": len(genomic_regimes_raw),
+                "safe_editable": sum(1 for r in genomic_regimes_raw if r["regime"] == "safe_editable"),
+                "locked_clonal": sum(1 for r in genomic_regimes_raw if r["regime"] == "locked_clonal"),
+                "essential_hub": sum(1 for r in genomic_regimes_raw if r["regime"] == "essential_hub"),
+                "peripheral": sum(1 for r in genomic_regimes_raw if r["regime"] == "peripheral"),
+                "uncapped_ccres_total": sum(int(r.get("ccre_total_uncapped") or 0) for r in genomic_regimes_raw),
+            },
+            "dna_epigenetic_guides": {
+                "release": manifest["dna_epigenetic_guides"]["build"],
+                "license": manifest["dna_epigenetic_guides"]["license"],
+                "guides": len(dna_epi_guides_raw),
+                "genes": len(dna_epi_guides_map),
+                "cpg_guides": sum(1 for r in dna_epi_guides_raw if r["target_kind"] == "aging_cpg"),
+                "ccre_guides": sum(1 for r in dna_epi_guides_raw if r["target_kind"] == "encode_ccre"),
+                "spcas9_ngg": sum(1 for r in dna_epi_guides_raw if r["pam_class"] == "SpCas9_NGG"),
             },
             "pan_tissue_somatic_clones": {
                 "release": manifest["pan_tissue_somatic_clones"]["build"],
@@ -5453,6 +5553,29 @@ def cross_source_tsv(payload: dict, table: str) -> str:
             "ref_allele", "alt_allele", "edit_goal", "design_mode", "cas_enzyme", "guide_strand",
             "spacer_20nt", "pam", "edit_window_pos", "bystander_count", "bystander_positions",
             "pe_nick_distance_bp", "gc_pct", "has_poly_t", "candidate_guides", "context_31bp",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "genomic-regimes":
+        _, raw_rows = _genomic_regimes_data()
+        cols = [
+            "entrez", "symbol", "regime", "gnomad_loeuf", "ccre_total_uncapped", "ccre_pls",
+            "ccre_pels", "ccre_dels", "ccre_ctcf", "ccre_density_10kb", "sc_organ_count",
+            "in_closed_loop", "somatic_tissue_count", "is_cancer_driver", "is_essential",
+            "reprog_any", "reprog_consensus", "crispri_sasp_class", "cds_bp", "single_aav_fit",
+            "rejuvenation_score",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-epigenetic-guides":
+        _, raw_rows = _dna_epigenetic_guides_data()
+        cols = [
+            "entrez", "gene_symbol", "target_id", "target_kind", "element_class", "chromosome",
+            "target_center_bp", "modality", "edit_goal", "pam_class", "guide_strand",
+            "spacer_20nt", "pam", "cut_pos_bp", "dist_to_target_bp", "gc_pct", "has_poly_t",
+            "guide_score", "candidate_guides", "oligo_bsmbi_fwd", "oligo_bsmbi_rev", "annotation",
         ]
         writer.writerow(cols)
         for r in raw_rows:

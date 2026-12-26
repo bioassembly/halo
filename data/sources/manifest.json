@@ -995,5 +995,37 @@
     "license": "Public Domain / CC BY 3.0",
     "license_url": "https://creativecommons.org/licenses/by/3.0/",
     "selection": "4,403 GRCh38 sequence-verified guide designs (3,622/3,622 SNVs matching GRCh38 ref with 0 mismatches): 1,076 canonical SpCas9 NGG base-editor guides, 1,424 SpCas9-NG base-editor guides (1,066 with zero window bystanders), and 1,515 canonical NGG prime-editing nick guides."
+  },
+  "genomic_regimes": {
+    "title": "Human aging Constraint-Plasticity genomic regimes and uncapped ENCODE V3 cCRE density",
+    "publisher": "HALO Genomics Synthesis (ENCODE V3, Open Targets gnomAD LOEUF, SIGNOR 4.0, Replogle 2022, 6-tissue somatic & 6-organ single-cell)",
+    "build": "GRCh38 / ENCODE V3 + Open Targets 26.09 + 6-Tissue Somatic",
+    "release_date": "2026-12-26",
+    "retrieved": "2026-12-26",
+    "url": "https://downloads.wenglab.org/V3/GRCh38-cCREs.bed",
+    "file": "genomic_regimes.tsv",
+    "sha256": "4fd5ff116b9173f4abfc2ca31805ba1b86a349bb11c091419eb4a691f6f791d7",
+    "rows": 1060,
+    "citation": "ENCODE Project Consortium, Moore et al. (2020) Nature 583:699-710; Ochoa et al. (2023) Nucleic Acids Research 51:D1353-D1359; Replogle et al. (2022) Cell 185:2559-2575",
+    "doi": "10.1038/s41586-020-2493-4",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "All 1,060 HALO human aging genes classified into four Constraint-Plasticity genomic regimes (139 locked clonal/oncogenic, 289 essential/constrained hubs, 381 safe editable rejuvenation subspace, 251 peripheral) with exact uncapped ENCODE V3 GRCh38 cCRE counts (57,528 total elements)."
+  },
+  "dna_epigenetic_guides": {
+    "title": "GRCh38 sequence-verified CRISPRi, CRISPRa, CRISPRoff, and dCas9-TET1 epigenetic editing guides for human aging CpGs and ENCODE cCREs",
+    "publisher": "GRCh38 Human Reference Genome (Ensembl REST) / ENCODE SCREEN V3 / Bernabeu 2023 / Horvath 2013",
+    "build": "GRCh38 + ENCODE V3 + Bernabeu 2023 + Horvath 2013",
+    "release_date": "2026-12-26",
+    "retrieved": "2026-12-26",
+    "url": "https://rest.ensembl.org/sequence/region/human",
+    "file": "dna_epigenetic_guides.tsv",
+    "sha256": "ccdb8135eb5ed7f51653ae910446efbb5a2bf2e242d30660e2e5bc9907ae0317",
+    "rows": 1787,
+    "citation": "Schneider et al. (2017) Genome Research 27:849-864; ENCODE Project Consortium, Moore et al. (2020) Nature 583:699-710; Nunez et al. (2021) Cell 184:2503-2519",
+    "doi": "10.1016/j.cell.2021.03.025",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "selection": "1787 GRCh38 sequence-verified non-cutting epigenetic and cis-regulatory sgRNAs (1787 canonical SpCas9 NGG) targeting 535 aging/mortality CpGs (dCas9-TET1 / CRISPRoff) and 1252 ENCODE V3 promoters/enhancers across the 381 Safe Editable Subspace and 81 pan-organ single-cell drivers, including ready-to-order BsmBI cloning oligos."
   }
 }

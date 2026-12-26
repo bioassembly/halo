@@ -76,6 +76,43 @@ export const SOMATIC_TISSUE_LABELS: Record<string, string> = {
   male_germline: 'Male germline (sperm)',
 };
 
+export type GenomicRegimeKey =
+  | 'safe_editable'
+  | 'locked_clonal'
+  | 'essential_hub'
+  | 'peripheral';
+
+export const REGIME_META: Record<GenomicRegimeKey, { label: string; short: string; color: string; tone: DnaProfileMeta['tone']; description: string }> = {
+  safe_editable: {
+    label: 'Safe editable subspace',
+    short: 'Safe editable',
+    color: '#15803d',
+    tone: 'good',
+    description: 'Relaxed coding constraint (LOEUF >= 0.35), zero somatic clonal selection, non-essential, rich cis-regulatory elements',
+  },
+  locked_clonal: {
+    label: 'Locked clonal driver',
+    short: 'Locked clonal',
+    color: '#b91c1c',
+    tone: 'warn',
+    description: 'Positively selected normal-tissue somatic clone driver or cancer driver; direct editing carries clonal expansion risk',
+  },
+  essential_hub: {
+    label: 'Essential developmental hub',
+    short: 'Essential hub',
+    color: '#b45309',
+    tone: 'accent',
+    description: 'High evolutionary constraint (LOEUF < 0.35) or DepMap core essential gene',
+  },
+  peripheral: {
+    label: 'Peripheral aging locus',
+    short: 'Peripheral',
+    color: '#64748b',
+    tone: 'neutral',
+    description: 'Moderate or lower regulatory density without core clonal or essential flags',
+  },
+};
+
 export interface GeneDnaPlanRow {
   entrez: string;
   id: string;
@@ -132,6 +169,13 @@ export interface GeneDnaPlanRow {
   dna_evidence_tags: string[];
   dna_signal_count: number;
   layer_count: number;
+  genomic_regime: GenomicRegimeKey;
+  genomic_regime_label: string;
+  uncapped_ccre_count: number;
+  ccre_per_10kb: number | null;
+  rejuvenation_priority: number;
+  epigenetic_guide_count: number;
+  loeuf: number | null;
 }
 
 export interface DnaPlanResult {
@@ -139,6 +183,8 @@ export interface DnaPlanResult {
     total_genes: number;
     matched_genes: number;
     profile_counts: Record<DnaProfileKey, number>;
+    regime_counts: Record<GenomicRegimeKey, number>;
+    epigenetic_guide_genes: number;
     aav_counts: Record<string, number>;
     dna_repair_genes: number;
     chromatin_genes: number;
@@ -163,6 +209,8 @@ export interface DnaPlanResult {
 
 export interface DnaPlanQuery {
   profile?: string;
+  regime?: string;
+  epigenetic_guides_only?: boolean;
   aav_fit?: string;
   dna_crew?: string;
   progeroid_only?: boolean;
@@ -201,6 +249,9 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
   const cp = prof.centenarian_proteome ?? null;
   const sasp = prof.sasp_secretome ?? null;
   const sp = prof.senepy ?? null;
+  const gr = prof.genomic_regime ?? null;
+  const epiGuideCount = prof.epigenetic_guide_count ?? 0;
+  const regimeKey = (gr?.regime && gr.regime in REGIME_META ? gr.regime : 'peripheral') as GenomicRegimeKey;
 
   const aavFit = dna?.aav_fit || 'unknown';
   const cdsBp = dna?.cds_bp ?? null;
@@ -399,11 +450,19 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
     dna_evidence_tags: dnaEvidenceTags,
     dna_signal_count: dnaEvidenceTags.length,
     layer_count: prof.layer_count ?? 0,
+    genomic_regime: regimeKey,
+    genomic_regime_label: REGIME_META[regimeKey].label,
+    uncapped_ccre_count: gr?.ccre_uncapped ?? 0,
+    ccre_per_10kb: gr?.ccre_density_10kb ?? null,
+    rejuvenation_priority: gr?.score ?? 0,
+    epigenetic_guide_count: epiGuideCount,
+    loeuf,
   };
 }
 
 export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}): DnaPlanResult {
   const normProfile = (query.profile || '').trim().toLowerCase();
+  const normRegime = (query.regime || '').trim().toLowerCase();
   const normAav = (query.aav_fit || '').trim().toLowerCase();
   const normCrew = (query.dna_crew || '').trim().toLowerCase();
   const normSom = (query.somatic_tissue || '').trim().toLowerCase();
@@ -419,14 +478,23 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
     constrained_somatic: 0,
     grch38_mapped: 0,
   };
+  const regimeCounts: Record<GenomicRegimeKey, number> = {
+    safe_editable: 0,
+    locked_clonal: 0,
+    essential_hub: 0,
+    peripheral: 0,
+  };
   const aavCounts: Record<string, number> = {};
   for (const row of allPlans) {
     profileCounts[row.dna_profile] += 1;
+    regimeCounts[row.genomic_regime] += 1;
     aavCounts[row.aav_fit] = (aavCounts[row.aav_fit] ?? 0) + 1;
   }
 
   const filtered = allPlans.filter((row) => {
     if (normProfile && row.dna_profile !== normProfile) return false;
+    if (normRegime && row.genomic_regime !== normRegime) return false;
+    if (query.epigenetic_guides_only && row.epigenetic_guide_count === 0) return false;
     if (normAav && row.aav_fit !== normAav) return false;
     if (normCrew === 'any_repair' && !row.is_dna_repair) return false;
     if (normCrew && normCrew !== 'any_repair' && !row.dna_crews.includes(normCrew)) return false;
@@ -465,7 +533,9 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
     grch38_mapped: 4,
   };
   filtered.sort((a, b) => (
-    (b.dna_signal_count - a.dna_signal_count)
+    (normRegime === 'safe_editable' ? (b.rejuvenation_priority - a.rejuvenation_priority) : 0)
+    || (b.epigenetic_guide_count - a.epigenetic_guide_count)
+    || (b.dna_signal_count - a.dna_signal_count)
     || (profileOrder[a.dna_profile] - profileOrder[b.dna_profile])
     || (b.sc_organ_count - a.sc_organ_count)
     || (b.layer_count - a.layer_count)
@@ -480,6 +550,8 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
       total_genes: allPlans.length,
       matched_genes: filtered.length,
       profile_counts: profileCounts,
+      regime_counts: regimeCounts,
+      epigenetic_guide_genes: allPlans.filter((r) => r.epigenetic_guide_count > 0).length,
       aav_counts: aavCounts,
       dna_repair_genes: allPlans.filter((r) => r.is_dna_repair).length,
       chromatin_genes: allPlans.filter((r) => r.is_chromatin).length,

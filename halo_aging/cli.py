@@ -109,6 +109,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_dna = sub.add_parser("dna", help="Query HALO DNA & genome evidence profiles.")
     p_dna.add_argument("--profile", default="", help="variant_locus, repair_protective, age_elevated, constrained_somatic, or grch38_mapped")
+    p_dna.add_argument("--regime", default="", help="safe_editable, locked_clonal, essential_hub, or peripheral")
     p_dna.add_argument("--aav-fit", default="", help="single_aav, tight_single_aav, dual_aav_or_mrna, crispr_only, ncrna_compact")
     p_dna.add_argument("--dna-crew", default="", help="any_repair, double_strand_break, nucleotide_excision, base_excision, chromatin_remodeling, telomere_maintenance, mitochondrial_biogenesis")
     p_dna.add_argument("--progeroid-only", action="store_true")
@@ -419,6 +420,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             res = client.dna_planner(
                 profile=args.profile,
+                regime=args.regime,
                 aav_fit=args.aav_fit,
                 dna_crew=args.dna_crew,
                 progeroid_only=args.progeroid_only,

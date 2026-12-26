@@ -88,7 +88,6 @@ async function serverURL() {
     await page.getByRole('link', {name:'Download halo.json'}).click();
     const graph = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
     assert.equal(graph.relations.length, 8188);
-    await page.locator('.nav-more summary').click();
     await page.getByRole('link', {name:'Curation', exact:true}).click();
     await page.getByLabel('Password').fill('curator-pass');
     await page.getByRole('button', {name:'Open review queue'}).click();

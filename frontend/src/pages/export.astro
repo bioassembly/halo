@@ -68,6 +68,8 @@ const researchTables: TableRow[] = [
   { cat: 'dna', name: 'GRCh38 variants & aging CpGs', size: '4,938 markers', summary: 'Locus-verified ClinVar variants, LongevityMap alleles, and lifted aging CpGs.', file: 'dna-variants-and-cpgs.tsv', apiPath: 'api/v1/export/cross-source/dna-variants-and-cpgs.tsv' },
   { cat: 'dna', name: 'ENCODE GRCh38 regulatory elements (cCREs)', size: '23,906 elements', summary: 'Human promoters, enhancers, and CTCF insulators across 1,056 aging loci.', file: 'dna-regulatory-ccres.tsv', apiPath: 'api/v1/export/cross-source/dna-regulatory-ccres.tsv' },
   { cat: 'dna', name: 'GRCh38 base & prime-editor guide designs', size: '4,403 variants', summary: 'Sequence-verified 20-nt spacers, PAMs, editing windows, and bystander counts.', file: 'dna-guide-designs.tsv', apiPath: 'api/v1/export/cross-source/dna-guide-designs.tsv' },
+  { cat: 'dna', name: 'Constraint-Plasticity genomic regimes', size: '1,060 genes', summary: 'Four genomic regimes (381 safe editable, 139 locked clonal, 289 essential hubs, 251 peripheral), uncapped ENCODE V3 cCRE counts, and rejuvenation scores.', file: 'genomic-regimes.tsv', apiPath: 'api/v1/export/cross-source/genomic-regimes.tsv' },
+  { cat: 'dna', name: 'Epigenetic & cis-regulatory CRISPR guides', size: '1,787 guides', summary: 'GRCh38 sequence-verified SpCas9 guides and IDT BsmBI oligos for 535 aging CpGs and 1,252 ENCODE V3 promoters and enhancers.', file: 'dna-epigenetic-guides.tsv', apiPath: 'api/v1/export/cross-source/dna-epigenetic-guides.tsv' },
   { cat: 'dna', name: 'DNA methylation aging & mortality', size: '453 genes', summary: 'Human age/mortality EWAS CpGs and Horvath clock weights (Bernabeu 2023).', file: 'epigenetic-methylation.tsv', apiPath: 'api/v1/export/cross-source/epigenetic-methylation.tsv' },
   { cat: 'dna', name: 'Human causal aging genetics', size: '120 genes', summary: 'SMR Mendelian randomization, clock GWAS, and rare-variant aging loci.', file: 'causal-aging-genetics.tsv', apiPath: 'api/v1/export/cross-source/causal-aging-genetics.tsv' },
   { cat: 'dna', name: 'Telomere length genetics', size: '31 genes', summary: 'Fine-mapped causal LTL and rare-LoF genes in UK Biobank (Codd 2021).', file: 'telomere-genetics.tsv', apiPath: 'api/v1/export/cross-source/telomere-genetics.tsv' },
@@ -106,6 +108,11 @@ const tableCats = [
   <nav class="data-subtabs" aria-label="Data views">
     <a href={sitePath('export/')} aria-current="page">Downloads</a>
     <a href={sitePath('dashboard/')}>Source coverage</a>
+    <a href={sitePath('targets/')}>Target table</a>
+    <a href={sitePath('crosstalk/')}>Hallmark crosstalk</a>
+    <a href={sitePath('compare/')}>Gene pairs</a>
+    <a href={sitePath('reactions/')}>Reactions</a>
+    {!isPages && <a href={sitePath('admin/')}>Curation</a>}
   </nav>
 
   <section class="exp-section">

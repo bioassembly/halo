@@ -229,7 +229,8 @@ export default function EntityIsland() {
 
       <div className="entity-nav-strip">
         <a href={sitePath('?node=' + encodeURIComponent(entity.id))}>Atlas</a>
-        {isGene && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Signaling</a>}
+        {isGene && <a href={sitePath(`dna/?gene=${encodeURIComponent(entity.label)}`)}>GRCh38 locus &amp; guides</a>}
+        {isGene && <a href={sitePath(`cascade/?gene=${encodeURIComponent(entity.label)}&action=inhibit`)}>Networks</a>}
         {isGene && <a href={genePairPath(entity.label)}>Compare</a>}
         {isGene && <a href={sitePath(`targets/?q=${encodeURIComponent(entity.label)}`)}>Targets</a>}
         <GeneReactionLink entrez={entity.ids?.entrez} />
@@ -332,13 +333,37 @@ export default function EntityIsland() {
             </section>
 
             <section className="ov-card">
-              <h2>Safety &amp; disease genetics</h2>
+              <h2>Safety, genomics &amp; editing</h2>
               <dl className="ov-dl">
+                {profile.genomic_regime && (
+                  <div>
+                    <dt>Genomic regime</dt>
+                    <dd>
+                      {profile.genomic_regime.regime.replaceAll('_', ' ')} ({profile.genomic_regime.ccre_uncapped} ENCODE cCREs, {profile.epigenetic_guide_count ?? 0} epi guides)
+                    </dd>
+                  </div>
+                )}
+                {profile.dna_arch && (
+                  <div>
+                    <dt>Coding DNA / AAV fit</dt>
+                    <dd>
+                      {profile.dna_arch.cds_bp != null ? `${profile.dna_arch.cds_bp.toLocaleString('en-US')} bp (${profile.dna_arch.aav_fit.replaceAll('_', ' ')})` : profile.dna_arch.aav_fit.replaceAll('_', ' ')}
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt>DepMap essentiality</dt>
                   <dd>{cl?.is_essential === true ? 'Essential in human cells' : cl?.is_essential === false ? 'Non-essential' : 'Not assessed'}</dd>
                 </div>
                 <div><dt>gnomAD LOEUF</dt><dd>{cl?.gnomad_loeuf != null ? cl.gnomad_loeuf.toFixed(2) : 'n/a'}</dd></div>
+                <div>
+                  <dt>6-tissue somatic clones</dt>
+                  <dd>
+                    {(profile.pan_tissue_somatic?.length ?? 0) > 0
+                      ? `${profile.pan_tissue_somatic!.length}/6 normal tissues (${profile.pan_tissue_somatic!.map(x => x.tissue_label.split(' (')[0]).join(', ')})`
+                      : '0 normal-tissue clone flags'}
+                  </dd>
+                </div>
                 <div><dt>Safety liabilities</dt><dd>{cl ? cl.safety_liability_count : 0}{cl?.is_cancer_driver ? ' (cancer driver)' : ''}</dd></div>
                 <div><dt>Age-related diseases</dt><dd>{profile.age_diseases?.length ? `${profile.age_diseases.length} of 12 indications` : 'None'}</dd></div>
                 <div><dt>ClinVar conditions</dt><dd>{cl?.clinvar_count ?? 0}</dd></div>

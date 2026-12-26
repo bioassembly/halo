@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { DnaLocusSite, DnaRegulatoryCcre, GeneDnaLocus } from '../lib/api';
+import type { DnaLocusSite, DnaRegulatoryCcre, EpigeneticGuideDesign, GeneDnaLocus } from '../lib/api';
 
 interface Props {
   symbol: string;
@@ -291,6 +291,12 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   const cpgCount = locus.sites.filter((s) => s.type === 'aging_cpg').length;
   const promoterCpgs = locus.sites.filter((s) => s.type === 'aging_cpg' && s.region === 'promoter_2kb').length;
   const allCcres = locus.ccres ?? [];
+  const allEpiGuides = locus.epigenetic_guides ?? [];
+  const epiByTarget = useMemo(() => {
+    const map = new Map<string, EpigeneticGuideDesign>();
+    for (const eg of allEpiGuides) map.set(eg.target_id, eg);
+    return map;
+  }, [allEpiGuides]);
 
   const activeSite = filteredSites.find((s) => `${s.id}:${s.pos}` === selectedKey) ?? null;
   const activeHref = activeSite ? refHref(activeSite) : null;
@@ -797,12 +803,48 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
     );
   };
 
+  const renderEpiGuideCard = (eg: EpigeneticGuideDesign) => (
+    <div className="dna-guide-box" aria-label={`Epigenetic guide design for ${eg.target_id}`}>
+      <div className="dna-guide-head">
+        <span className="dna-guide-mode is-be">{eg.modality}</span>
+        <span className="dna-guide-meta">
+          {eg.pam_class.replace('_', ' ')} ({eg.strand})
+        </span>
+        <span className="dna-guide-meta">Score {eg.score.toFixed(0)}</span>
+        <button
+          type="button"
+          className="dna-btn dna-btn-sm dna-guide-copy"
+          onClick={() =>
+            copyGuideSeq(
+              `${symbol}\t${eg.target_id}\t${eg.modality}\t${eg.spacer}\t${eg.pam}\t${eg.oligo_fwd}\t${eg.oligo_rev}`,
+            )
+          }
+        >
+          {copiedGuide ? 'Copied oligos' : 'Copy BsmBI oligos'}
+        </button>
+      </div>
+      <div className="dna-guide-seq-row">
+        <span className="dna-guide-seq-lbl">5&apos;-</span>
+        <code className="dna-guide-spacer">{eg.spacer}</code>
+        <span className="dna-guide-seq-lbl">-3&apos;</span>
+        <code className="dna-guide-pam">{eg.pam}</code>
+      </div>
+      <div className="dna-guide-metrics">
+        <span>Distance to target: <strong>{eg.dist_bp} bp</strong></span>
+        <span>GC {eg.gc.toFixed(0)}%</span>
+        <span>IDT Fwd: <code>{eg.oligo_fwd}</code></span>
+        <span>Rev: <code>{eg.oligo_rev}</code></span>
+      </div>
+    </div>
+  );
+
   const renderDetailBox = () => {
     if (selectedCcre) {
       const cm = CCRE_META[selectedCcre.cls] ?? { short: selectedCcre.cls, full: selectedCcre.cls, color: '#64748b' };
       const distKb = Math.abs(selectedCcre.rel_tss) >= 1000
         ? `${(selectedCcre.rel_tss / 1000).toFixed(1)} kb`
         : `${selectedCcre.rel_tss} bp`;
+      const ccreGuide = epiByTarget.get(selectedCcre.acc) ?? null;
       return (
         <div className="dna-site-detail">
           <div className="dna-site-detail-head">
@@ -831,6 +873,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
               <li><strong>Overlapping HALO markers:</strong> {selectedCcre.ov.join(', ')}</li>
             )}
           </ul>
+          {ccreGuide && renderEpiGuideCard(ccreGuide)}
         </div>
       );
     }
@@ -853,6 +896,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
     }
     if (!activeSite) return null;
     const g = activeSite.guide;
+    const epiSiteGuide = activeSite.type === 'aging_cpg' ? epiByTarget.get(activeSite.id) ?? null : null;
     const isBe = g && (g.mode.startsWith('ABE_') || g.mode.startsWith('CBE_'));
     const isPe = g && g.mode === 'PE_NGG';
     return (
@@ -970,6 +1014,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             )}
           </div>
         )}
+        {epiSiteGuide && renderEpiGuideCard(epiSiteGuide)}
       </div>
     );
   };
@@ -1067,6 +1112,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             <strong>LongevityMap:</strong> {lmCount} | <strong>Aging CpGs:</strong> {cpgCount}
             {promoterCpgs > 0 ? ` (${promoterCpgs} promoter)` : ''}
             {allCcres.length > 0 ? <> | <strong>ENCODE cCREs:</strong> {allCcres.length}</> : null}
+            {allEpiGuides.length > 0 ? <> | <strong>Epigenetic guides:</strong> {allEpiGuides.length}</> : null}
           </span>
         </div>
 

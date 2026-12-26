@@ -370,6 +370,7 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "profile": {"type": "string", "enum": ["variant_locus", "repair_protective", "age_elevated", "constrained_somatic", "grch38_mapped"]},
+                "regime": {"type": "string", "enum": ["safe_editable", "locked_clonal", "essential_hub", "peripheral"]},
                 "aav_fit": {"type": "string", "enum": ["single_aav", "tight_single_aav", "dual_aav_or_mrna", "crispr_only", "ncrna_compact"]},
                 "dna_crew": {"type": "string", "enum": ["any_repair", "double_strand_break", "nucleotide_excision", "base_excision", "damage_bypass_checkpoint", "mismatch_and_crosslink", "chromatin_remodeling", "telomere_maintenance", "mitochondrial_biogenesis"]},
                 "progeroid_only": {"type": "boolean", "default": False},
@@ -724,6 +725,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
         return compute_dna_plan(
             data,
             profile=str(args.get("profile", "")),
+            regime=str(args.get("regime", "")),
             aav_fit=str(args.get("aav_fit", "")),
             dna_crew=str(args.get("dna_crew", "")),
             progeroid_only=bool(args.get("progeroid_only", False)),

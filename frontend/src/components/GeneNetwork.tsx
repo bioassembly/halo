@@ -14,7 +14,7 @@ const dragThreshold = 6;
 const zoomStep = .25;
 const maxZoom = 4;
 const highlightColor = '#794477';
-type ColorMode = 'senescence' | 'senepy' | 'aging_waves' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'interventions' | 'methylation' | 'structure';
+type ColorMode = 'senescence' | 'regime' | 'sc_organs' | 'senepy' | 'aging_waves' | 'source' | 'clinical' | 'plasma' | 'trials' | 'causal' | 'transcriptomics' | 'cross_organ' | 'interventions' | 'methylation' | 'structure';
 
 const colorLegend: Record<ColorMode, { key: string; label: string; fill: string; stroke: string }[]> = {
   senescence: [
@@ -22,6 +22,18 @@ const colorLegend: Record<ColorMode, { key: string; label: string; fill: string;
     { key: 'inhibits', label: 'Inhibits senescence', fill: '#1d6f7a', stroke: '#134d55' },
     { key: 'unclear', label: 'Unclear effect', fill: '#7b568a', stroke: '#583b64' },
     { key: 'genage-only', label: 'GenAge only', fill: '#c08218', stroke: '#895b0d' },
+  ],
+  regime: [
+    { key: 'safe_editable', label: 'Safe editable subspace (381)', fill: '#15803d', stroke: '#0f5c2c' },
+    { key: 'locked_clonal', label: 'Locked clonal driver (139)', fill: '#b91c1c', stroke: '#7f1d1d' },
+    { key: 'essential_hub', label: 'Essential developmental hub (289)', fill: '#b45309', stroke: '#78350f' },
+    { key: 'peripheral', label: 'Peripheral aging locus (251)', fill: '#94a3b8', stroke: '#64748b' },
+  ],
+  sc_organs: [
+    { key: 'pan-organ', label: 'Pan-organ driver (4-6 SC organs)', fill: '#7b2cbf', stroke: '#541b85' },
+    { key: 'multi-organ', label: 'Multi-organ (2-3 SC organs)', fill: '#0f766e', stroke: '#115e59' },
+    { key: 'single-organ', label: 'Single SC organ (1/6)', fill: '#2563eb', stroke: '#1d4ed8' },
+    { key: 'none', label: 'Not in 6-organ SC cohorts', fill: '#dce4e8', stroke: '#9aaab4' },
   ],
   senepy: [
     { key: 'universal', label: 'Universal human senescent (SenePy)', fill: '#b91c1c', stroke: '#7f1d1d' },
@@ -118,6 +130,11 @@ function geneColor(mode: ColorMode, profile: GeneProfile | undefined, degree: nu
     key = profile.cellage_effect === 'Induces' ? 'induces'
       : profile.cellage_effect === 'Inhibits' ? 'inhibits'
       : profile.cellage_effect ? 'unclear' : 'genage-only';
+  } else if (mode === 'regime') {
+    key = profile.genomic_regime?.regime ?? 'peripheral';
+  } else if (mode === 'sc_organs') {
+    const n = profile.sc_organ_count ?? 0;
+    key = n >= 4 ? 'pan-organ' : n >= 2 ? 'multi-organ' : n === 1 ? 'single-organ' : 'none';
   } else if (mode === 'senepy') {
     const sp = profile.senepy;
     key = sp?.universal_human ? 'universal'
@@ -629,6 +646,8 @@ export default function GeneNetwork({ graph, filter = '', hidden, onPathway, onG
         <label htmlFor="network-color-mode">Color genes by
           <select id="network-color-mode" value={colorMode} onChange={e => setColorMode(e.target.value as ColorMode)}>
             <option value="senescence">Senescence effect</option>
+            <option value="regime">Constraint-Plasticity Regime (381 safe editable)</option>
+            <option value="sc_organs">6-Organ Single-Cell Convergence</option>
             <option value="senepy">In-vivo single-cell senescence (SenePy 2025)</option>
             <option value="aging_waves">Nonlinear aging waves (Age 44 &amp; 60, Shen 2024)</option>
             <option value="source">Database coverage</option>

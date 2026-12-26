@@ -207,6 +207,15 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert len(client.table("mammal-somatic-rates")) == 15
     assert len(client.table("transient-reprogramming")) == 128
     assert len(client.table("mammal-longevity-evolution")) == 146
+    assert len(client.table("genomic-regimes")) == 1060
+    assert len(client.table("dna-epigenetic-guides")) == 1787
+    assert "genomic_regimes" in client.sources()
+    assert "dna_epigenetic_guides" in client.sources()
+    regimes = [p["genomic_regime"]["regime"] for p in client.cross_source()["gene_profiles"].values()]
+    assert regimes.count("safe_editable") == 381
+    assert regimes.count("locked_clonal") == 139
+    assert regimes.count("essential_hub") == 289
+    assert regimes.count("peripheral") == 251
     assert len(client.query_targets(dna_layer="consensus_reprog")) == 27
     dp = client.dna_planner(progeroid_only=True, limit=10)
     assert dp["total"] == 35 and {"LMNA", "WRN"} <= {r["symbol"] for r in dp["rows"]}
@@ -216,6 +225,7 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert loc["exon_count"] == 12 and loc["sites"][0]["id"] == "ClinVar:14500"
     assert loc["sites"][0]["guide"]["spacer"] == "GGTCCACCCACCTGGGCTCC"
     assert len(loc["ccres"]) >= 10
+    assert len(loc.get("epigenetic_guides") or []) >= 1
     assert cli_main(["--data-dir", str(out), "dna", "--progeroid-only", "--markdown"]) == 0
     dna_out = capsys.readouterr().out
     assert "# HALO DNA & Genome Report" in dna_out

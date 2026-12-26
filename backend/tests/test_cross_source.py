@@ -156,6 +156,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "mammal-somatic-rates": 15,
         "transient-reprogramming": 128,
         "mammal-longevity-evolution": 146,
+        "genomic-regimes": 1060,
+        "dna-epigenetic-guides": 1787,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")

@@ -344,6 +344,20 @@ export default function GraphMapIsland() {
             if (anchorProfile.longevitymap) {
               facts.push({ label: 'LongevityMap', value: `${anchorProfile.longevitymap.significant}/${anchorProfile.longevitymap.studies} significant human studies` });
             }
+            if (anchorProfile.genomic_regime) {
+              const rLabels: Record<string, string> = {
+                safe_editable: 'Safe editable subspace',
+                locked_clonal: 'Locked clonal driver',
+                essential_hub: 'Essential developmental hub',
+                peripheral: 'Peripheral aging locus',
+              };
+              const gr = anchorProfile.genomic_regime;
+              const epiN = anchorProfile.epigenetic_guide_count ?? 0;
+              facts.push({
+                label: 'Genomic regime',
+                value: `${rLabels[gr.regime] ?? gr.regime} (${gr.ccre_uncapped} cCREs${epiN > 0 ? `, ${epiN} epi guides` : ''})`,
+              });
+            }
             return (
               <div className="inspector-summary-block">
                 <div className="inspector-badges">
@@ -370,6 +384,9 @@ export default function GraphMapIsland() {
             <a className="inspector-evidence" href={entityPath(active.id)}>Open records for {active.label}</a>
             {active.type === 'Gene' && (
               <div className="inspector-secondary-actions">
+                <a className="dossier-btn" style={{ textDecoration: 'none' }} href={sitePath(`dna/?gene=${encodeURIComponent(active.label)}`)}>
+                  GRCh38 locus &amp; guides
+                </a>
                 <button
                   type="button"
                   className={pinnedIds.has(active.id) ? 'dossier-btn pin-btn pinned' : 'dossier-btn pin-btn'}

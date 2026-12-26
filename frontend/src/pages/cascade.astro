@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CascadeWorkbench from '../components/CascadeWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Signaling effects | HALO" wide description="Trace 1-to-2-hop downstream SIGNOR signaling from a gene, compound or drug combination.">
-  <h1>Signaling effects</h1>
-  <p class="cascade-lead">Trace 1-to-2-step downstream SIGNOR signaling from a gene, clinical drug, or combination.</p>
+<BaseLayout title="Causal Networks | HALO" wide description="Trace 1-to-2-hop downstream SIGNOR causal signaling, 225 closed feedback loops, and CRISPRi or compound perturbation cascades across 1,060 human aging genes.">
+  <h1>Causal Networks</h1>
+  <p class="cascade-lead">Trace 1-to-2-step SIGNOR 4.0 causal signaling, 225 closed feedback loops, and perturbation cascades across 1,060 human aging genes.</p>
   <div class="cascade-page"><CascadeWorkbench client:load /></div>
   <noscript><p>Enable JavaScript to trace downstream signaling, or download <a href={isPages ? sitePath('data/causal-interactions.tsv') : sitePath('api/v1/export/cross-source/causal-interactions.tsv')}>causal-interactions.tsv</a>.</p></noscript>
 </BaseLayout>

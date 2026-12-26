@@ -1,18 +1,111 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import GeneEnrichWorkbench from '../components/GeneEnrichWorkbench';
+import AnalyzeWorkbench from '../components/AnalyzeWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
-<BaseLayout title="Gene enrichment | HALO" wide description="Test a human gene list or differential expression table against HALO aging pathways, senescence markers, and candidate drugs.">
-  <h1>Gene enrichment</h1>
-  <p class="enrich-lead">Test a human gene list or differential expression file against HALO aging pathways, senescence markers, and candidate drugs.</p>
-  <div class="enrich-page"><GeneEnrichWorkbench client:load /></div>
+<BaseLayout title="Analyze | HALO" wide description="Private browser-local GRCh38 VCF aging variant analyzer, live CRISPR base, prime, and epigenetic guide designer with IDT BsmBI oligos, and RNA-seq gene enrichment.">
+  <h1>Analyze</h1>
+  <p class="enrich-lead">Annotate GRCh38 variants, design CRISPR base, prime, and epigenetic guides with IDT cloning oligos, or test RNA-seq gene lists. Everything runs locally in your browser.</p>
+  <div class="enrich-page"><AnalyzeWorkbench client:load /></div>
   <noscript><p>Enable JavaScript to run enrichment in the browser, or download <a href={isPages ? sitePath('data/cross-source.json') : sitePath('api/v1/export/cross-source')}>cross-source.json</a>.</p></noscript>
 </BaseLayout>
 
 <style>
-  .enrich-lead { margin-top: 0; max-width: 72ch; color: var(--subtle); }
+  .enrich-lead { margin-top: 0; max-width: 78ch; color: var(--subtle); }
   .enrich-page { max-width: 1180px; }
+
+  .enrich-page :global(.an-top-tabs) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin: 12px 0 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .enrich-page :global(.an-top-tabs button[role="tab"]) {
+    padding: 8px 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--subtle);
+    font-size: .92rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .enrich-page :global(.an-top-tabs button[aria-selected="true"]) {
+    border-bottom-color: var(--link);
+    color: var(--link);
+    font-weight: 600;
+  }
+  .enrich-page :global(.an-privacy-note) {
+    font-size: .79rem;
+    color: var(--ok);
+    font-weight: 500;
+  }
+  .enrich-page :global(.an-controls-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px 16px;
+  }
+  .enrich-page :global(.an-controls-row > label) {
+    display: grid;
+    gap: 4px;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--subtle);
+  }
+  .enrich-page :global(.an-controls-row select) {
+    max-width: 280px;
+    font-size: .84rem;
+  }
+  .enrich-page :global(.an-inline-check) {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 7px;
+    font-weight: 500 !important;
+    color: var(--ink) !important;
+  }
+  .enrich-page :global(.an-seq-status) {
+    font-size: .83rem;
+    color: var(--subtle);
+  }
+  .enrich-page :global(.an-spacer) {
+    letter-spacing: .04em;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: .82rem;
+  }
+  .enrich-page :global(.an-spacer .nt-target) {
+    background: #166534;
+    color: #fff;
+    border-radius: 2px;
+    padding: 0 2px;
+    font-weight: 700;
+  }
+  .enrich-page :global(.an-spacer .nt-byst) {
+    background: #fef3c7;
+    color: #92400e;
+    border-bottom: 2px solid #d97706;
+    font-weight: 700;
+  }
+  .enrich-page :global(.an-pam) {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: .8rem;
+    font-weight: 700;
+  }
+  .enrich-page :global(.an-oligo-cell) {
+    display: grid;
+    gap: 2px;
+    font-size: .78rem;
+  }
 
   .enrich-page :global(.enrich-card) {
     background: #fff;

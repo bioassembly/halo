@@ -17,7 +17,7 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - Blocking one gene triggers a signaling feedback loop that pushes the cell right back where it started.
 - A blood RNA test and a blood protein test disagree on which direction the gene moves with age.
 
-**HALO puts all of those checks in one open, searchable workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 52 verified public datasets (covering both drugs and human DNA / gene therapy) so you can inspect the exact papers, gene-editing delivery sizes, DNA repair crews, premature-aging syndromes, mitochondrial DNA genetics, normal-tissue aging mutations, human cell-reset reprogramming, long-lived mammal longevity evolution, clinical trials, signaling pathways, empirical human CRISPRi knockdowns, NIH LINCS L1000 drug signatures, Open Targets / FDA FAERS drug warnings, single-cell organ aging atlases, and safety warnings yourself.
+**HALO puts all of those checks in one open, genomics-first workspace.** Instead of giving you a black-box score, it connects 1,060 human aging genes across 59 verified public datasets so you can inspect GRCh38 gene-locus maps, Constraint-Plasticity Regimes (381 Safe Editable Subspace genes), sequence-verified CRISPR base, prime, and epigenetic guides with IDT BsmBI cloning oligos, 6-tissue normal human somatic clonal selection, browser-local VCF variant annotation, single-cell organ aging atlases, causal signaling feedback loops, and human safety records yourself.
 
 ---
 
@@ -75,14 +75,13 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 3. You just narrowed 1,060 genes down to **5 Tier-1 candidates** (`MIF`, `IL1R1`, `TLR2`, `PLA2G2A`, `AKR1B1`).
 4. Click **`Details`** on any row to open the slide-out drawer, **`Pin`** to save genes into your persistent **`Shortlist`** in the top bar, or **`Dossier`** to download a clean Markdown target validation report.
 
-### C2. DNA & Genome (`/dna/`)
-**What it is:** A factual explorer for GRCh38 gene sizes, DNA repair crews, mtDNA genetics, human cell reset, and comparative mammal longevity.
+### C2. Genome & Editing (`/dna/`)
+**What it is:** HALO's human DNA and epigenome engineering studio across all 1,060 aging genes.
 
-**Four tabs:**
-1. **Genes & AAV size:** Inspect GRCh38 chromosome coordinates, interactive SVG Gene-Locus Tracks (canonical RefSeq exons, TSS, ClinVar pathogenic variants colored by ABE/CBE/prime edit chemistry, significant LongevityMap alleles, and GRCh38 Horvath/Bernabeu aging and mortality CpGs), coding DNA size, AAV vector capacity (`<=3.3 kb`, 917 genes), evidence profiles, and safety context across all 1,060 genes, with 1-click SVG and Markdown export.
-2. **Damage, repair & mtDNA:** Inspect HALO's 99 Reactome 98 human DNA repair crew genes across 6 aging organs, 35 ClinVar premature-aging/progeroid syndrome genes (`LMNA`, `WRN`, `BLM`, `ERCC6`, `TERT`), a 6-tissue pan-tissue normal human somatic clonal selection matrix (Blood CHIP/HSCs, Oral epithelium, Esophagus, Stomach lining, Bladder urothelium, and Male germline/sperm across 72 genes and 30 multi-tissue drivers), and 65 UK Biobank nuclear genes linked to human mitochondrial DNA (Chong 2022 & Gupta 2023).
-3. **Cell reset & clocks:** Explore the **27 two-study consensus human cell-reset genes** reproduced across both Sarkar 2020 (non-integrative OSKMLN mRNA in aged human fibroblasts/endothelial cells) and Gill 2022 (OSKM maturation-phase transient reprogramming) alongside DNA methylation mortality CpGs (Bernabeu 2023 / Horvath 2013) and 69 chromatin remodelers.
-4. **Mammals & evolution (non-human comparative):** Compare annual somatic DNA mutation rates across 15 mammals (Cagan 2022: Human 47.1/yr vs. Mouse 796.4/yr) and 146 HALO genes correlated with longevity across 61 mammals (Kowalczyk 2020), separated from human clinical data.
+**Three focused tabs:**
+1. **Locus & Guides:** Browse all 1,060 genes filtered by **Constraint-Plasticity Regime** (**381 Safe Editable Subspace**, 139 Locked Clonal Drivers, 289 Essential Hubs, 251 Peripheral loci) or editing features (epigenetic guides, single-AAV <=3.3 kb fit, base-editable ClinVar variants, DNA repair crews, progeria). Click any gene to open its zoomable, fullscreenable GRCh38 Gene-Locus Map (canonical exons, ClinVar variants with ABE/CBE/prime guides, LongevityMap alleles, 535 aging CpGs, and 23,906 ENCODE V3 cCREs). Clicking any aging CpG or ENCODE promoter/enhancer displays its sequence-verified `dCas9-TET1`, `CRISPRoff`, or `CRISPRi/a` guide and ready-to-order IDT BsmBI cloning oligos.
+2. **Rejuvenation Blueprint:** Interactive **Constraint-Plasticity Map** (plotting gnomAD LOEUF vs. uncapped ENCODE V3 cCRE counts across all 1,060 genes) paired with the **Multiplexed Panel & Safety Blueprint Builder**. Pick 1 to 8 genes (or load an example panel) to audit AAV payload capacity, 6-tissue somatic clonal collisions, empirical Replogle 2022 CRISPRi SASP rebound, closed SIGNOR feedback loops, HPA platelet peak expression, and 6-organ single-cell coverage, then download ready-to-order IDT BsmBI oligos (`.tsv`) or a Markdown blueprint.
+3. **Somatic & Evolution:** Inspect normal aging human somatic clonal expansion across 6 CC BY 4.0 cohorts (Blood CHIP/HSCs, Oral epithelium, Esophagus, Stomach lining, Bladder urothelium, and Male germline/sperm across 72 genes and 30 multi-tissue drivers), 65 UK Biobank nuclear mtDNA control genes (`SAMHD1` axis), 27 two-study consensus human cell-reset genes (Sarkar 2020 + Gill 2022), and strictly separated comparative mammal longevity (15-mammal somatic mutation scaling Cagan 2022 + 61-mammal evolution Kowalczyk 2020).
 
 ### D. Signaling & Combinations (`Signaling` tab, `/cascade/`)
 **What it is:** A causal signaling simulator built on SIGNOR 4.0.
@@ -100,19 +99,18 @@ The hard problem is **deciding what is actually worth testing in humans**. Most 
 - **Polarity paradoxes:** Highlights cases where a causal signaling edge disagrees with a CellAge senescence study, separated by cancer vs. non-cancer cell context.
 - **14x12 Age-related disease matrix:** Maps aging hallmarks to 12 major human age-related diseases (Alzheimer's, Parkinson's, coronary artery disease, heart failure, type 2 diabetes, idiopathic pulmonary fibrosis, osteoarthritis, osteoporosis, sarcopenia, chronic kidney disease, atherosclerosis, and macular degeneration) using strictly human genetic and clinical trial records.
 
-### E2. Organ Aging, Sex Dimorphism & Case Studies (`/organs/`)
-**What it is:** A translational explorer uniting 10 human organs, cross-organ LINCS L1000 drug balancing, human vs. mouse sex dimorphism, and 8 reproducible one-click case studies.
+### E2. Organs & Single-Cell Aging (`/organs/`)
+**What it is:** A human single-cell and multi-organ genomics explorer built around two focused tabs:
 
-- **10 human organs:** Inspect GTEx organ-enriched aging targets, non-oncology clinical drugs, Oh 2023 organ plasma clocks, Yamamoto 2022 GTEx V8 age-variance genes, and UKB-PPP GTEx tissue eQTL colocalizations for Brain, Heart, Vascular, Lung, Liver, Kidney, Muscle, Adipose, Immune, and Skin.
-- **Cross-organ drug balance (587), Unified Drug Scorecards & Optimal 2-drug clinical regimens:** Audit all 587 NIH LINCS L1000 drugs against 10 GTEx v8 aging organs, click any compound to open its **Unified Human Translational Drug Scorecard** (targets, HPA/CHIP safety flags, FDA FAERS, ClinPGx PK/ADME, B3DB BBB class, 10-organ LINCS heatmap, MetaMEx muscle check, strictly separated NIA ITP mice, and 1-click Markdown Drug Dossier), filter by MetaMEx human exercise mimetics, B3DB BBB permeability, or exclude FDA boxed/withdrawn drugs, and solve for organ-balancing partner pairs or optimal 2-drug clinical regimens across whole-body, BBB+ brain/CNS, and senomorphic muscle-sparing goals checked against HPA single-cell, FDA FAERS, and ClinPGx PK/ADME overlap.
-- **Human vs. mouse sex dimorphism:** Strictly separates 196 human `Age*Sex` dimorphic plasma aging proteins (Sun 2023 UKB-PPP, N=54,219) from 54 non-human NIA ITP UM-HET3 mouse cohorts so you can plan sex-stratified human trials without conflating species.
-- **8 translational case studies:** One-click walkthroughs of the `BCL2L1` platelet toxicity trap, the 23-gene blood-mRNA vs. plasma paradox, `MTOR` feedback rebound and rescue, separating mouse ITP hype from human cis-pQTL and empirical CRISPRi SASP hits, 84.7% cross-organ drug trade-offs & pharmacovigilance, why mTOR/PI3K/IGF1R inhibitors mimic human skeletal-muscle disuse, the 50% B3DB blood-brain barrier brain-reversal trap, and Age ~44/60 wave timing, immune-lineage divergence, and SWISS100 centenarian youth preservation.
+- **6-Organ Single-Cell Atlas:** Compares human single-cell aging across Brain (SEA-AD 2024), Muscle (Kedlian 2024), Heart (Read 2024), Adipose (Whytock 2024), Skin (Sole-Boldo 2020), and Immune (Li 2025), quantifies live **Bulk GTEx v8 Blindness** (93.5% to 98.3% of single-cell aging genes invisible to bulk RNA-seq), and surfaces the **81 Pan-Organ Drivers** (aging across 4 to 6 organs) alongside their Constraint-Plasticity Regimes, uncapped ENCODE cCRE counts, and epigenetic guides.
+- **Waves, Compartments & Sex:** Filters **Age ~44 and Age ~60 nonlinear waves** (Shen 2024) paired with 22 **SWISS100 centenarian youth-preserved proteins** (Delhaes 2026), exposes all **23 blood-mRNA vs. plasma-protein sign inversions** (Peters 2015 vs. Oh 2023 / UKB ProtAge), and lists 196 human `Age*Sex` dimorphic plasma aging proteins (Sun 2023 UKB-PPP, N=54,219) with non-human NIA ITP mouse cohorts tucked cleanly into a separate reference fold.
 
-### F. Enrichment & RNA-seq Signature Reversal (`/enrich/`)
-**What it is:** A local statistical analyzer for your own gene lists (runs 100% inside your browser; your data never leaves your computer).
+### F. Analyze (`/enrich/`)
+**What it is:** Three private, 100% browser-local genomics tools (zero genomic data ever leaves your computer):
 
-- **Single gene list mode:** Paste a list of human gene symbols to test enrichment for aging hallmarks, CellAge senescence classes, SenMayo SASP markers, and all five human aging omics layers (exact Fisher test with Benjamini-Hochberg FDR correction), plus upstream master regulators and reversing drugs.
-- **Bidirectional DEG signature mode (Up + Down):** Paste your Up-regulated and Down-regulated genes, or drag-and-drop a `DESeq2`, `edgeR`, `limma`, or `Scanpy` CSV/TSV file directly (or click the built-in sample CSV). HALO scores all 226 compounds for true two-sided causal reversal (pushing Up genes down AND Down genes up).
+- **VCF & Variants:** Drag-and-drop a GRCh38 `.vcf` file or paste `chr:pos ref>alt` coordinates / `rsID`s (or load the cited 8-variant demo) to annotate exact ClinVar, LongevityMap, ENCODE V3 cCRE, and 6-tissue somatic-clone overlaps with precomputed repair guides and TSV export.
+- **Live Guide Designer:** Paste any 26-to-2,000 bp DNA sequence (or try the cited `LMNA c.1824C>T` or `CDKN1A` enhancer examples) to generate ranked SpCas9 `NGG`, SpCas9-NG `NG`, and Cas12a `TTTV` base (ABE/CBE with bystander flags), prime (pegRNA + 13-nt PBS), and epigenetic guides with ready-to-order IDT BsmBI cloning oligos (`.tsv`).
+- **RNA-seq & Gene List:** Paste a human gene list or drop a `DESeq2` / `edgeR` / `limma` / `Scanpy` Up+Down DEG CSV for exact Fisher + BH-FDR aging pathway, SenMayo SASP, organ, and signaling enrichment.
 
 ### G. Pathways, Reactions & Gene Pairs (`Pathways` tab on `/`, `/reactions/`, `/compare/`)
 - **Pathways (`Pathways (178)` tab on Atlas and `/pathway/<id>/`):** Browse 178 Reactome aging pathways and 57 original vector biology diagrams (zoomable, clickable reaction symbols, downloadable SVG and SBGN-ML).
@@ -154,7 +152,7 @@ If you run into an unfamiliar term in HALO, look it up here:
 
 ---
 
-## 4. All 55 data sources in plain English
+## 4. All 59 data sources in plain English
 
 Every bundled file is verified by SHA-256 checksum and row count in [data/sources/manifest.json](../data/sources/manifest.json) (`scripts/verify_manifest.py`).
 
@@ -215,6 +213,10 @@ Every bundled file is verified by SHA-256 checksum and row count in [data/source
 | GRCh38 DNA Architecture & AAV Delivery Fit (Ensembl 115 + Reactome 98 + ClinVar) | 1,060 | Exact GRCh38 genomic coordinates, coding DNA size & AAV fit (917 single AAV <=3.3 kb), 99 DNA repair crew, 69 chromatin, 29 telomere, 18 mitochondrial biogenesis, and 35 ClinVar premature-aging/progeroid syndrome genes. |
 | GRCh38 Canonical Exon Loci & ClinVar Edit Chemistry (RefSeq + ClinVar 2026-12) | 1,060 | Canonical GRCh38 exon intervals (avg 12.7 exons/gene), TSS, CDS bounds, and complete per-gene ClinVar >=1-star pathogenic variant editability counts (58,265 variants across 480 genes: 9,042 ABE, 3,266 CBE, 44,327 prime/short-indel, 1,630 structural). |
 | GRCh38 Nucleotide-Level Variants & Aging CpGs (ClinVar + LongevityMap + Bernabeu + Horvath) | 4,938 | Exact locus-verified GRCh38 markers plotted on the interactive Gene-Locus Track: 4,293 ClinVar pathogenic variants, 110 locus-verified LongevityMap alleles, and 535 Horvath/Bernabeu aging and mortality CpGs (163 within +-2 kb gene promoters). |
+| ENCODE SCREEN V3 Regulatory Elements (Moore 2020) | 23,906 | Plotted human GRCh38 promoters (PLS), proximal/distal enhancers (pELS/dELS), and CTCF insulators across 1,056 aging gene loci. |
+| GRCh38 Coding Base & Prime-Editor Guide Designs (Ensembl GRCh38) | 4,403 | Sequence-verified 20-nt spacers, PAMs, editing windows, and bystander counts for ClinVar pathogenic and LongevityMap coding variants. |
+| Constraint-Plasticity Genomic Regimes (ENCODE V3 + gnomAD + 6-Tissue Somatic) | 1,060 | Uncapped ENCODE V3 cCRE counts (57,528 total) and 4-regime classification across all 1,060 genes: 381 Safe Editable Subspace, 139 Locked Clonal Drivers, 289 Essential Hubs, and 251 Peripheral loci. |
+| Epigenetic & Cis-Regulatory CRISPR Guides (Ensembl GRCh38) | 1,787 | Sequence-verified SpCas9 guides (`dCas9-TET1`, `CRISPRoff`, `CRISPRi/a`) with ready-to-order IDT BsmBI forward and reverse cloning oligos covering all 535 aging CpGs and 1,252 promoters/enhancers. |
 | Pan-Tissue Normal Human Somatic Clonal Selection (6 CC BY 4.0 Tissues) | 122 | Somatic clonal expansion across 72 HALO genes and 6 normal aging human tissues: Blood CHIP/HSCs (Kar 2022 + Lawson 2025), Oral epithelium (Lawson 2025), Esophagus (Abby 2023), Stomach (Coorens 2025), Bladder (Calvet 2025), and Male germline/sperm (Neville 2025); 30 multi-tissue drivers led by `ARID1A`, `PPM1D`, `TP53`. |
 | Nuclear Control of Human mtDNA (Chong 2022 & Gupta 2023 UKB) | 65 | UK Biobank nuclear genes controlling human mitochondrial DNA copy number and heteroplasmy (13 GWAS, 50 rare-variant ExWAS led by `SAMHD1` p=2.63e-19, 5 heteroplasmy loci). |
 | Normal Aging Human Stomach Somatic Mutations (Coorens 2025 Nature) | 29 | Somatic driver mutations accumulating in normal aging human gastric epithelium beyond blood CHIP (127 mutations, 10 recurrent multi-donor drivers led by `ARID1A`, `CTNNB1`, `ARID1B`). |

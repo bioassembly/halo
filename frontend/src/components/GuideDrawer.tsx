@@ -9,79 +9,83 @@ interface Recipe {
 
 const recipes: Recipe[] = [
   {
-    title: '1. Find a safe, druggable human aging target',
-    goal: 'Prioritize targets with human genetics, clinical drugs, low safety risk and viable mouse models.',
+    title: '1. Design a safe multiplexed epigenetic editing panel',
+    goal: 'Select aging drivers in the Safe Editable Subspace, audit somatic clone risk, and export ready-to-clone oligos or a tRNA-sgRNA array.',
     steps: [
       {
-        text: 'Open the Target Workbench filtered to approved drugs and human longevity genetics.',
-        label: 'Open Target Workbench',
-        href: sitePath('targets/?clinical=approved'),
+        text: 'Open Genome & Editing and filter to the Safe Editable Subspace (381 genes with relaxed coding constraint, zero somatic clone drivers, and rich ENCODE V3 cCREs).',
+        label: 'Open Genome & Editing',
+        href: sitePath('dna/'),
       },
       {
-        text: 'Expand "More evidence filters" to require Non-essential (DepMap), Zero safety liabilities, or Viable adult Mouse KO.',
+        text: 'Click any aging CpG or ENCODE promoter/enhancer on the GRCh38 Locus Map to copy sequence-verified dCas9-TET1, CRISPRoff, or CRISPRi/a BsmBI oligos.',
       },
       {
-        text: 'Click "Details" on any ranked row (such as IL6 or TERT) to trace downstream signaling or download a Markdown report.',
-        label: 'Inspect IL6 on Atlas',
-        href: sitePath('?view=atlas&node=gene%3Ail6'),
+        text: 'Switch to Rejuvenation Blueprint to audit 1 to 8 genes against 6-tissue somatic clones, CRISPRi SASP rebound, and export IDT oligos (.tsv) or a polycistronic tRNA-sgRNA FASTA.',
+        label: 'Open Rejuvenation Blueprint',
+        href: sitePath('dna/?tab=blueprint'),
       },
     ],
   },
   {
-    title: '2. Counter drug-rebound feedback loops',
-    goal: 'See why a geroprotector triggers compensatory feedback and rank orthogonal combination partners.',
+    title: '2. Annotate a human VCF or methylation CpG EWAS privately',
+    goal: 'Map GRCh38 variants or Illumina CpG probes against HALO aging loci, ENCODE cCREs, and precomputed repair or epigenetic guides with zero server upload.',
     steps: [
       {
-        text: 'Trace Rapamycin (sirolimus) across 2 signed SIGNOR hops to map its 315 downstream genes and 28 feedback loops.',
-        label: 'Trace Rapamycin',
-        href: sitePath('cascade/?compound=sirolimus'),
+        text: 'Open Analyze (Variants & CpGs), drop a .vcf or CpG EWAS file, or load one of the cited benchmark demos.',
+        label: 'Open Variants & CpGs',
+        href: sitePath('enrich/'),
       },
       {
-        text: 'Screen all 226 compounds for orthogonal partners whose signaling paths intercept and counter sirolimus feedback loops.',
-        label: 'Rank orthogonal partners',
-        href: sitePath('cascade/?tab=screen&anchor=sirolimus'),
-      },
-      {
-        text: 'Run a 2-arm synergy comparison (Rapamycin + Trametinib) and export the Cytoscape GraphML subnetwork.',
-        label: 'Open 2-arm combo',
-        href: sitePath('cascade/?tab=combo'),
+        text: 'Need a custom guide for a sequence outside HALO? Switch to Live Guide Designer for instant ABE, CBE, Prime (with 13-nt PBS), and epigenetic BsmBI oligos.',
+        label: 'Open Live Guide Designer',
+        href: sitePath('enrich/?tool=guide'),
       },
     ],
   },
   {
-    title: '3. Reverse a human aging RNA-seq signature',
-    goal: 'Turn Up-regulated and Down-regulated DEG lists into mechanistic drug-repurposing hypotheses.',
+    title: '3. Expose bulk GTEx blindness across 6 single-cell human organs',
+    goal: 'Find pan-organ aging drivers missed by bulk tissue homogenates and check Age ~44/~60 waves and mRNA-vs-plasma inversions.',
     steps: [
       {
-        text: 'Open the Up / Down DEG mode, drop a DESeq2/edgeR/Scanpy CSV or click Try demo to load the Peters et al. (2015) blood aging dataset.',
-        label: 'Open Up / Down DEG tool',
-        href: sitePath('enrich/?mode=signature'),
+        text: 'Open the 6-Organ Single-Cell Atlas to inspect the 81 pan-organ drivers recurring across Brain, Muscle, Heart, Adipose, Skin, and Immune cohorts.',
+        label: 'Open Organs Atlas',
+        href: sitePath('organs/'),
       },
       {
-        text: 'Check Candidate drugs for compounds predicted to lower Up genes and raise Down genes within 1 to 2 SIGNOR signaling steps.',
-      },
-      {
-        text: 'Check Regulators and click Inhibit or Activate to inspect the downstream signaling path.',
+        text: 'Switch to Waves, Compartments & Sex to inspect Age ~44 and ~60 crests, SWISS100 centenarian proteins, and 23 blood-mRNA vs. plasma-protein sign inversions.',
+        label: 'Open Waves & Sex',
+        href: sitePath('organs/?view=waves'),
       },
     ],
   },
   {
-    title: '4. Bridge aging hallmarks to 12 human age diseases',
-    goal: 'Find pleiotropic geroscience targets linking an aging hallmark to 3+ clinical indications.',
+    title: '4. Audit causal signaling feedback loops and RNA-seq signatures',
+    goal: 'Check whether perturbing a gene triggers homeostatic feedback rebound or test your own RNA-seq DEGs.',
     steps: [
       {
-        text: 'Open the 14x12 Hallmark-by-Disease matrix (restricted strictly to human genetic and clinical trial evidence).',
-        label: 'Open Disease Proxy Matrix',
-        href: sitePath('crosstalk/?view=diseases'),
+        text: 'Trace downstream SIGNOR 4.0 signaling across 2 hops and inspect closed negative or positive feedback loops.',
+        label: 'Open Causal Networks',
+        href: sitePath('cascade/?gene=MTOR&action=inhibit'),
       },
       {
-        text: 'Click any cell (such as Cellular Senescence in Alzheimer disease) and click "Filter these genes in Targets".',
+        text: 'Upload a DESeq2, edgeR, or Scanpy Up/Down DEG CSV in Analyze (RNA-seq & Gene List) for exact Fisher + BH-FDR enrichment.',
+        label: 'Open RNA-seq Enrichment',
+        href: sitePath('enrich/?tool=rna'),
       },
     ],
   },
 ];
 
 const glossary: { term: string; meaning: string }[] = [
+  {
+    term: 'Constraint-Plasticity Regimes',
+    meaning: 'Partition of HALO 1,060 aging genes into Safe Editable Subspace (381), Locked Clonal Drivers (139), Essential Developmental Hubs (289), and Peripheral Loci (251) based on gnomAD LOEUF, 6-tissue somatic clones, DepMap essentiality, and uncapped ENCODE V3 cCRE counts.',
+  },
+  {
+    term: 'ENCODE V3 cCREs (PLS, pELS, dELS, CTCF)',
+    meaning: 'GRCh38 candidate cis-regulatory elements (promoters, proximal/distal enhancers, insulators) from Moore et al. (Nature 2020) used to target epigenetic editors (CRISPRi, CRISPRa, CRISPRoff, dCas9-TET1) without cutting coding DNA.',
+  },
   {
     term: 'LOEUF (gnomAD constraint)',
     meaning: 'Loss-of-function intolerance upper bound from human population sequencing. Values below 0.35 indicate strong evolutionary constraint (higher systemic risk if inhibited); values above 0.60 are more tolerant.',

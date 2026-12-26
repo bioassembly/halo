@@ -1,291 +1,154 @@
 import { useEffect, useMemo, useState } from 'react';
-import { api, type CrossSourceIndex, type GeneProfile, type NiaItpOutcome } from '../lib/api';
-import { downloadText } from '../lib/download';
-import { buildOrganPairDossierMarkdown, buildRegimenDossierMarkdown } from '../lib/dossier';
-import { buildDrugComparisonMarkdown, buildDrugScorecard, buildDrugScorecardMarkdown, compareDrugs } from '../lib/drugScorecard';
-import { buildLincsLookup, canonicalCompoundKey, formatClinicalStage, formatCompoundName } from '../lib/enrichment';
-import { BALANCE_ORGANS, solveOptimalRegimens, solveOrganDrugBalance, type BalanceOrganKey, type RegimenGoal } from '../lib/organBalance';
+import { api, type CrossSourceIndex, type GeneProfile } from '../lib/api';
+import { AAV_FIT_LABELS, REGIME_META, type GenomicRegimeKey } from '../lib/dnaPlanner';
 import { entityPath, sitePath } from '../lib/site';
 
-type ViewTab = 'organs' | 'balance' | 'sex' | 'cases';
-type OrganKey = 'brain' | 'heart' | 'vascular' | 'lung' | 'liver' | 'kidney' | 'muscle' | 'adipose' | 'immune' | 'skin';
+type ViewTab = 'single_cell' | 'waves';
+type OrganScope = 'pan_organ' | 'brain' | 'muscle' | 'heart' | 'adipose' | 'skin' | 'immune';
 
-const ORGAN_SHORT: Record<BalanceOrganKey, string> = {
-  brain: 'Brn',
-  heart: 'Hrt',
-  vascular: 'Vas',
-  lung: 'Lng',
-  liver: 'Lvr',
-  kidney: 'Kdn',
-  muscle: 'Msc',
-  adipose: 'Adp',
-  immune: 'Imm',
-  skin: 'Skn',
-};
-
-const ANCHOR_PRESETS = [
-  { value: 'dexamethasone', label: 'Dexamethasone (rev 5, agg 3)' },
-  { value: 'rapamycin', label: 'Rapamycin / Sirolimus (rev 1, agg 3)' },
-  { value: 'metformin', label: 'Metformin (rev 4, agg 2)' },
-  { value: 'alpelisib', label: 'Alpelisib (rev 4, agg 1)' },
-  { value: 'trametinib', label: 'Trametinib (rev 2, agg 1)' },
-  { value: 'dasatinib', label: 'Dasatinib (rev 3, agg 4)' },
-];
-
-const COMPARE_DRUG_PRESETS = [
-  'Rapamycin',
-  'Metformin',
-  'Doxycycline',
-  'Dexamethasone',
-  'Anakinra',
-  'Calcitriol',
-  'Dasatinib',
-  'Navitoclax',
-  'Fisetin',
-  'Quercetin',
-  'Trametinib',
-  'Alpelisib',
-];
-
-interface OrganMeta {
-  key: OrganKey;
+interface ScOrganMeta {
+  key: Exclude<OrganScope, 'pan_organ'>;
   label: string;
-  plasmaClockNames: string[];
-  gtexPrefixes: string[];
-  lineages: string[];
+  study: string;
+  gtexKey: string;
   summary: string;
 }
 
-const ORGANS: OrganMeta[] = [
+const SC_ORGANS: ScOrganMeta[] = [
   {
     key: 'brain',
     label: 'Brain',
-    plasmaClockNames: ['Brain'],
-    gtexPrefixes: ['Brain', 'Nerve'],
-    lineages: ['neural'],
-    summary: 'Neurodegeneration, synaptic maintenance and blood-brain barrier aging.',
-  },
-  {
-    key: 'heart',
-    label: 'Heart',
-    plasmaClockNames: ['Heart'],
-    gtexPrefixes: ['Heart'],
-    lineages: ['cardiac_muscle'],
-    summary: 'Cardiomyocyte stress, fibrosis and cardiac hypertrophy pathways.',
-  },
-  {
-    key: 'vascular',
-    label: 'Vascular',
-    plasmaClockNames: ['Artery'],
-    gtexPrefixes: ['Artery'],
-    lineages: ['vascular'],
-    summary: 'Endothelial senescence, arterial stiffness and atherosclerosis.',
-  },
-  {
-    key: 'lung',
-    label: 'Lung',
-    plasmaClockNames: ['Lung'],
-    gtexPrefixes: ['Lung'],
-    lineages: ['pulmonary'],
-    summary: 'Alveolar epithelial senescence, pulmonary fibrosis and SASP remodeling.',
-  },
-  {
-    key: 'liver',
-    label: 'Liver',
-    plasmaClockNames: ['Liver'],
-    gtexPrefixes: ['Liver'],
-    lineages: ['metabolic_hepatic'],
-    summary: 'Metabolic homeostasis, lipid synthesis and hepatocyte regeneration.',
-  },
-  {
-    key: 'kidney',
-    label: 'Kidney',
-    plasmaClockNames: ['Kidney'],
-    gtexPrefixes: ['Kidney'],
-    lineages: ['renal'],
-    summary: 'Renal tubular senescence, chronic kidney decline and fibrosis.',
+    study: 'SEA-AD 2024 (Gabitto et al., Nat. Neurosci.)',
+    gtexKey: 'brain',
+    summary: 'Vulnerable Sst and Pvalb cortical interneurons, microglia plaque states, and AD pathology modules.',
   },
   {
     key: 'muscle',
     label: 'Muscle',
-    plasmaClockNames: ['Muscle'],
-    gtexPrefixes: ['Muscle'],
-    lineages: ['cardiac_muscle'],
-    summary: 'Sarcopenia, mitochondrial biogenesis and skeletal muscle repair.',
+    study: 'Kedlian et al., Nat. Aging 2024',
+    gtexKey: 'muscle',
+    summary: 'Human skeletal muscle stem cells (MuSCs), myofiber shifts, and neuromuscular junction aging across 17 donors.',
+  },
+  {
+    key: 'heart',
+    label: 'Heart',
+    study: 'Read et al., Commun. Biol. 2024',
+    gtexKey: 'heart',
+    summary: 'Human cardiac single-nucleus RNA and snATAC chromatin-motif aging across cardiomyocytes, fibroblasts, and endothelium.',
   },
   {
     key: 'adipose',
     label: 'Adipose',
-    plasmaClockNames: ['Adipose'],
-    gtexPrefixes: ['Adipose'],
-    lineages: ['stromal_fibroblast'],
-    summary: 'Visceral fat senescence, adipokine signaling and insulin resistance.',
-  },
-  {
-    key: 'immune',
-    label: 'Immune',
-    plasmaClockNames: ['Immune'],
-    gtexPrefixes: ['Whole_Blood', 'Spleen', 'Cells_EBV'],
-    lineages: ['immune'],
-    summary: 'Inflammaging, immunosenescence and innate cytokine signaling.',
+    study: 'Whytock et al., Aging Cell 2024',
+    gtexKey: 'adipose',
+    summary: 'Subcutaneous white adipose pre-adipocytes, mature adipocytes, adipose stem cells, and vascular stroma.',
   },
   {
     key: 'skin',
     label: 'Skin',
-    plasmaClockNames: ['Skin'],
-    gtexPrefixes: ['Skin'],
-    lineages: ['stromal_fibroblast', 'stem_progenitor'],
-    summary: 'Dermal fibroblast senescence, barrier repair and photoaging.',
+    study: 'Sole-Boldo et al., Commun. Biol. 2020',
+    gtexKey: 'skin',
+    summary: 'Human dermal fibroblast subpopulations (secretory-reticular, pro-inflammatory, papillary, mesenchymal).',
+  },
+  {
+    key: 'immune',
+    label: 'Immune',
+    study: 'Li et al., Nat. Aging 2025',
+    gtexKey: 'immune',
+    summary: 'Single-cell human circulating immune aging clocks across five primary lymphoid and myeloid lineages.',
   },
 ];
 
 type TargetEntry = GeneProfile & { entrez: string };
 
-function formatStage(stage?: string | null): string {
-  if (!stage) return 'Preclinical';
-  if (stage === 'APPROVAL') return 'Approved';
-  return stage.replace('PHASE_', 'Phase ').replace('_', '/');
+function scDetailForOrgan(g: TargetEntry, org: Exclude<OrganScope, 'pan_organ'>): string {
+  if (org === 'brain' && g.brain_seaad) {
+    const b = g.brain_seaad;
+    const bits = [b.neuron_vulnerability.replaceAll('_', ' ')];
+    if (b.is_microglia_plaque) bits.push('microglia plaque');
+    if (b.is_interferon_brain) bits.push('interferon');
+    if (b.is_ad_gwas) bits.push('AD GWAS');
+    return bits.join(', ');
+  }
+  if (org === 'muscle' && g.muscle_sc) {
+    const m = g.muscle_sc;
+    const bits = [`${m.consensus_direction} (${m.n_total_hits} cell hits)`];
+    if (m.musc_direction) bits.push(`MuSC ${m.musc_direction}`);
+    if (m.nmj_changed) bits.push('NMJ');
+    return bits.join(', ');
+  }
+  if (org === 'heart' && g.heart_sc) {
+    const h = g.heart_sc;
+    const bits = [`${h.consensus_direction} (${h.n_celltypes_rna} RNA)`];
+    if (h.cardiomyocyte_dir) bits.push(`CM ${h.cardiomyocyte_dir}`);
+    if (h.in_snatac_motif) bits.push('snATAC motif');
+    return bits.join(', ');
+  }
+  if (org === 'adipose' && g.adipose_sc) {
+    const a = g.adipose_sc;
+    const bits = [`${a.consensus_direction} (${a.n_celltypes} clusters)`];
+    if (a.preadipocyte_dir) bits.push(`pre-adipo ${a.preadipocyte_dir}`);
+    if (a.whr_correlated) bits.push('WHR linked');
+    return bits.join(', ');
+  }
+  if (org === 'skin' && g.skin_sc) {
+    const sk = g.skin_sc;
+    const bits = [`${sk.consensus_direction} (${sk.n_subpops} subpops)`];
+    if (sk.proinf_dir) bits.push(`pro-inf ${sk.proinf_dir}`);
+    if (sk.reticular_dir) bits.push(`reticular ${sk.reticular_dir}`);
+    return bits.join(', ');
+  }
+  if (org === 'immune' && g.sc_immune_clock) {
+    const ic = g.sc_immune_clock;
+    return `${ic.direction.replaceAll('_', ' ')} (${ic.lineage_count} lineages, top ${ic.dominant_lineage})`;
+  }
+  return '-';
 }
 
-function prettyDrugName(raw: string): string {
-  const formatted = formatCompoundName(raw);
-  return /^[a-z]/.test(formatted) ? formatted[0].toUpperCase() + formatted.slice(1) : formatted;
+function inBulkGtexOrgan(g: TargetEntry, gtexKey: string): boolean {
+  const ta = g.tissue_aging;
+  if (!ta) return false;
+  return ta.up_organs.includes(gtexKey) || ta.down_organs.includes(gtexKey) || ta.mixed_organs.includes(gtexKey);
 }
 
-function matchesGtexTissue(tissue: string, prefixes: string[]): boolean {
-  const norm = tissue.toLowerCase();
-  return prefixes.some(p => norm.startsWith(p.toLowerCase()));
+function fmtSigned(val: number | null | undefined, digits = 2): string {
+  if (val == null) return '-';
+  return `${val >= 0 ? '+' : ''}${val.toFixed(digits)}`;
 }
 
 export default function OrganAgingWorkbench() {
   const [cross, setCross] = useState<CrossSourceIndex>();
   const [failed, setFailed] = useState(false);
-  const [tab, setTab] = useState<ViewTab>('organs');
-  const [selectedOrgan, setSelectedOrgan] = useState<OrganKey>('brain');
-  const [sexSearch, setSexSearch] = useState('');
-  const [sexClinicalOnly, setSexClinicalOnly] = useState(false);
-  const [sexPqtlOnly, setSexPqtlOnly] = useState(false);
-  const [itpFilter, setItpFilter] = useState<'all' | 'positive' | 'sex_dimorphic' | 'non_significant'>('all');
-  const [balanceAnchor, setBalanceAnchor] = useState('');
-  const [balanceOrgan, setBalanceOrgan] = useState('');
-  const [balanceSearch, setBalanceSearch] = useState('');
-  const [balanceClinicalOnly, setBalanceClinicalOnly] = useState(true);
-  const [balanceNonOncOnly, setBalanceNonOncOnly] = useState(false);
-  const [balanceZeroAgg, setBalanceZeroAgg] = useState(false);
-  const [balanceExcludeBoxed, setBalanceExcludeBoxed] = useState(false);
-  const [balanceExerciseFilter, setBalanceExerciseFilter] = useState<'all' | 'exercise_mimetic' | 'no_disuse_mimic'>('all');
-  const [balanceBbbFilter, setBalanceBbbFilter] = useState<'' | 'BBB+' | 'BBB-'>('');
-  const [balanceSenolyticFilter, setBalanceSenolyticFilter] = useState<'' | 'peer_reviewed' | 'any_senolytic' | 'negative'>('');
-  const [balanceView, setBalanceView] = useState<'audit' | 'regimens'>('audit');
-  const [regimenGoal, setRegimenGoal] = useState<RegimenGoal>('whole_body');
-  const [regimenApprovedOnly, setRegimenApprovedOnly] = useState(true);
-  const [regimenNonOncOnly, setRegimenNonOncOnly] = useState(false);
-  const [regimenExcludeBoxed, setRegimenExcludeBoxed] = useState(true);
-  const [selectedDrug, setSelectedDrug] = useState<string | null>(null);
-  const [compareDrug, setCompareDrug] = useState<string>('');
+  const [tab, setTab] = useState<ViewTab>('single_cell');
+  const [scope, setScope] = useState<OrganScope>('pan_organ');
+  const [regimeFilter, setRegimeFilter] = useState('');
+  const [searchQ, setSearchQ] = useState('');
 
-  useEffect(() => {
-    if (!selectedDrug) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedDrug(null);
-        setCompareDrug('');
-        const url = new URL(location.href);
-        url.searchParams.delete('drug');
-        url.searchParams.delete('compare');
-        history.replaceState(null, '', url);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedDrug]);
+  // Tab 2 filters
+  const [waveFilter, setWaveFilter] = useState<'all' | 'crest_44_only' | 'crest_60_only' | 'both_44_and_60' | 'rapid_rise_60' | 'youth_preserved'>('all');
+  const [sexSearch, setSexSearch] = useState('');
+  const [sexPqtlOnly, setSexPqtlOnly] = useState(false);
 
   useEffect(() => {
     let active = true;
     api.crossSource()
-      .then(data => { if (active) setCross(data); })
+      .then((data) => { if (active) setCross(data); })
       .catch(() => { if (active) setFailed(true); });
+
     const params = new URLSearchParams(location.search);
     const v = params.get('view');
-    if (v === 'organs' || v === 'balance' || v === 'sex' || v === 'cases') setTab(v);
-    const org = params.get('organ') as OrganKey | null;
-    if (org && ORGANS.some(o => o.key === org)) setSelectedOrgan(org);
-    const anc = params.get('anchor')?.trim();
-    if (anc) {
-      setBalanceAnchor(anc);
-      if (!v) setTab('balance');
-    }
-    const modeParam = params.get('mode')?.trim();
-    if (modeParam === 'regimens') {
-      setBalanceView('regimens');
-      if (!v) setTab('balance');
-    }
-    const goalParam = params.get('goal')?.trim();
-    if (goalParam === 'whole_body' || goalParam === 'brain_cns' || goalParam === 'senomorphic') {
-      setRegimenGoal(goalParam);
-      if (!modeParam && v === 'balance') setBalanceView('regimens');
-    }
-    const drugParam = params.get('drug')?.trim();
-    if (drugParam) {
-      setSelectedDrug(drugParam);
-      if (!v) setTab('balance');
-    }
-    const cmpParam = params.get('compare')?.trim();
-    if (cmpParam) {
-      setCompareDrug(cmpParam);
-    }
+    if (v === 'waves' || v === 'sex') setTab('waves');
+    const org = params.get('organ') as OrganScope | null;
+    if (org && (org === 'pan_organ' || SC_ORGANS.some((o) => o.key === org))) setScope(org);
     return () => { active = false; };
   }, []);
 
-  const syncUrl = (
-    nextTab: ViewTab,
-    nextOrgan: OrganKey,
-    nextAnchor = balanceAnchor,
-    nextBalanceView: 'audit' | 'regimens' = balanceView,
-    nextGoal: RegimenGoal = regimenGoal,
-  ) => {
+  const syncUrl = (nextTab: ViewTab, nextScope: OrganScope) => {
     const url = new URL(location.href);
-    if (nextTab === 'organs') url.searchParams.delete('view');
+    if (nextTab === 'single_cell') url.searchParams.delete('view');
     else url.searchParams.set('view', nextTab);
-    if (nextTab === 'organs' && nextOrgan !== 'brain') url.searchParams.set('organ', nextOrgan);
+    if (nextTab === 'single_cell' && nextScope !== 'pan_organ') url.searchParams.set('organ', nextScope);
     else url.searchParams.delete('organ');
-    if (nextTab === 'balance' && nextBalanceView === 'regimens') {
-      url.searchParams.set('mode', 'regimens');
-      url.searchParams.set('goal', nextGoal);
-      url.searchParams.delete('anchor');
-    } else {
-      url.searchParams.delete('mode');
-      url.searchParams.delete('goal');
-      if (nextTab === 'balance' && nextAnchor.trim()) url.searchParams.set('anchor', nextAnchor.trim());
-      else url.searchParams.delete('anchor');
-    }
-    history.replaceState(null, '', url);
-  };
-
-  const openDrugScorecard = (compound: string, compareWith = '') => {
-    setSelectedDrug(compound);
-    setCompareDrug(compareWith);
-    const url = new URL(location.href);
-    url.searchParams.set('drug', compound);
-    if (compareWith) url.searchParams.set('compare', compareWith);
-    else url.searchParams.delete('compare');
-    history.replaceState(null, '', url);
-  };
-
-  const setComparePartner = (partner: string) => {
-    setCompareDrug(partner);
-    const url = new URL(location.href);
-    if (partner) url.searchParams.set('compare', partner);
-    else url.searchParams.delete('compare');
-    history.replaceState(null, '', url);
-  };
-
-  const closeDrugScorecard = () => {
-    setSelectedDrug(null);
-    setCompareDrug('');
-    const url = new URL(location.href);
-    url.searchParams.delete('drug');
-    url.searchParams.delete('compare');
     history.replaceState(null, '', url);
   };
 
@@ -295,616 +158,319 @@ export default function OrganAgingWorkbench() {
   }, [cross]);
 
   const organStats = useMemo(() => {
-    return ORGANS.map(org => {
-      const enriched = targets.filter(t => {
-        const te = t.tissue_expression;
-        if (!te) return false;
-        return te.top_organ === org.key || te.enriched_organs.includes(org.key);
-      });
-      const nonOncClinical = enriched.filter(t =>
-        t.clinical?.indication_scope === 'non_oncology_approved' || t.clinical?.indication_scope === 'non_oncology_clinical',
-      );
-      const plasmaClock = targets.filter(t => {
-        const oc = t.plasma_biomarker?.organ_clock;
-        return oc ? org.plasmaClockNames.some(n => oc.toLowerCase() === n.toLowerCase()) : false;
-      });
-      const wangOrganClock = targets.filter(t => {
-        const mc = t.multi_ancestry_clock;
-        if (!mc || !mc.in_organ_clock) return false;
-        return mc.clock_organs.some(c => org.plasmaClockNames.some(n => c.toLowerCase() === n.toLowerCase()));
-      });
-      const gtexAging = targets.filter(t =>
-        (t.aging_transcriptomics?.gtex_top_tissues ?? []).some(gt => matchesGtexTissue(gt.tissue, org.gtexPrefixes)),
-      );
-      const colocGenes = targets.filter(t =>
-        (t.ukb_pqtl?.gtex_coloc_tissues ?? []).some(gt => matchesGtexTissue(gt, org.gtexPrefixes)),
-      );
+    return SC_ORGANS.map((meta) => {
+      const genes = targets.filter((t) => (t.sc_organs ?? []).includes(meta.key));
+      const bulkDetected = genes.filter((t) => inBulkGtexOrgan(t, meta.gtexKey));
+      const missedPct = genes.length > 0 ? ((genes.length - bulkDetected.length) / genes.length) * 100 : 0;
+      const safeCount = genes.filter((t) => t.genomic_regime?.regime === 'safe_editable').length;
       return {
-        ...org,
-        enriched,
-        nonOncClinical,
-        plasmaClock,
-        wangOrganClock,
-        gtexAging,
-        colocGenes,
+        ...meta,
+        genes,
+        bulkCount: bulkDetected.length,
+        missedPct,
+        safeCount,
       };
     });
   }, [targets]);
 
-  const activeOrgan = useMemo(
-    () => organStats.find(o => o.key === selectedOrgan) ?? organStats[0],
-    [organStats, selectedOrgan],
+  const panOrganGenes = useMemo(
+    () => targets.filter((t) => (t.sc_organ_count ?? 0) >= 4),
+    [targets],
   );
 
-  const activeOrganTargets = useMemo(() => {
-    if (!activeOrgan) return [];
-    return [...activeOrgan.enriched].sort((a, b) => {
-      const aNonOnc = (a.clinical?.indication_scope === 'non_oncology_approved' || a.clinical?.indication_scope === 'non_oncology_clinical') ? 1 : 0;
-      const bNonOnc = (b.clinical?.indication_scope === 'non_oncology_approved' || b.clinical?.indication_scope === 'non_oncology_clinical') ? 1 : 0;
-      const aClin = (a.clinical?.clinical_drug_count ?? 0) > 0 ? 1 : 0;
-      const bClin = (b.clinical?.clinical_drug_count ?? 0) > 0 ? 1 : 0;
-      const aTpm = a.tissue_expression?.organs?.[activeOrgan.key] ?? 0;
-      const bTpm = b.tissue_expression?.organs?.[activeOrgan.key] ?? 0;
-      return (bNonOnc - aNonOnc)
-        || (bClin - aClin)
-        || ((b.layer_count ?? 0) - (a.layer_count ?? 0))
-        || (bTpm - aTpm)
-        || a.symbol.localeCompare(b.symbol);
-    });
-  }, [activeOrgan]);
+  const visibleScRows = useMemo(() => {
+    const base =
+      scope === 'pan_organ'
+        ? panOrganGenes
+        : (organStats.find((o) => o.key === scope)?.genes ?? []);
+    const needle = searchQ.trim().toLowerCase();
+    return base
+      .filter((g) => {
+        if (regimeFilter && (g.genomic_regime?.regime ?? 'peripheral') !== regimeFilter) return false;
+        if (needle && !g.symbol.toLowerCase().includes(needle)) return false;
+        return true;
+      })
+      .sort((a, b) => (
+        ((b.sc_organ_count ?? 0) - (a.sc_organ_count ?? 0))
+        || ((b.epigenetic_guide_count ?? 0) - (a.epigenetic_guide_count ?? 0))
+        || ((b.genomic_regime?.ccre_uncapped ?? 0) - (a.genomic_regime?.ccre_uncapped ?? 0))
+        || a.symbol.localeCompare(b.symbol)
+      ));
+  }, [scope, panOrganGenes, organStats, regimeFilter, searchQ]);
 
-  const activeOrganDrugs = useMemo(() => {
-    if (!activeOrgan || !cross?.clinical_drugs?.length) return [];
-    const organGeneIds = new Set(activeOrgan.enriched.map(g => g.id));
-    const profById = new Map(targets.map(t => [t.id, t]));
-    const lincsLookup = buildLincsLookup(cross);
-    // Exclude the target organ's own primary cell type when computing off-target cross-organ exposure.
-    const ownCell: Partial<Record<OrganKey, string>> = {
-      brain: 'brain_neurons',
-      heart: 'cardiomyocytes',
-      liver: 'hepatocytes',
-    };
-    const criticalCells: readonly [string, string][] = [
-      ['platelets', 'Platelets'],
-      ['cardiomyocytes', 'Cardiomyocytes'],
-      ['brain_neurons', 'Brain neurons'],
-      ['hepatocytes', 'Hepatocytes'],
-    ];
-    const stageRank = (s: string) => (s === 'APPROVAL' || s === 'PHASE_4' ? 4 : s === 'PHASE_3' ? 3 : s.startsWith('PHASE_2') ? 2 : 1);
-    const byName = new Map<string, {
-      compound: string;
-      label: string;
-      max_stage: string;
-      non_oncology: boolean;
-      organTargets: { symbol: string; id: string; polarity: string }[];
-      otherTargetCount: number;
-      risk: 'low' | 'moderate' | 'high';
-      flags: string[];
-      lincsOrganScore: number | null;
-      lincsReverses: string[];
-      lincsAggravates: string[];
-    }>();
+  const waveRows = useMemo(() => {
+    return targets
+      .filter((t) => {
+        if (waveFilter === 'youth_preserved') return t.centenarian_proteome?.centenarian_class === 'youth_preserved';
+        const aw = t.aging_wave;
+        if (!aw) return false;
+        if (waveFilter === 'all') return aw.crest_44 || aw.crest_60;
+        if (waveFilter === 'rapid_rise_60') return aw.trajectory_pattern === 'rapid_rise_60';
+        return aw.wave_class === waveFilter;
+      })
+      .sort((a, b) => (
+        (Number(b.centenarian_proteome?.centenarian_class === 'youth_preserved') - Number(a.centenarian_proteome?.centenarian_class === 'youth_preserved'))
+        || ((b.sc_organ_count ?? 0) - (a.sc_organ_count ?? 0))
+        || a.symbol.localeCompare(b.symbol)
+      ));
+  }, [targets, waveFilter]);
 
-    for (const drug of cross.clinical_drugs) {
-      const hitTargets = drug.targets.filter(t => organGeneIds.has(t.gene_id));
-      if (!hitTargets.length) continue;
-      const label = formatCompoundName(drug.compound);
-      const key = label.toLowerCase();
-      if (byName.has(key)) continue;
-      const highFlags: string[] = [];
-      const modFlags: string[] = [];
-      for (const t of drug.targets) {
-        const prof = profById.get(t.gene_id);
-        if (!prof) continue;
-        for (const [cellKey, cellLabel] of criticalCells) {
-          if (cellKey === ownCell[activeOrgan.key]) continue;
-          const ncpm = Number(prof.single_cell?.cells?.[cellKey] ?? 0);
-          if (ncpm >= 50) highFlags.push(`${cellLabel} ${Math.round(ncpm)} nCPM (${prof.symbol})`);
-          else if (ncpm >= 15) modFlags.push(`${cellLabel} ${Math.round(ncpm)} nCPM (${prof.symbol})`);
-        }
-        if ((prof.clinical_trials?.safety_stopped ?? 0) > 0) {
-          highFlags.push(`Safety-stopped trial (${prof.symbol})`);
-        }
-        if (t.polarity === 'inhibits' && prof.clinical?.is_essential === true) {
-          modFlags.push(`Essential (${prof.symbol})`);
-        }
-      }
-      const risk: 'low' | 'moderate' | 'high' = highFlags.length > 0 || modFlags.length >= 2
-        ? 'high'
-        : modFlags.length === 1
-          ? 'moderate'
-          : 'low';
-      const lincsRec = lincsLookup.get(canonicalCompoundKey(drug.compound));
-      const lincsOrganScore = lincsRec && activeOrgan.key in lincsRec.organ_scores
-        ? lincsRec.organ_scores[activeOrgan.key]
-        : null;
-      byName.set(key, {
-        compound: drug.compound,
-        label,
-        max_stage: drug.max_stage,
-        non_oncology: drug.non_oncology,
-        organTargets: hitTargets.map(t => ({ symbol: t.symbol, id: t.gene_id, polarity: t.polarity })),
-        otherTargetCount: drug.targets.length - hitTargets.length,
-        risk,
-        flags: [...new Set([...highFlags, ...modFlags])].slice(0, 2),
-        lincsOrganScore,
-        lincsReverses: lincsRec?.reverses_organs ?? [],
-        lincsAggravates: lincsRec?.aggravates_organs ?? [],
-      });
-    }
-    const riskOrder = { low: 0, moderate: 1, high: 2 };
-    return [...byName.values()].sort((a, b) =>
-      Number(b.non_oncology) - Number(a.non_oncology)
-      || riskOrder[a.risk] - riskOrder[b.risk]
-      || stageRank(b.max_stage) - stageRank(a.max_stage)
-      || b.organTargets.length - a.organTargets.length
-      || a.label.localeCompare(b.label),
-    );
-  }, [activeOrgan, cross, targets]);
-
-  const activeOrganSig = useMemo(() => {
-    if (!activeOrgan || !cross?.organ_aging_signatures) return null;
-    return cross.organ_aging_signatures[activeOrgan.key] ?? null;
-  }, [activeOrgan, cross]);
-
-  const symbolToId = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const t of targets) map.set(t.symbol, t.id);
-    return map;
+  const discordantRows = useMemo(() => {
+    return targets
+      .filter((t) => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant')
+      .sort((a, b) => ((b.sc_organ_count ?? 0) - (a.sc_organ_count ?? 0)) || a.symbol.localeCompare(b.symbol));
   }, [targets]);
 
-  const humanSexRows = useMemo(() => {
+  const sexDimorphicRows = useMemo(() => {
     const needle = sexSearch.trim().toLowerCase();
     return targets
-      .filter(t => Boolean(t.ukb_pqtl?.sex_dimorphic))
-      .filter(t => !sexClinicalOnly || (t.clinical?.clinical_drug_count ?? 0) > 0)
-      .filter(t => !sexPqtlOnly || Boolean(t.ukb_pqtl?.has_cis_pqtl))
-      .filter(t => !needle || t.symbol.toLowerCase().includes(needle))
+      .filter((t) => {
+        const u = t.ukb_pqtl;
+        if (!u || !u.sex_dimorphic) return false;
+        if (sexPqtlOnly && !u.has_cis_pqtl) return false;
+        if (needle && !t.symbol.toLowerCase().includes(needle)) return false;
+        return true;
+      })
       .sort((a, b) => ((b.ukb_pqtl?.age_sex_log10p ?? 0) - (a.ukb_pqtl?.age_sex_log10p ?? 0)) || a.symbol.localeCompare(b.symbol));
-  }, [targets, sexSearch, sexClinicalOnly, sexPqtlOnly]);
+  }, [targets, sexSearch, sexPqtlOnly]);
 
-  const itpRows = useMemo<NiaItpOutcome[]>(() => {
-    const all = cross?.nia_itp_outcomes ?? [];
-    if (itpFilter === 'all') return all;
-    return all.filter(r => r.verdict === itpFilter);
-  }, [cross, itpFilter]);
+  const itpSexRows = useMemo(() => {
+    return (cross?.nia_itp_outcomes ?? []).filter((r) => r.verdict === 'sex_dimorphic');
+  }, [cross]);
 
-  const balanceResult = useMemo(() => {
-    if (!cross) return null;
-    return solveOrganDrugBalance(cross, {
-      anchor: balanceAnchor,
-      organ: balanceOrgan,
-      clinicalOnly: balanceClinicalOnly,
-      nonOncologyOnly: balanceNonOncOnly,
-      zeroAggravation: balanceZeroAgg,
-      excludeBoxedOrWithdrawn: balanceExcludeBoxed,
-      exerciseFilter: balanceExerciseFilter,
-      bbbFilter: balanceBbbFilter,
-      senolyticFilter: balanceSenolyticFilter,
-      search: balanceSearch,
-      limit: 40,
-    });
-  }, [cross, balanceAnchor, balanceOrgan, balanceClinicalOnly, balanceNonOncOnly, balanceZeroAgg, balanceExcludeBoxed, balanceExerciseFilter, balanceBbbFilter, balanceSenolyticFilter, balanceSearch]);
+  if (failed) return <p role="alert">Could not load human organ genomics data.</p>;
+  if (!cross) return <p>Loading human single-cell organ atlases...</p>;
 
-  const regimenResult = useMemo(() => {
-    if (!cross || balanceView !== 'regimens') return null;
-    return solveOptimalRegimens(cross, {
-      goal: regimenGoal,
-      approvedOnly: regimenApprovedOnly,
-      nonOncologyOnly: regimenNonOncOnly,
-      excludeBoxedOrWithdrawn: regimenExcludeBoxed,
-      limit: 15,
-    });
-  }, [cross, balanceView, regimenGoal, regimenApprovedOnly, regimenNonOncOnly, regimenExcludeBoxed]);
-
-  const drugScorecard = useMemo(() => {
-    if (!cross || !selectedDrug) return null;
-    return buildDrugScorecard(cross, selectedDrug);
-  }, [cross, selectedDrug]);
-
-  const drugComparison = useMemo(() => {
-    if (!cross || !selectedDrug || !compareDrug) return null;
-    return compareDrugs(cross, selectedDrug, compareDrug);
-  }, [cross, selectedDrug, compareDrug]);
-
-  const caseStats = useMemo(() => {
-    const discordantCount = targets.filter(t => t.aging_transcriptomics?.plasma_mrna_concordance === 'discordant').length;
-    const saspDownCount = targets.filter(t => (t.perturbseq?.senmayo_net_suppression ?? 0) > 0).length;
-    const saspUpCount = targets.filter(t => (t.perturbseq?.senmayo_net_suppression ?? 0) < 0).length;
-    const cisNonOncCount = targets.filter(
-      t => t.ukb_pqtl?.has_cis_pqtl && (t.clinical?.indication_scope === 'non_oncology_approved' || t.clinical?.indication_scope === 'non_oncology_clinical'),
-    ).length;
-    const itpNonSig = (cross?.nia_itp_outcomes ?? []).filter(r => r.verdict === 'non_significant').length;
-    const bcl = targets.find(t => t.symbol === 'BCL2L1');
-    const bclPlatelet = bcl?.single_cell?.top_cells?.find(c => c.cell.toLowerCase() === 'platelets')?.ncpm ?? 476.1;
-    const mtor = targets.find(t => t.symbol === 'MTOR');
-    return {
-      discordantCount,
-      saspDownCount,
-      saspUpCount,
-      cisNonOncCount,
-      itpNonSig,
-      bclPlatelet,
-      mtorDe: mtor?.perturbseq?.de_gene_count ?? 3655,
-      mtorSigConc: mtor?.perturbseq?.signor_concordant ?? 1,
-      mtorSigTest: mtor?.perturbseq?.signor_tested ?? 6,
-    };
-  }, [targets, cross]);
-
-  if (failed) return <p role="alert">Unable to load organ aging and sex-dimorphism data. <a href={sitePath('organs/')}>Retry</a></p>;
-  if (!cross) return <p role="status">Loading organ aging, UKB-PPP sex-dimorphism and case studies...</p>;
+  const activeOrganMeta = scope === 'pan_organ' ? null : (organStats.find((o) => o.key === scope) ?? null);
+  const coreFivePlus = panOrganGenes.filter((g) => (g.sc_organ_count ?? 0) >= 5).length;
 
   return (
-    <div className="organs-shell">
-      <div className="org-tabs" role="tablist" aria-label="Organ aging views">
+    <div>
+      <div className="org-tabs" role="tablist" aria-label="Organ genomics views">
         <button
           type="button"
           role="tab"
-          aria-selected={tab === 'organs'}
-          onClick={() => { setTab('organs'); syncUrl('organs', selectedOrgan); }}
+          aria-selected={tab === 'single_cell'}
+          onClick={() => { setTab('single_cell'); syncUrl('single_cell', scope); }}
         >
-          10 human organs
+          6-Organ Single-Cell Atlas
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={tab === 'balance'}
-          onClick={() => { setTab('balance'); syncUrl('balance', selectedOrgan); }}
+          aria-selected={tab === 'waves'}
+          onClick={() => { setTab('waves'); syncUrl('waves', scope); }}
         >
-          Cross-organ drug balance ({Object.keys(cross.lincs_l1000_drugs ?? {}).length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'sex'}
-          onClick={() => { setTab('sex'); syncUrl('sex', selectedOrgan); }}
-        >
-          Human vs. mouse sex dimorphism ({targets.filter(t => t.ukb_pqtl?.sex_dimorphic).length} human)
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'cases'}
-          onClick={() => { setTab('cases'); syncUrl('cases', selectedOrgan); }}
-        >
-          8 translational case studies
+          Waves, Compartments &amp; Sex
         </button>
       </div>
 
-      {tab === 'organs' && activeOrgan && (
-        <section aria-label="Organ aging explorer">
-          <div className="organ-grid" role="group" aria-label="Select a human organ">
-            {organStats.map(org => (
+      {tab === 'single_cell' && (
+        <section aria-label="Human 6-organ single-cell aging atlas">
+          <div className="sc-blindness-bar" aria-label="Bulk GTEx v8 blindness across six single-cell human aging organs">
+            {organStats.map((o) => (
               <button
-                key={org.key}
+                key={o.key}
                 type="button"
-                className={`organ-card${org.key === activeOrgan.key ? ' is-active' : ''}`}
-                aria-pressed={org.key === activeOrgan.key}
-                onClick={() => { setSelectedOrgan(org.key); syncUrl('organs', org.key); }}
+                className={`sc-organ-tile${scope === o.key ? ' is-active' : ''}`}
+                onClick={() => { setScope(o.key); syncUrl('single_cell', o.key); }}
               >
-                <strong>{org.label}</strong>
-                <span>{org.enriched.length}</span>
+                <div className="sc-tile-top">
+                  <strong>{o.label}</strong>
+                  <span>{o.genes.length} genes</span>
+                </div>
+                <div className="sc-tile-miss">
+                  {o.missedPct.toFixed(1)}% missed by bulk GTEx
+                </div>
               </button>
             ))}
           </div>
 
-          <div className="organ-detail">
-            <div className="organ-detail-head">
+          <div className="org-filter-bar">
+            <div className="balance-mode-row" role="group" aria-label="Organ scope" style={{ marginBottom: 0 }}>
+              <button
+                type="button"
+                aria-pressed={scope === 'pan_organ'}
+                onClick={() => { setScope('pan_organ'); syncUrl('single_cell', 'pan_organ'); }}
+              >
+                Pan-Organ Drivers 4+ ({panOrganGenes.length})
+              </button>
+              {activeOrganMeta && (
+                <button
+                  type="button"
+                  aria-pressed={true}
+                  onClick={() => {}}
+                >
+                  {activeOrganMeta.label} ({activeOrganMeta.genes.length})
+                </button>
+              )}
+            </div>
+
+            <input
+              type="search"
+              value={searchQ}
+              onChange={(e) => setSearchQ(e.target.value)}
+              placeholder="Filter gene symbol..."
+              aria-label="Filter organ aging genes"
+              style={{ width: 190 }}
+            />
+
+            <select
+              aria-label="Filter by Constraint-Plasticity regime"
+              value={regimeFilter}
+              onChange={(e) => setRegimeFilter(e.target.value)}
+            >
+              <option value="">All genomic regimes</option>
+              {(['safe_editable', 'locked_clonal', 'essential_hub', 'peripheral'] as GenomicRegimeKey[]).map((k) => (
+                <option key={k} value={k}>{REGIME_META[k].short}</option>
+              ))}
+            </select>
+
+            <span className="muted" style={{ fontSize: '.83rem', marginLeft: 'auto' }}>
+              Showing {Math.min(60, visibleScRows.length)} of {visibleScRows.length}
+            </span>
+          </div>
+
+          <div className="org-context-strip">
+            {activeOrganMeta ? (
+              <>
+                <h2>{activeOrganMeta.label} single-cell aging ({activeOrganMeta.genes.length} genes)</h2>
+                <p>
+                  <strong>{activeOrganMeta.study}:</strong> {activeOrganMeta.summary}{' '}
+                  Bulk GTEx v8 detects only {activeOrganMeta.bulkCount} of {activeOrganMeta.genes.length} ({activeOrganMeta.missedPct.toFixed(1)}% invisible to bulk homogenates); {activeOrganMeta.safeCount} sit in the Safe Editable Subspace.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>Pan-organ single-cell aging drivers ({panOrganGenes.length} genes in 4+ organs)</h2>
+                <p>
+                  {coreFivePlus} core genes recur across 5 or all 6 human single-cell organ cohorts (Brain, Muscle, Heart, Adipose, Skin, Immune). Click any organ tile above to inspect tissue-specific single-cell compartments and bulk GTEx blindness.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="table-scroll">
+            <table className="data-table organ-table" aria-label="Human single-cell aging genes">
+              <thead>
+                <tr>
+                  <th scope="col">Gene</th>
+                  <th scope="col">Genomic regime</th>
+                  <th scope="col">Single-cell organs</th>
+                  <th scope="col">{activeOrganMeta ? `${activeOrganMeta.label} single-cell signal` : 'Bulk GTEx detection'}</th>
+                  <th scope="col">ENCODE cCREs &amp; guides</th>
+                  <th scope="col">Genome</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleScRows.slice(0, 60).map((g) => {
+                  const regKey = (g.genomic_regime?.regime && g.genomic_regime.regime in REGIME_META
+                    ? g.genomic_regime.regime
+                    : 'peripheral') as GenomicRegimeKey;
+                  const rm = REGIME_META[regKey];
+                  const inBulk = activeOrganMeta
+                    ? inBulkGtexOrgan(g, activeOrganMeta.gtexKey)
+                    : (g.tissue_aging?.organ_count ?? 0) > 0;
+                  return (
+                    <tr key={g.id}>
+                      <th scope="row">
+                        <a href={entityPath(g.id)}>{g.symbol}</a>
+                        <small>{g.clinical?.gnomad_loeuf != null ? `LOEUF ${g.clinical.gnomad_loeuf.toFixed(2)}` : 'GRCh38'}</small>
+                      </th>
+                      <td>
+                        <span style={{ color: rm.color, fontWeight: 600 }}>{rm.short}</span>
+                        <small>{g.dna_arch?.aav_fit ? (AAV_FIT_LABELS[g.dna_arch.aav_fit] ?? g.dna_arch.aav_fit) : ''}</small>
+                      </td>
+                      <td>
+                        <strong>{g.sc_organ_count ?? 0}/6</strong>
+                        <small>{(g.sc_organs ?? []).join(', ')}</small>
+                      </td>
+                      <td>
+                        {activeOrganMeta ? (
+                          <>
+                            <div>{scDetailForOrgan(g, activeOrganMeta.key)}</div>
+                            <small>{inBulk ? 'Also seen in bulk GTEx' : 'Missed by bulk GTEx v8'}</small>
+                          </>
+                        ) : (
+                          <>
+                            <div>{inBulk ? `${g.tissue_aging?.organ_count ?? 0} bulk GTEx organ(s)` : 'Missed by bulk GTEx v8'}</div>
+                            <small>{g.plasma_biomarker ? `Plasma: ${g.plasma_biomarker.direction}` : 'Not in plasma clock'}</small>
+                          </>
+                        )}
+                      </td>
+                      <td>
+                        <div>{g.genomic_regime?.ccre_uncapped ?? 0} cCREs</div>
+                        <small>{(g.epigenetic_guide_count ?? 0) > 0 ? `${g.epigenetic_guide_count} epi guide(s)` : 'Coding/locus map'}</small>
+                      </td>
+                      <td>
+                        <a href={sitePath(`dna/?gene=${encodeURIComponent(g.symbol)}`)}>Locus map</a>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {tab === 'waves' && (
+        <section className="sex-section" aria-label="Nonlinear aging waves, compartment sign inversions, and sex dimorphism">
+          <div className="sex-card">
+            <div className="org-filter-bar" style={{ marginTop: 0 }}>
               <div>
-                <h2>{activeOrgan.label} aging biology</h2>
-                <p className="muted">{activeOrgan.summary}</p>
+                <h2>Nonlinear human aging waves (Age ~44 &amp; ~60) &amp; Centenarian protection</h2>
+                <p className="muted" style={{ margin: 0, fontSize: '.86rem' }}>
+                  Shen et al. (Nat. Aging 2024) multi-omic inflection crests paired with SWISS100 centenarian youth-preserved proteins (Delhaes 2026).
+                </p>
               </div>
-              <div className="organ-head-links">
-                <a className="organ-link-btn" href={sitePath(`targets/?organ=${encodeURIComponent(activeOrgan.key)}`)}>
-                  Filter all {activeOrgan.enriched.length} in Targets
-                </a>
-                {activeOrganSig && (activeOrganSig.up.length > 0 || activeOrganSig.down.length > 0) ? (
-                  <a
-                    className="organ-link-quiet"
-                    href={sitePath(`enrich/?mode=signature&up=${encodeURIComponent(activeOrganSig.up.join(','))}&down=${encodeURIComponent(activeOrganSig.down.join(','))}&label=${encodeURIComponent(`GTEx v8 ${activeOrgan.label} aging (20-29 vs 30-79)`)}`)}
-                  >
-                    Find drugs reversing {activeOrgan.label} aging
-                  </a>
-                ) : (
-                  <a
-                    className="organ-link-quiet"
-                    href={sitePath(`enrich/?genes=${encodeURIComponent(activeOrganTargets.slice(0, 40).map(g => g.symbol).join(','))}`)}
-                  >
-                    Enrich top {Math.min(40, activeOrganTargets.length)}
-                  </a>
-                )}
-              </div>
+              <select
+                aria-label="Filter nonlinear aging waves"
+                value={waveFilter}
+                onChange={(e) => setWaveFilter(e.target.value as typeof waveFilter)}
+                style={{ marginLeft: 'auto' }}
+              >
+                <option value="all">All Age ~44 / ~60 crest genes</option>
+                <option value="crest_44_only">Age ~44 crest only</option>
+                <option value="crest_60_only">Age ~60 crest only</option>
+                <option value="both_44_and_60">Both Age ~44 &amp; ~60 crests</option>
+                <option value="rapid_rise_60">Rapid rise after Age 60</option>
+                <option value="youth_preserved">SWISS100 centenarian youth-preserved (22)</option>
+              </select>
             </div>
-
-            <div className="organ-inline-stats">
-              <span><strong>{activeOrgan.enriched.length}</strong> GTEx genes</span>
-              <span><strong>{activeOrgan.nonOncClinical.length}</strong> non-oncology clinical</span>
-              <span><strong>{activeOrgan.plasmaClock.length}</strong> Oh 2023 plasma clock</span>
-              <span><strong>{activeOrgan.gtexAging.length}</strong> GTEx age-var</span>
-              <span><strong>{activeOrgan.colocGenes.length}</strong> UKB cis-pQTL coloc</span>
-            </div>
-
-            <div className="organ-strips-group">
-
-            {activeOrgan.plasmaClock.length > 0 && (
-              <details className="organ-study">
-                <summary>
-                  <strong>Oh 2023 {activeOrgan.label} plasma aging clock</strong>
-                  <span>{activeOrgan.plasmaClock.length} biomarkers</span>
-                </summary>
-                <div className="organ-study-body">
-                  {activeOrgan.plasmaClock.map((g, i) => (
-                    <span key={g.id}>
-                      {i > 0 && ', '}
-                      <a href={entityPath(g.id)}>{g.symbol}</a> ({g.plasma_biomarker?.direction})
-                    </span>
-                  ))}
-                </div>
-              </details>
-            )}
-
-            {activeOrgan.wangOrganClock.length > 0 && (
-              <details className="organ-study">
-                <summary>
-                  <strong>Wang 2026 multi-ancestry {activeOrgan.label} plasma clock</strong>
-                  <span>{activeOrgan.wangOrganClock.length} proteins (UKB / CKB / NHS)</span>
-                </summary>
-                <div className="organ-study-body">
-                  {activeOrgan.wangOrganClock.map((g, i) => (
-                    <span key={g.id}>
-                      {i > 0 && ', '}
-                      <a href={entityPath(g.id, 'risk-check')}>{g.symbol}</a>
-                      {g.multi_ancestry_clock?.pc1_ukb != null ? ` (|PC1| ${Math.abs(g.multi_ancestry_clock.pc1_ukb).toFixed(2)})` : ''}
-                    </span>
-                  ))}
-                </div>
-              </details>
-            )}
-
-            {activeOrgan.key === 'brain' && cross?.sources?.brain_vulnerable_neurons && (
-              <details className="organ-study">
-                <summary>
-                  <strong>SEA-AD 2024 human cortical single-cell vulnerability</strong>
-                  <span>{cross.sources.brain_vulnerable_neurons.genes} genes (Gabitto et al.)</span>
-                </summary>
-                <div className="organ-study-body">
-                  <a href={sitePath('targets/?brain_seaad=dual_enriched')}>{cross.sources.brain_vulnerable_neurons.dual_enriched} dual Sst+Pvalb enriched</a>,{' '}
-                  <a href={sitePath('targets/?brain_seaad=dual_depleted')}>{cross.sources.brain_vulnerable_neurons.dual_depleted} dual Sst+Pvalb depleted</a>,{' '}
-                  <a href={sitePath('targets/?brain_seaad=microglia_plaque')}>{cross.sources.brain_vulnerable_neurons.microglia_plaque} microglia plaque-induced</a>,{' '}
-                  <a href={sitePath('targets/?brain_seaad=interferon_brain')}>{cross.sources.brain_vulnerable_neurons.interferon_brain} interferon-stimulated</a>.
-                </div>
-              </details>
-            )}
-
-            {activeOrgan.key === 'heart' && cross?.sources?.heart_single_cell_aging && (
-              <details className="organ-study">
-                <summary>
-                  <strong>Read 2024 human heart single-nucleus RNA + ATAC aging atlas</strong>
-                  <span>{cross.sources.heart_single_cell_aging.genes} genes</span>
-                </summary>
-                <div className="organ-study-body">
-                  <a href={sitePath('targets/?organ_sc=heart_cardiomyocyte')}>{cross.sources.heart_single_cell_aging.cardiomyocyte_genes} cardiomyocytes</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=heart_fibroblast')}>{cross.sources.heart_single_cell_aging.fibroblast_genes} fibroblasts</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} vascular</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=heart_atac')}>{cross.sources.heart_single_cell_aging.snatac_motif} snATAC motifs</a>.
-                </div>
-              </details>
-            )}
-
-            {activeOrgan.key === 'adipose' && cross?.sources?.adipose_single_cell_aging && (
-              <details className="organ-study">
-                <summary>
-                  <strong>Whytock 2024 human white adipose single-nucleus aging atlas</strong>
-                  <span>{cross.sources.adipose_single_cell_aging.genes} genes</span>
-                </summary>
-                <div className="organ-study-body">
-                  <a href={sitePath('targets/?organ_sc=adipose_preadipocyte')}>{cross.sources.adipose_single_cell_aging.preadipocyte_genes} pre-adipocytes</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=adipose_mature')}>{cross.sources.adipose_single_cell_aging.adipocyte_genes} mature adipocytes</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=adipose_stem')}>{cross.sources.adipose_single_cell_aging.stem_genes} stem</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} vascular</a>.
-                </div>
-              </details>
-            )}
-
-            {activeOrgan.key === 'skin' && cross?.sources?.skin_single_cell_aging && (
-              <details className="organ-study">
-                <summary>
-                  <strong>Sole-Boldo 2020 human dermal fibroblast single-cell aging atlas</strong>
-                  <span>{cross.sources.skin_single_cell_aging.genes} genes</span>
-                </summary>
-                <div className="organ-study-body">
-                  <a href={sitePath('targets/?organ_sc=skin_reticular')}>{cross.sources.skin_single_cell_aging.reticular_genes} secretory-reticular</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=skin_proinf')}>{cross.sources.skin_single_cell_aging.proinf_genes} pro-inflammatory</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=skin_papillary')}>{cross.sources.skin_single_cell_aging.papillary_genes} secretory-papillary</a>,{' '}
-                  <a href={sitePath('targets/?organ_sc=skin_mesenchymal')}>{cross.sources.skin_single_cell_aging.mesenchymal_genes} mesenchymal</a>.
-                </div>
-              </details>
-            )}
-
-            {activeOrgan.key === 'vascular' && (cross?.sources?.heart_single_cell_aging || cross?.sources?.adipose_single_cell_aging || cross?.sources?.muscle_single_cell_aging) && (
-              <details className="organ-study">
-                <summary>
-                  <strong>Single-cell vascular aging cohorts</strong>
-                  <span>Heart, adipose, and skeletal muscle</span>
-                </summary>
-                <div className="organ-study-body">
-                  {cross?.sources?.heart_single_cell_aging && (
-                    <><a href={sitePath('targets/?organ_sc=heart_vascular')}>{cross.sources.heart_single_cell_aging.vascular_genes} cardiac endothelium (Read 2024)</a>,{' '}</>
-                  )}
-                  {cross?.sources?.adipose_single_cell_aging && (
-                    <><a href={sitePath('targets/?organ_sc=adipose_vascular')}>{cross.sources.adipose_single_cell_aging.vascular_genes} adipose vascular (Whytock 2024)</a>,{' '}</>
-                  )}
-                  {cross?.sources?.muscle_single_cell_aging && (
-                    <a href={sitePath('targets/?muscle_sc=vascular')}>skeletal muscle vascular (Kedlian 2024)</a>
-                  )}
-                  .
-                </div>
-              </details>
-            )}
-
-            {activeOrganSig && (activeOrganSig.up.length > 0 || activeOrganSig.down.length > 0) && (
-              <details className="organ-study">
-                <summary>
-                  <strong>GTEx v8 {activeOrgan.label} chronological aging</strong>
-                  <span>{activeOrganSig.up.length} up, {activeOrganSig.down.length} down with age</span>
-                </summary>
-                <div className="organ-study-body">
-                  <div>
-                    <strong>Up with age ({activeOrganSig.up.length}):</strong>{' '}
-                    {(activeOrganSig.late_up.length ? activeOrganSig.late_up : activeOrganSig.up).slice(0, 8).map((sym, i) => {
-                      const gid = symbolToId.get(sym);
-                      return <span key={sym}>{i > 0 && ', '}{gid ? <a href={entityPath(gid)}>{sym}</a> : sym}</span>;
-                    })}
-                    {activeOrganSig.up.length > 8 ? `, +${activeOrganSig.up.length - 8} more` : ''}
-                  </div>
-                  <div>
-                    <strong>Down with age ({activeOrganSig.down.length}):</strong>{' '}
-                    {(activeOrganSig.late_down.length ? activeOrganSig.late_down : activeOrganSig.down).slice(0, 8).map((sym, i) => {
-                      const gid = symbolToId.get(sym);
-                      return <span key={sym}>{i > 0 && ', '}{gid ? <a href={entityPath(gid)}>{sym}</a> : sym}</span>;
-                    })}
-                    {activeOrganSig.down.length > 8 ? `, +${activeOrganSig.down.length - 8} more` : ''}
-                  </div>
-                </div>
-              </details>
-            )}
-
-            {activeOrgan.key === 'muscle' && cross?.sources?.muscle_single_cell_aging && (
-              <details className="organ-study">
-                <summary>
-                  <strong>Kedlian 2024 human skeletal muscle single-cell atlas</strong>
-                  <span>{cross.sources.muscle_single_cell_aging.genes} genes</span>
-                </summary>
-                <div className="organ-study-body">
-                  <a href={sitePath('targets/?muscle_sc=musc')}>{cross.sources.muscle_single_cell_aging.musc_genes} MuSC stem cells</a>,{' '}
-                  <a href={sitePath('targets/?muscle_sc=myofibers')}>{cross.sources.muscle_single_cell_aging.myofiber_genes} myofibers</a>,{' '}
-                  <a href={sitePath('targets/?muscle_sc=nmj')}>{cross.sources.muscle_single_cell_aging.nmj_genes} NMJ/MTJ/Schwann</a>.
-                </div>
-              </details>
-            )}
-            </div>
-
-            {activeOrganDrugs.length > 0 && (
-              <details className="organ-drugs-box">
-                <summary>
-                  Clinical drugs targeting {activeOrgan.label} genes ({activeOrganDrugs.length})
-                  <span className="organ-drugs-hint">Ranked by non-oncology status and low off-target organ exposure</span>
-                </summary>
-                <div className="table-scroll">
-                  <table className="data-table organ-table" aria-label={`Clinical drugs targeting ${activeOrgan.label} aging genes`}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Drug</th>
-                        <th scope="col">{activeOrgan.label} target(s)</th>
-                        <th scope="col">Off-target safety</th>
-                        <th scope="col">Signaling</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {activeOrganDrugs.slice(0, 8).map(d => (
-                        <tr key={d.compound}>
-                          <th scope="row">
-                            <button
-                              type="button"
-                              className="drug-link-btn"
-                              title={d.label !== d.compound ? `${d.compound} (open scorecard)` : 'Open translational drug scorecard'}
-                              onClick={() => openDrugScorecard(d.compound)}
-                            >
-                              {d.label}
-                            </button>
-                            <small>
-                              {formatClinicalStage(d.max_stage)}
-                              {d.non_oncology ? ', non-oncology' : ', oncology-only'}
-                            </small>
-                          </th>
-                          <td>
-                            {d.organTargets.map((t, i) => (
-                              <span key={`${t.id}-${t.polarity}`}>
-                                {i > 0 && ', '}
-                                <a href={entityPath(t.id, 'risk-check')}>{t.symbol}</a> ({t.polarity})
-                              </span>
-                            ))}
-                            {d.otherTargetCount > 0 && <small>+{d.otherTargetCount} other atlas {d.otherTargetCount === 1 ? 'target' : 'targets'}</small>}
-                          </td>
-                          <td>
-                            <span className={`org-risk org-risk-${d.risk}`}>
-                              {d.risk === 'low' ? 'Low risk' : d.risk === 'moderate' ? 'Caution' : 'High risk'}
-                            </span>
-                            <small>{d.flags.length ? d.flags.join('; ') : 'No off-target HPA or trial flags'}</small>
-                            {(d.lincsOrganScore !== null || d.lincsReverses.length > 0 || d.lincsAggravates.length > 0) && (
-                              <small>
-                                L1000:{' '}
-                                {d.lincsOrganScore !== null
-                                  ? `${activeOrgan.label} ${d.lincsOrganScore > 0 ? `+${d.lincsOrganScore}` : d.lincsOrganScore}`
-                                  : 'profiled'}
-                                {d.lincsAggravates.filter(o => o !== activeOrgan.key).length > 0
-                                  ? `; aggravates ${d.lincsAggravates.filter(o => o !== activeOrgan.key).slice(0, 3).join(', ')}`
-                                  : ''}
-                              </small>
-                            )}
-                          </td>
-                          <td>
-                            <a href={sitePath(`cascade/?compound=${encodeURIComponent(d.compound)}&depth=2`)}>Inspect</a>
-                            {' / '}
-                            <a href={sitePath(`cascade/?tab=combo&a=${encodeURIComponent('compound:' + d.compound)}`)}>Pair</a>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            )}
 
             <div className="table-scroll">
-              <table className="data-table organ-table" aria-label={`${activeOrgan.label} enriched aging targets`}>
+              <table className="data-table organ-table" aria-label="Nonlinear aging wave and centenarian genes">
                 <thead>
                   <tr>
                     <th scope="col">Gene</th>
-                    <th scope="col">{activeOrgan.label} TPM</th>
-                    <th scope="col">Clinical scope</th>
-                    <th scope="col">HPA peak cell</th>
-                    <th scope="col">Plasma / UKB cis-pQTL</th>
-                    <th scope="col">CRISPRi knockdown</th>
-                    <th scope="col">Risk check</th>
+                    <th scope="col">Genomic regime</th>
+                    <th scope="col">Wave crest (Shen 2024)</th>
+                    <th scope="col">Centenarian proteome (SWISS100)</th>
+                    <th scope="col">Single-cell organs</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {activeOrganTargets.slice(0, 35).map(t => {
-                    const tpm = t.tissue_expression?.organs?.[activeOrgan.key];
+                  {waveRows.slice(0, 35).map((g) => {
+                    const regKey = (g.genomic_regime?.regime && g.genomic_regime.regime in REGIME_META
+                      ? g.genomic_regime.regime
+                      : 'peripheral') as GenomicRegimeKey;
+                    const rm = REGIME_META[regKey];
                     return (
-                      <tr key={t.id}>
+                      <tr key={g.id}>
                         <th scope="row">
-                          <a href={entityPath(t.id)}>{t.symbol}</a>
-                          <small>{t.cellage_effect ? `${t.cellage_effect} senescence` : (t.genage_basis ? 'GenAge' : 'Atlas')}</small>
+                          <a href={entityPath(g.id)}>{g.symbol}</a>
+                          <small><a href={sitePath(`dna/?gene=${encodeURIComponent(g.symbol)}`)}>Locus map</a></small>
                         </th>
-                        <td>{tpm != null ? tpm.toFixed(1) : 'n/a'}</td>
+                        <td><span style={{ color: rm.color, fontWeight: 600 }}>{rm.short}</span></td>
                         <td>
-                          {t.clinical?.indication_scope === 'non_oncology_approved'
-                            ? 'Approved (non-oncology)'
-                            : t.clinical?.indication_scope === 'non_oncology_clinical'
-                              ? `${formatStage(t.clinical.max_clinical_stage)} (non-oncology)`
-                              : t.clinical?.indication_scope === 'oncology_only'
-                                ? `${formatStage(t.clinical.max_clinical_stage)} (oncology-only)`
-                                : formatStage(t.clinical?.max_clinical_stage)}
+                          {g.aging_wave ? g.aging_wave.wave_class.replaceAll('_', ' ') : '-'}
+                          {g.aging_wave?.trajectory_pattern && <small>{g.aging_wave.trajectory_pattern.replaceAll('_', ' ')}</small>}
                         </td>
                         <td>
-                          {t.single_cell
-                            ? `${t.single_cell.top_cell_type} (${t.single_cell.top_ncpm.toFixed(0)} nCPM)`
-                            : 'n/a'}
+                          {g.centenarian_proteome ? g.centenarian_proteome.centenarian_class.replaceAll('_', ' ') : '-'}
                         </td>
-                        <td>
-                          {t.plasma_biomarker ? `${t.plasma_biomarker.direction}` : 'Not in Oh2023'}
-                          {t.ukb_pqtl?.has_cis_pqtl ? ` | pQTL ${t.ukb_pqtl.cis_pqtl_rsid ?? 'yes'}` : ''}
-                        </td>
-                        <td>
-                          {t.perturbseq
-                            ? `${t.perturbseq.primary_cell_line}: ${t.perturbseq.aging_genes_shifted} shifted (SASP ${t.perturbseq.senmayo_down}/${t.perturbseq.senmayo_up})`
-                            : 'Not screened'}
-                        </td>
-                        <td>
-                          <a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#risk-check`)}>Run risk check</a>
-                        </td>
+                        <td>{(g.sc_organ_count ?? 0) > 0 ? `${g.sc_organ_count}/6 (${(g.sc_organs ?? []).join(', ')})` : '-'}</td>
                       </tr>
                     );
                   })}
@@ -912,558 +478,42 @@ export default function OrganAgingWorkbench() {
               </table>
             </div>
           </div>
-        </section>
-      )}
 
-      {tab === 'balance' && balanceResult && (
-        <section aria-label="Cross-organ drug trade-off explorer" className="organ-detail">
-          <div className="organ-detail-head">
-            <div>
-              <h2>Empirical cross-organ drug balance (GTEx v8 x NIH LINCS L1000)</h2>
-              <p className="muted">
-                {balanceResult.summary.cross_organ_tradeoffs} of {balanceResult.summary.total_compounds} profiled compounds reverse aging in at least one human organ while aggravating another. Audit zero-aggravation drugs or pick an anchor drug to solve for organ-balancing partners.
-              </p>
-            </div>
-            {balanceView === 'audit' && balanceAnchor && (
-              <button
-                type="button"
-                className="organ-link-quiet"
-                onClick={() => { setBalanceAnchor(''); syncUrl('balance', selectedOrgan, '', 'audit'); }}
-              >
-                Show all drugs
-              </button>
-            )}
-          </div>
-
-          <div className="balance-mode-row" role="group" aria-label="Cross-organ drug explorer mode">
-            <button
-              type="button"
-              aria-pressed={balanceView === 'audit'}
-              onClick={() => { setBalanceView('audit'); syncUrl('balance', selectedOrgan, balanceAnchor, 'audit', regimenGoal); }}
-            >
-              Single-drug / Partner balance
-            </button>
-            <button
-              type="button"
-              aria-pressed={balanceView === 'regimens'}
-              onClick={() => { setBalanceView('regimens'); syncUrl('balance', selectedOrgan, balanceAnchor, 'regimens', regimenGoal); }}
-            >
-              Optimal 2-drug clinical regimens
-            </button>
-          </div>
-
-          {balanceView === 'regimens' && regimenResult && (
-            <>
-              <div className="sex-controls">
-                <label>
-                  Translational goal
-                  <select
-                    aria-label="Translational regimen goal"
-                    value={regimenGoal}
-                    onChange={e => {
-                      const g = e.target.value as RegimenGoal;
-                      setRegimenGoal(g);
-                      syncUrl('balance', selectedOrgan, balanceAnchor, 'regimens', g);
-                    }}
-                  >
-                    <option value="whole_body">Whole-body healthy aging (0 aggravated, muscle-sparing)</option>
-                    <option value="brain_cns">Brain &amp; CNS protection (requires BBB+ brain reversal)</option>
-                    <option value="senomorphic">Senomorphic &amp; muscle-sparing (maximizes SenMayo SASP)</option>
-                  </select>
-                </label>
-                <label className="sex-check">
-                  <input type="checkbox" checked={regimenApprovedOnly} onChange={e => setRegimenApprovedOnly(e.target.checked)} />
-                  Approved / Phase 4 drugs only
-                </label>
-                <label className="sex-check">
-                  <input type="checkbox" checked={regimenNonOncOnly} onChange={e => setRegimenNonOncOnly(e.target.checked)} />
-                  Non-oncology only
-                </label>
-                <label className="sex-check">
-                  <input type="checkbox" checked={regimenExcludeBoxed} onChange={e => setRegimenExcludeBoxed(e.target.checked)} />
-                  Exclude boxed / withdrawn
-                </label>
-              </div>
-
-              <div className="organ-strip">
-                <strong>Deterministic 3-pillar clean regimen solver:</strong>{' '}
-                Evaluated {regimenResult.eligible_clinical_drugs} eligible clinical drugs, yielding{' '}
-                <strong>{regimenResult.total_clean_pairs} clean 2-drug pairs</strong> with zero shared targets, zero HPA single-cell overlap (&gt;= 15 nCPM), zero shared top-12 FDA FAERS signals, and zero shared ClinPGx PK/ADME clearance/transporter genes (diversity-capped at 2 appearances per drug).
-              </div>
-
-              {regimenResult.regimens.length > 0 ? (
-                <div className="table-scroll">
-                  <table className="data-table organ-table" aria-label="Optimal 2-drug clinical aging regimens">
-                    <thead>
-                      <tr>
-                        <th scope="col">Clinical drug pair</th>
-                        <th scope="col">Combined 10-organ balance</th>
-                        <th scope="col">SASP, BBB &amp; MetaMEx</th>
-                        <th scope="col">3-pillar safety</th>
-                        <th scope="col">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {regimenResult.regimens.map(reg => {
-                        const a = reg.drug_a;
-                        const b = reg.drug_b;
-                        const labelA = formatCompoundName(a.compound);
-                        const labelB = formatCompoundName(b.compound);
-                        const slug = `${a.compound}-${b.compound}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-                        return (
-                          <tr key={`${a.compound_key}__${b.compound_key}`}>
-                            <th scope="row">
-                              <span>
-                                <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(a.compound)}>{labelA}</button>
-                                {' + '}
-                                <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(b.compound)}>{labelB}</button>
-                              </span>
-                              <small>
-                                {formatClinicalStage(a.max_stage)}{a.targets.length ? ` (${a.targets.slice(0, 2).join(', ')})` : ''}
-                                {' + '}
-                                {formatClinicalStage(b.max_stage)}{b.targets.length ? ` (${b.targets.slice(0, 2).join(', ')})` : ''}
-                              </small>
-                            </th>
-                            <td>
-                              <div className="org-heatmap">
-                                {BALANCE_ORGANS.map(o => {
-                                  const v = reg.combined_scores[o];
-                                  return (
-                                    <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
-                                      {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                              <small>
-                                {reg.combined_reverses.length} rev, {reg.combined_aggravates.length} agg (net {reg.combined_net >= 0 ? `+${reg.combined_net}` : reg.combined_net})
-                              </small>
-                            </td>
-                            <td>
-                              <strong>SASP net {reg.combined_senmayo_net >= 0 ? `+${reg.combined_senmayo_net}` : reg.combined_senmayo_net}</strong>
-                              <small>
-                                BBB: {a.bbb ? a.bbb.bbb_class : 'n/a'} / {b.bbb ? b.bbb.bbb_class : 'n/a'}
-                                {reg.bbb_brain_covered ? ' [BBB+ brain covered]' : ''}
-                              </small>
-                              <small>
-                                MetaMEx: {(a.exercise_concordance?.flag ?? 'neutral').replaceAll('_', ' ')} / {(b.exercise_concordance?.flag ?? 'neutral').replaceAll('_', ' ')}
-                              </small>
-                            </td>
-                            <td>
-                              <span className="org-risk org-risk-low">3-pillar clean</span>
-                              <small>0 HPA, 0 FAERS, 0 PK overlap</small>
-                            </td>
-                            <td>
-                              <a href={sitePath(`cascade/?tab=combo&a=${encodeURIComponent('compound:' + a.compound)}&b=${encodeURIComponent('compound:' + b.compound)}`)}>
-                                Simulate pair
-                              </a>
-                              <small>
-                                <button
-                                  type="button"
-                                  className="organ-link-quiet"
-                                  style={{ marginTop: '4px', padding: '2px 7px', fontSize: '.76rem' }}
-                                  onClick={() => downloadText(
-                                    buildRegimenDossierMarkdown(reg, regimenGoal),
-                                    'text/markdown;charset=utf-8',
-                                    `halo-regimen-${regimenGoal}-${slug}.md`,
-                                  )}
-                                >
-                                  Dossier (.md)
-                                </button>
-                              </small>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="muted">No 3-pillar clean clinical regimens match the current constraints. Try unchecking Non-oncology only or Approved only.</p>
-              )}
-            </>
-          )}
-
-          {balanceView === 'audit' && (
-            <>
-
-          <div className="organ-inline-stats">
-            <span><strong>{balanceResult.summary.total_compounds}</strong> drugs in LINCS L1000</span>
-            <span><strong>{balanceResult.summary.cross_organ_tradeoffs}</strong> with organ trade-offs</span>
-            <span><strong>{balanceResult.summary.zero_aggravation_clinical}</strong> zero-aggravation clinical</span>
-            <span><strong>{balanceResult.summary.exercise_mimetics}</strong> exercise / <strong>{balanceResult.summary.disuse_mimetics}</strong> disuse mimetics</span>
-          </div>
-
-          <div className="sex-controls">
-            <label>
-              Balance anchor drug
-              <select
-                aria-label="Balance anchor drug"
-                value={ANCHOR_PRESETS.some(p => p.value === balanceAnchor.toLowerCase()) ? balanceAnchor.toLowerCase() : (balanceAnchor ? '__custom__' : '')}
-                onChange={e => {
-                  const val = e.target.value === '__custom__' ? balanceAnchor : e.target.value;
-                  setBalanceAnchor(val);
-                  syncUrl('balance', selectedOrgan, val);
-                }}
-              >
-                <option value="">All drugs (single-drug audit)</option>
-                {ANCHOR_PRESETS.map(p => (
-                  <option key={p.value} value={p.value}>{p.label}</option>
-                ))}
-                {balanceAnchor && !ANCHOR_PRESETS.some(p => p.value === balanceAnchor.toLowerCase()) && (
-                  <option value="__custom__">{formatCompoundName(balanceAnchor)}</option>
-                )}
-              </select>
-            </label>
-            <label>
-              Search drug or target
-              <input
-                type="search"
-                value={balanceSearch}
-                onChange={e => setBalanceSearch(e.target.value)}
-                placeholder="e.g. Doxycycline, PARP1"
-              />
-            </label>
-            <label className="sex-check">
-              <input type="checkbox" checked={balanceClinicalOnly} onChange={e => setBalanceClinicalOnly(e.target.checked)} />
-              Clinical drugs only
-            </label>
-            {!balanceAnchor && (
-              <label className="sex-check">
-                <input type="checkbox" checked={balanceZeroAgg} onChange={e => setBalanceZeroAgg(e.target.checked)} />
-                Zero organ aggravation
-              </label>
-            )}
-          </div>
-
-          <details className="balance-more-filters">
-            <summary>More filters (organ, MetaMEx, BBB, senolytics, FDA boxed)</summary>
-            <div className="balance-more-grid">
-              <label>
-                Reverses organ
-                <select value={balanceOrgan} onChange={e => setBalanceOrgan(e.target.value)}>
-                  <option value="">Any organ</option>
-                  {ORGANS.map(o => (
-                    <option key={o.key} value={o.key}>{o.label}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                MetaMEx muscle check
-                <select value={balanceExerciseFilter} onChange={e => setBalanceExerciseFilter(e.target.value as 'all' | 'exercise_mimetic' | 'no_disuse_mimic')}>
-                  <option value="all">All exercise/disuse profiles</option>
-                  <option value="exercise_mimetic">Exercise mimetics only ({balanceResult.summary.exercise_mimetics})</option>
-                  <option value="no_disuse_mimic">Exclude disuse mimetics</option>
-                </select>
-              </label>
-              <label>
-                Blood-brain barrier (B3DB)
-                <select value={balanceBbbFilter} onChange={e => setBalanceBbbFilter(e.target.value as '' | 'BBB+' | 'BBB-')}>
-                  <option value="">All BBB profiles</option>
-                  <option value="BBB+">BBB+ CNS-penetrant ({balanceResult.summary.bbb_plus})</option>
-                  <option value="BBB-">BBB- peripherally restricted ({balanceResult.summary.bbb_minus})</option>
-                </select>
-              </label>
-              <label>
-                Senolytic screen (Smer-Barreto 2023)
-                <select value={balanceSenolyticFilter} onChange={e => setBalanceSenolyticFilter(e.target.value as '' | 'peer_reviewed' | 'any_senolytic' | 'negative')}>
-                  <option value="">All drugs</option>
-                  <option value="peer_reviewed">Peer-reviewed senolytics ({balanceResult.summary.senolytics_peer_reviewed})</option>
-                  <option value="any_senolytic">All senolytic hits incl. patent ({balanceResult.summary.senolytics_peer_reviewed + balanceResult.summary.senolytics_patent})</option>
-                  <option value="negative">Screened negative in library</option>
-                </select>
-              </label>
-              <label className="sex-check">
-                <input type="checkbox" checked={balanceNonOncOnly} onChange={e => setBalanceNonOncOnly(e.target.checked)} />
-                Non-oncology only
-              </label>
-              <label className="sex-check">
-                <input type="checkbox" checked={balanceExcludeBoxed} onChange={e => setBalanceExcludeBoxed(e.target.checked)} />
-                Exclude boxed / withdrawn
-              </label>
-            </div>
-          </details>
-
-          {balanceResult.mode === 'partner_balance' && balanceResult.anchor && (
-            <>
-              <div className="organ-strip">
-                <strong>Anchor profile: {formatCompoundName(balanceResult.anchor.compound)}</strong>
-                {' '}({balanceResult.anchor.reversed_count} organs reversed, {balanceResult.anchor.aggravated_count} aggravated, SenMayo SASP net {balanceResult.anchor.senmayo_net >= 0 ? `+${balanceResult.anchor.senmayo_net}` : balanceResult.anchor.senmayo_net})
-                <div className="org-heatmap">
-                  {BALANCE_ORGANS.map(o => {
-                    const v = balanceResult.anchor!.organ_scores[o];
-                    return (
-                      <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
-                        {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="table-scroll">
-                <table className="data-table organ-table" aria-label={`Organ-balancing partners for ${formatCompoundName(balanceResult.anchor.compound)}`}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Partner drug</th>
-                      <th scope="col">Rescues organs</th>
-                      <th scope="col">Combined 10-organ balance</th>
-                      <th scope="col">HPA safety overlap</th>
-                      <th scope="col">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {balanceResult.partners.slice(0, 25).map(hit => {
-                      const p = hit.partner;
-                      const label = formatCompoundName(p.compound);
-                      const canSimPair = (balanceResult.anchor!.is_clinical || balanceResult.anchor!.catalog_sources.includes('signor'))
-                        && (p.is_clinical || p.catalog_sources.includes('signor'));
-                      return (
-                        <tr key={p.compound_key}>
-                          <th scope="row">
-                            <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(p.compound)}>{label}</button>
-                            <small>
-                              {p.is_clinical ? formatClinicalStage(p.max_stage) : (p.catalog_sources.includes('drugage') ? 'DrugAge' : 'SIGNOR')}
-                              {p.non_oncology ? ', non-oncology' : (p.is_clinical ? ', oncology/other' : '')}
-                              {p.targets.length > 0 ? ` | ${p.targets.slice(0, 3).join(', ')}` : ''}
-                            </small>
-                          </th>
-                          <td>
-                            <strong>{hit.rescued_organs.join(', ')}</strong>
-                            <small>
-                              {hit.combined_aggravates.length === 0
-                                ? 'Eliminates all aggravated organs'
-                                : `Remaining aggravated: ${hit.combined_aggravates.join(', ')}`}
-                            </small>
-                          </td>
-                          <td>
-                            <div className="org-heatmap">
-                              {BALANCE_ORGANS.map(o => {
-                                const v = hit.combined_scores[o];
-                                return (
-                                  <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
-                                    {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                            <small>{hit.combined_reverses.length} rev, {hit.combined_aggravates.length} agg (net {hit.combined_net >= 0 ? `+${hit.combined_net}` : hit.combined_net})</small>
-                          </td>
-                          <td>
-                            <span className={`org-risk org-risk-${hit.combo_safety_risk}`}>
-                              {hit.combo_safety_risk === 'low' ? 'Low risk' : hit.combo_safety_risk === 'moderate' ? 'Caution' : 'High risk'}
-                            </span>
-                            {p.pv?.withdrawn && <small><strong>Market withdrawn</strong></small>}
-                            {p.pv?.black_box_warning && <small>FDA black-box warning</small>}
-                            {p.bbb && (
-                              <small>
-                                <strong>{p.bbb.bbb_class}</strong>
-                                {p.bbb.logbb != null ? ` (logBB ${p.bbb.logbb.toFixed(2)})` : ''}
-                                {p.bbb.bbb_class === 'BBB-' && hit.rescued_organs.includes('brain') ? ' [peripheral only]' : ''}
-                              </small>
-                            )}
-                            {p.exercise_concordance?.flag === 'exercise_mimetic' && (
-                              <small><strong>MetaMEx:</strong> Exercise mimetic (TR {p.exercise_concordance.tr_net >= 0 ? `+${p.exercise_concordance.tr_net}` : p.exercise_concordance.tr_net}, IN {p.exercise_concordance.in_net >= 0 ? `+${p.exercise_concordance.in_net}` : p.exercise_concordance.in_net})</small>
-                            )}
-                            {p.exercise_concordance?.flag === 'disuse_mimetic' && (
-                              <small><strong>MetaMEx caution:</strong> Mimics human inactivity (IN {p.exercise_concordance.in_net})</small>
-                            )}
-                            {hit.shared_pk_genes.length > 0 && (
-                              <small><strong>Shared PK/ADME:</strong> {hit.shared_pk_genes.slice(0, 4).join(', ')}</small>
-                            )}
-                            {hit.shared_faers_events.length > 0 && (
-                              <small><strong>Shared FAERS:</strong> {hit.shared_faers_events.slice(0, 3).join(', ')}</small>
-                            )}
-                            <small>
-                              {hit.overlapping_tissues.length > 0
-                                ? `HPA overlap: ${hit.overlapping_tissues.join(', ')}`
-                                : (p.safety_flags.length > 0 ? p.safety_flags[0] : 'No HPA tissue overlap')}
-                            </small>
-                          </td>
-                          <td>
-                            {canSimPair ? (
-                              <a href={sitePath(`cascade/?tab=combo&a=${encodeURIComponent('compound:' + balanceResult.anchor!.compound)}&b=${encodeURIComponent('compound:' + p.compound)}`)}>
-                                Simulate pair
-                              </a>
-                            ) : (
-                              <span className="muted">L1000 only</span>
-                            )}
-                            <small>
-                              <button
-                                type="button"
-                                className="organ-link-quiet"
-                                style={{ marginTop: '4px', padding: '2px 7px', fontSize: '.76rem' }}
-                                onClick={() => {
-                                  const slug = `${balanceResult.anchor!.compound}-${p.compound}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-                                  downloadText(
-                                    buildOrganPairDossierMarkdown(balanceResult.anchor!, hit),
-                                    'text/markdown;charset=utf-8',
-                                    `halo-organ-pair-${slug}.md`,
-                                  );
-                                }}
-                              >
-                                Dossier (.md)
-                              </button>
-                            </small>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {balanceResult.partners.length === 0 && (
-                <p className="muted">No partner compounds match the current filters for {formatCompoundName(balanceResult.anchor.compound)}.</p>
-              )}
-            </>
-          )}
-
-          {balanceResult.mode === 'single_audit' && (
-            <>
-              <p className="muted" style={{ marginBottom: '10px' }}>
-                Showing {balanceResult.rows.length} of {balanceResult.matched} matching compounds (ranked by fewest aggravated organs, then most organs reversed).
-              </p>
-              <div className="table-scroll">
-                <table className="data-table organ-table" aria-label="Cross-organ empirical drug aging balance">
-                  <thead>
-                    <tr>
-                      <th scope="col">Compound</th>
-                      <th scope="col">Organ balance</th>
-                      <th scope="col">10-organ GTEx v8 scores (L1000)</th>
-                      <th scope="col">SASP / safety</th>
-                      <th scope="col">Balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {balanceResult.rows.map(row => {
-                      const label = formatCompoundName(row.compound);
-                      return (
-                        <tr key={row.compound_key}>
-                          <th scope="row">
-                            <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(row.compound)}>{label}</button>
-                            <small>
-                              {row.is_clinical ? formatClinicalStage(row.max_stage) : (row.catalog_sources.includes('drugage') ? 'DrugAge' : 'SIGNOR')}
-                              {row.non_oncology ? ', non-oncology' : (row.is_clinical ? ', oncology/other' : '')}
-                              {row.targets.length > 0 ? ` | ${row.targets.slice(0, 3).join(', ')}` : ''}
-                            </small>
-                          </th>
-                          <td>
-                            <strong>{row.reversed_count} rev / {row.aggravated_count} agg</strong>
-                            <small>Net {row.total_organ_net >= 0 ? `+${row.total_organ_net}` : row.total_organ_net}</small>
-                          </td>
-                          <td>
-                            <div className="org-heatmap" aria-label="10-organ aging shift heatmap">
-                              {BALANCE_ORGANS.map(o => {
-                                const v = row.organ_scores[o];
-                                return (
-                                  <span
-                                    key={o}
-                                    className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`}
-                                    title={`${o}: ${v > 0 ? `+${v} (reverses aging)` : v < 0 ? `${v} (aggravates aging)` : '0 (neutral)'}`}
-                                  >
-                                    <i>{ORGAN_SHORT[o]}</i>
-                                    {v > 0 ? `+${v}` : v}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          </td>
-                          <td>
-                            <span className={`org-risk org-risk-${row.safety_risk}`}>
-                              {row.safety_risk === 'low' ? 'Low risk' : row.safety_risk === 'moderate' ? 'Caution' : 'High risk'}
-                            </span>
-                            <small>
-                              SASP {row.senmayo_net >= 0 ? `+${row.senmayo_net}` : row.senmayo_net}
-                              {row.bbb ? ` | ${row.bbb.bbb_class}` : ''}
-                              {row.senolytic?.senolytic_class === 'peer_reviewed_senolytic' ? ' | Senolytic' : ''}
-                              {row.exercise_concordance?.flag === 'exercise_mimetic'
-                                ? ' | Exercise mimetic'
-                                : row.exercise_concordance?.flag === 'disuse_mimetic'
-                                  ? ' | Disuse mimetic'
-                                  : ''}
-                            </small>
-                            {row.safety_flags.length > 0 ? (
-                              <small>{row.safety_flags[0]}</small>
-                            ) : row.pv && row.pv.faers_total_signals > 0 ? (
-                              <small>FAERS ({row.pv.faers_total_signals} signals)</small>
-                            ) : null}
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="organ-link-quiet"
-                              onClick={() => { setBalanceAnchor(row.compound_key); syncUrl('balance', selectedOrgan, row.compound_key); }}
-                            >
-                              {row.aggravated_count > 0 ? 'Fix trade-offs' : 'Pair'}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-            </>
-          )}
-        </section>
-      )}
-
-      {tab === 'sex' && (
-        <section aria-label="Sex-dimorphic aging comparison" className="sex-section">
           <div className="sex-card">
-            <h2>Human plasma Age*Sex dimorphism (Sun 2023 UKB-PPP, N=54,219, CC BY 4.0)</h2>
-            <p className="muted">
-              Strictly human population data. Proteins with significant Age*Sex interaction (p &lt; 1.7e-5) diverge between women and men across adulthood and require sex-stratified biomarker endpoints in Phase 1/2 aging trials.
+            <h2>Blood-mRNA vs. Plasma-Protein Sign Inversions ({discordantRows.length} genes)</h2>
+            <p className="muted" style={{ marginTop: 0, fontSize: '.86rem' }}>
+              Genes whose whole-blood mRNA trajectory with age (Peters 2015, N=14,983) moves in the opposite direction to circulating plasma protein concentration (Oh 2023 / UKB ProtAge), highlighting post-transcriptional clearance and secretion divergence.
             </p>
-            <div className="sex-controls">
-              <label>
-                Filter gene
-                <input
-                  type="search"
-                  placeholder="e.g. APOE, FAS, AXL..."
-                  value={sexSearch}
-                  onChange={e => setSexSearch(e.target.value)}
-                />
-              </label>
-              <label className="sex-check">
-                <input type="checkbox" checked={sexClinicalOnly} onChange={e => setSexClinicalOnly(e.target.checked)} />
-                Clinical drug target only
-              </label>
-              <label className="sex-check">
-                <input type="checkbox" checked={sexPqtlOnly} onChange={e => setSexPqtlOnly(e.target.checked)} />
-                Has cis-pQTL MR instrument
-              </label>
-              <span className="muted">Showing {Math.min(40, humanSexRows.length)} of {humanSexRows.length} human proteins</span>
-            </div>
             <div className="table-scroll">
-              <table className="data-table organ-table" aria-label="Human Age*Sex dimorphic plasma proteins">
+              <table className="data-table organ-table" aria-label="Blood mRNA versus plasma protein sign inversions">
                 <thead>
                   <tr>
                     <th scope="col">Gene</th>
-                    <th scope="col">Age*Sex beta</th>
-                    <th scope="col">-log10P</th>
-                    <th scope="col">Age slope (N=54k)</th>
-                    <th scope="col">Primary cis-pQTL</th>
-                    <th scope="col">GTEx coloc</th>
-                    <th scope="col">Clinical status</th>
-                    <th scope="col">Blueprint</th>
+                    <th scope="col">Whole-blood mRNA (Peters 2015)</th>
+                    <th scope="col">Plasma protein (Oh 2023 / UKB)</th>
+                    <th scope="col">Genomic regime</th>
+                    <th scope="col">Genome</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {humanSexRows.slice(0, 40).map(t => {
-                    const u = t.ukb_pqtl!;
+                  {discordantRows.map((g) => {
+                    const regKey = (g.genomic_regime?.regime && g.genomic_regime.regime in REGIME_META
+                      ? g.genomic_regime.regime
+                      : 'peripheral') as GenomicRegimeKey;
+                    const rm = REGIME_META[regKey];
                     return (
-                      <tr key={t.id}>
-                        <th scope="row"><a href={entityPath(t.id)}>{t.symbol}</a></th>
-                        <td>{u.age_sex_beta != null ? `${u.age_sex_beta >= 0 ? '+' : ''}${u.age_sex_beta.toFixed(4)}` : 'n/a'}</td>
-                        <td>{u.age_sex_log10p != null ? u.age_sex_log10p.toFixed(1) : 'n/a'}</td>
-                        <td>{u.age_direction ?? 'n.s.'}</td>
-                        <td>{u.has_cis_pqtl ? (u.cis_pqtl_rsid ?? 'cis-pQTL') : 'None'}</td>
-                        <td>{u.gtex_coloc_count > 0 ? `${u.gtex_coloc_count} tissues` : 'None'}</td>
-                        <td>{t.clinical?.clinical_drug_count ? `${formatStage(t.clinical.max_clinical_stage)} (${t.clinical.clinical_drug_count})` : 'Preclinical'}</td>
-                        <td><a href={sitePath(`entity/?id=${encodeURIComponent(t.id)}#risk-check`)}>Risk check</a></td>
+                      <tr key={g.id}>
+                        <th scope="row"><a href={entityPath(g.id)}>{g.symbol}</a></th>
+                        <td>
+                          {g.aging_transcriptomics?.blood_direction === 'replicated_down' ? 'Decreases with age' : 'Increases with age'}
+                          {g.aging_transcriptomics?.blood_meta_z != null && <small>Z = {fmtSigned(g.aging_transcriptomics.blood_meta_z, 1)}</small>}
+                        </td>
+                        <td>
+                          {g.plasma_biomarker?.direction ?? '-'}
+                          {g.plasma_biomarker?.organ_clock && <small>{g.plasma_biomarker.organ_clock} organ clock</small>}
+                        </td>
+                        <td><span style={{ color: rm.color, fontWeight: 600 }}>{rm.short}</span></td>
+                        <td><a href={sitePath(`dna/?gene=${encodeURIComponent(g.symbol)}`)}>Locus map</a></td>
                       </tr>
                     );
                   })}
@@ -1473,575 +523,72 @@ export default function OrganAgingWorkbench() {
           </div>
 
           <div className="sex-card sex-card-mouse">
-            <h2>Non-human mouse lifespan sex dimorphism (NIA ITP UM-HET3, DrugAge 5)</h2>
-            <p className="muted">
-              Strictly non-human animal evidence kept separate from human genetics and human trials. Shows multi-site NIA Interventions Testing Program (UM-HET3 mice) male vs. female lifespan outcomes.
+            <h2>Human plasma Age*Sex dimorphism (Sun 2023 UKB-PPP, N=54,219)</h2>
+            <p className="muted" style={{ marginTop: 0, fontSize: '.86rem' }}>
+              Human proteins with significant age-by-sex interaction trajectories and cis-pQTL genetic instruments.
             </p>
             <div className="sex-controls">
               <label>
-                Verdict filter
-                <select value={itpFilter} onChange={e => setItpFilter(e.target.value as typeof itpFilter)}>
-                  <option value="all">All 54 NIA ITP compounds ({(cross.nia_itp_outcomes ?? []).length})</option>
-                  <option value="positive">Positive ({(cross.nia_itp_outcomes ?? []).filter(r => r.verdict === 'positive').length})</option>
-                  <option value="sex_dimorphic">Opposing sex-dimorphic ({(cross.nia_itp_outcomes ?? []).filter(r => r.verdict === 'sex_dimorphic').length})</option>
-                  <option value="non_significant">Non-significant ({(cross.nia_itp_outcomes ?? []).filter(r => r.verdict === 'non_significant').length})</option>
-                </select>
+                Search gene
+                <input
+                  type="search"
+                  value={sexSearch}
+                  onChange={(e) => setSexSearch(e.target.value)}
+                  placeholder="e.g. GDF15, APOE..."
+                />
               </label>
+              <label className="sex-check">
+                <input type="checkbox" checked={sexPqtlOnly} onChange={(e) => setSexPqtlOnly(e.target.checked)} />
+                With UKB cis-pQTL instrument only
+              </label>
+              <span className="muted" style={{ marginLeft: 'auto' }}>{sexDimorphicRows.length} proteins</span>
             </div>
+
             <div className="table-scroll">
-              <table className="data-table organ-table" aria-label="NIA ITP non-human mouse lifespan outcomes">
+              <table className="data-table organ-table" aria-label="Human plasma Age*Sex dimorphic proteins">
                 <thead>
                   <tr>
-                    <th scope="col">Compound (mouse ITP)</th>
-                    <th scope="col">Verdict</th>
-                    <th scope="col">Sig / Cohorts</th>
-                    <th scope="col">Male best %</th>
-                    <th scope="col">Female best %</th>
-                    <th scope="col">PMIDs</th>
+                    <th scope="col">Gene</th>
+                    <th scope="col">Age direction</th>
+                    <th scope="col">Age*Sex beta (-log10 p)</th>
+                    <th scope="col">UKB cis-pQTL</th>
+                    <th scope="col">Genomic regime</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {itpRows.slice(0, 35).map(r => (
-                    <tr key={r.compound}>
-                      <th scope="row">
-                        <button type="button" className="drug-link-btn" onClick={() => openDrugScorecard(r.compound)}>
-                          {formatCompoundName(r.compound)}
-                        </button>
-                      </th>
-                      <td>{r.verdict.replaceAll('_', ' ')}</td>
-                      <td>{r.sig_increases} / {r.cohorts}</td>
-                      <td>{r.male_best_pct != null ? `${r.male_best_pct >= 0 ? '+' : ''}${r.male_best_pct}%` : 'n/a'}</td>
-                      <td>{r.female_best_pct != null ? `${r.female_best_pct >= 0 ? '+' : ''}${r.female_best_pct}%` : 'n/a'}</td>
-                      <td>{r.pmids.slice(0, 3).join(', ')}</td>
-                    </tr>
-                  ))}
+                  {sexDimorphicRows.slice(0, 35).map((g) => {
+                    const u = g.ukb_pqtl!;
+                    const regKey = (g.genomic_regime?.regime && g.genomic_regime.regime in REGIME_META
+                      ? g.genomic_regime.regime
+                      : 'peripheral') as GenomicRegimeKey;
+                    const rm = REGIME_META[regKey];
+                    return (
+                      <tr key={g.id}>
+                        <th scope="row"><a href={entityPath(g.id)}>{g.symbol}</a></th>
+                        <td>{u.age_direction ?? '-'}</td>
+                        <td>{fmtSigned(u.age_sex_beta, 3)} ({u.age_sex_log10p != null ? u.age_sex_log10p.toFixed(1) : '-'})</td>
+                        <td>{u.has_cis_pqtl ? (u.cis_pqtl_rsid || 'Yes') : '-'}</td>
+                        <td><span style={{ color: rm.color, fontWeight: 600 }}>{rm.short}</span></td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
+
+            {itpSexRows.length > 0 && (
+              <details className="organ-study" style={{ marginTop: 14 }}>
+                <summary>
+                  <strong>Non-human reference: NIA ITP mouse lifespan sex dimorphism</strong>
+                  <span>{itpSexRows.length} interventions (separated from human evidence)</span>
+                </summary>
+                <div className="organ-study-body">
+                  {itpSexRows.map((r) => `${r.compound} (M: ${r.male_best_pct != null ? fmtSigned(r.male_best_pct, 0) + '%' : 'ns'}, F: ${r.female_best_pct != null ? fmtSigned(r.female_best_pct, 0) + '%' : 'ns'})`).join('; ')}
+                </div>
+              </details>
+            )}
           </div>
         </section>
-      )}
-
-      {tab === 'cases' && (
-        <section aria-label="Translational case studies" className="cases-grid">
-          <article className="case-card">
-            <span className="case-kicker">Case 1: Single-cell toxicity</span>
-            <h3>Why Navitoclax (BCL2L1) triggers human thrombocytopenia</h3>
-            <ul className="case-points">
-              <li><strong>Trap:</strong> Navitoclax targets <code>BCL2L1</code>, which peaks at {caseStats.bclPlatelet.toFixed(1)} nCPM in human platelets (HPA 26.0).</li>
-              <li><strong>Stack risk:</strong> Pairing with dasatinib adds <code>SRC</code> platelet overlap (107.7 nCPM).</li>
-            </ul>
-            <div className="case-actions">
-              <a href={sitePath('entity/?id=gene%3Abcl2l1#risk-check')}>Open BCL2L1 risk check</a>
-              <a href={sitePath('cascade/?tab=combo&a=stack%3Ainhibit%3ABCL2%2Cinhibit%3ABCL2L1&b=stack%3Ainhibit%3ASRC%2Cinhibit%3AABL1')}>Audit Navitoclax + Dasatinib</a>
-            </div>
-          </article>
-
-          <article className="case-card">
-            <span className="case-kicker">Case 2: Blood vs. plasma divergence</span>
-            <h3>Blood mRNA vs. circulating plasma protein divergence ({caseStats.discordantCount} genes)</h3>
-            <ul className="case-points">
-              <li><strong>Trap:</strong> {caseStats.discordantCount} aging genes (including <code>MIF</code> and <code>AKR1B1</code>) move in opposite directions in whole-blood mRNA vs. circulating plasma protein.</li>
-              <li><strong>Takeaway:</strong> Whole-blood RNA can flip the apparent biomarker direction in trials.</li>
-            </ul>
-            <div className="case-actions">
-              <a href={sitePath('entity/?id=gene%3Amif#risk-check')}>Open MIF risk check</a>
-              <a href={sitePath('targets/?transcriptomics=plasma_discordant')}>View {caseStats.discordantCount} discordant genes</a>
-            </div>
-          </article>
-
-          <article className="case-card">
-            <span className="case-kicker">Case 3: Feedback rebound</span>
-            <h3>mTOR negative feedback loops and orthogonal combination rescue</h3>
-            <ul className="case-points">
-              <li><strong>Rebound:</strong> Inhibiting <code>MTOR</code> triggers 2 negative feedback loops and {caseStats.mtorDe.toLocaleString('en-US')} DE genes in diploid RPE1 CRISPRi ({caseStats.mtorSigConc}/{caseStats.mtorSigTest} 1-hop edges concordant).</li>
-              <li><strong>Combination test:</strong> Compare sirolimus paired with trametinib (MAP2K1/2) or anakinra (IL1R1).</li>
-            </ul>
-            <div className="case-actions">
-              <a href={sitePath('cascade/?tab=combo&a=compound%3Asirolimus&b=compound%3Atrametinib')}>Sirolimus + Trametinib</a>
-              <a href={sitePath('cascade/?tab=combo&a=compound%3AANAKINRA&b=compound%3Asirolimus')}>Anakinra + Rapamycin</a>
-            </div>
-          </article>
-
-          <article className="case-card">
-            <span className="case-kicker">Case 4: Human causality</span>
-            <h3>Mouse ITP attrition, UKB cis-pQTLs and CRISPRi SASP screening</h3>
-            <ul className="case-points">
-              <li><strong>Attrition:</strong> {caseStats.itpNonSig} of 54 NIA ITP mouse compounds failed to extend lifespan; only {caseStats.saspDownCount} CRISPRi knockdowns suppress SenMayo SASP (vs. {caseStats.saspUpCount} that raise it).</li>
-              <li><strong>Filter:</strong> Combining UKB cis-pQTL instruments with non-oncology drugs yields {caseStats.cisNonOncCount} high-confidence human targets.</li>
-            </ul>
-            <div className="case-actions">
-              <a href={sitePath('targets/?perturbseq=sasp_suppressor')}>View {caseStats.saspDownCount} SASP suppressors</a>
-              <a href={sitePath('targets/?pqtl=cis_pqtl&clinical=non_oncology_approved')}>Non-oncology + cis-pQTL</a>
-            </div>
-          </article>
-
-          <article className="case-card">
-            <span className="case-kicker">Case 5: Cross-organ trade-offs</span>
-            <h3>Why 84.7% of aging drugs help one organ while aggravating another</h3>
-            <ul className="case-points">
-              <li><strong>Split effects:</strong> 497 of 587 LINCS L1000 drugs reverse aging in at least one GTEx organ while aggravating another.</li>
-              <li><strong>Examples:</strong> Metformin aids adipose, brain, and immune while aggravating muscle/heart; dexamethasone lowers SASP but aggravates brain and kidney.</li>
-            </ul>
-            <div className="case-actions">
-              <button
-                type="button"
-                className="organ-link-quiet"
-                onClick={() => { setBalanceView('audit'); setBalanceAnchor('dexamethasone'); setTab('balance'); syncUrl('balance', selectedOrgan, 'dexamethasone', 'audit'); }}
-              >
-                Balance Dexamethasone
-              </button>
-              <button
-                type="button"
-                className="organ-link-quiet"
-                onClick={() => { setBalanceView('audit'); setBalanceAnchor('metformin'); setTab('balance'); syncUrl('balance', selectedOrgan, 'metformin', 'audit'); }}
-              >
-                Inspect Metformin
-              </button>
-            </div>
-          </article>
-
-          <article className="case-card">
-            <span className="case-kicker">Case 6: Exercise vs. disuse</span>
-            <h3>Why mTOR, PI3K and IGF1R inhibitors mimic human skeletal-muscle inactivity</h3>
-            <ul className="case-points">
-              <li><strong>Disuse shift:</strong> Rapamycin, everolimus, and PI3K/IGF1R inhibitors shift muscle genes in the same direction as human bed rest (MetaMEx, 66 trials).</li>
-              <li><strong>Counter-signal:</strong> Resistance-training mimetics like resveratrol, fisetin, and gemfibrozil oppose disuse profiles.</li>
-            </ul>
-            <div className="case-actions">
-              <button
-                type="button"
-                className="organ-link-quiet"
-                onClick={() => { setBalanceView('audit'); setBalanceAnchor(''); setBalanceExerciseFilter('exercise_mimetic'); setTab('balance'); syncUrl('balance', selectedOrgan, '', 'audit'); }}
-              >
-                Filter {balanceResult?.summary.exercise_mimetics ?? 107} exercise mimetics
-              </button>
-              <a href={sitePath('cascade/?compound=rapamycin')}>Inspect Rapamycin</a>
-            </div>
-          </article>
-
-          <article className="case-card">
-            <span className="case-kicker">Case 7: Blood-brain barrier</span>
-            <h3>Why half of apparent brain-reversing drugs cannot enter the human brain</h3>
-            <ul className="case-points">
-              <li><strong>Access barrier:</strong> 13 of 26 brain-reversing drugs are <code>BBB-</code> in B3DB (rosuvastatin, pioglitazone, saxagliptin).</li>
-              <li><strong>CNS-sparing:</strong> 7 of 15 brain-aggravating drugs are also <code>BBB-</code> (rapamycin, trametinib, dasatinib), sparing the brain.</li>
-            </ul>
-            <div className="case-actions">
-              <button
-                type="button"
-                className="organ-link-quiet"
-                onClick={() => {
-                  setBalanceView('regimens');
-                  setRegimenGoal('brain_cns');
-                  setTab('balance');
-                  syncUrl('balance', selectedOrgan, '', 'regimens', 'brain_cns');
-                }}
-              >
-                Solve BBB+ brain regimens
-              </button>
-              <button
-                type="button"
-                className="organ-link-quiet"
-                onClick={() => {
-                  setBalanceView('audit');
-                  setBalanceAnchor('');
-                  setBalanceOrgan('brain');
-                  setBalanceBbbFilter('BBB+');
-                  setTab('balance');
-                  syncUrl('balance', selectedOrgan, '', 'audit');
-                }}
-              >
-                Filter BBB+ brain drugs
-              </button>
-            </div>
-          </article>
-
-          <article className="case-card">
-            <span className="case-kicker">Case 8: Timing &amp; centenarians</span>
-            <h3>Intervention timing and extreme-longevity resilience in real humans</h3>
-            <ul className="case-points">
-              <li><strong>Aging waves:</strong> 668 HALO genes shift at nonlinear age ~44 (<code>TLR2</code>) and ~60 (<code>MTOR</code>, <code>BCL2L1</code>) crests (Shen 2024).</li>
-              <li><strong>Centenarians:</strong> 22 plasma proteins stay youth-preserved at 100+ years (<code>IL1A</code>, <code>IL1RN</code>, <code>DPP4</code>; SWISS100), while 21 immune clock genes flip by lineage.</li>
-            </ul>
-            <div className="case-actions">
-              <a href={sitePath('targets/?centenarian=youth_preserved')}>22 centenarian targets</a>
-              <a href={sitePath('targets/?sc_immune=divergent')}>21 immune clock genes</a>
-              <a href={sitePath('entity/?id=gene%3Ail1a#risk-check')}>Open IL1A risk check</a>
-            </div>
-          </article>
-        </section>
-      )}
-
-      {selectedDrug && (
-        <div
-          className="gd-backdrop"
-          role="presentation"
-          onClick={e => { if (e.target === e.currentTarget) closeDrugScorecard(); }}
-        >
-          <aside
-            className="gd-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Human drug translational scorecard for ${drugScorecard ? formatCompoundName(drugScorecard.compound) : selectedDrug}`}
-          >
-            <div className="gd-head">
-              <div>
-                <h2>
-                  {drugComparison
-                    ? `${prettyDrugName(drugComparison.drug_a.compound)} vs. ${prettyDrugName(drugComparison.drug_b.compound)}`
-                    : (drugScorecard ? prettyDrugName(drugScorecard.compound) : prettyDrugName(selectedDrug))}
-                </h2>
-                <p>
-                  {drugComparison ? (
-                    'Head-to-head human translational drug comparison'
-                  ) : drugScorecard ? (
-                    <>
-                      {drugScorecard.max_stage ? formatClinicalStage(drugScorecard.max_stage) : 'Preclinical'}
-                      {drugScorecard.is_clinical
-                        ? (drugScorecard.non_oncology ? ' | Non-oncology' : ` | ${drugScorecard.indication_scope.replaceAll('_', ' ')}`)
-                        : ''}
-                      {drugScorecard.chembl_id ? ` | ${drugScorecard.chembl_id}` : ''}
-                    </>
-                  ) : 'Compound lookup'}
-                </p>
-              </div>
-              <button type="button" className="qj-close" onClick={closeDrugScorecard} aria-label="Close drug scorecard">Close</button>
-            </div>
-            <div className="gd-body">
-              {!drugScorecard ? (
-                <p className="muted">Compound &quot;{selectedDrug}&quot; was not found in HALO&apos;s clinical, SIGNOR, LINCS L1000, pharmacovigilance, B3DB, senolytic, or NIA ITP registries.</p>
-              ) : drugComparison ? (
-                <>
-                  <div className="sl-actions">
-                    <button type="button" onClick={() => setComparePartner('')}>Back to single scorecard</button>
-                    <button
-                      type="button"
-                      className="sl-primary-link"
-                      onClick={() => {
-                        const sa = drugComparison.drug_a.compound_key.replace(/[^a-z0-9]+/g, '-');
-                        const sb = drugComparison.drug_b.compound_key.replace(/[^a-z0-9]+/g, '-');
-                        downloadText(
-                          buildDrugComparisonMarkdown(drugComparison),
-                          'text/markdown;charset=utf-8',
-                          `halo-drug-compare-${sa}-vs-${sb}.md`,
-                        );
-                      }}
-                    >
-                      Comparison dossier (.md)
-                    </button>
-                  </div>
-
-                  <div className="ds-summary-bar" aria-label="3-pillar drug interaction verdict">
-                    <span className={`org-risk org-risk-${drugComparison.interaction_audit.three_pillar_clean ? 'low' : drugComparison.interaction_audit.interaction_risk}`}>
-                      {drugComparison.interaction_audit.three_pillar_clean
-                        ? '3-pillar clean pair'
-                        : `Interaction: ${drugComparison.interaction_audit.interaction_risk} risk`}
-                    </span>
-                    <span className="muted">
-                      {drugComparison.interaction_audit.flags.length
-                        ? drugComparison.interaction_audit.flags.join('; ')
-                        : '0 shared targets, 0 HPA overlap, 0 shared FAERS, 0 shared PK/ADME'}
-                    </span>
-                  </div>
-
-                  <div className="table-scroll">
-                    <table className="data-table ds-cmp-table" aria-label="Side-by-side human drug comparison">
-                      <thead>
-                        <tr>
-                          <th scope="col">Dimension</th>
-                          <th scope="col">{prettyDrugName(drugComparison.drug_a.compound)}</th>
-                          <th scope="col">{prettyDrugName(drugComparison.drug_b.compound)}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <th scope="row">Stage / Scope</th>
-                          <td>{drugComparison.drug_a.max_stage ? formatClinicalStage(drugComparison.drug_a.max_stage) : 'Preclinical'}{drugComparison.drug_a.non_oncology ? ' (non-onc)' : ''}</td>
-                          <td>{drugComparison.drug_b.max_stage ? formatClinicalStage(drugComparison.drug_b.max_stage) : 'Preclinical'}{drugComparison.drug_b.non_oncology ? ' (non-onc)' : ''}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">Safety risk</th>
-                          <td><span className={`org-risk org-risk-${drugComparison.drug_a.safety_summary.risk}`}>{drugComparison.drug_a.safety_summary.risk}</span></td>
-                          <td><span className={`org-risk org-risk-${drugComparison.drug_b.safety_summary.risk}`}>{drugComparison.drug_b.safety_summary.risk}</span></td>
-                        </tr>
-                        <tr>
-                          <th scope="row">HALO targets</th>
-                          <td>{drugComparison.drug_a.targets.slice(0, 4).map(t => t.symbol).join(', ') || 'None'}</td>
-                          <td>{drugComparison.drug_b.targets.slice(0, 4).map(t => t.symbol).join(', ') || 'None'}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">BBB (B3DB)</th>
-                          <td>{drugComparison.drug_a.bbb_permeability ? `${drugComparison.drug_a.bbb_permeability.bbb_class}` : 'n/a'}</td>
-                          <td>{drugComparison.drug_b.bbb_permeability ? `${drugComparison.drug_b.bbb_permeability.bbb_class}` : 'n/a'}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">MetaMEx muscle</th>
-                          <td>{drugComparison.drug_a.exercise_concordance ? drugComparison.drug_a.exercise_concordance.flag.replaceAll('_', ' ') : 'n/a'}</td>
-                          <td>{drugComparison.drug_b.exercise_concordance ? drugComparison.drug_b.exercise_concordance.flag.replaceAll('_', ' ') : 'n/a'}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">Senolytic screen</th>
-                          <td>{drugComparison.drug_a.senolytic_status ? drugComparison.drug_a.senolytic_status.senolytic_class.replaceAll('_', ' ') : 'Not screened'}</td>
-                          <td>{drugComparison.drug_b.senolytic_status ? drugComparison.drug_b.senolytic_status.senolytic_class.replaceAll('_', ' ') : 'Not screened'}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">FDA FAERS / Boxed</th>
-                          <td>{drugComparison.drug_a.pharmacovigilance ? `${drugComparison.drug_a.pharmacovigilance.faers_total_signals}${drugComparison.drug_a.pharmacovigilance.black_box_warning ? ' (boxed)' : ''}` : 'n/a'}</td>
-                          <td>{drugComparison.drug_b.pharmacovigilance ? `${drugComparison.drug_b.pharmacovigilance.faers_total_signals}${drugComparison.drug_b.pharmacovigilance.black_box_warning ? ' (boxed)' : ''}` : 'n/a'}</td>
-                        </tr>
-                        <tr>
-                          <th scope="row">NIA ITP (mice)</th>
-                          <td>{drugComparison.drug_a.non_human_models.nia_itp ? drugComparison.drug_a.non_human_models.nia_itp.verdict.replaceAll('_', ' ') : 'Not tested'}</td>
-                          <td>{drugComparison.drug_b.non_human_models.nia_itp ? drugComparison.drug_b.non_human_models.nia_itp.verdict.replaceAll('_', ' ') : 'Not tested'}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {drugComparison.combined_lincs_organs && (
-                    <section className="td-section">
-                      <h3>Combined 10-organ LINCS balance</h3>
-                      <p className="muted" style={{ margin: '0 0 8px', fontSize: '.84rem' }}>
-                        Combined: reverses {drugComparison.combined_lincs_organs.combined_reverses.length} ({drugComparison.combined_lincs_organs.combined_reverses.join(', ') || 'none'}), aggravates {drugComparison.combined_lincs_organs.combined_aggravates.length} ({drugComparison.combined_lincs_organs.combined_aggravates.join(', ') || 'none'}), net {drugComparison.combined_lincs_organs.combined_net >= 0 ? `+${drugComparison.combined_lincs_organs.combined_net}` : drugComparison.combined_lincs_organs.combined_net}, SASP net {drugComparison.combined_lincs_organs.combined_senmayo_net >= 0 ? `+${drugComparison.combined_lincs_organs.combined_senmayo_net}` : drugComparison.combined_lincs_organs.combined_senmayo_net}.
-                      </p>
-                      <div className="org-heatmap">
-                        {BALANCE_ORGANS.map(o => {
-                          const v = drugComparison.combined_lincs_organs!.organ_scores[o];
-                          return (
-                            <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
-                              {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  )}
-                </>
-              ) : (
-                <>
-                  <div className="sl-actions">
-                    {(drugScorecard.is_clinical || drugScorecard.catalog_sources.includes('signor')) && (
-                      <a
-                        className="sl-primary-link"
-                        href={sitePath(`cascade/?compound=${encodeURIComponent(drugScorecard.compound)}&depth=2`)}
-                      >
-                        Simulate signaling
-                      </a>
-                    )}
-                    {drugScorecard.lincs_organs && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setBalanceView('audit');
-                          setBalanceAnchor(drugScorecard.compound_key);
-                          setTab('balance');
-                          closeDrugScorecard();
-                          syncUrl('balance', selectedOrgan, drugScorecard.compound_key, 'audit');
-                        }}
-                      >
-                        Balance partners
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const slug = drugScorecard.compound.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-                        downloadText(
-                          buildDrugScorecardMarkdown(drugScorecard),
-                          'text/markdown;charset=utf-8',
-                          `halo-drug-scorecard-${slug}.md`,
-                        );
-                      }}
-                    >
-                      Drug dossier (.md)
-                    </button>
-                    <select
-                      aria-label="Compare drug head-to-head"
-                      className="ds-compare-select"
-                      value={compareDrug}
-                      onChange={e => setComparePartner(e.target.value)}
-                    >
-                      <option value="">Compare with...</option>
-                      {COMPARE_DRUG_PRESETS
-                        .filter(name => canonicalCompoundKey(name) !== drugScorecard.compound_key)
-                        .map(name => (
-                          <option key={name} value={name}>{name}</option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="ds-summary-bar" aria-label="Human drug safety verdict">
-                    <span className={`org-risk org-risk-${drugScorecard.safety_summary.risk}`}>
-                      {drugScorecard.safety_summary.risk === 'low'
-                        ? 'Low risk'
-                        : drugScorecard.safety_summary.risk === 'moderate'
-                          ? 'Caution'
-                          : 'High risk'}
-                    </span>
-                    <span className="muted">
-                      {drugScorecard.catalog_sources.length} HALO layers ({drugScorecard.catalog_sources.join(', ')})
-                    </span>
-                  </div>
-
-                  {drugScorecard.safety_summary.flags.length > 0 && (
-                    <div className="ds-flags" aria-label="Safety and CHIP flags">
-                      {drugScorecard.safety_summary.flags.map(flag => (
-                        <span key={flag} className="ds-flag-chip">{flag}</span>
-                      ))}
-                    </div>
-                  )}
-
-                  {drugScorecard.lincs_organs && (
-                    <section className="td-section">
-                      <h3>10-organ aging balance (GTEx v8 x LINCS L1000)</h3>
-                      <p className="muted" style={{ margin: '0 0 8px', fontSize: '.84rem' }}>
-                        Reverses {drugScorecard.lincs_organs.reverses_organs.length} ({drugScorecard.lincs_organs.reverses_organs.join(', ') || 'none'}), aggravates {drugScorecard.lincs_organs.aggravates_organs.length} ({drugScorecard.lincs_organs.aggravates_organs.join(', ') || 'none'}); SenMayo SASP {drugScorecard.lincs_organs.senmayo_down} down / {drugScorecard.lincs_organs.senmayo_up} up (net {drugScorecard.lincs_organs.senmayo_net >= 0 ? `+${drugScorecard.lincs_organs.senmayo_net}` : drugScorecard.lincs_organs.senmayo_net}).
-                      </p>
-                      <div className="org-heatmap">
-                        {BALANCE_ORGANS.map(o => {
-                          const v = drugScorecard.lincs_organs!.organ_scores[o];
-                          return (
-                            <span key={o} className={`ohm-cell ${v >= 2 ? 'ohm-pos' : v <= -2 ? 'ohm-neg' : 'ohm-neu'}`} title={`${o}: ${v > 0 ? `+${v}` : v}`}>
-                              {ORGAN_SHORT[o]} {v > 0 ? `+${v}` : v}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  )}
-
-                  {drugScorecard.targets.length > 0 && (
-                    <section className="td-section">
-                      <h3>Direct HALO aging targets ({drugScorecard.targets.length})</h3>
-                      <dl className="td-dl">
-                        {drugScorecard.targets.slice(0, 8).map(t => (
-                          <div key={`${t.gene_id}-${t.polarity}`}>
-                            <dt>
-                              <a href={entityPath(t.gene_id, 'risk-check')}>{t.symbol}</a> ({t.polarity})
-                            </dt>
-                            <dd>
-                              {[
-                                t.is_essential === true ? 'Essential' : t.is_essential === false ? 'Non-essential' : null,
-                                t.aging_wave ? `Wave: ${t.aging_wave.replaceAll('_', ' ')}` : null,
-                                t.centenarian_class ? `SWISS100: ${t.centenarian_class.replaceAll('_', ' ')}` : null,
-                                t.chip_role ? `CHIP: ${t.chip_role.replaceAll('_', ' ')}` : null,
-                                ...t.critical_cells.slice(0, 1),
-                              ].filter(Boolean).join('; ') || 'No safety flags'}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </section>
-                  )}
-
-                  {(drugScorecard.bbb_permeability || drugScorecard.exercise_concordance || drugScorecard.senolytic_status) && (
-                    <section className="td-section">
-                      <h3>BBB delivery, muscle exercise &amp; senolytic screen</h3>
-                      <dl className="td-dl">
-                        {drugScorecard.senolytic_status && (
-                          <div>
-                            <dt>Senolytic (Smer-Barreto 2023)</dt>
-                            <dd>
-                              <strong>{drugScorecard.senolytic_status.senolytic_class.replaceAll('_', ' ')}</strong>
-                              {drugScorecard.senolytic_status.evidence_source && drugScorecard.senolytic_status.senolytic_class !== 'screened_negative'
-                                ? ` (${drugScorecard.senolytic_status.evidence_source})`
-                                : ''}
-                            </dd>
-                          </div>
-                        )}
-                        {drugScorecard.bbb_permeability && (
-                          <div>
-                            <dt>Blood-brain barrier (B3DB)</dt>
-                            <dd>
-                              <strong>{drugScorecard.bbb_permeability.bbb_class}</strong>
-                              {drugScorecard.bbb_permeability.logbb != null ? ` (logBB ${drugScorecard.bbb_permeability.logbb.toFixed(2)})` : ''}
-                              {`: ${drugScorecard.bbb_permeability.advisory}`}
-                            </dd>
-                          </div>
-                        )}
-                        {drugScorecard.exercise_concordance && (
-                          <div>
-                            <dt>MetaMEx muscle (66 trials)</dt>
-                            <dd>
-                              {drugScorecard.exercise_concordance.flag.replaceAll('_', ' ')} (TR {drugScorecard.exercise_concordance.tr_net >= 0 ? `+${drugScorecard.exercise_concordance.tr_net}` : drugScorecard.exercise_concordance.tr_net}, IN {drugScorecard.exercise_concordance.in_net >= 0 ? `+${drugScorecard.exercise_concordance.in_net}` : drugScorecard.exercise_concordance.in_net})
-                            </dd>
-                          </div>
-                        )}
-                      </dl>
-                    </section>
-                  )}
-
-                  {drugScorecard.pharmacovigilance && (
-                    <section className="td-section">
-                      <h3>Pharmacovigilance, FDA FAERS &amp; PK/ADME</h3>
-                      <dl className="td-dl">
-                        <div>
-                          <dt>Regulatory status</dt>
-                          <dd>
-                            {drugScorecard.pharmacovigilance.withdrawn
-                              ? 'Market withdrawn'
-                              : drugScorecard.pharmacovigilance.black_box_warning
-                                ? 'FDA black-box warning'
-                                : 'No withdrawal or boxed warning'}
-                          </dd>
-                        </div>
-                        {drugScorecard.pharmacovigilance.toxicity_classes.length > 0 && (
-                          <div>
-                            <dt>Toxicity classes</dt>
-                            <dd>{drugScorecard.pharmacovigilance.toxicity_classes.join(', ')}</dd>
-                          </div>
-                        )}
-                        <div>
-                          <dt>FDA FAERS signals</dt>
-                          <dd>
-                            {drugScorecard.pharmacovigilance.faers_total_signals > 0
-                              ? `${drugScorecard.pharmacovigilance.faers_total_signals} total (${drugScorecard.pharmacovigilance.top_faers_events.slice(0, 3).map(e => e.name).join(', ')})`
-                              : 'None recorded'}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>ClinPGx PK/ADME</dt>
-                          <dd>
-                            {drugScorecard.pharmacovigilance.pk_adme_genes.length > 0
-                              ? drugScorecard.pharmacovigilance.pk_adme_genes.join(', ')
-                              : (drugScorecard.pharmacovigilance.pgx_variant_count > 0
-                                ? `${drugScorecard.pharmacovigilance.pgx_variant_count} pharmacogenomic variants`
-                                : 'None recorded')}
-                          </dd>
-                        </div>
-                      </dl>
-                    </section>
-                  )}
-
-                  {(drugScorecard.non_human_models.nia_itp || drugScorecard.non_human_models.drugage) && (
-                    <section className="td-section ds-model-card">
-                      <h3>Non-human model lifespan (strictly separated)</h3>
-                      <dl className="td-dl">
-                        {drugScorecard.non_human_models.nia_itp && (
-                          <div>
-                            <dt>NIA ITP UM-HET3 mice</dt>
-                            <dd>
-                              {drugScorecard.non_human_models.nia_itp.verdict.replaceAll('_', ' ')} ({drugScorecard.non_human_models.nia_itp.sig_increases}/{drugScorecard.non_human_models.nia_itp.cohorts} cohorts; M {drugScorecard.non_human_models.nia_itp.male_best_pct != null ? `${drugScorecard.non_human_models.nia_itp.male_best_pct >= 0 ? '+' : ''}${drugScorecard.non_human_models.nia_itp.male_best_pct}%` : 'n/a'}, F {drugScorecard.non_human_models.nia_itp.female_best_pct != null ? `${drugScorecard.non_human_models.nia_itp.female_best_pct >= 0 ? '+' : ''}${drugScorecard.non_human_models.nia_itp.female_best_pct}%` : 'n/a'})
-                            </dd>
-                          </div>
-                        )}
-                        {drugScorecard.non_human_models.drugage && (
-                          <div>
-                            <dt>HAGR DrugAge 5</dt>
-                            <dd>
-                              {drugScorecard.non_human_models.drugage.significant_increases}/{drugScorecard.non_human_models.drugage.assays} significant increases ({drugScorecard.non_human_models.drugage.species.slice(0, 3).join(', ')})
-                            </dd>
-                          </div>
-                        )}
-                      </dl>
-                    </section>
-                  )}
-                </>
-              )}
-            </div>
-          </aside>
-        </div>
       )}
     </div>
   );

@@ -4,12 +4,12 @@ import DnaWorkbench from '../components/DnaWorkbench';
 import { isPages, sitePath } from '../lib/site';
 ---
 <BaseLayout
-  title="DNA & Genome | HALO"
+  title="Genome & Editing | HALO"
   wide
-  description="GRCh38 interactive gene-locus tracks (exons, ClinVar base/prime-editable variants, LongevityMap alleles, aging CpGs), AAV capacity, DNA repair crews, 6-tissue normal human somatic clonal selection, nuclear mtDNA genetics, human cell reset, and comparative mammal longevity."
+  description="GRCh38 interactive gene-locus tracks, Constraint-Plasticity Regimes, sequence-verified base, prime, and epigenetic CRISPR guides with BsmBI cloning oligos, multiplexed rejuvenation panel safety audits, and 6-tissue human somatic mosaicism."
 >
-  <h1>DNA &amp; Genome</h1>
-  <p className="dna-sub">Explore GRCh38 gene-locus maps, variants, AAV coding sizes, DNA repair, and human cell reset across 1,060 aging genes.</p>
+  <h1>Genome &amp; Editing</h1>
+  <p className="dna-sub">Inspect GRCh38 loci, sequence-verified CRISPR base, prime, and epigenetic guides, and design safe multiplexed aging panels across 1,060 human genes.</p>
   <div class="dna-page"><DnaWorkbench client:load /></div>
   <noscript>
     <p>
@@ -144,6 +144,8 @@ import { isPages, sitePath } from '../lib/site';
   }
   .dna-page :global(.dna-table-wrap) {
     overflow-x: auto;
+    max-width: 100%;
+    min-width: 0;
   }
   .dna-page :global(.dna-table) {
     width: 100%;
@@ -579,4 +581,209 @@ import { isPages, sitePath } from '../lib/site';
   .dna-page :global(.dna-byst-clean) { color: #166534; font-weight: 600; }
   .dna-page :global(.dna-byst-warn) { color: #9a3412; font-weight: 600; }
   .dna-page :global(.dna-guide-empty) { margin: 0; font-size: .8rem; color: var(--subtle); }
+  .dna-page :global(.dna-detail-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .dna-page :global(.dna-epi-fold) {
+    margin: 0 0 14px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--wash);
+    font-size: .81rem;
+  }
+  .dna-page :global(.dna-epi-fold summary) {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .dna-page :global(.dna-epi-list) {
+    margin-top: 8px;
+    display: grid;
+    gap: 8px;
+  }
+  .dna-page :global(.dna-epi-item) {
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 2px;
+    overflow-wrap: anywhere;
+  }
+  .dna-page :global(.bp-stack) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    min-width: 0;
+  }
+  .dna-page :global(.bp-section) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dna-page :global(.bp-section h2) {
+    margin: 0 0 4px;
+    font-size: 1.12rem;
+  }
+  .dna-page :global(.bp-head) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px 18px;
+    margin-bottom: 12px;
+  }
+  .dna-page :global(.bp-select) {
+    min-width: 0;
+    max-width: 100%;
+    font-size: .84rem;
+  }
+  .dna-page :global(.bp-scatter-card) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    padding: 12px 14px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dna-page :global(.bp-legend) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    font-size: .8rem;
+    color: var(--subtle);
+    margin-bottom: 8px;
+  }
+  .dna-page :global(.bp-legend > span) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dna-page :global(.bp-legend i) {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .dna-page :global(.bp-hover-readout) {
+    margin-left: auto;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .dna-page :global(.bp-scatter-svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .dna-page :global(.bp-builder-bar) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 14px;
+  }
+  .dna-page :global(.bp-add-form) {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .dna-page :global(.bp-add-form input) {
+    width: min(220px, 100%);
+    font-size: .84rem;
+  }
+  .dna-page :global(.bp-chips) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .dna-page :global(.bp-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--selection);
+    border: 1px solid #bfd7e0;
+    font-size: .82rem;
+    font-weight: 600;
+  }
+  .dna-page :global(.bp-chip-link) {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--link);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dna-page :global(.bp-chip-x) {
+    border: 0;
+    background: transparent;
+    padding: 0 2px;
+    color: var(--subtle);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dna-page :global(.bp-chip-x:hover) {
+    color: var(--danger);
+  }
+  .dna-page :global(.bp-audit-grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+    gap: 16px;
+    min-width: 0;
+  }
+  .dna-page :global(.bp-audit-card) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .dna-page :global(.bp-audit-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: .92rem;
+  }
+  .dna-page :global(.bp-audit-list) {
+    margin: 0;
+    padding-left: 17px;
+    display: grid;
+    gap: 7px;
+    font-size: .85rem;
+    line-height: 1.48;
+  }
+  .dna-page :global(.bp-organ-list) {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: .84rem;
+  }
+  .dna-page :global(.bp-organ-row) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--wash);
+    color: var(--subtle);
+  }
+  .dna-page :global(.bp-organ-row.is-hit) {
+    background: #ecfdf5;
+    color: #166534;
+  }
+  .dna-page :global(.bp-organ-name) {
+    text-transform: capitalize;
+    font-weight: 600;
+  }
+  .dna-page :global(.bp-organ-genes) {
+    text-align: right;
+  }
 </style>

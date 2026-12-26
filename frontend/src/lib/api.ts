@@ -732,6 +732,48 @@ export interface DnaLocusSite {
   guide?: DnaGuideDesign;
 }
 
+export interface EpigeneticGuideDesign {
+  target_id: string;
+  target_kind: 'aging_cpg' | 'encode_ccre' | string;
+  element_class: string;
+  center_bp: number;
+  modality: string;
+  goal: string;
+  pam_class: 'SpCas9_NGG' | 'SpCas9_NG' | string;
+  strand: '+' | '-' | string;
+  spacer: string;
+  pam: string;
+  cut_pos_bp: number;
+  dist_bp: number;
+  gc: number;
+  poly_t: boolean;
+  score: number;
+  n_guides: number;
+  oligo_fwd: string;
+  oligo_rev: string;
+  annotation: string;
+}
+
+export interface GenomicRegimeProfile {
+  regime: 'locked_clonal' | 'essential_hub' | 'safe_editable' | 'peripheral' | string;
+  loeuf: number | null;
+  ccre_uncapped: number;
+  ccre_pls: number;
+  ccre_pels: number;
+  ccre_dels: number;
+  ccre_ctcf: number;
+  ccre_density_10kb: number;
+  in_closed_loop: boolean;
+  somatic_tissues: number;
+  is_cancer_driver: boolean;
+  is_essential: boolean;
+  reprog_any: boolean;
+  reprog_consensus: boolean;
+  crispri_sasp: 'suppressor' | 'neutral' | 'inducer' | 'untested' | string;
+  single_aav: boolean;
+  score: number;
+}
+
 export interface GeneDnaLocus {
   transcript_id: string;
   chromosome: string;
@@ -750,6 +792,7 @@ export interface GeneDnaLocus {
   clinvar_structural: number;
   sites: DnaLocusSite[];
   ccres?: DnaRegulatoryCcre[];
+  epigenetic_guides?: EpigeneticGuideDesign[];
 }
 
 export interface MammalSomaticRateRow {
@@ -906,6 +949,8 @@ export interface GeneProfile {
   pan_tissue_somatic?: PanTissueSomaticEntry[] | null;
   transient_reprogramming?: TransientReprogrammingProfile | null;
   mammal_evolution?: MammalLongevityEvolutionProfile | null;
+  genomic_regime?: GenomicRegimeProfile | null;
+  epigenetic_guide_count?: number;
   layer_count?: number;
 }
 

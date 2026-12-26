@@ -436,6 +436,7 @@ class HaloClient:
         self,
         *,
         profile: str = "",
+        regime: str = "",
         aav_fit: str = "",
         dna_crew: str = "",
         progeroid_only: bool = False,
@@ -454,6 +455,7 @@ class HaloClient:
         res = compute_dna_plan(
             self.cross_source(),
             profile=profile,
+            regime=regime,
             aav_fit=aav_fit,
             dna_crew=dna_crew,
             progeroid_only=progeroid_only,
