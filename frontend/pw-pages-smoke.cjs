@@ -1169,6 +1169,7 @@ async function inspectLayouts(page, base) {
       ['causal-paradoxes.tsv', 784],
       ['genomic-regimes.tsv', 1060],
       ['dna-epigenetic-guides.tsv', 1787],
+      ['dna-tf-motifs.tsv', 10721],
     ]) {
       const href = await page.getByRole('link', {name:label, exact:true}).getAttribute('href');
       const text = await (await page.request.get(new URL(href, base).href)).text();
@@ -1228,6 +1229,11 @@ async function inspectLayouts(page, base) {
     await page.getByRole('tab', {name:'Live Guide Designer', exact:true}).click();
     await page.getByRole('table', {name:'Designed CRISPR guides and BsmBI cloning oligos'}).waitFor();
     await page.getByText(/Fwd: CACC/).first().waitFor();
+    await page.getByLabel('Load GRCh38 DNA example', {exact:true}).selectOption('foxo3_prime_locus');
+    await page.getByRole('button', {name:'Download epegRNA + PE3 (.fasta)', exact:true}).waitFor();
+    await page.getByText(/PE3 nick/).first().waitFor();
+    await page.getByRole('button', {name:/Copy epegRNA/}).first().waitFor();
+    await page.getByText(/JASPAR 2024:/).first().waitFor();
     await page.getByRole('tab', {name:'RNA-seq & Gene List', exact:true}).click();
     await page.getByLabel('Gene symbols, aliases, or NCBI Gene IDs').fill('TP53, CDKN1A, ATM, CHEK2, MDM2, RB1, CDK2, BRCA1, H2AFX, RPA1');
     await page.getByRole('button', {name:'Analyze', exact:true}).click();
@@ -1451,6 +1457,7 @@ async function inspectLayouts(page, base) {
     await page.getByText(/0 bystanders \(clean window\)/).waitFor();
     await page.getByText(/ENCODE cCREs:/).waitFor();
     await page.getByText(/Epigenetic guides:/).waitFor();
+    await page.getByText(/JASPAR TF motifs:/).waitFor();
     await page.getByRole('button', { name: 'Expand', exact: true }).click();
     await page.getByRole('dialog', { name: /LMNA fullscreen GRCh38 gene-locus map/ }).waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
@@ -1459,6 +1466,7 @@ async function inspectLayouts(page, base) {
     await page.getByRole('tab', {name:'Rejuvenation Blueprint', exact:true}).click();
     await page.getByRole('heading', {name:/Constraint-Plasticity Map \(1,060 Aging Genes\)/}).waitFor();
     await page.getByText('Panel Safety Audit', {exact:true}).waitFor();
+    await page.getByText(/Shared aging TF regulators \(JASPAR 2024\):/).waitFor();
     await page.getByRole('button', {name:'Download IDT Oligos (.tsv)', exact:true}).waitFor();
     await page.getByRole('button', {name:/tRNA-sgRNA Array \(\d+ bp \.fasta\)/}).waitFor();
     await page.getByRole('tab', {name:'Somatic & Evolution', exact:true}).click();

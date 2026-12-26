@@ -3,6 +3,7 @@ import { downloadText } from '../lib/download';
 import {
   LIVE_DESIGNER_DEMOS,
   designGuidesLive,
+  epegRnasToFasta,
   guidesToOrderTsv,
   type LiveDesignMode,
 } from '../lib/liveGuideDesigner';
@@ -11,23 +12,25 @@ const MODE_OPTIONS: { id: LiveDesignMode; label: string }[] = [
   { id: 'epigenetic', label: 'Epigenetic / CRISPRi / CRISPRa / CRISPRoff' },
   { id: 'base_abe', label: 'Base edit ABE (A>G / T>C)' },
   { id: 'base_cbe', label: 'Base edit CBE (C>T / G>A)' },
-  { id: 'prime', label: 'Prime edit pegRNA (SpCas9 NGG)' },
+  { id: 'prime', label: 'Prime edit epegRNA + PE3' },
 ];
 
 export default function LiveGuidePanel() {
   const [rawSeq, setRawSeq] = useState(LIVE_DESIGNER_DEMOS[0].sequence);
   const [mode, setMode] = useState<LiveDesignMode>(LIVE_DESIGNER_DEMOS[0].mode);
   const [targetIdx, setTargetIdx] = useState<number>(LIVE_DESIGNER_DEMOS[0].targetIndex1);
+  const [primeEdit, setPrimeEdit] = useState<string>(LIVE_DESIGNER_DEMOS[0].primeEdit);
   const [includeCas12a, setIncludeCas12a] = useState(false);
   const [activeDemoId, setActiveDemoId] = useState<string>(LIVE_DESIGNER_DEMOS[0].id);
   const [copiedRank, setCopiedRank] = useState<number | null>(null);
 
   const result = useMemo(
-    () => designGuidesLive(rawSeq, mode, targetIdx, includeCas12a),
-    [rawSeq, mode, targetIdx, includeCas12a],
+    () => designGuidesLive(rawSeq, mode, targetIdx, includeCas12a, primeEdit),
+    [rawSeq, mode, targetIdx, includeCas12a, primeEdit],
   );
 
   const activeDemo = LIVE_DESIGNER_DEMOS.find((d) => d.id === activeDemoId) ?? null;
+  const hasEpeg = mode === 'prime' && result.guides.some((g) => Boolean(g.peEpegRna));
 
   const loadDemo = (demoId: string) => {
     const demo = LIVE_DESIGNER_DEMOS.find((d) => d.id === demoId);
@@ -36,11 +39,12 @@ export default function LiveGuidePanel() {
     setRawSeq(demo.sequence);
     setMode(demo.mode);
     setTargetIdx(demo.targetIndex1);
+    setPrimeEdit(demo.primeEdit);
   };
 
-  const copyOligos = (rank: number, fwd: string, rev: string) => {
+  const copyOligos = (rank: number, text: string) => {
     if (!navigator.clipboard) return;
-    navigator.clipboard.writeText(`Fwd\t${fwd}\nRev\t${rev}`).then(() => {
+    navigator.clipboard.writeText(text).then(() => {
       setCopiedRank(rank);
       setTimeout(() => setCopiedRank((prev) => (prev === rank ? null : prev)), 1600);
     }).catch(() => {});
@@ -52,7 +56,7 @@ export default function LiveGuidePanel() {
         <div className="enrich-form">
           <div className="field-head">
             <label htmlFor="guide-seq-input">Target DNA sequence (FASTA or raw 26 to 2,000 bp)</label>
-            <span className="an-privacy-note">Instant client-side PAM &amp; oligo computation</span>
+            <span className="an-privacy-note">Client-side PAM, epegRNA &amp; JASPAR 2024 motif scan</span>
           </div>
 
           <div className="an-controls-row">
@@ -70,16 +74,30 @@ export default function LiveGuidePanel() {
             </label>
 
             <label>
-              <span>Target nucleotide (1-based)</span>
+              <span>Target nucleotide</span>
               <input
                 type="number"
                 min={1}
                 max={Math.max(1, result.seq.length)}
                 value={targetIdx}
                 onChange={(e) => setTargetIdx(Math.max(1, Number(e.target.value) || 1))}
-                style={{ width: 96 }}
+                style={{ width: 88 }}
               />
             </label>
+
+            {mode === 'prime' && (
+              <label>
+                <span>Desired edit</span>
+                <input
+                  type="text"
+                  aria-label="Desired prime edit"
+                  value={primeEdit}
+                  onChange={(e) => setPrimeEdit(e.target.value)}
+                  placeholder="C, del:3, ins:GTA"
+                  style={{ width: 120 }}
+                />
+              </label>
+            )}
 
             <label>
               <span>GRCh38 example</span>
@@ -122,16 +140,39 @@ export default function LiveGuidePanel() {
             <span className="an-seq-status">
               Cleaned length: <strong>{result.seq.length} bp</strong>
               {result.seq.length >= targetIdx ? ` | nt ${targetIdx} = ${result.seq[targetIdx - 1]}` : ''}
+              {result.editLabel ? ` (${result.editLabel})` : ''}
             </span>
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={result.guides.length === 0}
-              onClick={() => downloadText('halo-crispr-bsmbi-oligos.tsv', guidesToOrderTsv(result.guides, activeDemoId || 'custom_locus'), 'text/tab-separated-values;charset=utf-8')}
-              style={{ marginLeft: 'auto' }}
-            >
-              Download IDT Oligos (.tsv)
-            </button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginLeft: 'auto' }}>
+              {hasEpeg && (
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  onClick={() =>
+                    downloadText(
+                      'halo-prime-epegrna-pe3.fasta',
+                      epegRnasToFasta(result.guides, activeDemoId || 'custom_locus', result.editLabel),
+                      'text/plain;charset=utf-8',
+                    )
+                  }
+                >
+                  Download epegRNA + PE3 (.fasta)
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={result.guides.length === 0}
+                onClick={() =>
+                  downloadText(
+                    'halo-crispr-bsmbi-oligos.tsv',
+                    guidesToOrderTsv(result.guides, activeDemoId || 'custom_locus'),
+                    'text/tab-separated-values;charset=utf-8',
+                  )
+                }
+              >
+                Download IDT Oligos (.tsv)
+              </button>
+            </div>
           </div>
         </div>
 
@@ -156,9 +197,9 @@ export default function LiveGuidePanel() {
                 <tr>
                   <th>#</th>
                   <th>Spacer (20 nt) &amp; PAM</th>
-                  <th>Mode &amp; Window</th>
+                  <th>Window, epegRNA &amp; JASPAR TF Impact</th>
                   <th>GC / Score</th>
-                  <th>IDT BsmBI Cloning Oligos (5&apos;-&gt;3&apos;)</th>
+                  <th>Cloning Oligos / epegRNA</th>
                 </tr>
               </thead>
               <tbody>
@@ -166,22 +207,24 @@ export default function LiveGuidePanel() {
                   <tr key={`${g.rank}-${g.spacer}-${g.pam}`}>
                     <td><strong>{g.rank}</strong></td>
                     <td>
-                      <code className="an-spacer">
-                        {g.spacer.split('').map((ch, idx) => {
-                          const p1 = idx + 1;
-                          const isT = g.targetPosInSpacer === p1;
-                          const isB = g.bystanderPositions.includes(p1);
-                          return (
-                            <span
-                              key={p1}
-                              className={isT ? 'nt-target' : isB ? 'nt-byst' : undefined}
-                            >
-                              {ch}
-                            </span>
-                          );
-                        })}
-                      </code>{' '}
-                      <code className="an-pam">{g.pam}</code>
+                      <span style={{ whiteSpace: 'nowrap' }}>
+                        <code className="an-spacer">
+                          {g.spacer.split('').map((ch, idx) => {
+                            const p1 = idx + 1;
+                            const isT = g.targetPosInSpacer === p1;
+                            const isB = g.bystanderPositions.includes(p1);
+                            return (
+                              <span
+                                key={p1}
+                                className={isT ? 'nt-target' : isB ? 'nt-byst' : undefined}
+                              >
+                                {ch}
+                              </span>
+                            );
+                          })}
+                        </code>{' '}
+                        <code className="an-pam">{g.pam}</code>
+                      </span>
                       <small>Strand {g.strand}, cut at nt {g.cutIndex1}{g.hasPolyT ? ' (contains TTTT)' : ''}</small>
                     </td>
                     <td>
@@ -190,9 +233,22 @@ export default function LiveGuidePanel() {
                         {g.targetPosInSpacer != null
                           ? `Target nt ${g.targetPosInSpacer}, ${g.bystanders ?? 0} bystander(s)`
                           : g.pePbs13
-                            ? `Nick ${g.peNickDist} bp | PBS13: ${g.pePbs13}`
+                            ? `Nick ${g.peNickDist} bp | PBS13: ${g.pePbs13}${g.peRtt ? ` | RTT (${g.peRtt.length} nt): ${g.peRtt}` : ''}`
                             : `Distance ${g.peNickDist ?? 0} bp from target`}
                       </small>
+                      {g.pe3Nick && (
+                        <small style={{ color: '#166534' }}>
+                          PE3 nick (+{g.pe3Nick.distBp} bp, {g.pe3Nick.strand}): <code>{g.pe3Nick.spacer}</code> [{g.pe3Nick.pam}]
+                        </small>
+                      )}
+                      {g.motifImpacts.length > 0 && (
+                        <small style={{ color: '#4338ca' }}>
+                          JASPAR 2024:{' '}
+                          {g.motifImpacts
+                            .map((m) => `${m.effect === 'blocks' ? 'blocks' : m.effect === 'disrupts' ? 'disrupts' : 'creates'} ${m.tf}`)
+                            .join(', ')}
+                        </small>
+                      )}
                     </td>
                     <td>
                       <strong>{g.score.toFixed(0)}</strong>
@@ -202,14 +258,26 @@ export default function LiveGuidePanel() {
                       <div className="an-oligo-cell">
                         <code>Fwd: {g.oligoBsmbiFwd}</code>
                         <code>Rev: {g.oligoBsmbiRev}</code>
-                        <button
-                          type="button"
-                          className="link-btn"
-                          style={{ fontSize: '.76rem', width: 'fit-content' }}
-                          onClick={() => copyOligos(g.rank, g.oligoBsmbiFwd, g.oligoBsmbiRev)}
-                        >
-                          {copiedRank === g.rank ? 'Copied oligos' : 'Copy Fwd + Rev'}
-                        </button>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
+                          <button
+                            type="button"
+                            className="link-btn"
+                            style={{ fontSize: '.76rem', whiteSpace: 'nowrap' }}
+                            onClick={() => copyOligos(g.rank, `Fwd\t${g.oligoBsmbiFwd}\nRev\t${g.oligoBsmbiRev}`)}
+                          >
+                            {copiedRank === g.rank ? 'Copied' : 'Copy Fwd + Rev'}
+                          </button>
+                          {g.peEpegRna && (
+                            <button
+                              type="button"
+                              className="link-btn"
+                              style={{ fontSize: '.76rem', whiteSpace: 'nowrap' }}
+                              onClick={() => copyOligos(g.rank * 100, g.peEpegRna!)}
+                            >
+                              {copiedRank === g.rank * 100 ? 'Copied epegRNA' : `Copy epegRNA (${g.peEpegRna.length} nt)`}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </td>
                   </tr>

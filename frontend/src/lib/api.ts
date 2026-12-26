@@ -774,6 +774,20 @@ export interface GenomicRegimeProfile {
   score: number;
 }
 
+export interface DnaTfMotifHit {
+  target_id: string;
+  matrix_id: string;
+  tf: string;
+  halo_sym: string;
+  role: string;
+  strand: '+' | '-' | string;
+  rel_bp: number;
+  score: number;
+  seq: string;
+  ov_cpg: boolean;
+  ov_guide: boolean;
+}
+
 export interface GeneDnaLocus {
   transcript_id: string;
   chromosome: string;
@@ -793,6 +807,7 @@ export interface GeneDnaLocus {
   sites: DnaLocusSite[];
   ccres?: DnaRegulatoryCcre[];
   epigenetic_guides?: EpigeneticGuideDesign[];
+  tf_motifs?: DnaTfMotifHit[];
 }
 
 export interface MammalSomaticRateRow {
@@ -951,6 +966,8 @@ export interface GeneProfile {
   mammal_evolution?: MammalLongevityEvolutionProfile | null;
   genomic_regime?: GenomicRegimeProfile | null;
   epigenetic_guide_count?: number;
+  tf_motif_count?: number;
+  top_tf_motifs?: string[];
   layer_count?: number;
 }
 
@@ -1128,6 +1145,9 @@ export interface CrossSourceIndex {
     dna_variants_and_cpgs?: { release: string; license: string; markers: number; clinvar_markers: number; longevity_markers: number; cpg_markers: number; promoter_cpgs: number };
     dna_regulatory_ccres?: { release: string; license: string; elements: number; genes: number; pls_promoters: number; enhancers: number; marker_overlaps: number };
     dna_guide_designs?: { release: string; license: string; variants: number; be_ngg: number; be_ng: number; be_zero_bystander: number; pe_ngg: number };
+    genomic_regimes?: { release: string; license: string; genes: number; safe_editable: number; locked_clonal: number; essential_hub: number; peripheral: number; uncapped_ccres_total: number };
+    dna_epigenetic_guides?: { release: string; license: string; guides: number; genes: number; cpg_guides: number; ccre_guides: number; spcas9_ngg: number };
+    dna_tf_motifs?: { release: string; license: string; hits: number; genes: number; matrices: number; cpg_spanning: number; guide_overlapping: number };
     pan_tissue_somatic_clones?: { release: string; license: string; rows: number; genes: number; tissues: number; multi_tissue_genes: number; positively_selected_genes: number };
     mtdna_genetics?: { release: string; license: string; genes: number; chong_gwas: number; chong_exwas: number; gupta_heteroplasmy: number; lof_increases: number; lof_decreases: number };
     somatic_tissue_mutations?: { release: string; license: string; genes: number; total_mutations: number; recurrent_multi_donor: number };

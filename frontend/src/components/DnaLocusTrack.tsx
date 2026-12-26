@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { DnaLocusSite, DnaRegulatoryCcre, EpigeneticGuideDesign, GeneDnaLocus } from '../lib/api';
+import type {
+  DnaLocusSite,
+  DnaRegulatoryCcre,
+  DnaTfMotifHit,
+  EpigeneticGuideDesign,
+  GeneDnaLocus,
+} from '../lib/api';
+import { entityPath } from '../lib/site';
 
 interface Props {
   symbol: string;
@@ -292,11 +299,21 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   const promoterCpgs = locus.sites.filter((s) => s.type === 'aging_cpg' && s.region === 'promoter_2kb').length;
   const allCcres = locus.ccres ?? [];
   const allEpiGuides = locus.epigenetic_guides ?? [];
+  const allTfMotifs = locus.tf_motifs ?? [];
   const epiByTarget = useMemo(() => {
     const map = new Map<string, EpigeneticGuideDesign>();
     for (const eg of allEpiGuides) map.set(eg.target_id, eg);
     return map;
   }, [allEpiGuides]);
+  const tfByTarget = useMemo(() => {
+    const map = new Map<string, DnaTfMotifHit[]>();
+    for (const hit of allTfMotifs) {
+      const list = map.get(hit.target_id);
+      if (list) list.push(hit);
+      else map.set(hit.target_id, [hit]);
+    }
+    return map;
+  }, [allTfMotifs]);
 
   const activeSite = filteredSites.find((s) => `${s.id}:${s.pos}` === selectedKey) ?? null;
   const activeHref = activeSite ? refHref(activeSite) : null;
@@ -803,6 +820,39 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
     );
   };
 
+  const renderMotifItem = (hits: DnaTfMotifHit[] | undefined, label = 'Bound aging TFs (JASPAR 2024)') => {
+    if (!hits || hits.length === 0) return null;
+    return (
+      <li>
+        <strong>{label}:</strong>{' '}
+        {hits.map((m, idx) => {
+          const flags: string[] = [];
+          if (m.ov_cpg) flags.push('spans CpG');
+          if (m.ov_guide) flags.push('overlaps guide');
+          const tag = flags.length > 0 ? ` (${flags.join(', ')})` : '';
+          return (
+            <span key={`${m.matrix_id}-${m.rel_bp}-${idx}`}>
+              {idx > 0 ? ', ' : ''}
+              {m.halo_sym ? (
+                <a
+                  href={entityPath(`gene:${m.halo_sym.toLowerCase()}`)}
+                  title={`${m.matrix_id} | score ${(m.score * 100).toFixed(0)}% | ${m.seq} (${m.strand})`}
+                >
+                  {m.tf}
+                </a>
+              ) : (
+                <span title={`${m.matrix_id} | score ${(m.score * 100).toFixed(0)}% | ${m.seq} (${m.strand})`}>
+                  {m.tf}
+                </span>
+              )}
+              {tag}
+            </span>
+          );
+        })}
+      </li>
+    );
+  };
+
   const renderEpiGuideCard = (eg: EpigeneticGuideDesign) => (
     <div className="dna-guide-box" aria-label={`Epigenetic guide design for ${eg.target_id}`}>
       <div className="dna-guide-head">
@@ -872,6 +922,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             {selectedCcre.ov.length > 0 && (
               <li><strong>Overlapping HALO markers:</strong> {selectedCcre.ov.join(', ')}</li>
             )}
+            {renderMotifItem(tfByTarget.get(selectedCcre.acc))}
           </ul>
           {ccreGuide && renderEpiGuideCard(ccreGuide)}
         </div>
@@ -941,6 +992,13 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 {activeOverlappingCcre.acc} ({(CCRE_META[activeOverlappingCcre.cls]?.full ?? activeOverlappingCcre.cls)})
               </button>
             </li>
+          )}
+          {renderMotifItem(
+            activeSite.type === 'aging_cpg'
+              ? tfByTarget.get(activeSite.id)
+              : activeOverlappingCcre
+                ? tfByTarget.get(activeOverlappingCcre.acc)
+                : undefined,
           )}
         </ul>
 
@@ -1113,6 +1171,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
             {promoterCpgs > 0 ? ` (${promoterCpgs} promoter)` : ''}
             {allCcres.length > 0 ? <> | <strong>ENCODE cCREs:</strong> {allCcres.length}</> : null}
             {allEpiGuides.length > 0 ? <> | <strong>Epigenetic guides:</strong> {allEpiGuides.length}</> : null}
+            {allTfMotifs.length > 0 ? <> | <strong>JASPAR TF motifs:</strong> {allTfMotifs.length}</> : null}
           </span>
         </div>
 

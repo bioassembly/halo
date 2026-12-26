@@ -75,6 +75,7 @@ CROSS_SOURCE_TABLES = (
     "dna-guide-designs",
     "genomic-regimes",
     "dna-epigenetic-guides",
+    "dna-tf-motifs",
     "mtdna-genetics",
     "somatic-tissue-mutations",
     "pan-tissue-somatic-clones",
@@ -2062,13 +2063,43 @@ def _dna_epigenetic_guides_data() -> tuple[dict[str, list[dict]], list[dict]]:
 
 
 @lru_cache(maxsize=1)
+def _dna_tf_motifs_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load JASPAR 2024 aging TF motifs across GRCh38 aging CpGs & ENCODE cCREs keyed by entrez."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_tf_motifs")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        by_entrez[ent].append({
+            "target_id": (row.get("target_id") or "").strip(),
+            "matrix_id": (row.get("matrix_id") or "").strip(),
+            "tf": (row.get("tf_name") or "").strip(),
+            "halo_sym": (row.get("tf_halo_symbol") or "").strip(),
+            "role": (row.get("tf_role") or "").strip(),
+            "strand": (row.get("strand") or "").strip(),
+            "rel_bp": int(row.get("rel_center_bp") or 0),
+            "score": round(float(row.get("rel_score") or 0.0), 4),
+            "seq": (row.get("matched_seq") or "").strip(),
+            "ov_cpg": row.get("overlaps_cpg") == "1",
+            "ov_guide": row.get("overlaps_guide") == "1",
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
 def dna_loci_index() -> dict[str, dict]:
-    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic guide map."""
+    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic + TF motif map."""
     loci_map, _ = _gene_exon_loci_data()
     sites_map, _ = _dna_variants_and_cpgs_data()
     ccres_map, _ = _dna_regulatory_ccres_data()
     guides_map, _ = _dna_guide_designs_data()
     epi_map, _ = _dna_epigenetic_guides_data()
+    tf_map, _ = _dna_tf_motifs_data()
     out: dict[str, dict] = {}
     type_order = {"clinvar_pathogenic": 0, "longevity_variant": 1, "aging_cpg": 2}
     for ent, loc in loci_map.items():
@@ -2108,6 +2139,7 @@ def dna_loci_index() -> dict[str, dict]:
             "sites": sites,
             "ccres": ccres_map.get(ent, []),
             "epigenetic_guides": epi_map.get(ent, []),
+            "tf_motifs": tf_map.get(ent, []),
         }
     return out
 
@@ -2989,6 +3021,7 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     dna_guides_map, dna_guides_raw = _dna_guide_designs_data()
     genomic_regimes_map, genomic_regimes_raw = _genomic_regimes_data()
     dna_epi_guides_map, dna_epi_guides_raw = _dna_epigenetic_guides_data()
+    dna_tf_motifs_map, dna_tf_motifs_raw = _dna_tf_motifs_data()
     pan_somatic_map, pan_somatic_raw = _pan_tissue_somatic_clones_data()
     mtdna_map, mtdna_raw = _mtdna_genetics_data()
     somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
@@ -3145,6 +3178,18 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
         prof["mammal_evolution"] = mammal_evo_map.get(sym_up)
         prof["genomic_regime"] = genomic_regimes_map.get(entrez)
         prof["epigenetic_guide_count"] = len(dna_epi_guides_map.get(entrez) or [])
+        g_motifs = dna_tf_motifs_map.get(entrez) or []
+        prof["tf_motif_count"] = len(g_motifs)
+        top_tfs: list[str] = []
+        seen_tfs: set[str] = set()
+        for mh in g_motifs:
+            tname = mh["tf"].split("(")[0].strip().upper()
+            if tname and tname not in seen_tfs:
+                seen_tfs.add(tname)
+                top_tfs.append(tname)
+                if len(top_tfs) >= 5:
+                    break
+        prof["top_tf_motifs"] = top_tfs
         prof["layer_count"] = layer_count
 
     return {
@@ -3579,6 +3624,15 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "cpg_guides": sum(1 for r in dna_epi_guides_raw if r["target_kind"] == "aging_cpg"),
                 "ccre_guides": sum(1 for r in dna_epi_guides_raw if r["target_kind"] == "encode_ccre"),
                 "spcas9_ngg": sum(1 for r in dna_epi_guides_raw if r["pam_class"] == "SpCas9_NGG"),
+            },
+            "dna_tf_motifs": {
+                "release": manifest["dna_tf_motifs"]["build"],
+                "license": manifest["dna_tf_motifs"]["license"],
+                "hits": len(dna_tf_motifs_raw),
+                "genes": len(dna_tf_motifs_map),
+                "matrices": len({r["matrix_id"] for r in dna_tf_motifs_raw}),
+                "cpg_spanning": sum(1 for r in dna_tf_motifs_raw if r["overlaps_cpg"] == "1"),
+                "guide_overlapping": sum(1 for r in dna_tf_motifs_raw if r["overlaps_guide"] == "1"),
             },
             "pan_tissue_somatic_clones": {
                 "release": manifest["pan_tissue_somatic_clones"]["build"],
@@ -5576,6 +5630,17 @@ def cross_source_tsv(payload: dict, table: str) -> str:
             "target_center_bp", "modality", "edit_goal", "pam_class", "guide_strand",
             "spacer_20nt", "pam", "cut_pos_bp", "dist_to_target_bp", "gc_pct", "has_poly_t",
             "guide_score", "candidate_guides", "oligo_bsmbi_fwd", "oligo_bsmbi_rev", "annotation",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-tf-motifs":
+        _, raw_rows = _dna_tf_motifs_data()
+        cols = [
+            "entrez", "gene_symbol", "target_id", "target_kind", "element_class", "chromosome",
+            "matrix_id", "tf_name", "tf_halo_symbol", "tf_role", "strand",
+            "motif_start_bp", "motif_end_bp", "rel_center_bp", "rel_score", "ic_bits",
+            "matched_seq", "overlaps_cpg", "overlaps_guide",
         ]
         writer.writerow(cols)
         for r in raw_rows:

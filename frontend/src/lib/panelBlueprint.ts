@@ -20,6 +20,7 @@ export interface PanelAuditResult {
   saspSuppressorGenes: string[];
   closedLoopGenes: string[];
   plateletRiskGenes: { symbol: string; ncpm: number }[];
+  sharedRegulatorTfs: { tf: string; haloSym: string; genes: string[]; role: string }[];
   safetyGrade: 'clean' | 'caution' | 'high_risk';
   epiGuides: { symbol: string; guide: EpigeneticGuideDesign }[];
 }
@@ -57,6 +58,7 @@ export function auditGenomicPanel(
   const closedLoopGenes: string[] = [];
   const plateletRiskGenes: { symbol: string; ncpm: number }[] = [];
   const epiGuides: { symbol: string; guide: EpigeneticGuideDesign }[] = [];
+  const tfGeneMap = new Map<string, { tf: string; haloSym: string; role: string; genes: Set<string> }>();
 
   for (const g of genes) {
     for (const o of g.sc_organs ?? []) organSet.add(o);
@@ -79,7 +81,22 @@ export function auditGenomicPanel(
     for (const eg of loc?.epigenetic_guides ?? []) {
       epiGuides.push({ symbol: g.symbol, guide: eg });
     }
+    for (const mh of loc?.tf_motifs ?? []) {
+      const key = mh.tf.split('(')[0].trim().toUpperCase();
+      if (!key) continue;
+      let rec = tfGeneMap.get(key);
+      if (!rec) {
+        rec = { tf: key, haloSym: mh.halo_sym, role: mh.role, genes: new Set<string>() };
+        tfGeneMap.set(key, rec);
+      }
+      rec.genes.add(g.symbol);
+    }
   }
+
+  const sharedRegulatorTfs = [...tfGeneMap.values()]
+    .map((r) => ({ tf: r.tf, haloSym: r.haloSym, role: r.role, genes: [...r.genes].sort() }))
+    .sort((a, b) => b.genes.length - a.genes.length || a.tf.localeCompare(b.tf))
+    .slice(0, 6);
 
   const hasHardRisk = somaticCollisionGenes.length > 0 || cancerDriverGenes.length > 0 || essentialGenes.length > 0;
   const hasCaution = lowLoeufGenes.length > 0 || saspInducerGenes.length > 0 || closedLoopGenes.length > 0 || plateletRiskGenes.length > 0;
@@ -99,6 +116,7 @@ export function auditGenomicPanel(
     saspSuppressorGenes,
     closedLoopGenes,
     plateletRiskGenes,
+    sharedRegulatorTfs,
     safetyGrade,
     epiGuides,
   };
@@ -164,6 +182,7 @@ export function panelBlueprintMarkdown(audit: PanelAuditResult): string {
     `- **CRISPRi SASP suppressors included:** ${audit.saspSuppressorGenes.join(', ') || 'None'}`,
     `- **Closed causal feedback loops:** ${audit.closedLoopGenes.join(', ') || 'None (0)'}`,
     `- **High platelet baseline (>=100 nCPM):** ${audit.plateletRiskGenes.map((x) => `${x.symbol} (${x.ncpm} nCPM)`).join(', ') || 'None'}`,
+    `- **Shared aging TF regulators (JASPAR 2024):** ${audit.sharedRegulatorTfs.map((x) => `${x.tf} (${x.genes.length}/${audit.genes.length})`).join(', ') || 'None mapped'}`,
     ``,
     `## Sequence-Verified GRCh38 Epigenetic & Cis-Regulatory Guides (${audit.epiGuides.length})`,
     ``,

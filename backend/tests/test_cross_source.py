@@ -158,6 +158,7 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "mammal-longevity-evolution": 146,
         "genomic-regimes": 1060,
         "dna-epigenetic-guides": 1787,
+        "dna-tf-motifs": 10721,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")

@@ -442,6 +442,24 @@ export default function RejuvenationBlueprintPanel({
                       </span>
                     )}
                   </li>
+                  {audit.sharedRegulatorTfs.length > 0 && (
+                    <li>
+                      <strong>Shared aging TF regulators (JASPAR 2024):</strong>{' '}
+                      {audit.sharedRegulatorTfs.map((r, idx) => (
+                        <span key={r.tf}>
+                          {idx > 0 ? ', ' : ''}
+                          {r.haloSym ? (
+                            <a href={entityPath(`gene:${r.haloSym.toLowerCase()}`)} title={`Binds ${r.genes.join(', ')}`}>
+                              {r.tf}
+                            </a>
+                          ) : (
+                            <span title={`Binds ${r.genes.join(', ')}`}>{r.tf}</span>
+                          )}
+                          {` (${r.genes.length}/${audit.genes.length})`}
+                        </span>
+                      ))}
+                    </li>
+                  )}
                 </ul>
               </div>
 

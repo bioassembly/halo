@@ -1027,5 +1027,22 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "selection": "1787 GRCh38 sequence-verified non-cutting epigenetic and cis-regulatory sgRNAs (1787 canonical SpCas9 NGG) targeting 535 aging/mortality CpGs (dCas9-TET1 / CRISPRoff) and 1252 ENCODE V3 promoters/enhancers across the 381 Safe Editable Subspace and 81 pan-organ single-cell drivers, including ready-to-order BsmBI cloning oligos."
+  },
+  "dna_tf_motifs": {
+    "title": "JASPAR 2024 Aging Transcription Factor Binding Motifs across GRCh38 CpGs & ENCODE cCREs",
+    "file": "dna_tf_motifs.tsv",
+    "rows": 10721,
+    "build": "JASPAR2024_CORE_GRCh38",
+    "release_date": "2024-01",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://jaspar2024.elixir.no/download/",
+    "doi": "10.1093/nar/gkad1059",
+    "pmids": [
+      "37962376"
+    ],
+    "citation": "Rauluseviciute et al. (2024), Nucleic Acids Res. 52(D1):D174-D182 (JASPAR 2024 CORE human PFMs, CC BY 4.0) scanned across HALO Ensembl GRCh38 aging CpG and ENCODE V3 cCRE windows.",
+    "sha256": "719d77ee288affbb897c04a1e444e90c4c7bab4fb9375c1ebd46274e65f61d75",
+    "notes": "10,721 high-confidence (rel_score>=0.88, IC>=8.5 bits) GRCh38 TF binding motifs across 1,787/1,787 aging CpGs & ENCODE cCREs (577 HALO genes, 164 JASPAR 2024 matrices); 679 directly span aging CpG dinucleotides and 6,125 overlap HALO sequence-verified epigenetic CRISPR guides."
   }
 }
