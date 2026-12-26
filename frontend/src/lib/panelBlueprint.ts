@@ -32,6 +32,7 @@ export interface PanelAuditResult {
   plateletRiskGenes: { symbol: string; ncpm: number }[];
   sharedRegulatorTfs: { tf: string; haloSym: string; genes: string[]; role: string }[];
   organSpecificEnhancers: { symbol: string; organs: string[]; count: number }[];
+  crispriValidatedEnhancers: { symbol: string; positive: number; bestEffectPct: number | null; cells: string[] }[];
   essentialBystanderGenes: string[];
   targetOrgan: string;
   missingOrganEnhancerGenes: string[];
@@ -121,6 +122,7 @@ export function auditGenomicPanel(
   const epiGuides: { symbol: string; guide: EpigeneticGuideDesign }[] = [];
   const tfGeneMap = new Map<string, { tf: string; haloSym: string; role: string; genes: Set<string> }>();
   const organSpecificEnhancers: { symbol: string; organs: string[]; count: number }[] = [];
+  const crispriValidatedEnhancers: { symbol: string; positive: number; bestEffectPct: number | null; cells: string[] }[] = [];
   const essentialBystanderSet = new Set<string>();
   const missingOrganEnhancerGenes: string[] = [];
   const normOrgan = targetOrgan.trim().toLowerCase();
@@ -206,6 +208,14 @@ export function auditGenomicPanel(
         count: cleanCount,
       });
     }
+    if (g.crispri_enhancer_summary && g.crispri_enhancer_summary.positive > 0) {
+      crispriValidatedEnhancers.push({
+        symbol: g.symbol,
+        positive: g.crispri_enhancer_summary.positive,
+        bestEffectPct: g.crispri_enhancer_summary.best_effect_pct,
+        cells: g.crispri_enhancer_summary.cells,
+      });
+    }
   }
 
   const sharedRegulatorTfs = [...tfGeneMap.values()]
@@ -249,12 +259,90 @@ export function auditGenomicPanel(
     plateletRiskGenes,
     sharedRegulatorTfs,
     organSpecificEnhancers,
+    crispriValidatedEnhancers,
     essentialBystanderGenes: [...essentialBystanderSet].sort(),
     targetOrgan: normOrgan,
     missingOrganEnhancerGenes,
     safetyGrade,
     epiGuides,
   };
+}
+
+/**
+ * Deterministic greedy set-cover optimizer over HALO's Safe Editable Subspace.
+ * Maximizes 6-organ single-cell coverage, wet-lab ENCODE4 CRISPRi enhancer validation,
+ * and rejuvenation priority under zero clonal/essential/SASP-rebound/loop/platelet violations.
+ */
+export function solveOptimalRejuvenationPanel(
+  cross: CrossSourceIndex,
+  loci: Record<string, GeneDnaLocus> | null,
+  targetOrgan = '',
+  maxGenes = 5,
+): string[] {
+  const normOrgan = targetOrgan.trim().toLowerCase();
+  const candidates: GeneProfile[] = [];
+
+  for (const g of Object.values(cross.gene_profiles)) {
+    if (g.genomic_regime?.regime !== 'safe_editable') continue;
+    if ((g.pan_tissue_somatic?.length ?? 0) > 0) continue;
+    if (g.genomic_regime?.is_cancer_driver || g.clinical?.is_essential) continue;
+    if (g.genomic_regime?.in_closed_loop) continue;
+    if ((g.perturbseq?.senmayo_net_suppression ?? 0) < 0) continue;
+    if ((g.single_cell?.cells?.platelets ?? 0) >= 100) continue;
+    if (g.clinical?.gnomad_loeuf != null && g.clinical.gnomad_loeuf < 0.35) continue;
+
+    const loc = loci?.[g.symbol];
+    if (normOrgan) {
+      const hasOrgGuide = (loc?.enhancer_links_3d ?? []).some(
+        (e) => e.spec === 'organ_specific_clean' && e.guide?.organ === normOrgan,
+      );
+      if (!hasOrgGuide) continue;
+    } else {
+      if ((loc?.epigenetic_guides?.length ?? 0) === 0) continue;
+    }
+    candidates.push(g);
+  }
+
+  const chosen: string[] = [];
+  const coveredOrgans = new Set<string>();
+  const remaining = new Set(candidates);
+
+  while (chosen.length < maxGenes && remaining.size > 0) {
+    let best: GeneProfile | null = null;
+    let bestScore = -1e9;
+    for (const g of remaining) {
+      const orgs = g.sc_organs ?? [];
+      let newOrgs = 0;
+      for (const o of orgs) {
+        if (!coveredOrgans.has(o)) newOrgs += 1;
+      }
+      const hasTargetOrgSc = normOrgan && orgs.includes(normOrgan) ? 1 : 0;
+      const hasCrispri = (g.crispri_enhancer_summary?.positive ?? 0) > 0 ? 1 : 0;
+      const suppressesSasp = (g.perturbseq?.senmayo_net_suppression ?? 0) > 0 ? 1 : 0;
+      const hasClean3d = (g.clean_organ_enhancers?.length ?? 0) > 0 ? 1 : 0;
+      const priority = g.genomic_regime?.score ?? 0;
+
+      const score =
+        newOrgs * 28 +
+        hasTargetOrgSc * 14 +
+        hasCrispri * 12 +
+        suppressesSasp * 8 +
+        hasClean3d * 4 +
+        priority * 10 +
+        orgs.length * 1.5;
+
+      if (score > bestScore || (score === bestScore && best && g.symbol < best.symbol)) {
+        bestScore = score;
+        best = g;
+      }
+    }
+    if (!best) break;
+    chosen.push(best.symbol);
+    for (const o of best.sc_organs ?? []) coveredOrgans.add(o);
+    remaining.delete(best);
+  }
+
+  return chosen;
 }
 
 export function panelOligosToTsv(audit: PanelAuditResult): string {
@@ -331,15 +419,25 @@ export function panelBlueprintMarkdown(audit: PanelAuditResult): string {
     `- **High platelet baseline (>=100 nCPM):** ${audit.plateletRiskGenes.map((x) => `${x.symbol} (${x.ncpm} nCPM)`).join(', ') || 'None'}`,
     `- **Shared aging TF regulators (JASPAR 2024):** ${audit.sharedRegulatorTfs.map((x) => `${x.tf} (${x.genes.length}/${audit.genes.length})`).join(', ') || 'None mapped'}`,
     `- **3D organ-specific enhancers (ENCODE4 rE2G):** ${audit.organSpecificEnhancers.map((x) => `${x.symbol} (${x.organs.join(', ')})`).join('; ') || 'None mapped'}`,
+    `- **Wet-lab CRISPRi validated enhancers (ENCODE4):** ${audit.crispriValidatedEnhancers.map((x) => `${x.symbol} (${x.positive} hit${x.positive === 1 ? '' : 's'}${x.bestEffectPct != null ? `, ${x.bestEffectPct}%` : ''})`).join('; ') || 'None in benchmark'}`,
     ``,
     `## Sequence-Verified GRCh38 Epigenetic & Cis-Regulatory Guides (${audit.epiGuides.length})`,
     ``,
-    `| Gene | Target | Modality | Spacer (20 nt) | PAM | Score | BsmBI Forward Oligo (5'->3') |`,
-    `| :--- | :--- | :--- | :--- | :--- | ---: | :--- |`,
-    ...audit.epiGuides.slice(0, 40).map(
-      ({ symbol, guide }) =>
-        `| ${symbol} | ${guide.target_id} (${guide.element_class}) | ${guide.modality} | \`${guide.spacer}\` | \`${guide.pam}\` | ${guide.score} | \`${guide.oligo_fwd}\` |`,
-    ),
+    `| Gene | Target | Modality | Spacer (20 nt) | PAM | Score | BsmBI Forward Oligo (5'->3') | GG Overhangs |`,
+    `| :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |`,
+    ...audit.epiGuides.slice(0, 40).map(({ symbol, guide }) => {
+      const gi = Math.max(0, audit.genes.findIndex((x) => x.symbol === symbol));
+      const oh5 = GOLDEN_GATE_OVERHANGS[gi % (GOLDEN_GATE_OVERHANGS.length - 1)];
+      const oh3 = GOLDEN_GATE_OVERHANGS[(gi % (GOLDEN_GATE_OVERHANGS.length - 1)) + 1];
+      return `| ${symbol} | ${guide.target_id} (${guide.element_class}) | ${guide.modality} | \`${guide.spacer}\` | \`${guide.pam}\` | ${guide.score} | \`${guide.oligo_fwd}\` | \`${oh5}..${oh3}\` |`;
+    }),
+    ``,
+    `## Wet-Lab BsmBI Golden Gate Oligo Annealing & Assembly Protocol`,
+    ``,
+    `1. **Oligo phosphorylation & annealing (per guide):** Mix 1 uL Fwd (100 uM), 1 uL Rev (100 uM), 1 uL 10x T4 DNA Ligase Buffer, 0.5 uL T4 PNK, and 6.5 uL nuclease-free H2O. Incubate 37 C for 30 min, 95 C for 5 min, then ramp down to 25 C at 5 C/min. Dilute annealed duplex 1:200 in H2O.`,
+    `2. **One-pot BsmBI-v2 Golden Gate cloning:** Combine 50 ng BsmBI-linearized sgRNA/Gly-tRNA destination backbone (e.g., lentiGuide-Puro / AAV-hU6-tRNA-sgRNA), 1 uL diluted annealed duplex (or equimolar multiplexed tRNA-sgRNA gBlock tiles using the Potapov 2018 4-nt overhangs above), 1 uL 10x T4 Ligase Buffer, 0.5 uL BsmBI-v2 (NEB), 0.5 uL T4 DNA Ligase, and H2O to 10 uL.`,
+    `3. **Thermal cycling:** 30 cycles of (42 C for 5 min, 16 C for 5 min), followed by 60 C for 5 min and 80 C for 10 min heat inactivation.`,
+    `4. **Delivery & QC:** Verify full-length sgRNA array by Sanger/Nanopore sequencing before packaging into ${audit.deliveryArchitect.capsidRecommendation}.`,
     ``,
     `Generated locally by HALO (https://bioassembly.github.io/halo/).`,
   ];

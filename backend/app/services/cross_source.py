@@ -79,6 +79,8 @@ CROSS_SOURCE_TABLES = (
     "dna-3d-enhancer-links",
     "dna-organ-enhancer-guides",
     "dna-causal-cpg-clocks",
+    "dna-crispri-enhancers",
+    "human-aging-splicing",
     "mtdna-genetics",
     "somatic-tissue-mutations",
     "pan-tissue-somatic-clones",
@@ -2197,8 +2199,67 @@ def _dna_causal_cpg_clocks_data() -> tuple[dict[str, list[dict]], list[dict]]:
 
 
 @lru_cache(maxsize=1)
+def _dna_crispri_enhancers_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load ENCODE4 experimental CRISPRi enhancer-to-gene perturbation ground truth keyed by HALO entrez."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_crispri_enhancers")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        eff_raw = (row.get("effect_size_pct") or "").strip()
+        by_entrez[ent].append({
+            "start": int(row["start_bp"]),
+            "end": int(row["end_bp"]),
+            "cell": (row.get("cell_type") or "").strip(),
+            "ds": (row.get("dataset") or "").strip(),
+            "ref": (row.get("reference") or "").strip(),
+            "eff": round(float(eff_raw), 1) if eff_raw else None,
+            "padj": (row.get("p_adj") or "").strip(),
+            "sig": row.get("significant") == "1",
+            "reg": row.get("regulated") == "1",
+            "dist": int(row["distance_to_tss_bp"]) if (row.get("distance_to_tss_bp") or "").lstrip("-").isdigit() else 0,
+            "re2g": [x for x in (row.get("overlapping_re2g_id") or "").split(";") if x],
+            "ccre": (row.get("overlapping_ccre") or "").strip(),
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
+def _human_aging_splicing_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load GTEx v8 age-altered alternative splicing events (García-Pérez 2023 Cell Genomics) keyed by HALO entrez."""
+    manifest = source_manifest()
+    meta = manifest.get("human_aging_splicing")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        if not ent:
+            continue
+        by_entrez[ent].append({
+            "ev": (row.get("event_id") or "").strip(),
+            "type": (row.get("event_type") or "").strip(),
+            "label": (row.get("event_label") or "").strip(),
+            "start": int(row["start_bp"]) if (row.get("start_bp") or "").isdigit() else 0,
+            "end": int(row["end_bp"]) if (row.get("end_bp") or "").isdigit() else 0,
+            "n_ds": int(row["age_altered_tissues"]) if (row.get("age_altered_tissues") or "").isdigit() else 0,
+            "n_in": int(row["spliced_in_tissues"]) if (row.get("spliced_in_tissues") or "").isdigit() else 0,
+            "n_out": int(row["spliced_out_tissues"]) if (row.get("spliced_out_tissues") or "").isdigit() else 0,
+            "n_as": int(row["tissues_alternatively_spliced"]) if (row.get("tissues_alternatively_spliced") or "").isdigit() else 0,
+            "dir": (row.get("direction_with_age") or "").strip(),
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
 def dna_loci_index() -> dict[str, dict]:
-    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic + TF motif + 3D enhancer map."""
+    """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic + TF motif + 3D enhancer + CRISPRi + splicing map."""
     loci_map, _ = _gene_exon_loci_data()
     sites_map, _ = _dna_variants_and_cpgs_data()
     ccres_map, _ = _dna_regulatory_ccres_data()
@@ -2208,6 +2269,8 @@ def dna_loci_index() -> dict[str, dict]:
     enh3d_map, _ = _dna_3d_enhancer_links_data()
     org_guide_map, _ = _dna_organ_enhancer_guides_data()
     causal_cpg_map, _ = _dna_causal_cpg_clocks_data()
+    crispri_map, _ = _dna_crispri_enhancers_data()
+    splicing_map, _ = _human_aging_splicing_data()
     out: dict[str, dict] = {}
     type_order = {"clinvar_pathogenic": 0, "longevity_variant": 1, "aging_cpg": 2}
     for ent, loc in loci_map.items():
@@ -2255,6 +2318,12 @@ def dna_loci_index() -> dict[str, dict]:
                 for enh in (enh3d_map.get(ent) or [])
             ],
             "causal_cpgs": causal_cpg_map.get(ent, []),
+            "crispri_enhancers": [
+                h for h in (crispri_map.get(ent) or []) if h["reg"] or h["sig"]
+            ] + [
+                h for h in (crispri_map.get(ent) or []) if not (h["reg"] or h["sig"])
+            ][:6],
+            "aging_splicing": splicing_map.get(ent, []),
         }
     return out
 
@@ -3140,6 +3209,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     dna_3d_enh_map, dna_3d_enh_raw = _dna_3d_enhancer_links_data()
     dna_org_enh_guides_map, dna_org_enh_guides_raw = _dna_organ_enhancer_guides_data()
     dna_causal_cpg_map, dna_causal_cpg_raw = _dna_causal_cpg_clocks_data()
+    dna_crispri_map, dna_crispri_raw = _dna_crispri_enhancers_data()
+    aging_splicing_map, aging_splicing_raw = _human_aging_splicing_data()
     pan_somatic_map, pan_somatic_raw = _pan_tissue_somatic_clones_data()
     mtdna_map, mtdna_raw = _mtdna_genetics_data()
     somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
@@ -3327,6 +3398,37 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             if g_ccpg
             else None
         )
+        g_crispri = dna_crispri_map.get(entrez) or []
+        g_crispri_pos = [x for x in g_crispri if x["reg"] or x["sig"]]
+        prof["crispri_enhancer_summary"] = (
+            {
+                "tested": len(g_crispri),
+                "positive": len(g_crispri_pos),
+                "re2g_validated": sum(1 for x in g_crispri_pos if x["re2g"]),
+                "best_effect_pct": min(
+                    (x["eff"] for x in g_crispri_pos if x["eff"] is not None),
+                    key=lambda v: -abs(v),
+                    default=None,
+                ),
+                "cells": sorted({x["cell"] for x in (g_crispri_pos or g_crispri) if x["cell"]})[:4],
+            }
+            if g_crispri
+            else None
+        )
+        g_splice = aging_splicing_map.get(entrez) or []
+        if g_splice:
+            sp_in = sum(x["n_in"] for x in g_splice)
+            sp_out = sum(x["n_out"] for x in g_splice)
+            sp_dir = "spliced_in" if sp_in > 0 and sp_out == 0 else ("spliced_out" if sp_out > 0 and sp_in == 0 else "mixed")
+            prof["aging_splicing_summary"] = {
+                "events": len(g_splice),
+                "max_tissues": max(x["n_ds"] for x in g_splice),
+                "multi_tissue": sum(1 for x in g_splice if x["n_ds"] >= 2),
+                "types": sorted({x["type"] for x in g_splice if x["type"]}),
+                "direction": sp_dir,
+            }
+        else:
+            prof["aging_splicing_summary"] = None
         prof["layer_count"] = layer_count
 
     return {
@@ -3801,6 +3903,25 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "causage_probes": sum(1 for r in dna_causal_cpg_raw if r["causage_coef"]),
                 "halo_genes": len(dna_causal_cpg_map),
                 "damage_guides": sum(1 for r in dna_causal_cpg_raw if r["guide_spacer"]),
+            },
+            "dna_crispri_enhancers": {
+                "release": manifest["dna_crispri_enhancers"]["build"],
+                "license": manifest["dna_crispri_enhancers"]["license"],
+                "perturbations": len(dna_crispri_raw),
+                "genes": len(dna_crispri_map),
+                "positive_enhancers": sum(1 for r in dna_crispri_raw if r["regulated"] == "1" or r["significant"] == "1"),
+                "positive_genes": len({r["entrez"] for r in dna_crispri_raw if r["regulated"] == "1" or r["significant"] == "1"}),
+                "re2g_validated": sum(1 for r in dna_crispri_raw if (r["regulated"] == "1" or r["significant"] == "1") and r["overlapping_re2g_id"]),
+                "cell_types": len({r["cell_type"] for r in dna_crispri_raw if r["cell_type"]}),
+            },
+            "human_aging_splicing": {
+                "release": manifest["human_aging_splicing"]["build"],
+                "license": manifest["human_aging_splicing"]["license"],
+                "events": len(aging_splicing_raw),
+                "genes": len(aging_splicing_map),
+                "multi_tissue": sum(1 for r in aging_splicing_raw if int(r["age_altered_tissues"]) >= 2),
+                "skipped_exons": sum(1 for r in aging_splicing_raw if r["event_type"] == "SE"),
+                "retained_introns": sum(1 for r in aging_splicing_raw if r["event_type"] == "RI"),
             },
             "pan_tissue_somatic_clones": {
                 "release": manifest["pan_tissue_somatic_clones"]["build"],
@@ -5844,6 +5965,29 @@ def cross_source_tsv(payload: dict, table: str) -> str:
             "gene_symbol", "halo_entrez", "halo_symbol", "causal_class",
             "damage_coef", "adapt_coef", "causage_coef", "epigenetic_edit_direction",
             "guide_spacer", "guide_pam", "guide_strand", "oligo_bsmbi_fwd", "oligo_bsmbi_rev",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-crispri-enhancers":
+        _, raw_rows = _dna_crispri_enhancers_data()
+        cols = [
+            "entrez", "gene_symbol", "chromosome", "start_bp", "end_bp",
+            "cell_type", "dataset", "reference", "benchmark_split",
+            "effect_size_pct", "p_adj", "significant", "regulated",
+            "distance_to_tss_bp", "power_at_25pct", "chromatin_category",
+            "overlapping_re2g_id", "overlapping_re2g_organs", "overlapping_ccre",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "human-aging-splicing":
+        _, raw_rows = _human_aging_splicing_data()
+        cols = [
+            "entrez", "gene_symbol", "ensembl_id", "event_id", "event_type", "event_label",
+            "chromosome", "start_bp", "end_bp", "strand",
+            "age_altered_tissues", "spliced_in_tissues", "spliced_out_tissues",
+            "tissues_alternatively_spliced", "direction_with_age",
         ]
         writer.writerow(cols)
         for r in raw_rows:

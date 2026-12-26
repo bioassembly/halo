@@ -213,12 +213,16 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert len(client.table("dna-3d-enhancer-links")) == 6372
     assert len(client.table("dna-organ-enhancer-guides")) == 1457
     assert len(client.table("dna-causal-cpg-clocks")) == 2390
+    assert len(client.table("dna-crispri-enhancers")) == 2038
+    assert len(client.table("human-aging-splicing")) == 434
     assert "genomic_regimes" in client.sources()
     assert "dna_epigenetic_guides" in client.sources()
     assert "dna_tf_motifs" in client.sources()
     assert "dna_3d_enhancer_links" in client.sources()
     assert "dna_organ_enhancer_guides" in client.sources()
     assert "dna_causal_cpg_clocks" in client.sources()
+    assert "dna_crispri_enhancers" in client.sources()
+    assert "human_aging_splicing" in client.sources()
     regimes = [p["genomic_regime"]["regime"] for p in client.cross_source()["gene_profiles"].values()]
     assert regimes.count("safe_editable") == 381
     assert regimes.count("locked_clonal") == 139

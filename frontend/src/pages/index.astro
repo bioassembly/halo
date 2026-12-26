@@ -24,6 +24,12 @@ for (const pathway of diagrams.pathways) {
 ---
 <BaseLayout wide>
   <h1>Aging genes and pathways</h1>
+  <p class="home-quickbar" aria-label="Quick workflows">
+    <span>Quick start:</span>
+    <a href={sitePath('dna/?tab=blueprint')}>Design an organ-selective edit</a>
+    <a href={sitePath('enrich/')}>Score VCF or DamAge CpGs</a>
+    <a href={sitePath('organs/')}>Compare 6-organ single-cell aging</a>
+  </p>
   <div class="home-map">
     <ResearchGraphIsland pathwayCount={pathways.pathways.length} diagramCount={diagrams.pathways.length}
       sourceDiagramCount={Object.keys(figures).length} excerptReactions={excerptReactions} client:load />
@@ -77,6 +83,8 @@ for (const pathway of diagrams.pathways) {
       <li><a href="https://doi.org/10.1093/nar/gkad1059">JASPAR 2024 CORE (Rauluseviciute 2024)</a>: 10,721 high-confidence GRCh38 human aging TF binding motifs across all 1,787 aging CpGs and ENCODE cCREs (164 matrices, 679 CpG-spanning, 6,125 overlapping epigenetic guides) plus live motif disruption scoring</li>
       <li><a href="https://doi.org/10.1101/2023.11.09.563812">ENCODE4 rE2G 3D Enhancer Links &amp; Organ-Selective Guides (Gschwind 2023)</a>: 6,372 GRCh38 3D enhancer-to-gene regulatory loops across 953 aging genes and 7 adult human organs (Brain, Heart, Muscle, Adipose, Skin, Immune, Liver) plus 1,457 sequence-verified SpCas9 NGG guides, IDT BsmBI oligos, and JASPAR 2024 TFs for all clean 1-organ-specific bystander-free enhancers (548 genes)</li>
       <li><a href="https://doi.org/10.1038/s43587-023-00557-0">Ying et al. (2024) Causal Epigenetic Clocks (DamAge / AdaptAge / CausAge)</a>: 2,390 EWMR-validated human CpGs via biolearn (BSD-3-Clause) mapped to GRCh38 via Zhou Lab HM450 (MIT), separating causal damaging methylation (1,089 DamAge, 85 HALO-gene CRISPR guides) from protective adaptive methylation (999 AdaptAge)</li>
+      <li><a href="https://github.com/EngreitzLab/CRISPR_comparison">ENCODE4 Experimental CRISPRi Enhancer Ground Truth (Gschwind 2023/2025)</a>: 2,038 wet-lab CRISPRi enhancer-to-gene perturbations across 238 HALO genes and 5 human cell types (MIT License; 109 significant hits, 36 overlapping ENCODE4 rE2G 3D loops)</li>
+      <li><a href="https://doi.org/10.1016/j.xgen.2022.100244">GTEx v8 Human Aging Alternative Splicing (Garcia-Perez 2023 Cell Genomics)</a>: 434 statistically significant GRCh38 age-altered alternative splicing events (SE, RI, A5, A3, AF, AL, MX) across 262 HALO genes and 46 human tissues (CC BY 4.0)</li>
       <li><a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a>: human gene-condition records</li>
     </ul>
     <p class="source-more"><a href="https://github.com/bioassembly/halo/blob/main/docs/graph-design.md">Graph methods</a></p>
@@ -86,6 +94,13 @@ for (const pathway of diagrams.pathways) {
 </BaseLayout>
 
 <style>
+  .home-quickbar {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px;
+    margin: -6px 0 14px; max-width: none; font-size: .88rem; color: var(--subtle);
+  }
+  .home-quickbar span { font-weight: 600; color: var(--ink); }
+  .home-quickbar a { font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  .home-quickbar a:hover { border-color: var(--link); }
   .map-notes { border-top: 1px solid var(--line); margin: 32px 0 0; padding-top: 22px; max-width: 1120px; }
   .map-notes > h2 { margin: 0 0 10px; }
   .map-notes > p { max-width: 76ch; }

@@ -1091,5 +1091,37 @@
     "citation": "Ying et al. (2024), Nature Aging 4:231-246 (doi:10.1038/s43587-023-00557-0; clock weights via bio-learn/biolearn, New BSD License) mapped to GRCh38 + GENCODE v36 via Zhou Lab InfiniumAnnotationV1 HM450 manifest (doi:10.1093/nar/gkw967, MIT License).",
     "sha256": "65acb44b0a0bbc04f23497af890632e9df8977ffa31fe2e33c2034b37c63cb07",
     "notes": "2,390 unique EWMR causal human epigenetic clock CpGs (DamAge=1,089, AdaptAge=999, CausAge=585); 99 HALO aging genes directly harbored (58 DamAge, 43 AdaptAge) with 85 GRCh38 sequence-verified DamAge CRISPR guides."
+  },
+  "dna_crispri_enhancers": {
+    "title": "ENCODE4 Experimental CRISPRi Enhancer Perturbation Ground Truth (GRCh38)",
+    "file": "dna_crispri_enhancers.tsv",
+    "rows": 2038,
+    "build": "ENCODE4_CRISPR_Comparison_GRCh38",
+    "release_date": "2025-01",
+    "license": "MIT",
+    "license_url": "https://github.com/EngreitzLab/CRISPR_comparison/blob/main/LICENSE",
+    "url": "https://github.com/EngreitzLab/CRISPR_comparison/tree/main/resources/crispr_data",
+    "doi": "10.1101/2023.11.09.563812",
+    "pmids": [],
+    "citation": "Gschwind et al. (2023/2025) / ENCODE4 Consortium CRISPR enhancer-gene benchmark (EngreitzLab/CRISPR_comparison, MIT License; harmonizing Gasperini et al. 2019, Nasser et al. 2021, Schraivogel et al. 2020, Fulco et al. 2019, Morris et al. 2023, and ENCODE4 DC-TAP-seq; ENCODE ENCSR998YDI, doi:10.1101/2023.11.09.563812).",
+    "sha256": "4e9331aadf9c644abe21f5042e3ad6606adef9b94a97761fee179181c91d4136",
+    "notes": "2,038 experimentally CRISPRi-perturbed human enhancer-to-gene pairs across 238 HALO genes and 5 cell types ({'K562': 1498, 'HCT116': 331, 'GM12878': 5, 'WTC11': 201, 'Jurkat': 3}); 109 statistically significant (86 positive regulated) enhancers across 56 HALO genes; 110 overlap HALO ENCODE4 rE2G 3D enhancers (36 wet-lab positive 3D loops)."
+  },
+  "human_aging_splicing": {
+    "title": "GTEx v8 Human Age-Associated Alternative Splicing Events across 46 Tissues (GRCh38)",
+    "file": "human_aging_splicing.tsv",
+    "rows": 434,
+    "build": "GTEx_v8_SUPPA2_GRCh38",
+    "release_date": "2023-02",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://zenodo.org/records/6797627",
+    "doi": "10.1016/j.xgen.2022.100244",
+    "pmids": [
+      "36924903"
+    ],
+    "citation": "García-Pérez et al. (2023), Cell Genomics 3(2):100244 (doi:10.1016/j.xgen.2022.100244, PMID:36924903; GTEx v8 46-tissue SUPPA2 differential splicing with age via Zenodo 10.5281/zenodo.6797627 Data_set_6.rds, CC BY 4.0).",
+    "sha256": "e7265977c7d928c15de4809248a533941ec11fd1bf946927534123c092202afb",
+    "notes": "434 statistically significant (adj.P<0.05) GRCh38 age-altered alternative splicing events across 262 HALO genes in 46 GTEx v8 human tissues (97 multi-tissue >=2; 163 skipped exons, 45 retained introns, types={'AL': 20, 'A3': 52, 'AF': 110, 'SE': 163, 'RI': 45, 'A5': 41, 'MX': 3})."
   }
 }

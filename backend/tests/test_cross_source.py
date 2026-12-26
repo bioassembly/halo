@@ -162,6 +162,8 @@ def test_cross_source_tsv_endpoints_and_pages_snapshot(tmp_path):
         "dna-3d-enhancer-links": 6372,
         "dna-organ-enhancer-guides": 1457,
         "dna-causal-cpg-clocks": 2390,
+        "dna-crispri-enhancers": 2038,
+        "human-aging-splicing": 434,
     }
     for table, count in expected_rows.items():
         resp = client.get(f"/api/v1/export/cross-source/{table}.tsv")

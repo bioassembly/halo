@@ -379,6 +379,28 @@ export default function EntityIsland() {
                     </dd>
                   </div>
                 )}
+                {profile.crispri_enhancer_summary && profile.crispri_enhancer_summary.positive > 0 && (
+                  <div>
+                    <dt>Wet-lab CRISPRi enhancers</dt>
+                    <dd>
+                      {profile.crispri_enhancer_summary.positive} validated (of {profile.crispri_enhancer_summary.tested} tested
+                      {profile.crispri_enhancer_summary.best_effect_pct != null
+                        ? `, best ${profile.crispri_enhancer_summary.best_effect_pct}%`
+                        : ''}
+                      {profile.crispri_enhancer_summary.cells.length > 0
+                        ? ` in ${profile.crispri_enhancer_summary.cells.slice(0, 2).join(', ')}`
+                        : ''})
+                    </dd>
+                  </div>
+                )}
+                {profile.aging_splicing_summary && (
+                  <div>
+                    <dt>Aging splicing (GTEx v8)</dt>
+                    <dd>
+                      {profile.aging_splicing_summary.events} event{profile.aging_splicing_summary.events === 1 ? '' : 's'} ({profile.aging_splicing_summary.types.join(', ')}; up to {profile.aging_splicing_summary.max_tissues} tissue{profile.aging_splicing_summary.max_tissues === 1 ? '' : 's'})
+                    </dd>
+                  </div>
+                )}
                 {profile.dna_arch && (
                   <div>
                     <dt>Coding DNA / AAV fit</dt>

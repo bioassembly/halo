@@ -5,6 +5,7 @@ import {
   designGuidesLive,
   epegRnasToFasta,
   guidesToOrderTsv,
+  ucscBlatHg38Url,
   type LiveDesignMode,
 } from '../lib/liveGuideDesigner';
 
@@ -281,6 +282,11 @@ export default function LiveGuidePanel() {
                             .join(', ')}
                         </small>
                       )}
+                      {g.spliceImpact && (
+                        <small style={{ color: '#b45309', fontWeight: 600 }}>
+                          Splice check: {g.spliceImpact}
+                        </small>
+                      )}
                     </td>
                     <td>
                       <strong>{g.score.toFixed(0)}</strong>
@@ -314,6 +320,15 @@ export default function LiveGuidePanel() {
                               {copiedRank === g.rank * 100 ? 'Copied epegRNA' : `Copy epegRNA (${g.peEpegRna.length} nt)`}
                             </button>
                           )}
+                          <a
+                            href={ucscBlatHg38Url(g.spacer, g.pam)}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ fontSize: '.76rem', whiteSpace: 'nowrap' }}
+                            title="Run whole-genome 3-Gb GRCh38 BLAT alignment on UCSC Genome Browser"
+                          >
+                            Check hg38
+                          </a>
                         </div>
                       </div>
                     </td>

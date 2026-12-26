@@ -43,9 +43,79 @@ export interface LiveGuideCandidate {
   oligoBsmbiFwd: string;
   oligoBsmbiRev: string;
   motifImpacts: MotifHitSummary[];
+  spliceImpact?: string | null;
   seedCollisions?: string[];
   specificityNote?: string;
   specificityClean?: boolean;
+}
+
+export function ucscBlatHg38Url(spacer: string, pam = ''): string {
+  const query = `${spacer}${pam}`.toUpperCase().replace(/[^ACGT]/g, '');
+  return `https://genome.ucsc.edu/cgi-bin/hgBlat?db=hg38&type=DNA&userSeq=${encodeURIComponent(query)}`;
+}
+
+const ALU_SINE_CORES = [
+  'CCTGTAATCCC',
+  'GGATTACAGGC',
+  'CCAGCCTGGG',
+  'CCCAGGCTGG',
+  'CTCAGCCTCC',
+  'GGAGGCTGAG',
+  'TCCCAGCACT',
+  'AGTGCTGGGA',
+];
+
+function detectRepeatRisk(spacer: string): string | null {
+  const s = spacer.toUpperCase();
+  for (const core of ALU_SINE_CORES) {
+    if (s.includes(core)) return 'Alu/SINE repeat core (high hg38 off-target risk)';
+  }
+  if (/([ACGT]{2})\1{3,}/.test(s) && !/(AAAA|CCCC|GGGG|TTTT){2}/.test(s)) {
+    return 'Dinucleotide tandem repeat';
+  }
+  if (/([ACGT]{3})\1{2,}/.test(s)) {
+    return 'Trinucleotide tandem repeat';
+  }
+  return null;
+}
+
+function detectSpliceSiteImpact(wtSeq: string, mutSeq: string, t0: number): string | null {
+  if (wtSeq.length !== mutSeq.length || t0 < 3 || t0 + 5 >= wtSeq.length) return null;
+  // Check 9-mer splice donor consensus [AC]AG|GT[AG]AGT overlapping t0 at the GT dinucleotide
+  const checkDonor = (s: string, pos: number): boolean => {
+    for (const gtStart of [pos - 1, pos]) {
+      if (gtStart < 3 || gtStart + 6 > s.length) continue;
+      if (s.slice(gtStart, gtStart + 2) !== 'GT') continue;
+      let score = 0;
+      if (s[gtStart - 1] === 'G') score += 2;
+      if (s[gtStart - 2] === 'A') score += 1;
+      if (s[gtStart + 2] === 'A' || s[gtStart + 2] === 'G') score += 2;
+      if (s[gtStart + 3] === 'A') score += 1;
+      if (s[gtStart + 4] === 'G') score += 2;
+      if (score >= 5) return true;
+    }
+    return false;
+  };
+  // Check splice acceptor consensus: polypyrimidine tract + [CT]AG|G overlapping t0 at AG
+  const checkAcceptor = (s: string, pos: number): boolean => {
+    for (const agStart of [pos - 1, pos]) {
+      if (agStart < 8 || agStart + 3 > s.length) continue;
+      if (s.slice(agStart, agStart + 2) !== 'AG') continue;
+      const upstream = s.slice(agStart - 8, agStart - 1);
+      const pyCount = (upstream.match(/[CT]/g) || []).length;
+      if (pyCount >= 5 && (s[agStart - 1] === 'C' || s[agStart - 1] === 'T')) return true;
+    }
+    return false;
+  };
+  const wtD = checkDonor(wtSeq, t0);
+  const mutD = checkDonor(mutSeq, t0);
+  if (wtD && !mutD) return 'Disrupts canonical GT splice donor consensus';
+  if (!wtD && mutD) return 'Creates cryptic GT splice donor consensus';
+  const wtA = checkAcceptor(wtSeq, t0);
+  const mutA = checkAcceptor(mutSeq, t0);
+  if (wtA && !mutA) return 'Disrupts canonical AG splice acceptor consensus';
+  if (!wtA && mutA) return 'Creates cryptic AG splice acceptor consensus';
+  return null;
 }
 
 export const LIVE_DESIGNER_DEMOS: {
@@ -256,6 +326,7 @@ export function designGuidesLive(
     const mutSeq = seq.slice(0, t0) + editedBase + seq.slice(t0 + 1);
     editLabel = `${seq[t0]}>${editedBase}`;
     const motifDelta = analyzeEditMotifDelta(seq, mutSeq, t0, t0, t0);
+    const spliceHit = detectSpliceSiteImpact(seq, mutSeq, t0);
 
     const strands: ('+' | '-')[] = [];
     if (wantPlus) strands.push('+');
@@ -313,6 +384,7 @@ export function designGuidesLive(
           oligoBsmbiFwd: oligos.fwd,
           oligoBsmbiRev: oligos.rev,
           motifImpacts: motifDelta,
+          spliceImpact: spliceHit,
         });
       }
     }
@@ -320,6 +392,7 @@ export function designGuidesLive(
     const parsed = parsePrimeEdit(seq, t0, primeEditSpec);
     editLabel = parsed.label;
     const motifDelta = analyzeEditMotifDelta(seq, parsed.mutSeq, t0, parsed.wtEnd0, parsed.mutEnd0);
+    const spliceHit = detectSpliceSiteImpact(seq, parsed.mutSeq, t0);
     const lenDelta = parsed.mutSeq.length - seq.length;
 
     for (let i = 0; i <= seq.length - 23; i++) {
@@ -361,6 +434,7 @@ export function designGuidesLive(
             oligoBsmbiFwd: oligos.fwd,
             oligoBsmbiRev: oligos.rev,
             motifImpacts: motifDelta,
+            spliceImpact: spliceHit,
           });
         }
       }
@@ -401,6 +475,7 @@ export function designGuidesLive(
             oligoBsmbiFwd: oligos.fwd,
             oligoBsmbiRev: oligos.rev,
             motifImpacts: motifDelta,
+            spliceImpact: spliceHit,
           });
         }
       }
@@ -502,11 +577,12 @@ export function designGuidesLive(
     }
   }
 
-  // Enrich every candidate with 12-nt PAM-proximal seed collision, homopolymer, and hairpin audit
+  // Enrich every candidate with 12-nt PAM-proximal seed collision, repeat/Alu, homopolymer, and hairpin audit
   for (const c of cands) {
     const isCas12a = c.cas === 'Cas12a (TTTV)';
     const seed12 = isCas12a ? c.spacer.slice(0, 12) : c.spacer.slice(-12);
     const hits = isCas12a ? [] : (HALO_SHARED_SEEDS[seed12] ?? []);
+    const repeatRisk = detectRepeatRisk(c.spacer);
     const hasHomo = /(AAAA|CCCC|GGGG|TTTT)/.test(c.spacer);
     let hasHairpin = false;
     for (let k = 0; k <= c.spacer.length - 15; k++) {
@@ -516,10 +592,14 @@ export function designGuidesLive(
         break;
       }
     }
-    const pen = (hits.length > 0 ? 5 : 0) + (hasHairpin ? 4 : 0) + (hasHomo ? 3 : 0);
+    const repeatPen = repeatRisk ? (repeatRisk.startsWith('Alu') ? 12 : 8) : 0;
+    const pen = (hits.length > 0 ? 5 : 0) + repeatPen + (hasHairpin ? 4 : 0) + (hasHomo ? 3 : 0);
     c.score = Math.max(10, Math.round((c.score - pen) * 10) / 10);
     c.seedCollisions = hits;
-    if (hits.length > 0) {
+    if (repeatRisk) {
+      c.specificityNote = repeatRisk;
+      c.specificityClean = false;
+    } else if (hits.length > 0) {
       c.specificityNote = `Shared 12-nt seed (${hits.slice(0, 3).join(', ')})`;
       c.specificityClean = false;
     } else if (hasHairpin) {
@@ -547,12 +627,12 @@ export function designGuidesLive(
 export function guidesToOrderTsv(guides: LiveGuideCandidate[], label = 'custom_target'): string {
   const header = [
     'rank', 'target', 'mode', 'cas', 'strand', 'spacer_20nt', 'pam', 'gc_pct', 'score',
-    'oligo_bsmbi_fwd', 'oligo_bsmbi_rev', 'pe_pbs13', 'pe_rtt', 'pe3_nick_spacer', 'jaspar_tf_impact', 'seed_specificity',
+    'oligo_bsmbi_fwd', 'oligo_bsmbi_rev', 'pe_pbs13', 'pe_rtt', 'pe3_nick_spacer', 'jaspar_tf_impact', 'splice_impact', 'seed_specificity',
   ];
   const rows = guides.map((g) => [
     g.rank, label, g.mode, g.cas, g.strand, g.spacer, g.pam, g.gcPct, g.score,
     g.oligoBsmbiFwd, g.oligoBsmbiRev, g.pePbs13 ?? '', g.peRtt ?? '', g.pe3Nick?.spacer ?? '',
-    g.motifImpacts.map((m) => `${m.effect}:${m.tf}`).join(';'), g.specificityNote ?? '',
+    g.motifImpacts.map((m) => `${m.effect}:${m.tf}`).join(';'), g.spliceImpact ?? '', g.specificityNote ?? '',
   ]);
   return [header, ...rows].map((r) => r.join('\t')).join('\n') + '\n';
 }

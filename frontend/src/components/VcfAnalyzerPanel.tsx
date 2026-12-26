@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type CrossSourceIndex, type GeneDnaLocus } from '../lib/api';
 import { REGIME_META, type GenomicRegimeKey } from '../lib/dnaPlanner';
 import { downloadText } from '../lib/download';
+import { ucscBlatHg38Url } from '../lib/liveGuideDesigner';
 import { entityPath, sitePath } from '../lib/site';
 import {
   DEMO_CPG_CITATION,
@@ -287,6 +288,10 @@ export default function VcfAnalyzerPanel() {
                                 >
                                   {copiedKey === rowKey ? 'Copied' : 'Copy'}
                                 </button>
+                                {' | '}
+                                <a href={ucscBlatHg38Url(g.spacer, g.pam)} target="_blank" rel="noreferrer" style={{ fontSize: '.76rem' }}>
+                                  Check hg38
+                                </a>
                               </small>
                             </div>
                           ) : h.epiGuide ? (
@@ -305,6 +310,10 @@ export default function VcfAnalyzerPanel() {
                                 >
                                   {copiedKey === rowKey ? 'Copied oligos' : 'Copy BsmBI oligos'}
                                 </button>
+                                {' | '}
+                                <a href={ucscBlatHg38Url(h.epiGuide.spacer, h.epiGuide.pam)} target="_blank" rel="noreferrer" style={{ fontSize: '.76rem' }}>
+                                  Check hg38
+                                </a>
                               </small>
                             </div>
                           ) : (

@@ -7,14 +7,18 @@ import {
   panelBlueprintMarkdown,
   panelMultiplexArrayFasta,
   panelOligosToTsv,
+  solveOptimalRejuvenationPanel,
 } from '../lib/panelBlueprint';
+import { ucscBlatHg38Url } from '../lib/liveGuideDesigner';
 import { entityPath } from '../lib/site';
 
 interface Props {
   cross: CrossSourceIndex;
   dnaLoci: Record<string, GeneDnaLocus> | null;
   panelSymbols: string[];
+  targetOrgan: string;
   onChangePanel: (next: string[]) => void;
+  onChangeTargetOrgan: (next: string) => void;
   onInspectGene: (symbol: string) => void;
 }
 
@@ -68,13 +72,15 @@ export default function RejuvenationBlueprintPanel({
   cross,
   dnaLoci,
   panelSymbols,
+  targetOrgan,
   onChangePanel,
+  onChangeTargetOrgan,
   onInspectGene,
 }: Props) {
   const [addInput, setAddInput] = useState('');
   const [hovered, setHovered] = useState<ScatterPoint | null>(null);
   const [regimeFocus, setRegimeFocus] = useState<GenomicRegimeKey | 'all'>('all');
-  const [targetOrgan, setTargetOrgan] = useState<string>('');
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const allSymbols = useMemo(
     () => Object.values(cross.gene_profiles).map((p) => p.symbol).sort(),
@@ -140,6 +146,25 @@ export default function RejuvenationBlueprintPanel({
       onChangePanel([...panelSymbols, match]);
       setAddInput('');
     }
+  };
+
+  const handleAutoSolve = () => {
+    const solved = solveOptimalRejuvenationPanel(cross, dnaLoci, targetOrgan, 5);
+    if (solved.length > 0) onChangePanel(solved);
+  };
+
+  const handleCopyShareLink = () => {
+    if (typeof window === 'undefined' || !navigator.clipboard) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', 'blueprint');
+    if (panelSymbols.length > 0) url.searchParams.set('genes', panelSymbols.join(','));
+    else url.searchParams.delete('genes');
+    if (targetOrgan) url.searchParams.set('organ', targetOrgan);
+    else url.searchParams.delete('organ');
+    navigator.clipboard.writeText(url.toString()).then(() => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    }).catch(() => {});
   };
 
   // Scatter layout
@@ -344,7 +369,7 @@ export default function RejuvenationBlueprintPanel({
             <select
               aria-label="Target delivery mode"
               value={targetOrgan}
-              onChange={(e) => setTargetOrgan(e.target.value)}
+              onChange={(e) => onChangeTargetOrgan(e.target.value)}
               className="bp-select"
             >
               {TARGET_ORGANS.map((o) => (
@@ -353,6 +378,14 @@ export default function RejuvenationBlueprintPanel({
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              className="dna-btn dna-btn-primary"
+              onClick={handleAutoSolve}
+              title="Run greedy set-cover optimization across HALO's Safe Editable Subspace for the active delivery mode"
+            >
+              Auto-solve optimal panel
+            </button>
             <select
               aria-label="Load preset panel"
               value=""
@@ -360,7 +393,7 @@ export default function RejuvenationBlueprintPanel({
                 const p = PRESET_PANELS.find((x) => x.id === e.target.value);
                 if (p) {
                   onChangePanel(p.genes);
-                  setTargetOrgan(p.organ ?? '');
+                  onChangeTargetOrgan(p.organ ?? '');
                 }
               }}
               className="bp-select"
@@ -512,6 +545,16 @@ export default function RejuvenationBlueprintPanel({
                       </span>
                     )}
                   </li>
+                  {audit.crispriValidatedEnhancers.length > 0 && (
+                    <li>
+                      <strong>Wet-lab CRISPRi enhancer validation (ENCODE4):</strong>{' '}
+                      <span className="dna-tone-good">
+                        {audit.crispriValidatedEnhancers
+                          .map((x) => `${x.symbol} (${x.positive} hit${x.positive === 1 ? '' : 's'}${x.bestEffectPct != null ? `, ${x.bestEffectPct}% in ${x.cells[0] ?? 'human cells'}` : ''})`)
+                          .join('; ')}
+                      </span>
+                    </li>
+                  )}
                 </ul>
               </div>
 
@@ -554,7 +597,15 @@ export default function RejuvenationBlueprintPanel({
                     className="dna-btn"
                     onClick={() => downloadText('halo-rejuvenation-blueprint.md', panelBlueprintMarkdown(audit), 'text/markdown;charset=utf-8')}
                   >
-                    Blueprint (.md)
+                    Blueprint + Protocol (.md)
+                  </button>
+                  <button
+                    type="button"
+                    className="dna-btn"
+                    onClick={handleCopyShareLink}
+                    title="Copy bookmarkable URL encoding this panel and target organ"
+                  >
+                    {copiedLink ? 'Link copied' : 'Copy share link'}
                   </button>
                 </div>
               </div>
@@ -597,6 +648,16 @@ export default function RejuvenationBlueprintPanel({
                           <td>{guide.modality}</td>
                           <td className="dna-site-mono">
                             {guide.spacer} <strong style={{ color: '#0369a1' }}>{guide.pam}</strong>
+                            <div>
+                              <a
+                                href={ucscBlatHg38Url(guide.spacer, guide.pam)}
+                                target="_blank"
+                                rel="noreferrer"
+                                style={{ fontSize: '.74rem', fontFamily: 'system-ui, sans-serif' }}
+                              >
+                                Check hg38
+                              </a>
+                            </div>
                           </td>
                           <td>{guide.score.toFixed(0)}</td>
                           <td className="dna-site-mono">{guide.oligo_fwd}</td>

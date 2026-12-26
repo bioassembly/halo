@@ -7,6 +7,7 @@ import type {
   EpigeneticGuideDesign,
   GeneDnaLocus,
 } from '../lib/api';
+import { ucscBlatHg38Url } from '../lib/liveGuideDesigner';
 import { entityPath, sitePath } from '../lib/site';
 
 interface Props {
@@ -306,6 +307,9 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   const allTfMotifs = locus.tf_motifs ?? [];
   const allEnhancers3d = locus.enhancer_links_3d ?? [];
   const allCausalCpgs = locus.causal_cpgs ?? [];
+  const allCrispri = locus.crispri_enhancers ?? [];
+  const posCrispri = useMemo(() => allCrispri.filter((h) => h.reg || h.sig), [allCrispri]);
+  const allSplicing = locus.aging_splicing ?? [];
   const damageCpgCount = useMemo(() => allCausalCpgs.filter((c) => c.dam != null).length, [allCausalCpgs]);
   const adaptCpgCount = useMemo(() => allCausalCpgs.filter((c) => c.adapt != null).length, [allCausalCpgs]);
   const cleanOrganEnhCount = useMemo(
@@ -953,6 +957,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
         <span>GC {eg.gc.toFixed(0)}%</span>
         <span>IDT Fwd: <code>{eg.oligo_fwd}</code></span>
         <span>Rev: <code>{eg.oligo_rev}</code></span>
+        <a href={ucscBlatHg38Url(eg.spacer, eg.pam)} target="_blank" rel="noreferrer">Check hg38</a>
       </div>
     </div>
   );
@@ -970,6 +975,12 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
         .map((acc) => epiByTarget.get(acc))
         .find((x): x is EpigeneticGuideDesign => Boolean(x)) ?? null;
       const orgGuide = selectedEnh3d.guide ?? null;
+      const matchedCrispri = allCrispri.filter(
+        (h) =>
+          h.re2g.includes(selectedEnh3d.id) ||
+          (h.start - 250 <= selectedEnh3d.end && selectedEnh3d.start <= h.end + 250),
+      );
+      const posCrispriHit = matchedCrispri.find((h) => h.reg || h.sig) ?? matchedCrispri[0] ?? null;
       return (
         <div className="dna-site-detail">
           <div className="dna-site-detail-head">
@@ -1024,6 +1035,15 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 <strong>Bound aging TFs (JASPAR 2024):</strong> {orgGuide.tfs.join(', ')}
               </li>
             )}
+            {posCrispriHit && (
+              <li>
+                <strong>Wet-lab CRISPRi benchmark (ENCODE4):</strong>{' '}
+                <span style={{ color: posCrispriHit.reg || posCrispriHit.sig ? '#15803d' : '#475569', fontWeight: posCrispriHit.reg || posCrispriHit.sig ? 600 : 400 }}>
+                  {posCrispriHit.reg || posCrispriHit.sig ? 'Validated hit' : 'Tested (non-significant)'}:{' '}
+                  {posCrispriHit.eff != null ? `${posCrispriHit.eff > 0 ? '+' : ''}${posCrispriHit.eff}% expression` : 'measured'} in {posCrispriHit.cell} ({posCrispriHit.ref}{posCrispriHit.padj ? `, p_adj=${posCrispriHit.padj}` : ''})
+                </span>
+              </li>
+            )}
             {matchedCcre && (
               <li>
                 <strong>Overlapping ENCODE cCRE:</strong>{' '}
@@ -1075,6 +1095,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 <span>GC {orgGuide.gc.toFixed(0)}%</span>
                 <span>IDT Fwd: <code>{orgGuide.oligo_fwd}</code></span>
                 <span>Rev: <code>{orgGuide.oligo_rev}</code></span>
+                <a href={ucscBlatHg38Url(orgGuide.spacer, orgGuide.pam)} target="_blank" rel="noreferrer">Check hg38</a>
               </div>
             </div>
           ) : (
@@ -1284,6 +1305,9 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                       Customize in Live Guide
                     </a>
                   )}
+                  <a href={ucscBlatHg38Url(g.spacer, g.pam)} target="_blank" rel="noreferrer">
+                    Check hg38
+                  </a>
                 </div>
               </>
             ) : (
@@ -1425,6 +1449,18 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 {damageCpgCount === 0 && adaptCpgCount === 0 ? `${allCausalCpgs.length} CausAge` : ''}
               </>
             ) : null}
+            {posCrispri.length > 0 ? (
+              <>
+                {' | '}
+                <strong>Wet-lab CRISPRi enhancers:</strong> {posCrispri.length} validated
+              </>
+            ) : null}
+            {allSplicing.length > 0 ? (
+              <>
+                {' | '}
+                <strong>Aging splicing:</strong> {allSplicing.length} event{allSplicing.length === 1 ? '' : 's'}
+              </>
+            ) : null}
           </span>
         </div>
 
@@ -1457,8 +1493,53 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                       >
                         {copiedGuide ? 'Copied' : 'Copy BsmBI oligos'}
                       </button>
+                      {' | '}
+                      <a href={ucscBlatHg38Url(c.spacer, c.pam)} target="_blank" rel="noreferrer">Check hg38</a>
                     </>
                   )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {posCrispri.length > 0 && (
+          <details style={{ marginTop: 10, borderTop: '1px solid #e2e8f0', paddingTop: 8 }}>
+            <summary style={{ cursor: 'pointer', fontSize: '.82rem', fontWeight: 600, color: '#166534' }}>
+              ENCODE4 wet-lab CRISPRi validated enhancers ({posCrispri.length} positive of {allCrispri.length} shown)
+            </summary>
+            <ul className="dna-site-facts" style={{ marginTop: 6 }}>
+              {posCrispri.map((h, i) => (
+                <li key={`${h.start}-${h.end}-${h.cell}-${i}`}>
+                  <strong>chr{locus.chromosome}:{h.start.toLocaleString('en-US')}-{h.end.toLocaleString('en-US')}</strong>{' '}
+                  <span style={{ color: '#15803d', fontWeight: 600 }}>
+                    {h.eff != null ? `${h.eff > 0 ? '+' : ''}${h.eff}% expression` : 'significant'}
+                  </span>
+                  {' | '}{h.cell} ({h.ref}{h.padj ? `, p_adj=${h.padj}` : ''})
+                  {h.re2g.length > 0 ? ` | Matches 3D loop ${h.re2g[0]}` : ''}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {allSplicing.length > 0 && (
+          <details style={{ marginTop: 10, borderTop: '1px solid #e2e8f0', paddingTop: 8 }}>
+            <summary style={{ cursor: 'pointer', fontSize: '.82rem', fontWeight: 600, color: '#334155' }}>
+              GTEx v8 human age-altered alternative splicing ({allSplicing.length} event{allSplicing.length === 1 ? '' : 's'}, Garcia-Perez 2023)
+            </summary>
+            <ul className="dna-site-facts" style={{ marginTop: 6 }}>
+              {allSplicing.slice(0, 8).map((sp) => (
+                <li key={sp.ev}>
+                  <strong>{sp.label} ({sp.type})</strong>{' '}
+                  <span className="dna-site-mono">chr{locus.chromosome}:{sp.start.toLocaleString('en-US')}-{sp.end.toLocaleString('en-US')}</span>
+                  {' | '}
+                  {sp.n_ds} age-altered tissue{sp.n_ds === 1 ? '' : 's'} (of {sp.n_as} alternatively spliced):{' '}
+                  {sp.dir === 'spliced_in_with_age'
+                    ? 'spliced in with age'
+                    : sp.dir === 'spliced_out_with_age'
+                      ? 'spliced out with age'
+                      : `${sp.n_in} spliced in, ${sp.n_out} spliced out`}
                 </li>
               ))}
             </ul>

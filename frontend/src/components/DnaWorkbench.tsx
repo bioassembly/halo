@@ -35,16 +35,40 @@ const MAIN_TABS: { id: MainTab; label: string }[] = [
 
 const PAGE_SIZE = 25;
 
-function readInitialState(): { tab: MainTab; somaticView: SomaticView; gene: string } {
-  if (typeof window === 'undefined') return { tab: 'locus', somaticView: 'clones', gene: 'LMNA' };
+const VALID_TARGET_ORGANS = new Set(['brain', 'heart', 'muscle', 'adipose', 'skin', 'immune', 'liver']);
+
+function readInitialState(): {
+  tab: MainTab;
+  somaticView: SomaticView;
+  gene: string;
+  panelGenes: string[];
+  targetOrgan: string;
+} {
+  const defaultPanel = ['CTSB', 'JUN', 'LGALS3', 'ETS1', 'IGFBP7'];
+  if (typeof window === 'undefined') {
+    return { tab: 'locus', somaticView: 'clones', gene: 'LMNA', panelGenes: defaultPanel, targetOrgan: '' };
+  }
   const params = new URLSearchParams(window.location.search);
   const raw = params.get('tab') || '';
   const gene = (params.get('gene') || 'LMNA').trim().toUpperCase() || 'LMNA';
-  if (raw === 'blueprint') return { tab: 'blueprint', somaticView: 'clones', gene };
-  if (raw === 'somatic' || raw === 'damage') return { tab: 'somatic', somaticView: 'clones', gene };
-  if (raw === 'reset') return { tab: 'somatic', somaticView: 'reset', gene };
-  if (raw === 'nature') return { tab: 'somatic', somaticView: 'mammal', gene };
-  return { tab: 'locus', somaticView: 'clones', gene };
+  const genesRaw = (params.get('genes') || '')
+    .split(/[\s,;]+/)
+    .map((s) => s.trim().toUpperCase())
+    .filter(Boolean)
+    .slice(0, 8);
+  const panelGenes = genesRaw.length > 0 ? [...new Set(genesRaw)] : defaultPanel;
+  const orgRaw = (params.get('organ') || '').trim().toLowerCase();
+  const targetOrgan = VALID_TARGET_ORGANS.has(orgRaw) ? orgRaw : '';
+
+  if (raw === 'blueprint' || genesRaw.length > 0 || targetOrgan) {
+    return { tab: 'blueprint', somaticView: 'clones', gene, panelGenes, targetOrgan };
+  }
+  if (raw === 'somatic' || raw === 'damage') {
+    return { tab: 'somatic', somaticView: 'clones', gene, panelGenes, targetOrgan };
+  }
+  if (raw === 'reset') return { tab: 'somatic', somaticView: 'reset', gene, panelGenes, targetOrgan };
+  if (raw === 'nature') return { tab: 'somatic', somaticView: 'mammal', gene, panelGenes, targetOrgan };
+  return { tab: 'locus', somaticView: 'clones', gene, panelGenes, targetOrgan };
 }
 
 function downloadMarkdown(filename: string, content: string) {
@@ -88,8 +112,9 @@ export default function DnaWorkbench() {
   const [page, setPage] = useState(0);
   const [selectedSymbol, setSelectedSymbol] = useState<string>(initial.gene);
 
-  // Tab 2 shared multiplexed rejuvenation panel
-  const [panelSymbols, setPanelSymbols] = useState<string[]>(['CTSB', 'JUN', 'LGALS3', 'ETS1', 'IGFBP7']);
+  // Tab 2 shared multiplexed rejuvenation panel (synced with URL query params)
+  const [panelSymbols, setPanelSymbols] = useState<string[]>(initial.panelGenes);
+  const [targetOrgan, setTargetOrgan] = useState<string>(initial.targetOrgan);
 
   // Tab 3 views
   const [somaticView, setSomaticView] = useState<SomaticView>(initial.somaticView);
@@ -106,13 +131,35 @@ export default function DnaWorkbench() {
       .catch((e) => setError(String(e)));
   }, []);
 
+  const syncBlueprintUrl = (nextTab: MainTab, nextGenes: string[], nextOrgan: string) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', nextTab);
+    if (nextTab === 'blueprint') {
+      if (nextGenes.length > 0) url.searchParams.set('genes', nextGenes.join(','));
+      else url.searchParams.delete('genes');
+      if (nextOrgan) url.searchParams.set('organ', nextOrgan);
+      else url.searchParams.delete('organ');
+    } else {
+      url.searchParams.delete('genes');
+      url.searchParams.delete('organ');
+    }
+    window.history.replaceState({}, '', url.toString());
+  };
+
   const switchTab = (next: MainTab) => {
     setTab(next);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', next);
-      window.history.replaceState({}, '', url.toString());
-    }
+    syncBlueprintUrl(next, panelSymbols, targetOrgan);
+  };
+
+  const updatePanelSymbols = (next: string[]) => {
+    setPanelSymbols(next);
+    if (tab === 'blueprint') syncBlueprintUrl('blueprint', next, targetOrgan);
+  };
+
+  const updateTargetOrgan = (next: string) => {
+    setTargetOrgan(next);
+    if (tab === 'blueprint') syncBlueprintUrl('blueprint', panelSymbols, next);
   };
 
   const fullPlan = useMemo(() => (cross ? computeDnaPlan(cross, { limit: 1060 }) : null), [cross]);
@@ -523,7 +570,9 @@ export default function DnaWorkbench() {
           cross={cross}
           dnaLoci={dnaLoci}
           panelSymbols={panelSymbols}
-          onChangePanel={setPanelSymbols}
+          targetOrgan={targetOrgan}
+          onChangePanel={updatePanelSymbols}
+          onChangeTargetOrgan={updateTargetOrgan}
           onInspectGene={(sym) => {
             setSelectedSymbol(sym);
             switchTab('locus');

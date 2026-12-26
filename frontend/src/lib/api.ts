@@ -845,6 +845,50 @@ export interface CausalCpgSummary {
   probes: string[];
 }
 
+export interface DnaCrispriEnhancerHit {
+  start: number;
+  end: number;
+  cell: string;
+  ds: string;
+  ref: string;
+  eff: number | null;
+  padj: string;
+  sig: boolean;
+  reg: boolean;
+  dist: number;
+  re2g: string[];
+  ccre: string;
+}
+
+export interface HumanAgingSplicingEvent {
+  ev: string;
+  type: string;
+  label: string;
+  start: number;
+  end: number;
+  n_ds: number;
+  n_in: number;
+  n_out: number;
+  n_as: number;
+  dir: string;
+}
+
+export interface CrispriEnhancerSummary {
+  tested: number;
+  positive: number;
+  re2g_validated: number;
+  best_effect_pct: number | null;
+  cells: string[];
+}
+
+export interface AgingSplicingSummary {
+  events: number;
+  max_tissues: number;
+  multi_tissue: number;
+  types: string[];
+  direction: string;
+}
+
 export interface GeneDnaLocus {
   transcript_id: string;
   chromosome: string;
@@ -867,6 +911,8 @@ export interface GeneDnaLocus {
   tf_motifs?: DnaTfMotifHit[];
   enhancer_links_3d?: Dna3dEnhancerLink[];
   causal_cpgs?: DnaCausalCpgClockSite[];
+  crispri_enhancers?: DnaCrispriEnhancerHit[];
+  aging_splicing?: HumanAgingSplicingEvent[];
 }
 
 export interface MammalSomaticRateRow {
@@ -1030,6 +1076,8 @@ export interface GeneProfile {
   enhancer_3d_count?: number;
   clean_organ_enhancers?: string[];
   causal_cpg_summary?: CausalCpgSummary | null;
+  crispri_enhancer_summary?: CrispriEnhancerSummary | null;
+  aging_splicing_summary?: AgingSplicingSummary | null;
   layer_count?: number;
 }
 
@@ -1213,6 +1261,8 @@ export interface CrossSourceIndex {
     dna_3d_enhancer_links?: { release: string; license: string; links: number; genes: number; organs: number; organ_specific_clean: number; genes_with_clean_organ: number; zero_bystander: number; essential_bystander_flagged: number };
     dna_organ_enhancer_guides?: { release: string; license: string; guides: number; genes: number; spcas9_ngg: number; seed_clean: number; organs: number; mapped_pairs: number };
     dna_causal_cpg_clocks?: { release: string; license: string; probes: number; damage_probes: number; adapt_probes: number; causage_probes: number; halo_genes: number; damage_guides: number };
+    dna_crispri_enhancers?: { release: string; license: string; perturbations: number; genes: number; positive_enhancers: number; positive_genes: number; re2g_validated: number; cell_types: number };
+    human_aging_splicing?: { release: string; license: string; events: number; genes: number; multi_tissue: number; skipped_exons: number; retained_introns: number };
     pan_tissue_somatic_clones?: { release: string; license: string; rows: number; genes: number; tissues: number; multi_tissue_genes: number; positively_selected_genes: number };
     mtdna_genetics?: { release: string; license: string; genes: number; chong_gwas: number; chong_exwas: number; gupta_heteroplasmy: number; lof_increases: number; lof_decreases: number };
     somatic_tissue_mutations?: { release: string; license: string; genes: number; total_mutations: number; recurrent_multi_donor: number };

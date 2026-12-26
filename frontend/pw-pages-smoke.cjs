@@ -1239,6 +1239,7 @@ async function inspectLayouts(page, base) {
     await page.getByRole('button', {name:/Copy epegRNA/}).first().waitFor();
     await page.getByText(/JASPAR 2024:/).first().waitFor();
     await page.getByText(/Clean 12-nt seed/).first().waitFor();
+    await page.getByRole('link', {name:'Check hg38', exact:true}).first().waitFor();
     await page.getByRole('tab', {name:'RNA-seq & Gene List', exact:true}).click();
     await page.getByLabel('Gene symbols, aliases, or NCBI Gene IDs').fill('TP53, CDKN1A, ATM, CHEK2, MDM2, RB1, CDK2, BRCA1, H2AFX, RPA1');
     await page.getByRole('button', {name:'Analyze', exact:true}).click();
@@ -1478,10 +1479,15 @@ async function inspectLayouts(page, base) {
     await page.getByText(/Delivery & capsid architect:/).waitFor();
     await page.getByText(/Shared aging TF regulators \(JASPAR 2024\):/).waitFor();
     await page.getByText(/3D organ-specific enhancers \(ENCODE4 rE2G\):/).waitFor();
+    await page.getByText(/Wet-lab CRISPRi enhancer validation \(ENCODE4\):/).waitFor();
+    await page.getByRole('button', {name:'Auto-solve optimal panel', exact:true}).waitFor();
+    await page.getByRole('button', {name:'Copy share link', exact:true}).waitFor();
     await page.getByRole('button', {name:'Download IDT Oligos (.tsv)', exact:true}).waitFor();
     await page.getByRole('button', {name:/tRNA-sgRNA Array \(\d+ bp \.fasta\)/}).waitFor();
     await page.getByLabel('Load preset panel', {exact:true}).selectOption('heart_selective_3d');
     await page.getByRole('heading', {name:/Sequence-Verified Heart-Selective 3D Enhancer Guides/}).waitFor();
+    await page.getByRole('button', {name:'Auto-solve optimal panel', exact:true}).click();
+    await page.getByText('Clear safety profile', {exact:true}).waitFor();
     await page.getByRole('tab', {name:'Somatic & Evolution', exact:true}).click();
     await page.getByRole('link', {name:'ARID1A', exact:true}).waitFor();
     await page.getByRole('link', {name:'PPM1D', exact:true}).waitFor();
