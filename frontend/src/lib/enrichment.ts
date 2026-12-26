@@ -1128,6 +1128,7 @@ export interface BidirectionalSignatureResult {
   lincs_empirical_compounds: LincsEmpiricalHit[];
   reversing_combinations: BidirectionalComboHit[];
   master_regulators: BidirectionalRegulatorHit[];
+  matched_profiles?: GeneProfile[];
 }
 
 export function computeBidirectionalSignature(
@@ -1620,6 +1621,7 @@ export function computeBidirectionalSignature(
     lincs_empirical_compounds: lincsEmpiricalCompounds.slice(0, 20),
     reversing_combinations: reversingCombinations,
     master_regulators: masterRegulators.slice(0, 20),
+    matched_profiles: [...upEnr.matched_genes, ...downEnr.matched_genes],
   };
 }
 

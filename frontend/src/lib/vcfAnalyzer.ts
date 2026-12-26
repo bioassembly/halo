@@ -2,6 +2,7 @@
  * Browser-local Human Aging VCF & Variant Analyzer (GRCh38).
  * Runs 100% client-side with zero server upload of genomic data.
  */
+import { YING_CAUSAL_CLOCKS, type YingClockProbeTuple } from '../data/yingCausalClocks';
 import type { CrossSourceIndex, DnaGuideDesign, DnaLocusSite, DnaRegulatoryCcre, EpigeneticGuideDesign, GeneDnaLocus, GeneProfile } from './api';
 
 export interface ParsedVariant {
@@ -12,7 +13,31 @@ export interface ParsedVariant {
   alt: string;
   rsid: string;
   cpgId: string;
+  beta: number | null;
   rawId: string;
+}
+
+export interface CausalClockHitInfo {
+  causalClass: 'damage' | 'adapt' | 'causage' | 'mixed';
+  damageCoef: number | null;
+  adaptCoef: number | null;
+  causageCoef: number | null;
+  guidance: string;
+}
+
+export interface CausalClockSummary {
+  damageMatched: number;
+  damageTotal: number;
+  adaptMatched: number;
+  adaptTotal: number;
+  causageMatched: number;
+  causageTotal: number;
+  hasBetaValues: boolean;
+  damageFullYears: number | null;
+  adaptFullYears: number | null;
+  causageFullYears: number | null;
+  damagePartialSum: number | null;
+  adaptPartialSum: number | null;
 }
 
 export interface AnalyzedVariantHit {
@@ -21,12 +46,13 @@ export interface AnalyzedVariantHit {
   geneId: string;
   regime: string;
   regimeLabel: string;
-  matchKind: 'exact_clinvar' | 'exact_longevity' | 'exact_cpg' | 'encode_ccre' | 'coding_exon' | 'gene_locus';
+  matchKind: 'exact_clinvar' | 'exact_longevity' | 'exact_cpg' | 'causal_clock_cpg' | 'encode_ccre' | 'coding_exon' | 'gene_locus';
   regionLabel: string;
   matchedSite: DnaLocusSite | null;
   matchedCcre: DnaRegulatoryCcre | null;
   guide: DnaGuideDesign | null;
   epiGuide: EpigeneticGuideDesign | null;
+  causalClock?: CausalClockHitInfo | null;
   loeuf: number | null;
   scOrgans: string[];
   somaticTissues: string[];
@@ -42,10 +68,13 @@ export interface VcfAnalysisReport {
   clinvarMatches: number;
   longevityMatches: number;
   cpgMatches: number;
+  damageCpgHits: number;
+  adaptCpgHits: number;
   ccreOverlaps: number;
   somaticDriverHits: number;
   safeEditableHits: number;
   guideReadyHits: number;
+  clockSummary: CausalClockSummary | null;
   hits: AnalyzedVariantHit[];
   unmatchedSample: string[];
 }
@@ -69,16 +98,20 @@ chr11\t74006029\trs11235972\tG\tA\t.\tPASS\tNOTE=UCP3_longevity_dELS_clean_CBE`,
 };
 
 export const DEMO_CPG_CITATION = {
-  title: 'Human Aging & Mortality CpG Benchmark Panel (6 Illumina probes)',
+  title: 'Human Aging, Mortality & EWMR Causal (DamAge vs. AdaptAge) CpG Benchmark (10 probes)',
   citation:
-    'GRCh38-lifted human age and all-cause mortality EWAS CpG probes from Generation Scotland N=18,413 (Bernabeu et al., Genome Med. 2023) and pan-tissue epigenetic clock (Horvath, Genome Biol. 2013), paired with HALO Ensembl GRCh38 dCas9-TET1 and CRISPRoff guides.',
-  text: `probe_id\tnote
-cg07491249\tFOXO3_aging_cpg
-cg06836772\tPRKAA2_promoter_clock_cpg
-cg17718488\tLMNA_promoter_aging_cpg
-cg08848814\tIGF1R_aging_cpg
-cg03164379\tSTAT3_aging_cpg
-cg13989999\tBCL2L1_promoter_aging_cpg`,
+    'GRCh38-mapped human CpGs from Generation Scotland N=18,413 (Bernabeu et al., Genome Med. 2023), pan-tissue clock (Horvath, Genome Biol. 2013), and EWMR causal DamAge/AdaptAge clocks (Ying et al., Nature Aging 2024, doi:10.1038/s43587-023-00557-0; biolearn BSD-3-Clause), paired with HALO GRCh38 dCas9-TET1 and CRISPRoff guides.',
+  text: `probe_id\tbeta\tnote
+cg07491249\t0.72\tFOXO3_mortality_ewas_cpg
+cg06836772\t0.64\tPRKAA2_promoter_clock_cpg
+cg17718488\t0.28\tLMNA_promoter_aging_cpg
+cg08848814\t0.69\tIGF1R_aging_cpg
+cg03164379\t0.74\tSTAT3_aging_cpg
+cg13989999\t0.58\tBCL2L1_promoter_aging_cpg
+cg01146808\t0.19\tATG5_Ying_DamAge_causal_hypo
+cg00645579\t0.81\tIRF7_Ying_DamAge_causal_hyper
+cg02131130\t0.55\tATG7_Ying_AdaptAge_protective
+cg03686455\t0.68\tMAD1L1_Ying_AdaptAge_protective`,
 };
 
 function normChrom(raw: string): string {
@@ -93,17 +126,25 @@ export function parseVariantInput(rawText: string): ParsedVariant[] {
     const line = lines[i].trim();
     if (!line || line.startsWith('#')) continue;
 
-    // 0. Illumina CpG probe ID (standalone or first column of an EWAS CSV/TSV)
-    const cpgMatch = line.match(/^(cg\d{8})(?:[\t,\s]+.*)?$/i);
+    // 0. Illumina CpG probe ID (standalone or probe_id + optional methylation beta value 0..1)
+    const cpgMatch = line.match(/^((?:cg\d{8}|ch\.[\w.]+))(?:[\t,\s]+(.*))?$/i);
     if (cpgMatch) {
       const cpgId = cpgMatch[1].toLowerCase();
-      out.push({ lineNo: i + 1, chrom: '', pos: null, ref: '', alt: '', rsid: '', cpgId, rawId: cpgId });
+      let beta: number | null = null;
+      if (cpgMatch[2]) {
+        const firstTok = cpgMatch[2].trim().split(/[\t,\s]+/)[0];
+        if (firstTok && /^-?\d+(?:\.\d+)?$/.test(firstTok)) {
+          const v = Number(firstTok);
+          if (Number.isFinite(v) && v >= 0 && v <= 1) beta = v;
+        }
+      }
+      out.push({ lineNo: i + 1, chrom: '', pos: null, ref: '', alt: '', rsid: '', cpgId, beta, rawId: cpgMatch[1] });
       continue;
     }
 
     // 1. Standalone rsID (e.g. rs429358)
     if (/^rs\d+$/i.test(line)) {
-      out.push({ lineNo: i + 1, chrom: '', pos: null, ref: '', alt: '', rsid: line.toLowerCase(), cpgId: '', rawId: line });
+      out.push({ lineNo: i + 1, chrom: '', pos: null, ref: '', alt: '', rsid: line.toLowerCase(), cpgId: '', beta: null, rawId: line });
       continue;
     }
 
@@ -115,10 +156,10 @@ export function parseVariantInput(rawText: string): ParsedVariant[] {
       const ref = (colonMatch[3] ?? '').toUpperCase();
       const alts = (colonMatch[4] ?? '').toUpperCase().split(',').filter(Boolean);
       if (alts.length === 0) {
-        out.push({ lineNo: i + 1, chrom, pos, ref, alt: '', rsid: '', cpgId: '', rawId: `${chrom}:${pos}` });
+        out.push({ lineNo: i + 1, chrom, pos, ref, alt: '', rsid: '', cpgId: '', beta: null, rawId: `${chrom}:${pos}` });
       } else {
         for (const alt of alts) {
-          out.push({ lineNo: i + 1, chrom, pos, ref, alt, rsid: '', cpgId: '', rawId: `${chrom}:${pos}:${ref}>${alt}` });
+          out.push({ lineNo: i + 1, chrom, pos, ref, alt, rsid: '', cpgId: '', beta: null, rawId: `${chrom}:${pos}:${ref}>${alt}` });
         }
       }
       continue;
@@ -152,6 +193,7 @@ export function parseVariantInput(rawText: string): ParsedVariant[] {
           alt,
           rsid,
           cpgId,
+          beta: null,
           rawId: idCol || (ref && alt ? `${chrom}:${pos}:${ref}>${alt}` : `${chrom}:${pos}`),
         });
       }
@@ -167,16 +209,49 @@ const REGIME_LABELS: Record<string, string> = {
   peripheral: 'Peripheral locus',
 };
 
+let cachedYingMap: Map<string, YingClockProbeTuple> | null = null;
+function getYingClockMap(): Map<string, YingClockProbeTuple> {
+  if (!cachedYingMap) {
+    cachedYingMap = new Map();
+    for (const tup of YING_CAUSAL_CLOCKS.probes) {
+      cachedYingMap.set(tup[0].toLowerCase(), tup);
+    }
+  }
+  return cachedYingMap;
+}
+
+function bsmbiFromSpacer(spacer: string): { fwd: string; rev: string } {
+  const s = spacer.toUpperCase();
+  const comp: Record<string, string> = { A: 'T', C: 'G', G: 'C', T: 'A' };
+  const rc = s.split('').reverse().map((c) => comp[c] ?? 'N').join('');
+  return {
+    fwd: s.startsWith('G') ? `CACC${s}` : `CACCG${s}`,
+    rev: s.startsWith('G') ? `AAAC${rc}` : `AAAC${rc}C`,
+  };
+}
+
 export function analyzeVariantsLocal(
   rawText: string,
   cross: CrossSourceIndex,
   loci: Record<string, GeneDnaLocus>,
 ): VcfAnalysisReport {
   const parsed = parseVariantInput(rawText);
+  const yingMap = getYingClockMap();
   const profBySym = new Map<string, GeneProfile>();
   for (const p of Object.values(cross.gene_profiles)) {
     profBySym.set(p.symbol, p);
   }
+
+  let damMatched = 0;
+  let adaptMatched = 0;
+  let causMatched = 0;
+  let damBetaCount = 0;
+  let adaptBetaCount = 0;
+  let causBetaCount = 0;
+  let damBetaSum = 0;
+  let adaptBetaSum = 0;
+  let causBetaSum = 0;
+  const seenClockProbes = new Set<string>();
 
   // Build fast lookup indices
   const rsidIndex = new Map<string, { sym: string; site: DnaLocusSite }>();
@@ -218,12 +293,99 @@ export function analyzeVariantsLocal(
     let matchKind: AnalyzedVariantHit['matchKind'] = 'gene_locus';
     let regionLabel = 'Gene locus (+-10 kb)';
 
-    // Step 0: exact Illumina CpG probe match
+    // Step 0: exact Illumina CpG probe match (Bernabeu/Horvath + Ying 2024 DamAge/AdaptAge/CausAge)
+    let causalClock: CausalClockHitInfo | null = null;
+    const yingHit = v.cpgId ? yingMap.get(v.cpgId) ?? null : null;
+    if (yingHit) {
+      const [probeId, damC, adaptC, causC, yGene, yHaloSym, yChr, yPos, ySp, yPam] = yingHit;
+      if (!seenClockProbes.has(probeId)) {
+        seenClockProbes.add(probeId);
+        if (damC != null) {
+          damMatched += 1;
+          if (v.beta != null) { damBetaCount += 1; damBetaSum += damC * v.beta; }
+        }
+        if (adaptC != null) {
+          adaptMatched += 1;
+          if (v.beta != null) { adaptBetaCount += 1; adaptBetaSum += adaptC * v.beta; }
+        }
+        if (causC != null) {
+          causMatched += 1;
+          if (v.beta != null) { causBetaCount += 1; causBetaSum += causC * v.beta; }
+        }
+      }
+      const cClass: CausalClockHitInfo['causalClass'] =
+        damC != null && adaptC != null ? 'mixed'
+          : damC != null ? 'damage'
+            : adaptC != null ? 'adapt'
+              : 'causage';
+      const guidance =
+        cClass === 'damage'
+          ? (damC! > 0
+              ? `DamAge (+${damC!.toFixed(2)}): causal hypermethylation damage; dCas9-TET1 demethylation reduces DamAge`
+              : `DamAge (${damC!.toFixed(2)}): causal hypomethylation damage; CRISPRoff / dCas9-DNMT3A re-methylation reduces DamAge`)
+          : cClass === 'adapt'
+            ? `AdaptAge (${adaptC! >= 0 ? '+' : ''}${adaptC!.toFixed(2)}): protective adaptive methylation; caution before reversing`
+            : `CausAge (${causC! >= 0 ? '+' : ''}${causC!.toFixed(2)}): EWMR causal epigenetic clock site`;
+      causalClock = { causalClass: cClass, damageCoef: damC, adaptCoef: adaptC, causageCoef: causC, guidance };
+
+      if (yHaloSym && !matchedSym) {
+        matchedSym = yHaloSym;
+        matchKind = 'causal_clock_cpg';
+        regionLabel = `GRCh38 chr${yChr}:${yPos.toLocaleString('en-US')} (Ying 2024)`;
+        if (ySp && yPam) {
+          const ol = bsmbiFromSpacer(ySp);
+          matchedEpi = {
+            target_id: probeId,
+            target_kind: 'causal_damage_cpg',
+            element_class: 'Ying 2024 DamAge CpG',
+            center_bp: yPos,
+            modality: damC != null && damC > 0 ? 'dCas9-TET1 demethylate' : 'CRISPRoff / dCas9-DNMT3A',
+            goal: 'reverse_damage_cpg',
+            pam_class: yPam.slice(1) === 'GG' ? 'SpCas9_NGG' : 'SpCas9_NG',
+            strand: '+',
+            spacer: ySp,
+            pam: yPam,
+            cut_pos_bp: yPos,
+            dist_bp: 0,
+            gc: 50,
+            poly_t: ySp.includes('TTTT'),
+            score: 85,
+            n_guides: 1,
+            oligo_fwd: ol.fwd,
+            oligo_rev: ol.rev,
+            annotation: guidance,
+          };
+        }
+      } else if (!matchedSym && !cpgIndex.has(v.cpgId)) {
+        // Non-HALO genome-wide Ying 2024 causal clock CpG: still report cleanly!
+        hits.push({
+          input: { ...v, chrom: yChr, pos: yPos },
+          symbol: yGene || probeId,
+          geneId: '',
+          regime: 'peripheral',
+          regimeLabel: 'Genome-wide clock locus',
+          matchKind: 'causal_clock_cpg',
+          regionLabel: `GRCh38 chr${yChr}:${yPos.toLocaleString('en-US')} (Ying 2024)`,
+          matchedSite: null,
+          matchedCcre: null,
+          guide: null,
+          epiGuide: null,
+          causalClock,
+          loeuf: null,
+          scOrgans: [],
+          somaticTissues: [],
+          saspRisk: 'Not tested',
+          summary: guidance,
+        });
+        continue;
+      }
+    }
+
     if (v.cpgId && cpgIndex.has(v.cpgId)) {
       const hit = cpgIndex.get(v.cpgId)!;
       matchedSym = hit.sym;
       matchedSite = hit.site;
-      matchedEpi = hit.epi;
+      matchedEpi = hit.epi ?? matchedEpi;
     }
 
     // Step 1: exact rsID match
@@ -309,6 +471,9 @@ export function analyzeVariantsLocal(
       saspNet == null ? 'Not tested' : saspNet > 0 ? 'Suppresses SASP' : saspNet < 0 ? 'Induces SASP rebound' : 'Neutral';
 
     const notes: string[] = [];
+    if (causalClock) {
+      notes.push(causalClock.guidance);
+    }
     if (matchedSite) {
       notes.push(`${matchedSite.label}${matchedSite.detail ? ': ' + matchedSite.detail : ''}`);
     }
@@ -334,6 +499,7 @@ export function analyzeVariantsLocal(
       matchedCcre,
       guide: matchedSite?.guide ?? null,
       epiGuide: matchedEpi,
+      causalClock,
       loeuf,
       scOrgans,
       somaticTissues,
@@ -346,11 +512,30 @@ export function analyzeVariantsLocal(
     exact_clinvar: 0,
     exact_longevity: 1,
     exact_cpg: 2,
+    causal_clock_cpg: 2,
     encode_ccre: 3,
     coding_exon: 4,
     gene_locus: 5,
   };
   hits.sort((a, b) => orderRank[a.matchKind] - orderRank[b.matchKind] || a.symbol.localeCompare(b.symbol));
+
+  const hasAnyClock = damMatched > 0 || adaptMatched > 0 || causMatched > 0;
+  const clockSummary: CausalClockSummary | null = hasAnyClock
+    ? {
+        damageMatched: damMatched,
+        damageTotal: 1089,
+        adaptMatched: adaptMatched,
+        adaptTotal: 999,
+        causageMatched: causMatched,
+        causageTotal: 585,
+        hasBetaValues: damBetaCount > 0 || adaptBetaCount > 0 || causBetaCount > 0,
+        damageFullYears: damBetaCount >= 870 ? Math.round((YING_CAUSAL_CLOCKS.intercepts.damage + damBetaSum) * 10) / 10 : null,
+        adaptFullYears: adaptBetaCount >= 800 ? Math.round((YING_CAUSAL_CLOCKS.intercepts.adapt + adaptBetaSum) * 10) / 10 : null,
+        causageFullYears: causBetaCount >= 460 ? Math.round((YING_CAUSAL_CLOCKS.intercepts.causage + causBetaSum) * 10) / 10 : null,
+        damagePartialSum: damBetaCount > 0 ? Math.round(damBetaSum * 100) / 100 : null,
+        adaptPartialSum: adaptBetaCount > 0 ? Math.round(adaptBetaSum * 100) / 100 : null,
+      }
+    : null;
 
   return {
     totalParsed: parsed.length,
@@ -359,11 +544,14 @@ export function analyzeVariantsLocal(
     uniqueGenes: new Set(hits.map((h) => h.symbol)).size,
     clinvarMatches: hits.filter((h) => h.matchKind === 'exact_clinvar').length,
     longevityMatches: hits.filter((h) => h.matchKind === 'exact_longevity').length,
-    cpgMatches: hits.filter((h) => h.matchKind === 'exact_cpg').length,
+    cpgMatches: hits.filter((h) => h.matchKind === 'exact_cpg' || h.matchKind === 'causal_clock_cpg').length,
+    damageCpgHits: hits.filter((h) => h.causalClock?.causalClass === 'damage').length,
+    adaptCpgHits: hits.filter((h) => h.causalClock?.causalClass === 'adapt').length,
     ccreOverlaps: hits.filter((h) => h.matchedCcre != null).length,
     somaticDriverHits: hits.filter((h) => h.somaticTissues.length > 0).length,
     safeEditableHits: hits.filter((h) => h.regime === 'safe_editable').length,
     guideReadyHits: hits.filter((h) => Boolean((h.guide && h.guide.spacer) || h.epiGuide)).length,
+    clockSummary,
     hits,
     unmatchedSample,
   };

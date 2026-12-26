@@ -677,6 +677,13 @@ export default function GeneEnrichWorkbench() {
           const saferDrug = clinDrugs.find(c => c.safety_risk !== 'high');
           const topDrug = clinDrugs[0] ?? result.repurposing_compounds[0];
           const topReg = result.upstream_regulators[0];
+          const safeEditable = result.matched_genes.filter(g => g.genomic_regime?.regime === 'safe_editable');
+          const lockedClonal = result.matched_genes.filter(g => g.genomic_regime?.regime === 'locked_clonal');
+          const withClean3d = safeEditable.filter(g => (g.clean_organ_enhancers?.length ?? 0) > 0);
+          const damageCpgGenes = result.matched_genes.filter(g => (g.causal_cpg_summary?.damage_count ?? 0) > 0);
+          const wave44 = result.matched_genes.filter(g => g.aging_wave?.crest_44).length;
+          const wave60 = result.matched_genes.filter(g => g.aging_wave?.crest_60).length;
+          const centYouth = result.matched_genes.filter(g => g.centenarian_proteome?.centenarian_class === 'youth_preserved');
           return (
             <section className="enrich-takeaways" aria-label="Key findings">
               <h2>Key findings</h2>
@@ -694,6 +701,30 @@ export default function GeneEnrichWorkbench() {
                     : '; no Reactome hallmark crossed FDR < 0.05'}
                   .
                 </li>
+                <li>
+                  <strong>Genomic editability &amp; 3D enhancers:</strong>{' '}
+                  {safeEditable.length} Safe Editable Subspace, {lockedClonal.length} Locked Clonal driver{lockedClonal.length === 1 ? '' : 's'}
+                  {withClean3d.length > 0 && (
+                    <>
+                      ; single-organ bystander-free 3D enhancers:{' '}
+                      {withClean3d.slice(0, 4).map((g, i) => (
+                        <span key={g.id}>
+                          {i > 0 ? ', ' : ''}
+                          <a href={sitePath(`dna/?gene=${encodeURIComponent(g.symbol)}`)}>{g.symbol}</a>
+                          {` (${g.clean_organ_enhancers!.slice(0, 2).join('/')})`}
+                        </span>
+                      ))}
+                    </>
+                  )}
+                  {damageCpgGenes.length > 0 ? `; Ying 2024 DamAge causal CpGs in ${damageCpgGenes.slice(0, 3).map(g => g.symbol).join(', ')}` : ''}.
+                </li>
+                {(wave44 > 0 || wave60 > 0 || centYouth.length > 0) && (
+                  <li>
+                    <strong>Human aging waves &amp; centenarians:</strong>{' '}
+                    Age ~44 crest: {wave44}, Age ~60 crest: {wave60} (Shen 2024)
+                    {centYouth.length > 0 ? `; SWISS100 centenarian youth-preserved: ${centYouth.slice(0, 4).map(g => g.symbol).join(', ')}` : ''}.
+                  </li>
+                )}
                 {result.senmayo_benchmark.total_matched > 0 && (
                   <li>
                     <strong>SenMayo SASP benchmark:</strong> {result.senmayo_benchmark.total_matched} of {result.senmayo_benchmark.panel_size} human SASP genes matched ({result.senmayo_benchmark.atlas_matched.length} inside HALO&apos;s aging atlas).
@@ -1141,6 +1172,38 @@ export default function GeneEnrichWorkbench() {
                   {topReg.symbol} ({topReg.role === 'signature_driver' ? 'signature driver; test inhibiting' : 'signature repressor; test activating'}, net {topReg.net_alignment}).
                 </li>
               )}
+              {(() => {
+                const allSigGenes = sigResult.matched_profiles ?? [];
+                const safeSig = allSigGenes.filter(g => g.genomic_regime?.regime === 'safe_editable');
+                const with3d = safeSig.filter(g => (g.clean_organ_enhancers?.length ?? 0) > 0);
+                const w44 = allSigGenes.filter(g => g.aging_wave?.crest_44).length;
+                const w60 = allSigGenes.filter(g => g.aging_wave?.crest_60).length;
+                const organCounts: Record<string, number> = {};
+                for (const g of allSigGenes) {
+                  for (const o of g.sc_organs ?? []) organCounts[o] = (organCounts[o] ?? 0) + 1;
+                }
+                const topOrgans = Object.entries(organCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+                return (
+                  <li>
+                    <strong>Genomic &amp; multi-organ aging profile:</strong>{' '}
+                    {safeSig.length} Safe Editable targets
+                    {with3d.length > 0 && (
+                      <>
+                        {' '}(1-organ 3D enhancers:{' '}
+                        {with3d.slice(0, 3).map((g, i) => (
+                          <span key={g.id}>
+                            {i > 0 ? ', ' : ''}
+                            <a href={sitePath(`dna/?gene=${encodeURIComponent(g.symbol)}`)}>{g.symbol}</a>
+                          </span>
+                        ))}
+                        )
+                      </>
+                    )}
+                    {topOrgans.length > 0 ? `; top 6-organ single-cell stress: ${topOrgans.map(([o, n]) => `${o} (${n})`).join(', ')}` : ''}
+                    {(w44 > 0 || w60 > 0) ? `; Shen 2024 waves: Age ~44 (${w44}), Age ~60 (${w60})` : ''}.
+                  </li>
+                );
+              })()}
             </ul>
           </section>
         );

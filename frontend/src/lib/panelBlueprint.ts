@@ -6,11 +6,21 @@
  */
 import type { CrossSourceIndex, EpigeneticGuideDesign, GeneDnaLocus, GeneProfile } from './api';
 
+export interface DeliveryArchitectPlan {
+  vectorLabel: string;
+  capsidRecommendation: string;
+  citation: string;
+  cassetteItrBp: number;
+  aavRemainingBp: number;
+  fitsSingleAavArray: boolean;
+}
+
 export interface PanelAuditResult {
   genes: GeneProfile[];
   totalCdsBp: number;
   deliveryVerdict: 'single_aav_coding' | 'dual_aav_or_mrna' | 'multiplex_sgrna_aav';
   deliverySummary: string;
+  deliveryArchitect: DeliveryArchitectPlan;
   coveredOrgans: string[];
   somaticCollisionGenes: string[];
   cancerDriverGenes: string[];
@@ -23,14 +33,63 @@ export interface PanelAuditResult {
   sharedRegulatorTfs: { tf: string; haloSym: string; genes: string[]; role: string }[];
   organSpecificEnhancers: { symbol: string; organs: string[]; count: number }[];
   essentialBystanderGenes: string[];
+  targetOrgan: string;
+  missingOrganEnhancerGenes: string[];
   safetyGrade: 'clean' | 'caution' | 'high_risk';
   epiGuides: { symbol: string; guide: EpigeneticGuideDesign }[];
 }
+
+// High-fidelity 4-nt Golden Gate assembly overhangs (Potapov et al., ACS Synth. Biol. 2018)
+const GOLDEN_GATE_OVERHANGS = ['GGAG', 'TACT', 'AATG', 'GCTT', 'CGCT', 'TGCC', 'ACTA', 'CGAA', 'AGCA'];
+
+const ORGAN_VECTOR_TROPISM: Record<string, { vector: string; capsids: string; citation: string }> = {
+  brain: {
+    vector: 'BBB-crossing AAV or intrathecal AAV9',
+    capsids: 'AAV-CAP-B10 / AAV9 / AAV-BI30 (CNS-enriched, liver de-targeted)',
+    citation: 'Goertsen et al., Nat. Neurosci. 2022',
+  },
+  heart: {
+    vector: 'Cardiotropic AAV',
+    capsids: 'MyoAAV-2A / AAV9 (cTnT promoter for cardiomyocyte restriction)',
+    citation: 'Tabebordbar et al., Cell 2021',
+  },
+  muscle: {
+    vector: 'Myotropic AAV',
+    capsids: 'MyoAAV-4A / AAVMYO (MHCK7 promoter, liver de-targeted)',
+    citation: 'Tabebordbar et al., Cell 2021; Weinmann et al., Nat. Commun. 2020',
+  },
+  liver: {
+    vector: 'Transient LNP-mRNA (hit-and-run CRISPRoff) or AAV8',
+    capsids: 'Ionizable LNP-mRNA (transient, non-integrating) or AAV8 / AAV-LK03',
+    citation: 'Musunuru et al., Nature 2021; Nunez et al., Cell 2021',
+  },
+  immune: {
+    vector: 'Ex vivo RNP or targeted LNP-mRNA',
+    capsids: 'CD3/CD4-targeted LNP-mRNA or ex vivo electroporation (avoids AAV episome dilution in dividing cells)',
+    citation: 'Billingsley et al., Nano Lett. 2020',
+  },
+  adipose: {
+    vector: 'Adipose-tropic AAV',
+    capsids: 'AAV-Rec2 / AAV8 (Adipoq promoter for white adipose restriction)',
+    citation: 'Huang et al., Mol. Ther. 2018',
+  },
+  skin: {
+    vector: 'Localized topical LNP-mRNA or AAV2/DJ',
+    capsids: 'Intradermal LNP-mRNA or AAV-DJ (localized dermal fibroblast delivery)',
+    citation: 'Nunez et al., Cell 2021',
+  },
+  '': {
+    vector: 'Single-AAV multiplexed Gly-tRNA-sgRNA array or LNP-mRNA CRISPRoff',
+    capsids: 'AAV9 / LNP-mRNA co-delivered with split-intein dCas9-KRAB/TET1 or transient CRISPRoff mRNA',
+    citation: 'Xie et al., PNAS 2015; Nunez et al., Cell 2021',
+  },
+};
 
 export function auditGenomicPanel(
   symbols: string[],
   cross: CrossSourceIndex,
   loci: Record<string, GeneDnaLocus> | null,
+  targetOrgan = '',
 ): PanelAuditResult {
   const profBySym = new Map<string, GeneProfile>();
   for (const p of Object.values(cross.gene_profiles)) {
@@ -63,6 +122,8 @@ export function auditGenomicPanel(
   const tfGeneMap = new Map<string, { tf: string; haloSym: string; role: string; genes: Set<string> }>();
   const organSpecificEnhancers: { symbol: string; organs: string[]; count: number }[] = [];
   const essentialBystanderSet = new Set<string>();
+  const missingOrganEnhancerGenes: string[] = [];
+  const normOrgan = targetOrgan.trim().toLowerCase();
 
   for (const g of genes) {
     for (const o of g.sc_organs ?? []) organSet.add(o);
@@ -82,8 +143,42 @@ export function auditGenomicPanel(
     }
 
     const loc = loci?.[g.symbol];
-    for (const eg of loc?.epigenetic_guides ?? []) {
-      epiGuides.push({ symbol: g.symbol, guide: eg });
+    if (normOrgan) {
+      let matchedOrgGuides = 0;
+      for (const enh of loc?.enhancer_links_3d ?? []) {
+        if (enh.spec === 'organ_specific_clean' && enh.guide && enh.guide.organ === normOrgan) {
+          matchedOrgGuides += 1;
+          epiGuides.push({
+            symbol: g.symbol,
+            guide: {
+              target_id: enh.id,
+              target_kind: 'organ_3d_enhancer',
+              element_class: `${normOrgan}-only 3D enhancer (rE2G ${enh.score.toFixed(2)})`,
+              center_bp: Math.round((enh.start + enh.end) / 2),
+              modality: `${normOrgan[0].toUpperCase()}${normOrgan.slice(1)}-selective CRISPRi/a/off`,
+              goal: `organ_selective_${normOrgan}`,
+              pam_class: enh.guide.pam_class,
+              strand: enh.guide.strand,
+              spacer: enh.guide.spacer,
+              pam: enh.guide.pam,
+              cut_pos_bp: enh.guide.cut_bp,
+              dist_bp: enh.dist_tss,
+              gc: enh.guide.gc,
+              poly_t: enh.guide.poly_t,
+              score: enh.guide.score,
+              n_guides: enh.guide.n_guides,
+              oligo_fwd: enh.guide.oligo_fwd,
+              oligo_rev: enh.guide.oligo_rev,
+              annotation: enh.guide.tfs.join(', '),
+            },
+          });
+        }
+      }
+      if (matchedOrgGuides === 0) missingOrganEnhancerGenes.push(g.symbol);
+    } else {
+      for (const eg of loc?.epigenetic_guides ?? []) {
+        epiGuides.push({ symbol: g.symbol, guide: eg });
+      }
     }
     for (const mh of loc?.tf_motifs ?? []) {
       const key = mh.tf.split('(')[0].trim().toUpperCase();
@@ -122,11 +217,27 @@ export function auditGenomicPanel(
   const hasCaution = lowLoeufGenes.length > 0 || saspInducerGenes.length > 0 || closedLoopGenes.length > 0 || plateletRiskGenes.length > 0;
   const safetyGrade: PanelAuditResult['safetyGrade'] = hasHardRisk ? 'high_risk' : hasCaution ? 'caution' : 'clean';
 
+  const uniqueGuideGenes = new Set(epiGuides.map((x) => x.symbol)).size;
+  const nArrayGuides = Math.max(1, uniqueGuideGenes || genes.length);
+  // ITRs (290 bp) + hU6 promoter (250 bp) + N x (77 bp Gly-tRNA + 20 bp spacer + 86 bp scaffold) + polyT (7 bp)
+  const cassetteItrBp = 290 + 250 + nArrayGuides * 183 + 7;
+  const aavRemainingBp = Math.max(0, 4700 - cassetteItrBp);
+  const trop = ORGAN_VECTOR_TROPISM[normOrgan] ?? ORGAN_VECTOR_TROPISM[''];
+  const deliveryArchitect: DeliveryArchitectPlan = {
+    vectorLabel: trop.vector,
+    capsidRecommendation: trop.capsids,
+    citation: trop.citation,
+    cassetteItrBp,
+    aavRemainingBp,
+    fitsSingleAavArray: cassetteItrBp <= 4700,
+  };
+
   return {
     genes,
     totalCdsBp,
     deliveryVerdict,
     deliverySummary,
+    deliveryArchitect,
     coveredOrgans: [...organSet].sort(),
     somaticCollisionGenes,
     cancerDriverGenes,
@@ -139,6 +250,8 @@ export function auditGenomicPanel(
     sharedRegulatorTfs,
     organSpecificEnhancers,
     essentialBystanderGenes: [...essentialBystanderSet].sort(),
+    targetOrgan: normOrgan,
+    missingOrganEnhancerGenes,
     safetyGrade,
     epiGuides,
   };
@@ -148,11 +261,20 @@ export function panelOligosToTsv(audit: PanelAuditResult): string {
   const header = [
     'gene', 'target_id', 'target_kind', 'element_class', 'modality', 'pam_class',
     'strand', 'spacer_20nt', 'pam', 'dist_bp', 'gc_pct', 'score', 'oligo_bsmbi_fwd', 'oligo_bsmbi_rev',
+    'golden_gate_5p_overhang', 'golden_gate_3p_overhang',
   ];
-  const rows = audit.epiGuides.map(({ symbol, guide }) => [
-    symbol, guide.target_id, guide.target_kind, guide.element_class, guide.modality, guide.pam_class,
-    guide.strand, guide.spacer, guide.pam, guide.dist_bp, guide.gc, guide.score, guide.oligo_fwd, guide.oligo_rev,
-  ]);
+  const geneIndexMap = new Map<string, number>();
+  audit.genes.forEach((g, idx) => geneIndexMap.set(g.symbol, idx));
+  const rows = audit.epiGuides.map(({ symbol, guide }) => {
+    const gi = geneIndexMap.get(symbol) ?? 0;
+    const oh5 = GOLDEN_GATE_OVERHANGS[gi % (GOLDEN_GATE_OVERHANGS.length - 1)];
+    const oh3 = GOLDEN_GATE_OVERHANGS[(gi % (GOLDEN_GATE_OVERHANGS.length - 1)) + 1];
+    return [
+      symbol, guide.target_id, guide.target_kind, guide.element_class, guide.modality, guide.pam_class,
+      guide.strand, guide.spacer, guide.pam, guide.dist_bp, guide.gc, guide.score, guide.oligo_fwd, guide.oligo_rev,
+      oh5, oh3,
+    ];
+  });
   return [header, ...rows].map((r) => r.join('\t')).join('\n') + '\n';
 }
 
@@ -195,9 +317,12 @@ export function panelBlueprintMarkdown(audit: PanelAuditResult): string {
     `# HALO Multiplexed Aging Genomic Panel Blueprint`,
     ``,
     `- **Selected genes (${audit.genes.length}):** ${syms}`,
+    `- **Guide target mode:** ${audit.targetOrgan ? `${audit.targetOrgan}-selective 3D enhancers (ENCODE4 rE2G, 0 bystanders)` : 'Promoters & aging CpGs (systemic)'}`,
     `- **Safety assessment:** ${audit.safetyGrade.toUpperCase()}`,
     `- **Single-cell organ coverage (${audit.coveredOrgans.length}/6):** ${audit.coveredOrgans.join(', ') || 'None'}`,
     `- **Delivery capacity:** ${audit.deliverySummary}`,
+    `- **Vector & capsid architect:** ${audit.deliveryArchitect.vectorLabel} | ${audit.deliveryArchitect.capsidRecommendation} (${audit.deliveryArchitect.citation})`,
+    `- **AAV ITR-to-ITR sgRNA array budget:** ${audit.deliveryArchitect.cassetteItrBp.toLocaleString('en-US')} / 4,700 bp (${audit.deliveryArchitect.aavRemainingBp.toLocaleString('en-US')} bp remaining headroom)`,
     `- **Normal-tissue somatic driver collisions:** ${audit.somaticCollisionGenes.join(', ') || 'None (0)'}`,
     `- **Essential / cancer-driver flags:** ${[...new Set([...audit.essentialGenes, ...audit.cancerDriverGenes])].join(', ') || 'None (0)'}`,
     `- **CRISPRi SASP rebound triggers:** ${audit.saspInducerGenes.join(', ') || 'None (0)'}`,

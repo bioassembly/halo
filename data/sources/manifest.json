@@ -1059,5 +1059,37 @@
     "citation": "ENCODE4 Consortium / Gschwind et al. (2023), bioRxiv doi:10.1101/2023.11.09.563812 (ENCODE-rE2G GRCh38 thresholded element-gene links, CC BY 4.0: Brain ENCSR581UQX/ENCFF293UNU, Heart ENCSR860BVJ/ENCFF288BXT, Muscle ENCSR157MXU/ENCFF902UNK, Adipose ENCSR264LDY/ENCFF501WVN, Skin ENCSR478AZK/ENCFF953AAS, Immune Spleen ENCSR426ZDZ/ENCFF347JFG, Liver ENCSR731BRS/ENCFF167GAJ).",
     "sha256": "a370025c1d777be47011c2ebbffcb21a98dd3a207f216b23714f54ea68ece33d",
     "notes": "6,372 GRCh38 3D distal enhancer-to-gene links across 953 HALO genes and 7 adult human organs (Brain, Heart, Muscle, Adipose, Skin, Immune, Liver); 1,457 clean 1-organ-specific bystander-free enhancers across 548 genes, 1,961 zero-bystander enhancers total, and 214 enhancers flagged for essential/cancer bystander collisions."
+  },
+  "dna_organ_enhancer_guides": {
+    "title": "Organ-Selective 3D Enhancer CRISPR Guides, BsmBI Oligos & JASPAR 2024 TFs (7 Adult Human Organs)",
+    "file": "dna_organ_enhancer_guides.tsv",
+    "rows": 1457,
+    "build": "ENCODE4_rE2G_GRCh38_OrganGuides",
+    "release_date": "2024-06",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://www.encodeproject.org/search/?type=Annotation&annotation_type=element+gene+regulatory+interaction+predictions",
+    "doi": "10.1101/2023.11.09.563812",
+    "pmids": [],
+    "citation": "GRCh38 sequence-verified SpCas9 CRISPRi/CRISPRa/CRISPRoff guides, IDT BsmBI cloning oligos, and JASPAR 2024 CORE TF binding motifs designed for clean 1-organ-specific, zero-bystander ENCODE4 rE2G 3D enhancers (Gschwind et al., 2023, doi:10.1101/2023.11.09.563812; Ensembl GRCh38; Rauluseviciute et al., 2024, doi:10.1093/nar/gkad1059; CC BY 4.0).",
+    "sha256": "aa73943be4fc2e395b05aef145ce3df1c7253f274b6f9c835e2b1d52b5adac3c",
+    "notes": "1,457 GRCh38 sequence-verified single-organ 3D enhancer CRISPR guides across 548 HALO genes and 7 adult human organs ({'adipose': 160, 'brain': 196, 'heart': 335, 'immune': 180, 'liver': 200, 'muscle': 255, 'skin': 131}); 1,457 canonical SpCas9 NGG, 1,426 clean 12-nt seed."
+  },
+  "dna_causal_cpg_clocks": {
+    "title": "Ying 2024 EWMR Causal Epigenetic Clocks (DamAge vs. AdaptAge vs. CausAge) on GRCh38",
+    "file": "dna_causal_cpg_clocks.tsv",
+    "rows": 2390,
+    "build": "Ying2024_Biolearn_GRCh38",
+    "release_date": "2024-01",
+    "license": "BSD-3-Clause (biolearn) / MIT (Zhou Lab HM450 GRCh38)",
+    "license_url": "https://github.com/bio-learn/biolearn/blob/master/LICENSE",
+    "url": "https://github.com/bio-learn/biolearn",
+    "doi": "10.1038/s43587-023-00557-0",
+    "pmids": [
+      "38243142"
+    ],
+    "citation": "Ying et al. (2024), Nature Aging 4:231-246 (doi:10.1038/s43587-023-00557-0; clock weights via bio-learn/biolearn, New BSD License) mapped to GRCh38 + GENCODE v36 via Zhou Lab InfiniumAnnotationV1 HM450 manifest (doi:10.1093/nar/gkw967, MIT License).",
+    "sha256": "65acb44b0a0bbc04f23497af890632e9df8977ffa31fe2e33c2034b37c63cb07",
+    "notes": "2,390 unique EWMR causal human epigenetic clock CpGs (DamAge=1,089, AdaptAge=999, CausAge=585); 99 HALO aging genes directly harbored (58 DamAge, 43 AdaptAge) with 85 GRCh38 sequence-verified DamAge CRISPR guides."
   }
 }

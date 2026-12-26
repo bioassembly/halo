@@ -7,7 +7,7 @@ import type {
   EpigeneticGuideDesign,
   GeneDnaLocus,
 } from '../lib/api';
-import { entityPath } from '../lib/site';
+import { entityPath, sitePath } from '../lib/site';
 
 interface Props {
   symbol: string;
@@ -305,6 +305,9 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
   const allEpiGuides = locus.epigenetic_guides ?? [];
   const allTfMotifs = locus.tf_motifs ?? [];
   const allEnhancers3d = locus.enhancer_links_3d ?? [];
+  const allCausalCpgs = locus.causal_cpgs ?? [];
+  const damageCpgCount = useMemo(() => allCausalCpgs.filter((c) => c.dam != null).length, [allCausalCpgs]);
+  const adaptCpgCount = useMemo(() => allCausalCpgs.filter((c) => c.adapt != null).length, [allCausalCpgs]);
   const cleanOrganEnhCount = useMemo(
     () => allEnhancers3d.filter((e) => e.spec === 'organ_specific_clean').length,
     [allEnhancers3d],
@@ -966,6 +969,7 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
       const matchedEpi = selectedEnh3d.ccre
         .map((acc) => epiByTarget.get(acc))
         .find((x): x is EpigeneticGuideDesign => Boolean(x)) ?? null;
+      const orgGuide = selectedEnh3d.guide ?? null;
       return (
         <div className="dna-site-detail">
           <div className="dna-site-detail-head">
@@ -1015,6 +1019,11 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 </span>
               )}
             </li>
+            {orgGuide && orgGuide.tfs.length > 0 && (
+              <li>
+                <strong>Bound aging TFs (JASPAR 2024):</strong> {orgGuide.tfs.join(', ')}
+              </li>
+            )}
             {matchedCcre && (
               <li>
                 <strong>Overlapping ENCODE cCRE:</strong>{' '}
@@ -1031,7 +1040,46 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
               </li>
             )}
           </ul>
-          {matchedEpi && renderEpiGuideCard(matchedEpi)}
+          {orgGuide ? (
+            <div className="dna-guide-box" aria-label={`Organ-selective 3D enhancer guide for ${selectedEnh3d.id}`}>
+              <div className="dna-guide-head">
+                <span className="dna-guide-mode is-be">
+                  {`${orgGuide.organ[0].toUpperCase()}${orgGuide.organ.slice(1)}-selective CRISPRi/a/off`}
+                </span>
+                <span className="dna-guide-meta">
+                  {orgGuide.pam_class.replace('_', ' ')} ({orgGuide.strand})
+                </span>
+                <span className="dna-guide-meta">Score {orgGuide.score.toFixed(0)}</span>
+                <button
+                  type="button"
+                  className="dna-btn dna-btn-sm dna-guide-copy"
+                  onClick={() =>
+                    copyGuideSeq(
+                      `${symbol}\t${selectedEnh3d.id}\t${orgGuide.organ}_3d_enhancer\t${orgGuide.spacer}\t${orgGuide.pam}\t${orgGuide.oligo_fwd}\t${orgGuide.oligo_rev}`,
+                    )
+                  }
+                >
+                  {copiedGuide ? 'Copied oligos' : 'Copy BsmBI oligos'}
+                </button>
+              </div>
+              <div className="dna-guide-seq-row">
+                <span className="dna-guide-seq-lbl">5&apos;-</span>
+                <code className="dna-guide-spacer">{orgGuide.spacer}</code>
+                <span className="dna-guide-seq-lbl">-3&apos;</span>
+                <code className="dna-guide-pam">{orgGuide.pam}</code>
+              </div>
+              <div className="dna-guide-metrics">
+                <span className={orgGuide.seed_clean ? 'dna-byst-clean' : 'dna-byst-warn'}>
+                  {orgGuide.seed_clean ? 'Clean 12-nt seed' : 'Check 12-nt seed'}
+                </span>
+                <span>GC {orgGuide.gc.toFixed(0)}%</span>
+                <span>IDT Fwd: <code>{orgGuide.oligo_fwd}</code></span>
+                <span>Rev: <code>{orgGuide.oligo_rev}</code></span>
+              </div>
+            </div>
+          ) : (
+            matchedEpi && renderEpiGuideCard(matchedEpi)
+          )}
         </div>
       );
     }
@@ -1227,6 +1275,15 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                   {g.gc != null && <span>GC {g.gc.toFixed(0)}%</span>}
                   {g.n_guides > 1 && <span>{g.n_guides} candidate guides</span>}
                   {g.poly_t && <span className="dna-byst-warn">Contains TTTT (Pol III stop)</span>}
+                  {g.ctx && g.ctx.length >= 26 && (
+                    <a
+                      href={sitePath(
+                        `enrich/?tool=guide&seq=${encodeURIComponent(g.ctx)}&target=${Math.ceil(g.ctx.length / 2)}&mode=${g.mode.startsWith('ABE_') ? 'base_abe' : g.mode.startsWith('CBE_') ? 'base_cbe' : 'prime'}`,
+                      )}
+                    >
+                      Customize in Live Guide
+                    </a>
+                  )}
                 </div>
               </>
             ) : (
@@ -1358,12 +1415,55 @@ export default function DnaLocusTrack({ symbol, ensemblTranscript, locus, cdsBp,
                 {cleanOrganEnhCount > 0 ? ` (${cleanOrganEnhCount} single-organ clean)` : ''}
               </>
             ) : null}
+            {allCausalCpgs.length > 0 ? (
+              <>
+                {' | '}
+                <strong>Ying 2024 causal CpGs:</strong>{' '}
+                {damageCpgCount > 0 ? `${damageCpgCount} DamAge` : ''}
+                {damageCpgCount > 0 && adaptCpgCount > 0 ? ', ' : ''}
+                {adaptCpgCount > 0 ? `${adaptCpgCount} AdaptAge` : ''}
+                {damageCpgCount === 0 && adaptCpgCount === 0 ? `${allCausalCpgs.length} CausAge` : ''}
+              </>
+            ) : null}
           </span>
         </div>
 
         {renderControls(false)}
         {renderTrackSvg(false)}
         {renderDetailBox()}
+
+        {allCausalCpgs.length > 0 && (
+          <details style={{ marginTop: 10, borderTop: '1px solid #e2e8f0', paddingTop: 8 }}>
+            <summary style={{ cursor: 'pointer', fontSize: '.82rem', fontWeight: 600, color: '#334155' }}>
+              Ying 2024 EWMR causal CpGs ({allCausalCpgs.length}: {damageCpgCount} DamAge, {adaptCpgCount} AdaptAge)
+            </summary>
+            <ul className="dna-site-facts" style={{ marginTop: 6 }}>
+              {allCausalCpgs.map((c) => (
+                <li key={c.probe}>
+                  <strong>{c.probe}</strong>{' '}
+                  <span style={{ color: c.dam != null ? '#b91c1c' : c.adapt != null ? '#15803d' : '#475569', fontWeight: 600 }}>
+                    {c.dam != null ? `DamAge (${c.dam >= 0 ? '+' : ''}${c.dam})` : c.adapt != null ? `AdaptAge (${c.adapt >= 0 ? '+' : ''}${c.adapt})` : `CausAge (${c.caus ?? 0})`}
+                  </span>
+                  {' | '}
+                  {c.dir}
+                  {c.spacer && (
+                    <>
+                      {' | '}
+                      <code>{c.spacer}</code> <code style={{ color: '#0369a1' }}>{c.pam}</code>{' '}
+                      <button
+                        type="button"
+                        className="dna-inline-btn"
+                        onClick={() => copyGuideSeq(`${symbol}\t${c.probe}\tDamAge\t${c.spacer}\t${c.pam}\t${c.oligo_fwd}\t${c.oligo_rev}`)}
+                      >
+                        {copiedGuide ? 'Copied' : 'Copy BsmBI oligos'}
+                      </button>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         {aavPct != null && (
           <div className="dna-aav-meter" aria-label="Single AAV coding capacity">

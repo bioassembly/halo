@@ -15,13 +15,45 @@ const MODE_OPTIONS: { id: LiveDesignMode; label: string }[] = [
   { id: 'prime', label: 'Prime edit epegRNA + PE3' },
 ];
 
+function readInitialGuideParams(): {
+  seq: string;
+  mode: LiveDesignMode;
+  targetIdx: number;
+  primeEdit: string;
+  demoId: string;
+} {
+  const def = LIVE_DESIGNER_DEMOS[0];
+  if (typeof window === 'undefined') {
+    return { seq: def.sequence, mode: def.mode, targetIdx: def.targetIndex1, primeEdit: def.primeEdit, demoId: def.id };
+  }
+  const p = new URLSearchParams(window.location.search);
+  const seqParam = (p.get('seq') || '').toUpperCase().replace(/[^ACGT]/g, '');
+  if (seqParam.length >= 26) {
+    const mRaw = p.get('mode') || '';
+    const mode: LiveDesignMode =
+      mRaw === 'epigenetic' || mRaw === 'base_abe' || mRaw === 'base_cbe' || mRaw === 'prime'
+        ? mRaw
+        : 'base_abe';
+    const tIdx = Math.max(1, Math.min(seqParam.length, Number(p.get('target')) || Math.ceil(seqParam.length / 2)));
+    return {
+      seq: seqParam,
+      mode,
+      targetIdx: tIdx,
+      primeEdit: p.get('edit') || 'C',
+      demoId: '',
+    };
+  }
+  return { seq: def.sequence, mode: def.mode, targetIdx: def.targetIndex1, primeEdit: def.primeEdit, demoId: def.id };
+}
+
 export default function LiveGuidePanel() {
-  const [rawSeq, setRawSeq] = useState(LIVE_DESIGNER_DEMOS[0].sequence);
-  const [mode, setMode] = useState<LiveDesignMode>(LIVE_DESIGNER_DEMOS[0].mode);
-  const [targetIdx, setTargetIdx] = useState<number>(LIVE_DESIGNER_DEMOS[0].targetIndex1);
-  const [primeEdit, setPrimeEdit] = useState<string>(LIVE_DESIGNER_DEMOS[0].primeEdit);
+  const init = useMemo(() => readInitialGuideParams(), []);
+  const [rawSeq, setRawSeq] = useState(init.seq);
+  const [mode, setMode] = useState<LiveDesignMode>(init.mode);
+  const [targetIdx, setTargetIdx] = useState<number>(init.targetIdx);
+  const [primeEdit, setPrimeEdit] = useState<string>(init.primeEdit);
   const [includeCas12a, setIncludeCas12a] = useState(false);
-  const [activeDemoId, setActiveDemoId] = useState<string>(LIVE_DESIGNER_DEMOS[0].id);
+  const [activeDemoId, setActiveDemoId] = useState<string>(init.demoId);
   const [copiedRank, setCopiedRank] = useState<number | null>(null);
 
   const result = useMemo(

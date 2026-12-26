@@ -119,9 +119,12 @@ export default function DnaWorkbench() {
 
   const filteredPlan = useMemo(() => {
     if (!cross) return null;
+    const orgEnh = featureFilter.startsWith('org3d:') ? featureFilter.slice(6) : '';
     return computeDnaPlan(cross, {
       regime: regimeFilter,
       epigenetic_guides_only: featureFilter === 'epigenetic_guides',
+      organ_enhancer: orgEnh,
+      damage_cpg_only: featureFilter === 'damage_cpg',
       aav_fit: featureFilter === 'single_aav' ? 'single_aav' : '',
       dna_crew: featureFilter === 'dna_repair' ? 'any_repair' : '',
       progeroid_only: featureFilter === 'progeria',
@@ -293,7 +296,16 @@ export default function DnaWorkbench() {
               onChange={(e) => { setFeatureFilter(e.target.value); setPage(0); }}
             >
               <option value="">All features</option>
+              <option value="org3d:any">Clean 1-organ 3D enhancers ({s.organ_enhancer_genes})</option>
+              <option value="org3d:brain">Brain-only 3D enhancer</option>
+              <option value="org3d:heart">Heart-only 3D enhancer</option>
+              <option value="org3d:muscle">Muscle-only 3D enhancer</option>
+              <option value="org3d:adipose">Adipose-only 3D enhancer</option>
+              <option value="org3d:skin">Skin-only 3D enhancer</option>
+              <option value="org3d:immune">Immune-only 3D enhancer</option>
+              <option value="org3d:liver">Liver-only 3D enhancer</option>
               <option value="epigenetic_guides">Has epigenetic guides ({s.epigenetic_guide_genes})</option>
+              <option value="damage_cpg">Ying 2024 DamAge causal CpGs ({s.damage_cpg_genes})</option>
               <option value="single_aav">Fits single AAV &lt;=3.3 kb ({s.aav_counts.single_aav ?? 0})</option>
               <option value="base_editable">Base-editable ClinVar variants ({s.base_editable_clinvar_genes})</option>
               <option value="promoter_cpg">Promoter aging CpGs ({s.promoter_cpg_genes})</option>
@@ -353,7 +365,10 @@ export default function DnaWorkbench() {
                           </td>
                           <td>
                             <div>{row.epigenetic_guide_count > 0 ? `${row.epigenetic_guide_count} epi guide${row.epigenetic_guide_count === 1 ? '' : 's'}` : '-'}</div>
-                            <span className="dna-sub-meta">{row.uncapped_ccre_count} ENCODE cCREs</span>
+                            <span className="dna-sub-meta">
+                              {row.uncapped_ccre_count} cCREs
+                              {row.clean_organ_enhancers.length > 0 ? ` | 3D: ${row.clean_organ_enhancers.slice(0, 2).join(', ')}${row.clean_organ_enhancers.length > 2 ? '+' : ''}` : ''}
+                            </span>
                           </td>
                           <td>
                             <div>{row.cds_bp != null ? `${row.cds_bp.toLocaleString('en-US')} bp` : 'ncRNA'}</div>

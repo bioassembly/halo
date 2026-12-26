@@ -1171,6 +1171,8 @@ async function inspectLayouts(page, base) {
       ['dna-epigenetic-guides.tsv', 1787],
       ['dna-tf-motifs.tsv', 10721],
       ['dna-3d-enhancer-links.tsv', 6372],
+      ['dna-organ-enhancer-guides.tsv', 1457],
+      ['dna-causal-cpg-clocks.tsv', 2390],
     ]) {
       const href = await page.getByRole('link', {name:label, exact:true}).getAttribute('href');
       const text = await (await page.request.get(new URL(href, base).href)).text();
@@ -1225,7 +1227,8 @@ async function inspectLayouts(page, base) {
     await page.getByRole('link', {name:'LMNA', exact:true}).waitFor();
     await page.getByRole('link', {name:'FOXO3', exact:true}).waitFor();
     await page.getByRole('button', {name:'Try demo CpGs', exact:true}).click();
-    await page.getByText(/Matched 6 of 6 inputs/).waitFor();
+    await page.getByText(/Matched 10 of 10 inputs/).waitFor();
+    await page.getByText(/Ying 2024 Causal Clocks \(browser-local\):/).waitFor();
     await page.getByText(/dCas9-TET1/).first().waitFor();
     await page.getByRole('tab', {name:'Live Guide Designer', exact:true}).click();
     await page.getByRole('table', {name:'Designed CRISPR guides and BsmBI cloning oligos'}).waitFor();
@@ -1472,10 +1475,13 @@ async function inspectLayouts(page, base) {
     await page.getByRole('tab', {name:'Rejuvenation Blueprint', exact:true}).click();
     await page.getByRole('heading', {name:/Constraint-Plasticity Map \(1,060 Aging Genes\)/}).waitFor();
     await page.getByText('Panel Safety Audit', {exact:true}).waitFor();
+    await page.getByText(/Delivery & capsid architect:/).waitFor();
     await page.getByText(/Shared aging TF regulators \(JASPAR 2024\):/).waitFor();
     await page.getByText(/3D organ-specific enhancers \(ENCODE4 rE2G\):/).waitFor();
     await page.getByRole('button', {name:'Download IDT Oligos (.tsv)', exact:true}).waitFor();
     await page.getByRole('button', {name:/tRNA-sgRNA Array \(\d+ bp \.fasta\)/}).waitFor();
+    await page.getByLabel('Load preset panel', {exact:true}).selectOption('heart_selective_3d');
+    await page.getByRole('heading', {name:/Sequence-Verified Heart-Selective 3D Enhancer Guides/}).waitFor();
     await page.getByRole('tab', {name:'Somatic & Evolution', exact:true}).click();
     await page.getByRole('link', {name:'ARID1A', exact:true}).waitFor();
     await page.getByRole('link', {name:'PPM1D', exact:true}).waitFor();

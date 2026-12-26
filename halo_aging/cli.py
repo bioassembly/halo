@@ -120,6 +120,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_dna.add_argument("--promoter-cpg-only", action="store_true")
     p_dna.add_argument("--reprogramming-only", action="store_true")
     p_dna.add_argument("--consensus-reset-only", action="store_true")
+    p_dna.add_argument("--organ-enhancer", default="", help="any, brain, heart, muscle, adipose, skin, immune, or liver")
     p_dna.add_argument("--mammal-evo", default="")
     p_dna.add_argument("--q", default="")
     p_dna.add_argument("--limit", type=int, default=20)
@@ -431,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
                 promoter_cpg_only=args.promoter_cpg_only,
                 reprogramming_only=args.reprogramming_only,
                 consensus_reset_only=args.consensus_reset_only,
+                organ_enhancer=args.organ_enhancer,
                 mammal_evo=args.mammal_evo,
                 q=args.q,
                 limit=args.limit,

@@ -339,7 +339,43 @@ export default function EntityIsland() {
                   <div>
                     <dt>Genomic regime</dt>
                     <dd>
-                      {profile.genomic_regime.regime.replaceAll('_', ' ')} ({profile.genomic_regime.ccre_uncapped} ENCODE cCREs, {profile.epigenetic_guide_count ?? 0} epi guides)
+                      <a href={sitePath(`dna/?gene=${encodeURIComponent(entity.label)}`)}>
+                        {profile.genomic_regime.regime.replaceAll('_', ' ')}
+                      </a>{' '}
+                      ({profile.genomic_regime.ccre_uncapped} ENCODE cCREs, {profile.epigenetic_guide_count ?? 0} epi guides)
+                    </dd>
+                  </div>
+                )}
+                {(profile.enhancer_3d_count ?? 0) > 0 && (
+                  <div>
+                    <dt>3D organ enhancers (rE2G)</dt>
+                    <dd>
+                      {profile.enhancer_3d_count} mapped
+                      {(profile.clean_organ_enhancers?.length ?? 0) > 0
+                        ? ` | 1-organ clean: ${profile.clean_organ_enhancers!.join(', ')}`
+                        : ' (multi-organ / shared)'}
+                    </dd>
+                  </div>
+                )}
+                {(profile.tf_motif_count ?? 0) > 0 && (
+                  <div>
+                    <dt>Aging TF motifs (JASPAR)</dt>
+                    <dd>
+                      {profile.tf_motif_count} hits
+                      {profile.top_tf_motifs?.length ? ` (${profile.top_tf_motifs.slice(0, 4).join(', ')})` : ''}
+                    </dd>
+                  </div>
+                )}
+                {profile.causal_cpg_summary && (
+                  <div>
+                    <dt>Causal CpGs (Ying 2024)</dt>
+                    <dd>
+                      {profile.causal_cpg_summary.damage_count > 0 ? `${profile.causal_cpg_summary.damage_count} DamAge` : ''}
+                      {profile.causal_cpg_summary.damage_count > 0 && profile.causal_cpg_summary.adapt_count > 0 ? ', ' : ''}
+                      {profile.causal_cpg_summary.adapt_count > 0 ? `${profile.causal_cpg_summary.adapt_count} AdaptAge` : ''}
+                      {profile.causal_cpg_summary.damage_count === 0 && profile.causal_cpg_summary.adapt_count === 0
+                        ? `${profile.causal_cpg_summary.causage_count} CausAge`
+                        : ''}
                     </dd>
                   </div>
                 )}

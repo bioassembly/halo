@@ -101,8 +101,8 @@ export default function VcfAnalyzerPanel() {
               style={{ display: 'none' }}
               onChange={(e) => handleFile(e.target.files?.[0])}
             />
-            <strong>{fileLabel ? `Loaded: ${fileLabel}` : 'Drop a .vcf or CpG EWAS file here, or click to choose'}</strong>
-            <span>Accepts GRCh38 VCFv4.2, chr:pos ref&gt;alt lines, rsIDs, or Illumina cg######## methylation probe lists</span>
+            <strong>{fileLabel ? `Loaded: ${fileLabel}` : 'Drop a .vcf or CpG methylation file here, or click to choose'}</strong>
+            <span>Accepts GRCh38 VCFv4.2, chr:pos ref&gt;alt lines, rsIDs, or Illumina cg######## probe lists (add a beta column 0..1 to score Ying 2024 DamAge &amp; AdaptAge)</span>
           </label>
 
           <textarea
@@ -178,8 +178,34 @@ export default function VcfAnalyzerPanel() {
                 Matched <strong>{report.matchedCount}</strong> of <strong>{report.totalParsed}</strong> inputs across <strong>{report.uniqueGenes}</strong> HALO aging gene{report.uniqueGenes === 1 ? '' : 's'}
               </p>
               <p className="enrich-sub">
-                ClinVar: {report.clinvarMatches}, LongevityMap: {report.longevityMatches}, Aging CpGs: {report.cpgMatches}, ENCODE cCREs: {report.ccreOverlaps}, Somatic drivers: {report.somaticDriverHits}, Safe Editable: {report.safeEditableHits}, Guide-ready: {report.guideReadyHits}.
+                ClinVar: {report.clinvarMatches}, LongevityMap: {report.longevityMatches}, Aging CpGs: {report.cpgMatches}
+                {(report.damageCpgHits > 0 || report.adaptCpgHits > 0)
+                  ? ` (Ying 2024: ${report.damageCpgHits} DamAge, ${report.adaptCpgHits} AdaptAge)`
+                  : ''}, ENCODE cCREs: {report.ccreOverlaps}, Somatic drivers: {report.somaticDriverHits}, Safe Editable: {report.safeEditableHits}, Guide-ready: {report.guideReadyHits}.
               </p>
+              {report.clockSummary && (
+                <p className="enrich-sub" style={{ color: '#0f172a', marginTop: 4 }}>
+                  <strong>Ying 2024 Causal Clocks (browser-local):</strong>{' '}
+                  DamAge {report.clockSummary.damageMatched}/{report.clockSummary.damageTotal} probes
+                  {report.clockSummary.damageFullYears != null
+                    ? ` = ${report.clockSummary.damageFullYears} yr`
+                    : report.clockSummary.damagePartialSum != null
+                      ? ` (partial weighted sum ${report.clockSummary.damagePartialSum >= 0 ? '+' : ''}${report.clockSummary.damagePartialSum})`
+                      : ''}
+                  {' | '}
+                  AdaptAge {report.clockSummary.adaptMatched}/{report.clockSummary.adaptTotal} probes
+                  {report.clockSummary.adaptFullYears != null
+                    ? ` = ${report.clockSummary.adaptFullYears} yr`
+                    : report.clockSummary.adaptPartialSum != null
+                      ? ` (partial weighted sum ${report.clockSummary.adaptPartialSum >= 0 ? '+' : ''}${report.clockSummary.adaptPartialSum})`
+                      : ''}
+                  {report.clockSummary.causageFullYears != null
+                    ? ` | CausAge = ${report.clockSummary.causageFullYears} yr`
+                    : report.clockSummary.causageMatched > 0
+                      ? ` | CausAge ${report.clockSummary.causageMatched}/${report.clockSummary.causageTotal} probes`
+                      : ''}
+                </p>
+              )}
             </div>
             <div className="summary-tools">
               <button
@@ -218,6 +244,7 @@ export default function VcfAnalyzerPanel() {
                       <tr key={rowKey}>
                         <td>
                           <strong>{h.input.rawId}</strong>
+                          {h.input.beta != null && <small>beta = {h.input.beta.toFixed(2)}</small>}
                           {h.input.chrom && h.input.pos != null && (
                             <small>
                               chr{h.input.chrom}:{h.input.pos.toLocaleString('en-US')}

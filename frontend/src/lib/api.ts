@@ -788,6 +788,24 @@ export interface DnaTfMotifHit {
   ov_guide: boolean;
 }
 
+export interface OrganEnhancerGuideDesign {
+  organ: string;
+  pam_class: 'SpCas9_NGG' | 'SpCas9_NG' | string;
+  strand: '+' | '-' | string;
+  spacer: string;
+  pam: string;
+  cut_bp: number;
+  dist_bp: number;
+  gc: number;
+  poly_t: boolean;
+  seed_clean: boolean;
+  score: number;
+  n_guides: number;
+  oligo_fwd: string;
+  oligo_rev: string;
+  tfs: string[];
+}
+
 export interface Dna3dEnhancerLink {
   id: string;
   start: number;
@@ -803,6 +821,28 @@ export interface Dna3dEnhancerLink {
   byst_ess: string[];
   ccre: string[];
   spec: 'organ_specific_clean' | 'organ_specific_shared_enhancer' | 'multi_organ_clean' | 'broad_or_pleiotropic' | string;
+  guide?: OrganEnhancerGuideDesign;
+}
+
+export interface DnaCausalCpgClockSite {
+  probe: string;
+  pos: number;
+  cls: string;
+  dam: number | null;
+  adapt: number | null;
+  caus: number | null;
+  dir: string;
+  spacer: string;
+  pam: string;
+  oligo_fwd: string;
+  oligo_rev: string;
+}
+
+export interface CausalCpgSummary {
+  damage_count: number;
+  adapt_count: number;
+  causage_count: number;
+  probes: string[];
 }
 
 export interface GeneDnaLocus {
@@ -826,6 +866,7 @@ export interface GeneDnaLocus {
   epigenetic_guides?: EpigeneticGuideDesign[];
   tf_motifs?: DnaTfMotifHit[];
   enhancer_links_3d?: Dna3dEnhancerLink[];
+  causal_cpgs?: DnaCausalCpgClockSite[];
 }
 
 export interface MammalSomaticRateRow {
@@ -988,6 +1029,7 @@ export interface GeneProfile {
   top_tf_motifs?: string[];
   enhancer_3d_count?: number;
   clean_organ_enhancers?: string[];
+  causal_cpg_summary?: CausalCpgSummary | null;
   layer_count?: number;
 }
 
@@ -1169,6 +1211,8 @@ export interface CrossSourceIndex {
     dna_epigenetic_guides?: { release: string; license: string; guides: number; genes: number; cpg_guides: number; ccre_guides: number; spcas9_ngg: number };
     dna_tf_motifs?: { release: string; license: string; hits: number; genes: number; matrices: number; cpg_spanning: number; guide_overlapping: number };
     dna_3d_enhancer_links?: { release: string; license: string; links: number; genes: number; organs: number; organ_specific_clean: number; genes_with_clean_organ: number; zero_bystander: number; essential_bystander_flagged: number };
+    dna_organ_enhancer_guides?: { release: string; license: string; guides: number; genes: number; spcas9_ngg: number; seed_clean: number; organs: number; mapped_pairs: number };
+    dna_causal_cpg_clocks?: { release: string; license: string; probes: number; damage_probes: number; adapt_probes: number; causage_probes: number; halo_genes: number; damage_guides: number };
     pan_tissue_somatic_clones?: { release: string; license: string; rows: number; genes: number; tissues: number; multi_tissue_genes: number; positively_selected_genes: number };
     mtdna_genetics?: { release: string; license: string; genes: number; chong_gwas: number; chong_exwas: number; gupta_heteroplasmy: number; lof_increases: number; lof_decreases: number };
     somatic_tissue_mutations?: { release: string; license: string; genes: number; total_mutations: number; recurrent_multi_donor: number };

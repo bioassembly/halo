@@ -175,6 +175,9 @@ export interface GeneDnaPlanRow {
   ccre_per_10kb: number | null;
   rejuvenation_priority: number;
   epigenetic_guide_count: number;
+  clean_organ_enhancers: string[];
+  damage_cpg_count: number;
+  adapt_cpg_count: number;
   loeuf: number | null;
 }
 
@@ -185,6 +188,8 @@ export interface DnaPlanResult {
     profile_counts: Record<DnaProfileKey, number>;
     regime_counts: Record<GenomicRegimeKey, number>;
     epigenetic_guide_genes: number;
+    organ_enhancer_genes: number;
+    damage_cpg_genes: number;
     aav_counts: Record<string, number>;
     dna_repair_genes: number;
     chromatin_genes: number;
@@ -211,6 +216,8 @@ export interface DnaPlanQuery {
   profile?: string;
   regime?: string;
   epigenetic_guides_only?: boolean;
+  organ_enhancer?: string;
+  damage_cpg_only?: boolean;
   aav_fit?: string;
   dna_crew?: string;
   progeroid_only?: boolean;
@@ -456,6 +463,9 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
     ccre_per_10kb: gr?.ccre_density_10kb ?? null,
     rejuvenation_priority: gr?.score ?? 0,
     epigenetic_guide_count: epiGuideCount,
+    clean_organ_enhancers: prof.clean_organ_enhancers ? [...prof.clean_organ_enhancers] : [],
+    damage_cpg_count: prof.causal_cpg_summary?.damage_count ?? 0,
+    adapt_cpg_count: prof.causal_cpg_summary?.adapt_count ?? 0,
     loeuf,
   };
 }
@@ -463,6 +473,7 @@ export function planGeneDna(entrez: string, prof: GeneProfile): GeneDnaPlanRow {
 export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}): DnaPlanResult {
   const normProfile = (query.profile || '').trim().toLowerCase();
   const normRegime = (query.regime || '').trim().toLowerCase();
+  const normOrgEnh = (query.organ_enhancer || '').trim().toLowerCase();
   const normAav = (query.aav_fit || '').trim().toLowerCase();
   const normCrew = (query.dna_crew || '').trim().toLowerCase();
   const normSom = (query.somatic_tissue || '').trim().toLowerCase();
@@ -495,6 +506,9 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
     if (normProfile && row.dna_profile !== normProfile) return false;
     if (normRegime && row.genomic_regime !== normRegime) return false;
     if (query.epigenetic_guides_only && row.epigenetic_guide_count === 0) return false;
+    if (normOrgEnh === 'any' && row.clean_organ_enhancers.length === 0) return false;
+    if (normOrgEnh && normOrgEnh !== 'any' && !row.clean_organ_enhancers.includes(normOrgEnh)) return false;
+    if (query.damage_cpg_only && row.damage_cpg_count === 0) return false;
     if (normAav && row.aav_fit !== normAav) return false;
     if (normCrew === 'any_repair' && !row.is_dna_repair) return false;
     if (normCrew && normCrew !== 'any_repair' && !row.dna_crews.includes(normCrew)) return false;
@@ -552,6 +566,8 @@ export function computeDnaPlan(cross: CrossSourceIndex, query: DnaPlanQuery = {}
       profile_counts: profileCounts,
       regime_counts: regimeCounts,
       epigenetic_guide_genes: allPlans.filter((r) => r.epigenetic_guide_count > 0).length,
+      organ_enhancer_genes: allPlans.filter((r) => r.clean_organ_enhancers.length > 0).length,
+      damage_cpg_genes: allPlans.filter((r) => r.damage_cpg_count > 0).length,
       aav_counts: aavCounts,
       dna_repair_genes: allPlans.filter((r) => r.is_dna_repair).length,
       chromatin_genes: allPlans.filter((r) => r.is_chromatin).length,

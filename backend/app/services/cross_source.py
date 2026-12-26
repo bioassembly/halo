@@ -77,6 +77,8 @@ CROSS_SOURCE_TABLES = (
     "dna-epigenetic-guides",
     "dna-tf-motifs",
     "dna-3d-enhancer-links",
+    "dna-organ-enhancer-guides",
+    "dna-causal-cpg-clocks",
     "mtdna-genetics",
     "somatic-tissue-mutations",
     "pan-tissue-somatic-clones",
@@ -2129,6 +2131,72 @@ def _dna_3d_enhancer_links_data() -> tuple[dict[str, list[dict]], list[dict]]:
 
 
 @lru_cache(maxsize=1)
+def _dna_organ_enhancer_guides_data() -> tuple[dict[tuple[str, str], dict], list[dict]]:
+    """Load GRCh38 sequence-verified CRISPR guides + BsmBI oligos for clean 1-organ 3D enhancers."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_organ_enhancer_guides")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_key: dict[tuple[str, str], dict] = {}
+    for row in raw_rows:
+        ent = (row.get("entrez") or "").strip()
+        eid = (row.get("enhancer_id") or "").strip()
+        if not ent or not eid:
+            continue
+        by_key[(ent, eid)] = {
+            "organ": (row.get("organ") or "").strip(),
+            "pam_class": (row.get("pam_class") or "").strip(),
+            "strand": (row.get("guide_strand") or "").strip(),
+            "spacer": (row.get("spacer_20nt") or "").strip(),
+            "pam": (row.get("pam") or "").strip(),
+            "cut_bp": int(row.get("cut_pos_bp") or 0),
+            "dist_bp": int(row.get("dist_to_center_bp") or 0),
+            "gc": float(row.get("gc_pct") or 0.0),
+            "poly_t": row.get("has_poly_t") == "1",
+            "seed_clean": row.get("seed_clean") == "1",
+            "score": float(row.get("guide_score") or 0.0),
+            "n_guides": int(row.get("candidate_guides") or 0),
+            "oligo_fwd": (row.get("oligo_bsmbi_fwd") or "").strip(),
+            "oligo_rev": (row.get("oligo_bsmbi_rev") or "").strip(),
+            "tfs": [x.strip() for x in (row.get("top_jaspar_tfs") or "").split(";") if x.strip()],
+        }
+    return by_key, raw_rows
+
+
+@lru_cache(maxsize=1)
+def _dna_causal_cpg_clocks_data() -> tuple[dict[str, list[dict]], list[dict]]:
+    """Load Ying 2024 EWMR causal epigenetic clock CpGs (DamAge, AdaptAge, CausAge) keyed by HALO entrez."""
+    manifest = source_manifest()
+    meta = manifest.get("dna_causal_cpg_clocks")
+    if not meta:
+        return {}, []
+    raw_rows = list(source_rows(meta, "\t"))
+    by_entrez: dict[str, list[dict]] = defaultdict(list)
+    for row in raw_rows:
+        ent = (row.get("halo_entrez") or "").strip()
+        if not ent:
+            continue
+        dc = row.get("damage_coef") or ""
+        ac = row.get("adapt_coef") or ""
+        cc = row.get("causage_coef") or ""
+        by_entrez[ent].append({
+            "probe": (row.get("probe_id") or "").strip(),
+            "pos": int(row["pos_bp"]) if (row.get("pos_bp") or "").isdigit() else 0,
+            "cls": (row.get("causal_class") or "").strip(),
+            "dam": round(float(dc), 4) if dc else None,
+            "adapt": round(float(ac), 4) if ac else None,
+            "caus": round(float(cc), 4) if cc else None,
+            "dir": (row.get("epigenetic_edit_direction") or "").strip(),
+            "spacer": (row.get("guide_spacer") or "").strip(),
+            "pam": (row.get("guide_pam") or "").strip(),
+            "oligo_fwd": (row.get("oligo_bsmbi_fwd") or "").strip(),
+            "oligo_rev": (row.get("oligo_bsmbi_rev") or "").strip(),
+        })
+    return dict(by_entrez), raw_rows
+
+
+@lru_cache(maxsize=1)
 def dna_loci_index() -> dict[str, dict]:
     """Build compact symbol-keyed GRCh38 exon + variant/CpG + ENCODE cCRE + guide + epigenetic + TF motif + 3D enhancer map."""
     loci_map, _ = _gene_exon_loci_data()
@@ -2138,6 +2206,8 @@ def dna_loci_index() -> dict[str, dict]:
     epi_map, _ = _dna_epigenetic_guides_data()
     tf_map, _ = _dna_tf_motifs_data()
     enh3d_map, _ = _dna_3d_enhancer_links_data()
+    org_guide_map, _ = _dna_organ_enhancer_guides_data()
+    causal_cpg_map, _ = _dna_causal_cpg_clocks_data()
     out: dict[str, dict] = {}
     type_order = {"clinvar_pathogenic": 0, "longevity_variant": 1, "aging_cpg": 2}
     for ent, loc in loci_map.items():
@@ -2178,7 +2248,13 @@ def dna_loci_index() -> dict[str, dict]:
             "ccres": ccres_map.get(ent, []),
             "epigenetic_guides": epi_map.get(ent, []),
             "tf_motifs": tf_map.get(ent, []),
-            "enhancer_links_3d": enh3d_map.get(ent, []),
+            "enhancer_links_3d": [
+                {**enh, "guide": org_guide_map[(ent, enh["id"])]}
+                if (ent, enh["id"]) in org_guide_map
+                else dict(enh)
+                for enh in (enh3d_map.get(ent) or [])
+            ],
+            "causal_cpgs": causal_cpg_map.get(ent, []),
         }
     return out
 
@@ -3062,6 +3138,8 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
     dna_epi_guides_map, dna_epi_guides_raw = _dna_epigenetic_guides_data()
     dna_tf_motifs_map, dna_tf_motifs_raw = _dna_tf_motifs_data()
     dna_3d_enh_map, dna_3d_enh_raw = _dna_3d_enhancer_links_data()
+    dna_org_enh_guides_map, dna_org_enh_guides_raw = _dna_organ_enhancer_guides_data()
+    dna_causal_cpg_map, dna_causal_cpg_raw = _dna_causal_cpg_clocks_data()
     pan_somatic_map, pan_somatic_raw = _pan_tissue_somatic_clones_data()
     mtdna_map, mtdna_raw = _mtdna_genetics_data()
     somatic_tissue_map, somatic_tissue_raw = _somatic_tissue_mutations_data()
@@ -3238,6 +3316,17 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
             if e["spec"] == "organ_specific_clean"
             for o in e["organs"]
         })
+        g_ccpg = dna_causal_cpg_map.get(entrez) or []
+        prof["causal_cpg_summary"] = (
+            {
+                "damage_count": sum(1 for x in g_ccpg if x["dam"] is not None),
+                "adapt_count": sum(1 for x in g_ccpg if x["adapt"] is not None),
+                "causage_count": sum(1 for x in g_ccpg if x["caus"] is not None),
+                "probes": [x["probe"] for x in g_ccpg[:6]],
+            }
+            if g_ccpg
+            else None
+        )
         prof["layer_count"] = layer_count
 
     return {
@@ -3692,6 +3781,26 @@ def cross_source_index(entities: dict, relations: list[dict]) -> dict:
                 "genes_with_clean_organ": len({r["entrez"] for r in dna_3d_enh_raw if r["specificity_class"] == "organ_specific_clean"}),
                 "zero_bystander": sum(1 for r in dna_3d_enh_raw if r["bystander_count"] == "0"),
                 "essential_bystander_flagged": sum(1 for r in dna_3d_enh_raw if r["bystander_essential"]),
+            },
+            "dna_organ_enhancer_guides": {
+                "release": manifest["dna_organ_enhancer_guides"]["build"],
+                "license": manifest["dna_organ_enhancer_guides"]["license"],
+                "guides": len(dna_org_enh_guides_raw),
+                "genes": len({r["entrez"] for r in dna_org_enh_guides_raw}),
+                "spcas9_ngg": sum(1 for r in dna_org_enh_guides_raw if r["pam_class"] == "SpCas9_NGG"),
+                "seed_clean": sum(1 for r in dna_org_enh_guides_raw if r["seed_clean"] == "1"),
+                "organs": len({r["organ"] for r in dna_org_enh_guides_raw}),
+                "mapped_pairs": len(dna_org_enh_guides_map),
+            },
+            "dna_causal_cpg_clocks": {
+                "release": manifest["dna_causal_cpg_clocks"]["build"],
+                "license": manifest["dna_causal_cpg_clocks"]["license"],
+                "probes": len(dna_causal_cpg_raw),
+                "damage_probes": sum(1 for r in dna_causal_cpg_raw if r["damage_coef"]),
+                "adapt_probes": sum(1 for r in dna_causal_cpg_raw if r["adapt_coef"]),
+                "causage_probes": sum(1 for r in dna_causal_cpg_raw if r["causage_coef"]),
+                "halo_genes": len(dna_causal_cpg_map),
+                "damage_guides": sum(1 for r in dna_causal_cpg_raw if r["guide_spacer"]),
             },
             "pan_tissue_somatic_clones": {
                 "release": manifest["pan_tissue_somatic_clones"]["build"],
@@ -5712,6 +5821,29 @@ def cross_source_tsv(payload: dict, table: str) -> str:
             "max_re2g_score", "max_abc_score", "max_3d_contact", "organ_scores",
             "bystander_count", "bystander_genes", "bystander_essential",
             "overlapping_ccre", "specificity_class",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-organ-enhancer-guides":
+        _, raw_rows = _dna_organ_enhancer_guides_data()
+        cols = [
+            "entrez", "gene_symbol", "enhancer_id", "organ", "chromosome", "enhancer_center_bp",
+            "dist_to_tss_bp", "re2g_score", "modality", "pam_class", "guide_strand",
+            "spacer_20nt", "pam", "cut_pos_bp", "dist_to_center_bp", "gc_pct",
+            "has_poly_t", "seed_clean", "guide_score", "candidate_guides",
+            "oligo_bsmbi_fwd", "oligo_bsmbi_rev", "top_jaspar_tfs",
+        ]
+        writer.writerow(cols)
+        for r in raw_rows:
+            writer.writerow([r[c] for c in cols])
+    elif table == "dna-causal-cpg-clocks":
+        _, raw_rows = _dna_causal_cpg_clocks_data()
+        cols = [
+            "probe_id", "chromosome", "pos_bp", "strand", "cpg_island", "dist_to_tss_bp",
+            "gene_symbol", "halo_entrez", "halo_symbol", "causal_class",
+            "damage_coef", "adapt_coef", "causage_coef", "epigenetic_edit_direction",
+            "guide_spacer", "guide_pam", "guide_strand", "oligo_bsmbi_fwd", "oligo_bsmbi_rev",
         ]
         writer.writerow(cols)
         for r in raw_rows:

@@ -211,10 +211,14 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert len(client.table("dna-epigenetic-guides")) == 1787
     assert len(client.table("dna-tf-motifs")) == 10721
     assert len(client.table("dna-3d-enhancer-links")) == 6372
+    assert len(client.table("dna-organ-enhancer-guides")) == 1457
+    assert len(client.table("dna-causal-cpg-clocks")) == 2390
     assert "genomic_regimes" in client.sources()
     assert "dna_epigenetic_guides" in client.sources()
     assert "dna_tf_motifs" in client.sources()
     assert "dna_3d_enhancer_links" in client.sources()
+    assert "dna_organ_enhancer_guides" in client.sources()
+    assert "dna_causal_cpg_clocks" in client.sources()
     regimes = [p["genomic_regime"]["regime"] for p in client.cross_source()["gene_profiles"].values()]
     assert regimes.count("safe_editable") == 381
     assert regimes.count("locked_clonal") == 139
@@ -232,6 +236,10 @@ def test_halo_client_and_cli_against_snapshot(tmp_path, capsys):
     assert len(loc.get("epigenetic_guides") or []) >= 1
     assert len(loc.get("tf_motifs") or []) >= 1
     assert len(loc.get("enhancer_links_3d") or []) >= 1
+    foxo3_loc = client.dna_locus("FOXO3")
+    assert any(e.get("guide", {}).get("oligo_fwd", "").startswith("CACC") for e in (foxo3_loc.get("enhancer_links_3d") or []))
+    atg5_loc = client.dna_locus("ATG5")
+    assert any(c.get("dam") is not None and c.get("spacer") for c in (atg5_loc.get("causal_cpgs") or []))
     assert cli_main(["--data-dir", str(out), "dna", "--progeroid-only", "--markdown"]) == 0
     dna_out = capsys.readouterr().out
     assert "# HALO DNA & Genome Report" in dna_out

@@ -18,11 +18,17 @@ interface Props {
   onInspectGene: (symbol: string) => void;
 }
 
-const PRESET_PANELS: { id: string; label: string; genes: string[] }[] = [
+const PRESET_PANELS: { id: string; label: string; genes: string[]; organ?: string }[] = [
   {
     id: 'safe_pan_organ',
     label: 'Top 5 safe editable pan-organ drivers',
     genes: ['CTSB', 'JUN', 'LGALS3', 'ETS1', 'IGFBP7'],
+  },
+  {
+    id: 'heart_selective_3d',
+    label: 'Heart-selective 3D enhancer panel (CTSB, VEGFA, AKR1B1, APP)',
+    genes: ['CTSB', 'VEGFA', 'AKR1B1', 'APP'],
+    organ: 'heart',
   },
   {
     id: 'epigenetic_reset',
@@ -34,6 +40,17 @@ const PRESET_PANELS: { id: string; label: string; genes: string[] }[] = [
     label: 'Contrast: unsafe clonal driver check (TP53 + PPM1D)',
     genes: ['TP53', 'PPM1D', 'CTSB', 'JUN'],
   },
+];
+
+const TARGET_ORGANS: { id: string; label: string }[] = [
+  { id: '', label: 'Promoters & CpGs (systemic)' },
+  { id: 'brain', label: 'Brain-selective 3D enhancers' },
+  { id: 'heart', label: 'Heart-selective 3D enhancers' },
+  { id: 'muscle', label: 'Muscle-selective 3D enhancers' },
+  { id: 'adipose', label: 'Adipose-selective 3D enhancers' },
+  { id: 'skin', label: 'Skin-selective 3D enhancers' },
+  { id: 'immune', label: 'Immune-selective 3D enhancers' },
+  { id: 'liver', label: 'Liver-selective 3D enhancers' },
 ];
 
 const SIX_ORGANS = ['brain', 'muscle', 'heart', 'adipose', 'skin', 'immune'];
@@ -57,6 +74,7 @@ export default function RejuvenationBlueprintPanel({
   const [addInput, setAddInput] = useState('');
   const [hovered, setHovered] = useState<ScatterPoint | null>(null);
   const [regimeFocus, setRegimeFocus] = useState<GenomicRegimeKey | 'all'>('all');
+  const [targetOrgan, setTargetOrgan] = useState<string>('');
 
   const allSymbols = useMemo(
     () => Object.values(cross.gene_profiles).map((p) => p.symbol).sort(),
@@ -97,8 +115,8 @@ export default function RejuvenationBlueprintPanel({
   }, [cross]);
 
   const audit = useMemo(
-    () => auditGenomicPanel(panelSymbols, cross, dnaLoci),
-    [panelSymbols, cross, dnaLoci],
+    () => auditGenomicPanel(panelSymbols, cross, dnaLoci, targetOrgan),
+    [panelSymbols, cross, dnaLoci, targetOrgan],
   );
 
   const multiplexArray = useMemo(() => panelMultiplexArrayFasta(audit), [audit]);
@@ -322,22 +340,39 @@ export default function RejuvenationBlueprintPanel({
               Select 1 to 8 genes to audit AAV cargo capacity, 6-tissue somatic clonal collisions, empirical CRISPRi SASP rebound, closed signaling loops, and export ready-to-order IDT BsmBI sgRNA oligos.
             </p>
           </div>
-          <select
-            aria-label="Load preset panel"
-            value=""
-            onChange={(e) => {
-              const p = PRESET_PANELS.find((x) => x.id === e.target.value);
-              if (p) onChangePanel(p.genes);
-            }}
-            className="bp-select"
-          >
-            <option value="">Load example panel...</option>
-            {PRESET_PANELS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <select
+              aria-label="Target delivery mode"
+              value={targetOrgan}
+              onChange={(e) => setTargetOrgan(e.target.value)}
+              className="bp-select"
+            >
+              {TARGET_ORGANS.map((o) => (
+                <option key={o.id || 'systemic'} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Load preset panel"
+              value=""
+              onChange={(e) => {
+                const p = PRESET_PANELS.find((x) => x.id === e.target.value);
+                if (p) {
+                  onChangePanel(p.genes);
+                  setTargetOrgan(p.organ ?? '');
+                }
+              }}
+              className="bp-select"
+            >
+              <option value="">Load example panel...</option>
+              {PRESET_PANELS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="bp-builder-bar">
@@ -398,7 +433,7 @@ export default function RejuvenationBlueprintPanel({
                 </div>
                 <ul className="bp-audit-list">
                   <li>
-                    <strong>Delivery capacity:</strong> {audit.deliverySummary}
+                    <strong>Delivery &amp; capsid architect:</strong> {audit.deliveryArchitect.vectorLabel} ({audit.deliveryArchitect.capsidRecommendation}; {audit.deliveryArchitect.citation}). Multiplex sgRNA array uses <strong>{audit.deliveryArchitect.cassetteItrBp.toLocaleString('en-US')} / 4,700 bp</strong> ITR-to-ITR ({audit.deliveryArchitect.aavRemainingBp.toLocaleString('en-US')} bp headroom).
                   </li>
                   <li>
                     <strong>6-tissue somatic clone collision:</strong>{' '}
@@ -525,11 +560,18 @@ export default function RejuvenationBlueprintPanel({
               </div>
             </div>
 
-            {audit.epiGuides.length > 0 && (
+            {audit.epiGuides.length > 0 ? (
               <div style={{ marginTop: 14 }}>
                 <h3 className="dna-section-head">
-                  Sequence-Verified Epigenetic &amp; Enhancer Guides ({audit.epiGuides.length})
+                  {audit.targetOrgan
+                    ? `Sequence-Verified ${audit.targetOrgan[0].toUpperCase()}${audit.targetOrgan.slice(1)}-Selective 3D Enhancer Guides (${audit.epiGuides.length})`
+                    : `Sequence-Verified Epigenetic & Enhancer Guides (${audit.epiGuides.length})`}
                 </h3>
+                {audit.targetOrgan && audit.missingOrganEnhancerGenes.length > 0 && (
+                  <p className="dna-note" style={{ marginBottom: 8 }}>
+                    No single-organ {audit.targetOrgan} 3D enhancer mapped for: {audit.missingOrganEnhancerGenes.join(', ')} (switch to Promoters &amp; CpGs for systemic targeting).
+                  </p>
+                )}
                 <div className="dna-table-wrap">
                   <table className="dna-table">
                     <thead>
@@ -564,7 +606,11 @@ export default function RejuvenationBlueprintPanel({
                   </table>
                 </div>
               </div>
-            )}
+            ) : audit.targetOrgan ? (
+              <p className="dna-note" style={{ marginTop: 12 }}>
+                None of the selected genes have a clean single-organ {audit.targetOrgan} 3D enhancer. Pick another target organ, load the Heart-selective 3D enhancer example, or switch back to Promoters &amp; CpGs.
+              </p>
+            ) : null}
           </>
         )}
       </section>

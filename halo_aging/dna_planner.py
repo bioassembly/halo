@@ -338,6 +338,7 @@ def plan_gene_dna(entrez: str, prof: dict) -> dict:
         "ccre_per_10kb": gr.get("ccre_density_10kb"),
         "rejuvenation_priority": int(gr.get("score") or 0),
         "epigenetic_guide_count": epi_guide_count,
+        "clean_organ_enhancers": list(prof.get("clean_organ_enhancers") or []),
     }
 
 
@@ -356,6 +357,7 @@ def compute_dna_plan(
     promoter_cpg_only: bool = False,
     reprogramming_only: bool = False,
     consensus_reset_only: bool = False,
+    organ_enhancer: str = "",
     mammal_evo: str = "",
     q: str = "",
     limit: int = 50,
@@ -382,6 +384,10 @@ def compute_dna_plan(
     norm_evo = (mammal_evo or "").strip().lower()
     if norm_evo and norm_evo not in ("any", "constrained_long_lived", "accelerated_long_lived", "dual_longevity_signal"):
         raise ValueError("mammal_evo must be one of: any, constrained_long_lived, accelerated_long_lived, dual_longevity_signal")
+    norm_org_enh = (organ_enhancer or "").strip().lower()
+    valid_org_enh = ("any", "brain", "heart", "muscle", "adipose", "skin", "immune", "liver")
+    if norm_org_enh and norm_org_enh not in valid_org_enh:
+        raise ValueError(f"organ_enhancer must be one of: {', '.join(valid_org_enh)}")
 
     profiles = payload.get("gene_profiles") or {}
     all_plans = [plan_gene_dna(ent, prof) for ent, prof in profiles.items()]
@@ -426,6 +432,10 @@ def compute_dna_plan(
         if reprogramming_only and not (row["sarkar_cell_types"] or row["gill_mptr_state"]):
             continue
         if consensus_reset_only and not row["consensus_cell_reset"]:
+            continue
+        if norm_org_enh == "any" and not row["clean_organ_enhancers"]:
+            continue
+        if norm_org_enh and norm_org_enh != "any" and norm_org_enh not in row["clean_organ_enhancers"]:
             continue
         if norm_evo == "any" and not row["mammal_evolution_class"]:
             continue
